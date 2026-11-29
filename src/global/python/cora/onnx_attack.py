@@ -49,6 +49,7 @@ class OnnxAttack:
         self.dtype = counterexample.ORT_DTYPES.get(inputs[0].type, np.float32)
         self.rng = np.random.default_rng(seed)
         self.surrogate = None  # the float surrogate of the network, made at the first gradient
+        self.rejected = set()  # the points that confirm did not take (a corner, met again)
         self.stats = {"onnx_attack_points": 0, "onnx_attack_gradients": 0, "onnx_attack_cells": 0}
 
     def outputs(self, x):
@@ -136,9 +137,13 @@ class OnnxAttack:
         for k in np.argsort(loss, kind="stable"):
             if loss[k] > 0.0:
                 break
+            key = np.asarray(x[k], dtype=self.dtype).tobytes()
+            if key in self.rejected:
+                continue
             confirmed = confirm(x[k])
             if confirmed is not None:
                 return x[k], np.asarray(confirmed)
+            self.rejected.add(key)
         return None
 
     def _gradient(self, case, x):

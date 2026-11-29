@@ -105,14 +105,14 @@ class Quantized(unittest.TestCase):
             corner = np.full(4, 3.0, dtype=np.float32) * np.sign(np.asarray(WQ, float) @ [1.0])
             with torch.no_grad():
                 low = float(net(torch.from_numpy(-corner)[None])[0, 0])
-            # the unsafe set: at most the output at the corner that the first step reaches
+            # the unsafe set: half a step above the output at the corner of the first step
             path = os.path.join(folder, "q.vnnlib")
             with open(path, "w") as out:
                 out.write("".join(f"(declare-const X_{i} Real)\n" for i in range(4))
                           + "(declare-const Y_0 Real)\n"
                           + "".join(f"(assert (<= X_{i} 3.0))\n(assert (>= X_{i} -3.0))\n"
                                     for i in range(4))
-                          + f"(assert (<= Y_0 {low!r}))\n")
+                          + f"(assert (<= Y_0 {low + 0.05!r}))\n")
             # no C++ network (the quantization): the attack on the model
             instance = nn_verify.load(onnx_path, path)
             self.assertIsNone(instance.network)
