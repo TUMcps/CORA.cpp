@@ -790,6 +790,9 @@ come only at the very end.
 - **Where a generator does not help:**
   - acasxu's generator is deterministic, so its instances get random sub-boxes of the official
     properties;
+  - cctsdb_yolo's generator is not public (the 2023 repository holds only the instances), so its
+    instances get random sub-boxes of the official properties' free inputs (the patch position; the
+    image stays fixed);
   - dist_shift's generator is not public. Its structure is reconstructed from the official files: an
     MNIST test image, the prior's latent mean ± 0.13 standard deviations, unsafe if the runner-up
     class reaches the top class.
@@ -801,6 +804,11 @@ come only at the very end.
   make_dev_set itself runs in a Python with NumPy and the built `cora` package
   (`PYTHONPATH=build/python`), which writes the VNN-LIB 2.0 form; that need not be the `--python`.
   linearizenn needs h5py.
+  collins_aerospace, smart_turn and yolo run in `genvenv-vision` (torch 2.4.1, torchvision, onnx,
+  onnxruntime, OpenCV, librosa, av, transformers). collins_aerospace's repository ships no network,
+  so make_dev_set takes the official one; the seed draws the images and boxes. smart_turn's network
+  has two inputs (audio and video) and the benchmark exists only in VNN-LIB 2.0: its set has a `2.0/`
+  folder only, and the seed draws 50 of the repository's 100 example clips (with repeats).
   relusplitter's `generate_properties.py` installs uv by `curl | sh` and a CUDA torch, so
   make_dev_set runs its `scripts/gen_props.py` in our venv with CPU torch instead. It needs
   auto_LiRPA (`git submodule update --init` in the source; install.sh's one-line patch is applied to
