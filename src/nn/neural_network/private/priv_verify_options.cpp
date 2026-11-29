@@ -343,9 +343,7 @@ NnVerifyOptions vnncomp_options(const std::string &category) {
         o.crown_bab_search = true;
         o.native_conv = true;
     }
-    // yolo: TinyYOLO's 8099 moved pixels leave the input-split zonotope 31 generators (its root
-    // margin about -3e5); crown-bab on plain CROWN's layer bounds decides most at its root
-    // (dev seed 1001: 10 of 13 unsat in about 30 s, none before)
+    // yolo: crown-bab on plain CROWN's layer bounds (input-split zonotopes keep too few generators)
     if (name == "yolo") {
         o.refinement_method = "crown-bab";
         o.crown_bab_search = true;
