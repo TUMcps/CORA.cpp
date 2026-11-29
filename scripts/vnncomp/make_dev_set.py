@@ -3,9 +3,10 @@
 VNN-COMP draws its instances at random. For development and tuning we draw our own: the
 benchmark's own generator (generate_properties.py of the source repository and commit that the
 2026 benchmark repository names) runs with our seed, in a copy of the source tree. Where the
-generator has no randomness (acasxu) or is not public (dist_shift), the instances are drawn from
-the official ones' structure: the same networks and output properties, random input boxes.
-The set is written in VNN-COMP's layout, VNN-LIB 1.0 and its 2.0 form, with a manifest (seed,
+generator has no randomness (acasxu) or is not public (dist_shift, cctsdb_yolo), the instances are
+drawn from the official ones' structure: the same networks and output properties, random input
+boxes. The set is written in VNN-COMP's layout, VNN-LIB 1.0 and its 2.0 form (only 2.0 for a
+benchmark that exists only in 2.0: smart_turn, whose network has two inputs), with a manifest (seed,
 source commit, the instances identical to official ones, which are left out unless
 --keep-official) and, where the generator knows it, the expected verdicts. The same seed gives
 the same instances.
@@ -17,7 +18,7 @@ See also: scripts/vnncomp/run_dev_set.py, docs/nn_verification.md
 
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
-Last update:   23-November-2026
+Last update:   29-November-2026
 Reviewed:      ---
 """
 
@@ -67,7 +68,14 @@ def main():
             "sampled: random sub-boxes of the official properties (the generator is deterministic)"
         )
         os.makedirs(work, exist_ok=True)
-        rows = sampled_acasxu(args, work)
+        rows = sampled_boxes(args, work)
+    elif args.benchmark == "cctsdb_yolo_2023":
+        args.method = (
+            "sampled: random sub-boxes of the official properties' free inputs (the generator is"
+            " not public)"
+        )
+        os.makedirs(work, exist_ok=True)
+        rows = sampled_boxes(args, work)
     elif args.benchmark == "dist_shift_2023":
         args.method = "sampled: random MNIST test images (the generator is not public)"
         os.makedirs(work, exist_ok=True)
@@ -103,6 +111,10 @@ DEFAULT_PYTHON = os.path.join(HOME, "vnncomp", "genvenv", "bin", "python")
 PYTHONS = {
     # vggnet16 preprocesses with mxnet 1.9, which needs NumPy < 1.24 (Python 3.10)
     "vggnet16_2022": os.path.join(HOME, "vnncomp", "genvenv-vgg", "bin", "python"),
+    # the image and audio generators: torch 2.4, OpenCV, librosa, av, transformers (docs list them)
+    "collins_aerospace_benchmark": os.path.join(HOME, "vnncomp", "genvenv-vision", "bin", "python"),
+    "smart_turn_multimodal_2026": os.path.join(HOME, "vnncomp", "genvenv-vision", "bin", "python"),
+    "yolo_2023": os.path.join(HOME, "vnncomp", "genvenv-vision", "bin", "python"),
 }
 
 # the source repositories and commits of the 2026 benchmark repository's READMEs
@@ -120,9 +132,19 @@ SOURCES = {
         "https://github.com/stanleybak/cgan_benchmark2026",
         "8d2cecd10ab95c0e15524c4b81571cbd6113fee7",
     ),
+    # cctsdb_yolo: no generator is public (sampled_boxes); this repository's head, with the instances
+    "cctsdb_yolo_2023": (
+        "https://github.com/VNN-COMP/vnncomp2023_benchmarks.git",
+        "d9e7b2feeaf534dcc557729ee7c920bd5b97099c",
+    ),
     "cifar100_2024": (
         "https://github.com/huanzhang12/vnncomp2024_cifar100_benchmark.git",
         "2f7b2d202ed58f260c61500b70883c7273030462",
+    ),
+    # collins_aerospace: YOLOv5 nano on SeaDronesSee images; the repository ships no network
+    "collins_aerospace_benchmark": (
+        "https://github.com/loonwerks/vnncomp2023.git",
+        "98fef34dfaf4450dfc7a3becb0f15aeba387bbe3",
     ),
     "collins_rul_cnn_2022": (
         "https://github.com/loonwerks/vnncomp2022.git",
@@ -155,6 +177,11 @@ SOURCES = {
     "metaroom_2023": (
         "https://github.com/HanjiangHu/metaroom_vnn_comp2023",
         "80233c82c13ae795d0de7a9f87875dcca13e61ff",
+    ),
+    # smart_turn: audio and video inputs, VNN-LIB 2.0 only; the seed draws the example clips
+    "smart_turn_multimodal_2026": (
+        "https://github.com/lukasmrohwer/smart-turn-multimodal-benchmark",
+        "91b0caf",
     ),
     # the text benchmark, the SAT encodings and the hidden counterexamples
     "safenlp_2024": (
@@ -204,6 +231,11 @@ SOURCES = {
     "vggnet16_2022": (
         "https://github.com/stanleybak/vggnet16_benchmark2022.git",
         "c1eece7db36277bdc9f6f36ff1940a3ad0810240",
+    ),
+    # yolo: Tiny YOLOv2 on 52x52 images; the seed draws the images
+    "yolo_2023": (
+        "https://github.com/xiangruzh/Yolo-Benchmark.git",
+        "054c298edecc03c5528fc585d37ae7172302da74",
     ),
     # vit: two CIFAR-10 vision transformers; the seed shuffles each model's pool of images
     "vit_2023": (
@@ -260,6 +292,9 @@ def run_generator(args, work):
         os.symlink(os.path.join(args.cache, "datasets"), os.path.join(work, "tmp"))
     if args.benchmark == "challenging_certified_training_2026":
         _official_networks(args, work)
+    if args.benchmark == "collins_aerospace_benchmark":
+        # the repository ships no network (onnx/readme.txt only)
+        _official_networks(args, work, "1.0")
     if args.benchmark == "vggnet16_2022":
         _cached_network(args, work, "vgg16-7.onnx")
     env = dict(os.environ, PYTHONHASHSEED="0", OMP_NUM_THREADS="2")
@@ -283,10 +318,11 @@ def run_generator(args, work):
         _cached_network(args, work, "vgg16-7.onnx", store=True)
 
 
-def _official_networks(args, work):
-    """challenging_ct's networks from the 2026 benchmark repository (decompressed into work/onnx); the
-    generator fetches the three wide ones it lacks from its file share (the password is in its source)."""
-    official = os.path.join(args.official, "benchmarks", args.benchmark, "1.0", "onnx")
+def _official_networks(args, work, version="1.0"):
+    """The networks of the 2026 benchmark repository (decompressed into work/onnx): challenging_ct's,
+    where the generator fetches the three wide ones it lacks from its file share (the password is in
+    its source), and collins_aerospace's, which its repository does not ship."""
+    official = os.path.join(args.official, "benchmarks", args.benchmark, version, "onnx")
     os.makedirs(os.path.join(work, "onnx"), exist_ok=True)
     for name in sorted(os.listdir(official)):
         if name.endswith(".onnx.gz"):
@@ -343,6 +379,7 @@ def generated_rows(args, work):
         "cifar100_2024": "generated_vnnlib",
         "tinyimagenet_2024": "generated_vnnlib",
         "tllverifybench_2023": "vnnlib",
+        "collins_aerospace_benchmark": "vnnlib",  # the model's bare name too
     }
     if args.benchmark in folders:
         return [
@@ -352,10 +389,10 @@ def generated_rows(args, work):
     return read_rows(os.path.join(work, "instances.csv"))
 
 
-def sampled_acasxu(args, work):
-    """acasxu: the generator is deterministic, so every official (network, property) gets a random
-    sub-box of the property's input box: per dimension a width of U(0.2, 1) of the original and a
-    uniform position (the property 6 cases each get one)."""
+def sampled_boxes(args, work):
+    """acasxu (deterministic generator) and cctsdb_yolo (none public): every official (network, property)
+    gets a random sub-box: per dimension a width of U(0.2, 1) of the original and a uniform position
+    (the property 6 cases each get one; a fixed input, such as cctsdb's image, stays fixed)."""
     import cora.vnnlib
 
     rng = np.random.default_rng(args.seed)
@@ -476,14 +513,33 @@ def _copy_official(official, onnx, work):
             out.write(_onnx_bytes(os.path.join(official, onnx)))
 
 
+# the benchmarks that exist only in VNN-LIB 2.0 (their generator writes it; no 1.0 form)
+ONLY_2_0 = {"smart_turn_multimodal_2026"}
+
+
+def _numbers(text):
+    """The numbers of a VNN-LIB text (indices and bounds), comments dropped."""
+    import re
+
+    body = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith(";"))
+    return np.array(re.findall(r"-?\d+\.?\d*(?:[eE][-+]?\d+)?", body), dtype=np.float64)
+
+
+def _close(a, b, tol=1e-5):
+    """Whether two number lists are the same up to tol (the first ones decide most pairs)."""
+    return a.shape == b.shape and np.allclose(a[:4096], b[:4096], 0, tol) and np.allclose(a, b, 0, tol)
+
+
 def write_set(args, work, rows):
-    """The set in VNN-COMP's layout, 1.0 and 2.0, the manifest and the expected verdicts."""
+    """The set in VNN-COMP's layout, 1.0 and 2.0 (2.0 only for ONLY_2_0), the manifest and the
+    expected verdicts."""
     import cora.onnx_network
     import cora.vnnlib
 
     base = os.path.join(args.out, args.benchmark)
-    official = os.path.join(args.official, "benchmarks", args.benchmark, "1.0")
-    official_props = set()
+    versions = ("2.0",) if args.benchmark in ONLY_2_0 else ("1.0", "2.0")
+    official = os.path.join(args.official, "benchmarks", args.benchmark, versions[0])
+    official_props, official_numbers = set(), []
     if os.path.isdir(official):
         for onnx, prop, _ in read_rows(os.path.join(official, "instances.csv")):
             net = os.path.join(official, onnx)
@@ -491,6 +547,10 @@ def write_set(args, work, rows):
             if not os.path.exists(net):  # a network the checkout left out matches nothing
                 continue
             official_props.add((sha256(net), sha256(os.path.join(official, prop + ".gz"))))
+            if args.benchmark in ONLY_2_0:
+                official_numbers.append(
+                    (sha256(net), _numbers(cora.vnnlib.read_text(os.path.join(official, prop + ".gz"))))
+                )
     shapes, overlap, expected, kept = {}, 0, [], []
     for version in ("1.0", "2.0"):
         shutil.rmtree(os.path.join(base, version), ignore_errors=True)
@@ -499,18 +559,28 @@ def write_set(args, work, rows):
     for onnx, prop, timeout in rows:
         if onnx in missing:
             continue
-        if onnx not in shapes:
-            net = cora.onnx_network.OnnxNetwork.load(os.path.join(work, onnx))
-            shapes[onnx] = (net.input_shape, net.output_shape)
-        # the property in 1.0 and 2.0, the network beside it
-        text = cora.vnnlib.read_text(os.path.join(work, prop))
-        key = (sha256(os.path.join(work, onnx)), hashlib.sha256(text.encode()).hexdigest())
+        if "1.0" in versions:
+            if onnx not in shapes:
+                net = cora.onnx_network.OnnxNetwork.load(os.path.join(work, onnx))
+                shapes[onnx] = (net.input_shape, net.output_shape)
+            # the property in 1.0 and 2.0, the network beside it
+            text = cora.vnnlib.read_text(os.path.join(work, prop))
+            bodies = (("1.0", text), ("2.0", cora.vnnlib.to_vnnlib2(text, *shapes[onnx])))
+            key = (sha256(os.path.join(work, onnx)), hashlib.sha256(text.encode()).hexdigest())
+        else:  # the generator's 2.0 file as it is (a network of several inputs has no 1.0 form)
+            text = cora.vnnlib.read_text(os.path.join(work, prop))
+            bodies = (("2.0", text),)
+            key = (sha256(os.path.join(work, onnx)), sha256(os.path.join(work, prop)))
+            # the same clip decoded by another library version differs in the last digits only
+            numbers = _numbers(text)
+            if any(n == key[0] and _close(numbers, m) for n, m in official_numbers):
+                official_props.add(key)
         if key in official_props:
             overlap += 1
             if not args.keep_official:  # an official instance is no dev instance
                 continue
         kept.append((onnx, prop, timeout))
-        for version, body in (("1.0", text), ("2.0", cora.vnnlib.to_vnnlib2(text, *shapes[onnx]))):
+        for version, body in bodies:
             for rel, data in ((onnx, None), (prop, body)):
                 target = os.path.join(base, version, rel)
                 os.makedirs(os.path.dirname(target), exist_ok=True)
@@ -524,7 +594,7 @@ def write_set(args, work, rows):
                 (onnx, prop, "sat" if os.path.basename(onnx).startswith("sat_") else "unsat")
             )
     # instances.csv per version, the manifest, the expected verdicts
-    for version in ("1.0", "2.0"):
+    for version in versions:
         with open(os.path.join(base, version, "instances.csv"), "w", newline="") as out:
             csv.writer(out, lineterminator="\n").writerows(kept)
     if expected:
@@ -541,7 +611,7 @@ def write_set(args, work, rows):
         "missing_networks": missing,
         "official_kept": bool(args.keep_official),
         "python": args.python,
-        "instances_sha256": sha256(os.path.join(base, "1.0", "instances.csv")),
+        "instances_sha256": sha256(os.path.join(base, versions[0], "instances.csv")),
     }
     with open(os.path.join(base, "manifest.json"), "w") as out:
         json.dump(manifest, out, indent=2)
