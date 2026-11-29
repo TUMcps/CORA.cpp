@@ -21,6 +21,7 @@ Reviewed:      ---
 
 import os
 import tempfile
+import time
 import unittest
 
 
@@ -79,6 +80,52 @@ class Verdicts(unittest.TestCase):
             self.assertEqual(result.status, "sat", backend)
             check, why = counterexample.check_counterexample(self.onnx, path, result.counterexample)
             self.assertEqual(check, counterexample.CORRECT, why)
+
+    def test_falsified_robust(self):
+        # the attack's witness passes the robust check as it is: the written counterexample is
+        # the attack's point and onnxruntime's output, nothing repaired
+        path = self.property("robust.vnnlib", float(self.low) + 0.05)
+        result = nn_verify.verify(nn_verify.load(self.onnx, path), 30, cora.vnncomp_options("test"))
+        self.assertEqual(result.status, "sat")
+        self.assertGreaterEqual(result.stats["robust_checks"], 1)
+        self.assertNotIn("repaired", result.stats)
+        prop = nn_verify.load(self.onnx, path).prop
+        self.assertEqual(result.counterexample,
+                         counterexample.write_counterexample(result.x, result.y, prop))
+
+    def test_marginal_witness(self):
+        # y_0 - y_1 = 0.1 x_0 + 0.2 x_1 - 0.3 (rounded in float32) is least at the corner
+        # (-1, -1) alone, the property's threshold 2e-8 above onnxruntime's value there: the
+        # counterexamples are CORRECT by the scoring's check, none robust, and no repair can go
+        # deeper: unknown, not sat
+        weights = (np.eye(2), [2.0, 2.0], [[0.1, 0.2], [0.0, 0.0]], [-0.6, 0.0])
+        onnx_path = os.path.join(self.dir.name, "corner.onnx")
+        network(onnx_path, weights=weights)
+        sess = counterexample._session_v1(onnx_path)
+
+        def replayed(x):
+            y = sess.run(None, {sess.get_inputs()[0].name: np.float32(x)[None]})[0][0]
+            return float(np.float64(y[0]) - np.float64(y[1]))
+
+        corner = np.float32([-1.0, -1.0])
+        path = self.property("corner.vnnlib", replayed(corner) + 2e-8)
+        instance = nn_verify.load(onnx_path, path)
+        result = nn_verify.verify(instance, 3, cora.vnncomp_options("test"))
+        self.assertEqual(result.status, "unknown")
+        self.assertGreaterEqual(result.stats.get("repairs", 0), 1, result.stats)
+        # a witness on the face of a property 1e-5 above the least value (its output on the
+        # threshold): repaired, toward the corner, and the repaired point CORRECT
+        face = np.float32([-1.0, -1.0 + 5e-5])
+        path = self.property("face.vnnlib", replayed(face))
+        instance = nn_verify.load(onnx_path, path)
+        confirm = nn_verify._Confirm(instance)
+        confirm.deadline, confirm.timeout = time.monotonic() + 100, 100.0
+        self.assertIsNotNone(confirm(face.astype(np.float64)))
+        self.assertEqual(confirm.stats["repaired"], 1)
+        xr, yr = confirm.repaired[face.tobytes()]
+        text = counterexample.write_counterexample(xr, yr, instance.prop)
+        self.assertEqual(counterexample.check_counterexample(onnx_path, path, text)[0],
+                         counterexample.CORRECT)
 
     def test_verified(self):
         # both boundings and both orders verify a set below the minimum

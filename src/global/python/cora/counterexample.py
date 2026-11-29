@@ -10,18 +10,23 @@ up to 1e-4 (CORRECT_UP_TO_TOLERANCE, which the scoring credits but which does no
 and the output constraints hold with tolerance 0, compared in the scoring's dtypes (1.0: inputs in
 float32, the rows of A y in float64; 2.0: every comparison in the variables' float32). A 2.0
 query of several networks (VNN-COMP 2026's equal-to and isomorphic-to pairs) names its ONNX files
-by the network field of the instance; each network is replayed on its own inputs.
+by the network field of the instance; each network is replayed on its own inputs. RobustWitness
+checks a CORRECT counterexample of output polytopes once more, robust to other CPUs' float32
+kernels: the input as written in the box, and every row of a polytope with a margin in three
+replays (onnxruntime with and without graph optimizations, the network in float64); repair pushes
+a witness short of it deeper by a few steps of projected gradient descent.
 
 Syntax:   text = write_counterexample(x, y, prop)             prop: a cora.vnnlib.Property
           result, why = check_counterexample("net.onnx", "prop.vnnlib", text)   onnx may be .gz
           check_counterexample("[('f', 'a.onnx'), ('g', 'b.onnx')]", "prop.vnnlib", text)
+          xw, y, verdict = RobustWitness("net.onnx", prop).check(x)   verdict["robust"]
 Outputs:  result - one of CORRECT, CORRECT_UP_TO_TOLERANCE, SPEC_NOT_VIOLATED, NO_CE, MALFORMED_CE,
           WRONG_SHAPE, UNSUPPORTED (the scoring's names)
 See also: cora.vnnlib, cora.nn_attack, docs/nn_verification.md
 
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
-Last update:   25-November-2026 (several networks)
+Last update:   29-November-2026 (robust witnesses)
 Reviewed:      ---
 """
 
@@ -29,6 +34,7 @@ import functools
 import gzip
 import math
 import re
+import time
 
 import numpy as np
 
@@ -73,6 +79,174 @@ def check_counterexample(onnx_path, vnnlib_path, content, vnnlib_text=None):
     return (_check_v2 if VERSION_2.search(text) else _check_v1)(onnx_path, text, content)
 
 
+class RobustWitness:
+    """The robust check of a counterexample of a property of output polytopes (VNN-LIB 1.0, or
+    2.0 of one network). onnxruntime's float32 outputs depend on the CPU's kernels (AVX-512 or
+    AVX2, fused or not, the order of sums): a witness within a few roundings of a face of its
+    polytope can be sat on one machine and not on the scorer's. The written input (its printed
+    decimals parsed back, in the ONNX input type) must lie in a case's box with tolerance 0, and
+    one polytope of that case must hold in each of three replays, onnxruntime on the CPU with all
+    graph optimizations (the scoring's session, whose outputs are written) and with none, and the
+    network in float64 (cora.OnnxNetwork), every row with a margin: A_i y - b_i <= -need_i, need_i
+    = max(ROBUST_TAU s_i, ROBUST_SPREAD spread_i), s_i = max(1, |A_i| |y|) the size of the row's
+    terms and spread_i the largest difference of a float32 replay's row from the float64 one (the
+    network's own float32 error, 1e-7 to 1e-4 of s_i on VNN-COMP's networks). A row whose value is
+    the same in all three replays (no rounding: SAT encodings of 0/1 values, a ReLU's 0) needs no
+    margin. A witness short of it is pushed deeper by a short gradient descent from it (repair)."""
+
+    def __init__(self, onnx_path, prop, network=None):
+        self.onnx_path, self.prop = onnx_path, prop
+        self._network = network  # an OnnxNetwork of the file (any dtype), cast to float64 once
+        self._float64 = None
+        # each input's name and shape (several: the flat point joins them in the graph's order)
+        sess = _session_v1(onnx_path)
+        self.feeds = [(i.name, [d if isinstance(d, int) and d > 0 else 1 for d in i.shape])
+                      for i in sess.get_inputs()]
+        self.dtype = ORT_DTYPES.get(sess.get_inputs()[0].type, np.float32)
+
+    def written(self, x):
+        """The input as the scoring reads it: the printed float32 decimals in the input type."""
+        return np.array([float(_value_text(v, np.float32)) for v in np.asarray(x).reshape(-1)],
+                        dtype=self.dtype)
+
+    def outputs(self, x):
+        """{replay: output (float64)} of the written input x (input type) in the three replays."""
+        feeds, at = {}, 0
+        for name, shape in self.feeds:
+            size = math.prod(shape)
+            feeds[name] = x[at : at + size].reshape(shape)
+            at += size
+        out = {}
+        for name, sess in (("ort", _session_v1(self.onnx_path)),
+                           ("ort_no_opt", _session_unoptimized(self.onnx_path))):
+            y = sess.run(None, feeds)[0]
+            out[name] = np.asarray(y, dtype=np.float64).reshape(-1)
+        try:
+            out["float64"] = self._forward(x.astype(np.float64)[None])[0]
+        except (RuntimeError, ValueError, NotImplementedError, TypeError):
+            pass  # a graph that OnnxNetwork cannot run batched: the two onnxruntime replays
+        return out
+
+    def judge(self, x, ys):
+        """The robust check of the written input x with its replays' outputs ys: a dict of robust
+        (bool), slack (the least over the polytopes of x's cases of the largest (A_i y - b_i +
+        need_i) / s_i over its rows and replays, robust if <= 0; +inf for no case), margins
+        ({replay: max_i (A_i y - b_i) / s_i} of that polytope) and polytope ((case, index))."""
+        best = {"robust": False, "slack": math.inf, "margins": {}, "polytope": None}
+        for k in self._cases(x):
+            for index, (A, b) in enumerate(self.prop.cases[k].polytopes):
+                rows = {name: A @ y - b for name, y in ys.items()}
+                scale, need, exact = _need(A, ys, rows)
+                slack = max(np.where(exact, -math.inf, (r + need) / scale).max()
+                            for r in rows.values())
+                if slack < best["slack"]:
+                    best = {"robust": bool(slack <= 0.0), "slack": float(slack),
+                            "margins": {n: float((r / scale).max()) for n, r in rows.items()},
+                            "polytope": (k, index)}
+        return best
+
+    def check(self, x):
+        """(written input, ORT output (float32, as written), judge's dict) of the input x."""
+        xw = self.written(x)
+        ys = self.outputs(xw)
+        return xw, ys["ort"].astype(np.float32), self.judge(xw, ys)
+
+    def repair(self, x, deadline):
+        """A robust witness (input, ORT output, judge's dict) pushed deeper from x into its best
+        polytope by at most REPAIR_STEPS steps of projected gradient descent before the deadline;
+        else None. The loss is the float64 network's hinge of the rows short of twice their need
+        at x; each step a signed one scaled by the box's width, kept if it lowers the loss, else
+        halved from the best point; the best point checked once its loss is 0."""
+        import torch
+
+        xw = self.written(x)
+        ys = self.outputs(xw)
+        verdict = self.judge(xw, ys)
+        if verdict["polytope"] is None:
+            return None
+        k, index = verdict["polytope"]
+        A, b = self.prop.cases[k].polytopes[index]
+        scale, need, exact = _need(A, ys, {n: A @ y - b for n, y in ys.items()})
+        # the depth sought, relative to the rows' size; exact rows only kept at most 0
+        depth = np.where(exact, 0.0, 2.0 * need / scale)
+        lo, hi = self._inner_box(self.prop.cases[k])
+        width = hi - lo
+        net = self._net()
+        At, bt = torch.from_numpy(A), torch.from_numpy(b)
+        st, dt = torch.from_numpy(scale), torch.from_numpy(depth)
+        point = np.clip(xw.astype(np.float64), lo, hi)
+        best = self._shortfall(point[None], A, b, scale, depth)[0]
+        length, current = REPAIR_FIRST_STEP, point
+        for _ in range(REPAIR_STEPS):
+            if time.monotonic() > deadline:
+                return None
+            p = torch.from_numpy(current).requires_grad_(True)
+            loss = torch.relu((net(p[None])[0] @ At.T - bt) / st + dt).sum()
+            if loss.item() > 0.0:
+                (g,) = torch.autograd.grad(loss, p)
+                direction = -np.sign(g.numpy()) * width
+                if not np.any(direction):
+                    return None
+                # the signed step; one that does not lower the loss halved from the best point
+                current = np.clip(current + length * direction, lo, hi)
+                value = self._shortfall(current[None], A, b, scale, depth)[0]
+                if value < best:
+                    point, best = current, value
+                else:
+                    current, length = point, 0.5 * length
+            if best == 0.0:
+                xr, yr, verdict = self.check(point)
+                if verdict["robust"]:
+                    return xr, yr, verdict
+                return None
+        return None
+
+    def _shortfall(self, x, A, b, scale, depth):
+        """The repair's loss of each row of x: the sum of the relative rows (A_i y - b_i) /
+        scale_i short of the depth, in the float64 network (0: every row deep enough)."""
+        r = (self._forward(x) @ A.T - b) / scale
+        return np.maximum(r + depth, 0.0).sum(axis=1)
+
+    def _inner_box(self, case):
+        """The case's box in the input type, one rounding inside each face where it is wider
+        (the written values then off its faces, whatever the bounds' rounding)."""
+        lo, hi = case.lo.astype(self.dtype), case.hi.astype(self.dtype)
+        up, down = np.nextafter(lo, hi), np.nextafter(hi, lo)
+        wide = up < down
+        return (np.where(wide, up, lo).astype(np.float64),
+                np.where(wide, down, hi).astype(np.float64))
+
+    def _cases(self, x):
+        """The cases whose box holds x with tolerance 0, compared in the input type (the
+        scoring's: NumPy 2 compares a float32 input with the bound rounded to float32)."""
+        return [k for k, c in enumerate(self.prop.cases)
+                if np.all(x >= c.lo.astype(self.dtype)) and np.all(x <= c.hi.astype(self.dtype))]
+
+    def _net(self):
+        """The network in float64 (OnnxNetwork), loaded or cast once."""
+        if self._float64 is None:
+            import torch
+
+            from .onnx_network import OnnxNetwork
+
+            if self._network is None:
+                self._float64 = OnnxNetwork.load(self.onnx_path, dtype=torch.float64)
+            else:
+                self._float64 = self._network.cast(dtype=torch.float64, device="cpu")
+        return self._float64
+
+    def _forward(self, x):
+        """The float64 outputs (B, m) of the rows x (B, n), in chunks."""
+        import torch
+
+        net, out = self._net(), []
+        with torch.no_grad():
+            for k in range(0, len(x), REPAIR_CHUNK):
+                out.append(net(torch.from_numpy(np.asarray(x[k:k + REPAIR_CHUNK],
+                                                           dtype=np.float64))).numpy())
+        return np.concatenate(out).reshape(len(x), -1)
+
+
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 CORRECT = "correct"
@@ -90,6 +264,23 @@ WRONG_SHAPE = "wrong_shape"
 UNSUPPORTED = "unsupported"
 
 COUNTEREXAMPLE_ATOL = 1e-4  # the scoring's input tolerance (Settings.COUNTEREXAMPLE_ATOL)
+
+# The robust margin of a row (RobustWitness): need_i = max(ROBUST_TAU s_i, ROBUST_SPREAD spread_i).
+# 1e-6 of the row's terms is 8 float32 roundings (2^-23 relative) of them, and 4 times the largest
+# difference of onnxruntime's optimized and unoptimized replays on soundnessbench_2026 (2.4e-7 on
+# outputs of 1 to 13; witnesses 1.5e-7 deep there failed on another CPU). The spread covers
+# networks of a larger float32 error than that: 4 times their replays' difference from float64
+# (up to 1.7e-4 of s_i on ml4acopf_2024, whose witnesses are 6e-3 deep). Of 1175 sat witnesses of
+# polytope properties of one VNN-COMP 2026 run, this rejects 22 of soundnessbench_2026's 42 (whose
+# planted unsafe sets are about 1e-5 deep at most) and no other; 1e-5 would reject 38 of them and
+# 3 others
+ROBUST_TAU = 1e-6
+ROBUST_SPREAD = 4.0
+# The repair: a quick push only, then the search again (the attack goes on from its own points)
+REPAIR_STEPS = 40  # projected gradient steps of a repair at most
+REPAIR_SHARE = 0.05  # of the instance's time that the repairs may take in all, and of the time left
+REPAIR_FIRST_STEP = 1e-3  # of the box's width, the first step of a repair
+REPAIR_CHUNK = 8  # points per float64 forward pass
 
 ASSIGNMENT_HEADER = re.compile(r"^(\S+)\s+(\S+)\s+\[([0-9,\s]*)\]$")
 
@@ -154,6 +345,37 @@ def _session_v2(onnx_path):
     return ort.InferenceSession(
         _model_bytes(onnx_path), options, providers=["CPUExecutionProvider"]
     )
+
+
+@functools.lru_cache(maxsize=2)
+def _session_unoptimized(onnx_path):
+    """The scoring's 1.0 session without graph optimizations (no fused kernels): another rounding
+    of the same network, as another CPU or onnxruntime build may give."""
+    import onnxruntime as ort
+
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 12
+    options.inter_op_num_threads = 12
+    options.enable_cpu_mem_arena = False
+    options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+    return ort.InferenceSession(
+        _model_bytes(onnx_path), options, providers=["CPUExecutionProvider"]
+    )
+
+
+def _need(A, ys, rows):
+    """(s, need, exact) of the rows of A y <= b in the replays ys with the values rows: s_i =
+    max(1, |A_i| |y|) (the scoring's replay), need_i = max(ROBUST_TAU s_i, ROBUST_SPREAD
+    spread_i), and whether a row has one value in all replays (exact, then no margin needed)."""
+    scale = np.maximum(1.0, np.abs(A) @ np.abs(ys["ort"]))
+    exact = np.ones(len(scale), dtype=bool)
+    spread = np.zeros(len(scale))
+    reference = rows.get("float64", rows["ort"])
+    for r in rows.values():
+        spread = np.maximum(spread, np.abs(r - reference))
+        exact &= r == reference
+    exact &= reference <= 0.0
+    return scale, np.maximum(ROBUST_TAU * scale, ROBUST_SPREAD * spread), exact
 
 
 def _io_v1(onnx_path):
