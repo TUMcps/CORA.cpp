@@ -415,6 +415,15 @@ bound and only the order in which the open boxes are taken; the verdict is unsat
 queue is empty, whatever the order. The 8 sample rows go from 3 sat and 5 unknown to 3 sat and
 5 unsat.
 
+yolo_2023 (TinyYOLO, 8099 of 8112 inputs moved) takes crown-bab on plain CROWN's layer bounds
+(`refinement_method` crown-bab, `crown_bab_search`, `native_conv`, `relu_bab_crown_iterations` 0).
+Under the per-set memory budget the input-split zonotope keeps 31 input generators and no error
+slot, so its root margin is about -3e5 and no box is ever verified (final VNN-COMP'26 run: 72 of 72
+unknown). CROWN's layer bounds of the root take about 27 s and decide most instances there: 10 of
+13 sampled dev instances of seed 1001 unsat in about 30 s each, none before. Alpha-CROWN's steps on
+the layer bounds (20 or 5) take the whole 300 s, and `crown_bab_fsb` 4, `crown_bab_steps` 10 or
+slope steps for 0.15 of the time close none of the other three (root margins -2.4 to -0.2).
+
 - **PGD** (CORA's `computePGDAttack`): per box `pgd_restarts` samples (as many as the memory budget
   holds), the center first, sign steps of `pgd_step_size` times the box radius on the objective (per
   polytope the violated rows' excess plus a tenth of the worst row, the best polytope of the case),

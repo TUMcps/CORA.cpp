@@ -343,6 +343,13 @@ NnVerifyOptions vnncomp_options(const std::string &category) {
         o.crown_bab_search = true;
         o.native_conv = true;
     }
+    // yolo: crown-bab on plain CROWN's layer bounds (input-split zonotopes keep too few generators)
+    if (name == "yolo") {
+        o.refinement_method = "crown-bab";
+        o.crown_bab_search = true;
+        o.native_conv = true;
+        o.relu_bab_crown_iterations = 0;
+    }
     if (name == "vit") o.relu_bab_crown_iterations = 0; // plain CROWN's layer bounds at the root
     if (name == "tinyimagenet") o.relu_bab_init_gens = 256; // the root net within the GPU's memory
     return o;
