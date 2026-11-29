@@ -197,6 +197,22 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(result.status, "sat")
         check, why = counterexample.check_counterexample(path, prop, result.counterexample)
         self.assertEqual(check, counterexample.CORRECT, why)
+        # large groups (mscn_2048d_dual's) built one at a time when verified: the same verdicts
+        lazy = nn_verify.LAZY_PARTS_BYTES
+        nn_verify.LAZY_PARTS_BYTES = 0
+        try:
+            for rhs, want in ((bound, "unsat"), (-bound, "sat")):
+                prop = write(rhs)
+                instance = nn_verify.load(path, prop)
+                self.assertIsInstance(instance.parts[1][0], nn_verify._LazyPart)
+                result = nn_verify.verify(instance, 30, cora.vnncomp_options("test"))
+                self.assertEqual(result.status, want)
+                if want == "sat":
+                    check, why = counterexample.check_counterexample(path, prop,
+                                                                     result.counterexample)
+                    self.assertEqual(check, counterexample.CORRECT, why)
+        finally:
+            nn_verify.LAZY_PARTS_BYTES = lazy
 
 
 class SeveralNetworks(unittest.TestCase):

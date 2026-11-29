@@ -1194,6 +1194,14 @@ class OnnxNetwork:
                 bias = net._run(op, [zero] + args[1:], attrs)
                 # a row times a constant matrix: its weights (vggnet16's 25088 x 4096 at once)
                 lin = _constant_matrix(op, args, attrs, shape)
+                rows = _row_matmul(op, args, shape)
+                if lin is None and rows is not None and size * bias.numel() > ROW_MATMUL_ENTRIES:
+                    # the rows of a value (1, K, d) times B (d, m), whose matrix would be K copies
+                    # of B on its diagonal (mscn_2048d's sets: 12288 x 12288 per layer): the rows
+                    # as the pixels of a (d, K, 1) image (a gather), a 1 x 1 convolution, back
+                    src, maps = single(expr).terms[0]
+                    chain[outs[0]] = _Expr(out_shape, [(src, maps + rows(bias.reshape(-1)))])
+                    continue
                 if lin is None:
                     lin = _chunked_images(
                         lambda unit, op=op, args=args, attrs=attrs: net._run_batched(
@@ -1293,6 +1301,11 @@ class _NotAChain(Exception):
 JOINED_INPUT = "cora/inputs"  # the flat input of a network of several inputs (their entries joined)
 
 MAX_PRODUCT = 4096  # entries of a product of two values at most (its maps are dense)
+
+# entries of the matrix of a MatMul of a value's rows at most (mscn_128d's, at most 768 squared,
+# and vit's stay dense): beyond, a 1 x 1 convolution of the rows (mscn_2048d's 4096, 6144 and 12288
+# squared, 0.1 to 1.2 GB each; ten groups of cases of the dual network were 45 GB)
+ROW_MATMUL_ENTRIES = 2**23
 
 UNIT_VECTOR_CHUNK = 2**22  # entries of unit vectors per batch of a Gemm's or a MatMul's matrix
 
@@ -1394,6 +1407,28 @@ def _constant_matrix(op, args, attrs, shape):
     if not torch.isfinite(B).all():  # 0 * inf of the unit vectors is nan, not the weight
         return None
     return B.to(torch.float64).T.contiguous()
+
+
+def _row_matmul(op, args, shape):
+    """For a MatMul of a value (1, K, d) by a constant B (d, m): a function of the image of zero
+    (K m,) to its maps, a gather of the value as the image (d, K, 1) (entry (k, c) to (c, k)), the
+    1 x 1 convolution of the kernel B' (m, d, 1, 1), and a gather back to (1, K, m) with the
+    image of zero as bias; None for another node or shape."""
+    B = args[1] if len(args) > 1 else None
+    if (op != "MatMul" or len(shape) != 3 or shape[0] != 1 or B is None or B.dim() != 2
+            or B.shape[0] != shape[2] or not bool(torch.isfinite(B).all())):
+        return None
+    K, d, m = shape[1], shape[2], B.shape[1]
+
+    def maps(bias):
+        to_image = torch.arange(K * d).reshape(K, d).T.reshape(-1)
+        to_rows = torch.arange(m * K).reshape(m, K).T.reshape(-1)
+        kernel = B.to(torch.float64).T.reshape(m, d, 1, 1)
+        conv = _conv(kernel, torch.zeros(m, dtype=torch.float64), (1, d, K, 1), {}, (1, m, K, 1))
+        return [_gather(to_image.tolist(), K * d, torch.zeros(K * d)), conv,
+                _gather(to_rows.tolist(), m * K, bias.to(torch.float64))]
+
+    return maps
 
 
 def _chunked_images(image, size, shape, rows):

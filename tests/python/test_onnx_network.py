@@ -562,6 +562,17 @@ class Gaps(unittest.TestCase):
         (grad,) = torch.autograd.grad(net(xt).sum(), xt)
         self.assertGreater(float(grad.abs().sum()), 0.0)
 
+    def test_wide_rows_as_a_convolution(self):
+        # mscn_2048d's wide sets: a MatMul of rows as a 1 x 1 convolution, equal to the graph
+        m = rows_net()
+        net = OnnxNetwork(m, dtype=torch.float64)
+        layers, acts = net._lower_structured()
+        self.assertEqual(sum(1 for la in layers if "conv2d" in la), 1)
+        self.assertFalse(any("W" in la and la["W"].numel() > 2**23 for la in layers))
+        x = torch.as_tensor(RNG.uniform(-1, 1, (3, net.num_inputs)))
+        np.testing.assert_allclose(np.asarray(cora.NeuralNetwork(layers, acts).evaluate(x)),
+                                   net(x).numpy(), rtol=1e-10, atol=1e-10)
+
     def test_text_is_no_model(self):
         # a saved download log in place of the model says so, gzipped or not
         import gzip
@@ -1175,6 +1186,21 @@ def leaky_net(dense=False, alpha=0.1):
     init = {"Wc": weight(2, 1, 3, 3), "bc": weight(2), "Wc2": weight(2, 2, 2, 2), "bc2": weight(2),
             "W": weight(2, 18), "b": weight(2)}
     return model(nodes, [("x", [1, 1, 4, 4])], [("y", [1, 2])], init)
+
+
+def rows_net():
+    """mscn's set of K = 3 rows of 1500 features: MatMul (1500, 1100), Add, Relu, MatMul (1100, 2)
+    per row, ReduceSum over the rows (the first MatMul's matrix 3300 x 4500, above 2^23)."""
+    nodes = [
+        helper.make_node("MatMul", ["x", "W1"], ["h"]),
+        helper.make_node("Add", ["h", "b1"], ["a"]),
+        helper.make_node("Relu", ["a"], ["r"]),
+        helper.make_node("MatMul", ["r", "W2"], ["o"]),
+        helper.make_node("ReduceSum", ["o", "axes"], ["y"], keepdims=0),
+    ]
+    init = {"W1": weight(1500, 1100) / 30, "b1": weight(1100), "W2": weight(1100, 2),
+            "axes": np.array([1], np.int64)}
+    return model(nodes, [("x", [1, 3, 1500])], [("y", [1, 2])], init)
 
 
 def resize_net():

@@ -62,6 +62,21 @@ vnnlib file ─> cora.vnnlib.Property: cases = input box + union of polytopes {y
   over its window (a grouped convolution of the differences, a ReLU, a gather plus a residual
   convolution of the second items, per round). What does not lower, or what C++ refuses, is
   `unknown` at once with the reason, before the property is read.
+- **The 2026 graphs (smart_turn, cctsdb_yolo, collins_aerospace, mscn_2048d_dual).** A graph of
+  several inputs takes them joined, flat, in the graph's order (as VNN-LIB 2.0 declares them and
+  the scoring feeds them): each input is a Slice of the joined one, reshaped; the property's box
+  is the product of the inputs' boxes, the counterexample gives each input its own block. A Slice
+  or Gather of an input without a batch axis (cctsdb's image and patch in one vector) is a gather.
+  LeakyRelu of slope `a` in [0, 1] is `relu((1 - a) x) + a x` exactly: a ReLU layer of the scaled
+  value and a residual, so every bounding, relaxation and split of the ReLU bounds it, as tight as
+  its own chord and lines. A padded MaxPool (YOLOv5's SPPF; no dilation, pads below the kernel)
+  pads by copies of the edge, a gather, whose windows keep their maximum; Resize (nearest,
+  asymmetric, floor, integer scales) is a gather. QuantizeLinear, DequantizeLinear, Erf and Sqrt
+  run (smart_turn's quantized network), but do not lower. A MatMul of the rows `(1, K, d)` of a
+  value by `B (d, m)` whose matrix (K copies of B on its diagonal) exceeds 2^23 entries is a 1 x 1
+  convolution of the rows (mscn_2048d's sets: 12288 squared, 1.2 GB, before), and the groups of a
+  folded property whose layers exceed 2 GiB are built one at a time as they are verified. A file
+  of text in place of the model (a saved download log) is "not an ONNX model (looks like text)".
 - **Products (Phase 4).** A product of two values (lsnc_relu's Lyapunov terms `x P x`) lowers to
   a layer of `Activation::product`: a dense map to `[a; b]`, the product `[a o b; 0]`, a dense map
   that takes the first half (at most 4096 entries). A difference of branches takes `-I`, a

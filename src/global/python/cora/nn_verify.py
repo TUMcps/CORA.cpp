@@ -112,8 +112,23 @@ def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
         except (ValueError, TypeError, RuntimeError, NotImplementedError) as error:
             return None, f"the C++ network refuses a layer: {error}"
 
+    def make(part, lowered, network=None):
+        # the part's C++ network (or the one built), the output Softmax as exp and 1 / sum for a
+        # property of the probabilities themselves
+        network, why = build(*lowered) if network is None else (network, "")
+        if network is not None and part.dropped_softmax and not _compares_outputs(prop):
+            lowered, why = part.layers()
+            network, why = build(*lowered) if lowered else (None, why)
+        return network, why
+
+    # groups whose networks together are large (mscn_2048d_dual's ten of 1 to 1.6 GB): the first
+    # network now, each other one when it is verified (_LazyPart), so one at a time takes memory
+    lazy = len(groups) > 1 and sum(_lowered_bytes(g[2]) for g in groups) > LAZY_PARTS_BYTES
     text, prop, parts = "", None, []
     for cases, part, lowered in groups:
+        if lazy and parts:
+            parts.append((_LazyPart(make, part, lowered), cases))
+            continue
         network, why = build(*lowered)
         if network is not None and prop is None:
             text = read_text(vnnlib_path)
@@ -125,10 +140,8 @@ def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
             if any(c.relations for c in prop.cases):
                 # input constraints that relate inputs: the network behind their InputMap
                 return _load_joint(str(onnx_path), text, backend, device)
-        if network is not None and part.dropped_softmax and not _compares_outputs(prop):
-            # the probabilities themselves: the output Softmax as exp and 1 / sum
-            lowered, why = part.layers()
-            network, why = build(*lowered) if lowered else (None, why)
+        if network is not None:
+            network, why = make(part, lowered, network)
         if network is None:
             return Instance(str(onnx_path), None, why, None, "")
         parts.append((network, cases))
@@ -207,8 +220,15 @@ def _verify_parts(instance, timeout, options):
     deadline = time.monotonic() + timeout
     status, stats, note, x, y = "unsat", {}, "", None, None
     for k, (network, cases) in enumerate(parts):
+        if isinstance(network, _LazyPart):
+            # built now, released after its verify (the next one reuses the memory)
+            network, why = network.build()
+            if network is None:
+                status, note = "unknown", why
+                continue
         share = max(0.0, deadline - time.monotonic()) / (len(parts) - k)
         out = _verify_cases(instance.prop, network, cases, share, options, confirm)
+        network = None
         for key, value in out["stats"].items():
             stats[key] = _joined(key, stats.get(key), value)
         note = out["note"] or note
@@ -251,6 +271,7 @@ def _verify_cases(prop, network, cases, timeout, options, confirm):
 
 
 FOLDABLE = ("of two values", "Div by a value")  # refusals that fixed inputs may lift
+LAZY_PARTS_BYTES = 2**31  # the folded groups' layers beyond which each is built when verified
 # a property folded in groups: input generators for its free inputs only, 10 error slots per
 # layer (of up to 768 neurons), batches of up to 4096 boxes; mscn_128d's 3800 cases unsat in 27 s
 # against unknown at 50 s with all slots and 1024 (each box 1 to 3 free inputs); pensieve_big (not
@@ -304,6 +325,32 @@ def _folded(net, vnnlib_path):
             return None
         out.append((cases, folded, lowered))
     return out
+
+
+class _LazyPart:
+    """A group of cases whose C++ network is built when it is verified (make(part, lowered):
+    (network, why)), so that the groups' networks do not take the memory at once."""
+
+    def __init__(self, make, part, lowered):
+        self.make, self.part, self.lowered = make, part, lowered
+
+    def build(self):
+        """(network, why) of the group, as load builds the first one."""
+        return self.make(self.part, self.lowered)
+
+
+def _lowered_bytes(lowered):
+    """The bytes of the tensors of lowered layers (OnnxNetwork.layers), the residuals' maps too."""
+
+    def one(layer):
+        if layer is None:
+            return 0
+        if not isinstance(layer, dict):
+            return sum(t.numel() * t.element_size() for t in layer)
+        tensors = sum(v.numel() * v.element_size() for v in layer.values() if torch.is_tensor(v))
+        return tensors + sum(one(r["map"]) for r in layer.get("residuals", ()))
+
+    return sum(one(layer) for layer in lowered[0])
 
 
 def _compares_outputs(prop):
