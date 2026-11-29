@@ -80,7 +80,7 @@ def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
     # the network first: one the C++ verifier cannot take is unknown without reading the property
     try:
         net = OnnxNetwork.load(onnx_path)
-    except (ValueError, NotImplementedError) as error:  # a graph of several inputs
+    except (ValueError, NotImplementedError) as error:  # no model (text), an operator it cannot run
         return Instance(str(onnx_path), None, str(error), None, "")
     lowered, why = net.layers(drop_output_softmax=True)
     groups = [(None, net, lowered)]

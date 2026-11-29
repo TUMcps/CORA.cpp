@@ -19,10 +19,11 @@ See also: cora.vnnlib, cora.nn_verify, docs/nn_verification.md
 
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
-Last update:   24-November-2026
+Last update:   29-November-2026 (several inputs, LeakyRelu, wide rows as convolutions)
 Reviewed:      ---
 """
 
+import codecs
 import gzip
 import math
 
@@ -1456,13 +1457,34 @@ def _add_bias(layer, delta):
 
 
 def _load_model(path):
-    """The ModelProto of an .onnx or .onnx.gz file."""
+    """The ModelProto of an .onnx or .onnx.gz file; a file of text (a saved download log in place
+    of the model) is a ValueError that says so."""
     import onnx
+    from google.protobuf.message import DecodeError
 
-    if str(path).endswith(".gz"):
-        with gzip.open(path, "rb") as stream:
-            return onnx.load_model_from_string(stream.read())
-    return onnx.load(str(path))
+    try:
+        if str(path).endswith(".gz"):
+            with gzip.open(path, "rb") as stream:
+                return onnx.load_model_from_string(stream.read())
+        return onnx.load(str(path))
+    except DecodeError:
+        if looks_like_text(path):
+            raise ValueError(f"not an ONNX model (looks like text): {path}") from None
+        raise
+
+
+def looks_like_text(path, size=4096):
+    """Whether the first bytes of a file (gunzipped) are printable UTF-8 text, which no
+    serialized ONNX model is (it starts with binary field tags)."""
+    opener = gzip.open if str(path).endswith(".gz") else open
+    with opener(path, "rb") as stream:
+        head = stream.read(size)
+    try:
+        # (incremental: a multi-byte character cut at the end of the head is no error)
+        text = codecs.getincrementaldecoder("utf-8")().decode(head, final=False)
+    except UnicodeDecodeError:
+        return False
+    return bool(text) and all(c.isprintable() or c in "\n\r\t" for c in text)
 
 
 def _attributes(node):

@@ -15,7 +15,7 @@ equal the graph; ReluSplitter's pairs relu(t), relu(-t) merge into the next laye
 
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
-Last update:   24-November-2026
+Last update:   29-November-2026
 Reviewed:      ---
 """
 
@@ -454,6 +454,20 @@ class Loading(unittest.TestCase):
         m = model([helper.make_node("Erf", ["x"], ["y"])], [("x", [1, 2])], [("y", [1, 2])], {})
         with self.assertRaisesRegex(NotImplementedError, "Erf"):
             OnnxNetwork(m)(torch.zeros(1, 2))
+
+
+class Gaps(unittest.TestCase):
+    def test_text_is_no_model(self):
+        # a saved download log in place of the model says so, gzipped or not
+        import gzip
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, opener in (("net.onnx", open), ("net.onnx.gz", gzip.open)):
+                path = os.path.join(tmp, name)
+                with opener(path, "wt") as out:
+                    out.write("--2026-06-08 15:03:00--  https://example.org/download\n" * 50)
+                with self.assertRaisesRegex(ValueError, "not an ONNX model \\(looks like text\\)"):
+                    OnnxNetwork.load(path)
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

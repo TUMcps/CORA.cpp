@@ -556,6 +556,10 @@ def write_set(args, work, rows):
         shutil.rmtree(os.path.join(base, version), ignore_errors=True)
     # a network the source tree lacks (nn4sys' mscn_2048d_dual, a file share): left out
     missing = sorted({o for o, _, _ in rows if not os.path.exists(os.path.join(work, o))})
+    # a network that is text (a saved download log in place of the model): refused, as the loader
+    for onnx in sorted({o for o, _, _ in rows} - set(missing)):
+        if cora.onnx_network.looks_like_text(os.path.join(work, onnx)):
+            raise SystemExit(f"not an ONNX model (looks like text): {os.path.join(work, onnx)}")
     for onnx, prop, timeout in rows:
         if onnx in missing:
             continue
