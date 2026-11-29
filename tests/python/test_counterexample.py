@@ -5,11 +5,13 @@ whose output misses the unsafe set is SPEC_NOT_VIOLATED, one 5e-5 outside the in
 CORRECT_UP_TO_TOLERANCE and 1e-2 outside SPEC_NOT_VIOLATED; a float32 input on the bound rounded
 to float32 passes (0.7 rounds down: the scoring compares in float32); malformed and empty texts. With
 VNNCOMP_SCORING set to vnncomp2026_results/SCORING (and its requirements installed), every case is
-also checked by the official code, which must agree.
+also checked by the official code, which must agree. The robust check (RobustWitness): a deep
+witness passes unchanged, one on the threshold (with rounding) is repaired deeper, one at the
+network's maximum is rejected, and rows without rounding need no margin.
 
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
-Last update:   ---
+Last update:   29-November-2026
 Reviewed:      ---
 """
 
@@ -18,6 +20,7 @@ import os
 import pathlib
 import sys
 import tempfile
+import time
 import unittest
 
 
@@ -131,6 +134,79 @@ class Write(unittest.TestCase):
         # every value parses back to the same float32
         values = [float(v.split()[1].rstrip(")")) for v in v1.splitlines()]
         np.testing.assert_array_equal(np.float32(values), np.concatenate([x, y]))
+
+
+class Robust(unittest.TestCase):
+    """The robust check of a witness (RobustWitness): kept, repaired, rejected, exact rows."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        self.onnx = os.path.join(self.dir.name, "net.onnx")
+        network(self.onnx)
+
+    def witness(self, x, threshold, hi=1.0):
+        """The RobustWitness of the property Y_0 >= threshold on [0, hi]^2, the property's file
+        and the counterexample text of x (onnxruntime's output)."""
+        text = prop_text(0.0, hi, threshold)
+        path = os.path.join(self.dir.name, f"p{threshold!r}.vnnlib")
+        with open(path, "w") as out:
+            out.write(text)
+        prop = parse_vnnlib(text, 2, 2)
+        rw = ce.RobustWitness(self.onnx, prop)
+        x = np.asarray(x, np.float32)
+        content = ce.write_counterexample(x, rw.outputs(x)["ort"], prop)
+        return rw, path, content
+
+    def replayed(self, x):
+        """Onnxruntime's y_0 of x."""
+        sess = ce._session_v1(self.onnx)
+        return float(sess.run(None, {"x": np.asarray(x, np.float32)[None]})[0][0, 0])
+
+    def test_robust_unchanged(self):
+        x = np.float32([0.3, 0.2])
+        rw, path, content = self.witness(x, self.replayed(x) - 0.125)
+        xw, y, verdict = rw.check(x)
+        self.assertTrue(verdict["robust"], verdict)
+        self.assertEqual(set(verdict["margins"]), {"ort", "ort_no_opt", "float64"})
+        self.assertTrue(all(m <= -0.1 for m in verdict["margins"].values()), verdict)
+        # the written input and the scoring's outputs, unchanged
+        np.testing.assert_array_equal(xw, x)
+        np.testing.assert_array_equal(y, rw.outputs(x)["ort"].astype(np.float32))
+        self.assertEqual(ce.check_counterexample(self.onnx, path, content)[0], ce.CORRECT)
+
+    def test_exact_rows(self):
+        # 0.5 + 2 0.25 + 0.25 is exact in float32: y_0 on the threshold in every replay is robust
+        x = np.float32([0.5, 0.25])
+        rw, _, _ = self.witness(x, self.replayed(x))
+        self.assertTrue(rw.check(x)[2]["robust"])
+
+    def test_marginal_repaired(self):
+        # y_0 of (0.3, 0.2) rounds in float32: on the threshold CORRECT, not robust, repaired nearby
+        x = np.float32([0.3, 0.2])
+        rw, path, content = self.witness(x, self.replayed(x))
+        self.assertEqual(ce.check_counterexample(self.onnx, path, content)[0], ce.CORRECT)
+        verdict = rw.check(x)[2]
+        self.assertFalse(verdict["robust"], verdict)
+        found = rw.repair(x, time.monotonic() + 10)
+        self.assertIsNotNone(found)
+        xr, yr, verdict = found
+        self.assertTrue(verdict["robust"], verdict)
+        self.assertTrue(all(m <= -ce.ROBUST_TAU for m in verdict["margins"].values()), verdict)
+        self.assertTrue(np.all((xr > 0) & (xr < 1)))
+        self.assertLess(np.abs(xr - x).max(), 0.1)
+        np.testing.assert_array_equal(yr, rw.outputs(xr)["ort"].astype(np.float32))
+        text = ce.write_counterexample(xr, yr, rw.prop)
+        self.assertEqual(ce.check_counterexample(self.onnx, path, text)[0], ce.CORRECT)
+
+    def test_marginal_rejected(self):
+        # y_0 is largest at the corner (0.7, 0.7) of [0, 0.7]^2: no deeper point, rejected
+        hi = 0.7
+        x = np.float32([hi, hi])
+        rw, path, content = self.witness(x, self.replayed(x), hi=hi)
+        self.assertEqual(ce.check_counterexample(self.onnx, path, content)[0], ce.CORRECT)
+        self.assertFalse(rw.check(x)[2]["robust"])
+        self.assertIsNone(rw.repair(x, time.monotonic() + 10))
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

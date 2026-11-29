@@ -25,7 +25,8 @@ NeuralNetwork (dense layers) + NnProperty (boxes, unsafe polytopes A y <= b) + c
   the bound rounded to float32.
 - **Counterexamples:** every candidate with a loss at most 0 goes through the `confirm` callback, the
   least loss first, at most `max_candidates` per step. From Python it is the scoring's check
-  (onnxruntime, then VNN-COMP's checker of the written counterexample); in C++ without one, the
+  (onnxruntime, then VNN-COMP's checker of the written counterexample, then the robust check of
+  [Counterexamples and their check](#counterexamples-and-their-check)); in C++ without one, the
   float64 output of the network. Only a confirmed point is `sat`.
 - **Backends:** everything is written on `Tensor`, so the verifier runs on every backend: lean (the
   oracle's arithmetic, float64 only: the oracle tests), eigen (the CPU) and torch (batched, any
@@ -796,7 +797,38 @@ is `unsat`; with `drop_dummy_duplicates` off some are.
 - **Dtypes:** NumPy 2 compares a float32 scalar with a Python float in float32. In VNN-LIB 1.0 the input
   bounds are therefore compared in float32 and the rows `A·y` in float64. In 2.0 every comparison is
   in the variables' float32.
-- **When a sat counts:** our `sat` is written only for a `CORRECT` check.
+- **When a sat counts:** our `sat` is written only for a `CORRECT` check that is also robust (below).
+
+**Robust witnesses.** onnxruntime's float32 outputs depend on the CPU's kernels (AVX-512 or AVX2,
+fused graphs or not), so a witness within a few roundings of a face of its polytope can be `CORRECT`
+on one machine and `spec_not_violated` on the scorer's (soundnessbench_2026: witnesses 1.5e-7 and
+4e-10 deep failed on another CPU). `cora.counterexample.RobustWitness` checks a `CORRECT` witness of a
+polytope property (VNN-LIB 1.0, or 2.0 of one network) once more, on the input as written (its
+decimals parsed back), in three replays: onnxruntime with all graph optimizations (the scoring's
+session, whose outputs are written), onnxruntime without any (`ORT_DISABLE_ALL`), and the network in
+float64 (`OnnxNetwork`). The input must lie in a case's box with tolerance 0 and one polytope of that
+case must hold in all three, every row with the margin `A_i y - b_i <= -need_i`:
+
+- `need_i = max(ROBUST_TAU s_i, ROBUST_SPREAD spread_i)`, `s_i = max(1, |A_i| |y|)` the size of the
+  row's terms, `spread_i` the largest difference of a float32 replay's row from the float64 one;
+- `ROBUST_SPREAD = 4`: 4 times the network's own float32 error (up to 8e-7 of `s_i` on soundnessbench_2026,
+  1.7e-4 on ml4acopf_2024);
+- `ROBUST_TAU = 1e-7`: a floor of about one float32 rounding of the row's terms, where the replays
+  happen to agree;
+- a row with one value in all three replays (no rounding: sat_relu's 0/1 values, a ReLU's 0) needs no
+  margin.
+
+Of one run's 1175 sat witnesses of polytope properties, this rejects 15, all of soundnessbench_2026
+(of 42; its planted unsafe sets are at most about 1e-5 deep), among them the two that failed on
+another CPU. A floor of `1e-6` would reject 22, `1e-5` 41. A witness
+short of the margin gets a quick repair (`RobustWitness.repair`): at most 40 steps of projected
+gradient descent from it in the float64 network, on the hinge of the rows short of twice their need,
+inside the box one float32 rounding off its faces, within 5% of the time left and 5% of the
+instance's time for all repairs. A repaired witness that passes the check again (and the scoring's
+check) is written in place of the attack's; otherwise the candidate is dropped and the search goes
+on, its next `CORRECT` candidate checked the same way, `unknown` at the deadline. A robust witness is
+written as before, byte for byte. Properties of several networks or nonlinear ones keep their own
+checks.
 
 `write_counterexample` writes VNN-LIB 1.0 (`((X_i v) … (Y_j v))`) or 2.0 (a `X float32 [1, 5]` header
 per variable, one value per line). Every value is the shortest decimal that parses back to the same float32.

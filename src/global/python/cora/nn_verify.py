@@ -5,13 +5,13 @@ instance is an ONNX network and a VNN-LIB property, loaded once: the network low
 layers of a cora.NeuralNetwork (cora.onnx_network), the property's input boxes and unsafe
 polytopes stacked (cora.vnnlib), and the scoring's counterexample check, which C++ calls back for
 every candidate (onnxruntime on the float32 point, then VNN-COMP's own check of the written
-counterexample). A network that C++ cannot take is "unknown" at once, with the reason, and its
-property is not read. The options are cora.NnVerifyOptions; cora.vnncomp_options(category) gives
-the preset. A VNN-LIB 2.0 property of several networks (the network field "[('f', 'a.onnx'),
-('g', 'b.onnx')]") or of related inputs is verified on one joint network (cora.joint_network), its
-counterexample checked on the original networks and property; a 2.0 property that is no union of
-output polytopes (products, inputs compared with outputs) by the branch and bound of
-cora.nonlinear_property.
+counterexample, then its robust check, cora.counterexample.RobustWitness, which may repair it). A
+network that C++ cannot take is "unknown" at once, with the reason, and its property is not read.
+The options are cora.NnVerifyOptions; cora.vnncomp_options(category) gives the preset. A VNN-LIB
+2.0 property of several networks (the network field "[('f', 'a.onnx'), ('g', 'b.onnx')]") or of
+related inputs is verified on one joint network (cora.joint_network), its counterexample checked on
+the original networks and property; a 2.0 property that is no union of output polytopes
+(products, inputs compared with outputs) by the branch and bound of cora.nonlinear_property.
 
 Syntax:   instance = load("net.onnx", "prop.vnnlib")
           instance = load("[('f', 'a.onnx'), ('g', 'b.onnx')]", "pair.vnnlib")
@@ -21,7 +21,8 @@ See also: cora.onnx_network, cora.vnnlib, cora.counterexample, cora.joint_networ
 
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
-Last update:   29-November-2026 (several inputs, large folded groups one at a time)
+Last update:   29-November-2026 (several inputs, large folded groups one at a time, robust
+               counterexamples)
 Reviewed:      ---
 """
 
@@ -66,6 +67,7 @@ class Instance:
     merged_relu_pairs: int = 0  # the ReLU pairs folded into linear maps (OnnxNetwork.layers)
     joint: object = None  # the _Joint of a property of several networks or related inputs
     nonlinear: object = None  # (NonlinearProperty, (layers, activations)) beyond output polytopes
+    onnx_net: object = None  # the OnnxNetwork of the file, for the robust counterexample check
 
 
 def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
@@ -146,7 +148,8 @@ def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
             return Instance(str(onnx_path), None, why, None, "")
         parts.append((network, cases))
     return Instance(str(onnx_path), parts[0][0], "", prop, text, backend,
-                    parts if len(parts) > 1 else None, getattr(net, "merged_relu_pairs", 0))
+                    parts if len(parts) > 1 else None, getattr(net, "merged_relu_pairs", 0),
+                    onnx_net=net)
 
 
 def choose_backend(layers, device="cpu", activations=()):
@@ -218,6 +221,7 @@ def _verify_parts(instance, timeout, options):
     parts = sorted(instance.parts or [(instance.network, None)],
                    key=lambda p: 0 if p[1] is None else len(p[1]))
     deadline = time.monotonic() + timeout
+    confirm.deadline, confirm.timeout = deadline, timeout
     status, stats, note, x, y = "unsat", {}, "", None, None
     for k, (network, cases) in enumerate(parts):
         if isinstance(network, _LazyPart):
@@ -235,10 +239,18 @@ def _verify_parts(instance, timeout, options):
         stats["parts_unsat"] = stats.get("parts_unsat", 0) + (out["status"] == "unsat")
         if out["status"] == "sat":
             status, x, y = "sat", out["x"], out["y"]
+            # a witness that the robust check repaired: the repaired point and its output
+            repaired = getattr(confirm, "repaired", {})
+            key = np.asarray(x, dtype=np.float32).tobytes()
+            if key in repaired:
+                x, y = repaired[key]
             break
         if out["status"] != "unsat":
             status = out["status"]
     stats["bounding"] = f"none ({note})" if note else options.bounding_method
+    for key, value in getattr(confirm, "stats", {}).items():
+        if value:
+            stats[key] = round(value, 3) if isinstance(value, float) else value
     if len(parts) > 1:
         stats["parts"] = len(parts)
     else:
@@ -370,6 +382,11 @@ class _Confirm:
         # each input's name and shape (several: the flat point joins them in the graph's order)
         self.feeds = [(i.name, [d if isinstance(d, int) and d > 0 else 1 for d in i.shape])
                       for i in self.session.get_inputs()]
+        self.deadline, self.timeout = None, 0.0  # the instance's (time.monotonic), its seconds
+        self.repair_seconds = 0.0  # the time of the repairs so far
+        self.robust = None  # the counterexample.RobustWitness, made at the first CORRECT point
+        self.repaired = {}  # {float32 bytes of a candidate: (repaired x, its ORT y)}
+        self.stats = {"robust_checks": 0, "robust_seconds": 0.0, "repairs": 0, "repaired": 0}
 
     def __call__(self, x):
         x = np.asarray(x, dtype=np.float32).reshape(-1)
@@ -383,7 +400,54 @@ class _Confirm:
         result, _ = counterexample.check_counterexample(
             self.instance.onnx_path, None, text, self.instance.vnnlib_text
         )
-        return y.astype(np.float64) if result == counterexample.CORRECT else None
+        if result != counterexample.CORRECT:
+            return None
+        return y.astype(np.float64) if self._robust(x) else None
+
+    def _robust(self, x):
+        """Whether the CORRECT point x passes the robust check (counterexample.RobustWitness), as
+        written or after a short repair (then in self.repaired); a point that fails is dropped
+        and the search goes on, the next CORRECT point checked the same way."""
+        start = time.monotonic()
+        stats = self.stats
+        try:
+            if self.robust is None:
+                self.robust = counterexample.RobustWitness(
+                    self.instance.onnx_path, self.instance.prop, self.instance.onnx_net)
+            stats["robust_checks"] += 1
+            try:
+                verdict = self.robust.check(x)[2]
+            except Exception as error:  # noqa: BLE001  a replay that fails: the scoring's check
+                stats["robust_error"] = f"{type(error).__name__}: {error}"[:200]
+                return True
+            if verdict["robust"]:
+                return True
+            # a quick push deeper from x within a small share of the time left and of the
+            # instance's time (all repairs), then the search again
+            left = max(self.deadline - start, 0.0) if self.deadline is not None else 0.0
+            budget = min(counterexample.REPAIR_SHARE * left,
+                         counterexample.REPAIR_SHARE * self.timeout - self.repair_seconds)
+            if budget <= 0.0:
+                return False
+            stats["repairs"] += 1
+            try:
+                found = self.robust.repair(x, start + budget)
+            except (RuntimeError, ValueError, NotImplementedError, TypeError):
+                found = None  # a graph that the float64 network cannot run: the search again
+            self.repair_seconds += time.monotonic() - start
+            if found is None:
+                return False
+            xr, yr, _ = found
+            text = counterexample.write_counterexample(xr, yr, self.instance.prop)
+            result, _ = counterexample.check_counterexample(
+                self.instance.onnx_path, None, text, self.instance.vnnlib_text)
+            if result != counterexample.CORRECT:
+                return False
+            stats["repaired"] += 1
+            self.repaired[x.tobytes()] = (xr.astype(np.float32), yr)
+            return True
+        finally:
+            stats["robust_seconds"] += time.monotonic() - start
 
 
 # Several networks ------------------------------------------------------------------------------
