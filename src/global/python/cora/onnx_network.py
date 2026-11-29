@@ -14,15 +14,17 @@ Syntax:   net = OnnxNetwork.load("net.onnx", dtype=torch.float32, device="cpu")
           net64 = net.cast(torch.float64)  the same graph in another dtype or on another device
           nn, why = net.to_neural_network()   a cora.NeuralNetwork, or None and the reason
           (layers, acts), why = net.layers()   the same as layer specs and activation names
-Inputs:   path - an .onnx or .onnx.gz file with one input and one output
+Inputs:   path - an .onnx or .onnx.gz file; a network of several inputs takes them joined, flat,
+                 in the graph's order (net.inputs: their names and shapes)
 See also: cora.vnnlib, cora.nn_verify, docs/nn_verification.md
 
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
-Last update:   24-November-2026
+Last update:   29-November-2026 (several inputs, LeakyRelu, wide rows as convolutions)
 Reviewed:      ---
 """
 
+import codecs
 import gzip
 import math
 
@@ -42,25 +44,49 @@ class OnnxNetwork:
 
         graph = model.graph
         self.dtype, self.device = dtype, torch.device(device)
+        self.straight_through = False  # a QuantizeLinear's round as the identity for gradients
         initializers = {i.name: numpy_helper.to_array(i) for i in graph.initializer}
         inputs = [i for i in graph.input if i.name not in initializers]
-        if len(inputs) != 1 or len(graph.output) < 1:
-            raise ValueError(f"OnnxNetwork: one input expected, got {[i.name for i in inputs]}")
+        if not inputs or len(graph.output) < 1:
+            raise ValueError(f"OnnxNetwork: an input expected, got {[i.name for i in inputs]}")
+        # each ONNX input (name, shape), in the graph's order (VNN-LIB 2.0 declares them so)
+        self.inputs = [(i.name, _dims(i)) for i in inputs]
         self.input_name, self.output_name = inputs[0].name, graph.output[0].name
         self.input_shape, self.output_shape = _dims(inputs[0]), _dims(graph.output[0])
         self.input_onnx_dtype = inputs[0].type.tensor_type.elem_type
+        # the constants: float ones in the network's dtype, integer ones (shapes, axes) as int64
+        self.constants = {name: self._tensor(a) for name, a in initializers.items()}
+        self.nodes = []
+        if len(inputs) > 1:
+            # several inputs: one flat input of all of them (without a batch axis), each a Slice
+            # of it reshaped to its shape (smart_turn's audio and video)
+            self.input_name = JOINED_INPUT
+            self.input_shape = [sum(math.prod(shape) for _, shape in self.inputs)]
+            at = 0
+            for name, shape in self.inputs:
+                size, flat = math.prod(shape), f"{JOINED_INPUT}/{name}"
+                self.constants[flat + "/shape"] = torch.tensor(shape, dtype=torch.int64,
+                                                               device=self.device)
+                self.nodes += [("Slice", [JOINED_INPUT], [flat],
+                                {"starts": [at], "ends": [at + size], "axes": [0]}),
+                               ("Reshape", [flat, flat + "/shape"], [name], {})]
+                at += size
         self.num_inputs, self.num_outputs = (
             math.prod(self.input_shape),
             math.prod(self.output_shape),
         )
-        # the constants: float ones in the network's dtype, integer ones (shapes, axes) as int64
-        self.constants = {name: self._tensor(a) for name, a in initializers.items()}
-        self.nodes = []
+        types = {name: a.dtype.name for name, a in initializers.items()}  # before the int64
         for node in graph.node:
             attrs = _attributes(node)
             if node.op_type == "Constant":
-                self.constants[node.output[0]] = self._tensor(numpy_helper.to_array(attrs["value"]))
+                value = numpy_helper.to_array(attrs["value"])
+                self.constants[node.output[0]] = self._tensor(value)
+                types[node.output[0]] = value.dtype.name
                 continue
+            if node.op_type == "QuantizeLinear":
+                # the range of the zero point's type (lost in the int64 constants), uint8 without
+                zero = node.input[2] if len(node.input) > 2 and node.input[2] else None
+                attrs["range"] = QUANTIZED_RANGES[types.get(zero, "uint8")]
             self.nodes += _split_as_slices(node.op_type, list(node.input), list(node.output),
                                            attrs, self.constants)
         self.opset = max(
@@ -244,7 +270,7 @@ class OnnxNetwork:
             if dense or not any(
                 r in why
                 for r in ("joins two", "of two values", "fails to lower", "Softmax", "max_elements",
-                          "Reduce", "Div by a value")
+                          "Reduce", "Div by a value", "LeakyRelu")
             ):
                 return dense, why
         try:
@@ -313,6 +339,33 @@ class OnnxNetwork:
 
     def _op_Cube(self, a, _):  # Pow(x, 3) as the loader names it (_split_as_slices)
         return a[0] * a[0] * a[0]
+
+    def _op_Erf(self, a, _):
+        return torch.erf(a[0])
+
+    def _op_Sqrt(self, a, _):
+        return torch.sqrt(a[0])
+
+    def _op_QuantizeLinear(self, a, attrs):
+        # saturate(round(x / scale) + zero point), round half to even, the range of the zero
+        # point's type (the loader's "range": uint8 without one); kept as floats of the network's
+        # dtype (the integers are exact), the round straight through for gradients if asked
+        x, scale = a[0], a[1]
+        zero = a[2].to(x.dtype) if len(a) > 2 and a[2] is not None else 0.0
+        shape = _per_axis(scale, x, attrs)
+        t = x / scale.to(x.dtype).reshape(shape)
+        q = torch.round(t)
+        if self.straight_through:
+            q = t + (q - t).detach()
+        low, high = attrs.get("range", (0, 255))
+        return torch.clamp(q + (zero.reshape(shape) if torch.is_tensor(zero) else zero), low, high)
+
+    def _op_DequantizeLinear(self, a, attrs):
+        # (x - zero point) * scale, per tensor or along the axis
+        x = a[0].to(self.dtype) if not a[0].is_floating_point() else a[0]
+        shape = _per_axis(a[1], x, attrs)
+        zero = a[2].to(x.dtype).reshape(shape) if len(a) > 2 and a[2] is not None else 0.0
+        return (x - zero) * a[1].to(x.dtype).reshape(shape)
 
     def _op_Sin(self, a, _):
         return torch.sin(a[0])
@@ -422,6 +475,24 @@ class OnnxNetwork:
         if mode not in (b"nearest", "nearest"):
             raise NotImplementedError("OnnxNetwork: Upsample other than nearest")
         scales = [float(v) for v in (a[1].tolist() if len(a) > 1 else attrs["scales"])]
+        return F.interpolate(a[0], scale_factor=scales[2:], mode="nearest")
+
+    def _op_Resize(self, a, attrs):
+        # nearest only, by integer scales of the spatial axes with the asymmetric coordinates and
+        # the floor (torch's nearest): an Upsample (YOLOv5's)
+        mode = attrs.get("mode", b"nearest")
+        coords = attrs.get("coordinate_transformation_mode", b"half_pixel")
+        rounding = attrs.get("nearest_mode", b"round_prefer_floor")
+        if (mode not in (b"nearest", "nearest") or coords not in (b"asymmetric", "asymmetric")
+                or rounding not in (b"floor", "floor")):
+            raise NotImplementedError("OnnxNetwork: Resize other than nearest, asymmetric, floor")
+        if len(a) > 3 and a[3] is not None and a[3].numel():
+            sizes = [int(v) for v in a[3].tolist()]
+            scales = [s / d for s, d in zip(sizes, a[0].shape, strict=True)]
+        else:
+            scales = [float(v) for v in a[2].tolist()]
+        if scales[:2] != [1.0, 1.0] or any(s != round(s) or s < 1 for s in scales[2:]):
+            raise NotImplementedError("OnnxNetwork: Resize by scales other than integers >= 1")
         return F.interpolate(a[0], scale_factor=scales[2:], mode="nearest")
 
     def _op_ConvTranspose(self, a, attrs):
@@ -830,14 +901,36 @@ class OnnxNetwork:
                 values[outs[0]] = net._run(op, [values.get(n) if n else None for n in ins], attrs)
                 continue
             if any(getattr(chain[n], "unbatched", False) for n in linked):
-                # an input without a batch axis: a Reshape to a batch of 1 reads it, nothing else
-                if op != "Reshape" or ins[0] not in chain or ins[1] in chain:
-                    raise _NotAChain(f"{op} of an input without a batch axis (only a Reshape)")
-                probe = torch.zeros(self.input_shape, dtype=torch.float64)
-                out_shape = tuple(net._run(op, [probe, values[ins[1]]], attrs).shape)
-                if len(out_shape) < 2 or out_shape[0] != 1:
-                    raise _NotAChain("a Reshape of an input without a batch axis to no batch of 1")
-                chain[outs[0]] = _Expr(out_shape, chain[ins[0]].terms, chain[ins[0]].bias)
+                # a value without a batch axis (nn4sys' [12, 8], cctsdb's flat image and patch,
+                # several inputs joined): a Reshape to a batch of 1 reads it, a Slice or a Gather
+                # of constant indices moves its entries (a gather), it stays without a batch axis
+                expr = chain[ins[0]] if ins[0] in chain else None
+                if (op not in ("Reshape", "Slice", "Gather") or expr is None
+                        or not getattr(expr, "unbatched", False)
+                        or any(n in chain for n in ins[1:])):
+                    raise _NotAChain(
+                        f"{op} of an input without a batch axis (only a Reshape, Slice or Gather)")
+                shape = expr.shape[1:]  # the value's own shape (expr.shape: a batch of 1 first)
+                size = math.prod(shape)
+                if op == "Reshape":
+                    probe = torch.zeros(shape, dtype=torch.float64)
+                    out_shape = tuple(net._run(op, [probe, values[ins[1]]], attrs).shape)
+                    batched = len(out_shape) >= 2 and out_shape[0] == 1
+                    reshaped = _Expr(out_shape if batched else (1, *out_shape), expr.terms,
+                                     expr.bias)
+                    reshaped.unbatched = not batched
+                    chain[outs[0]] = reshaped
+                    continue
+                # the input index + 1 of each output entry, and the moved constant
+                idx = torch.arange(1, size + 1, dtype=torch.float64).reshape(shape)
+                moved = net._run(op, [idx] + [values.get(n) if n else None for n in ins[1:]],
+                                 attrs)
+                index = (moved.reshape(-1).round().long() - 1).tolist()
+                src, maps = single(expr).terms[0]
+                gathered = _Expr((1, *moved.shape),
+                                 [(src, maps + [_gather(index, size, torch.zeros(len(index)))])])
+                gathered.unbatched = True
+                chain[outs[0]] = gathered
                 continue
             if any(getattr(chain[n], "column", False) for n in linked) and (
                 len(set(linked)) > 1 or op in STRUCTURE_OPS
@@ -989,6 +1082,23 @@ class OnnxNetwork:
                 src, maps = single(expr).terms[0]
                 return _Expr(out_shape, [(src, maps + [layer])])
 
+            if op == "LeakyRelu":
+                # leaky_relu(x) = relu((1 - a) x) + a x for 0 <= a <= 1, exactly: a ReLU layer of
+                # the scaled value and a residual a x, so every bounding of the ReLU (its
+                # relaxations, its splits) bounds the LeakyRelu, as tight as its own line would
+                alpha = float(attrs.get("alpha", 0.01))
+                if not 0.0 <= alpha <= 1.0:
+                    raise _NotAChain(f"LeakyRelu of a slope {alpha} outside [0, 1]")
+                kx = materialize(expr)
+                relu = emit([_gather(list(range(size)), size, torch.zeros(size),
+                                     torch.full((size,), 1.0 - alpha, dtype=torch.float64))], kx)
+                activations[relu] = "relu"
+                chain[outs[0]] = _Expr(out_shape, [
+                    (relu, []),
+                    (kx, [_gather(list(range(size)), size, torch.zeros(size),
+                                  torch.full((size,), alpha, dtype=torch.float64))]),
+                ])
+                continue
             if op in ACTIVATIONS:
                 # in place only on a layer made just now (nothing else reads it yet)
                 before = len(layers)
@@ -1084,6 +1194,14 @@ class OnnxNetwork:
                 bias = net._run(op, [zero] + args[1:], attrs)
                 # a row times a constant matrix: its weights (vggnet16's 25088 x 4096 at once)
                 lin = _constant_matrix(op, args, attrs, shape)
+                rows = _row_matmul(op, args, shape)
+                if lin is None and rows is not None and size * bias.numel() > ROW_MATMUL_ENTRIES:
+                    # the rows of a value (1, K, d) times B (d, m), whose matrix would be K copies
+                    # of B on its diagonal (mscn_2048d's sets: 12288 x 12288 per layer): the rows
+                    # as the pixels of a (d, K, 1) image (a gather), a 1 x 1 convolution, back
+                    src, maps = single(expr).terms[0]
+                    chain[outs[0]] = _Expr(out_shape, [(src, maps + rows(bias.reshape(-1)))])
+                    continue
                 if lin is None:
                     lin = _chunked_images(
                         lambda unit, op=op, args=args, attrs=attrs: net._run_batched(
@@ -1112,7 +1230,7 @@ class OnnxNetwork:
                 chain[outs[0]] = _Expr(out_shape, expr.terms, bias)
             elif op in ("Flatten", "Reshape", "Squeeze", "Unsqueeze", "Identity", "Dropout"):
                 chain[outs[0]] = _Expr(out_shape, expr.terms, expr.bias)
-            elif op in ("Transpose", "Pad", "Slice", "Concat", "Upsample", "Gather"):
+            elif op in ("Transpose", "Pad", "Slice", "Concat", "Upsample", "Resize", "Gather"):
                 # the input index + 1 of each output (0: a constant), and the constants
                 idx = torch.arange(1, size + 1, dtype=torch.float64).reshape(1, *shape[1:])
                 # a Concat's constant parts and a Pad's value are zeros of the moved indices
@@ -1129,8 +1247,23 @@ class OnnxNetwork:
                 index = (moved.reshape(-1).round().long() - 1).tolist()
                 chain[outs[0]] = then(_gather(index, size, const.reshape(-1)))
             elif op == "MaxPool" and len(shape) == 4:
-                if attrs.get("ceil_mode", 0) or any(attrs.get("pads", [])):
-                    raise _NotAChain("MaxPool with pads or ceil_mode")
+                pads = list(attrs.get("pads", []))
+                kernel = list(attrs["kernel_shape"])
+                if attrs.get("ceil_mode", 0) or (any(pads) and (
+                        any(d != 1 for d in attrs.get("dilations", [1, 1]))
+                        or any(p > k - 1 for p, k in zip(pads, kernel + kernel, strict=True)))):
+                    raise _NotAChain("MaxPool with ceil_mode, or pads with dilations or wider "
+                                     "than the kernel")
+                if any(pads):
+                    # the pads as copies of the edge (a gather): each window that reaches into a
+                    # pad holds the edge entry too (no dilation, pads below the kernel), so its
+                    # maximum is the same as over its entries alone (YOLOv5's SPPF)
+                    idx = torch.arange(1, size + 1, dtype=torch.float64).reshape(1, *shape[1:])
+                    padded = F.pad(idx, [pads[1], pads[3], pads[0], pads[2]], mode="replicate")
+                    index = (padded.reshape(-1).round().long() - 1).tolist()
+                    shape = tuple(padded.shape)
+                    expr = then(_gather(index, size, torch.zeros(len(index))), out_shape=shape)
+                    attrs = {**attrs, "pads": [0, 0, 0, 0]}
                 chain[outs[0]] = _Expr(out_shape, [(max_pool(expr, shape, out_shape, attrs), [])])
             else:
                 raise _NotAChain(f"{op} on the chain is not a layer yet")
@@ -1165,7 +1298,14 @@ class _NotAChain(Exception):
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
+JOINED_INPUT = "cora/inputs"  # the flat input of a network of several inputs (their entries joined)
+
 MAX_PRODUCT = 4096  # entries of a product of two values at most (its maps are dense)
+
+# entries of the matrix of a MatMul of a value's rows at most (mscn_128d's, at most 768 squared,
+# and vit's stay dense): beyond, a 1 x 1 convolution of the rows (mscn_2048d's 4096, 6144 and 12288
+# squared, 0.1 to 1.2 GB each; ten groups of cases of the dual network were 45 GB)
+ROW_MATMUL_ENTRIES = 2**23
 
 UNIT_VECTOR_CHUNK = 2**22  # entries of unit vectors per batch of a Gemm's or a MatMul's matrix
 
@@ -1200,6 +1340,7 @@ STRUCTURED_OPS = {
     "ConvTranspose",
     "AveragePool",
     "MaxPool",
+    "Resize",
 }  # lowered layer by layer, never to a matrix
 
 MASK_MOVES = {"Slice", "Gather", "Reshape", "Transpose", "Concat", "Squeeze", "Unsqueeze",
@@ -1266,6 +1407,28 @@ def _constant_matrix(op, args, attrs, shape):
     if not torch.isfinite(B).all():  # 0 * inf of the unit vectors is nan, not the weight
         return None
     return B.to(torch.float64).T.contiguous()
+
+
+def _row_matmul(op, args, shape):
+    """For a MatMul of a value (1, K, d) by a constant B (d, m): a function of the image of zero
+    (K m,) to its maps, a gather of the value as the image (d, K, 1) (entry (k, c) to (c, k)), the
+    1 x 1 convolution of the kernel B' (m, d, 1, 1), and a gather back to (1, K, m) with the
+    image of zero as bias; None for another node or shape."""
+    B = args[1] if len(args) > 1 else None
+    if (op != "MatMul" or len(shape) != 3 or shape[0] != 1 or B is None or B.dim() != 2
+            or B.shape[0] != shape[2] or not bool(torch.isfinite(B).all())):
+        return None
+    K, d, m = shape[1], shape[2], B.shape[1]
+
+    def maps(bias):
+        to_image = torch.arange(K * d).reshape(K, d).T.reshape(-1)
+        to_rows = torch.arange(m * K).reshape(m, K).T.reshape(-1)
+        kernel = B.to(torch.float64).T.reshape(m, d, 1, 1)
+        conv = _conv(kernel, torch.zeros(m, dtype=torch.float64), (1, d, K, 1), {}, (1, m, K, 1))
+        return [_gather(to_image.tolist(), K * d, torch.zeros(K * d)), conv,
+                _gather(to_rows.tolist(), m * K, bias.to(torch.float64))]
+
+    return maps
 
 
 def _chunked_images(image, size, shape, rows):
@@ -1376,6 +1539,19 @@ def _split_as_slices(op, ins, outs, attrs, constants):
     return nodes
 
 
+def _per_axis(scale, x, attrs):
+    """The shape that broadcasts a quantization's scale (or zero point) over x: a scalar as it
+    is, a vector along the axis (default 1)."""
+    if scale.dim() == 0 or scale.numel() == 1:
+        return scale.shape if scale.dim() == 0 else ()
+    axis = attrs.get("axis", 1) % x.dim()
+    return [-1 if d == axis else 1 for d in range(x.dim())]
+
+
+QUANTIZED_RANGES = {"uint8": (0, 255), "int8": (-128, 127), "uint16": (0, 65535),
+                    "int16": (-32768, 32767), "int32": (-2**31, 2**31 - 1)}
+
+
 def _masks(net, op, ins, attrs, values, masks, out):
     """Which entries of a node's outputs read a free input (fold_fixed_inputs): a data move
     moves its argument's mask, an element-wise node joins its arguments' (broadcast), any other
@@ -1456,13 +1632,34 @@ def _add_bias(layer, delta):
 
 
 def _load_model(path):
-    """The ModelProto of an .onnx or .onnx.gz file."""
+    """The ModelProto of an .onnx or .onnx.gz file; a file of text (a saved download log in place
+    of the model) is a ValueError that says so."""
     import onnx
+    from google.protobuf.message import DecodeError
 
-    if str(path).endswith(".gz"):
-        with gzip.open(path, "rb") as stream:
-            return onnx.load_model_from_string(stream.read())
-    return onnx.load(str(path))
+    try:
+        if str(path).endswith(".gz"):
+            with gzip.open(path, "rb") as stream:
+                return onnx.load_model_from_string(stream.read())
+        return onnx.load(str(path))
+    except DecodeError:
+        if looks_like_text(path):
+            raise ValueError(f"not an ONNX model (looks like text): {path}") from None
+        raise
+
+
+def looks_like_text(path, size=4096):
+    """Whether the first bytes of a file (gunzipped) are printable UTF-8 text, which no
+    serialized ONNX model is (it starts with binary field tags)."""
+    opener = gzip.open if str(path).endswith(".gz") else open
+    with opener(path, "rb") as stream:
+        head = stream.read(size)
+    try:
+        # (incremental: a multi-byte character cut at the end of the head is no error)
+        text = codecs.getincrementaldecoder("utf-8")().decode(head, final=False)
+    except UnicodeDecodeError:
+        return False
+    return bool(text) and all(c.isprintable() or c in "\n\r\t" for c in text)
 
 
 def _attributes(node):

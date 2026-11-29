@@ -15,7 +15,7 @@ equal the graph; ReluSplitter's pairs relu(t), relu(-t) merge into the next laye
 
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
-Last update:   24-November-2026
+Last update:   29-November-2026
 Reviewed:      ---
 """
 
@@ -96,8 +96,8 @@ class Lowering(unittest.TestCase):
         np.testing.assert_allclose(np.asarray(nn.evaluate(x)), net(x).numpy(), rtol=1e-12, atol=1e-12)
 
     def test_what_does_not_lower(self):
-        # a padded max pool and a quotient that broadcasts its dividend, each with the reason
-        for m, reason in ((maxpool_net(pads=1), "MaxPool"),
+        # a max pool of ceil_mode and a quotient that broadcasts its dividend, each with the reason
+        for m, reason in ((maxpool_net(pads=1, ceil=True), "MaxPool"),
                           (quotient_net(broadcast=True), "broadcasts the dividend")):
             nn, why = OnnxNetwork(m).to_neural_network()
             self.assertIsNone(nn)
@@ -451,9 +451,139 @@ class Loading(unittest.TestCase):
         self.assertGreater(net.activation_elements(), 16)
 
     def test_unknown_operator(self):
-        m = model([helper.make_node("Erf", ["x"], ["y"])], [("x", [1, 2])], [("y", [1, 2])], {})
-        with self.assertRaisesRegex(NotImplementedError, "Erf"):
+        m = model([helper.make_node("Acos", ["x"], ["y"])], [("x", [1, 2])], [("y", [1, 2])], {})
+        with self.assertRaisesRegex(NotImplementedError, "Acos"):
             OnnxNetwork(m)(torch.zeros(1, 2))
+
+
+class Gaps(unittest.TestCase):
+    def test_several_inputs(self):
+        # smart_turn's two inputs: joined flat in the graph's order, run and lowered as the graph
+        m = two_input_net()
+        net = OnnxNetwork(m, dtype=torch.float64)
+        self.assertEqual(net.inputs, [("a", [1, 3]), ("b", [1, 2, 2])])
+        self.assertEqual(net.num_inputs, 7)
+        x = RNG.uniform(-1, 1, (5, 7))
+        expected = onnxruntime_rows(m, x.astype(np.float32))
+        np.testing.assert_allclose(net(torch.as_tensor(x)).numpy(), expected, rtol=1e-5,
+                                   atol=1e-5)
+        nn, why = net.to_neural_network()
+        self.assertIsNone(why)
+        np.testing.assert_allclose(np.asarray(nn.evaluate(torch.as_tensor(x))),
+                                   net(torch.as_tensor(x)).numpy(), rtol=1e-12, atol=1e-12)
+
+    def test_slices_of_an_input_without_batch(self):
+        # cctsdb's flat input: a Slice reshaped to an image, a Slice and a Gather of the rest
+        m = flat_input_net()
+        net = OnnxNetwork(m, dtype=torch.float64)
+        (layers, acts), why = net.layers()
+        self.assertIsNone(why)
+        x = RNG.uniform(-1, 1, (6, net.num_inputs))
+        got = np.asarray(cora.NeuralNetwork(layers, acts).evaluate(torch.as_tensor(x)))
+        np.testing.assert_allclose(got, net(torch.as_tensor(x)).numpy(), rtol=1e-12, atol=1e-12)
+        np.testing.assert_allclose(got, onnxruntime_rows(m, x.astype(np.float32)), rtol=1e-5,
+                                   atol=1e-5)
+        # another operator on it still says why
+        bad = flat_input_net(unsqueeze=True)
+        self.assertIn("without a batch axis", OnnxNetwork(bad).layers()[1])
+
+    def test_leaky_relu(self):
+        # relu((1 - a) x) + a x: a ReLU layer and a residual, equal to the graph (conv and dense)
+        for m in (leaky_net(), leaky_net(dense=True)):
+            net = OnnxNetwork(m, dtype=torch.float64)
+            nn, why = net.to_neural_network()
+            self.assertIsNone(why)
+            (_, acts), _ = net.layers()
+            self.assertEqual(acts.count("relu"), 2)
+            x = torch.as_tensor(RNG.uniform(-2, 2, (7, net.num_inputs)))
+            np.testing.assert_allclose(np.asarray(nn.evaluate(x)), net(x).numpy(), rtol=1e-12,
+                                       atol=1e-12)
+            np.testing.assert_allclose(net(x).numpy(),
+                                       onnxruntime_rows(m, x.numpy().astype(np.float32)),
+                                       rtol=1e-5, atol=1e-5)
+        # a slope outside [0, 1] does not lower
+        self.assertIn("slope", OnnxNetwork(leaky_net(alpha=1.5)).layers()[1])
+
+    def test_leaky_relu_encloses(self):
+        # the zonotope of the box holds the sampled outputs (the other boundings: the next loop)
+        for m in (leaky_net(), leaky_net(dense=True)):
+            net = OnnxNetwork(m, dtype=torch.float64)
+            nn, _ = net.to_neural_network()
+            n = net.num_inputs
+            x = RNG.uniform(-1, 1, (4000, n))
+            y = net(torch.as_tensor(x)).numpy()
+            c, G = torch.zeros(1, n, dtype=torch.float64), torch.eye(n, dtype=torch.float64)[None]
+            out_c, out_G, _ = (np.asarray(v) if v is not None else None
+                               for v in nn.evaluate_zonotope_batch(c, G))
+            radius = np.abs(out_G[0]).sum(0)
+            self.assertTrue(np.all(np.abs(y - out_c[0]) <= radius + 1e-9))
+            # each bounding and branch and bound: a sampled violation is never unsat, a bound
+            A = np.zeros((1, 1, net.num_outputs))
+            A[0, 0, 0], A[0, 0, 1] = 1.0, -1.0
+            low = float((y @ A[0, 0]).min())
+            lo, hi = -np.ones((1, n)), np.ones((1, n))
+            # well below the sampled minimum is unsat
+            for bounding, refinement in LEAKY_METHODS:
+                options = cora.vnncomp_options("x")
+                options.bounding_method, options.refinement_method = bounding, refinement
+                for rhs, never in ((low + 0.01, "unsat"), (low - 50.0, "sat")):
+                    out = nn.verify(lo, hi, [0], A, np.array([[rhs]]), 10, options)
+                    self.assertNotEqual(out["status"], never, (bounding, refinement, rhs))
+                    if never == "sat":
+                        self.assertEqual(out["status"], "unsat", (bounding, refinement))
+
+    def test_padded_max_pool_and_resize(self):
+        # YOLOv5's SPPF (a max pool of pads 2, kernel 5) and its nearest Resize by 2
+        for m in (maxpool_net(kernel=5, pads=2, channels=2), maxpool_net(pads=1), resize_net()):
+            net = OnnxNetwork(m, dtype=torch.float64)
+            x = torch.as_tensor(RNG.uniform(-1, 1, (6, net.num_inputs)))
+            np.testing.assert_allclose(net(x).numpy(),
+                                       onnxruntime_rows(m, x.numpy().astype(np.float32)),
+                                       rtol=1e-5, atol=1e-5)
+            nn, why = net.to_neural_network()
+            self.assertIsNone(why)
+            np.testing.assert_allclose(np.asarray(nn.evaluate(x)), net(x).numpy(), rtol=1e-12,
+                                       atol=1e-12)
+        # pads wider than the kernel allows, or a ceil mode: no layer
+        self.assertIn("MaxPool", OnnxNetwork(maxpool_net(kernel=2, pads=1, ceil=True)).layers()[1])
+
+    def test_quantized_operators(self):
+        # smart_turn's QuantizeLinear, DequantizeLinear, Erf and Sqrt as onnxruntime's
+        m = quantized_net()
+        net = OnnxNetwork(m, dtype=torch.float32)
+        x = RNG.uniform(-3, 3, (9, net.num_inputs)).astype(np.float32)
+        np.testing.assert_allclose(net(torch.from_numpy(x)).numpy(), onnxruntime_rows(m, x),
+                                   rtol=1e-5, atol=1e-5)
+        xt = torch.from_numpy(x).requires_grad_(True)
+        (grad,) = torch.autograd.grad(net(xt).sum(), xt)
+        self.assertEqual(float(grad.abs().sum()), 0.0)
+        # the round straight through: a gradient
+        net.straight_through = True
+        (grad,) = torch.autograd.grad(net(xt).sum(), xt)
+        self.assertGreater(float(grad.abs().sum()), 0.0)
+
+    def test_wide_rows_as_a_convolution(self):
+        # mscn_2048d's wide sets: a MatMul of rows as a 1 x 1 convolution, equal to the graph
+        m = rows_net()
+        net = OnnxNetwork(m, dtype=torch.float64)
+        layers, acts = net._lower_structured()
+        self.assertEqual(sum(1 for la in layers if "conv2d" in la), 1)
+        self.assertFalse(any("W" in la and la["W"].numel() > 2**23 for la in layers))
+        x = torch.as_tensor(RNG.uniform(-1, 1, (3, net.num_inputs)))
+        np.testing.assert_allclose(np.asarray(cora.NeuralNetwork(layers, acts).evaluate(x)),
+                                   net(x).numpy(), rtol=1e-10, atol=1e-10)
+
+    def test_text_is_no_model(self):
+        # a saved download log in place of the model says so, gzipped or not
+        import gzip
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, opener in (("net.onnx", open), ("net.onnx.gz", gzip.open)):
+                path = os.path.join(tmp, name)
+                with opener(path, "wt") as out:
+                    out.write("--2026-06-08 15:03:00--  https://example.org/download\n" * 50)
+                with self.assertRaisesRegex(ValueError, "not an ONNX model \\(looks like text\\)"):
+                    OnnxNetwork.load(path)
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
@@ -484,9 +614,17 @@ def model(nodes, inputs, outputs, initializers, opset=13):
 def onnxruntime_rows(m, x):
     """onnxruntime's outputs of the rows x, one sample of the declared shape at a time."""
     sess = ort.InferenceSession(m.SerializeToString(), providers=["CPUExecutionProvider"])
-    inp = sess.get_inputs()[0]
-    shape = [d if isinstance(d, int) and d > 0 else 1 for d in inp.shape]
-    return np.stack([sess.run(None, {inp.name: xi.reshape(shape)})[0].reshape(-1) for xi in x])
+    # each input its part of the row (several: in the graph's order)
+    parts, at = [], 0
+    for inp in sess.get_inputs():
+        shape = [d if isinstance(d, int) and d > 0 else 1 for d in inp.shape]
+        parts.append((inp.name, shape, at))
+        at += int(np.prod(shape))
+    return np.stack([
+        sess.run(None, {name: xi[k : k + int(np.prod(shape))].reshape(shape)
+                        for name, shape, k in parts})[0].reshape(-1)
+        for xi in x
+    ])
 
 
 def dense_rows(layers, x):
@@ -969,12 +1107,145 @@ def conv_gemm_matmul_net():
     return model(nodes, [("x", [1, 1, 6, 6])], [("y", [1, 3])], init)
 
 
-def maxpool_net(kernel=2, stride=1, channels=1, pads=0):
+# the LeakyRelu enclosure test's boundings and refinements (and the zonotope by its own call)
+LEAKY_METHODS = (("conzonotope", "zonotack"), ("zonotope-alpha", "zonotack"),
+                 ("zonotope-alpha", "relu-bab"), ("zonotope-alpha", "crown-bab"))
+
+
+def two_input_net():
+    """Two inputs a (1, 3) and b (1, 2, 2): b flattened beside a, a Gemm, Relu, a MatMul."""
+    nodes = [
+        helper.make_node("Flatten", ["b"], ["bf"]),
+        helper.make_node("Concat", ["a", "bf"], ["cat"], axis=1),
+        helper.make_node("Gemm", ["cat", "W1", "b1"], ["g"], transB=1),
+        helper.make_node("Relu", ["g"], ["r"]),
+        helper.make_node("MatMul", ["r", "W2"], ["y"]),
+    ]
+    init = {"W1": weight(5, 7), "b1": weight(5), "W2": weight(5, 2)}
+    return model(nodes, [("a", [1, 3]), ("b", [1, 2, 2])], [("y", [1, 2])], init)
+
+
+def flat_input_net(unsqueeze=False):
+    """cctsdb's shape: a flat input (20,) without a batch axis; its first 16 entries a 4 x 4 image
+    (Slice, Reshape) through a Conv and a Relu, its last 4 (Slice, Reshape) and entry 17 (Gather,
+    Reshape) through MatMuls, all added."""
+    # the image through a Conv, the rest through MatMuls
+    nodes = [
+        helper.make_node("Slice", ["x", "s0", "e0", "ax"], ["img"]),
+        helper.make_node("Reshape", ["img", "shape"], ["im"]),
+        helper.make_node("Conv", ["im", "Wc", "bc"], ["c"]),
+        helper.make_node("Relu", ["c"], ["r"]),
+        helper.make_node("Flatten", ["r"], ["f"]),
+        helper.make_node("MatMul", ["f", "W1"], ["u"]),
+        helper.make_node("Slice", ["x", "s1", "e1", "ax"], ["tail"]),
+        helper.make_node("Reshape", ["tail", "row"], ["t"]),
+        helper.make_node("MatMul", ["t", "W2"], ["v"]),
+        helper.make_node("Gather", ["x", "i"], ["g"], axis=0),
+        helper.make_node("Reshape", ["g", "one"], ["gr"]),
+        helper.make_node("MatMul", ["gr", "k"], ["w"]),
+        helper.make_node("Add", ["u", "v"], ["uv"]),
+        helper.make_node("Add", ["uv", "w"], ["y"]),
+    ]
+    # the image read through an Unsqueeze instead (no layer)
+    if unsqueeze:
+        nodes[0] = helper.make_node("Unsqueeze", ["x"], ["img0"], axes=[0])
+        nodes.insert(1, helper.make_node("Slice", ["img0", "s0", "e0", "ax1"], ["img"]))
+    init = {"ax1": np.array([1], np.int64)} if unsqueeze else {}
+    init |= {"s0": np.array([0], np.int64), "e0": np.array([16], np.int64),
+            "s1": np.array([16], np.int64), "e1": np.array([2**62], np.int64),
+            "ax": np.array([0], np.int64),
+            "shape": np.array([1, 1, 4, 4], np.int64), "row": np.array([1, 4], np.int64),
+            "one": np.array([1, 1], np.int64), "i": np.array(17, np.int64),
+            "Wc": weight(2, 1, 3, 3), "bc": weight(2), "W1": weight(8, 2), "W2": weight(4, 2),
+            "k": weight(1, 2)}
+    return model(nodes, [("x", [20])], [("y", [1, 2])], init, opset=11)
+
+
+def leaky_net(dense=False, alpha=0.1):
+    """YOLOv5's LeakyRelu (slope 0.1): Conv, LeakyRelu, Conv, LeakyRelu, Flatten, Gemm; dense:
+    MatMul, LeakyRelu (slope 0.2), MatMul, LeakyRelu, MatMul."""
+    if dense:
+        nodes = [
+            helper.make_node("MatMul", ["x", "W1"], ["h"]),
+            helper.make_node("LeakyRelu", ["h"], ["l"], alpha=0.2 if alpha == 0.1 else alpha),
+            helper.make_node("MatMul", ["l", "W2"], ["h2"]),
+            helper.make_node("LeakyRelu", ["h2"], ["l2"], alpha=0.2 if alpha == 0.1 else alpha),
+            helper.make_node("MatMul", ["l2", "W3"], ["y"]),
+        ]
+        init = {"W1": weight(3, 6), "W2": weight(6, 5), "W3": weight(5, 2)}
+        return model(nodes, [("x", [1, 3])], [("y", [1, 2])], init)
+    # the convolutions (the first padded)
+    nodes = [
+        helper.make_node("Conv", ["x", "Wc", "bc"], ["c"], pads=[1, 1, 1, 1]),
+        helper.make_node("LeakyRelu", ["c"], ["l"], alpha=alpha),
+        helper.make_node("Conv", ["l", "Wc2", "bc2"], ["c2"]),
+        helper.make_node("LeakyRelu", ["c2"], ["l2"], alpha=alpha),
+        helper.make_node("Flatten", ["l2"], ["f"]),
+        helper.make_node("Gemm", ["f", "W", "b"], ["y"], transB=1),
+    ]
+    init = {"Wc": weight(2, 1, 3, 3), "bc": weight(2), "Wc2": weight(2, 2, 2, 2), "bc2": weight(2),
+            "W": weight(2, 18), "b": weight(2)}
+    return model(nodes, [("x", [1, 1, 4, 4])], [("y", [1, 2])], init)
+
+
+def rows_net():
+    """mscn's set of K = 3 rows of 1500 features: MatMul (1500, 1100), Add, Relu, MatMul (1100, 2)
+    per row, ReduceSum over the rows (the first MatMul's matrix 3300 x 4500, above 2^23)."""
+    nodes = [
+        helper.make_node("MatMul", ["x", "W1"], ["h"]),
+        helper.make_node("Add", ["h", "b1"], ["a"]),
+        helper.make_node("Relu", ["a"], ["r"]),
+        helper.make_node("MatMul", ["r", "W2"], ["o"]),
+        helper.make_node("ReduceSum", ["o", "axes"], ["y"], keepdims=0),
+    ]
+    init = {"W1": weight(1500, 1100) / 30, "b1": weight(1100), "W2": weight(1100, 2),
+            "axes": np.array([1], np.int64)}
+    return model(nodes, [("x", [1, 3, 1500])], [("y", [1, 2])], init)
+
+
+def resize_net():
+    """YOLOv5's Resize: nearest, asymmetric, floor, scales (1, 1, 2, 2) of a (1, 2, 3, 3) input."""
+    nodes = [
+        helper.make_node("Resize", ["x", "roi", "scales"], ["r"], mode="nearest",
+                         coordinate_transformation_mode="asymmetric", nearest_mode="floor"),
+        helper.make_node("Flatten", ["r"], ["y"]),
+    ]
+    init = {"roi": np.zeros(0, np.float32), "scales": np.array([1, 1, 2, 2], np.float32)}
+    return model(nodes, [("x", [1, 2, 3, 3])], [("y", [1, 72])], init)
+
+
+def quantized_net():
+    """smart_turn's operators: QuantizeLinear (uint8) and DequantizeLinear of the input, a
+    DequantizeLinear of int8 weights per axis 1, MatMul, Erf, Sqrt of a square plus 1, a QDQ of
+    int8."""
+    nodes = [
+        helper.make_node("QuantizeLinear", ["x", "s", "z"], ["q"]),
+        helper.make_node("DequantizeLinear", ["q", "s", "z"], ["d"]),
+        helper.make_node("DequantizeLinear", ["Wq", "ws", "wz"], ["W"], axis=1),
+        helper.make_node("MatMul", ["d", "W"], ["h"]),
+        helper.make_node("Erf", ["h"], ["e"]),
+        helper.make_node("Mul", ["e", "e"], ["e2"]),
+        helper.make_node("Add", ["e2", "one"], ["e3"]),
+        helper.make_node("Sqrt", ["e3"], ["r"]),
+        helper.make_node("QuantizeLinear", ["r", "s2", "z2"], ["q2"]),
+        helper.make_node("DequantizeLinear", ["q2", "s2", "z2"], ["y"]),
+    ]
+    init = {"s": np.array(0.05, np.float32), "z": np.array(128, np.uint8),
+            "Wq": RNG.integers(-128, 128, (4, 3)).astype(np.int8),
+            "ws": np.array([0.01, 0.02, 0.03], np.float32), "wz": np.array([0, 3, -2], np.int8),
+            "one": np.array(1.0, np.float32), "s2": np.array(0.02, np.float32),
+            "z2": np.array(-100, np.int8)}
+    return model(nodes, [("x", [1, 4])], [("y", [1, 3])], init)
+
+
+def maxpool_net(kernel=2, stride=1, channels=1, pads=0, ceil=False):
     """A max pool of a (channels, 5, 5) input (ONNX's default stride 1), as the output."""
-    out = (5 + 2 * pads - kernel) // stride + 1
+    out = -(-(5 + 2 * pads - kernel) // stride) + 1 if ceil else (5 + 2 * pads - kernel) // stride + 1
     attrs = {"kernel_shape": [kernel, kernel], "strides": [stride, stride]}
     if pads:
         attrs["pads"] = [pads] * 4
+    if ceil:
+        attrs["ceil_mode"] = 1
     nodes = [
         helper.make_node("MaxPool", ["x"], ["p"], **attrs),
         helper.make_node("Flatten", ["p"], ["y"]),
