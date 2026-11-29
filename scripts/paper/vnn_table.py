@@ -1,15 +1,15 @@
 """vnn_table - the paper's tables of the preliminary VNN-COMP results: solved instances per tool
 
-One row per benchmark, grouped by the size n of its largest input (small, medium, large), and per
-tool the verified, falsified and unknown instances (unsat, sat, the rest), bold where (tied) best of
-the row, then the sums over every benchmark; the summary sums each group. Rows marked `projected`
-(official shares scaled to the sample) are in italics, their tools starred. An incorrect result
-(contradicted by another tool) is never solved; it is marked. Tools without rows show `--`.
+One row per benchmark, grouped by the size n of its largest input, and per tool the verified,
+falsified and unknown instances, bold where (tied) best, then the sums; the summary sums each group
+and each track of VNN-COMP, with --scores the official score above. Rows marked `projected` are in
+italics, their tools starred; an incorrect result is never solved, it is marked; no rows show `--`.
 
-Syntax:   python scripts/paper/vnn_table.py [--check] [--results CSV] [--output TEX]
+Syntax:   python scripts/paper/vnn_table.py [--check] [--results CSV] [--output TEX] [--scores CSV]
 Reads:    examples/vnncomp/results/dev_results.csv, or --results (one row per benchmark, instance and
           tool, optionally a `projected` column), and examples/vnncomp/results/input_dims.csv (each
-          benchmark's input dimensions, the n of the paper)
+          benchmark's input dimensions, the n of the paper), --scores (benchmark, tool, percent: the
+          official 0-100 of each tool and benchmark)
 Writes:   paper/generated/vnn-comp-table.tex and vnn-comp-summary.tex, or --output and the summary beside it
 Checks:   --check renders the table and compares it with the committed file, writes nothing
 Updates:  --input-dims DIR writes input_dims.csv from the vnnlib files of DIR/<benchmark>/1.0/ (else 2.0/)
@@ -17,7 +17,7 @@ Exit code: 0 if the files are written or up to date, else 1 with what is wrong.
 
 Authors:       Claude Opus 5.5
 Written:       24-November-2026
-Last update:   27-November-2026
+Last update:   29-November-2026
 Reviewed:      ---
 """
 import argparse
@@ -38,6 +38,7 @@ def main():
     parser.add_argument("--input-dims", metavar="DIR", help="write input_dims.csv from the benchmarks in DIR")
     parser.add_argument("--results", metavar="CSV", help="the results to tabulate (default: dev_results.csv)")
     parser.add_argument("--output", metavar="TEX", help="where to write the table (default: paper/generated)")
+    parser.add_argument("--scores", metavar="CSV", help="the official percent per benchmark and tool")
     args = parser.parse_args()
     if args.input_dims:
         return write_input_dims(Path(args.input_dims))
@@ -55,7 +56,7 @@ def main():
     source = Path(args.results).name if args.results else RESULTS
     output = Path(args.output) if args.output else Path(OUTPUT)
     texts = {output: render(table, dims, source),
-             output.with_name(Path(SUMMARY).name): render_summary(table, dims, source)}
+             output.with_name(Path(SUMMARY).name): render_summary(table, dims, source, load_scores(args.scores))}
     # the totals in the log, so that a reader sees the state without the PDF
     for tool, _ in TOOLS:
         ran = [b for b in table if table[b][tool]["run"]]
@@ -86,6 +87,10 @@ SUMMARY = "paper/generated/vnn-comp-summary.tex"
 FIT = r"\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%"
 # the summary's rows: a benchmark by its largest input n, below each bound (the last without one)
 SIZES = ((r"Small ($n < 100$)", 100), (r"Medium ($100 \le n < 1\,000$)", 1000), (r"Large ($n \ge 1\,000$)", None))
+# the benchmarks of VNN-COMP 2026's extended track; the others are its regular track (the ranking)
+EXTENDED = {"adaptive_cruise_control_non_linear_2026", "cctsdb_yolo_2023", "collins_aerospace_benchmark",
+            "isomorphic_acasxu_2026", "monotonic_acasxu_2026", "smart_turn_multimodal_2026"}
+TRACKS = (("Regular track", False), ("Extended track", True))
 # the columns (the CSV's name, the header): the top VNN-COMP tools, then CORA++ per machine
 TOOLS = (*sorted((("alpha-beta-CROWN", r"$\alpha,\!\beta$-CROWN"), ("CORA", "CORA"), ("PyRAT", "PyRAT"),
                   ("vibecheck", "vibecheck")), key=lambda tool: tool[0].lower()),
@@ -121,6 +126,14 @@ def load_dims(path):
         return {}
     with path.open(newline="", encoding="utf-8") as f:
         return {r["benchmark"]: (int(r["min"]), int(r["max"])) for r in csv.DictReader(f)}
+
+
+def load_scores(path):
+    """`{(benchmark, tool): percent}` of the official scoring, or None without --scores."""
+    if not path:
+        return None
+    with Path(path).open(newline="", encoding="utf-8") as f:
+        return {(r["benchmark"], r["tool"]): float(r["percent"]) for r in csv.DictReader(f)}
 
 
 def write_input_dims(root):
@@ -272,11 +285,13 @@ def render(table, dims, source):
     return "\n".join(out) + "\n"
 
 
-def render_summary(table, dims, source):
-    """The summary: per size of the input (and in total) per tool verified/falsified/unknown; a benchmark
-    a tool has not run counts as unsolved, as in the total."""
+def render_summary(table, dims, source, scores=None):
+    """The summary: per size of the input and per track of VNN-COMP, per tool verified/falsified/unknown
+    (a benchmark a tool has not run counts as unsolved) and, with scores, the summed official score above
+    them, larger, bold where (tied) best; `--` for a tool without a score of every benchmark of the row."""
     groups = [(name, [b for b in table if size_of(dims[b][1]) == name]) for name, _ in SIZES]
-    # the tabular whole, a row per size and the total; the float is the paper's
+    groups += [(name, [b for b in table if (b in EXTENDED) == ext]) for name, ext in TRACKS]
+    # the tabular whole, a row per size and per track; the float is the paper's
     out = [
         f"% Generated by scripts/paper/vnn_table.py from {source}; do not edit.",
         "% Needs booktabs; the float, its caption and label are the paper's own.",
@@ -286,16 +301,30 @@ def render_summary(table, dims, source):
         r"\toprule", header("Input size", table, lead=1),
         r"\midrule",
     ]
-    for i, (name, benches) in enumerate([*groups, ("All", list(table))]):
+    for i, (name, benches) in enumerate(groups):
         if not benches:
             continue
-        if i == len(groups):
+        if i == len(SIZES):
             out.append(r"\midrule")
-        # the group's row: per tool its sums
+        # the group's row: per tool its sums, below its score if there are scores
         _, cells = sum_cells(table, benches)
-        out.append(" & ".join([name, *cells]) + r" \\")
+        if scores is None:
+            out.append(" & ".join([name, *cells]) + r" \\")
+            continue
+        out.append(" & ".join([name, *score_cells(scores, benches)]) + r" \\")
+        out.append(" & ".join(["", *(rf"{{\tiny ({c})}}" for c in cells)]) + r" \\[2pt]")
     out += [r"\bottomrule", r"\end{tabular}}"]
     return "\n".join(out) + "\n"
+
+
+def score_cells(scores, benches):
+    """Per tool the summed official score of the benchmarks (one decimal, bold where best), `--` if a
+    benchmark has no score of the tool."""
+    sums = {t: (sum(scores[(b, t)] for b in benches) if all((b, t) in scores for b in benches) else None)
+            for t, _ in TOOLS}
+    best = max((x for x in sums.values() if x is not None), default=None)
+    return ["--" if x is None else (rf"\textbf{{{x:.1f}}}" if round(x, 1) == round(best, 1) else f"{x:.1f}")
+            for x in (sums[t] for t, _ in TOOLS)]
 
 
 def sum_cells(table, benches):
