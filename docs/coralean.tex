@@ -6,6 +6,7 @@
 \definecolor{CORAcolorBlue}{rgb}{0, 0.4470, 0.7410}
 \definecolor{CORAcolorRed}{rgb}{0.8500, 0.3250, 0.0980}
 \definecolor{CORAcolorGreen}{rgb}{0.4660, 0.6740, 0.1880}
+\definecolor{CORAcolorPurple}{rgb}{0.4940, 0.1840, 0.5560}
 
 % light (default) or dark: pdflatex "\def\darkmode{1}\input{coralean.tex}" renders GitHub's dark theme
 \providecommand{\darkmode}{0}
@@ -38,13 +39,18 @@
     note/.style={font=\footnotesize, text=fg!65!bg, align=center, text width=26mm},
     link/.style={thick, ->, draw=fg!60!bg},
     faint/.style={->, draw=fg!30!bg, thick, dashed},
-    cpp/.style={very thick, ->, draw=CORAcolorGreen},
+    cpp/.style={very thick, ->, draw=CORAcolorPurple},
     lean/.style={very thick, ->, draw=CORAcolorBlue},
     res/.style={font=\Large, text=CORAcolorRed},
+    % the certificate: a seal with a check mark (as in the CORA++ paper's figure)
+    seal/.pic={\fill[CORAcolorGreen!80!black] (-0.1,-0.08) -- (-0.17,-0.32) -- (-0.08,-0.26) -- (-0.03,-0.34) -- (0,-0.08) -- cycle
+                  (0.1,-0.08) -- (0.17,-0.32) -- (0.08,-0.26) -- (0.03,-0.34) -- (0,-0.08) -- cycle;
+               \fill[CORAcolorGreen] (0,0.03) circle (0.19);
+               \draw[white, line width=1.2pt, line cap=round, line join=round] (-0.09,0.03) -- (-0.02,-0.05) -- (0.1,0.12);},
 ]
 
 % toolboxes, mirrored about x = 4
-\node[big=CORAcolorGreen] (cpp) at (0,0) {CORA++};
+\node[big=CORAcolorPurple] (cpp) at (0,0) {CORA++};
 \node[big=CORAcolorBlue] (lean) at (8,0) {CORALean};
 
 % bindings, off to the side
@@ -58,7 +64,7 @@
 % CORA.cpp backends
 \node[subn] (eigen) at (-3,-2.7) {Eigen};
 \node[subn] (torch) at (0,-2.7) {libtorch};
-\node[sub=CORAcolorGreen] (leanb) at (3,-2.7) {Lean};
+\node[sub=CORAcolorPurple] (leanb) at (3,-2.7) {Lean};
 \node[note, below=1mm of eigen] {CPU \\ \dots};
 \node[note, below=1mm of torch] {CPU + GPU \\ auto-grad \\ \dots};
 \foreach \b in {eigen, torch}
@@ -76,14 +82,13 @@
 \draw[lean] (5.6,-4.45) -- (5.6,-3.2);
 \draw[link] (directed.north) -- (directed.north |- ccode.south);
 
-% results, mirrored about x = 4
-\node[res] (eq) at (4,2.0) {$=$};
-\node[res, text=CORAcolorGreen] (rcpp) at (2,2.0) {$\mathcal{R}_{\mathrm{cpp}}$};
+% results, mirrored about x = 4: bit-identical results imply the certificate
+\node[res, text=CORAcolorPurple] (rcpp) at (2,2.0) {$\mathcal{R}_{\mathrm{cpp}}$};
 \node[res, text=CORAcolorBlue] (rlean) at (6,2.0) {$\mathcal{R}_{\mathrm{lean}}$};
 \draw[cpp] (2,1.0) -- (rcpp.south);
 \draw[lean] (6,1.0) -- (rlean.south);
-\draw[-{Implies[length=4mm]}, double distance=2.5pt, double=bg, draw=CORAcolorRed] (4,1.6) -- (4,0.95);
-\node[res, font=\Large\bfseries] (algo) at (4,0.3) {Alg.};
-\node[res] at (4,-0.3) {$\Leftrightarrow$};
+\node[res, font=\huge, text=CORAcolorGreen!85!black] (eq) at (4,2.0) {$=$};
+\draw[-{Implies[length=4mm]}, double distance=2.5pt, double=bg, thick, draw=CORAcolorGreen!85!black] (4,1.6) -- (4,0.95);
+\pic[scale=2.1] at (4,0.35) {seal};
 \end{tikzpicture}
 \end{document}
