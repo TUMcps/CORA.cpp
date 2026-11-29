@@ -457,6 +457,21 @@ class Loading(unittest.TestCase):
 
 
 class Gaps(unittest.TestCase):
+    def test_slices_of_an_input_without_batch(self):
+        # cctsdb's flat input: a Slice reshaped to an image, a Slice and a Gather of the rest
+        m = flat_input_net()
+        net = OnnxNetwork(m, dtype=torch.float64)
+        (layers, acts), why = net.layers()
+        self.assertIsNone(why)
+        x = RNG.uniform(-1, 1, (6, net.num_inputs))
+        got = np.asarray(cora.NeuralNetwork(layers, acts).evaluate(torch.as_tensor(x)))
+        np.testing.assert_allclose(got, net(torch.as_tensor(x)).numpy(), rtol=1e-12, atol=1e-12)
+        np.testing.assert_allclose(got, onnxruntime_rows(m, x.astype(np.float32)), rtol=1e-5,
+                                   atol=1e-5)
+        # another operator on it still says why
+        bad = flat_input_net(unsqueeze=True)
+        self.assertIn("without a batch axis", OnnxNetwork(bad).layers()[1])
+
     def test_text_is_no_model(self):
         # a saved download log in place of the model says so, gzipped or not
         import gzip
@@ -981,6 +996,42 @@ def conv_gemm_matmul_net():
     init = {"Wc": weight(2, 1, 3, 3), "bc": weight(2), "W1": weight(32, 7), "b1": weight(7),
             "W2": weight(7, 3)}
     return model(nodes, [("x", [1, 1, 6, 6])], [("y", [1, 3])], init)
+
+
+def flat_input_net(unsqueeze=False):
+    """cctsdb's shape: a flat input (20,) without a batch axis; its first 16 entries a 4 x 4 image
+    (Slice, Reshape) through a Conv and a Relu, its last 4 (Slice, Reshape) and entry 17 (Gather,
+    Reshape) through MatMuls, all added."""
+    # the image through a Conv, the rest through MatMuls
+    nodes = [
+        helper.make_node("Slice", ["x", "s0", "e0", "ax"], ["img"]),
+        helper.make_node("Reshape", ["img", "shape"], ["im"]),
+        helper.make_node("Conv", ["im", "Wc", "bc"], ["c"]),
+        helper.make_node("Relu", ["c"], ["r"]),
+        helper.make_node("Flatten", ["r"], ["f"]),
+        helper.make_node("MatMul", ["f", "W1"], ["u"]),
+        helper.make_node("Slice", ["x", "s1", "e1", "ax"], ["tail"]),
+        helper.make_node("Reshape", ["tail", "row"], ["t"]),
+        helper.make_node("MatMul", ["t", "W2"], ["v"]),
+        helper.make_node("Gather", ["x", "i"], ["g"], axis=0),
+        helper.make_node("Reshape", ["g", "one"], ["gr"]),
+        helper.make_node("MatMul", ["gr", "k"], ["w"]),
+        helper.make_node("Add", ["u", "v"], ["uv"]),
+        helper.make_node("Add", ["uv", "w"], ["y"]),
+    ]
+    # the image read through an Unsqueeze instead (no layer)
+    if unsqueeze:
+        nodes[0] = helper.make_node("Unsqueeze", ["x"], ["img0"], axes=[0])
+        nodes.insert(1, helper.make_node("Slice", ["img0", "s0", "e0", "ax1"], ["img"]))
+    init = {"ax1": np.array([1], np.int64)} if unsqueeze else {}
+    init |= {"s0": np.array([0], np.int64), "e0": np.array([16], np.int64),
+            "s1": np.array([16], np.int64), "e1": np.array([2**62], np.int64),
+            "ax": np.array([0], np.int64),
+            "shape": np.array([1, 1, 4, 4], np.int64), "row": np.array([1, 4], np.int64),
+            "one": np.array([1, 1], np.int64), "i": np.array(17, np.int64),
+            "Wc": weight(2, 1, 3, 3), "bc": weight(2), "W1": weight(8, 2), "W2": weight(4, 2),
+            "k": weight(1, 2)}
+    return model(nodes, [("x", [20])], [("y", [1, 2])], init, opset=11)
 
 
 def maxpool_net(kernel=2, stride=1, channels=1, pads=0):

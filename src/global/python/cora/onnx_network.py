@@ -831,14 +831,36 @@ class OnnxNetwork:
                 values[outs[0]] = net._run(op, [values.get(n) if n else None for n in ins], attrs)
                 continue
             if any(getattr(chain[n], "unbatched", False) for n in linked):
-                # an input without a batch axis: a Reshape to a batch of 1 reads it, nothing else
-                if op != "Reshape" or ins[0] not in chain or ins[1] in chain:
-                    raise _NotAChain(f"{op} of an input without a batch axis (only a Reshape)")
-                probe = torch.zeros(self.input_shape, dtype=torch.float64)
-                out_shape = tuple(net._run(op, [probe, values[ins[1]]], attrs).shape)
-                if len(out_shape) < 2 or out_shape[0] != 1:
-                    raise _NotAChain("a Reshape of an input without a batch axis to no batch of 1")
-                chain[outs[0]] = _Expr(out_shape, chain[ins[0]].terms, chain[ins[0]].bias)
+                # a value without a batch axis (nn4sys' [12, 8], cctsdb's flat image and patch,
+                # several inputs joined): a Reshape to a batch of 1 reads it, a Slice or a Gather
+                # of constant indices moves its entries (a gather), it stays without a batch axis
+                expr = chain[ins[0]] if ins[0] in chain else None
+                if (op not in ("Reshape", "Slice", "Gather") or expr is None
+                        or not getattr(expr, "unbatched", False)
+                        or any(n in chain for n in ins[1:])):
+                    raise _NotAChain(
+                        f"{op} of an input without a batch axis (only a Reshape, Slice or Gather)")
+                shape = expr.shape[1:]  # the value's own shape (expr.shape: a batch of 1 first)
+                size = math.prod(shape)
+                if op == "Reshape":
+                    probe = torch.zeros(shape, dtype=torch.float64)
+                    out_shape = tuple(net._run(op, [probe, values[ins[1]]], attrs).shape)
+                    batched = len(out_shape) >= 2 and out_shape[0] == 1
+                    reshaped = _Expr(out_shape if batched else (1, *out_shape), expr.terms,
+                                     expr.bias)
+                    reshaped.unbatched = not batched
+                    chain[outs[0]] = reshaped
+                    continue
+                # the input index + 1 of each output entry, and the moved constant
+                idx = torch.arange(1, size + 1, dtype=torch.float64).reshape(shape)
+                moved = net._run(op, [idx] + [values.get(n) if n else None for n in ins[1:]],
+                                 attrs)
+                index = (moved.reshape(-1).round().long() - 1).tolist()
+                src, maps = single(expr).terms[0]
+                gathered = _Expr((1, *moved.shape),
+                                 [(src, maps + [_gather(index, size, torch.zeros(len(index)))])])
+                gathered.unbatched = True
+                chain[outs[0]] = gathered
                 continue
             if any(getattr(chain[n], "column", False) for n in linked) and (
                 len(set(linked)) > 1 or op in STRUCTURE_OPS
