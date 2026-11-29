@@ -549,9 +549,9 @@ def _check_v2(onnx_path, vnnlib_text, content):
     return SPEC_NOT_VIOLATED, "the replayed output does not violate the property"
 
 
-@functools.lru_cache(maxsize=2)
 def _query_v2(vnnlib_text):
-    """(query, boxes) of a 2.0 text (cora.vnnlib.parse_with_boxes), parsed once per text."""
+    """(query, boxes) of a 2.0 text (cora.vnnlib.parse_with_boxes, which parses it once: the
+    load's parse of the property too)."""
     from .vnnlib import parse_with_boxes
 
     return parse_with_boxes(vnnlib_text)

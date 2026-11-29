@@ -22,10 +22,11 @@ See also: cora.onnx_network, cora.counterexample, docs/nn_verification.md
 
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
-Last update:   25-November-2026 (several networks, relations of inputs)
+Last update:   29-November-2026 (several networks, relations of inputs, boxes parsed once)
 Reviewed:      ---
 """
 
+import functools
 import gzip
 import math
 import re
@@ -168,12 +169,15 @@ def positional(text):
     )
 
 
+@functools.lru_cache(maxsize=2)
 def parse_with_boxes(text):
     """(query, boxes) of a 2.0 text: the reference parser's query of the text without its box
     lines, (assert (and (>= X[i] a) (<= X[i] b))) of one declared input each (or <= first), and
     those as boxes {input name: (flat indices, lower, upper bounds)}; the whole text by the parser
     (boxes {}) if a box line names no input, or not by its full index. A box line is a conjunct
-    of every case, as the parser makes it."""
+    of every case, as the parser makes it. Parsed once per text (the load and the scoring's
+    check of a counterexample read the same text: smart_turn's 120 MB, 10 s), the bounds
+    read-only."""
     import vnnlib
 
     lines, rest, found = text.split("\n"), [], []
@@ -205,6 +209,8 @@ def parse_with_boxes(text):
         boxes[name] = (np.asarray(flat, dtype=np.int64),
                        np.array([float(a) for _, a, _ in rows]),
                        np.array([float(b) for _, _, b in rows]))
+        for array in boxes[name]:
+            array.setflags(write=False)
     return query, boxes
 
 
