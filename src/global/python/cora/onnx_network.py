@@ -12,6 +12,8 @@ residual input of a layer; a MaxPool as max(a, b) = b + relu(a - b), pairwise ov
 Syntax:   net = OnnxNetwork.load("net.onnx", dtype=torch.float32, device="cpu")
           y = net(x)                       x (B, n) -> y (B, m), batched, autograd on
           net64 = net.cast(torch.float64)  the same graph in another dtype or on another device
+          net.adjust = {"out": f}          a node's output changed: f(values, output) (the AVX2
+                                           saturation of cora.quantized_replay's surrogate)
           nn, why = net.to_neural_network()   a cora.NeuralNetwork, or None and the reason
           (layers, acts), why = net.layers()   the same as layer specs and activation names
 Inputs:   path - an .onnx or .onnx.gz file; a network of several inputs takes them joined, flat,
@@ -20,7 +22,7 @@ See also: cora.vnnlib, cora.nn_verify, docs/nn_verification.md
 
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
-Last update:   29-November-2026 (several inputs, LeakyRelu, wide rows as convolutions)
+Last update:   29-November-2026 (several inputs, LeakyRelu, wide rows as convolutions, adjust)
 Reviewed:      ---
 """
 
@@ -46,6 +48,7 @@ class OnnxNetwork:
         self.dtype, self.device = dtype, torch.device(device)
         self.straight_through = False  # a QuantizeLinear's round as the identity for gradients
         self.float_surrogate = False  # a QuantizeLinear as x / scale + zero (no round, no clip)
+        self.adjust = {}  # {node output: f(values, output)}: a node's output changed by f
         initializers = {i.name: numpy_helper.to_array(i) for i in graph.initializer}
         inputs = [i for i in graph.input if i.name not in initializers]
         if not inputs or len(graph.output) < 1:
@@ -233,6 +236,8 @@ class OnnxNetwork:
         for op, ins, outs, attrs in self.nodes:
             args = [values[name] if name else None for name in ins]
             result = self._run(op, args, attrs)
+            if outs and outs[0] in self.adjust:
+                result = self.adjust[outs[0]](values, result)
             for name, value in zip(
                 outs, result if isinstance(result, tuple) else (result,), strict=False
             ):

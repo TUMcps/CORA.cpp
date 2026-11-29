@@ -10,7 +10,12 @@ set of cells, on each of which the cast values are constant; each cell's point r
 Any other case: the box's center, then signed gradient steps from it and from random points, the
 gradient that of the float surrogate of cora.OnnxNetwork (QuantizeLinear's round and clip dropped,
 the gradient of the quantized network being 0 almost everywhere), every iterate replayed by
-onnxruntime; random points alone where OnnxNetwork cannot run the graph.
+onnxruntime; random points alone where OnnxNetwork cannot run the graph. An int8-quantized graph's
+int8 products saturate on an AVX2 CPU (the scoring's; cora.quantized_replay), and its outputs
+there are those of another network: a candidate must lie in the unsafe set there too (the AVX2
+replay, before the confirm callback), and the gradient is that of the sum of the case's losses
+in the float surrogate and in its copy that saturates as AVX2 (Avx2Replay.surrogate), both CPUs
+at once (the float surrogate's alone reaches 0.918 on one and 0.5 on the other).
 
 Syntax:   attack = OnnxAttack("net.onnx", prop, network)       network: an OnnxNetwork or None
           x, y, stats = attack.run(deadline, confirm)          x None: no counterexample found
@@ -19,7 +24,7 @@ See also: cora.nn_verify, cora.counterexample, cora.onnx_network, docs/nn_verifi
 
 Authors:       Claude Opus 5.5
 Written:       29-November-2026
-Last update:   ---
+Last update:   29-November-2026 (the AVX2 replay of int8 graphs)
 Reviewed:      ---
 """
 
@@ -51,6 +56,11 @@ class OnnxAttack:
         self.surrogate = None  # the float surrogate of the network, made at the first gradient
         self.rejected = set()  # the points that confirm did not take (a corner, met again)
         self.stats = {"onnx_attack_points": 0, "onnx_attack_gradients": 0, "onnx_attack_cells": 0}
+        # an int8 graph's AVX2 replay (cora.quantized_replay) and its saturating surrogate
+        self.avx2 = None if network is None else counterexample.avx2_replay(onnx_path, network)
+        self.saturating = None
+        if self.avx2 is not None:
+            self.stats["onnx_attack_avx2_rejected"] = 0
 
     def outputs(self, x):
         """The onnxruntime outputs (B, m) (float64) of the rows x (B, n) in the input type."""
@@ -140,6 +150,12 @@ class OnnxAttack:
             key = np.asarray(x[k], dtype=self.dtype).tobytes()
             if key in self.rejected:
                 continue
+            avx2 = self._avx2(x[k]) if self.avx2 is not None else None
+            if avx2 is not None and not self._inside(case, avx2, y[k]):
+                # outside the unsafe set on an AVX2 CPU (the scoring's): the search goes on
+                self.stats["onnx_attack_avx2_rejected"] += 1
+                self.rejected.add(key)
+                continue
             confirmed = confirm(x[k])
             if confirmed is not None:
                 return x[k], np.asarray(confirmed)
@@ -157,11 +173,18 @@ class OnnxAttack:
             if self.surrogate is None:
                 self.surrogate = self.network.cast(dtype=torch.float32, device="cpu")
                 self.surrogate.float_surrogate = True
+                if self.avx2 is not None:
+                    self.saturating = self.avx2.surrogate(self.surrogate)
             p = torch.from_numpy(np.asarray(x, dtype=np.float32)).requires_grad_(True)
-            y = self.surrogate(p[None])[0].double()
-            loss = min((torch.from_numpy(A) @ y - torch.from_numpy(b)).max()
-                       for A, b in case.polytopes)
-            if not loss.requires_grad:
+            # the sum of the case's losses in the surrogates (the AVX2 one: both CPUs at once)
+            loss = 0.0
+            for surrogate in (self.surrogate, self.saturating):
+                if surrogate is None:
+                    continue
+                y = surrogate(p[None])[0].double()
+                loss = loss + min((torch.from_numpy(A) @ y - torch.from_numpy(b)).max()
+                                  for A, b in case.polytopes)
+            if not torch.is_tensor(loss) or not loss.requires_grad:
                 return None
             (g,) = torch.autograd.grad(loss, p)
         except (RuntimeError, ValueError, NotImplementedError, TypeError, KeyError):
@@ -169,6 +192,29 @@ class OnnxAttack:
             return None
         self.stats["onnx_attack_gradients"] += 1
         return g.numpy().astype(np.float64)
+
+    def _inside(self, case, avx2, y):
+        """Whether the AVX2 replay's output avx2 (1, m) lies in the case's unsafe set as the
+        robust check takes it: inside, on a face only where onnxruntime's output y (m,) is the
+        same (the check's margin is that of a row with one value in every replay)."""
+        loss = self.losses(case, avx2)[0]
+        return loss < 0.0 or (loss == 0.0 and np.array_equal(avx2[0], y))
+
+    def _avx2(self, x):
+        """The AVX2 replay's outputs (1, m) (float64) of the row x (n,) in the input type; None
+        if it fails (then no more AVX2 replays)."""
+        feeds, at = {}, 0
+        row = np.asarray(x, dtype=self.dtype)
+        for name, shape in self.feeds:
+            size = math.prod(shape)
+            feeds[name] = row[at : at + size].reshape(shape)
+            at += size
+        try:
+            return np.asarray(self.avx2.run(feeds)[0], dtype=np.float64).reshape(1, -1)
+        except Exception as error:  # noqa: BLE001  a replay that fails: none (confirm's alone)
+            self.avx2 = None
+            self.stats["onnx_attack_avx2_error"] = f"{type(error).__name__}: {error}"[:200]
+            return None
 
     def _run(self, x, rows):
         """One onnxruntime run of the rows x (rows, n), each input its slice of the flat row."""
