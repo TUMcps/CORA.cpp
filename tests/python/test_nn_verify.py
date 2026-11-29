@@ -3,9 +3,8 @@
 A ReLU network of 2 inputs with a sat property (PGD finds a counterexample that passes the
 scoring's check through the callback), an unsat one (CORA's verify and the zonotope bounding)
 and a zero budget (unknown), on the eigen and the torch backend. A network that does not lower to
-dense layers (a max pool) is unknown with the reason; one with a layer that C++ cannot take (a
-sine) is unknown at once, without reading the property; a mean masked by inputs that the
-property fixes lowers once they are folded (nn4sys' mscn), equal to the graph, and falsifies;
+dense layers (a max pool) is unknown with the reason, one that C++ cannot take (a sine) with an
+unreadable property at once; inputs masked by the property fold (nn4sys' mscn) and falsify;
 masks fixed to other values in other cases fold group by group (unsat only if every group is).
 Two networks of a 2.0 query (equal-to with an inequality of inputs, isomorphic-to with equal
 inputs) are one joint network: sat with a counterexample per network that the scoring's check
@@ -168,7 +167,7 @@ class Verdicts(unittest.TestCase):
         self.assertIn("max pool", result.stats["bounding"])
 
     def test_fail_fast(self):
-        # a layer that C++ cannot take: unknown at once, with the reason, the property not read
+        # a layer that C++ cannot take and a property that does not read: unknown at once
         path = os.path.join(self.dir.name, "erf.onnx")
         network(path, activation="Erf")
         instance = nn_verify.load(path, os.path.join(self.dir.name, "missing.vnnlib"))

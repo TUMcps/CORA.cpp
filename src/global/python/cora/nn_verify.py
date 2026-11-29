@@ -91,7 +91,7 @@ def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
         # all its cases at once or in groups of cases
         groups = _folded(net, vnnlib_path) or groups
     if not groups[0][2]:
-        return Instance(str(onnx_path), None, why, None, "")
+        return _unbuilt(onnx_path, net, why, vnnlib_path)
     if backend == "auto":
         backend = choose_backend(groups[0][2][0], device, groups[0][2][1])
     convert = (lambda t: t.to(device)) if backend == "torch" else (lambda t: t.numpy())
@@ -145,7 +145,7 @@ def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
         if network is not None:
             network, why = make(part, lowered, network)
         if network is None:
-            return Instance(str(onnx_path), None, why, None, "")
+            return _unbuilt(onnx_path, net, why, vnnlib_path)
         parts.append((network, cases))
     return Instance(str(onnx_path), parts[0][0], "", prop, text, backend,
                     parts if len(parts) > 1 else None, getattr(net, "merged_relu_pairs", 0),
@@ -173,6 +173,9 @@ def verify(instance, timeout, options=None):
     import cora
 
     if instance.network is None:
+        if instance.prop is not None:
+            # a network C++ cannot take, its property read: the attack on the ONNX model
+            return _verify_onnx(instance, timeout)
         return VerifyResult("unknown", stats={"bounding": f"none ({instance.why})"})
     if instance.nonlinear is not None:
         return _verify_nonlinear(instance, timeout)
@@ -337,6 +340,70 @@ def _folded(net, vnnlib_path):
             return None
         out.append((cases, folded, lowered))
     return out
+
+
+def _unbuilt(onnx_path, net, why, vnnlib_path):
+    """The instance of a network that the C++ verifier cannot take (why): no network, the
+    property read for the attack on the ONNX model (cora.onnx_attack); one that does not parse as
+    boxes and output polytopes, or that relates inputs, leaves it unread (unknown at once)."""
+    try:
+        text = read_text(vnnlib_path)
+        prop = parse_vnnlib(text, net.num_inputs, net.num_outputs)
+    except Exception:  # noqa: BLE001  any property the attack cannot take: unknown, as before
+        return Instance(str(onnx_path), None, why, None, "")
+    if any(c.relations for c in prop.cases):
+        return Instance(str(onnx_path), None, why, None, "")
+    return Instance(str(onnx_path), None, why, prop, text, onnx_net=net)
+
+
+def _verify_onnx(instance, timeout):
+    """The attack on the ONNX model (cora.onnx_attack) of an instance without a C++ network: sat
+    with a point that the scoring's check and the robust check take, else unknown."""
+    from .onnx_attack import OnnxAttack
+
+    start = time.monotonic()
+    confirm = _Confirm(instance)
+    confirm.deadline, confirm.timeout = start + timeout, timeout
+    attack = OnnxAttack(instance.onnx_path, instance.prop, instance.onnx_net)
+    x, y, stats = attack.run(start + timeout, confirm)
+    stats = dict(stats, bounding=f"none ({instance.why})",
+                 attack_seconds=time.monotonic() - start)
+    for key, value in getattr(confirm, "stats", {}).items():
+        if value:
+            stats[key] = round(value, 3) if isinstance(value, float) else value
+    if x is None:
+        # a property of integer cells only (cora.onnx_attack.IntegerCells): unsat if the
+        # enclosures of the graph (cora.onnx_intervals) keep every cell out of the unsafe set
+        status = _prove_cells(instance, start + timeout, stats)
+        stats["attack_seconds"] = time.monotonic() - start
+        return VerifyResult(status, stats=stats)
+    # a witness that the robust check repaired: the repaired point and its output
+    x, y = getattr(confirm, "repaired", {}).get(np.asarray(x, dtype=np.float32).tobytes(), (x, y))
+    x, y = np.asarray(x, dtype=np.float32), np.asarray(y, dtype=np.float32)
+    return VerifyResult("sat", x, y, counterexample.write_counterexample(x, y, instance.prop),
+                        stats)
+
+
+def _prove_cells(instance, deadline, stats):
+    """unsat if every case of the instance is a set of integer cells and the interval enclosure
+    of the graph (in float64) excludes each cell's boxes from the unsafe set, else unknown."""
+    import torch
+
+    from .onnx_attack import MAX_CELLS, IntegerCells
+    from .onnx_intervals import OnnxIntervals
+
+    cells = [IntegerCells.of(instance.onnx_net, case) for case in instance.prop.cases]
+    if not cells or any(c is None or c.count > MAX_CELLS for c in cells):
+        return "unknown"
+    start = time.monotonic()
+    try:
+        intervals = OnnxIntervals.load(instance.onnx_path)
+    except (ValueError, NotImplementedError):
+        return "unknown"
+    proven = all(c.excluded(intervals, deadline, torch.get_num_threads()) is True for c in cells)
+    stats["cells_proof_seconds"] = time.monotonic() - start
+    stats["cells"] = sum(c.count for c in cells)
+    return "unsat" if proven else "unknown"
 
 
 class _LazyPart:

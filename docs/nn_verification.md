@@ -61,8 +61,8 @@ vnnlib file ─> cora.vnnlib.Property: cases = input box + union of polytopes {y
   `residuals` of a `Layer`). A Concat of branches is their sum, each term padded into its place by
   a gather (linearizenn's controller beside its linear part). A MaxPool without pads lowers to `max(a, b) = b + relu(a - b)` pairwise
   over its window (a grouped convolution of the differences, a ReLU, a gather plus a residual
-  convolution of the second items, per round). What does not lower, or what C++ refuses, is
-  `unknown` at once with the reason, before the property is read.
+  convolution of the second items, per round). What does not lower, or what C++ refuses, goes to
+  the attack on the ONNX model below (`unknown` at once only if the property does not read).
 - **The 2026 graphs (smart_turn, cctsdb_yolo, collins_aerospace, mscn_2048d_dual).** A graph of
   several inputs takes them joined, flat, in the graph's order (as VNN-LIB 2.0 declares them and
   the scoring feeds them): each input is a Slice of the joined one, reshaped; the property's box
@@ -78,6 +78,50 @@ vnnlib file ─> cora.vnnlib.Property: cases = input box + union of polytopes {y
   convolution of the rows (mscn_2048d's sets: 12288 squared, 1.2 GB, before), and the groups of a
   folded property whose layers exceed 2 GiB are built one at a time as they are verified. A file
   of text in place of the model (a saved download log) is "not an ONNX model (looks like text)".
+- **Networks C++ refuses: the attack on the ONNX model (`cora.onnx_attack`).** A network that
+  does not lower or build (smart_turn's int8 QuantizeLinear chain, cctsdb_yolo's Cast of the patch
+  position) is still attacked, its property read: every candidate runs through onnxruntime, the
+  scoring's replay, and only a point that the confirm callback takes (the scoring's check, the
+  robust check) is `sat`. The box's center first, then signed steps of half the box's width,
+  shrinking by 0.7 to 1/100, 12 per start, from the center and then from random points; the
+  gradient that of the float surrogate (`OnnxNetwork.float_surrogate`: a QuantizeLinear as `x /
+  scale + zero`, no round and no clip; the quantized network's gradient is 0 almost everywhere),
+  a random corner where the surrogate has none. smart_turn's output is constant on random points
+  of its box (0.918 on dev instance 0); the first step from the center reaches the unsafe 0.5.
+- **Integer cells (`IntegerCells`, cctsdb_yolo).** A case whose free inputs are each read only by
+  a Gather of that one element whose value only Casts to an integer read (the patch position:
+  `int64(x)` places the patch) is a finite set of cells, the integers `trunc(lo)` to `trunc(hi)`
+  per input (the bounds' float32 roundings too), on each of which every cast value is constant;
+  all their combinations up to 65536 (cctsdb's dev boxes: 408 to 1596). Each cell's point (the
+  integer plus a half, clipped to the box) runs through onnxruntime first. If none is a
+  counterexample, the cells are proven one by one by the interval enclosure of the graph
+  (`cora.onnx_intervals`), on two boxes per cell: the box in the reals and the float32 box, each
+  free input cut to the values that truncate to the cell's integer (a fixed input is then a point;
+  their hull, one float32 step wide, widens through YOLO's 30 convolutions until its ArgMax no
+  longer decides). `unsat` if every cell's enclosure misses the unsafe set (each polytope has a row
+  whose rounded-down least value is above 0), else `unknown`; the cells on the instance's threads.
+- **Interval enclosures (`cora.onnx_intervals`).** The graph runs node by node on float64
+  intervals that enclose its value in real arithmetic (the constants as the file gives them, the
+  network loaded in float64). Data moves, selections and monotone operations without arithmetic
+  (Reshape, Slice, Gather, Concat, ScatterND, Where, Relu, Max, Min, Clip, MaxPool, nearest
+  Resize, Pad) run on both ends, exactly; Add, Sub, Mul, Div, Sqrt are interval arithmetic, each
+  end one float64 step outward; ReduceSum and ReduceMean move the ends' sums out by `gamma_(n+1)`
+  of the terms' magnitudes; Conv, MatMul and Gemm of constant weights take the center `c` and
+  radius `r`, `W c + b` with `gamma_(K+2) (|W| |c| + |b|) + |W| r` (one map of `|W|`, its own
+  rounding covered by the factor `1 + 8 gamma`), `gamma_k = k u / (1 - k u)` the bound of a sum of
+  `k` products in any order (Higham). Integer and Boolean values must come out exact: a Cast to an
+  integer if both ends truncate alike, an ArgMax if its first largest lower end is above every
+  earlier entry's upper end and at least every later one's, an Equal if both sides are one point
+  or disjoint; else `Undecided`, and the cell is not proven. On a point of cctsdb's patch-1 the
+  enclosure of the IoU is 9e-4 wide (1e-8 after the first convolutions); 65 ms per box.
+- **Large VNN-LIB 2.0 files.** The reference parser takes 60 s for smart_turn's 1268224 box
+  lines (121 MB): `parse_with_boxes` reads each line `(assert (and (>= X[i] a) (<= X[i] b)))` of
+  one declared input (either bound first) apart, by a regex, and the rest by the parser; a box
+  line is a conjunct of every case, as the parser makes it (the same cases bit for bit on every
+  dev benchmark's first 2.0 file), and a line of an undeclared input or of the wrong index count
+  sends the whole text to the parser. The scoring's 2.0 check (`check_counterexample`) reads the
+  same way, once per text, and checks the box lines at once, each in the variable's dtype against
+  the bound less the tolerance (as `_eval_bool` and NumPy 2 compare). 6 s for smart_turn.
 - **Products (Phase 4).** A product of two values (lsnc_relu's Lyapunov terms `x P x`) lowers to
   a layer of `Activation::product`: a dense map to `[a; b]`, the product `[a o b; 0]`, a dense map
   that takes the first half (at most 4096 entries). A difference of branches takes `-I`, a

@@ -3,11 +3,12 @@
 A small network and a property, in VNN-LIB 1.0 and 2.0: a valid counterexample is CORRECT, one
 whose output misses the unsafe set is SPEC_NOT_VIOLATED, one 5e-5 outside the input box is
 CORRECT_UP_TO_TOLERANCE and 1e-2 outside SPEC_NOT_VIOLATED; a float32 input on the bound rounded
-to float32 passes (0.7 rounds down: the scoring compares in float32); malformed and empty texts. With
-VNNCOMP_SCORING set to vnncomp2026_results/SCORING (and its requirements installed), every case is
-also checked by the official code, which must agree. The robust check (RobustWitness): a deep
-witness passes unchanged, one on the threshold (with rounding) is repaired deeper, one at the
-network's maximum is rejected, and rows without rounding need no margin.
+to float32 passes (0.7 rounds down: the scoring compares in float32); malformed and empty texts;
+2.0 with box lines too. With VNNCOMP_SCORING set to vnncomp2026_results/SCORING (and its
+requirements installed), every case is also checked by the official code, which must agree. The
+robust check (RobustWitness): a deep witness passes unchanged, one on the threshold (with
+rounding) is repaired deeper, one at the network's maximum is rejected, and rows without rounding
+need no margin.
 
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
@@ -18,6 +19,7 @@ Reviewed:      ---
 import contextlib
 import os
 import pathlib
+import re
 import sys
 import tempfile
 import time
@@ -52,7 +54,8 @@ class Check(unittest.TestCase):
     def check(self, x, threshold, expected, lo=0.0, hi=1.0):
         """The verdict on x in both versions, against the expected one (and the official code)."""
         text1 = prop_text(lo, hi, threshold)
-        for version, text in ((1, text1), (2, to_vnnlib2(text1, (1, 2), (1, 2)))):
+        text2 = to_vnnlib2(text1, (1, 2), (1, 2))
+        for version, text in ((1, text1), (2, text2), (2, box_lines(text2))):
             prop = parse_vnnlib(text, 2, 2)
             content = ce.write_counterexample(np.asarray(x, np.float32), output(x), prop)
             self.count += 1
@@ -250,6 +253,12 @@ def prop_text(lo, hi, threshold):
     for i in range(2):
         lines += [f"(assert (<= X_{i} {hi!r}))", f"(assert (>= X_{i} {lo!r}))"]
     return "\n".join(lines + [f"(assert (>= Y_0 {threshold!r}))"]) + "\n"
+
+
+def box_lines(text):
+    """The 2.0 text with each input's two bounds in one box line (as smart_turn's files)."""
+    return re.sub(r"\(assert \(<= (X\[[\d,]+\]) (\S+)\)\)\n\(assert \(>= \1 (\S+)\)\)",
+                  r"(assert (and (>= \1 \3) (<= \1 \2)))", text)
 
 
 @contextlib.contextmanager

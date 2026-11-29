@@ -168,8 +168,53 @@ def positional(text):
     )
 
 
+def parse_with_boxes(text):
+    """(query, boxes) of a 2.0 text: the reference parser's query of the text without its box
+    lines, (assert (and (>= X[i] a) (<= X[i] b))) of one declared input each (or <= first), and
+    those as boxes {input name: (flat indices, lower, upper bounds)}; the whole text by the parser
+    (boxes {}) if a box line names no input, or not by its full index. A box line is a conjunct
+    of every case, as the parser makes it."""
+    import vnnlib
+
+    lines, rest, found = text.split("\n"), [], []
+    for line in lines:
+        match = BOX_LINE.fullmatch(line) if line.startswith("(assert (and (") else None
+        if match and match.group(1) != match.group(5) and match.group(2, 3) == match.group(6, 7):
+            found.append(match.groups())
+        else:
+            rest.append(line)
+    if not found:
+        return vnnlib.parse_query_string(positional(text)), {}
+    query = vnnlib.parse_query_string(positional("\n".join(rest)))
+    shapes = {d.name: tuple(int(s) for s in d.shape) for net in query.networks for d in net.inputs}
+    per_name = {}
+    for op, name, index, a, _, _, _, b in found:
+        if op == "<=":
+            a, b = b, a
+        per_name.setdefault(name, []).append((index, a, b))
+    boxes = {}
+    for name, rows in per_name.items():
+        shape = shapes.get(name)
+        indices = [tuple(int(i) for i in index.split(",")) for index, _, _ in rows]
+        if shape is None or any(len(i) != len(shape) for i in indices):
+            return vnnlib.parse_query_string(positional(text)), {}
+        indices = np.array(indices, dtype=np.int64).reshape(len(rows), len(shape))
+        if np.any(indices >= np.array(shape, dtype=np.int64)):
+            return vnnlib.parse_query_string(positional(text)), {}
+        flat = np.ravel_multi_index(tuple(indices.T), shape) if shape else np.zeros(len(rows), int)
+        boxes[name] = (np.asarray(flat, dtype=np.int64),
+                       np.array([float(a) for _, a, _ in rows]),
+                       np.array([float(b) for _, _, b in rows]))
+    return query, boxes
+
+
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
+# A box line of one input: (assert (and (>= X[0,1] 0.25) (<= X[0,1] 0.5))), either bound first
+NUMBER = r"(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)"
+BOX_LINE = re.compile(r"\s*\(assert \(and \((<=|>=) ([A-Za-z_][\w.]*)\[(\d+(?:, ?\d+)*)\] "
+                      + NUMBER + r"\) \((<=|>=) ([A-Za-z_][\w.]*)\[(\d+(?:, ?\d+)*)\] "
+                      + NUMBER + r"\)\)\)\s*")
 
 COMPARISON = r"\((<=|>=) (\S+) (\S+)\)"
 
@@ -300,15 +345,19 @@ def _read_v2(text, n, m):
     reference parser, each assertion in disjunctive normal form, the conjunction of the assertions
     multiplied out, and every conjunct split into its input box, its relations of inputs and its
     output polytope. n, m: the stacked inputs and outputs (None: those of the query)."""
-    import vnnlib
 
-    # the reference parser refuses an exponent (1e-05): positional, as VNN-COMP's own 2.0 files
-    query = vnnlib.parse_query_string(positional(text))
+    # the box lines of inputs read apart (smart_turn's 1268224: 60 s by the parser), the rest by
+    # the reference parser, which refuses an exponent (1e-05): positional, as VNN-COMP's own files
+    query, boxes = parse_with_boxes(text)
     if any(net.hidden for net in query.networks):
         raise NotImplementedError("vnnlib: networks without hidden variables are supported")
     networks, offsets = _networks(query)
     n = sum(net.num_inputs for net in networks) if n is None else n
     m = sum(net.num_outputs for net in networks) if m is None else m
+    box_lo, box_hi = np.full(n, -np.inf), np.full(n, np.inf)
+    for name, (flat, lower, upper) in boxes.items():
+        np.maximum.at(box_lo, flat + offsets[name], lower)
+        np.minimum.at(box_hi, flat + offsets[name], upper)
     conjuncts = [[]]
     for assertion in query.assertions:
         dnf = assertion.expr.to_dnf()
@@ -330,6 +379,12 @@ def _read_v2(text, n, m):
                 forms[id(atom)] = [_atom_form(*a) for a in _linear_atoms(atom, n, m, offsets)]
             for form in forms[id(atom)]:
                 _add_atom(case, form)
+        if boxes:
+            # the box lines, every conjunct's like any assertion of one conjunct
+            case.lo = np.maximum(case.lo, box_lo).tolist()
+            case.hi = np.minimum(case.hi, box_hi).tolist()
+            if any(lo > hi for lo, hi in zip(case.lo, case.hi, strict=True)):
+                raise ValueError("vnnlib: the range of an input is empty")
         key = (tuple(case.lo), tuple(case.hi),
                tuple((tuple(sorted(r.items())), c) for r, c in case.relations))
         merged.setdefault(key, (case.relations, []))[1].append(

@@ -45,6 +45,7 @@ class OnnxNetwork:
         graph = model.graph
         self.dtype, self.device = dtype, torch.device(device)
         self.straight_through = False  # a QuantizeLinear's round as the identity for gradients
+        self.float_surrogate = False  # a QuantizeLinear as x / scale + zero (no round, no clip)
         initializers = {i.name: numpy_helper.to_array(i) for i in graph.initializer}
         inputs = [i for i in graph.input if i.name not in initializers]
         if not inputs or len(graph.output) < 1:
@@ -354,6 +355,9 @@ class OnnxNetwork:
         zero = a[2].to(x.dtype) if len(a) > 2 and a[2] is not None else 0.0
         shape = _per_axis(scale, x, attrs)
         t = x / scale.to(x.dtype).reshape(shape)
+        if self.float_surrogate:
+            # the float network the quantization approximates: smooth, for an attack's gradient
+            return t + (zero.reshape(shape) if torch.is_tensor(zero) else zero)
         q = torch.round(t)
         if self.straight_through:
             q = t + (q - t).detach()
@@ -403,6 +407,54 @@ class OnnxNetwork:
                 return a[0]
             return a[0].mean(dim=tuple(range(a[0].dim())), keepdim=keep)
         return a[0].mean(dim=tuple(int(x) for x in axes), keepdim=keep)
+
+    def _op_Min(self, a, _):
+        out = a[0]
+        for other in a[1:]:
+            out = torch.minimum(out, other)
+        return out
+
+    def _op_Max(self, a, _):
+        out = a[0]
+        for other in a[1:]:
+            out = torch.maximum(out, other)
+        return out
+
+    def _op_Clip(self, a, attrs):
+        # the bounds from the inputs (opset 11), else the attributes; an empty one: no bound
+        low = a[1] if len(a) > 1 and a[1] is not None else attrs.get("min")
+        high = a[2] if len(a) > 2 and a[2] is not None else attrs.get("max")
+        x = a[0]
+        if low is not None:
+            x = torch.maximum(x, torch.as_tensor(low, dtype=x.dtype, device=x.device))
+        if high is not None:
+            x = torch.minimum(x, torch.as_tensor(high, dtype=x.dtype, device=x.device))
+        return x
+
+    def _op_ArgMax(self, a, attrs):
+        # the first index of the largest entry (the last with select_last_index)
+        axis, keep = attrs.get("axis", 0), bool(attrs.get("keepdims", 1))
+        x = a[0]
+        if attrs.get("select_last_index", 0):
+            flipped = torch.argmax(torch.flip(x, (axis,)), dim=axis, keepdim=keep)
+            return x.shape[axis] - 1 - flipped
+        return torch.argmax(x, dim=axis, keepdim=keep)
+
+    def _op_Range(self, a, _):
+        start, limit, delta = (v.reshape(()) for v in a[:3])
+        return torch.arange(start.item(), limit.item(), delta.item(), dtype=start.dtype,
+                            device=start.device)
+
+    def _op_ScatterND(self, a, attrs):
+        # data with its entries at the indices (..., k) replaced by the updates
+        if attrs.get("reduction", b"none") not in (b"none", "none"):
+            raise NotImplementedError("OnnxNetwork: ScatterND with a reduction")
+        data, index, updates = a[0], a[1], a[2]
+        k = index.shape[-1]
+        flat = index.reshape(-1, k)
+        out = data.clone()
+        out[tuple(flat[:, j] for j in range(k))] = updates.reshape(len(flat), *data.shape[k:])
+        return out
 
     def _op_Relu(self, a, _):
         return torch.relu(a[0])
