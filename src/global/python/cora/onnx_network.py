@@ -14,7 +14,8 @@ Syntax:   net = OnnxNetwork.load("net.onnx", dtype=torch.float32, device="cpu")
           net64 = net.cast(torch.float64)  the same graph in another dtype or on another device
           nn, why = net.to_neural_network()   a cora.NeuralNetwork, or None and the reason
           (layers, acts), why = net.layers()   the same as layer specs and activation names
-Inputs:   path - an .onnx or .onnx.gz file with one input and one output
+Inputs:   path - an .onnx or .onnx.gz file; a network of several inputs takes them joined, flat,
+                 in the graph's order (net.inputs: their names and shapes)
 See also: cora.vnnlib, cora.nn_verify, docs/nn_verification.md
 
 Authors:       Claude Opus 5.5
@@ -43,25 +44,49 @@ class OnnxNetwork:
 
         graph = model.graph
         self.dtype, self.device = dtype, torch.device(device)
+        self.straight_through = False  # a QuantizeLinear's round as the identity for gradients
         initializers = {i.name: numpy_helper.to_array(i) for i in graph.initializer}
         inputs = [i for i in graph.input if i.name not in initializers]
-        if len(inputs) != 1 or len(graph.output) < 1:
-            raise ValueError(f"OnnxNetwork: one input expected, got {[i.name for i in inputs]}")
+        if not inputs or len(graph.output) < 1:
+            raise ValueError(f"OnnxNetwork: an input expected, got {[i.name for i in inputs]}")
+        # each ONNX input (name, shape), in the graph's order (VNN-LIB 2.0 declares them so)
+        self.inputs = [(i.name, _dims(i)) for i in inputs]
         self.input_name, self.output_name = inputs[0].name, graph.output[0].name
         self.input_shape, self.output_shape = _dims(inputs[0]), _dims(graph.output[0])
         self.input_onnx_dtype = inputs[0].type.tensor_type.elem_type
+        # the constants: float ones in the network's dtype, integer ones (shapes, axes) as int64
+        self.constants = {name: self._tensor(a) for name, a in initializers.items()}
+        self.nodes = []
+        if len(inputs) > 1:
+            # several inputs: one flat input of all of them (without a batch axis), each a Slice
+            # of it reshaped to its shape (smart_turn's audio and video)
+            self.input_name = JOINED_INPUT
+            self.input_shape = [sum(math.prod(shape) for _, shape in self.inputs)]
+            at = 0
+            for name, shape in self.inputs:
+                size, flat = math.prod(shape), f"{JOINED_INPUT}/{name}"
+                self.constants[flat + "/shape"] = torch.tensor(shape, dtype=torch.int64,
+                                                               device=self.device)
+                self.nodes += [("Slice", [JOINED_INPUT], [flat],
+                                {"starts": [at], "ends": [at + size], "axes": [0]}),
+                               ("Reshape", [flat, flat + "/shape"], [name], {})]
+                at += size
         self.num_inputs, self.num_outputs = (
             math.prod(self.input_shape),
             math.prod(self.output_shape),
         )
-        # the constants: float ones in the network's dtype, integer ones (shapes, axes) as int64
-        self.constants = {name: self._tensor(a) for name, a in initializers.items()}
-        self.nodes = []
+        types = {name: a.dtype.name for name, a in initializers.items()}  # before the int64
         for node in graph.node:
             attrs = _attributes(node)
             if node.op_type == "Constant":
-                self.constants[node.output[0]] = self._tensor(numpy_helper.to_array(attrs["value"]))
+                value = numpy_helper.to_array(attrs["value"])
+                self.constants[node.output[0]] = self._tensor(value)
+                types[node.output[0]] = value.dtype.name
                 continue
+            if node.op_type == "QuantizeLinear":
+                # the range of the zero point's type (lost in the int64 constants), uint8 without
+                zero = node.input[2] if len(node.input) > 2 and node.input[2] else None
+                attrs["range"] = QUANTIZED_RANGES[types.get(zero, "uint8")]
             self.nodes += _split_as_slices(node.op_type, list(node.input), list(node.output),
                                            attrs, self.constants)
         self.opset = max(
@@ -314,6 +339,33 @@ class OnnxNetwork:
 
     def _op_Cube(self, a, _):  # Pow(x, 3) as the loader names it (_split_as_slices)
         return a[0] * a[0] * a[0]
+
+    def _op_Erf(self, a, _):
+        return torch.erf(a[0])
+
+    def _op_Sqrt(self, a, _):
+        return torch.sqrt(a[0])
+
+    def _op_QuantizeLinear(self, a, attrs):
+        # saturate(round(x / scale) + zero point), round half to even, the range of the zero
+        # point's type (the loader's "range": uint8 without one); kept as floats of the network's
+        # dtype (the integers are exact), the round straight through for gradients if asked
+        x, scale = a[0], a[1]
+        zero = a[2].to(x.dtype) if len(a) > 2 and a[2] is not None else 0.0
+        shape = _per_axis(scale, x, attrs)
+        t = x / scale.to(x.dtype).reshape(shape)
+        q = torch.round(t)
+        if self.straight_through:
+            q = t + (q - t).detach()
+        low, high = attrs.get("range", (0, 255))
+        return torch.clamp(q + (zero.reshape(shape) if torch.is_tensor(zero) else zero), low, high)
+
+    def _op_DequantizeLinear(self, a, attrs):
+        # (x - zero point) * scale, per tensor or along the axis
+        x = a[0].to(self.dtype) if not a[0].is_floating_point() else a[0]
+        shape = _per_axis(a[1], x, attrs)
+        zero = a[2].to(x.dtype).reshape(shape) if len(a) > 2 and a[2] is not None else 0.0
+        return (x - zero) * a[1].to(x.dtype).reshape(shape)
 
     def _op_Sin(self, a, _):
         return torch.sin(a[0])
@@ -1188,6 +1240,8 @@ class _NotAChain(Exception):
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
+JOINED_INPUT = "cora/inputs"  # the flat input of a network of several inputs (their entries joined)
+
 MAX_PRODUCT = 4096  # entries of a product of two values at most (its maps are dense)
 
 UNIT_VECTOR_CHUNK = 2**22  # entries of unit vectors per batch of a Gemm's or a MatMul's matrix
@@ -1397,6 +1451,19 @@ def _split_as_slices(op, ins, outs, attrs, constants):
                                                   "axes": [axis]}))
         at += int(size)
     return nodes
+
+
+def _per_axis(scale, x, attrs):
+    """The shape that broadcasts a quantization's scale (or zero point) over x: a scalar as it
+    is, a vector along the axis (default 1)."""
+    if scale.dim() == 0 or scale.numel() == 1:
+        return scale.shape if scale.dim() == 0 else ()
+    axis = attrs.get("axis", 1) % x.dim()
+    return [-1 if d == axis else 1 for d in range(x.dim())]
+
+
+QUANTIZED_RANGES = {"uint8": (0, 255), "int8": (-128, 127), "uint16": (0, 65535),
+                    "int16": (-32768, 32767), "int32": (-2**31, 2**31 - 1)}
 
 
 def _masks(net, op, ins, attrs, values, masks, out):

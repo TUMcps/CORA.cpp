@@ -451,12 +451,27 @@ class Loading(unittest.TestCase):
         self.assertGreater(net.activation_elements(), 16)
 
     def test_unknown_operator(self):
-        m = model([helper.make_node("Erf", ["x"], ["y"])], [("x", [1, 2])], [("y", [1, 2])], {})
-        with self.assertRaisesRegex(NotImplementedError, "Erf"):
+        m = model([helper.make_node("Acos", ["x"], ["y"])], [("x", [1, 2])], [("y", [1, 2])], {})
+        with self.assertRaisesRegex(NotImplementedError, "Acos"):
             OnnxNetwork(m)(torch.zeros(1, 2))
 
 
 class Gaps(unittest.TestCase):
+    def test_several_inputs(self):
+        # smart_turn's two inputs: joined flat in the graph's order, run and lowered as the graph
+        m = two_input_net()
+        net = OnnxNetwork(m, dtype=torch.float64)
+        self.assertEqual(net.inputs, [("a", [1, 3]), ("b", [1, 2, 2])])
+        self.assertEqual(net.num_inputs, 7)
+        x = RNG.uniform(-1, 1, (5, 7))
+        expected = onnxruntime_rows(m, x.astype(np.float32))
+        np.testing.assert_allclose(net(torch.as_tensor(x)).numpy(), expected, rtol=1e-5,
+                                   atol=1e-5)
+        nn, why = net.to_neural_network()
+        self.assertIsNone(why)
+        np.testing.assert_allclose(np.asarray(nn.evaluate(torch.as_tensor(x))),
+                                   net(torch.as_tensor(x)).numpy(), rtol=1e-12, atol=1e-12)
+
     def test_slices_of_an_input_without_batch(self):
         # cctsdb's flat input: a Slice reshaped to an image, a Slice and a Gather of the rest
         m = flat_input_net()
@@ -471,6 +486,21 @@ class Gaps(unittest.TestCase):
         # another operator on it still says why
         bad = flat_input_net(unsqueeze=True)
         self.assertIn("without a batch axis", OnnxNetwork(bad).layers()[1])
+
+    def test_quantized_operators(self):
+        # smart_turn's QuantizeLinear, DequantizeLinear, Erf and Sqrt as onnxruntime's
+        m = quantized_net()
+        net = OnnxNetwork(m, dtype=torch.float32)
+        x = RNG.uniform(-3, 3, (9, net.num_inputs)).astype(np.float32)
+        np.testing.assert_allclose(net(torch.from_numpy(x)).numpy(), onnxruntime_rows(m, x),
+                                   rtol=1e-5, atol=1e-5)
+        xt = torch.from_numpy(x).requires_grad_(True)
+        (grad,) = torch.autograd.grad(net(xt).sum(), xt)
+        self.assertEqual(float(grad.abs().sum()), 0.0)
+        # the round straight through: a gradient
+        net.straight_through = True
+        (grad,) = torch.autograd.grad(net(xt).sum(), xt)
+        self.assertGreater(float(grad.abs().sum()), 0.0)
 
     def test_text_is_no_model(self):
         # a saved download log in place of the model says so, gzipped or not
@@ -513,9 +543,17 @@ def model(nodes, inputs, outputs, initializers, opset=13):
 def onnxruntime_rows(m, x):
     """onnxruntime's outputs of the rows x, one sample of the declared shape at a time."""
     sess = ort.InferenceSession(m.SerializeToString(), providers=["CPUExecutionProvider"])
-    inp = sess.get_inputs()[0]
-    shape = [d if isinstance(d, int) and d > 0 else 1 for d in inp.shape]
-    return np.stack([sess.run(None, {inp.name: xi.reshape(shape)})[0].reshape(-1) for xi in x])
+    # each input its part of the row (several: in the graph's order)
+    parts, at = [], 0
+    for inp in sess.get_inputs():
+        shape = [d if isinstance(d, int) and d > 0 else 1 for d in inp.shape]
+        parts.append((inp.name, shape, at))
+        at += int(np.prod(shape))
+    return np.stack([
+        sess.run(None, {name: xi[k : k + int(np.prod(shape))].reshape(shape)
+                        for name, shape, k in parts})[0].reshape(-1)
+        for xi in x
+    ])
 
 
 def dense_rows(layers, x):
@@ -998,6 +1036,19 @@ def conv_gemm_matmul_net():
     return model(nodes, [("x", [1, 1, 6, 6])], [("y", [1, 3])], init)
 
 
+def two_input_net():
+    """Two inputs a (1, 3) and b (1, 2, 2): b flattened beside a, a Gemm, Relu, a MatMul."""
+    nodes = [
+        helper.make_node("Flatten", ["b"], ["bf"]),
+        helper.make_node("Concat", ["a", "bf"], ["cat"], axis=1),
+        helper.make_node("Gemm", ["cat", "W1", "b1"], ["g"], transB=1),
+        helper.make_node("Relu", ["g"], ["r"]),
+        helper.make_node("MatMul", ["r", "W2"], ["y"]),
+    ]
+    init = {"W1": weight(5, 7), "b1": weight(5), "W2": weight(5, 2)}
+    return model(nodes, [("a", [1, 3]), ("b", [1, 2, 2])], [("y", [1, 2])], init)
+
+
 def flat_input_net(unsqueeze=False):
     """cctsdb's shape: a flat input (20,) without a batch axis; its first 16 entries a 4 x 4 image
     (Slice, Reshape) through a Conv and a Relu, its last 4 (Slice, Reshape) and entry 17 (Gather,
@@ -1032,6 +1083,30 @@ def flat_input_net(unsqueeze=False):
             "Wc": weight(2, 1, 3, 3), "bc": weight(2), "W1": weight(8, 2), "W2": weight(4, 2),
             "k": weight(1, 2)}
     return model(nodes, [("x", [20])], [("y", [1, 2])], init, opset=11)
+
+
+def quantized_net():
+    """smart_turn's operators: QuantizeLinear (uint8) and DequantizeLinear of the input, a
+    DequantizeLinear of int8 weights per axis 1, MatMul, Erf, Sqrt of a square plus 1, a QDQ of
+    int8."""
+    nodes = [
+        helper.make_node("QuantizeLinear", ["x", "s", "z"], ["q"]),
+        helper.make_node("DequantizeLinear", ["q", "s", "z"], ["d"]),
+        helper.make_node("DequantizeLinear", ["Wq", "ws", "wz"], ["W"], axis=1),
+        helper.make_node("MatMul", ["d", "W"], ["h"]),
+        helper.make_node("Erf", ["h"], ["e"]),
+        helper.make_node("Mul", ["e", "e"], ["e2"]),
+        helper.make_node("Add", ["e2", "one"], ["e3"]),
+        helper.make_node("Sqrt", ["e3"], ["r"]),
+        helper.make_node("QuantizeLinear", ["r", "s2", "z2"], ["q2"]),
+        helper.make_node("DequantizeLinear", ["q2", "s2", "z2"], ["y"]),
+    ]
+    init = {"s": np.array(0.05, np.float32), "z": np.array(128, np.uint8),
+            "Wq": RNG.integers(-128, 128, (4, 3)).astype(np.int8),
+            "ws": np.array([0.01, 0.02, 0.03], np.float32), "wz": np.array([0, 3, -2], np.int8),
+            "one": np.array(1.0, np.float32), "s2": np.array(0.02, np.float32),
+            "z2": np.array(-100, np.int8)}
+    return model(nodes, [("x", [1, 4])], [("y", [1, 3])], init)
 
 
 def maxpool_net(kernel=2, stride=1, channels=1, pads=0):

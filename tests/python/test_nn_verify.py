@@ -9,12 +9,13 @@ property fixes lowers once they are folded (nn4sys' mscn), equal to the graph, a
 masks fixed to other values in other cases fold group by group (unsat only if every group is).
 Two networks of a 2.0 query (equal-to with an inequality of inputs, isomorphic-to with equal
 inputs) are one joint network: sat with a counterexample per network that the scoring's check
-accepts, and unsat; a graph of two inputs is unknown; a property that multiplies an output with an
-input is decided by the branch and bound of boxes (sat and unsat).
+accepts, and unsat; a graph of two inputs is sat with a counterexample of both inputs that the
+scoring's check accepts, and unsat; a property that multiplies an output with an input is decided
+by the branch and bound of boxes (sat and unsat).
 
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
-Last update:   25-November-2026
+Last update:   29-November-2026
 Reviewed:      ---
 """
 
@@ -276,14 +277,36 @@ class SeveralNetworks(unittest.TestCase):
                 check, _ = counterexample.check_counterexample(field, path, moved)
                 self.assertEqual(check, counterexample.SPEC_NOT_VIOLATED)
 
-    def test_several_inputs_unknown(self):
-        # a graph of two inputs: unknown with the reason, the property not read
+    def test_several_inputs(self):
+        # smart_turn's two inputs: sat with a counterexample of both, as the scoring's check, unsat
         path = os.path.join(self.dir.name, "two.onnx")
         two_input_network(path)
-        instance = nn_verify.load(path, os.path.join(self.dir.name, "missing.vnnlib"))
-        result = nn_verify.verify(instance, 5)
-        self.assertEqual(result.status, "unknown")
-        self.assertIn("one input", result.stats["bounding"])
+        # the least Y_0 - Y_1 over samples of the box of both inputs
+        rng = np.random.default_rng(1)
+        ab = rng.uniform(-1, 1, (200000, 4))
+        y = np.maximum(ab[:, :2] + ab[:, 2:], 0.0) @ WT
+        low = float((y[:, 0] - y[:, 1]).min())
+        head = ("(vnnlib-version <2.0>)\n(declare-network N\n (declare-input A float32 [1, 2])\n"
+                " (declare-input B float32 [1, 2])\n (declare-output Y float32 [1, 2])\n)\n")
+        box = "".join(f"(assert (<= {v}[0,{i}] 1.0))\n(assert (>= {v}[0,{i}] -1.0))\n"
+                      for v in "AB" for i in range(2))
+        for name, rhs, want in (("sat.vnnlib", low + 0.05, "sat"), ("unsat.vnnlib", low - 1.0,
+                                                                     "unsat")):
+            prop = os.path.join(self.dir.name, name)
+            with open(prop, "w") as out:
+                out.write(head + box + f"(assert (<= (- Y[0,0] Y[0,1]) {rhs!r}))\n")
+            # each backend's verdict, the counterexample written for both inputs
+            for backend in ("eigen", "torch"):
+                instance = nn_verify.load(path, prop, backend=backend)
+                self.assertIsNotNone(instance.network, instance.why)
+                result = nn_verify.verify(instance, 30, cora.vnncomp_options("test"))
+                self.assertEqual(result.status, want, backend)
+                if want == "sat":
+                    self.assertIn("A float32 [1, 2]", result.counterexample)
+                    self.assertIn("B float32 [1, 2]", result.counterexample)
+                    check, why = counterexample.check_counterexample(path, prop,
+                                                                     result.counterexample)
+                    self.assertEqual(check, counterexample.CORRECT, why)
 
 
 class Nonlinear(unittest.TestCase):
@@ -411,13 +434,18 @@ def outputs(x, weights=None):
     return np.maximum(x @ w1.T + b1, 0) @ w2.T + b2
 
 
+WT = np.array([[1.0, -1.0], [0.5, 2.0]], np.float32)
+
+
 def two_input_network(path):
-    """y = a + b of two inputs of shape (1, 2)."""
+    """y = relu(a + b) WT of two inputs a, b of shape (1, 2)."""
     graph = helper.make_graph(
-        [helper.make_node("Add", ["a", "b"], ["y"])],
+        [helper.make_node("Add", ["a", "b"], ["s"]), helper.make_node("Relu", ["s"], ["r"]),
+         helper.make_node("MatMul", ["r", "WT"], ["y"])],
         "g",
         [helper.make_tensor_value_info(n, TensorProto.FLOAT, [1, 2]) for n in ("a", "b")],
         [helper.make_tensor_value_info("y", TensorProto.FLOAT, [1, 2])],
+        [numpy_helper.from_array(WT, "WT")],
     )
     m = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 13)])
     m.ir_version = 8

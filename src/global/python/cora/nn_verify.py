@@ -21,7 +21,7 @@ See also: cora.onnx_network, cora.vnnlib, cora.counterexample, cora.joint_networ
 
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
-Last update:   26-November-2026 (several networks, nonlinear properties)
+Last update:   29-November-2026 (several inputs, large folded groups one at a time)
 Reviewed:      ---
 """
 
@@ -320,13 +320,18 @@ class _Confirm:
     def __init__(self, instance):
         self.instance = instance
         self.session = counterexample._session_v1(instance.onnx_path)
-        shape = self.session.get_inputs()[0].shape
-        self.shape = [d if isinstance(d, int) and d > 0 else 1 for d in shape]
-        self.name = self.session.get_inputs()[0].name
+        # each input's name and shape (several: the flat point joins them in the graph's order)
+        self.feeds = [(i.name, [d if isinstance(d, int) and d > 0 else 1 for d in i.shape])
+                      for i in self.session.get_inputs()]
 
     def __call__(self, x):
-        x = np.asarray(x, dtype=np.float32)
-        y = self.session.run(None, {self.name: x.reshape(self.shape)})[0].reshape(-1)
+        x = np.asarray(x, dtype=np.float32).reshape(-1)
+        feeds, at = {}, 0
+        for name, shape in self.feeds:
+            size = int(np.prod(shape))
+            feeds[name] = x[at : at + size].reshape(shape)
+            at += size
+        y = self.session.run(None, feeds)[0].reshape(-1)
         text = counterexample.write_counterexample(x, y, self.instance.prop)
         result, _ = counterexample.check_counterexample(
             self.instance.onnx_path, None, text, self.instance.vnnlib_text
