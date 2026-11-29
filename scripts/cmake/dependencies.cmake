@@ -92,6 +92,12 @@ else()
   target_compile_definitions(cora_flags INTERFACE "$<$<CONFIG:Release>:NDEBUG;EIGEN_NO_DEBUG>")
   if(CORACPP_NATIVE AND NOT CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64")
     target_compile_options(cora_flags INTERFACE "$<$<CONFIG:Release>:-march=native>")
+    # GCC 12's SLP vectorizer miscompiles a short loop of double comparisons under -O3 with AVX-512
+    # (a std::vector compared entry by entry gives false for equal values; test_neural_network_softmax
+    # fails on an AVX-512 CPU, passes with -O2, -march=x86-64-v3 or -fno-tree-slp-vectorize).
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 13)
+      target_compile_options(cora_flags INTERFACE "$<$<CONFIG:Release>:-fno-tree-slp-vectorize>")
+    endif()
   endif()
 endif()
 if(MINGW)
