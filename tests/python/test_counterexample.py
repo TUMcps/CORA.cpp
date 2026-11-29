@@ -11,7 +11,7 @@ network's maximum is rejected, and rows without rounding need no margin.
 
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
-Last update:   29-November-2026 (robust witnesses)
+Last update:   29-November-2026
 Reviewed:      ---
 """
 
@@ -137,10 +137,7 @@ class Write(unittest.TestCase):
 
 
 class Robust(unittest.TestCase):
-    """The robust check (RobustWitness): a witness deep in the unsafe set passes unchanged, one on
-    its face (onnxruntime's output on the threshold) is CORRECT but not robust and is repaired
-    deeper, one at the network's maximum over the box cannot be; a row of one value in every
-    replay (no rounding) needs no margin."""
+    """The robust check of a witness (RobustWitness): kept, repaired, rejected, exact rows."""
 
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
@@ -185,8 +182,7 @@ class Robust(unittest.TestCase):
         self.assertTrue(rw.check(x)[2]["robust"])
 
     def test_marginal_repaired(self):
-        # y_0 of 0.3 + 2 0.2 + 0.25 rounds in float32: on the threshold, CORRECT (>=, tolerance
-        # 0) and not robust; repaired by a short push, near the witness
+        # y_0 of (0.3, 0.2) rounds in float32: on the threshold CORRECT, not robust, repaired nearby
         x = np.float32([0.3, 0.2])
         rw, path, content = self.witness(x, self.replayed(x))
         self.assertEqual(ce.check_counterexample(self.onnx, path, content)[0], ce.CORRECT)
@@ -204,8 +200,7 @@ class Robust(unittest.TestCase):
         self.assertEqual(ce.check_counterexample(self.onnx, path, text)[0], ce.CORRECT)
 
     def test_marginal_rejected(self):
-        # y_0 is largest at the corner (0.7, 0.7) of [0, 0.7]^2, where it rounds: no point of the
-        # box goes deeper, the witness on the threshold is rejected
+        # y_0 is largest at the corner (0.7, 0.7) of [0, 0.7]^2: no deeper point, rejected
         hi = 0.7
         x = np.float32([hi, hi])
         rw, path, content = self.witness(x, self.replayed(x), hi=hi)

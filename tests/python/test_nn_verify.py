@@ -10,14 +10,12 @@ masks fixed to other values in other cases fold group by group (unsat only if ev
 Two networks of a 2.0 query (equal-to with an inequality of inputs, isomorphic-to with equal
 inputs) are one joint network: sat with a counterexample per network that the scoring's check
 accepts, and unsat; a graph of two inputs is sat with a counterexample of both inputs that the
-scoring's check accepts, and unsat; a property that multiplies an output with an input is decided
-by the branch and bound of boxes (sat and unsat). The robust check of a witness: the attack's
-robust witness is written unchanged; one short of the margin is repaired and the repaired point
-written; a property whose only counterexamples have no margin is unknown.
+scoring's check accepts, and unsat; a product of an output and an input by the branch and bound
+of boxes (sat and unsat). Robust witnesses: kept, repaired and written, or unknown (no margin).
 
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
-Last update:   29-November-2026 (robust witnesses)
+Last update:   29-November-2026
 Reviewed:      ---
 """
 
@@ -85,8 +83,7 @@ class Verdicts(unittest.TestCase):
             self.assertEqual(check, counterexample.CORRECT, why)
 
     def test_falsified_robust(self):
-        # the attack's witness passes the robust check as it is: the written counterexample is
-        # the attack's point and onnxruntime's output, nothing repaired
+        # the attack's robust witness is written as it is: its point, onnxruntime's output
         path = self.property("robust.vnnlib", float(self.low) + 0.05)
         result = nn_verify.verify(nn_verify.load(self.onnx, path), 30, cora.vnncomp_options("test"))
         self.assertEqual(result.status, "sat")
@@ -97,10 +94,7 @@ class Verdicts(unittest.TestCase):
                          counterexample.write_counterexample(result.x, result.y, prop))
 
     def test_marginal_witness(self):
-        # y_0 - y_1 = 0.1 x_0 + 0.2 x_1 - 0.3 (rounded in float32) is least at the corner
-        # (-1, -1) alone, the property's threshold 2e-8 above onnxruntime's value there: the
-        # counterexamples are CORRECT by the scoring's check, none robust, and no repair can go
-        # deeper: unknown, not sat
+        # y_0 - y_1 = 0.1 x_0 + 0.2 x_1 - 0.3 is least at (-1, -1); 2e-8 above: no margin, unknown
         weights = (np.eye(2), [2.0, 2.0], [[0.1, 0.2], [0.0, 0.0]], [-0.6, 0.0])
         onnx_path = os.path.join(self.dir.name, "corner.onnx")
         network(onnx_path, weights=weights)
@@ -116,8 +110,7 @@ class Verdicts(unittest.TestCase):
         result = nn_verify.verify(instance, 3, cora.vnncomp_options("test"))
         self.assertEqual(result.status, "unknown")
         self.assertGreaterEqual(result.stats.get("repairs", 0), 1, result.stats)
-        # a witness on the face of a property 1e-5 above the least value (its output on the
-        # threshold): repaired, toward the corner, and the repaired point CORRECT
+        # a witness on the face of a property 1e-5 above the least value: repaired, CORRECT
         face = np.float32([-1.0, -1.0 + 5e-5])
         path = self.property("face.vnnlib", replayed(face))
         instance = nn_verify.load(onnx_path, path)
@@ -131,8 +124,7 @@ class Verdicts(unittest.TestCase):
                          counterexample.CORRECT)
 
     def test_repaired_witness_written(self):
-        # a witness that the check calls short (patched: the first check) is repaired, and the
-        # repaired point and its onnxruntime output are what verify writes
+        # a witness called short (the first check, patched) is repaired, the repaired one written
         path = self.property("repaired.vnnlib", float(self.low) + 0.05)
         instance = nn_verify.load(self.onnx, path)
         check = counterexample.RobustWitness.check
