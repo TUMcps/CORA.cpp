@@ -266,15 +266,14 @@ UNSUPPORTED = "unsupported"
 COUNTEREXAMPLE_ATOL = 1e-4  # the scoring's input tolerance (Settings.COUNTEREXAMPLE_ATOL)
 
 # The robust margin of a row (RobustWitness): need_i = max(ROBUST_TAU s_i, ROBUST_SPREAD spread_i).
-# 1e-6 of the row's terms is 8 float32 roundings (2^-23 relative) of them, and 4 times the largest
-# difference of onnxruntime's optimized and unoptimized replays on soundnessbench_2026 (2.4e-7 on
-# outputs of 1 to 13; witnesses 1.5e-7 deep there failed on another CPU). The spread covers
-# networks of a larger float32 error than that: 4 times their replays' difference from float64
-# (up to 1.7e-4 of s_i on ml4acopf_2024, whose witnesses are 6e-3 deep). Of 1175 sat witnesses of
-# polytope properties of one VNN-COMP 2026 run, this rejects 22 of soundnessbench_2026's 42 (whose
-# planted unsafe sets are about 1e-5 deep at most) and no other; 1e-5 would reject 38 of them and
-# 3 others
-ROBUST_TAU = 1e-6
+# The spread is the network's own float32 error: 4 times its replays' difference from float64
+# (up to 8e-7 of s_i on soundnessbench_2026, 1.7e-4 on ml4acopf_2024, whose witnesses are 6e-3
+# deep). The floor, 1e-7 of the row's terms (about one float32 rounding, 2^-23 relative), holds
+# where the replays happen to agree. Of 1175 sat witnesses of polytope properties of one VNN-COMP
+# 2026 run, this rejects 15, all of soundnessbench_2026 (of 42; its planted unsafe sets are at
+# most about 1e-5 deep), among them the two that failed on another CPU (1.5e-7 and 4e-10 deep,
+# both short under ORT_DISABLE_ALL); a floor of 1e-6 would reject 22, of 1e-5 41
+ROBUST_TAU = 1e-7
 ROBUST_SPREAD = 4.0
 # The repair: a quick push only, then the search again (the attack goes on from its own points)
 REPAIR_STEPS = 40  # projected gradient steps of a repair at most

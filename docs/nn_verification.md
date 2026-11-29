@@ -802,16 +802,16 @@ case must hold in all three, every row with the margin `A_i y - b_i <= -need_i`:
 
 - `need_i = max(ROBUST_TAU s_i, ROBUST_SPREAD spread_i)`, `s_i = max(1, |A_i| |y|)` the size of the
   row's terms, `spread_i` the largest difference of a float32 replay's row from the float64 one;
-- `ROBUST_TAU = 1e-6`: 8 float32 roundings of the row's terms, 4 times the largest difference of the
-  two onnxruntime replays seen on soundnessbench_2026 (2.4e-7);
-- `ROBUST_SPREAD = 4`: networks of a larger float32 error (up to 1.7e-4 of `s_i` on ml4acopf_2024)
-  need 4 times their own error;
+- `ROBUST_SPREAD = 4`: 4 times the network's own float32 error (up to 8e-7 of `s_i` on soundnessbench_2026,
+  1.7e-4 on ml4acopf_2024);
+- `ROBUST_TAU = 1e-7`: a floor of about one float32 rounding of the row's terms, where the replays
+  happen to agree;
 - a row with one value in all three replays (no rounding: sat_relu's 0/1 values, a ReLU's 0) needs no
   margin.
 
-Of one run's 1175 sat witnesses of polytope properties, only soundnessbench_2026's are short of this
-(22 of 42; its planted unsafe sets are at most about 1e-5 deep, so `1e-5` would reject 38 of them and
-3 others). A witness
+Of one run's 1175 sat witnesses of polytope properties, this rejects 15, all of soundnessbench_2026
+(of 42; its planted unsafe sets are at most about 1e-5 deep), among them the two that failed on
+another CPU. A floor of `1e-6` would reject 22, `1e-5` 41. A witness
 short of the margin gets a quick repair (`RobustWitness.repair`): at most 40 steps of projected
 gradient descent from it in the float64 network, on the hinge of the rows short of twice their need,
 inside the box one float32 rounding off its faces, within 5% of the time left and 5% of the
