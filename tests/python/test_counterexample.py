@@ -5,11 +5,13 @@ whose output misses the unsafe set is SPEC_NOT_VIOLATED, one 5e-5 outside the in
 CORRECT_UP_TO_TOLERANCE and 1e-2 outside SPEC_NOT_VIOLATED; a float32 input on the bound rounded
 to float32 passes (0.7 rounds down: the scoring compares in float32); malformed and empty texts. With
 VNNCOMP_SCORING set to vnncomp2026_results/SCORING (and its requirements installed), every case is
-also checked by the official code, which must agree.
+also checked by the official code, which must agree. The robust check (RobustWitness): a deep
+witness passes unchanged, one on the threshold (with rounding) is repaired deeper, one at the
+network's maximum is rejected, and rows without rounding need no margin.
 
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
-Last update:   ---
+Last update:   29-November-2026 (robust witnesses)
 Reviewed:      ---
 """
 

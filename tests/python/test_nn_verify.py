@@ -11,11 +11,13 @@ Two networks of a 2.0 query (equal-to with an inequality of inputs, isomorphic-t
 inputs) are one joint network: sat with a counterexample per network that the scoring's check
 accepts, and unsat; a graph of two inputs is sat with a counterexample of both inputs that the
 scoring's check accepts, and unsat; a property that multiplies an output with an input is decided
-by the branch and bound of boxes (sat and unsat).
+by the branch and bound of boxes (sat and unsat). The robust check of a witness: the attack's
+robust witness is written unchanged; one short of the margin is repaired and the repaired point
+written; a property whose only counterexamples have no margin is unknown.
 
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
-Last update:   29-November-2026
+Last update:   29-November-2026 (robust witnesses)
 Reviewed:      ---
 """
 
@@ -23,6 +25,7 @@ import os
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 
 try:
@@ -126,6 +129,31 @@ class Verdicts(unittest.TestCase):
         text = counterexample.write_counterexample(xr, yr, instance.prop)
         self.assertEqual(counterexample.check_counterexample(onnx_path, path, text)[0],
                          counterexample.CORRECT)
+
+    def test_repaired_witness_written(self):
+        # a witness that the check calls short (patched: the first check) is repaired, and the
+        # repaired point and its onnxruntime output are what verify writes
+        path = self.property("repaired.vnnlib", float(self.low) + 0.05)
+        instance = nn_verify.load(self.onnx, path)
+        check = counterexample.RobustWitness.check
+        calls = []
+
+        def first_short(rw, x):
+            xw, y, verdict = check(rw, x)
+            calls.append(xw)
+            return xw, y, dict(verdict, robust=verdict["robust"] and len(calls) > 1)
+
+        with mock.patch.object(counterexample.RobustWitness, "check", first_short):
+            result = nn_verify.verify(instance, 30, cora.vnncomp_options("test"))
+        self.assertEqual(result.status, "sat")
+        self.assertEqual(result.stats["repaired"], 1)
+        self.assertFalse(np.array_equal(result.x, calls[0]))
+        np.testing.assert_array_equal(result.x, calls[-1])
+        self.assertEqual(result.counterexample,
+                         counterexample.write_counterexample(result.x, result.y, instance.prop))
+        check_result, why = counterexample.check_counterexample(self.onnx, path,
+                                                                result.counterexample)
+        self.assertEqual(check_result, counterexample.CORRECT, why)
 
     def test_verified(self):
         # both boundings and both orders verify a set below the minimum
