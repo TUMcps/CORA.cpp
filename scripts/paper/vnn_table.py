@@ -288,7 +288,7 @@ def render(table, dims, source):
 def render_summary(table, dims, source, scores=None):
     """The summary: per track of VNN-COMP and per size of the input, per tool verified/falsified/unknown
     (a benchmark a tool has not run counts as unsolved) and, with scores, the summed official score above
-    them, larger, bold where (tied) best; `--` for a tool without a score of every benchmark of the row."""
+    them, larger, its first three places marked; `--` for a tool without a score of every benchmark."""
     groups = [(name, [b for b in table if (b in EXTENDED) == ext]) for name, ext in TRACKS]
     groups += [(name, [b for b in table if size_of(dims[b][1]) == name]) for name, _ in SIZES]
     # the tabular whole, a row per track and per size; the float is the paper's
@@ -318,13 +318,24 @@ def render_summary(table, dims, source, scores=None):
 
 
 def score_cells(scores, benches):
-    """Per tool the summed official score of the benchmarks (one decimal, bold where best), `--` if a
-    benchmark has no score of the tool."""
-    sums = {t: (sum(scores[(b, t)] for b in benches) if all((b, t) in scores for b in benches) else None)
-            for t, _ in TOOLS}
-    best = max((x for x in sums.values() if x is not None), default=None)
-    return ["--" if x is None else (rf"\textbf{{{x:.1f}}}" if round(x, 1) == round(best, 1) else f"{x:.1f}")
-            for x in (sums[t] for t, _ in TOOLS)]
+    """Per tool the summed official score of the benchmarks (one decimal), the first three places
+    marked (1.) to (3.) (ties share a place; each CORA++ machine ranked against the other tools),
+    `--` if a benchmark has no score of the tool."""
+    sums = {t: (round(sum(scores[(b, t)] for b in benches), 1)
+                if all((b, t) in scores for b in benches) else None) for t, _ in TOOLS}
+    # the places among the other tools and one CORA++ machine (the first one scored)
+    machine = next((u for u, _ in TOOLS if u in SUB and sums[u] is not None), None)
+    cells = []
+    for t, _ in TOOLS:
+        x = sums[t]
+        if x is None:
+            cells.append("--")
+            continue
+        rivals = [sums[u] for u, _ in TOOLS
+                  if u != t and (u not in SUB or (u == machine and t not in SUB)) and sums[u] is not None]
+        place = 1 + sum(y > x for y in rivals)
+        cells.append(f"{x:.1f}" + (rf"~\textsuperscript{{({place}.)}}" if place <= 3 else ""))
+    return cells
 
 
 def sum_cells(table, benches):
