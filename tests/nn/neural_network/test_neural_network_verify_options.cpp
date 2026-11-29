@@ -158,6 +158,16 @@ void options_and_strategies() {
          {"cifar100_2024", "tinyimagenet_2024", "challenging_certified_training_2026"})
         fast = fast && vnncomp_options(name).native_conv && vnncomp_options(name).crown_bab_search;
     check(fast, "the convolution nets' preset: crown-bab's float32 steps, native convolutions");
+    // yolo: crown-bab on plain CROWN's layer bounds, yolo_2023 only (not cctsdb_yolo)
+    const NnVerifyOptions yolo = vnncomp_options("yolo_2023"),
+                          cctsdb = vnncomp_options("cctsdb_yolo_2023");
+    check(yolo.refinement_method == "crown-bab" && yolo.crown_bab_search && yolo.native_conv &&
+              yolo.relu_bab_crown_iterations == 0 && !yolo.affine_bab &&
+              cctsdb.refinement_method == ours.refinement_method &&
+              cctsdb.native_conv == ours.native_conv &&
+              cctsdb.crown_bab_search == ours.crown_bab_search &&
+              cctsdb.relu_bab_crown_iterations == ours.relu_bab_crown_iterations,
+          "yolo's preset: crown-bab with CROWN's plain layer bounds, yolo_2023 only");
     check(vnncomp_options("vggnet16_2022").lean_root_check &&
               vnncomp_options("vggnet16_2022").root_check_first && !ours.lean_root_check,
           "vggnet16's preset: the lean root check before the attack");

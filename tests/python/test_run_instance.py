@@ -52,6 +52,16 @@ class RunInstanceOptions(unittest.TestCase):
             options = self.script.options_for("acasxu", "cuda")
         self.assertEqual(options.mini_batch_size, cora.vnncomp_options("acasxu").mini_batch_size)
 
+    def test_yolos_preset_reaches_yolo_2023_only(self):
+        # the category name of the VNN-COMP run: crown-bab for yolo_2023, not for cctsdb_yolo
+        yolo = self.script.options_for("yolo_2023", "cpu")
+        self.assertEqual(yolo.refinement_method, "crown-bab")
+        self.assertEqual(yolo.relu_bab_crown_iterations, 0)
+        self.assertTrue(yolo.crown_bab_search and yolo.native_conv)
+        other = self.script.options_for("cctsdb_yolo_2023", "cpu")
+        self.assertEqual(other.refinement_method, "zonotack")
+        self.assertFalse(other.native_conv)
+
     def test_an_override_wins(self):
         env = {"CORACPP_VNNCOMP_OPTIONS": '{"mini_batch_size": 7}'}
         with mock.patch.dict(os.environ, env), \
