@@ -88,6 +88,27 @@ vnnlib file ─> cora.vnnlib.Property: cases = input box + union of polytopes {y
   scale + zero`, no round and no clip; the quantized network's gradient is 0 almost everywhere),
   a random corner where the surrogate has none. smart_turn's output is constant on random points
   of its box (0.918 on dev instance 0); the first step from the center reaches the unsafe 0.5.
+- **int8 networks on AVX2 (`cora.quantized_replay`).** The scorer's CPU (an AMD EPYC: AVX2,
+  no VNNI) computes an int8 network differently. onnxruntime with all optimizations fuses the
+  QDQ chains into QLinearConv, QLinearMatMul and QGemm (uint8 activations, int8 weights); MLAS
+  multiplies them by `vpmaddubsw`, which sums the products of each pair `k = 2p, 2p + 1` along K
+  into int16 with saturation (a convolution's K: kernel position, then input channel), where
+  VNNI's `vpdpbusd` (this host) is exact. A pair of weights of one sign with `|b0| + |b1| > 128`
+  can saturate (`255 * 129 > 32767`). On smart_turn, 98% of the audio encoder's outputs move (up
+  to 139 quantization steps): our witnesses gave 0.918 here and 0.5 on the scorer.
+  `Avx2Replay` runs the graph onnxruntime optimizes, each fused product apart: its exact int32
+  accumulator by onnxruntime's MatMulInteger (of the im2col rows of a convolution, padded with
+  the zero point), plus the loss of every saturated pair, requantized as MLAS (float32 scale
+  `a_scale b_scale / y_scale`, clipped, rounded half to even); the other nodes run in
+  onnxruntime between them. It reproduces the official AVX2 outputs of all 100 smart_turn
+  witnesses of alpha-beta-CROWN and vibecheck exactly (0.5141774 to 0.9176483), and 0.5 for
+  ours; about 1.6 s per replay here. A probe checks that this CPU's products are exact (else its
+  onnxruntime is the AVX2 one already). The robust check replays an int8 graph there too (a
+  margin of at least `ROBUST_TAU s_i`), and the ONNX attack takes a candidate only if it lies in
+  the unsafe set there; its gradient is that of the sum of the losses in the float surrogate and
+  in its copy that saturates as AVX2 (`Avx2Replay.surrogate`, `OnnxNetwork.adjust`; products of
+  more than 2^23 pair evaluations, smart_turn's video convolutions, keep the exact sum). A graph
+  without quantized operations is unchanged.
 - **Integer cells (`IntegerCells`, cctsdb_yolo).** A case whose free inputs are each read only by
   a Gather of that one element whose value only Casts to an integer read (the patch position:
   `int64(x)` places the patch) is a finite set of cells, the integers `trunc(lo)` to `trunc(hi)`
@@ -850,7 +871,8 @@ on one machine and `spec_not_violated` on the scorer's (soundnessbench_2026: wit
 polytope property (VNN-LIB 1.0, or 2.0 of one network) once more, on the input as written (its
 decimals parsed back), in three replays: onnxruntime with all graph optimizations (the scoring's
 session, whose outputs are written), onnxruntime without any (`ORT_DISABLE_ALL`), and the network in
-float64 (`OnnxNetwork`). The input must lie in a case's box with tolerance 0 and one polytope of that
+float64 (`OnnxNetwork`); an int8 graph in a fourth, onnxruntime as the scorer's AVX2 CPU computes
+it (`cora.quantized_replay`, above), every row there with `need_i`, `ROBUST_TAU s_i` at least. The input must lie in a case's box with tolerance 0 and one polytope of that
 case must hold in all three, every row with the margin `A_i y - b_i <= -need_i`:
 
 - `need_i = max(ROBUST_TAU s_i, ROBUST_SPREAD spread_i)`, `s_i = max(1, |A_i| |y|)` the size of the

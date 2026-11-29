@@ -13,8 +13,10 @@ query of several networks (VNN-COMP 2026's equal-to and isomorphic-to pairs) nam
 by the network field of the instance; each network is replayed on its own inputs. RobustWitness
 checks a CORRECT counterexample of output polytopes once more, robust to other CPUs' float32
 kernels: the input as written in the box, and every row of a polytope with a margin in three
-replays (onnxruntime with and without graph optimizations, the network in float64); repair pushes
-a witness short of it deeper by a few steps of projected gradient descent.
+replays (onnxruntime with and without graph optimizations, the network in float64), and in a
+fourth for an int8-quantized graph: onnxruntime as an AVX2 CPU without VNNI computes it (the
+scoring's, cora.quantized_replay); repair pushes a witness short of it deeper by a few steps of
+projected gradient descent.
 
 Syntax:   text = write_counterexample(x, y, prop)             prop: a cora.vnnlib.Property
           result, why = check_counterexample("net.onnx", "prop.vnnlib", text)   onnx may be .gz
@@ -26,7 +28,7 @@ See also: cora.vnnlib, cora.nn_attack, docs/nn_verification.md
 
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
-Last update:   29-November-2026 (robust witnesses)
+Last update:   29-November-2026 (robust witnesses, the AVX2 replay of int8 graphs)
 Reviewed:      ---
 """
 
@@ -90,7 +92,10 @@ class RobustWitness:
     terms and spread_i the largest difference of a float32 replay's row from the float64 one (the
     network's own float32 error, 1e-7 to 1e-4 of s_i on VNN-COMP's networks). A row whose value is
     the same in all three replays (no rounding: SAT encodings of 0/1 values, a ReLU's 0) needs no
-    margin. A witness short of it is pushed deeper by a short gradient descent from it (repair)."""
+    margin. A witness short of it is pushed deeper by a short gradient descent from it (repair).
+    An int8-quantized graph has a fourth replay, onnxruntime on an AVX2 CPU (avx2_replay: its int8
+    products saturate in int16, its outputs many quantization steps off the others'): each row
+    there with a margin of need_i, ROBUST_TAU s_i at least (_avx2_slack)."""
 
     def __init__(self, onnx_path, prop, network=None):
         self.onnx_path, self.prop = onnx_path, prop
@@ -101,6 +106,7 @@ class RobustWitness:
         self.feeds = [(i.name, [d if isinstance(d, int) and d > 0 else 1 for d in i.shape])
                       for i in sess.get_inputs()]
         self.dtype = ORT_DTYPES.get(sess.get_inputs()[0].type, np.float32)
+        self.avx2 = avx2_replay(onnx_path, network)  # an int8 graph's AVX2 replay, or None
 
     def written(self, x):
         """The input as the scoring reads it: the printed float32 decimals in the input type."""
@@ -108,7 +114,8 @@ class RobustWitness:
                         dtype=self.dtype)
 
     def outputs(self, x):
-        """{replay: output (float64)} of the written input x (input type) in the three replays."""
+        """{replay: output (float64)} of the written input x (input type) in the three replays
+        (four of an int8 graph)."""
         feeds, at = {}, 0
         for name, shape in self.feeds:
             size = math.prod(shape)
@@ -119,6 +126,11 @@ class RobustWitness:
                            ("ort_no_opt", _session_unoptimized(self.onnx_path))):
             y = sess.run(None, feeds)[0]
             out[name] = np.asarray(y, dtype=np.float64).reshape(-1)
+        if self.avx2 is not None:
+            try:
+                out["avx2"] = np.asarray(self.avx2.run(feeds)[0], dtype=np.float64).reshape(-1)
+            except Exception as error:  # noqa: BLE001  a replay that fails: the other three
+                self.avx2, self.avx2_error = None, f"{type(error).__name__}: {error}"[:200]
         try:
             out["float64"] = self._forward(x.astype(np.float64)[None])[0]
         except (RuntimeError, ValueError, NotImplementedError, TypeError):
@@ -136,7 +148,9 @@ class RobustWitness:
                 rows = {name: A @ y - b for name, y in ys.items()}
                 scale, need, exact = _need(A, ys, rows)
                 slack = max(np.where(exact, -math.inf, (r + need) / scale).max()
-                            for r in rows.values())
+                            for name, r in rows.items() if name != "avx2")
+                if "avx2" in rows:
+                    slack = max(slack, _avx2_slack(rows, scale, need, exact))
                 if slack < best["slack"]:
                     best = {"robust": bool(slack <= 0.0), "slack": float(slack),
                             "margins": {n: float((r / scale).max()) for n, r in rows.items()},
@@ -360,15 +374,51 @@ def _session_unoptimized(onnx_path):
     )
 
 
+def avx2_replay(onnx_path, network=None):
+    """The AVX2 replay (cora.quantized_replay) of an int8-quantized graph, made once per file,
+    or None: a graph without quantized operations (no cost: the OnnxNetwork's nodes, else the
+    file, are read for their types), one whose products are exact on AVX2, or one the replay
+    cannot emulate."""
+    from .quantized_replay import QUANTIZED_OPS
+
+    if network is not None and not any(node[0] in QUANTIZED_OPS for node in network.nodes):
+        return None
+    return _avx2_replay_of(str(onnx_path))
+
+
+@functools.lru_cache(maxsize=2)
+def _avx2_replay_of(onnx_path):
+    """Avx2Replay.of of the file, None where it cannot emulate the graph (or fails on it)."""
+    from .quantized_replay import Avx2Replay
+
+    try:
+        return Avx2Replay.of(onnx_path)
+    except Exception:  # noqa: BLE001  a graph it cannot emulate or optimize: the other replays
+        return None
+
+
+def _avx2_slack(rows, scale, need, exact):
+    """The largest (r_i + need_i) / s_i of the AVX2 replay's rows, its own floor ROBUST_TAU s_i at
+    least (the other replays' spread is no measure of it: a saturated sum moves an int8 network's
+    output by many quantization steps); a row exact in the others and equal there needs none."""
+    r = rows["avx2"]
+    reference = rows.get("float64", rows["ort"])
+    same = exact & (r == reference)
+    return np.where(same, -math.inf, (r + np.maximum(need, ROBUST_TAU * scale)) / scale).max()
+
+
 def _need(A, ys, rows):
     """(s, need, exact) of the rows of A y <= b in the replays ys with the values rows: s_i =
     max(1, |A_i| |y|) (the scoring's replay), need_i = max(ROBUST_TAU s_i, ROBUST_SPREAD
-    spread_i), and whether a row has one value in all replays (exact, then no margin needed)."""
+    spread_i), and whether a row has one value in all replays (exact, then no margin needed);
+    the AVX2 replay apart (_avx2_slack)."""
     scale = np.maximum(1.0, np.abs(A) @ np.abs(ys["ort"]))
     exact = np.ones(len(scale), dtype=bool)
     spread = np.zeros(len(scale))
     reference = rows.get("float64", rows["ort"])
-    for r in rows.values():
+    for name, r in rows.items():
+        if name == "avx2":
+            continue
         spread = np.maximum(spread, np.abs(r - reference))
         exact &= r == reference
     exact &= reference <= 0.0
