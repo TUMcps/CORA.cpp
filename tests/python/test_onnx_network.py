@@ -96,8 +96,8 @@ class Lowering(unittest.TestCase):
         np.testing.assert_allclose(np.asarray(nn.evaluate(x)), net(x).numpy(), rtol=1e-12, atol=1e-12)
 
     def test_what_does_not_lower(self):
-        # a padded max pool and a quotient that broadcasts its dividend, each with the reason
-        for m, reason in ((maxpool_net(pads=1), "MaxPool"),
+        # a max pool of ceil_mode and a quotient that broadcasts its dividend, each with the reason
+        for m, reason in ((maxpool_net(pads=1, ceil=True), "MaxPool"),
                           (quotient_net(broadcast=True), "broadcasts the dividend")):
             nn, why = OnnxNetwork(m).to_neural_network()
             self.assertIsNone(nn)
@@ -486,6 +486,66 @@ class Gaps(unittest.TestCase):
         # another operator on it still says why
         bad = flat_input_net(unsqueeze=True)
         self.assertIn("without a batch axis", OnnxNetwork(bad).layers()[1])
+
+    def test_leaky_relu(self):
+        # relu((1 - a) x) + a x: a ReLU layer and a residual, equal to the graph (conv and dense)
+        for m in (leaky_net(), leaky_net(dense=True)):
+            net = OnnxNetwork(m, dtype=torch.float64)
+            nn, why = net.to_neural_network()
+            self.assertIsNone(why)
+            (_, acts), _ = net.layers()
+            self.assertEqual(acts.count("relu"), 2)
+            x = torch.as_tensor(RNG.uniform(-2, 2, (7, net.num_inputs)))
+            np.testing.assert_allclose(np.asarray(nn.evaluate(x)), net(x).numpy(), rtol=1e-12,
+                                       atol=1e-12)
+            np.testing.assert_allclose(net(x).numpy(),
+                                       onnxruntime_rows(m, x.numpy().astype(np.float32)),
+                                       rtol=1e-5, atol=1e-5)
+        # a slope outside [0, 1] does not lower
+        self.assertIn("slope", OnnxNetwork(leaky_net(alpha=1.5)).layers()[1])
+
+    def test_leaky_relu_encloses(self):
+        # the zonotope of the box holds the sampled outputs (the other boundings: the next loop)
+        for m in (leaky_net(), leaky_net(dense=True)):
+            net = OnnxNetwork(m, dtype=torch.float64)
+            nn, _ = net.to_neural_network()
+            n = net.num_inputs
+            x = RNG.uniform(-1, 1, (4000, n))
+            y = net(torch.as_tensor(x)).numpy()
+            c, G = torch.zeros(1, n, dtype=torch.float64), torch.eye(n, dtype=torch.float64)[None]
+            out_c, out_G, _ = (np.asarray(v) if v is not None else None
+                               for v in nn.evaluate_zonotope_batch(c, G))
+            radius = np.abs(out_G[0]).sum(0)
+            self.assertTrue(np.all(np.abs(y - out_c[0]) <= radius + 1e-9))
+            # each bounding and branch and bound: a sampled violation is never unsat, a bound
+            A = np.zeros((1, 1, net.num_outputs))
+            A[0, 0, 0], A[0, 0, 1] = 1.0, -1.0
+            low = float((y @ A[0, 0]).min())
+            lo, hi = -np.ones((1, n)), np.ones((1, n))
+            # well below the sampled minimum is unsat
+            for bounding, refinement in LEAKY_METHODS:
+                options = cora.vnncomp_options("x")
+                options.bounding_method, options.refinement_method = bounding, refinement
+                for rhs, never in ((low + 0.01, "unsat"), (low - 50.0, "sat")):
+                    out = nn.verify(lo, hi, [0], A, np.array([[rhs]]), 10, options)
+                    self.assertNotEqual(out["status"], never, (bounding, refinement, rhs))
+                    if never == "sat":
+                        self.assertEqual(out["status"], "unsat", (bounding, refinement))
+
+    def test_padded_max_pool_and_resize(self):
+        # YOLOv5's SPPF (a max pool of pads 2, kernel 5) and its nearest Resize by 2
+        for m in (maxpool_net(kernel=5, pads=2, channels=2), maxpool_net(pads=1), resize_net()):
+            net = OnnxNetwork(m, dtype=torch.float64)
+            x = torch.as_tensor(RNG.uniform(-1, 1, (6, net.num_inputs)))
+            np.testing.assert_allclose(net(x).numpy(),
+                                       onnxruntime_rows(m, x.numpy().astype(np.float32)),
+                                       rtol=1e-5, atol=1e-5)
+            nn, why = net.to_neural_network()
+            self.assertIsNone(why)
+            np.testing.assert_allclose(np.asarray(nn.evaluate(x)), net(x).numpy(), rtol=1e-12,
+                                       atol=1e-12)
+        # pads wider than the kernel allows, or a ceil mode: no layer
+        self.assertIn("MaxPool", OnnxNetwork(maxpool_net(kernel=2, pads=1, ceil=True)).layers()[1])
 
     def test_quantized_operators(self):
         # smart_turn's QuantizeLinear, DequantizeLinear, Erf and Sqrt as onnxruntime's
@@ -1036,6 +1096,11 @@ def conv_gemm_matmul_net():
     return model(nodes, [("x", [1, 1, 6, 6])], [("y", [1, 3])], init)
 
 
+# the LeakyRelu enclosure test's boundings and refinements (and the zonotope by its own call)
+LEAKY_METHODS = (("conzonotope", "zonotack"), ("zonotope-alpha", "zonotack"),
+                 ("zonotope-alpha", "relu-bab"), ("zonotope-alpha", "crown-bab"))
+
+
 def two_input_net():
     """Two inputs a (1, 3) and b (1, 2, 2): b flattened beside a, a Gemm, Relu, a MatMul."""
     nodes = [
@@ -1085,6 +1150,44 @@ def flat_input_net(unsqueeze=False):
     return model(nodes, [("x", [20])], [("y", [1, 2])], init, opset=11)
 
 
+def leaky_net(dense=False, alpha=0.1):
+    """YOLOv5's LeakyRelu (slope 0.1): Conv, LeakyRelu, Conv, LeakyRelu, Flatten, Gemm; dense:
+    MatMul, LeakyRelu (slope 0.2), MatMul, LeakyRelu, MatMul."""
+    if dense:
+        nodes = [
+            helper.make_node("MatMul", ["x", "W1"], ["h"]),
+            helper.make_node("LeakyRelu", ["h"], ["l"], alpha=0.2 if alpha == 0.1 else alpha),
+            helper.make_node("MatMul", ["l", "W2"], ["h2"]),
+            helper.make_node("LeakyRelu", ["h2"], ["l2"], alpha=0.2 if alpha == 0.1 else alpha),
+            helper.make_node("MatMul", ["l2", "W3"], ["y"]),
+        ]
+        init = {"W1": weight(3, 6), "W2": weight(6, 5), "W3": weight(5, 2)}
+        return model(nodes, [("x", [1, 3])], [("y", [1, 2])], init)
+    # the convolutions (the first padded)
+    nodes = [
+        helper.make_node("Conv", ["x", "Wc", "bc"], ["c"], pads=[1, 1, 1, 1]),
+        helper.make_node("LeakyRelu", ["c"], ["l"], alpha=alpha),
+        helper.make_node("Conv", ["l", "Wc2", "bc2"], ["c2"]),
+        helper.make_node("LeakyRelu", ["c2"], ["l2"], alpha=alpha),
+        helper.make_node("Flatten", ["l2"], ["f"]),
+        helper.make_node("Gemm", ["f", "W", "b"], ["y"], transB=1),
+    ]
+    init = {"Wc": weight(2, 1, 3, 3), "bc": weight(2), "Wc2": weight(2, 2, 2, 2), "bc2": weight(2),
+            "W": weight(2, 18), "b": weight(2)}
+    return model(nodes, [("x", [1, 1, 4, 4])], [("y", [1, 2])], init)
+
+
+def resize_net():
+    """YOLOv5's Resize: nearest, asymmetric, floor, scales (1, 1, 2, 2) of a (1, 2, 3, 3) input."""
+    nodes = [
+        helper.make_node("Resize", ["x", "roi", "scales"], ["r"], mode="nearest",
+                         coordinate_transformation_mode="asymmetric", nearest_mode="floor"),
+        helper.make_node("Flatten", ["r"], ["y"]),
+    ]
+    init = {"roi": np.zeros(0, np.float32), "scales": np.array([1, 1, 2, 2], np.float32)}
+    return model(nodes, [("x", [1, 2, 3, 3])], [("y", [1, 72])], init)
+
+
 def quantized_net():
     """smart_turn's operators: QuantizeLinear (uint8) and DequantizeLinear of the input, a
     DequantizeLinear of int8 weights per axis 1, MatMul, Erf, Sqrt of a square plus 1, a QDQ of
@@ -1109,12 +1212,14 @@ def quantized_net():
     return model(nodes, [("x", [1, 4])], [("y", [1, 3])], init)
 
 
-def maxpool_net(kernel=2, stride=1, channels=1, pads=0):
+def maxpool_net(kernel=2, stride=1, channels=1, pads=0, ceil=False):
     """A max pool of a (channels, 5, 5) input (ONNX's default stride 1), as the output."""
-    out = (5 + 2 * pads - kernel) // stride + 1
+    out = -(-(5 + 2 * pads - kernel) // stride) + 1 if ceil else (5 + 2 * pads - kernel) // stride + 1
     attrs = {"kernel_shape": [kernel, kernel], "strides": [stride, stride]}
     if pads:
         attrs["pads"] = [pads] * 4
+    if ceil:
+        attrs["ceil_mode"] = 1
     nodes = [
         helper.make_node("MaxPool", ["x"], ["p"], **attrs),
         helper.make_node("Flatten", ["p"], ["y"]),

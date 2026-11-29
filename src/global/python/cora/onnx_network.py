@@ -270,7 +270,7 @@ class OnnxNetwork:
             if dense or not any(
                 r in why
                 for r in ("joins two", "of two values", "fails to lower", "Softmax", "max_elements",
-                          "Reduce", "Div by a value")
+                          "Reduce", "Div by a value", "LeakyRelu")
             ):
                 return dense, why
         try:
@@ -475,6 +475,24 @@ class OnnxNetwork:
         if mode not in (b"nearest", "nearest"):
             raise NotImplementedError("OnnxNetwork: Upsample other than nearest")
         scales = [float(v) for v in (a[1].tolist() if len(a) > 1 else attrs["scales"])]
+        return F.interpolate(a[0], scale_factor=scales[2:], mode="nearest")
+
+    def _op_Resize(self, a, attrs):
+        # nearest only, by integer scales of the spatial axes with the asymmetric coordinates and
+        # the floor (torch's nearest): an Upsample (YOLOv5's)
+        mode = attrs.get("mode", b"nearest")
+        coords = attrs.get("coordinate_transformation_mode", b"half_pixel")
+        rounding = attrs.get("nearest_mode", b"round_prefer_floor")
+        if (mode not in (b"nearest", "nearest") or coords not in (b"asymmetric", "asymmetric")
+                or rounding not in (b"floor", "floor")):
+            raise NotImplementedError("OnnxNetwork: Resize other than nearest, asymmetric, floor")
+        if len(a) > 3 and a[3] is not None and a[3].numel():
+            sizes = [int(v) for v in a[3].tolist()]
+            scales = [s / d for s, d in zip(sizes, a[0].shape, strict=True)]
+        else:
+            scales = [float(v) for v in a[2].tolist()]
+        if scales[:2] != [1.0, 1.0] or any(s != round(s) or s < 1 for s in scales[2:]):
+            raise NotImplementedError("OnnxNetwork: Resize by scales other than integers >= 1")
         return F.interpolate(a[0], scale_factor=scales[2:], mode="nearest")
 
     def _op_ConvTranspose(self, a, attrs):
@@ -1064,6 +1082,23 @@ class OnnxNetwork:
                 src, maps = single(expr).terms[0]
                 return _Expr(out_shape, [(src, maps + [layer])])
 
+            if op == "LeakyRelu":
+                # leaky_relu(x) = relu((1 - a) x) + a x for 0 <= a <= 1, exactly: a ReLU layer of
+                # the scaled value and a residual a x, so every bounding of the ReLU (its
+                # relaxations, its splits) bounds the LeakyRelu, as tight as its own line would
+                alpha = float(attrs.get("alpha", 0.01))
+                if not 0.0 <= alpha <= 1.0:
+                    raise _NotAChain(f"LeakyRelu of a slope {alpha} outside [0, 1]")
+                kx = materialize(expr)
+                relu = emit([_gather(list(range(size)), size, torch.zeros(size),
+                                     torch.full((size,), 1.0 - alpha, dtype=torch.float64))], kx)
+                activations[relu] = "relu"
+                chain[outs[0]] = _Expr(out_shape, [
+                    (relu, []),
+                    (kx, [_gather(list(range(size)), size, torch.zeros(size),
+                                  torch.full((size,), alpha, dtype=torch.float64))]),
+                ])
+                continue
             if op in ACTIVATIONS:
                 # in place only on a layer made just now (nothing else reads it yet)
                 before = len(layers)
@@ -1187,7 +1222,7 @@ class OnnxNetwork:
                 chain[outs[0]] = _Expr(out_shape, expr.terms, bias)
             elif op in ("Flatten", "Reshape", "Squeeze", "Unsqueeze", "Identity", "Dropout"):
                 chain[outs[0]] = _Expr(out_shape, expr.terms, expr.bias)
-            elif op in ("Transpose", "Pad", "Slice", "Concat", "Upsample", "Gather"):
+            elif op in ("Transpose", "Pad", "Slice", "Concat", "Upsample", "Resize", "Gather"):
                 # the input index + 1 of each output (0: a constant), and the constants
                 idx = torch.arange(1, size + 1, dtype=torch.float64).reshape(1, *shape[1:])
                 # a Concat's constant parts and a Pad's value are zeros of the moved indices
@@ -1204,8 +1239,23 @@ class OnnxNetwork:
                 index = (moved.reshape(-1).round().long() - 1).tolist()
                 chain[outs[0]] = then(_gather(index, size, const.reshape(-1)))
             elif op == "MaxPool" and len(shape) == 4:
-                if attrs.get("ceil_mode", 0) or any(attrs.get("pads", [])):
-                    raise _NotAChain("MaxPool with pads or ceil_mode")
+                pads = list(attrs.get("pads", []))
+                kernel = list(attrs["kernel_shape"])
+                if attrs.get("ceil_mode", 0) or (any(pads) and (
+                        any(d != 1 for d in attrs.get("dilations", [1, 1]))
+                        or any(p > k - 1 for p, k in zip(pads, kernel + kernel, strict=True)))):
+                    raise _NotAChain("MaxPool with ceil_mode, or pads with dilations or wider "
+                                     "than the kernel")
+                if any(pads):
+                    # the pads as copies of the edge (a gather): each window that reaches into a
+                    # pad holds the edge entry too (no dilation, pads below the kernel), so its
+                    # maximum is the same as over its entries alone (YOLOv5's SPPF)
+                    idx = torch.arange(1, size + 1, dtype=torch.float64).reshape(1, *shape[1:])
+                    padded = F.pad(idx, [pads[1], pads[3], pads[0], pads[2]], mode="replicate")
+                    index = (padded.reshape(-1).round().long() - 1).tolist()
+                    shape = tuple(padded.shape)
+                    expr = then(_gather(index, size, torch.zeros(len(index))), out_shape=shape)
+                    attrs = {**attrs, "pads": [0, 0, 0, 0]}
                 chain[outs[0]] = _Expr(out_shape, [(max_pool(expr, shape, out_shape, attrs), [])])
             else:
                 raise _NotAChain(f"{op} on the chain is not a layer yet")
@@ -1277,6 +1327,7 @@ STRUCTURED_OPS = {
     "ConvTranspose",
     "AveragePool",
     "MaxPool",
+    "Resize",
 }  # lowered layer by layer, never to a matrix
 
 MASK_MOVES = {"Slice", "Gather", "Reshape", "Transpose", "Concat", "Squeeze", "Unsqueeze",
