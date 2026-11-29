@@ -38,8 +38,6 @@ import time
 
 import numpy as np
 
-from .vnnlib import positional
-
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
@@ -505,8 +503,9 @@ def _check_v2(onnx_path, vnnlib_text, content):
     import vnnlib
 
     try:
-        # exponents written positionally (as VNN-COMP's own 2.0 files), which the parser needs
-        query = vnnlib.parse_query_string(positional(vnnlib_text))
+        # exponents written positionally (as VNN-COMP's own 2.0 files), which the parser needs;
+        # the box lines of inputs apart, checked at once (each an assertion like the others)
+        query, boxes = _query_v2(vnnlib_text)
         if any(net.hidden for net in query.networks):
             return UNSUPPORTED, "networks without hidden variables are supported"
         paths = model_paths(query, onnx_path)
@@ -538,7 +537,7 @@ def _check_v2(onnx_path, vnnlib_text, content):
         for d, out in zip(net.outputs, outs, strict=True):
             assignment[d.name] = np.asarray(out).reshape(d.shape)
     for tol, result in ((0.0, CORRECT), (COUNTEREXAMPLE_ATOL, CORRECT_UP_TO_TOLERANCE)):
-        if all(
+        if _boxes_hold(boxes, assignment, tol) and all(
             _eval_bool(
                 a.expr,
                 assignment,
@@ -548,6 +547,27 @@ def _check_v2(onnx_path, vnnlib_text, content):
         ):
             return result, f"the replayed output violates the property (input tolerance {tol})"
     return SPEC_NOT_VIOLATED, "the replayed output does not violate the property"
+
+
+@functools.lru_cache(maxsize=2)
+def _query_v2(vnnlib_text):
+    """(query, boxes) of a 2.0 text (cora.vnnlib.parse_with_boxes), parsed once per text."""
+    from .vnnlib import parse_with_boxes
+
+    return parse_with_boxes(vnnlib_text)
+
+
+def _boxes_hold(boxes, assignment, tol):
+    """Whether every box line holds on the inputs with the tolerance, as _eval_bool decides each
+    (the variable's dtype against the Python float bound less the tolerance, which NumPy 2
+    rounds to that dtype)."""
+    for name, (flat, lower, upper) in boxes.items():
+        value = assignment[name].reshape(-1)[flat]
+        dtype = value.dtype if value.dtype.kind == "f" else np.float64
+        if not (np.all(value >= (lower - tol).astype(dtype))
+                and np.all(value <= (upper + tol).astype(dtype))):
+            return False
+    return True
 
 
 def model_paths(query, onnx_path):

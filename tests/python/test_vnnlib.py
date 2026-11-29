@@ -20,7 +20,7 @@ import unittest
 
 try:
     import numpy as np
-    import vnnlib  # noqa: F401  the reference parser of VNN-LIB 2.0
+    import vnnlib  # the reference parser of VNN-LIB 2.0
 except ImportError:
     raise unittest.SkipTest("needs numpy and vnnlib") from None
 
@@ -115,6 +115,35 @@ class Version2(unittest.TestCase):
         rel += "(assert (<= X[1] 1.0))\n(assert (>= X[1] -1.0))\n" + box + "(assert (<= Y[0] 0.0))\n"
         (case,) = parse_vnnlib(rel, n, 1).cases
         self.assertEqual(case.relations, [({0: 1.0, 1: 1.0}, -1.0)])
+
+    def test_box_lines(self):
+        # box lines (either bound first) read apart: the same cases as by the parser alone
+        import cora.vnnlib as reader
+
+        head = ("(vnnlib-version <2.0>)\n(declare-network N\n (declare-input X float32 [2, 3])\n"
+                " (declare-output Y float32 [2])\n)\n")
+        boxes = "".join(f"(assert (and (>= X[{i // 3},{i % 3}] {-i * 0.25!r}) "
+                        f"(<= X[{i // 3},{i % 3}] {i * 0.5!r})))\n" for i in range(5))
+        boxes += "(assert (and (<= X[1,2] 2.5e-01) (>= X[1,2] -1.0)))\n"
+        outputs = "(assert (or (and (<= Y[0] 0.0)) (and (>= Y[1] 1.0) (<= Y[0] 2.0))))\n"
+        text = head + boxes + "(assert (<= X[0,0] 0.125))\n" + outputs
+        query, found = reader.parse_with_boxes(text)
+        self.assertEqual(sorted(found), ["X"])
+        np.testing.assert_array_equal(found["X"][0], range(6))
+        fast = parse_vnnlib(text, 6, 2)
+        # the same text by the parser alone
+        slow = reader.parse_with_boxes
+        try:
+            reader.parse_with_boxes = lambda t: (vnnlib.parse_query_string(positional(t)), {})
+            same(self, fast, parse_vnnlib(text, 6, 2))
+        finally:
+            reader.parse_with_boxes = slow
+        np.testing.assert_array_equal(fast.cases[0].lo, [0.0, -0.25, -0.5, -0.75, -1.0, -1.0])
+        np.testing.assert_array_equal(fast.cases[0].hi, [0.0, 0.5, 1.0, 1.5, 2.0, 0.25])
+        self.assertEqual(len(fast.cases[0].polytopes), 2)
+        # an output in a box line: the whole text by the parser
+        output_box = "(assert (and (>= Y[0] -9.0) (<= Y[0] 9.0)))\n"
+        self.assertEqual(reader.parse_with_boxes(text + output_box)[1], {})
 
     def test_exponents(self):
         # 1.0's exponents (2.5e-05) as 2.0 writes them, positionally; a 2.0 text with them reads too
