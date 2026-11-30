@@ -31,7 +31,7 @@ namespace {
 /// The pedestrian model of the parameters p = (p1, p2, p3, p4) (CORA's loadDynamics).
 LinearSysDT aux_pedestrian(const torch::Tensor &p) {
     const torch::Tensor z = torch::zeros({}, p.options());
-    const auto row = [](std::vector<torch::Tensor> v) { return torch::stack(v); };
+    const auto row = [](const std::vector<torch::Tensor> &v) { return torch::stack(v); };
     const torch::Tensor A = torch::stack({row({p[0], z, p[1], z}), row({z, p[0], z, p[1]}),
                                           row({z, z, p[0], z}), row({z, z, z, p[0]})});
     const torch::Tensor B = torch::stack(

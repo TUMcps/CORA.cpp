@@ -969,3 +969,23 @@ and their tests are property tests and comparisons with MATLAB CORA.
 | `linearSys.linearSysDT` | `LinearSys.discretizeEnclosureFloat` (`LinearSys/...`: an enclosure of the exponential, not CORA's series) | `A`, `B`, `dt`, `eta` | `A`, `B` as interval matrices (a containment test, `*_enclosure`, not bit-exact: CORA.cpp takes one exponential) |
 | `linearSysDT.identify` (`dmd`) | `LinearSysDT.identify`, `identifyCandidate` (`LinearSysDT/Operations/Identify.lean`; real, the SVD as input) | `x`, `xNext`, `u` (matrices), `V`, `s`, `W` (the SVD), `dt` | `A`, `B`, `c` of the chosen rank, the errors of every rank |
 | `linearSysDT.isconformDyn` | `LinearSysDT.IsConformDyn`, `conformReach`, `nominalState` (`LinearSysDT/Definitions/IsConformDyn.lean`; a proposition) | a float check of the containment of the deviations in `conformReach` would be needed | `conform` (bool), the deviations |
+
+## Nonlinear identification and the ARX models (PR "dyn/conform-identify-2", part of #213)
+
+CORA.cpp's `NonlinearSysDT.identify`, `NonlinearSys.identify`, `LinearARX`, `NonlinearARX` and
+`LinearSysDT.linear_arx` (`include/cora/cont_dynamics/linear_arx/`, `nonlinear_arx/`) have the
+operations below; CORALean has their definitions, the oracle does not serve them. Until then the
+rows are oracle debt and their tests are property tests and comparisons with MATLAB CORA.
+
+| op (proposed) | CORALean definition (`src/CORALean/ContDynamics/`) | request fields | reply |
+|---|---|---|---|
+| `linearARX.simulate` | `LinearARX.simulate` (`LinearARX/Operations/Simulate.lean`) | `Abar` (`p` matrices), `Bbar` (`p + 1` matrices), `y0` (the window, `p q`), `u` (a column per time point) | `y` (a column per time point) |
+| `linearARX.computeGO` | `LinearARX.computeGOFloat` (`LinearARX/Operations/ComputeGOFloat.lean`; interval matrices, points at `nearest`) | `Abar`, `Bbar`, `nk` | `C` (`nk` matrices), `D` (`nk` lists of `nk` matrices) |
+| `linearARX.reach` | `LinearARX.reachOutExact` (`LinearARX/Definitions/ReachOutExact.lean`; a set, real) | `Abar`, `Bbar`, `Y0`, `U` (zonotopes), `u`, `nk` | the output zonotopes (a containment test, `*_enclosure`, until a float definition exists) |
+| `linearARX.identify` (`dmd`) | `LinearARX.identify`, `identifyCandidate`, `identifyRegressor` (`LinearARX/Operations/Identify*.lean`; real, the SVD as input) | `y`, `u` (a column per time point, per trajectory), `p`, the SVD of the regressors | `Abar`, `Bbar` of the chosen rank, the errors of every rank |
+| `linearSysDT.linearARX` | `LinearARX.ofObserver`, `LinearARX.ofCharpoly` (`LinearARX/Operations/OfObserver.lean`, `OfCharpoly.lean`; real) | `A`, `B`, `C`, `D`, `p` (observer) | `Abar`, `Bbar` (a tolerance test: CORA.cpp's observer form is one of the deadbeat models) |
+| `nonlinearARX.simulate` | `NonlinearARX.simulate` (`NonlinearARX/Operations/Simulate.lean`) | `f` (the expression tree of `Expr::to_json`), `q`, `m`, `p`, `y0`, `u` | `y` |
+| `nonlinearARX.computeGO` | `NonlinearARX.computeGOFloat` (`NonlinearARX/Operations/ComputeGOFloat.lean`) | `f`, its Jacobian, `y0`, `u`, `nk` | `C`, `D`, `E` |
+| `nonlinearARX.nonlinearSysDT` | `NonlinearARX.toNonlinearSysDTFloat` (`NonlinearARX/Operations/ToNonlinearSysDTFloat.lean`) | `f`, `q`, `m`, `p`, a state and an input | the step of the converted system |
+| `nonlinearSysDT.identify` (`dmd`) | `NonlinearSysDT.identify`, `identifyCandidate` (`NonlinearSysDT/Operations/Identify*.lean`; real, phi and the SVD as input) | the data points, the templates as expressions, the SVD | Theta of the chosen rank, the errors of every rank |
+| `nonlinearSys.identify` (`dmd`) | `NonlinearSys.identify`, `identifyCandidate` (`NonlinearSys/Operations/Identify*.lean`; real) | as above, with the derivatives and the times | as above (CORA.cpp ranks by Runge-Kutta steps, CORALean by its own `lt`) |

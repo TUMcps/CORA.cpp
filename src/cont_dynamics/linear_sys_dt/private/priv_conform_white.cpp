@@ -175,6 +175,7 @@ void aux_halfspace_program(const Sizes &z, const std::vector<Tensor> &normals, d
 /// The scaling factors of every generator column (g), from those of the generators (n_a).
 Tensor aux_alpha_columns(const Tensor &alpha, const Sizes &z) {
     std::vector<int64_t> idx;
+    idx.reserve(std::size_t(z.g));
     for (int64_t l = 0; l < z.g; ++l) idx.push_back(z.alpha(l));
     return alpha.take(idx, 0);
 }

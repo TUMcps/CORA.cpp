@@ -7,15 +7,16 @@
 //
 // Syntax:     NonlinearSysDT sys(f, n, m, dt);  NonlinearSysDT sys(f, n, m, dt, g, r);
 //             ReachSetDT R = sys.reach({.initial_set = X0, .input_set = U, .t_final = 1}, alg);
-// Operations: reach, post (reach.cpp), output_set (output_set.cpp), simulate (simulate.cpp); the
-//             constructors and the evaluation of f and g (nonlinear_sys_dt.cpp)
+// Operations: reach, post (reach.cpp), output_set (output_set.cpp), simulate (simulate.cpp),
+//             identify (identify.cpp); the constructors and the evaluation of f and g
+//             (nonlinear_sys_dt.cpp); the template functions of identify in private/
 // See also:   cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h
 //
 // CORA: contDynamics/@nonlinearSysDT/nonlinearSysDT.m
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Laura Luetzow
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #pragma once
@@ -109,6 +110,14 @@ class NonlinearSysDT {
 
     /// The trajectories from the start points: x[k] at k*time_step, k = 0..t_final/time_step.
     DiscreteTrajectory simulate(const DiscreteSimulationProblem &problem) const;
+
+    /// The system x+ = Theta phi(x, u) fit to the states (and inputs) of trajectories, resampled
+    /// at time_step (default: their mean step) (CORA's identify): the templates of basis, Theta by
+    /// alg.
+    static NonlinearSysDT identify(const Trajectory &trajectories,
+                                   const alg::NonlinearIdentify &alg = alg::Dmd{},
+                                   const IdentifyBasis &basis = {},
+                                   std::optional<double> time_step = std::nullopt);
 
   private:
     /// The checks of the sets of an operation: one zonotope of the states, one of the inputs.

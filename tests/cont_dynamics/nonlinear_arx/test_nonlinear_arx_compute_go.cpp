@@ -1,0 +1,79 @@
+// test_nonlinear_arx_compute_go - nonlinearARX computeGO: MATLAB CORA and the linear model
+//
+// The GO matrices and the nominal outputs of CORA's example equal MATLAB CORA's; with a linear
+// equation the GO model is that of the linear ARX model (CORA's test_nonlinearARX_computeGO, random
+// first outputs and inputs, fixed seed); wrong calls are refused, and the checks off do not change
+// the model.
+//
+// CORA: contDynamics/@nonlinearARX/computeGO.m
+// PROPERTY: contDynamics/@nonlinearARX/computeGO.m
+// CORA authors: Laura Luetzow
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cont_dynamics/linear_arx/arx_testing.h"
+
+using namespace cora;
+using test::check;
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// Matches matlab cora.
+void matches_matlab_cora(const std::string &b) {
+    namespace ref = matlab_reference_arx;
+    const GOModel G = test::arx::nonlinear().compute_go(6, test::arx::nonlinear_y0(),
+                                                        test::arx::nonlinear_inputs());
+    check(test::close(G.C, ref::F_C, 1e-12) && test::close(G.D, ref::F_D, 1e-12) &&
+              test::close(*G.E, ref::F_E, 1e-12),
+          b + ": the GO matrices of CORA");
+    check(test::close(*G.y, ref::F_yref, 1e-12), b + ": the nominal outputs of CORA");
+}
+
+/// A linear equation is the linear model.
+void linear_equation(const std::string &b) {
+    Rng rng(3);
+    const Tensor y0 =
+        Zonotope(Tensor::zeros({4}), Tensor::eye(4)).rand_point(1, rng).reshape(Shape{2, 2});
+    const Tensor u = Zonotope(Tensor::zeros({1}), Tensor::eye(1)).rand_point(10, rng);
+    const GOModel N = test::arx::linear_as_nonlinear().compute_go(10, y0, u);
+    const GOModel L = test::arx::linear().compute_go(10, y0.expand_dims(0), u.expand_dims(0));
+    check(test::close(N.A, L.A, 1e-12) && test::close(N.B, L.B, 1e-12) &&
+              test::close(N.C, L.C, 1e-12) && test::close(N.D, L.D, 1e-12),
+          b + ": the GO model of the linear model");
+    check(test::close(*N.y, *L.y, 1e-12), b + ": the nominal run");
+}
+
+/// Wrong calls are refused.
+void wrong_calls_are_refused(const std::string &b) {
+    const NonlinearARX sys = test::arx::nonlinear();
+    check(test::raises([&] { sys.compute_go(1, test::arx::nonlinear_y0(), std::nullopt); },
+                       Error::wrong_value),
+          b + ": fewer time points than the order");
+    const Tensor on = sys.compute_go(6, test::arx::nonlinear_y0(), test::arx::nonlinear_inputs()).C;
+    ChecksScope off(false);
+    check(test::close(sys.compute_go(6, test::arx::nonlinear_y0(), test::arx::nonlinear_inputs()).C,
+                      on, 0),
+          b + ": the checks off");
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+int main() {
+    test::for_each_backend([](const std::string &b) {
+        matches_matlab_cora(b);
+        linear_equation(b);
+        wrong_calls_are_refused(b);
+    });
+    return test::finish("nonlinearARX computeGO");
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

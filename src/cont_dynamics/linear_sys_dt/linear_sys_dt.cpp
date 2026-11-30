@@ -40,7 +40,7 @@ std::string aux_shape(const Tensor &M) {
 }
 
 /// An offset as a vector: (n) or (n, 1) become (n).
-std::optional<Tensor> aux_vector(const std::optional<Tensor> &v) {
+std::optional<Tensor> aux_vector(std::optional<Tensor> v) {
     if (!v || v->ndim() != 2 || v->shape()[1] != 1) return v;
     return v->reshape(Shape{v->shape()[0]});
 }
@@ -57,8 +57,9 @@ LinearSysDT::LinearSysDT(Tensor A, double time_step)
 LinearSysDT::LinearSysDT(Tensor A, std::optional<Tensor> B, std::optional<Tensor> c,
                          std::optional<Tensor> C, std::optional<Tensor> D, std::optional<Tensor> k,
                          std::optional<Tensor> E, std::optional<Tensor> F, double time_step)
-    : A_(std::move(A)), B_(std::move(B)), c_(aux_vector(c)), C_(std::move(C)), D_(std::move(D)),
-      k_(aux_vector(k)), E_(std::move(E)), F_(std::move(F)), time_step_(time_step) {
+    : A_(std::move(A)), B_(std::move(B)), c_(aux_vector(std::move(c))), C_(std::move(C)),
+      D_(std::move(D)), k_(aux_vector(std::move(k))), E_(std::move(E)), F_(std::move(F)),
+      time_step_(time_step) {
     detail::Entry entry;
     const auto fail = [](const std::string &what) {
         return [what] { return "linearSysDT: " + what; };

@@ -1,0 +1,80 @@
+// linear_arx - the linear ARX model y(k) = sum_i A_i y(k-i) + sum_i B_i u(k-i), as linearARX
+//
+// The outputs of the last p time points and the inputs of the last p + 1 (the current one
+// included) give the next output: A_bar (p, q, q) holds A_1..A_p, B_bar (p + 1, q, m) holds
+// B_0..B_p. The first p outputs of a run are given (CORA's y0). simulate, compute_go and reach run
+// all M runs at once on the device of the matrices; reach is exact (the GO model of the outputs
+// [1], every input set independent) and, on torch, differentiable.
+//
+// Syntax:     LinearARX sys(A_bar, B_bar, dt);
+//             Trajectory T = sys.simulate(y0, t_final, u);
+//             LinearARX fit = LinearARX::identify(T, alg::Dmd{}, 2);
+// Operations: the constructor (linear_arx.cpp), simulate, compute_go, reach, identify (one file
+//             each); LinearSysDT::linear_arx converts a state-space system
+// See also:   cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h,
+// cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h
+// References:
+//    [1] L. Luetzow, M. Althoff. "Reachability analysis of ARMAX models", CDC 2023,
+//        pp. 7027-7034.
+//
+// CORA: contDynamics/@linearARX/linearARX.m
+// CORA authors: Laura Luetzow
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#pragma once
+
+#include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
+
+#include <optional>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+class LinearARX {
+  public:
+    /// The model of the output matrices A_bar (p, q, q), the input matrices B_bar (p + 1, q, m)
+    /// and the sampling time.
+    LinearARX(Tensor A_bar, Tensor B_bar, double time_step);
+
+    const Tensor &A_bar() const noexcept { return A_bar_; }
+    const Tensor &B_bar() const noexcept { return B_bar_; }
+    double time_step() const noexcept { return time_step_; }
+    int64_t order() const { return A_bar_.shape()[0]; }      ///< p (CORA's n_p)
+    int64_t output_dim() const { return A_bar_.shape()[1]; } ///< q
+    int64_t input_dim() const { return B_bar_.shape()[2]; }  ///< m
+    int64_t dim() const { return order() * output_dim(); }   ///< p q, the window of outputs
+
+    /// Runs from the first p outputs y0 (M, p, q) (or (p, q)) over t_final / time_step steps under
+    /// the inputs u: one vector, (K, m) or (M, K, m), K = steps + 1 (steps if B_0 = 0) (CORA's
+    /// simulate). The runs as a Trajectory with u and y.
+    Trajectory simulate(const Tensor &y0, double t_final,
+                        const std::optional<Tensor> &u = std::nullopt) const;
+
+    /// The GO model of `steps` time points (CORA's computeGO): C (K, q, p q) maps the window of the
+    /// first p outputs, D (K, K, q, m) the inputs; A, B the same for the window of the last p
+    /// outputs (zero before step p - 1). Given y0 (M, p, q) and u (M, K, m), the nominal outputs.
+    GOModel compute_go(int64_t steps, const std::optional<Tensor> &y0 = std::nullopt,
+                       const std::optional<Tensor> &u = std::nullopt) const;
+
+    /// The reachable outputs at the multiples of the sampling time (CORA's reach): from the window
+    /// problem.initial_set of the first p outputs (p q) under u_nom + U, the noise V entering as an
+    /// input with B_0 = I (CORA's augment_u_with_v). Exact: the outputs of R.outputs.
+    ReachSetDT reach(const DiscreteProblem &problem) const;
+
+    /// The model of order p fit to the outputs (else the states) of trajectories, resampled at
+    /// time_step (default: their mean step) (CORA's identify).
+    static LinearARX identify(const Trajectory &trajectories, const alg::LinearIdentify &alg,
+                              int64_t order = 2, std::optional<double> time_step = std::nullopt);
+
+  private:
+    Tensor A_bar_, B_bar_;
+    double time_step_;
+};
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

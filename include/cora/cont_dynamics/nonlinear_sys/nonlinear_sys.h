@@ -10,15 +10,15 @@
 // Syntax:     NonlinearSys sys(f, n);  NonlinearSys sys(g, n, m);  (f(x) or g(x, u))
 //             ReachSet R = sys.reach({.initial_set = X0, .t_final = 1},
 //             alg::Linearization{.time_step = 0.01});
-// Operations: reach, init_reach and post (reach.cpp), linearize, simulate, simulate_random (one
-//             file each); the constructor and the derivatives (nonlinear_sys.cpp)
+// Operations: reach, init_reach and post (reach.cpp), linearize, simulate, simulate_random,
+//             identify (one file each); the constructor and the derivatives (nonlinear_sys.cpp)
 // See also:   cora/cont_dynamics/linear_sys/linear_sys.h, cora/global/expr.h
 //
 // CORA: contDynamics/@nonlinearSys/nonlinearSys.m
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   10-November-2026
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #pragma once
@@ -32,6 +32,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <string>
 #include <vector>
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -46,6 +47,25 @@ using Dynamics = std::function<std::vector<Expr>(const std::vector<Expr> &x)>;
 /// The right-hand side of x' = f(x, u), given the states x[0..n-1] and the inputs u[0..m-1].
 using InputDynamics =
     std::function<std::vector<Expr>(const std::vector<Expr> &x, const std::vector<Expr> &u)>;
+
+/// The template functions phi(x, u) of identify (CORA's basis, phi, inpAff): the factors x, cos x,
+/// sin x ("trig", "all"; and u unless input_affine), their products of two (and of three for
+/// "cubic", "all"), then 1 and, if input_affine, u; or phi, the user's own.
+struct IdentifyBasis {
+    std::string kind = "trig";                       ///< "quad", "cubic", "trig" or "all"
+    bool input_affine = true;                        ///< the inputs enter linearly
+    std::optional<InputDynamics> phi = std::nullopt; ///< the templates of the user
+
+    void validate() const {
+        detail::Validation entry;
+        CORA_CHECK(phi || kind == "quad" || kind == "cubic" || kind == "trig" || kind == "all",
+                   Error::wrong_value, [&] {
+                       return "identify: basis.kind must be 'quad', 'cubic', 'trig' or 'all', "
+                              "got '" +
+                              kind + "'";
+                   });
+    }
+};
 
 /// The Jacobians of f at a point (CORA's [A, B] = jacobian(x, u)): A (n, n) and B (n, m).
 struct Jacobians {
@@ -122,6 +142,12 @@ class NonlinearSys {
 
     /// The Jacobians at the point x (n) and the input u (m).
     Jacobians jacobian(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
+
+    /// The system x' = Theta phi(x, u) fit to the states (and inputs) of trajectories (CORA's
+    /// identify): the template functions of basis, Theta by alg from the derivatives of the data.
+    static NonlinearSys identify(const Trajectory &trajectories,
+                                 const alg::NonlinearIdentify &alg = alg::Dmd{},
+                                 const IdentifyBasis &basis = {});
 
     /// f over the box x (bounds (n, 1)) and u (bounds (m, 1)): a range of shape (n, 1).
     Range enclosure(const Range &x, const std::optional<Range> &u = std::nullopt) const;

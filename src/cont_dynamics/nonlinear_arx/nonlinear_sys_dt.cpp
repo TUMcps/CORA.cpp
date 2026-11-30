@@ -1,0 +1,46 @@
+// nonlinear_sys_dt - a nonlinear ARX model as a NonlinearSysDT, as CORA's nonlinearSysDT
+//
+// The state is the window of the p past outputs (oldest first), the input the p + 1 latest inputs;
+// the step drops the oldest output and appends f(x, u). Two successive steps share p of their
+// inputs, which this form does not know (CORA's form; NonlinearARX::reach uses one that does).
+//
+// Syntax:   NonlinearSysDT S = sys.nonlinear_sys_dt();
+// Inputs:   sys - the model
+// Outputs:  S - the system of p q states and (p + 1) m inputs
+// See also: reach
+//
+// CORA: contDynamics/@nonlinearARX/nonlinearSysDT.m
+// CORA authors: Laura Luetzow
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
+#include "cora/global/settings.h"
+
+#include <vector>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+NonlinearSysDT NonlinearARX::nonlinear_sys_dt() const {
+    detail::Entry entry;
+    const int64_t q = output_dim();
+    const InputDynamics f = fun_;
+    const InputDynamics step = [f, q](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+        std::vector<Expr> next(x.begin() + q, x.end());
+        const std::vector<Expr> y = f(x, u);
+        next.insert(next.end(), y.begin(), y.end());
+        return next;
+    };
+    return NonlinearSysDT(step, dim(), (p_ + 1) * m_, time_step_);
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //
