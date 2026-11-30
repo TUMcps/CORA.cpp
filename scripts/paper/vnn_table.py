@@ -1,17 +1,16 @@
-"""vnn_table - the paper's tables of the preliminary VNN-COMP results: solved instances per tool
+"""vnn_table - the paper's tables of the final VNN-COMP 2026 results: solved instances and scores per tool
 
 One row per benchmark, grouped by the size n of its largest input, and per tool the verified,
-falsified and unknown instances, bold where (tied) best, then the sums; the summary sums each group
-and each track of VNN-COMP, with --scores the official score above. Rows marked `projected` are in
-italics, their tools starred; an incorrect result is never solved, it is marked; no rows show `--`.
+falsified and unknown instances, bold where (tied) best, then the sums and the official score of each
+track; the summary sums each track and each group, the score above the counts. The table has a column
+per CORA++ machine (A100, laptop), the summary only the A100's, as CORA++.
 
-Syntax:   python scripts/paper/vnn_table.py [--check] [--results CSV] [--output TEX] [--scores CSV]
-Reads:    examples/vnncomp/results/dev_results.csv, or --results (one row per benchmark, instance and
-          tool, optionally a `projected` column), and examples/vnncomp/results/input_dims.csv (each
-          benchmark's input dimensions, the n of the paper), --scores (benchmark, tool, percent: the
-          official 0-100 of each tool and benchmark)
-Writes:   paper/generated/vnn-comp-table.tex and vnn-comp-summary.tex, or --output and the summary beside it
-Checks:   --check renders the table and compares it with the committed file, writes nothing
+Syntax:   python scripts/paper/vnn_table.py [--check]
+Reads:    examples/vnncomp/results/final_results.csv (per benchmark and tool the official counts and
+          score) and examples/vnncomp/results/input_dims.csv (each benchmark's input dimensions, the n
+          of the paper)
+Writes:   paper/generated/vnn-comp-table.tex and vnn-comp-summary.tex
+Checks:   --check renders the tables and compares them with the committed files, writes nothing
 Updates:  --input-dims DIR writes input_dims.csv from the vnnlib files of DIR/<benchmark>/1.0/ (else 2.0/)
 Exit code: 0 if the files are written or up to date, else 1 with what is wrong.
 
@@ -21,7 +20,6 @@ Last update:   30-November-2026
 Reviewed:      ---
 """
 import argparse
-import collections
 import csv
 import gzip
 import math
@@ -36,32 +34,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--check", action="store_true", help="compare with the committed files, write nothing")
     parser.add_argument("--input-dims", metavar="DIR", help="write input_dims.csv from the benchmarks in DIR")
-    parser.add_argument("--results", metavar="CSV", help="the results to tabulate (default: dev_results.csv)")
-    parser.add_argument("--output", metavar="TEX", help="where to write the table (default: paper/generated)")
-    parser.add_argument("--scores", metavar="CSV", help="the official percent per benchmark and tool")
     args = parser.parse_args()
     if args.input_dims:
         return write_input_dims(Path(args.input_dims))
-    rows, problems = load(Path(args.results) if args.results else REPO / RESULTS)
-    # a CORA++ column only if the results name it (the dev results have one, the final results one per machine)
-    global TOOLS
-    TOOLS = tuple(t for t in TOOLS if t[0] not in MACHINES or any(r["tool"] == t[0] for r in rows))
+    table, scores, problems = load(REPO / RESULTS)
     dims = load_dims(REPO / DIMS)
-    problems += [f"vnn_table: {DIMS} has no row of {b}"
-                 for b in sorted({r["benchmark"] for r in rows}) if b not in dims]
+    problems += [f"vnn_table: {DIMS} has no row of {b}" for b in table if b not in dims]
     if problems:
         print("\n".join(problems))
         return 1
-    table = tally(rows)
-    source = Path(args.results).name if args.results else RESULTS
-    output = Path(args.output) if args.output else Path(OUTPUT)
-    scores = load_scores(args.scores)
-    texts = {output: render(table, dims, source, scores),
-             output.with_name(Path(SUMMARY).name): render_summary(table, dims, source, scores)}
+    texts = {OUTPUT: render(table, dims, scores), SUMMARY: render_summary(table, dims, scores)}
     # the totals in the log, so that a reader sees the state without the PDF
     for tool, _ in TOOLS:
-        ran = [b for b in table if table[b][tool]["run"]]
-        print(f"{tool}: {sum(table[b][tool]['solved'] for b in ran)} solved on {len(ran)} benchmarks")
+        solved = sum(table[b][tool]["verified"] + table[b][tool]["falsified"] for b in table if tool in table[b])
+        print(f"{tool}: {solved} solved")
     # compare with the committed files, or write them
     stale = [name for name, text in texts.items()
              if not (REPO / name).exists() or (REPO / name).read_text(encoding="utf-8") != text]
@@ -80,7 +66,7 @@ def main():
 
 REPO = Path(__file__).resolve().parents[2]
 # the input and the two outputs
-RESULTS = "examples/vnncomp/results/dev_results.csv"
+RESULTS = "examples/vnncomp/results/final_results.csv"
 DIMS = "examples/vnncomp/results/input_dims.csv"
 OUTPUT = "paper/generated/vnn-comp-table.tex"
 SUMMARY = "paper/generated/vnn-comp-summary.tex"
@@ -92,35 +78,37 @@ SIZES = ((r"Small ($n < 100$)", 100), (r"Medium ($100 \le n < 1\,000$)", 1000), 
 EXTENDED = {"adaptive_cruise_control_non_linear_2026", "cctsdb_yolo_2023", "collins_aerospace_benchmark",
             "isomorphic_acasxu_2026", "monotonic_acasxu_2026", "smart_turn_multimodal_2026"}
 TRACKS = (("Regular track", False), ("Extended track", True))
-# the columns (the CSV's name, the header): the top VNN-COMP tools, then CORA++ per machine
-TOOLS = (*sorted((("alpha-beta-CROWN", r"$\alpha,\!\beta$-CROWN"), ("CORA", "CORA"), ("PyRAT", "PyRAT"),
-                  ("vibecheck", "vibecheck")), key=lambda tool: tool[0].lower()),
-         ("CORA++", "CORA++"), ("CORA++ A100", "CORA++ (A100)"),
-         ("CORA++ laptop", "CORA++ (laptop)"))  # the others by name; CORA++ is always last
-# the CORA++ columns: shown only if the results name them
-MACHINES = {"CORA++", "CORA++ A100", "CORA++ laptop"}
-# the machines' columns, under one CORA++ heading
+# the columns (the CSV's name, the header): the top VNN-COMP tools by name, then CORA++ per machine
+OTHERS = (("alpha-beta-CROWN", r"$\alpha,\!\beta$-CROWN"), ("CORA", "CORA"), ("PyRAT", "PyRAT"),
+          ("vibecheck", "vibecheck"))
+TOOLS = (*OTHERS, ("CORA++ A100", "CORA++"), ("CORA++ laptop", "CORA++"))
+# the summary of the main body: the A100 alone, as CORA++
+SUMMARY_TOOLS = (*OTHERS, ("CORA++ A100", "CORA++"))
+# the machines' columns of the table, under one CORA++ heading
 SUB = {"CORA++ A100": "A100", "CORA++ laptop": "laptop"}
 # the short names of the long benchmark names, so that the table fits the line width
 SHORT = {"challenging_certified_training_2026": "cert_training", "traffic_signs_recognition_2023": "traffic_signs",
          "adaptive_cruise_control_non_linear_2026": "acc_non_linear", "collins_aerospace_benchmark": "collins_aero",
          "smart_turn_multimodal_2026": "smart_turn"}
-RESULTS_KNOWN = {"unsat", "sat", "unknown", "timeout", "error", "not run"}
-# the marks of the appendix: a tool that has not run all instances of a benchmark, an incorrect result
-PARTIAL, WRONG = r"\dag", r"\ddag"
 # the mark of a benchmark of the extended track (the others are the regular track)
 EXT_MARK = r"\mathrm{e}"
 
 
 def load(path):
-    """The rows of the CSV, and what is wrong with them (unknown tools or results)."""
+    """Per benchmark its instances and per tool its counts (a tool that did not enter it: absent), the
+    official scores `{(benchmark, tool): percent}`, and what is wrong with the rows."""
     with path.open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     names = {t for t, _ in TOOLS}
     problems = [f"vnn_table: {path.name}: unknown tool {r['tool']!r}" for r in rows if r["tool"] not in names]
-    problems += [f"vnn_table: {path.name}: unknown result {r['result']!r}" for r in rows
-                 if r["result"] not in RESULTS_KNOWN]
-    return rows, problems
+    problems += [f"vnn_table: {path.name}: {r['benchmark']} {r['tool']}: the counts do not sum to the instances"
+                 for r in rows if int(r["verified"]) + int(r["falsified"]) + int(r["unknown"]) != int(r["instances"])]
+    table, scores = {}, {}
+    for r in sorted(rows, key=lambda r: r["benchmark"].lower()):
+        entry = table.setdefault(r["benchmark"], {"instances": int(r["instances"])})
+        entry[r["tool"]] = {k: int(r[k]) for k in ("verified", "falsified", "unknown")}
+        scores[(r["benchmark"], r["tool"])] = float(r["score"])
+    return table, scores, problems
 
 
 def load_dims(path):
@@ -129,14 +117,6 @@ def load_dims(path):
         return {}
     with path.open(newline="", encoding="utf-8") as f:
         return {r["benchmark"]: (int(r["min"]), int(r["max"])) for r in csv.DictReader(f)}
-
-
-def load_scores(path):
-    """`{(benchmark, tool): percent}` of the official scoring, or None without --scores."""
-    if not path:
-        return None
-    with Path(path).open(newline="", encoding="utf-8") as f:
-        return {(r["benchmark"], r["tool"]): float(r["percent"]) for r in csv.DictReader(f)}
 
 
 def write_input_dims(root):
@@ -192,40 +172,19 @@ def fmt_dims(span):
     return num(lo) if lo == hi else f"{num(lo)}--{num(hi)}"
 
 
-def tally(rows):
-    """Per benchmark and tool: verified, falsified, unknown, incorrect, not run, solved, and the instances."""
-    out = collections.OrderedDict()
-    for b in sorted({r["benchmark"] for r in rows}, key=str.lower):
-        mine = [r for r in rows if r["benchmark"] == b]
-        instances = len({(r["onnx"], r["vnnlib"]) for r in mine if r["result"] != "not run" or r["onnx"]})
-        out[b] = {"instances": instances}
-        for tool, _ in TOOLS:
-            c = collections.Counter(r["result"] for r in mine if r["tool"] == tool)
-            wrong = sum(r["incorrect"] == "yes" for r in mine if r["tool"] == tool)
-            run = sum(c.values()) - c["not run"]
-            out[b][tool] = {"verified": c["unsat"], "falsified": c["sat"],
-                            "unknown": c["unknown"] + c["timeout"] + c["error"], "incorrect": wrong,
-                            "run": run, "not run": c["not run"],
-                            "solved": c["unsat"] + c["sat"] - wrong,
-                            "projected": any(r.get("projected") == "yes" for r in mine if r["tool"] == tool)}
-    return out
-
-
 def label(benchmark):
-    """The benchmark's short name or its name without the year, underscores escaped."""
-    return SHORT.get(benchmark, re.sub(r"_?20\d\d$", "", benchmark)).replace("_", r"\_")
+    """The benchmark's short name or its name without the year, underscores escaped, marked if extended."""
+    name = SHORT.get(benchmark, re.sub(r"_?20\d\d$", "", benchmark)).replace("_", r"\_")
+    return name + (rf"$^{EXT_MARK}$" if benchmark in EXTENDED else "")
 
 
-def header(first, table, lead=2):
-    """The header row: the bold tool names, CORA++ last; a star on a tool whose entries are all
-    projected from the official results."""
-    projected = {t for t, _ in TOOLS
-                 if (ran := [table[b][t] for b in table if table[b][t]["run"]]) and all(e["projected"] for e in ran)}
-    names = [rf"\textbf{{{h}}}" + (r"$^\ast$" if t in projected else "") for t, h in TOOLS if t not in SUB]
-    machines = [SUB[t] for t, _ in TOOLS if t in SUB]
+def header(first, tools, lead):
+    """The header row: the bold tool names; the machines' columns under one CORA++ heading, the other
+    names on the row of the machines."""
+    names = [rf"\textbf{{{h}}}" for t, h in tools if t not in SUB or len(tools) == len(SUMMARY_TOOLS)]
+    machines = [SUB[t] for t, _ in tools if t in SUB] if len(tools) != len(SUMMARY_TOOLS) else []
     if not machines:
         return rf"\textbf{{{first}}} & " + " & ".join(names) + r" \\"
-    # one CORA++ heading over its machines' columns (they come last); the other names on the row of the machines
     start = len(names) + lead + 1
     return (" & " * (len(names) + lead) + rf"\multicolumn{{{len(machines)}}}{{c@{{}}}}{{\textbf{{CORA++}}}} \\"
             + "\n" + rf"\cmidrule(l){{{start}-{start + len(machines) - 1}}}" + "\n"
@@ -233,130 +192,89 @@ def header(first, table, lead=2):
             + " & ".join(rf"\textbf{{{m}}}" for m in machines) + r" \\")
 
 
-def render(table, dims, source, scores=None):
-    """The table: a tabular in booktabs style (the paper's float holds it whole, on one page),
-    verified/falsified/unknown per tool; with scores, the summed official score of each track below."""
+def render(table, dims, scores):
+    """The appendix's table: a tabular in booktabs style (the paper's float holds it whole, on one page),
+    verified/falsified/unknown per tool and machine, the official score of each track below."""
     ncols = len(TOOLS) + 2
     # the header has the input dimension after the benchmark
-    head = header("Benchmark", table).replace(r"\textbf{Benchmark} & ", r"\textbf{Benchmark} & \textbf{$n$} & ")
+    head = header("Benchmark", TOOLS, 2).replace(r"\textbf{Benchmark} & ", r"\textbf{Benchmark} & \textbf{$n$} & ")
     # the tabular whole; the float, its caption and label are the paper's
-    out = [
-        f"% Generated by scripts/paper/vnn_table.py from {source}; do not edit.",
-        "% Needs booktabs; the float, its caption and label are the paper's own.",
-        # with a column per machine the table only fits the LNCS line at \tiny
-        r"\tiny" if any(t in SUB for t, _ in TOOLS) else r"\scriptsize",
-        r"\setlength{\tabcolsep}{1.25pt}" if any(t in SUB for t, _ in TOOLS) else r"\setlength{\tabcolsep}{2pt}",
-        FIT, r"\begin{tabular}{@{}lr" + "c" * len(TOOLS) + "@{}}",
-        r"\toprule", head, r"\midrule",
-    ]
-    used = set()
-    # one row per benchmark under its size's heading; a benchmark that no tool has run says so across the tools
+    out = [f"% Generated by scripts/paper/vnn_table.py from {RESULTS}; do not edit.",
+           "% Needs booktabs; the float, its caption and label are the paper's own.",
+           r"\tiny", r"\setlength{\tabcolsep}{1.25pt}",
+           FIT, r"\begin{tabular}{@{}lr" + "c" * len(TOOLS) + "@{}}",
+           r"\toprule", head, r"\midrule"]
+    # one row per benchmark under its size's heading; `--` for a tool that did not enter the benchmark
     order = [(name, b) for name, _ in SIZES for b in table if size_of(dims[b][1]) == name]
     for i, (group, b) in enumerate(order):
-        entry = table[b]
         if i == 0 or order[i - 1][0] != group:
             out += ([r"\midrule"] if i else []) + [rf"\multicolumn{{{ncols}}}{{@{{}}l}}{{\textit{{{group}}}}} \\"]
-        # the benchmark's row: its cells, or that no tool has run it
-        if not any(entry[t]["run"] for t, _ in TOOLS):
-            across = rf"\multicolumn{{{len(TOOLS)}}}{{c@{{}}}}{{\textit{{not run yet}}}}"
-            mark = rf"$^{EXT_MARK}$" if b in EXTENDED else ""
-            out.append(rf"{label(b)}{mark} & {fmt_dims(dims[b])} & {across} \\")
-            continue
-        shown = [entry[t] for t, _ in TOOLS if entry[t]["run"]]
+        shown = [table[b][t] for t, _ in TOOLS if t in table[b]]
         bests = (max(e["verified"] for e in shown), max(e["falsified"] for e in shown),
-                 min(e["unknown"] + e["not run"] for e in shown))
-        cells = []
-        for tool, _ in TOOLS:
-            e = entry[tool]
-            if not e["run"]:
-                cells.append("--")
-                continue
-            text = triple((e["verified"], e["falsified"], e["unknown"] + e["not run"]), bests, e["projected"])
-            marks = [m for m, on in ((PARTIAL, e["not run"]), (WRONG, e["incorrect"])) if on]
-            used.update(marks)
-            cells.append(text + (rf"\textsuperscript{{{','.join(marks)}}}" if marks else ""))
-        name = label(b) + (rf"$^{EXT_MARK}$" if b in EXTENDED else "")
-        out.append(" & ".join([name, fmt_dims(dims[b]), *cells]) + r" \\")
-    # the total over every benchmark; a benchmark a tool has not run counts as unsolved (VNN-COMP's rule)
-    total, cells = sum_cells(table, list(table))
+                 min(e["unknown"] for e in shown))
+        cells = [triple((e["verified"], e["falsified"], e["unknown"]), bests) if (e := table[b].get(t)) else "--"
+                 for t, _ in TOOLS]
+        out.append(" & ".join([label(b), fmt_dims(dims[b]), *cells]) + r" \\")
+    # the total over every benchmark; a benchmark a tool did not enter counts as unsolved (VNN-COMP's rule)
+    total, cells = sum_cells(table, list(table), TOOLS)
     out += [r"\midrule", " & ".join([rf"\multicolumn{{2}}{{@{{}}l}}{{All ({total} instances)}}", *cells]) + r" \\"]
     # the official score of each track, as in the summary
-    if scores is not None:
-        out.append(r"\midrule")
-        for name, ext in TRACKS:
-            benches = [b for b in table if (b in EXTENDED) == ext]
-            if benches:
-                out.append(" & ".join([rf"\multicolumn{{2}}{{@{{}}l}}{{{name} (score)}}",
-                                       *score_cells(scores, benches)]) + r" \\")
-    # the marks that occur, in a last row of the table
-    notes = {PARTIAL: rf"\textsuperscript{{{PARTIAL}}}~{partial_note(table)}",
-             WRONG: rf"\textsuperscript{{{WRONG}}}~incorrect results (contradicted by another tool) "
-                    r"included, not counted as solved."}
-    lines = [notes[m] for m in (PARTIAL, WRONG) if m in used]
-    if any(b in EXTENDED for b in table):
-        lines.insert(0, rf"$^{EXT_MARK}$~Extended track; all other benchmarks form the regular track.")
-    # the notes below the rule
-    out.append(r"\bottomrule \\" if lines else r"\bottomrule")
-    if lines:
-        out.append(rf"\multicolumn{{{ncols}}}{{@{{}}p{{\linewidth}}@{{}}}}{{" + " ".join(lines) + r"} \\")
-    out.append(r"\end{tabular}}")
+    out.append(r"\midrule")
+    for name, ext in TRACKS:
+        benches = [b for b in table if (b in EXTENDED) == ext]
+        out.append(" & ".join([rf"\multicolumn{{2}}{{@{{}}l}}{{{name} (score)}}",
+                               *score_cells(scores, benches, TOOLS)]) + r" \\")
+    # the mark of the extended track, below the rule
+    out += [r"\bottomrule \\",
+            rf"\multicolumn{{{ncols}}}{{@{{}}p{{\linewidth}}@{{}}}}{{$^{EXT_MARK}$~Extended track; all other "
+            r"benchmarks form the regular track.} \\", r"\end{tabular}}"]
     return "\n".join(out) + "\n"
 
 
-def render_summary(table, dims, source, scores=None):
-    """The summary: per track of VNN-COMP and per size of the input, per tool verified/falsified/unknown
-    (a benchmark a tool has not run counts as unsolved) and, with scores, the summed official score above
-    them, larger, bold where (tied) best; `--` for a tool without a score of every benchmark of the row."""
+def render_summary(table, dims, scores):
+    """The main body's summary: per track of VNN-COMP and per size of the input, per tool the summed
+    official score, bold where (tied) best, and below it verified/falsified/unknown (a benchmark a tool
+    did not enter counts as unsolved)."""
     groups = [(name, [b for b in table if (b in EXTENDED) == ext]) for name, ext in TRACKS]
     groups += [(name, [b for b in table if size_of(dims[b][1]) == name]) for name, _ in SIZES]
     # the tabular whole, a row per track and per size; the float is the paper's
-    out = [
-        f"% Generated by scripts/paper/vnn_table.py from {source}; do not edit.",
-        "% Needs booktabs; the float, its caption and label are the paper's own.",
-        r"\scriptsize" if any(t in SUB for t, _ in TOOLS) else r"\small",
-        r"\setlength{\tabcolsep}{2pt}" if any(t in SUB for t, _ in TOOLS) else r"\setlength{\tabcolsep}{4pt}",
-        FIT, r"\begin{tabular}{@{}l" + "c" * len(TOOLS) + "@{}}",
-        r"\toprule", header("", table, lead=1),
-        r"\midrule",
-    ]
+    out = [f"% Generated by scripts/paper/vnn_table.py from {RESULTS}; do not edit.",
+           "% Needs booktabs; the float, its caption and label are the paper's own.",
+           r"\small", r"\setlength{\tabcolsep}{4pt}",
+           FIT, r"\begin{tabular}{@{}l" + "c" * len(SUMMARY_TOOLS) + "@{}}",
+           r"\toprule", header("", SUMMARY_TOOLS, 1), r"\midrule"]
     for i, (name, benches) in enumerate(groups):
         if not benches:
             continue
         if i == len(TRACKS):
             out.append(r"\midrule")
-        # the group's row: per tool its sums, below its score if there are scores
-        _, cells = sum_cells(table, benches)
-        if scores is None:
-            out.append(" & ".join([name, *cells]) + r" \\")
-            continue
-        out.append(" & ".join([name, *score_cells(scores, benches)]) + r" \\")
+        # the group's score, its counts below
+        _, cells = sum_cells(table, benches, SUMMARY_TOOLS)
+        out.append(" & ".join([name, *score_cells(scores, benches, SUMMARY_TOOLS)]) + r" \\")
         out.append(" & ".join(["", *(rf"{{\tiny ({c})}}" for c in cells)]) + r" \\[2pt]")
     out += [r"\bottomrule", r"\end{tabular}}"]
     return "\n".join(out) + "\n"
 
 
-def score_cells(scores, benches):
-    """Per tool the summed official score of the benchmarks (one decimal, bold where best), `--` if a
-    benchmark has no score of the tool."""
-    sums = {t: (sum(scores[(b, t)] for b in benches) if all((b, t) in scores for b in benches) else None)
-            for t, _ in TOOLS}
-    best = max((x for x in sums.values() if x is not None), default=None)
-    return ["--" if x is None else (rf"\textbf{{{x:.1f}}}" if round(x, 1) == round(best, 1) else f"{x:.1f}")
-            for x in (sums[t] for t, _ in TOOLS)]
+def score_cells(scores, benches, tools):
+    """Per tool the summed official score of the benchmarks (one decimal, bold where best); a benchmark
+    the tool did not enter scores 0."""
+    sums = [sum(scores.get((b, t), 0.0) for b in benches) for t, _ in tools]
+    best = max(sums)
+    return [rf"\textbf{{{x:.1f}}}" if round(x, 1) == round(best, 1) else f"{x:.1f}" for x in sums]
 
 
-def sum_cells(table, benches):
-    """The instances of the benchmarks and per tool its summed cell; a benchmark the tool has not run
+def sum_cells(table, benches, tools):
+    """The instances of the benchmarks and per tool its summed cell; a benchmark the tool did not enter
     counts as unsolved (VNN-COMP's rule)."""
     instances = sum(table[b]["instances"] for b in benches)
-    sums = {}
-    for t, _ in TOOLS:
-        v = sum(table[b][t]["verified"] for b in benches if table[b][t]["run"])
-        f = sum(table[b][t]["falsified"] for b in benches if table[b][t]["run"])
-        ran = [table[b][t] for b in benches if table[b][t]["run"]]
-        sums[t] = (v, f, instances - v - f, bool(ran) and all(e["projected"] for e in ran))
-    bests = (max(x[0] for x in sums.values()), max(x[1] for x in sums.values()), min(x[2] for x in sums.values()))
-    return instances, [triple(sums[t][:3], bests, sums[t][3]) for t, _ in TOOLS]
+    sums = []
+    for t, _ in tools:
+        v = sum(table[b][t]["verified"] for b in benches if t in table[b])
+        f = sum(table[b][t]["falsified"] for b in benches if t in table[b])
+        sums.append((v, f, instances - v - f))
+    bests = (max(x[0] for x in sums), max(x[1] for x in sums), min(x[2] for x in sums))
+    return instances, [triple(x, bests) for x in sums]
 
 
 def size_of(n):
@@ -364,23 +282,13 @@ def size_of(n):
     return next(name for name, bound in SIZES if bound is None or n < bound)
 
 
-def triple(vfu, bests, projected):
+def triple(vfu, bests):
     """verified/falsified/unknown, each number bold where it is (tied) best of its row: the most verified,
-    the most falsified, the fewest unknown; the slashes bold too when all three are; italics if projected."""
+    the most falsified, the fewest unknown; the slashes bold too when all three are."""
     bold = [x == b for x, b in zip(vfu, bests, strict=True)]
     if all(bold):
-        text = rf"\textbf{{{vfu[0]}/{vfu[1]}/{vfu[2]}}}"
-    else:
-        text = "/".join(rf"\textbf{{{x}}}" if on else str(x) for x, on in zip(vfu, bold, strict=True))
-    return rf"\textit{{{text}}}" if projected else text
-
-
-def partial_note(table):
-    """The note of the partial mark: which tool has not run how many instances of which benchmark."""
-    parts = [f"{tool} {e['not run']} of {table[b]['instances']} on {label(b)}"
-             for b in table for tool, _ in TOOLS
-             for e in [table[b][tool]] if e["run"] and e["not run"]]
-    return "not all instances run yet: " + "; ".join(parts) + "."
+        return rf"\textbf{{{vfu[0]}/{vfu[1]}/{vfu[2]}}}"
+    return "/".join(rf"\textbf{{{x}}}" if on else str(x) for x, on in zip(vfu, bold, strict=True))
 
 
 if __name__ == "__main__":
