@@ -4,9 +4,10 @@
 //
 // Syntax:   torch::Tensor z = priv_pgd_attack(net, z0, t, epsilon, pgd, l, u);
 // See also: priv_loss_common.h
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
 //
 // CORA: nn/@neuralNetwork/computePGDAttack.m
-// CORA: nn/@neuralNetwork/train.m:aux_computeLoss
+// CORA: nn/@neuralNetwork/train.m
 // CORA authors: Lukas Koller
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
@@ -14,6 +15,7 @@
 // Reviewed:      ---
 
 #include "nn/train/private/priv_loss_common.h"
+#include "cora/global/error.h"
 
 #include <algorithm>
 
@@ -21,7 +23,10 @@
 
 namespace cora {
 
+
 // ===========================================  MAIN  =========================================== //
+
+// The outputs and the objective -------------------------------------------------------------------
 
 torch::Tensor priv_outputs(const NeuralNetwork &net, const torch::Tensor &x) {
     return to_torch(net.evaluate(from_torch(x)));
@@ -42,11 +47,12 @@ torch::Tensor priv_objective(const Objective &objective, const torch::Tensor &t,
     case Objective::Kind::custom:
         return to_torch(objective.custom(from_torch(t), from_torch(y), Tensor()));
     }
-    return y.sum();
+    CORA_FAIL(Error::wrong_value, "the objective of a loss is mse, cross_entropy or custom");
 }
 
 std::pair<torch::Tensor, torch::Tensor> priv_input_space(const Perturbation &p,
                                                          const torch::Tensor &x) {
+    // a bound of the input box: the given one, or the fallback
     const auto bound = [&](const Tensor &given, double fallback) {
         if (!given.defined()) return torch::full({}, fallback, x.options());
         return to_torch(given).to(x.options());
@@ -54,11 +60,13 @@ std::pair<torch::Tensor, torch::Tensor> priv_input_space(const Perturbation &p,
     return {bound(p.input_inf, 0.0), bound(p.input_sup, 1.0)};
 }
 
-std::pair<torch::Tensor, torch::Tensor> priv_input_box(const Perturbation &p, const torch::Tensor &x,
-                                                       double radius) {
+std::pair<torch::Tensor, torch::Tensor> priv_input_box(const Perturbation &p,
+                                                       const torch::Tensor &x, double radius) {
     const auto [inf, sup] = priv_input_space(p, x);
     return {torch::max(x - radius, inf), torch::min(x + radius, sup)};
 }
+
+// The attack --------------------------------------------------------------------------------------
 
 torch::Tensor priv_uniform_like(torch::Generator &generator, const torch::Tensor &x) {
     // drawn on the CPU, so that a seed gives the same values on every device
@@ -79,38 +87,45 @@ torch::Tensor priv_pgd_attack(const NeuralNetwork &net, const torch::Tensor &z0,
         z = to_torch(net.compute_fgsm_attack(from_torch(z), from_torch(t), stepsize));
         z = torch::min(upper, torch::max(lower, z));
     }
+    // the attack is the last iterate
     return z;
 }
 
 std::pair<torch::Tensor, torch::Tensor> priv_interval(const NeuralNetwork &net, bool custom,
-                                                      const torch::Tensor &l, const torch::Tensor &u) {
-    const auto [lower, upper] = custom
-                                    ? evaluate_interval_batch_custom(net, from_torch(l), from_torch(u))
-                                    : net.evaluate_interval_batch(from_torch(l), from_torch(u));
+                                                      const torch::Tensor &l,
+                                                      const torch::Tensor &u) {
+    const auto [lower, upper] =
+        custom ? evaluate_interval_batch_custom(net, from_torch(l), from_torch(u))
+               : net.evaluate_interval_batch(from_torch(l), from_torch(u));
     return {to_torch(lower), to_torch(upper)};
 }
 
 SetOutput priv_zonotope(const NeuralNetwork &net, bool custom, bool exact, const torch::Tensor &c,
                         const torch::Tensor &G, const ZonotopeBatchOptions &options) {
-    const ZonotopeBatch Y = custom ? evaluate_zonotope_batch_custom(net, from_torch(c), from_torch(G),
-                                                                    options, exact)
-                                   : net.evaluate_zonotope_batch(from_torch(c), from_torch(G), options);
+    // the custom pass or the plain one
+    const ZonotopeBatch Y =
+        custom ? evaluate_zonotope_batch_custom(net, from_torch(c), from_torch(G), options, exact)
+               : net.evaluate_zonotope_batch(from_torch(c), from_torch(G), options);
     return {to_torch(Y.c), to_torch(Y.G), Y.dr.defined() ? to_torch(Y.dr) : torch::Tensor()};
 }
 
+// the worst case of the logits for the target's class
 torch::Tensor priv_worst_case(const torch::Tensor &t, const torch::Tensor &lower,
                               const torch::Tensor &upper) {
     return t * lower + (1.0 - t) * upper;
 }
 
+// the values of a loss, as tensors of the library
 LossValue priv_value(const torch::Tensor &total, const torch::Tensor &center,
                      const torch::Tensor &vol) {
     return {from_torch(total), from_torch(center), from_torch(vol)};
 }
 
+// the loss of the points, three values
 LossValue priv_point_value(const Objective &objective, const NeuralNetwork &net, const Tensor &x,
                            const Tensor &t) {
-    const torch::Tensor loss = priv_objective(objective, to_torch(t), priv_outputs(net, to_torch(x)));
+    const torch::Tensor loss =
+        priv_objective(objective, to_torch(t), priv_outputs(net, to_torch(x)));
     return priv_value(loss, loss, torch::zeros({}, loss.options()));
 }
 

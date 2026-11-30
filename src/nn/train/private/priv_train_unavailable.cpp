@@ -1,0 +1,35 @@
+// priv_train_unavailable - training in a build without libtorch: the error that says so
+//
+// Syntax:   TrainResult r = priv_train(nn, x, t, val_x, val_t, method, options, log);
+// See also: cora/nn/train/train.h, priv_train.cpp
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+//
+// CORA: nn/@neuralNetwork/train.m
+// CORA authors: Lukas Koller
+// Authors:       Claude Sonnet 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cora/global/error.h"
+#include "nn/train/private/priv_train.h"
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+TrainResult priv_train(const NeuralNetwork &, const Tensor &, const Tensor &, const Tensor &,
+                       const Tensor &, const MethodOptions &, const TrainOptions &,
+                       std::ostream *) {
+    CORA_FAIL(Error::not_supported,
+              "train: training needs libtorch (autograd); this build has none");
+}
+
+bool priv_can_train() { return false; }
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -40,8 +40,8 @@ double aux_max_diff(const torch::Tensor &a, const torch::Tensor &b) {
     return (a - b).abs().max().item<double>();
 }
 
-/// The weights' gradients of the loss by autograd (or the custom pass of its options) against central
-/// finite differences of its value: the largest difference over a sample of the entries.
+/// The weights' gradients of the loss by autograd (or the custom pass of its options) against
+/// central finite differences of its value: the largest difference over a sample of the entries.
 double aux_fd_gap(const NeuralNetwork &nn, const MethodOptions &method, const torch::Tensor &x,
                   const torch::Tensor &t) {
     const auto value = [&](const std::vector<torch::Tensor> &p, bool backward) {
@@ -51,6 +51,7 @@ double aux_fd_gap(const NeuralNetwork &nn, const MethodOptions &method, const to
         if (backward) total.backward();
         return total.item<double>();
     };
+    // the network as leaves of the graph
     auto params = tt::parameters(nn);
     value(params, true);
     double gap = 0.0;
@@ -59,6 +60,7 @@ double aux_fd_gap(const NeuralNetwork &nn, const MethodOptions &method, const to
         const int64_t n = grad.numel(), stride = std::max<int64_t>(1, n / 6);
         for (int64_t i = 0; i < n; i += stride) {
             const double h = 1e-6;
+            // the parameters moved by plus and minus h
             std::vector<torch::Tensor> plus, minus;
             for (const auto &q : params) {
                 plus.push_back(q.detach().clone());
@@ -80,9 +82,11 @@ double aux_fd_gap(const NeuralNetwork &nn, const MethodOptions &method, const to
 
 int main() {
     const BackendScope backend_scope("torch");
+    torch::manual_seed(4);
     for (const std::string &device : tt::devices()) {
         const std::string at = " on " + device;
-        const auto options = torch::TensorOptions().dtype(torch::kDouble).device(torch::Device(device));
+        const auto options =
+            torch::TensorOptions().dtype(torch::kDouble).device(torch::Device(device));
         for (const bool smooth : {true, false}) {
             const std::string kind = smooth ? "smooth" : "relu";
             const NeuralNetwork nn = tt::network({3, 6, 5, 2}, smooth ? kSmooth : kRelu, device, 3);
@@ -93,12 +97,15 @@ int main() {
             torch::Tensor xg = x.clone().set_requires_grad(true);
             (to_torch(nn.evaluate(from_torch(xg))) * w).sum().backward();
             const torch::Tensor hand = to_torch(nn.backprop(from_torch(x), from_torch(w)));
-            check(aux_max_diff(xg.grad(), hand) < 1e-10, "points: autograd = backprop, " + kind + at);
+            check(aux_max_diff(xg.grad(), hand) < 1e-10,
+                  "points: autograd = backprop, " + kind + at);
 
             // an interval batch: the gradients at the bounds are backprop_interval_batch's
             const torch::Tensor l = x - 0.05, u = x + 0.05;
-            const torch::Tensor gl = torch::randn({4, 2}, options), gu = torch::randn({4, 2}, options);
-            torch::Tensor lg = l.clone().set_requires_grad(true), ug = u.clone().set_requires_grad(true);
+            const torch::Tensor gl = torch::randn({4, 2}, options),
+                                gu = torch::randn({4, 2}, options);
+            torch::Tensor lg = l.clone().set_requires_grad(true),
+                          ug = u.clone().set_requires_grad(true);
             const auto [yl, yu] = nn.evaluate_interval_batch(from_torch(lg), from_torch(ug));
             ((to_torch(yl) * gl).sum() + (to_torch(yu) * gu).sum()).backward();
             const auto [hl, hu] = nn.backprop_interval_batch(from_torch(l), from_torch(u),
@@ -109,41 +116,58 @@ int main() {
 
             // zonotope batches: the exact gradients are backprop_zonotope_batch's (exact)
             const torch::Tensor G = 0.05 * torch::eye(3, options).expand({4, 3, 3}).contiguous();
-            torch::Tensor cg = x.clone().set_requires_grad(true), Gg = G.clone().set_requires_grad(true);
+            torch::Tensor cg = x.clone().set_requires_grad(true),
+                          Gg = G.clone().set_requires_grad(true);
             const ZonotopeBatch Y = nn.evaluate_zonotope_batch(from_torch(cg), from_torch(Gg));
-            const torch::Tensor yc = to_torch(Y.c), yG = to_torch(Y.G);
-            const torch::Tensor wc = torch::randn(yc.sizes(), options), wG = torch::randn(yG.sizes(), options);
-            ((yc * wc).sum() + (yG * wG).sum()).backward();
-            const ZonotopeBatch H = nn.backprop_zonotope_batch(from_torch(x), from_torch(G), from_torch(wc),
-                                                               from_torch(wG), Tensor(), {}, true);
-            check(aux_max_diff(cg.grad(), to_torch(H.c)) < 1e-8 && aux_max_diff(Gg.grad(), to_torch(H.G)) < 1e-8,
+            const torch::Tensor yc = to_torch(Y.c), y_gen = to_torch(Y.G);
+            const torch::Tensor wc = torch::randn(yc.sizes(), options),
+                                w_gen = torch::randn(y_gen.sizes(), options);
+            ((yc * wc).sum() + (y_gen * w_gen).sum()).backward();
+            const ZonotopeBatch H =
+                nn.backprop_zonotope_batch(from_torch(x), from_torch(G), from_torch(wc),
+                                           from_torch(w_gen), Tensor(), {}, true);
+            check(aux_max_diff(cg.grad(), to_torch(H.c)) < 1e-8 &&
+                      aux_max_diff(Gg.grad(), to_torch(H.G)) < 1e-8,
                   "zonotope batch: autograd = backprop_zonotope_batch (exact), " + kind + at);
 
             // the custom functions: the same values, and the weights' gradients are autograd's
             auto params = tt::parameters(nn);
             const NeuralNetwork net = tt::on(nn, params);
-            const ZonotopeBatch Yc = evaluate_zonotope_batch_custom(net, from_torch(x), from_torch(G), {}, true);
-            check(aux_max_diff(to_torch(Yc.c), yc) < 1e-12 && aux_max_diff(to_torch(Yc.G), yG) < 1e-12,
+            const ZonotopeBatch Yc =
+                evaluate_zonotope_batch_custom(net, from_torch(x), from_torch(G), {}, true);
+            check(aux_max_diff(to_torch(Yc.c), yc) < 1e-12 &&
+                      aux_max_diff(to_torch(Yc.G), y_gen) < 1e-12,
                   "custom zonotope pass: the forward values are the propagation's, " + kind + at);
-            ((to_torch(Yc.c) * wc).sum() + (to_torch(Yc.G) * wG).sum()).backward();
+            ((to_torch(Yc.c) * wc).sum() + (to_torch(Yc.G) * w_gen).sum()).backward();
             auto reference = tt::parameters(nn);
-            const ZonotopeBatch Yr = tt::on(nn, reference).evaluate_zonotope_batch(from_torch(x), from_torch(G));
-            ((to_torch(Yr.c) * wc).sum() + (to_torch(Yr.G) * wG).sum()).backward();
+            // the reference output of the plain evaluation
+            const ZonotopeBatch Yr =
+                tt::on(nn, reference).evaluate_zonotope_batch(from_torch(x), from_torch(G));
+            ((to_torch(Yr.c) * wc).sum() + (to_torch(Yr.G) * w_gen).sum()).backward();
             double gap = 0.0;
-            for (std::size_t k = 0; k < params.size(); ++k) gap = std::max(gap, aux_max_diff(params[k].grad(), reference[k].grad()));
-            std::cout << "  custom zonotope weights vs autograd, " << kind << at << ": " << gap << "\n";
-            check(gap < 1e-8, "custom zonotope pass: weights' gradients = autograd's, " + kind + at);
+            for (std::size_t k = 0; k < params.size(); ++k)
+                gap = std::max(gap, aux_max_diff(params[k].grad(), reference[k].grad()));
+            std::cout << "  custom zonotope weights vs autograd, " << kind << at << ": " << gap
+                      << "\n";
+            check(gap < 1e-8,
+                  "custom zonotope pass: weights' gradients = autograd's, " + kind + at);
 
+            // the interval pass, as a custom function
             auto iparams = tt::parameters(nn);
-            const auto [cl, cu] = evaluate_interval_batch_custom(tt::on(nn, iparams), from_torch(l), from_torch(u));
+            const auto [cl, cu] =
+                evaluate_interval_batch_custom(tt::on(nn, iparams), from_torch(l), from_torch(u));
             ((to_torch(cl) * gl).sum() + (to_torch(cu) * gu).sum()).backward();
             auto ireference = tt::parameters(nn);
-            const auto [rl, ru] = tt::on(nn, ireference).evaluate_interval_batch(from_torch(l), from_torch(u));
+            const auto [rl, ru] =
+                tt::on(nn, ireference).evaluate_interval_batch(from_torch(l), from_torch(u));
             ((to_torch(rl) * gl).sum() + (to_torch(ru) * gu).sum()).backward();
             gap = 0.0;
-            for (std::size_t k = 0; k < iparams.size(); ++k) gap = std::max(gap, aux_max_diff(iparams[k].grad(), ireference[k].grad()));
-            std::cout << "  custom interval weights vs autograd, " << kind << at << ": " << gap << "\n";
-            check(gap < 1e-8, "custom interval pass: weights' gradients = autograd's, " + kind + at);
+            for (std::size_t k = 0; k < iparams.size(); ++k)
+                gap = std::max(gap, aux_max_diff(iparams[k].grad(), ireference[k].grad()));
+            std::cout << "  custom interval weights vs autograd, " << kind << at << ": " << gap
+                      << "\n";
+            check(gap < 1e-8,
+                  "custom interval pass: weights' gradients = autograd's, " + kind + at);
         }
 
         // the weights' gradients of each method's loss are finite differences'
@@ -159,6 +183,7 @@ int main() {
             SetOptions set;
             set.objective = ce;
             set.perturbation = ball;
+            // the set loss with its weights
             set.tau = 0.3;
             set.custom_backward = custom;
             check(aux_fd_gap(nn, set, x, t) < 1e-5, "set: FD" + how + at);
@@ -169,6 +194,7 @@ int main() {
             gowal.perturbation = ball;
             gowal.custom_backward = custom;
             check(aux_fd_gap(nn, gowal, x, t) < 1e-5, "gowal: FD" + how + at);
+            // SABR, with the same objective
             SabrOptions sabr;
             sabr.objective = ce;
             sabr.perturbation = ball;
@@ -185,8 +211,7 @@ int main() {
             trades.perturbation = ball;
             trades.pgd.iterations = 2;
             trades.lambda = 1.0;
-            // CORA's target softmax(y) is held, which finite differences do not see: only the
-            // clean part is compared (lambda 0)
+            // CORA's held softmax target is not seen by finite differences: lambda 0
             trades.lambda = 0.0;
             check(aux_fd_gap(nn, trades, x, t) < 1e-6, "trades (clean part): FD" + how + at);
         }

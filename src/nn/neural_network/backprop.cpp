@@ -59,6 +59,62 @@ std::vector<std::pair<Tensor, Tensor>> aux_boxes(const NeuralNetwork &nn, const 
     return pre;
 }
 
+// The gradient over a box -------------------------------------------------------------------------
+
+/// The bounds of the gradient at the input over the box [l, u]; with the weights' gradients when
+/// `weights` is given.
+std::pair<Tensor, Tensor> aux_backprop_interval_batch(const NeuralNetwork &nn, const Tensor &l,
+                                                      const Tensor &u, const Tensor &gl,
+                                                      const Tensor &gu, WeightGradients *weights) {
+    detail::Entry entry;
+    // the box and the gradients' bounds are rows of the sizes of the network
+    CORA_CHECK(l.shape() == u.shape() && l.ndim() == 2 && l.shape()[1] == nn.input_dim() &&
+                   gl.shape() == gu.shape() && gl.ndim() == 2 && gl.shape()[0] == l.shape()[0] &&
+                   gl.shape()[1] == nn.output_dim(),
+               Error::dimension_mismatch, [&] {
+                   return "backprop_interval_batch: the box is rows (B, " +
+                          std::to_string(nn.input_dim()) + ") and the gradient bounds (B, " +
+                          std::to_string(nn.output_dim()) + "), got " + shape_text(l.shape()) +
+                          " and " + shape_text(gl.shape());
+               });
+    CORA_CHECK(nn.is_chain() && (!weights || nn.is_dense()), Error::not_supported, [] {
+        return std::string("backprop_interval_batch: the layers must be a chain (dense with "
+                           "weights), no residuals or skips");
+    });
+    const std::size_t K = nn.layers().size();
+    // the boxes of the pre-activations, and of each layer's input
+    const auto pre = aux_boxes(nn, l, u);
+    std::vector<std::pair<Tensor, Tensor>> in{{l, u}};
+    for (std::size_t k = 0; k + 1 < K && weights; ++k)
+        in.push_back(priv_activation_box(nn.activations()[k], pre[k].first, pre[k].second));
+    if (weights) {
+        weights->W.assign(K, Tensor());
+        weights->b.assign(K, Tensor());
+    }
+    Tensor lo = gl, hi = gu;
+    for (std::size_t k = K; k-- > 0;) {
+        // the activation: the derivative at the lower (upper) end scales the lower (upper) bound
+        const Activation act = nn.activations()[k];
+        lo = priv_slope_times_t(act, priv_derivative(act, pre[k].first), lo);
+        hi = priv_slope_times_t(act, priv_derivative(act, pre[k].second), hi);
+        // the weights: (gu + gl) mu^T + (gu - gl) r^T .* sign(W), and the bias sum (gu + gl)
+        if (weights) {
+            const Tensor mu = (in[k].first + in[k].second) * 0.5,
+                         r = (in[k].second - in[k].first) * 0.5;
+            const Tensor sign_w = nn.layers()[k].W.sign();
+            weights->W[k] = (hi + lo).matrix_transpose().matmul(mu) +
+                            (hi - lo).matrix_transpose().matmul(r).multiply(sign_w);
+            weights->b[k] = (hi + lo).sum(0);
+        }
+        // the affine map of the layer: W^T the middle of the bounds, |W|^T the radius
+        const Tensor mid = nn.layers()[k].rows_t((hi + lo) * 0.5);
+        const Tensor rad = nn.layers()[k].abs_rows_t((hi - lo) * 0.5);
+        lo = mid - rad;
+        hi = mid + rad;
+    }
+    return {lo, hi};
+}
+
 } // namespace
 
 
@@ -103,79 +159,13 @@ Tensor NeuralNetwork::backprop(const Tensor &x, const Tensor &grad_out) const {
 std::pair<Tensor, Tensor> NeuralNetwork::backprop_interval_batch(const Tensor &l, const Tensor &u,
                                                                  const Tensor &gl,
                                                                  const Tensor &gu) const {
-    detail::Entry entry;
-    // the box and the gradients' bounds are rows of the sizes of the network
-    CORA_CHECK(l.shape() == u.shape() && l.ndim() == 2 && l.shape()[1] == input_dim() &&
-                   gl.shape() == gu.shape() && gl.ndim() == 2 && gl.shape()[0] == l.shape()[0] &&
-                   gl.shape()[1] == output_dim(),
-               Error::dimension_mismatch, [&] {
-                   return "backprop_interval_batch: the box is rows (B, " +
-                          std::to_string(input_dim()) + ") and the gradient bounds (B, " +
-                          std::to_string(output_dim()) + "), got " + shape_text(l.shape()) +
-                          " and " + shape_text(gl.shape());
-               });
-    CORA_CHECK(is_chain(), Error::not_supported, [] {
-        return std::string(
-            "backprop_interval_batch: the layers must be a chain (no residuals or skips)");
-    });
-    const auto pre = aux_boxes(*this, l, u);
-    Tensor lo = gl, hi = gu;
-    for (std::size_t k = layers_.size(); k-- > 0;) {
-        // the activation: the derivative at the lower (upper) end scales the lower (upper) bound
-        lo =
-            priv_slope_times_t(activations_[k], priv_derivative(activations_[k], pre[k].first), lo);
-        hi = priv_slope_times_t(activations_[k], priv_derivative(activations_[k], pre[k].second),
-                                hi);
-        // the affine map of the layer: W^T the middle of the bounds, |W|^T the radius
-        const Tensor mid = layers_[k].rows_t((hi + lo) * 0.5);
-        const Tensor rad = layers_[k].abs_rows_t((hi - lo) * 0.5);
-        lo = mid - rad;
-        hi = mid + rad;
-    }
-    return {lo, hi};
+    return aux_backprop_interval_batch(*this, l, u, gl, gu, nullptr);
 }
 
 std::pair<Tensor, Tensor> NeuralNetwork::backprop_interval_batch(const Tensor &l, const Tensor &u,
-                                                                 const Tensor &gl,
-                                                                 const Tensor &gu,
+                                                                 const Tensor &gl, const Tensor &gu,
                                                                  WeightGradients &weights) const {
-    detail::Entry entry;
-    CORA_CHECK(l.shape() == u.shape() && l.ndim() == 2 && l.shape()[1] == input_dim() &&
-                   gl.shape() == gu.shape() && gl.ndim() == 2 && gl.shape()[0] == l.shape()[0] &&
-                   gl.shape()[1] == output_dim(),
-               Error::dimension_mismatch, [&] {
-                   return "backprop_interval_batch: the box is rows (B, " +
-                          std::to_string(input_dim()) + ") and the gradient bounds (B, " +
-                          std::to_string(output_dim()) + "), got " + shape_text(l.shape()) +
-                          " and " + shape_text(gl.shape());
-               });
-    CORA_CHECK(is_chain() && is_dense(), Error::not_supported, [] {
-        return std::string("backprop_interval_batch with weights: the layers must be a dense chain");
-    });
-    // the boxes of the pre-activations, and of each layer's input
-    const auto pre = aux_boxes(*this, l, u);
-    std::vector<std::pair<Tensor, Tensor>> in{{l, u}};
-    for (std::size_t k = 0; k + 1 < layers_.size(); ++k)
-        in.push_back(priv_activation_box(activations_[k], pre[k].first, pre[k].second));
-    weights.W.assign(layers_.size(), Tensor());
-    weights.b.assign(layers_.size(), Tensor());
-    Tensor lo = gl, hi = gu;
-    for (std::size_t k = layers_.size(); k-- > 0;) {
-        lo =
-            priv_slope_times_t(activations_[k], priv_derivative(activations_[k], pre[k].first), lo);
-        hi = priv_slope_times_t(activations_[k], priv_derivative(activations_[k], pre[k].second),
-                                hi);
-        // the weights: (gu + gl) mu^T + (gu - gl) r^T .* sign(W), and the bias sum (gu + gl)
-        const Tensor mu = (in[k].first + in[k].second) * 0.5, r = (in[k].second - in[k].first) * 0.5;
-        weights.W[k] = (hi + lo).matrix_transpose().matmul(mu) +
-                       (hi - lo).matrix_transpose().matmul(r).multiply(layers_[k].W.sign());
-        weights.b[k] = (hi + lo).sum(0);
-        const Tensor mid = layers_[k].rows_t((hi + lo) * 0.5);
-        const Tensor rad = layers_[k].abs_rows_t((hi - lo) * 0.5);
-        lo = mid - rad;
-        hi = mid + rad;
-    }
-    return {lo, hi};
+    return aux_backprop_interval_batch(*this, l, u, gl, gu, &weights);
 }
 
 // The bounds of a layer's input -------------------------------------------------------------------
@@ -200,7 +190,7 @@ std::vector<NnBounds> NeuralNetwork::propagate_bounds(std::vector<NnBounds> boun
     if (activations_[first] == Activation::identity || !has(bounds[first])) return bounds;
     // the bounds after layer i's activation, through the layers up to the next activation
     auto [lo, hi] = priv_activation_box(activations_[first], bounds[first].l.expand_dims(0),
-                                       bounds[first].u.expand_dims(0));
+                                        bounds[first].u.expand_dims(0));
     for (std::size_t j = first + 1; j < layers_.size(); ++j) {
         const Tensor mid = (lo + hi) * 0.5, rad = (hi - lo) * 0.5;
         const Tensor c = layers_[j].rows(mid) + layers_[j].b, r = layers_[j].abs_rows(rad);

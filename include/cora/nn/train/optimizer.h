@@ -10,6 +10,7 @@
 // Syntax:   auto optimizer = make_optimizer(model->parameters(), OptimizerOptions::adam(1e-3));
 //           clip_grad_norm(model->parameters(), 1.0);
 // See also: cora/nn/train/options.h, cora/nn/train/trainer.h
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
 //
 // CORA: nn/optim/nnOptimizer.m:step
 // CORA: nn/optim/nnOptimizer.m:deleteGrad
@@ -35,8 +36,8 @@
 namespace cora {
 
 /// torch's optimizer of the options over the parameters.
-std::unique_ptr<torch::optim::Optimizer> make_optimizer(const std::vector<torch::Tensor> &parameters,
-                                                        const OptimizerOptions &options);
+std::unique_ptr<torch::optim::Optimizer>
+make_optimizer(const std::vector<torch::Tensor> &parameters, const OptimizerOptions &options);
 
 /// Scales the gradients so that their joint L2 norm is at most max_norm (CORA's gradThreshold, but
 /// of all parameters together as torch's clip_grad_norm_).

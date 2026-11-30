@@ -1,0 +1,83 @@
+"""example_neural_network_train_02_methods - the six training methods of CORA on one problem
+
+Point-based training, set-based training (Koller, Ladner, Althoff), PGD adversarial training (madry),
+interval bound propagation (gowal), TRADES and SABR train the same network on the points of a circle.
+Each method is a loss with options of its own; `NeuralNetwork.train` puts the loss, torch's Adam and a
+data loader together. The robust methods raise the share of training points whose noise ball the
+zonotope propagation certifies.
+
+Syntax:   PYTHONPATH=build python examples/python/example_neural_network_train_02_methods.py
+Outputs:  accuracy and certified share of the balls of radius 0.03 around the points, per method
+See also: example_neural_network_train_01_set_based, docs/nn_training.md
+
+Authors:       Claude Sonnet 5.5
+Written:       30-November-2026
+Last update:   ---
+Reviewed:      ---
+"""
+import time
+
+from cora import NeuralNetwork, OptimizerOptions, Zonotope
+import torch
+
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
+dtype = torch.float64
+
+
+def problem(n):
+    """n points of [0, 1]^2 labeled by a circle, with one-hot targets (n, 2)."""
+    x = torch.rand(n, 2, dtype=dtype)
+    label = ((x - 0.5) ** 2).sum(1) < 0.1
+    return x, torch.nn.functional.one_hot(label.long(), 2).to(dtype)
+
+
+def new_network():
+    """A network 2-16-16-2 of ReLUs with seeded random weights."""
+    sizes = [2, 16, 16, 2]
+    layers = [(torch.randn(o, i, dtype=dtype) / i ** 0.5, 0.1 * torch.randn(o, dtype=dtype))
+              for i, o in zip(sizes, sizes[1:])]
+    return NeuralNetwork(layers, ["relu", "relu", "identity"])
+
+
+def accuracy(net, x, t):
+    return (net.evaluate(x).argmax(1) == t.argmax(1)).double().mean().item()
+
+
+def certified(net, x, t, eps):
+    """The share of the points whose eps-ball the zonotope propagation certifies as its class."""
+    Y = net.evaluate(Zonotope(x, eps * torch.eye(2, dtype=dtype).expand(len(x), 2, 2)))
+    return (Y.support_function(t.flip(1) - t) < 0).double().mean().item()
+
+
+
+# Data -------------------------------------------------------------------------------------------
+
+torch.manual_seed(1)
+x, t = problem(300)
+vx, vt = problem(200)
+# Training -----------------------------------------------------------------------------------------
+
+net = new_network()
+
+# the options of each method: the noise ball of radius 0.03, cut to [0, 1]^2
+common = dict(loss="softmax+log", noise=0.03)
+methods = {
+    "point": dict(loss="softmax+log"),
+    "set": dict(common, tau=0.02),
+    "madry": dict(common, pgd_iterations=3),
+    "gowal": dict(common),
+    "trades": dict(common, pgd_iterations=3, lambda_=1.0),
+    "sabr": dict(common, pgd_iterations=3, lambda_=0.5),
+}
+print("method    accuracy   certified   time")
+for method, options in methods.items():
+    start = time.time()
+    trained, _ = net.train(x, t, vx, vt, method=method, optim=OptimizerOptions.adam(0.01),
+                           max_epoch=40, mini_batch_size=50, **options)
+    print(f"{method:<8} {accuracy(trained, vx, vt):9.3f} {certified(trained, vx, vt, 0.03):11.3f} {time.time() - start:6.1f}s")
+
+# example completed
+
+# ----------------------------------------  END OF CODE  ----------------------------------------- #

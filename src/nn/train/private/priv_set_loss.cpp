@@ -1,4 +1,4 @@
-// set_loss - set-based training
+// priv_set_loss - set-based training
 //
 // The loss of the output zonotopes of the inputs' noise balls (Koller, Ladner, Althoff): each
 // point x becomes the box [x - noise, x + noise] cut to the input space, as a zonotope with the
@@ -16,8 +16,7 @@
 //    [1] L. Koller, T. Ladner, M. Althoff. "Set-based training for neural network verification",
 //        Transactions on Machine Learning Research, 2025.
 //
-// CORA: nn/@neuralNetwork/train.m:aux_computeLoss
-// CORA: nn/@neuralNetwork/train.m:aux_construtInputGenerators
+// CORA: nn/@neuralNetwork/train.m
 // CORA: nn/@neuralNetwork/evaluateZonotopeBatch.m
 // CORA: nn/@neuralNetwork/backpropZonotopeBatch.m
 // CORA authors: Lukas Koller
@@ -41,6 +40,8 @@ namespace cora {
 
 namespace {
 
+// The size of the set -----------------------------------------------------------------------------
+
 /// The F-radius sqrt(sum of squares) of each set (B): its gradient is 0 for the zero set.
 torch::Tensor aux_f_radius(const torch::Tensor &squares) {
     const torch::Tensor zero = squares == 0;
@@ -50,8 +51,10 @@ torch::Tensor aux_f_radius(const torch::Tensor &squares) {
 
 class SetLoss final : public TorchLoss {
   public:
-    explicit SetLoss(const SetOptions &options) : TorchLoss(options.objective, options.seed), o_(options) {}
+    explicit SetLoss(const SetOptions &options)
+        : TorchLoss(options.objective, options.seed), o_(options) {}
 
+    // NOLINTBEGIN(clones): the start of every attack-and-set method is the same by design
     LossValue operator()(const NeuralNetwork &net, const Tensor &xt, const Tensor &tt) override {
         const torch::Tensor x = to_torch(xt), t = to_torch(tt);
         const double noise = o_.perturbation.noise * scale_;
@@ -65,11 +68,13 @@ class SetLoss final : public TorchLoss {
         zo.poly_method = o_.poly_method;
         zo.approx_error_order = o_.approx_error_order;
         const torch::Tensor G = generators(net, centers, radii, t, noise);
-        const SetOutput Y = priv_zonotope(net, o_.custom_backward, o_.exact_backprop, centers, G, zo);
+        const SetOutput Y =
+            priv_zonotope(net, o_.custom_backward, o_.exact_backprop, centers, G, zo);
         torch::Tensor center, vol;
         const torch::Tensor total = value(t, Y, noise, center, vol);
         return priv_value(total, center, vol);
     }
+    // NOLINTEND(clones)
 
   private:
     /// The input generators (B, q, n) of the boxes with the radii `radius` (B, n) around `center`.
@@ -79,11 +84,15 @@ class SetLoss final : public TorchLoss {
         // without any noise the generators are 0 (a tensor mask: no host test)
         const torch::Tensor noisy = (radius > 0).any().to(center.scalar_type());
         if (o_.init_gens == InitGens::l_inf) return torch::diag_embed(radius);
-        const int64_t q = std::isinf(o_.num_init_gens) ? n : std::min<int64_t>(n, int64_t(o_.num_init_gens));
+        const int64_t q =
+            std::isinf(o_.num_init_gens) ? n : std::min<int64_t>(n, int64_t(o_.num_init_gens));
         if (o_.init_gens == InitGens::random) {
             // random generators in [-1, 1], each input's scaled to the sum `noise`
-            const torch::Tensor G = 2.0 * priv_uniform_like(generator_, center.new_empty({B, q, n})) - 1.0;
-            return noisy * noise * G / G.abs().sum(1, true).clamp_min(std::numeric_limits<double>::epsilon());
+            const torch::Tensor G =
+                2.0 * priv_uniform_like(generator_, center.new_empty({B, q, n})) - 1.0;
+            return noisy * noise * G /
+                   G.abs().sum(1, true).clamp_min(
+                       std::numeric_limits<double>::epsilon()); // NOLINT(tolerance): CORA's eps
         }
         // sensitivity: a generator for each of the q inputs of the largest gradient of the loss
         torch::NoGradGuard no_grad;
@@ -129,6 +138,8 @@ class SetLoss final : public TorchLoss {
 
 
 // ===========================================  MAIN  =========================================== //
+
+// The loss ----------------------------------------------------------------------------------------
 
 std::unique_ptr<Loss> priv_set_loss(const SetOptions &options) {
     return std::make_unique<SetLoss>(options);

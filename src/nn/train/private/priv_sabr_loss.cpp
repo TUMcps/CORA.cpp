@@ -1,8 +1,8 @@
-// sabr_loss - interval bounds around an adversarial point
+// priv_sabr_loss - interval bounds around an adversarial point
 //
-// The objective of the worst-case logits of a small box (radius lambda / 2 of the noise ball's width)
-// around the end of a PGD attack from a random point of the ball, the center clamped so that the
-// box stays within a radius of the ball. Only the robust loss is minimized.
+// The objective of the worst-case logits of a small box (radius lambda / 2 of the noise ball's
+// width) around the end of a PGD attack from a random point of the ball, the center clamped so that
+// the box stays within a radius of the ball. Only the robust loss is minimized.
 //
 // Syntax:   auto loss = priv_sabr_loss(SabrOptions{});   LossValue v = (*loss)(net, x, t);
 // See also: cora/nn/train/loss.h, priv_loss_common.h
@@ -10,15 +10,15 @@
 //    [1] M. N. Mueller, F. Eckert, M. Fischer, M. Vechev. "Certified training: small boxes are all
 //        you need", ICLR 2023.
 //
-// CORA: nn/@neuralNetwork/train.m:aux_trainOtherMethods
+// CORA: nn/@neuralNetwork/train.m
 // CORA authors: Lukas Koller
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "nn/train/private/priv_losses.h"
 #include "nn/train/private/priv_loss_common.h"
+#include "nn/train/private/priv_losses.h"
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

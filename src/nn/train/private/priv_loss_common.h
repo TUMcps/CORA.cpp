@@ -9,9 +9,10 @@
 //
 // Syntax:   torch::Tensor z = priv_pgd_attack(net, z0, t, epsilon, pgd, l, u);
 // See also: cora/nn/train/loss.h
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
 //
 // CORA: nn/@neuralNetwork/computePGDAttack.m
-// CORA: nn/@neuralNetwork/train.m:aux_computeLoss
+// CORA: nn/@neuralNetwork/train.m
 // CORA authors: Lukas Koller
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
@@ -42,8 +43,8 @@ std::pair<torch::Tensor, torch::Tensor> priv_input_space(const Perturbation &p,
                                                          const torch::Tensor &x);
 
 /// The box [x - radius, x + radius] cut to the input space.
-std::pair<torch::Tensor, torch::Tensor> priv_input_box(const Perturbation &p, const torch::Tensor &x,
-                                                       double radius);
+std::pair<torch::Tensor, torch::Tensor> priv_input_box(const Perturbation &p,
+                                                       const torch::Tensor &x, double radius);
 
 /// Uniform values in [0, 1) of the shape and type of x, from the generator, on x's device.
 torch::Tensor priv_uniform_like(torch::Generator &generator, const torch::Tensor &x);
@@ -56,7 +57,8 @@ torch::Tensor priv_pgd_attack(const NeuralNetwork &net, const torch::Tensor &z0,
 
 /// The output box of the interval propagation: autograd's, or CORA's backward pass if `custom`.
 std::pair<torch::Tensor, torch::Tensor> priv_interval(const NeuralNetwork &net, bool custom,
-                                                      const torch::Tensor &l, const torch::Tensor &u);
+                                                      const torch::Tensor &l,
+                                                      const torch::Tensor &u);
 
 /// The output set of the zonotope propagation: autograd's, or CORA's backward pass if `custom`.
 struct SetOutput {

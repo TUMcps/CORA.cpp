@@ -1,0 +1,32 @@
+// priv_train - the training behind train(): with libtorch, or the error that there is none
+//
+// Syntax:   TrainResult r = priv_train(nn, x, t, val_x, val_t, method, options, log);
+// See also: cora/nn/train/train.h, priv_train.cpp, priv_train_unavailable.cpp
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+//
+// CORA: nn/@neuralNetwork/train.m
+// CORA authors: Lukas Koller
+// Authors:       Claude Sonnet 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#pragma once
+
+#include "cora/nn/train/train.h"
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+/// train() of validated options: libtorch's (priv_train.cpp) or CORA:notSupported (without it).
+TrainResult priv_train(const NeuralNetwork &nn, const Tensor &x, const Tensor &t,
+                       const Tensor &val_x, const Tensor &val_t, const MethodOptions &method,
+                       const TrainOptions &options, std::ostream *log);
+
+/// Whether this build has libtorch.
+bool priv_can_train();
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

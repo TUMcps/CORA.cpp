@@ -56,10 +56,10 @@ from ._cora import (
     NeuralNetwork,
     NeurNetContrSys,
     NnVerifyOptions,
-    OptimizerOptions,
     NonlinDASys,
     NonlinearSys,
     NonlinearSysDT,
+    OptimizerOptions,
     Polygon,
     PolyLevelSet,
     Polytope,
@@ -142,7 +142,12 @@ from .tensor import (
 
 # the losses of training and CORA's backward passes need libtorch
 try:
-    from ._cora import Loss, evaluate_interval_batch_custom, evaluate_zonotope_batch_custom, make_loss
+    from ._cora import (
+        Loss,
+        evaluate_interval_batch_custom,
+        evaluate_zonotope_batch_custom,
+        make_loss,
+    )
 except ImportError:  # a build without libtorch
     pass
 
@@ -155,7 +160,8 @@ __all__ = [
     "Falsification", "Figure", "Fullspace", "HybridAutomaton", "HybridReachSet", "Interval",
     "LevelSet", "LinParamSys", "LinearReset", "LinearSys", "Location",
     "LocationReachSet",
-    "NeuralNetwork", "NeurNetContrSys", "NnVerifyOptions", "NonlinDASys", "OptimizerOptions", "NonlinearSys",
+    "NeuralNetwork", "NeurNetContrSys", "NnVerifyOptions", "NonlinDASys", "OptimizerOptions",
+    "NonlinearSys",
     "NonlinearSysDT",
     "PolyLevelSet", "PolyZonotope", "Polygon", "Polytope",
     "ReachProblem",

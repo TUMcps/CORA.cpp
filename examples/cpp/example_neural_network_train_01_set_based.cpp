@@ -1,6 +1,4 @@
-// example_neural_network_train_01_set_based - set-based training pushes decision boundaries off the
-//
-// samples
+// example_neural_network_train_01_set_based - set-based training moves boundaries off the samples
 //
 // The loss of set-based training (Koller, Ladner, Althoff: "Set-Based Training for Neural Network
 // Verification", TMLR 2025) combines the usual loss of the center of the output set with the size
@@ -8,22 +6,25 @@
 //
 //     L = (1 - tau) CE(center of Y, t)  +  tau / eps * ||Y||_F,     ||Y||_F = sqrt(sum G^2) / n
 //
-// with the output zonotope Y = <c, G>. The gradients come from libtorch's autograd through the set
-// propagation of `NeuralNetwork::evaluate`. Data and hyperparameters are those of the paper's Fig.
-// 7 (Appendix C): both networks learn the 20 points, but the decision boundary of the standard one
-// cuts through the eps-boxes around the points, and that of the set-based one does not.
+// with the output zonotope Y = <c, G>. `train` with SetOptions is this loss: its gradients come
+// from autograd through the set propagation, or with `custom` from CORA's backpropZonotopeBatch
+// (the same network). Data and hyperparameters are those of the paper's Fig. 7 (Appendix C): the
+// decision boundary of the standard network cuts the eps-boxes around the points, the set-based
+// not.
 //
-// Syntax:   build/examples/cpp/example_neuralNetwork_train_01_setBased [epochs, default 300]
-// Outputs:  accuracy and certified share of the training points for both models
-// See also: the Python example of the same name, example_neuralNetwork_verify_01
+// Syntax:   build/examples/cpp/example_neural_network_train_01_set_based [epochs, default 300]
+// [custom] Outputs:  accuracy and certified share of the training points for both models See also:
+// the Python example of the same name, example_neural_network_verify_01
 //
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   23-November-2026
+//                30-November-2026 (Claude Sonnet 5.5: on cora's train)
 // Reviewed:      ---
 
 #include "cora/global/backend/torch.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/train/train.h"
 
 #include <iostream>
 #include <string>
@@ -36,45 +37,35 @@ using namespace cora;
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
-/// The four hidden layers of 100 ReLUs and the output layer of the paper's nn-med.
-torch::nn::Sequential new_model() {
+/// The four hidden layers of 100 ReLUs and the output layer of the paper's nn-med, as torch's
+/// Linear initializes them.
+NeuralNetwork new_network() {
     torch::nn::Sequential model;
     int64_t in = 2;
     for (int layer = 0; layer < 4; ++layer) {
         model->push_back(torch::nn::Linear(in, 100));
-        model->push_back(torch::nn::ReLU());
         in = 100;
     }
     model->push_back(torch::nn::Linear(100, 2));
     model->to(torch::kDouble);
-    return model;
-}
-
-/// The linear layers of the model as the network of CORA.cpp.
-NeuralNetwork as_network(const torch::nn::Sequential &model) {
     std::vector<NeuralNetwork::Layer> layers;
-    for (const auto &module : model->children())
-        if (auto linear = std::dynamic_pointer_cast<torch::nn::LinearImpl>(module))
-            layers.push_back({from_torch(linear->weight), from_torch(linear->bias)});
-    return NeuralNetwork(layers);
-}
-
-/// The output zonotopes of the eps-boxes around all points x (N, 2): one batch, one call.
-Zonotope output_set(const torch::nn::Sequential &model, const torch::Tensor &x, double eps) {
-    const torch::Tensor generators =
-        (eps * torch::eye(2, torch::kDouble)).expand({x.size(0), 2, 2}).contiguous();
-    return as_network(model).evaluate(Zonotope(from_torch(x), from_torch(generators)));
+    for (const auto &module : model->children()) {
+        const auto linear = std::dynamic_pointer_cast<torch::nn::LinearImpl>(module);
+        layers.push_back({from_torch(linear->weight.detach()), from_torch(linear->bias.detach())});
+    }
+    return NeuralNetwork(layers, {Activation::relu, Activation::relu, Activation::relu,
+                                  Activation::relu, Activation::identity});
 }
 
 /// Per point whether every input of the eps-box gets its class: the largest value of
 /// (logit of the other class - logit of the true class) over the output set is below 0.
-torch::Tensor certified(const torch::nn::Sequential &model, const torch::Tensor &points,
-                        const torch::Tensor &labels, double eps) {
-    const torch::Tensor direction =
-        torch::where((labels == 0).unsqueeze(-1), torch::tensor({-1.0, 1.0}, torch::kDouble),
-                     torch::tensor({1.0, -1.0}, torch::kDouble));
-    const Zonotope Y = output_set(model, points, eps);
-    return to_torch(Y.support_function(from_torch(direction))).flatten() < 0;
+torch::Tensor certified(const NeuralNetwork &net, const torch::Tensor &points,
+                        const torch::Tensor &targets, double eps) {
+    const torch::Tensor generators =
+        (eps * torch::eye(2, torch::kDouble)).expand({points.size(0), 2, 2}).contiguous();
+    const Zonotope Y = net.evaluate(Zonotope(from_torch(points), from_torch(generators)));
+    return to_torch(Y.support_function(from_torch((targets.flip(1) - targets).contiguous())))
+               .flatten() < 0;
 }
 
 
@@ -84,16 +75,15 @@ int main(int argc, char **argv) {
     const BackendScope backend_scope("torch");
     torch::manual_seed(1);
 
-    // Parameters ------------------------------------------------------------------------------
+    // Parameters ----------------------------------------------------------------------------------
 
     // the Python example trains 1500 epochs; 300 already show the effect and take seconds
     const int epochs = argc > 1 ? std::stoi(argv[1]) : 300;
+    const bool custom = argc > 2 && std::string(argv[2]) == "custom"; // CORA's backward pass
     const double eps_train = 0.05; // half-width of the input boxes during set-based training
     const double tau = 0.05;       // weight of the output-set size against the loss of the center
-    const int64_t batch_size = 10;
-    const double learning_rate = 0.01;
 
-    // Data ------------------------------------------------------------------------------------
+    // Data ----------------------------------------------------------------------------------------
 
     // the 20 points of the paper (Appendix C); the target (1, 0) is class 0, (0, 1) is class 1
     const torch::Tensor points = torch::tensor(
@@ -104,52 +94,41 @@ int main(int argc, char **argv) {
         torch::kDouble);
     const torch::Tensor labels =
         torch::tensor({1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0}, torch::kLong);
+    const torch::Tensor targets = torch::one_hot(labels, 2).to(torch::kDouble);
 
-    // Training --------------------------------------------------------------------------------
+    // Training ------------------------------------------------------------------------------------
 
-    const auto train = [&](bool set_based) {
-        torch::nn::Sequential model = new_model();
-        torch::optim::Adam optimizer(model->parameters(), torch::optim::AdamOptions(learning_rate));
-        for (int epoch = 0; epoch < epochs; ++epoch) {
-            const torch::Tensor order = torch::randperm(points.size(0), torch::kLong);
-            for (int64_t start = 0; start < points.size(0); start += batch_size) {
-                const torch::Tensor batch = order.narrow(0, start, batch_size);
-                const torch::Tensor x = points.index_select(0, batch);
-                const torch::Tensor t = labels.index_select(0, batch);
-                optimizer.zero_grad();
-                torch::Tensor loss;
-                if (set_based) {
-                    // the center of the output set and the F-radius of its generators (Prop. 5)
-                    const Zonotope Y = output_set(model, x, eps_train);
-                    const torch::Tensor G = to_torch(Y.generators());
-                    const torch::Tensor radius =
-                        ((G * G).sum({-2, -1}) + 1e-12).sqrt() / static_cast<double>(G.size(-2));
-                    loss = (1 - tau) * torch::nn::functional::cross_entropy(
-                                           to_torch(Y.center()).squeeze(-1), t) +
-                           tau / eps_train * radius.mean();
-                } else {
-                    loss = torch::nn::functional::cross_entropy(model->forward(x), t);
-                }
-                loss.backward();
-                optimizer.step();
-            }
-        }
-        return model;
-    };
+    // the standard method is the point loss, the set-based one the loss of the output sets
+    SetOptions set;
+    set.objective = Objective::cross_entropy();
+    set.perturbation.noise = eps_train;
+    set.tau = tau;
+    set.custom_backward = custom;
+    TrainOptions options;
+    options.optim = OptimizerOptions::adam(0.01);
+    options.max_epoch = epochs;
+    options.mini_batch_size = 10;
+    const NeuralNetwork initial = new_network();
 
-    // Evaluation ------------------------------------------------------------------------------
+    // Evaluation ----------------------------------------------------------------------------------
 
     std::cout << "method      accuracy   certified share of the 20 eps-boxes at eps = 0.02, 0.05\n";
     for (const bool set_based : {false, true}) {
-        torch::nn::Sequential model = train(set_based);
+        const MethodOptions method =
+            set_based ? MethodOptions(set) : MethodOptions(PointOptions{set.objective});
+        const NeuralNetwork net = train(initial, from_torch(points), from_torch(targets), Tensor(),
+                                        Tensor(), method, options)
+                                      .network;
         torch::NoGradGuard no_grad;
-        const double accuracy =
-            (model->forward(points).argmax(1) == labels).to(torch::kDouble).mean().item<double>();
+        const double accuracy = (to_torch(net.evaluate(from_torch(points))).argmax(1) == labels)
+                                    .to(torch::kDouble)
+                                    .mean()
+                                    .item<double>();
         std::cout << (set_based ? "set-based" : "standard ") << "   " << accuracy;
         for (const double eps : {0.02, 0.05})
             std::cout
                 << "   "
-                << certified(model, points, labels, eps).to(torch::kDouble).mean().item<double>();
+                << certified(net, points, targets, eps).to(torch::kDouble).mean().item<double>();
         std::cout << "\n";
     }
 
