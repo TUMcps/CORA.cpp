@@ -89,7 +89,7 @@ void options_and_strategies() {
     for (const std::string field :
          {"alpha_iterations", "alpha_step_size", "candidates", "pgd_min_steps",
           "batch_memory_budget", "min_move", "affine_share", "affine_steps", "affine_batch",
-          "affine_bisections", "affine_polyak", "product_steps", "crown_share"}) {
+          "affine_bisections", "affine_polyak", "product_steps", "crown_share", "folded_margin"}) {
         NnVerifyOptions w = vnncomp_options("x");
         w.bounding_method = "zonotope-alpha";
         // one count out of range
@@ -107,6 +107,7 @@ void options_and_strategies() {
         if (field == "affine_polyak") w.affine_bab_polyak = -1;
         if (field == "product_steps") w.crown_product_steps = -1;
         if (field == "crown_share") w.relu_bab_crown_time_share = -0.5;
+        if (field == "folded_margin") w.folded_margin = 0;
         check(test::raises([&] { w.validate(); }, Error::wrong_field_value), "a wrong " + field);
     }
     vnncomp_options("cora_2024").validate();
@@ -186,6 +187,12 @@ void options_and_strategies() {
     check(sys.bounding_method == "conzonotope" && !sys.backward_bound &&
               sys.attack_time_share == 0.05,
           "nn4sys' preset: CORA's bounding without CROWN, a brief attack");
+    // nn4sys: its folded properties' margin, bounding, one group and second round; others not
+    check(sys.folded_margin == 1e-6 && sys.folded_bounding && sys.fold_one_group &&
+              sys.parts_second_round && sys.folded_rounding && ours.folded_margin == 1e-5 &&
+              !ours.folded_bounding && !ours.fold_one_group && !ours.parts_second_round &&
+              !ours.folded_rounding,
+          "nn4sys' preset: the folded properties' own settings, other benchmarks the old ones");
     check(vnncomp_options("tinyimagenet_2024").alpha_iterations == 0 &&
               vnncomp_options("metaroom_2023").alpha_iterations == 0 &&
               vnncomp_options("soundnessbench_2026").alpha_iterations == 0 &&

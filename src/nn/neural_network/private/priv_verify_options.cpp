@@ -184,6 +184,9 @@ void NnVerifyOptions::validate() const {
         if (!(w > 0))
             CORA_FAIL(Error::wrong_field_value,
                       "NnVerifyOptions: pgd_sign_windows must be positive");
+    // the folded properties' margin
+    if (!(folded_margin > 0))
+        CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: folded_margin must be positive");
     if (!(dual_step_size > 0))
         CORA_FAIL(Error::wrong_field_value, "NnVerifyOptions: dual_step_size must be positive");
     if (!(alpha_step_size > 0))
@@ -310,6 +313,9 @@ NnVerifyOptions vnncomp_options(const std::string &category) {
         o.bounding_method = "conzonotope";
         o.backward_bound = false;
         o.attack_time_share = 0.05;
+        // mscn's folded properties: outputs within 1.04e-5 of the bounds (mscn_2048d_dual)
+        o.folded_margin = numerics::kFoldedMarginTight;
+        o.folded_bounding = o.fold_one_group = o.parts_second_round = o.folded_rounding = true;
     }
     // vit: all 3072 inputs a generator (32 GiB), no slope steps (docs/nn_verification.md)
     if (name == "vit") {

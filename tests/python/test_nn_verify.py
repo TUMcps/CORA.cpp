@@ -5,7 +5,8 @@ scoring's check through the callback), an unsat one (CORA's verify and the zonot
 and a zero budget (unknown), on the eigen and the torch backend. A network that does not lower to
 dense layers (a max pool) is unknown with the reason, one that C++ cannot take (a sine) with an
 unreadable property at once; inputs masked by the property fold (nn4sys' mscn) and falsify;
-masks fixed to other values in other cases fold group by group (unsat only if every group is).
+masks fixed to other values in other cases fold group by group (unsat only if every group is; a
+group left open gets a second round).
 Two networks of a 2.0 query (equal-to with an inequality of inputs, isomorphic-to with equal
 inputs) are one joint network: sat with a counterexample per network that the scoring's check
 accepts, and unsat; a graph of two inputs is sat with a counterexample of both inputs that the
@@ -193,15 +194,37 @@ class Verdicts(unittest.TestCase):
         prop = os.path.join(self.dir.name, "mask.vnnlib")
         with open(prop, "w") as out:
             out.write(head + box + "(assert (<= Y[0,0] 100.0))\n")
-        # it lowers and equals the graph at points of the box
+        # it lowers and equals the graph at points of the box; folded in one group
         instance = nn_verify.load(path, prop)
         self.assertIsNotNone(instance.network, instance.why)
+        self.assertTrue(instance.folded)
+        self.assertIsNone(instance.parts)
         rng = np.random.default_rng(5)
         for _ in range(5):
             x = np.concatenate([rng.uniform(-1, 1, (3, 2)), np.array(mask)[:, None]], 1)
             want = masked_mean(x)
             got = np.asarray(instance.network.evaluate(x.reshape(1, -1))).ravel()
             np.testing.assert_allclose(got, want, rtol=1e-6, atol=1e-6)
+        # one group: a folded property only with fold_one_group (nn4sys' preset)
+        real, seen = nn_verify._verify_cases, []
+
+        def margins(prop, network, cases, timeout, opts, confirm):
+            seen.append(opts.verified_margin)
+            return real(prop, network, cases, timeout, opts, confirm)
+
+        with mock.patch.object(nn_verify, "_verify_cases", margins):
+            nn_verify.verify(instance, 5, cora.vnncomp_options("test"))
+            nn_verify.verify(instance, 5, cora.vnncomp_options("nn4sys"))
+        rounding = nn_verify._group_rounding(instance.prop, None, instance.lowered[None])
+        self.assertEqual(seen, [1e-4, 1e-6 + nn_verify.ROUNDING_CHAINS * rounding])
+        # the rounding bound: below the margin, above the float64 net's error to extended precision
+        self.assertGreater(rounding, 0.0)
+        self.assertLess(nn_verify.ROUNDING_CHAINS * rounding, 1e-9)
+        for _ in range(20):
+            x = np.concatenate([rng.uniform(-1, 1, (3, 2)), np.array(mask)[:, None]], 1)
+            got = np.asarray(instance.network.evaluate(x.reshape(1, -1))).ravel()
+            self.assertLessEqual(float(abs(got - masked_mean(x, np.longdouble)).max()),
+                                 rounding)
         # the attack's counterexample passes the scoring's check
         result = nn_verify.verify(instance, 20, cora.vnncomp_options("test"))
         self.assertEqual(result.status, "sat")
@@ -251,11 +274,34 @@ class Verdicts(unittest.TestCase):
                     x[0, 0] = k / 4
                     got = np.asarray(network.evaluate(x.reshape(1, -1))).ravel()
                     np.testing.assert_allclose(got, masked_mean(x), rtol=1e-6, atol=1e-6)
+        real, seen = nn_verify._verify_cases, []
+
+        def first_open(prop, network, cases, timeout, opts, confirm):
+            # the first part open in its first round: the second round decides it
+            seen.append((cases, opts.verified_margin, opts.dtype, opts.bounding_method))
+            if cases == [1] and len(seen) == 1:
+                return {"status": "unknown", "stats": {}, "note": ""}
+            return real(prop, network, cases, timeout, opts, confirm)
+
+        # the default options: the margin 1e-5, CORA's bounding, no second round (unknown)
         options = cora.vnncomp_options("test")
-        result = nn_verify.verify(instance, 30, options)
+        with mock.patch.object(nn_verify, "_verify_cases", first_open):
+            result = nn_verify.verify(instance, 30, options)
+        self.assertEqual(result.status, "unknown")
+        self.assertNotIn("parts_retried", result.stats)
+        self.assertEqual([c for c, *_ in seen], [[1], [0, 2]])
+        self.assertEqual(seen[0][1:], (1e-5, "float64", options.bounding_method))
+        # nn4sys' preset: the margin 1e-6, the folded bounding, the second round decides it
+        options, seen[:] = cora.vnncomp_options("nn4sys"), []
+        with mock.patch.object(nn_verify, "_verify_cases", first_open):
+            result = nn_verify.verify(instance, 30, options)
         self.assertEqual(result.status, "unsat")
-        self.assertEqual(result.stats["parts"], 2)
-        # the parts' margin of 1e-5 and float64 search were the call's own
+        self.assertEqual((result.stats["parts"], result.stats["parts_retried"]), (2, 1))
+        self.assertEqual([c for c, *_ in seen], [[1], [0, 2], [1]])
+        margin = 1e-6 + nn_verify.ROUNDING_CHAINS * nn_verify._group_rounding(
+            instance.prop, [1], instance.lowered[(1,)])
+        self.assertEqual(seen[0][1:], (margin, "float64", "zonotope-alpha"))
+        # the parts' margin, float64 search and bounding were the call's own
         self.assertEqual((options.verified_margin, options.dtype), (1e-4, "float32"))
         # a reachable output: sat, the counterexample checked on the graph
         prop = write(-bound)
@@ -502,11 +548,12 @@ def masked_mean_network(path):
     onnx.save(m, path)
 
 
-def masked_mean(x):
-    """masked_mean_network on one input (3, 3) in float64."""
+def masked_mean(x, dtype=np.float64):
+    """masked_mean_network on one input (3, 3) in float64 (or dtype)."""
+    x = np.asarray(x, dtype=dtype)
     f, m = x[:, :2], x[:, 2:]
-    mean = (np.maximum(f @ WF.astype(np.float64), 0) * m).sum(0) / m.sum()
-    return WO.astype(np.float64) @ mean
+    mean = (np.maximum(f @ WF.astype(dtype), 0) * m).sum(0) / m.sum()
+    return WO.astype(dtype) @ mean
 
 
 def outputs(x, weights=None):

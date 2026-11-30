@@ -22,7 +22,7 @@ See also: cora.onnx_network, cora.vnnlib, cora.counterexample, cora.joint_networ
 Authors:       Claude Opus 5.5
 Written:       21-November-2026
 Last update:   29-November-2026 (several inputs, large folded groups one at a time, robust
-               counterexamples)
+               counterexamples, a folded property's margin and bounding)
 Reviewed:      ---
 """
 
@@ -68,6 +68,8 @@ class Instance:
     joint: object = None  # the _Joint of a property of several networks or related inputs
     nonlinear: object = None  # (NonlinearProperty, (layers, activations)) beyond output polytopes
     onnx_net: object = None  # the OnnxNetwork of the file, for the robust counterexample check
+    folded: bool = False  # the property fixes inputs that the network was folded on
+    lowered: dict = None  # a folded property's lowerings by group (its cases' tuple, None: all)
 
 
 def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
@@ -85,11 +87,12 @@ def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
     except (ValueError, NotImplementedError) as error:  # no model (text), an operator it cannot run
         return Instance(str(onnx_path), None, str(error), None, "")
     lowered, why = net.layers(drop_output_softmax=True)
-    groups = [(None, net, lowered)]
+    groups, folded = [(None, net, lowered)], None
     if not lowered and any(r in why for r in FOLDABLE):
         # unless the property fixes inputs whose values make the graph lower (nn4sys' masks), in
         # all its cases at once or in groups of cases
-        groups = _folded(net, vnnlib_path) or groups
+        folded = _folded(net, vnnlib_path)
+        groups = folded or groups
     if not groups[0][2]:
         return _unbuilt(onnx_path, net, why, vnnlib_path)
     if backend == "auto":
@@ -147,9 +150,11 @@ def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
         if network is None:
             return _unbuilt(onnx_path, net, why, vnnlib_path)
         parts.append((network, cases))
+    # a folded property's lowerings, for the rounding bound of its parts (options.folded_rounding)
+    lowered = {None if c is None else tuple(c): low for c, _, low in folded} if folded else None
     return Instance(str(onnx_path), parts[0][0], "", prop, text, backend,
                     parts if len(parts) > 1 else None, getattr(net, "merged_relu_pairs", 0),
-                    onnx_net=net)
+                    onnx_net=net, folded=bool(folded), lowered=lowered)
 
 
 def choose_backend(layers, device="cpu", activations=()):
@@ -181,22 +186,28 @@ def verify(instance, timeout, options=None):
         return _verify_nonlinear(instance, timeout)
     options = options or cora.NnVerifyOptions()
     changes = {}
-    if instance.parts:
-        # a property folded in groups (mscn): many small boxes, each cheap (FOLDED_PARTS), an
-        # input generator only for as many inputs as a case leaves free (mscn: 1 to 3 of 308)
+    parts = instance.parts
+    if parts is None and instance.folded and options.fold_one_group:
+        parts = [(instance.network, None)]  # one group: a folded property as well
+    if parts:
+        # a folded property (mscn): many small boxes, each cheap (FOLDED_PARTS; FOLDED_BOUNDING
+        # if options.folded_bounding), an input generator only for as many inputs as a case
+        # leaves free (mscn: 1 to 3 of 308)
         free = max(int(np.count_nonzero(c.hi > c.lo)) for c in instance.prop.cases)
         changes["num_init_gens"] = min(options.num_init_gens, float(max(free, 1)))
         changes["num_approx_err"] = min(options.num_approx_err, FOLDED_PARTS["num_approx_err"])
         changes["mini_batch_size"] = max(options.mini_batch_size, FOLDED_PARTS["mini_batch_size"])
-        margin = min(options.verified_margin, FOLDED_PARTS["verified_margin"])
+        margin = min(options.verified_margin, options.folded_margin)
         if margin < options.verified_margin:
             # a thinner margin than the float32 search's buffer: the search in float64
             changes["verified_margin"], changes["dtype"] = margin, "float64"
+        if options.folded_bounding:
+            changes.update(FOLDED_BOUNDING)
     before = {name: getattr(options, name) for name in changes}
     for name, value in changes.items():
         setattr(options, name, value)
     try:
-        status, stats, x, y = _verify_parts(instance, timeout, options)
+        status, stats, x, y = _verify_parts(instance, parts, timeout, options)
     finally:
         for name, value in before.items():
             setattr(options, name, value)
@@ -216,48 +227,71 @@ def verify(instance, timeout, options=None):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 
-def _verify_parts(instance, timeout, options):
+def _verify_parts(instance, parts, timeout, options):
     """(status, stats, x, y) of C++'s verify on each part of the instance: the parts of fewer
     cases first, each an equal share of the time left (the time an easy part leaves goes to the
-    later, larger ones); sat as soon as one part is, unsat only if every part is."""
+    later, larger ones), then (options.parts_second_round) the parts left open once more in the
+    time that is left; sat as soon as one part is, unsat only if every part is."""
     confirm = _JointConfirm(instance) if instance.joint is not None else _Confirm(instance)
-    parts = sorted(instance.parts or [(instance.network, None)],
+    parts = sorted(parts or [(instance.network, None)],
                    key=lambda p: 0 if p[1] is None else len(p[1]))
     deadline = time.monotonic() + timeout
     confirm.deadline, confirm.timeout = deadline, timeout
-    status, stats, note, x, y = "unsat", {}, "", None, None
-    for k, (network, cases) in enumerate(parts):
-        if isinstance(network, _LazyPart):
-            # built now, released after its verify (the next one reuses the memory)
-            network, why = network.build()
-            if network is None:
-                status, note = "unknown", why
-                continue
-        share = max(0.0, deadline - time.monotonic()) / (len(parts) - k)
-        out = _verify_cases(instance.prop, network, cases, share, options, confirm)
-        network = None
-        for key, value in out["stats"].items():
-            stats[key] = _joined(key, stats.get(key), value)
-        note = out["note"] or note
-        stats["parts_unsat"] = stats.get("parts_unsat", 0) + (out["status"] == "unsat")
-        if out["status"] == "sat":
-            status, x, y = "sat", out["x"], out["y"]
-            # a witness that the robust check repaired: the repaired point and its output
-            repaired = getattr(confirm, "repaired", {})
-            key = np.asarray(x, dtype=np.float32).tobytes()
-            if key in repaired:
-                x, y = repaired[key]
+    stats, note, x, y, unsat = {}, "", None, None, 0
+    queue, retried = list(parts), len(parts) > 1 and options.parts_second_round
+    for rnd in range(2 if retried else 1):
+        left = []
+        for k, (network, cases) in enumerate(queue):
+            built = network
+            if isinstance(network, _LazyPart):
+                # built now, released after its verify (the next one reuses the memory)
+                built, why = network.build()
+                if built is None:
+                    note = why
+                    continue
+            share = max(0.0, deadline - time.monotonic()) / (len(queue) - k)
+            margin = options.verified_margin
+            if options.folded_rounding and instance.lowered:
+                # the part's margin above the float64 rounding of its bounds' chains of products
+                key = None if cases is None else tuple(cases)
+                rounding = _group_rounding(instance.prop, cases, instance.lowered[key],
+                                           _rounding_device(instance))
+                options.verified_margin = margin + ROUNDING_CHAINS * rounding
+                stats["rounding_margin"] = max(stats.get("rounding_margin", 0.0),
+                                               options.verified_margin)
+            try:
+                out = _verify_cases(instance.prop, built, cases, share, options, confirm)
+            finally:
+                options.verified_margin = margin
+            built = None
+            for key, value in out["stats"].items():
+                stats[key] = _joined(key, stats.get(key), value)
+            note = out["note"] or note
+            if out["status"] == "sat":
+                x, y = out["x"], out["y"]
+                # a witness that the robust check repaired: the repaired point and its output
+                repaired = getattr(confirm, "repaired", {})
+                key = np.asarray(x, dtype=np.float32).tobytes()
+                if key in repaired:
+                    x, y = repaired[key]
+                left = None
+                break
+            if out["status"] == "unsat":
+                unsat += 1
+            elif out["status"] == "unknown" and rnd == 0:
+                left.append((network, cases))
+        if not retried or not left or deadline - time.monotonic() < MIN_RETRY_SECONDS:
             break
-        if out["status"] != "unsat":
-            status = out["status"]
+        # the parts left open by their share: once more, each an equal share of the time left
+        stats["parts_retried"] = len(left)
+        queue = left
+    status = "sat" if x is not None else "unsat" if unsat == len(parts) else "unknown"
     stats["bounding"] = f"none ({note})" if note else options.bounding_method
     for key, value in getattr(confirm, "stats", {}).items():
         if value:
             stats[key] = round(value, 3) if isinstance(value, float) else value
     if len(parts) > 1:
-        stats["parts"] = len(parts)
-    else:
-        stats.pop("parts_unsat")
+        stats["parts"], stats["parts_unsat"] = len(parts), unsat
     return status, stats, x, y
 
 
@@ -287,12 +321,19 @@ def _verify_cases(prop, network, cases, timeout, options, confirm):
 
 FOLDABLE = ("of two values", "Div by a value")  # refusals that fixed inputs may lift
 LAZY_PARTS_BYTES = 2**31  # the folded groups' layers beyond which each is built when verified
-# a property folded in groups: input generators for its free inputs only, 10 error slots per
-# layer (of up to 768 neurons), batches of up to 4096 boxes; mscn_128d's 3800 cases unsat in 27 s
-# against unknown at 50 s with all slots and 1024 (each box 1 to 3 free inputs); pensieve_big (not
-# folded) needs its slots and generators: unknown at 59 s with either. mscn's outputs come within
-# 4e-5 of its bounds: the margin 1e-5, with the search in float64 (docs/nn_verification.md)
-FOLDED_PARTS = {"num_approx_err": 10, "mini_batch_size": 4096, "verified_margin": 1e-5}
+# a folded property: input generators for its free inputs only, 10 error slots per layer, batches
+# of up to 4096 boxes, verified_margin at most options.folded_margin (then the search in float64);
+# options.folded_bounding (nn4sys' preset): the zonotope without slots under CROWN's backward
+# bound, 8 pieces per split, 3 refinement passes (docs/nn_verification.md, "Fixed inputs")
+FOLDED_PARTS = {"num_approx_err": 10, "mini_batch_size": 4096}
+FOLDED_BOUNDING = {"bounding_method": "zonotope-alpha", "backward_bound": True,
+                   "num_approx_err": 0, "alpha_iterations": 0, "num_splits": 8,
+                   "refinement_max_iter": 3}
+MAGNITUDE_SLACK = 1e-9  # the widening of the rounding bound's magnitudes (computed rounded)
+ROUNDING_CHUNK = 1024  # cases per pass of the rounding bound (its magnitudes are (n, chunk))
+ROUNDING_CHAINS = 8  # the bound's chains of float64 products through the net (forward, refinement,
+# backward), each rounded at most by _rounding's bound (docs/nn_verification.md, "Fixed inputs")
+MIN_RETRY_SECONDS = 2.0  # the time left at least for a second round of the open parts
 MAX_FOLD_GROUPS = 32  # groups of cases folded apart at most (mscn: 10 to 12 masks, 0.7 s each)
 
 
@@ -340,6 +381,125 @@ def _folded(net, vnnlib_path):
             return None
         out.append((cases, folded, lowered))
     return out
+
+
+def _group_rounding(prop, cases, lowered, device="cpu"):
+    """_rounding of a folded group's lowered network, the largest over its cases' boxes."""
+    picked = prop.cases if cases is None else [prop.cases[k] for k in cases]
+    worst = 0.0
+    for k in range(0, len(picked), ROUNDING_CHUNK):
+        chunk = picked[k:k + ROUNDING_CHUNK]
+        lo = torch.as_tensor(np.stack([c.lo for c in chunk], 1), dtype=torch.float64)
+        hi = torch.as_tensor(np.stack([c.hi for c in chunk], 1), dtype=torch.float64)
+        worst = max(worst, _rounding(lowered, lo.to(device), hi.to(device)))
+    return worst
+
+
+def _rounding_device(instance):
+    """The device of the rounding bound's passes: a CUDA device for a torch instance if any."""
+    return "cuda" if instance.backend == "torch" and torch.cuda.is_available() else "cpu"
+
+
+def _rounding(lowered, lo, hi):
+    """A bound of the float64 rounding of one evaluation of the lowered network (layers,
+    activations) on the boxes [lo, hi] (n, B), the largest over them: per layer the interval
+    [c - r, c + r] of its values (magnitudes m = |c| + r, widened by MAGNITUDE_SLACK) and the error
+    e, e' = |W| e + gamma_(K+2) (|W| m + |b|) (Higham's bound of a sum of K products and a bias),
+    the residuals' sum rounded once more, an activation's line on rounded bounds twice its
+    Lipschitz constant times e plus its own rounding; inf for a layer of another kind."""
+    lo = torch.as_tensor(lo, dtype=torch.float64)
+    hi = torch.as_tensor(hi, dtype=torch.float64, device=lo.device)
+    layers, activations = lowered
+    values = []  # per layer (c, r, e)
+    for i, layer in enumerate(layers):
+        if not isinstance(layer, dict) or activations[i] not in ("identity", "relu", "sigmoid"):
+            return float("inf")
+
+        def read(source):
+            # a source's center, radius and error (-1: the input box, exact)
+            if source < 0:
+                return (lo + hi) / 2, (hi - lo) / 2, torch.zeros_like(lo)
+            return values[source]
+
+        out = _map_rounding(layer, *read(layer.get("source", i - 1)))
+        if out is None:
+            return float("inf")
+        c, r, e = out
+        for res in layer.get("residuals", ()):
+            more = _map_rounding(res["map"], *read(res["source"]))
+            if more is None:
+                return float("inf")
+            c, r, e = c + more[0], r + more[1], e + more[2]
+        if layer.get("residuals"):
+            e = e + _gamma64(len(layer["residuals"]) + 1) * _magnitude(c, r)
+        act = activations[i]
+        if act != "identity":
+            # the activation on the interval (monotone), its line's error on rounded bounds
+            f = torch.relu if act == "relu" else torch.sigmoid
+            low, up = f(c - r), f(c + r)
+            c, r = (low + up) / 2, (up - low) / 2
+            e = 2.0 * (0.25 if act == "sigmoid" else 1.0) * e + _gamma64(4) * _magnitude(c, r)
+        values.append((c, r, e))
+    return float(values[-1][2].max()) if values else 0.0
+
+
+def _magnitude(c, r):
+    """The largest magnitude of [c - r, c + r], widened for the rounding of c and r."""
+    return (c.abs() + r) * (1.0 + MAGNITUDE_SLACK) + MAGNITUDE_SLACK
+
+
+def _map_rounding(layer, c, r, e):
+    """(center, radius, error) of one map (a dense pair, a layer's dict or None: the identity) of
+    the values [c - r, c + r] with errors e; None for a map of another kind."""
+    if layer is None:
+        return c, r, e
+    if not isinstance(layer, dict):
+        layer = {"W": layer[0], "bias": layer[1]}
+    bias = layer.get("bias")
+    dev = c.device
+    bias = torch.zeros(1, 1, dtype=torch.float64, device=dev) if bias is None else \
+        bias.to(dev, torch.float64).reshape(-1, 1)
+    m = _magnitude(c, r)
+    if "gather" in layer:
+        index = torch.as_tensor(layer["gather"], device=dev)
+        scale = layer.get("scale")
+        scale = torch.ones(len(index), 1, dtype=torch.float64, device=dev) if scale is None else \
+            scale.to(dev, torch.float64).reshape(-1, 1)
+        pick, valid = index.clamp(min=0), (index >= 0).reshape(-1, 1)
+
+        def take(v):
+            return torch.where(valid, v[pick], 0.0)
+
+        co, ro = scale * take(c) + bias, scale.abs() * take(r)
+        return co, ro, scale.abs() * take(e) + _gamma64(2) * (scale.abs() * take(m) + bias.abs())
+    if "W" in layer:
+        w = layer["W"].to(dev, torch.float64)
+        wa = w.abs()
+        return (w @ c + bias, wa @ r,
+                wa @ e + _gamma64(w.shape[1] + 2) * (wa @ m + bias.abs()))
+    if "conv2d" in layer:
+        k = layer["conv2d"].to(dev, torch.float64)
+        shape, groups = layer["input"], layer.get("groups", 1)
+        top, left, bottom, right = layer["pads"]
+
+        def conv(v, kernel):
+            # the columns (n, B) as a batch of images (B, C, H, W), the output's columns
+            img = v.T.reshape(-1, *shape)
+            img = torch.nn.functional.pad(img, (left, right, top, bottom))
+            out = torch.nn.functional.conv2d(img, kernel, stride=layer["stride"],
+                                             dilation=layer["dilation"], groups=groups)
+            return out.reshape(out.shape[0], -1).T
+
+        ka = k.abs()
+        return (conv(c, k) + bias, conv(r, ka),
+                conv(e, ka) + _gamma64(k[0].numel() + 2) * (conv(m, ka) + bias.abs()))
+    return None
+
+
+def _gamma64(k):
+    """gamma_k of float64: k u / (1 - k u), u = 2^-53 (Higham)."""
+    u = 2.0**-53
+    return k * u / (1.0 - k * u)
 
 
 def _unbuilt(onnx_path, net, why, vnnlib_path):
