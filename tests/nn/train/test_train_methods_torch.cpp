@@ -13,7 +13,7 @@
 // CORA authors: Lukas Koller
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cora/nn/train/loss.h"
@@ -151,7 +151,10 @@ int main() {
         const TrainResult r =
             train(nn, from_torch(x), from_torch(t), Tensor(), Tensor(), PointOptions{ce}, o);
         check(aux_weights_gap(before, nn) == 0.0, "the network given is immutable" + at);
-        check(to_torch(r.network.layers()[0].W).device().str() == torch::Device(device).str() &&
+        // the given network's device as torch reports it ("cuda:0" for "cuda")
+        const torch::Device given = to_torch(nn.layers()[0].W).device();
+        check(given.type() == torch::Device(device).type() &&
+                  to_torch(r.network.layers()[0].W).device() == given &&
                   to_torch(r.network.layers()[0].W).dtype() == torch::kDouble,
               "the trained network is where and what the given one was" + at);
         check(r.loss.val_iter.empty(), "no validation data, no validation" + at);
