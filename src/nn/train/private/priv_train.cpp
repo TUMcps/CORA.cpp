@@ -14,7 +14,7 @@
 // CORA authors: Lukas Koller
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "nn/train/private/priv_train.h"
@@ -66,7 +66,9 @@ class RowsDataset : public torch::data::datasets::BatchDataset<RowsDataset, torc
     RowsDataset(torch::Tensor x, torch::Tensor t) : x_(std::move(x)), t_(std::move(t)) {}
     torch::data::Example<> get_batch(c10::ArrayRef<size_t> indices) override {
         std::vector<int64_t> rows(indices.begin(), indices.end());
-        const torch::Tensor at = torch::tensor(rows, torch::kLong).to(x_.device());
+        torch::Tensor at = torch::tensor(rows, torch::kLong);
+        // to a GPU from pinned memory, without waiting for the copy
+        if (x_.is_cuda()) at = at.pin_memory().to(x_.device(), true);
         return {x_.index_select(0, at), t_.index_select(0, at)};
     }
     std::optional<size_t> size() const override { return size_t(x_.size(0)); }

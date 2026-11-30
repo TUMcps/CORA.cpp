@@ -17,7 +17,7 @@
 // CORA authors: Lukas Koller
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cora/nn/train/trainer.h"
@@ -91,12 +91,16 @@ void FitRun::step(const torch::Tensor &x, const torch::Tensor &t) {
     for (const int64_t e : options_.lr_decay_epoch)
         if (iter_ == e * per_epoch_) scale_lr(optimizer_, options_.lr_decay);
     optimizer_.step();
-    // the values of the iteration (the only host transfers of the loop)
-    history_.center.push_back(to_torch(v.center).item<double>());
-    history_.vol.push_back(to_torch(v.vol).item<double>());
-    history_.train.push_back(to_torch(v.total).item<double>());
+    // the values of the iteration stay on the device: one host transfer where they are printed
+    const auto value = [](const Tensor &a) {
+        return to_torch(a).detach().reshape({}).to(torch::kDouble);
+    };
+    pending_.push_back(torch::stack({value(v.center), value(v.vol), value(v.total)}));
+    // a bound on the values held on the device
+    if (pending_.size() >= 1024) flush();
     history_.iter_scale.push_back(scale);
     if (log_ && print_at_.count(iter_) && !validate_at_.count(iter_)) {
+        flush();
         char line[160];
         std::snprintf(
             line, sizeof line, "%6lld %10lld %9.1fs %14.4e\n", (long long)epoch_, (long long)iter_,
@@ -125,6 +129,7 @@ void FitRun::record_validation(double v) {
     non_decreasing_ = min_val_ > v ? 0 : non_decreasing_ + 1;
     min_val_ = std::min(min_val_, v);
     if (log_) {
+        flush();
         char line[160];
         std::snprintf(
             line, sizeof line, "%6lld %10lld %9.1fs %14.4e %14.4e\n", (long long)epoch_,
@@ -138,7 +143,21 @@ void FitRun::record_validation(double v) {
 
 bool FitRun::end_epoch() { return history_.stopped_early; }
 
+void FitRun::flush() {
+    if (pending_.empty()) return;
+    // one copy to the host of all the iterations' values
+    const torch::Tensor values = torch::stack(pending_).to(torch::kCPU).contiguous();
+    const auto a = values.accessor<double, 2>();
+    for (int64_t k = 0; k < a.size(0); ++k) {
+        history_.center.push_back(a[k][0]);
+        history_.vol.push_back(a[k][1]);
+        history_.train.push_back(a[k][2]);
+    }
+    pending_.clear();
+}
+
 TrainHistory FitRun::finish() {
+    flush();
     history_.train_time =
         std::chrono::duration<double>(std::chrono::steady_clock::now() - started_).count();
     return history_;

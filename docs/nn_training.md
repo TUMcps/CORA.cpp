@@ -90,7 +90,9 @@ The custom passes were checked against autograd and float64 finite differences
 ## Devices
 
 Parameters, data, the propagations, the random numbers and the optimizer stay on the network's device (or
-`TrainOptions::device`); the only host transfers of the loop are the loss values it records. The random
+`TrainOptions::device`); the trained network is returned on the device of the network given. The loss values of
+the iterations stay on the device until they are printed or training ends (one copy to the host, not one per
+iteration); the validation loss is read on the host at each validation, as early stopping needs it. The random
 draws (shuffling, random starts and generators) come from seeded CPU generators and are moved to the
 device, so a seed gives the same run on CPU and CUDA up to the floating point of the device.
 Training seeds torch's default CPU generator for the loader and restores its state afterwards, so the caller's random numbers are not changed.
