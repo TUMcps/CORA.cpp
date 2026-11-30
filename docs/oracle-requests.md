@@ -550,6 +550,38 @@ The ReLU rows and the iterated refinement are not formalized. The coverage rows 
 `computePGDAttack` are oracle debt until then; `computeFGSMAttack` is served since
 oracle-20261124-80eebf13a (batch 9).
 
+Both rows are `property` (PR "cov/nn-verify-oracle", CORA.cpp#213): `test_neural_network_verify_property`
+checks the verdicts of every strategy on random instances against a ground truth of its own
+(dense samples prove `sat`, interval bounds on a grid of cells prove `unsat`; the witnesses
+replayed in float64), and `test_neural_network_pgd_attack` the attacks' candidates and
+counterexamples (in the box, replayed, none where the cells exclude the unsafe set, repeated under
+the seed). What `oracle` needs:
+
+| row | op (proposed) | CORALean definition | request fields | reply |
+|---|---|---|---|---|
+| `computePGDAttack` | `neuralNetwork.computePGDAttack` | `IntervalChain.pgdAttack` (`NN/Operations/PgdAttackFloat.lean`; not served, the oracle has `computeFGSMAttack` only) | `layers`, `x` (rows: the starts), `lo`, `hi`, `alpha` (per row), `steps`, `decayAt`, `decay`, `loss` with `t` or `A`, `b`, `cases` | `z` after each step |
+| `verify` | `neuralNetwork.verify` (above) | `SetBasedNet.verify`, `NeuralNetwork.verifySplit` (real and noncomputable; `Zonotope.zonotackFactors` and `SetBasedNet.encloseUnsafeInputs` have no float definition) | as above | as above |
+
+`computePGDAttack`: CORA.cpp's attack is not CORA's `computePGDAttack`, the one CORALean has. That
+one steps `z = min(u, max(l, z + stepsize sign(grad)))` on the loss `softmax(y) - t` of a target,
+from `x`, with `stepsize = epsilon / Q`; CORA's `verify` does not call it. CORA.cpp's `pgd` steps on
+the property's objective (`NnProblem::objective_gradient`: per polytope the violated rows' excess
+plus a tenth of the worst row, the least over the polytopes of the case) by `alpha =
+pgd_step_size` times the box radius, from the center and uniform restarts, in the search dtype
+(float32), with the optional momentum, hops and Adam polish. `lossDerF` of `IntervalChain.pgdAttack`
+is a parameter, so the request is the op with `loss` either CORA's `softmax` (`t`) or the
+property's objective (`A`, `b`, `cases`), at float32 and float64, the starts given (no random draw
+inside the compared part). With it, the descent of `PgdAttack` at CORA's settings (no momentum,
+hops or polish) is compared bit for bit, the starts taken from its own generator.
+
+`verify`: the run is not served; its parts are (above: the batched zonotope at a point center,
+Fourier-Motzkin in CORALean's order). The latent-space bounding has steps no CORALean definition has
+(an interval center, the clamps, the "bounds" line, the zonotack candidates), and VNN-COMP's preset
+adds Phase 2: the slopes, CROWN's backward bound, the dual certificate, crown-bab and relu-bab are
+not CORA's algorithm. CORALean has some of their bounds (`neuralNetwork.backwardBound`,
+`conZonotope.dualBound`, bit for bit in `test_lean_nn_relaxation`) but no branch and bound over
+them, so those paths stay `property` even once `neuralNetwork.verify` is served.
+
 ## NN linear layers (PR "nn/port-rest", batch 1)
 
 The oracle (`oracle-20261123-722cbe1e7`) serves the layer kinds `linear`, `relu`, `leakyRelu`, `sigmoid`,
