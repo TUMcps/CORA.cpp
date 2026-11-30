@@ -76,6 +76,8 @@ if(CORACPP_HAS_TORCH)
 else()
   # the training's optimizer, losses and methods are written on libtorch's autograd
   list(FILTER lib_sources EXCLUDE REGEX "/src/nn/train/private/priv_(train|optimizer|module|trainer|loss|custom_backward|point_loss|set_loss|madry_loss|gowal_loss|trades_loss|sabr_loss|loss_common)\\.cpp$")
+  # reinforcement learning is written on the same autograd
+  list(FILTER lib_sources EXCLUDE REGEX "/src/nn/rl/")
 endif()
 
 include(scripts/cmake/library.cmake)

@@ -1,0 +1,161 @@
+// example_neural_network_rl_01_quadrocopter - point-based and set-based DDPG on the 1D quadrocopter
+//
+// CORA's benchmark of set-based reinforcement learning (Wendl, Koller, Ladner, Althoff, TMLR 2026):
+// a quadrocopter on one axis (x1' = x2, x2' = (u + 1) / (2 m) - g) is to be held at the origin by a
+// network that sees position and velocity. A point-based agent (PA-PC) and one with set-based actor
+// and critic (SA-SC, omega 0.5) train from the same initial weights; then both are evaluated
+// against perturbations of the observation of radius epsilon: the lower bound of the return from
+// the reachable sets of the closed loop (the actor maps the noise ball to a set of actions), and
+// the returns under the naive and the gradient attack of Pattanaik et al. The default is a short
+// run (60 episodes, smaller networks, about 40 seconds); --paper runs the 300 episodes and the
+// networks of CORA's example; --device cuda trains on the GPU.
+//
+// Syntax:   build/examples/cpp/example_neural_network_rl_01_quadrocopter [--paper] [--device cuda]
+// Outputs:  the training returns, per perturbation and agent the lower bound and the attacked
+// returns See also: example_neural_network_rl_02_pendulum, docs/nn_rl.md References:
+//    [1] M. Wendl, L. Koller, T. Ladner, M. Althoff. "Training verifiably robust agents using
+//        set-based reinforcement learning", Transactions on Machine Learning Research, 2026.
+//
+// Authors:       Claude Sonnet 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cora/global/backend/torch.h"
+#include "cora/global/threads.h"
+#include "cora/nn/rl/evaluate.h"
+
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <iostream>
+
+using namespace cora;
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+/// A dense network of the given widths with CORA's glorot initialization.
+NeuralNetwork new_network(const std::vector<int64_t> &sizes, const std::vector<Activation> &acts,
+                          uint64_t seed) {
+    std::vector<NeuralNetwork::Layer> layers;
+    for (std::size_t k = 1; k < sizes.size(); ++k)
+        layers.push_back({from_torch(torch::zeros({sizes[k], sizes[k - 1]}, torch::kFloat32)),
+                          from_torch(torch::zeros({sizes[k]}, torch::kFloat32))});
+    return NeuralNetwork(layers, acts).init_weights("glorot", seed);
+}
+
+/// The mean of the last `count` entries.
+double tail_mean(const std::vector<double> &x, std::size_t count) {
+    double sum = 0.0;
+    const std::size_t from = x.size() > count ? x.size() - count : 0;
+    for (std::size_t i = from; i < x.size(); ++i) sum += x[i];
+    return sum / double(x.size() - from);
+}
+
+
+// ===========================================  MAIN  =========================================== //
+
+int main(int argc, char **argv) {
+    const BackendScope backend_scope("torch");
+
+    // Parameters ----------------------------------------------------------------------------------
+
+    bool paper = false;
+    std::string device = "cpu";
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--paper") == 0) paper = true;
+        if (std::strcmp(argv[i], "--device") == 0 && i + 1 < argc) device = argv[++i];
+    }
+    if (device.rfind("cuda", 0) == 0 && !torch::cuda::is_available()) {
+        std::cout << "no GPU: running on the CPU\n";
+        device = "cpu";
+    }
+    const int64_t episodes = paper ? 300 : 60;
+    // the networks are small: a few threads do as well as all of them
+    set_num_threads(4);
+
+    // Environment ---------------------------------------------------------------------------------
+
+    const double m = 0.05, g = 9.81;
+    NonlinearSys plant(
+        [=](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+            return std::vector<Expr>{x[1], (u[0] + 1.0) / (2 * m) - g};
+        },
+        2, 1);
+    EnvOptions env_options;
+    env_options.x0_inf = {-4.0, 0.0};
+    env_options.x0_sup = {4.0, 0.0};
+    env_options.initial = EnvOptions::Initial::symmetric;
+    env_options.dt = 0.1, env_options.time_step = 0.05, env_options.max_step = 0.05;
+    env_options.max_steps = 30, env_options.device = device;
+    env_options.reach.time_step = 0.05;
+    CtrlEnvironment env(
+        plant,
+        // the reward of a step: minus the distance and a little of the velocity at its end
+        [](const torch::Tensor &x, const torch::Tensor &) {
+            const torch::Tensor last = x.select(1, x.size(1) - 1);
+            return -(last.select(1, 0).abs() + 0.01 * last.select(1, 1).abs());
+        },
+        // a collision (CORA's: the goal): position and velocity within 0.05 at all sampled times
+        [](const torch::Tensor &x) { return (x.slice(2, 0, 2).abs() < 0.05).all(2).all(1); },
+        env_options);
+    // the same for sets: the worst case of x1 + 0.01 x2 over the reachable set at the end
+    env.set_set_functions(
+        [](const ReachSet &R) {
+            const Tensor w = from_torch(torch::tensor({1.0, 0.01, 0.0}, torch::kDouble));
+            const Tensor w_negative = from_torch(torch::tensor({-1.0, -0.01, 0.0}, torch::kDouble));
+            const Zonotope &last = R.time_point.back();
+            return -std::max(std::abs(-last.support_function(w_negative).item()),
+                             std::abs(last.support_function(w).item()));
+        },
+        [](const ReachSet &R) {
+            return to_torch(R.time_point.front().center()).norm().item<double>() < 0.05;
+        });
+
+    // Agents --------------------------------------------------------------------------------------
+
+    const int64_t w1 = paper ? 64 : 32, w2 = paper ? 32 : 16;
+    const NeuralNetwork actor =
+        new_network({2, w1, w2, 1}, {Activation::relu, Activation::relu, Activation::tanh}, 1);
+    const NeuralNetwork critic =
+        new_network({3, w1, w2, 1}, {Activation::relu, Activation::relu, Activation::identity}, 2);
+    DdpgOptions point;
+    point.gamma = 0.99, point.tau = 0.005, point.batch_size = 64, point.device = device;
+    point.exploration = {Exploration::Type::ou, 0.2, 1.0};
+    point.noise.radius = 0.1;
+    DdpgOptions set = point;
+    set.actor.method = SetActor{0.1, 0.5, {}};
+    set.critic.method = SetCritic{};
+    torch::manual_seed(1);
+    DdpgAgent point_agent(actor, critic, point), set_agent(actor, critic, set);
+
+    // Training ------------------------------------------------------------------------------------
+
+    RlTrainOptions run;
+    run.episodes = episodes;
+    for (Agent *agent : {static_cast<Agent *>(&point_agent), static_cast<Agent *>(&set_agent)}) {
+        const RlHistory h = agent->train(env, run);
+        std::printf("%-6s %lld episodes in %5.1fs, return of the last 10 episodes %8.2f\n",
+                    agent_label(*agent).c_str(), static_cast<long long>(episodes), h.train_time,
+                    tail_mean(h.reward, 10));
+    }
+
+    // Evaluation ----------------------------------------------------------------------------------
+
+    const std::vector<double> epsilons = {0.0, 0.05, 0.1};
+    const Comparison c = compare_agents({&point_agent, &set_agent}, env, epsilons);
+    std::printf("\n%-6s %7s %12s %12s %12s\n", "agent", "epsilon", "lower bound", "naive attack",
+                "grad attack");
+    for (std::size_t k = 0; k < c.labels.size(); ++k)
+        for (std::size_t e = 0; e < epsilons.size(); ++e)
+            std::printf("%-6s %7.2f %12.2f %12.2f %12.2f\n", c.labels[k].c_str(), epsilons[e],
+                        c.reward[k][e], c.reward_adv_naive[k][e], c.reward_adv_grad[k][e]);
+
+    // example completed
+    return 0;
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

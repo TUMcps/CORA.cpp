@@ -7391,6 +7391,11 @@ void bind_lean(py::module_ &top) {
 
 // Training ----------------------------------------------------------------------------------------
 
+#ifdef CORACPP_PYTHON_TORCH // NOLINT(backend): reinforcement learning is written on torch tensors
+/// The agents and environments of reinforcement learning (bindings_rl.cpp).
+void bind_rl(py::module_ &m);
+#endif
+
 /// std::ostream into Python's sys.stdout (the table of train's losses while it runs).
 class PyStdout : public std::streambuf {
   protected:
@@ -7740,6 +7745,9 @@ PYBIND11_MODULE(_cora, m) {
     bind_lin_param_sys(m);
     bind_neural_network(m);
     bind_train(m);
+#ifdef CORACPP_PYTHON_TORCH // NOLINT(backend): reinforcement learning needs torch tensors
+    bind_rl(m);
+#endif
     bind_verify(m);
     bind_plot(m);
     bind_specification(m);

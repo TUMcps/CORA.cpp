@@ -1,0 +1,162 @@
+// agent - DDPG and TD3 agents with point-based and set-based training
+//
+// An Agent is an actor, one or two critics, their targets and a replay buffer on one device, with
+// the steps of a training: act() the actor's action, explore() its action with exploration noise
+// (or an attacked observation), observe() a transition into the buffer, update() one step of the
+// critics, the actor and the targets on a batch, and train() the loop over episodes of an
+// Environment, as CORA's RLagent.train does (CORA's agentDDPG and agentTD3 are the two subclasses:
+// TD3 takes the smaller of two critics as the target and smooths it by noise). Everything is a
+// method on its own, so that a program can write its own loop; every random number comes from the
+// agent's seeded CPU generators (the seed in the options), never torch's global one, so a seed
+// gives the same run on every device up to the device's floating point. Set-based training is
+// chosen by the options of the actor and the critic (options.h).
+//
+// Syntax:   DdpgAgent agent(actor_nn, critic_nn, options);   RlHistory h = agent.train(env, {});
+//           Td3Agent agent(actor_nn, critic_nn1, critic_nn2, options);
+//           a = agent.act(obs);   agent.observe(t);   if (agent.ready()) agent.update();
+// Inputs:   actor_nn, critic_nn - dense chains (n -> m, n + m -> 1), options - DdpgOptions or
+//           Td3Options, env - an Environment
+// Outputs:  h.reward - the return of every episode, h.q0 - the first value, the losses per episode
+// See also: cora/nn/rl/options.h, cora/nn/rl/environment.h, cora/nn/rl/losses.h, docs/nn_rl.md
+// References:
+//    [1] M. Wendl, L. Koller, T. Ladner, M. Althoff. "Training verifiably robust agents using
+//        set-based reinforcement learning", Transactions on Machine Learning Research, 2026.
+//    [2] T. Lillicrap et al. "Continuous control with deep reinforcement learning", ICLR 2016.
+//    [3] S. Fujimoto, H. van Hoof, D. Meger. "Addressing function approximation error in
+//        actor-critic methods", ICML 2018.
+//
+// CORA: nn/rl/agents/@agentRL/agentRL.m
+// CORA: nn/rl/agents/@agentRL/train.m
+// CORA: nn/rl/agents/agentDDPG.m
+// CORA: nn/rl/agents/agentTD3.m
+// CORA authors: Manuel Wendl
+// Authors:       Claude Sonnet 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#pragma once
+
+#include "cora/nn/rl/actor.h"
+#include "cora/nn/rl/critic.h"
+#include "cora/nn/rl/environment.h"
+#include "cora/nn/rl/replay_buffer.h"
+
+#include <memory>
+#include <ostream>
+#include <vector>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+// The records -------------------------------------------------------------------------------------
+
+/// CORA's learnHistory: per episode the mean losses of its updates (center and size of the actor
+/// and the critic), the return, and the value of the first action; the time of the training.
+struct RlHistory {
+    std::vector<double> actor_center, actor_vol, critic_center, critic_vol, reward, q0;
+    double train_time = 0.0; ///< seconds
+    bool stopped_early = false;
+};
+
+/// The losses of one update as scalars on the device (no transfer to the host); the actor's are 0
+/// where it was not updated (TD3's policy delay).
+struct UpdateResult {
+    torch::Tensor critic_center, critic_vol, actor_center, actor_vol;
+    bool actor_updated = false;
+};
+
+
+// The agent ---------------------------------------------------------------------------------------
+
+class Agent {
+  public:
+    virtual ~Agent();
+    Agent(const Agent &) = delete;
+    Agent &operator=(const Agent &) = delete;
+
+    const AgentOptions &options() const { return options_; }
+    Actor &actor() { return *actor_; }
+    const Actor &actor() const { return *actor_; }
+    Critic &critic(std::size_t i = 0) { return *critics_.at(i); }
+    const Critic &critic(std::size_t i = 0) const { return *critics_.at(i); }
+    std::size_t num_critics() const { return critics_.size(); }
+    ReplayBuffer &buffer() { return *buffer_; }
+    /// The dtype and device of the networks and the buffer.
+    const torch::TensorOptions &tensor_options() const { return tensor_options_; }
+    /// The actor's network, trained, detached, as a NeuralNetwork (dtype and device as they are).
+    NeuralNetwork actor_network() const { return actor_->module()->trained(); }
+
+    /// The actions (N, m) of the actor at the observations (N, n): no noise, no graph.
+    torch::Tensor act(const torch::Tensor &observation) const;
+    /// The action sets of the actor over the noise ball of the observations: center (N, m) and
+    /// generators (N, q, m), q the generators of the buffer (the actor's, with its errors).
+    SetValue act_set(const torch::Tensor &observation) const;
+    /// The action that is executed while training: the actor's action at the observation (attacked,
+    /// for an adversarial actor), plus `factor` times the noise `e` (N, m), clamped to [-1, 1] if
+    /// the actor's last layer has an activation.
+    torch::Tensor explore(const torch::Tensor &observation, const torch::Tensor &noise,
+                          double factor);
+    /// Stores a transition: for a set-based critic its action's generators are those of the
+    /// actor's set at the state, whatever the executed action.
+    void observe(const torch::Tensor &state, const torch::Tensor &action,
+                 const torch::Tensor &reward, const torch::Tensor &next_state,
+                 const torch::Tensor &terminated);
+    /// Whether the buffer has a batch (CORA starts to train once it has batch_size transitions).
+    bool ready() const;
+    /// One step on a batch from the buffer: the critics, then the actor, then the targets.
+    UpdateResult update();
+    /// The loop of CORA's train: `episodes` episodes of the environment, an update after every
+    /// step once the buffer has a batch.
+    RlHistory train(Environment &env, const RlTrainOptions &options = {},
+                    std::ostream *log = nullptr);
+    /// The temporal-difference targets (B, 1) of a batch with the target networks.
+    virtual torch::Tensor target_values(const Batch &batch) = 0;
+    /// The noise of the exploration, advanced one step per call (CORA's aux_getExplorationNoise).
+    torch::Tensor next_exploration(const torch::Tensor &previous);
+    /// The seeded generator of the agent (exploration, attacks, target smoothing).
+    torch::Generator &generator() { return generator_; }
+
+  protected:
+    Agent(const AgentOptions &options, const NeuralNetwork &actor,
+          const std::vector<NeuralNetwork> &critics);
+    /// Whether an update step also updates the actor and the targets (TD3's policy delay).
+    virtual bool update_actor() const { return true; }
+
+    AgentOptions options_;
+    torch::TensorOptions tensor_options_;
+    std::unique_ptr<Actor> actor_;
+    std::vector<std::unique_ptr<Critic>> critics_;
+    std::unique_ptr<ReplayBuffer> buffer_;
+    torch::Generator generator_;
+    int64_t updates_ = 0;
+};
+
+
+// DDPG and TD3 ------------------------------------------------------------------------------------
+
+class DdpgAgent : public Agent {
+  public:
+    DdpgAgent(const NeuralNetwork &actor, const NeuralNetwork &critic,
+              const DdpgOptions &options = {});
+    torch::Tensor target_values(const Batch &batch) override;
+};
+
+class Td3Agent : public Agent {
+  public:
+    Td3Agent(const NeuralNetwork &actor, const NeuralNetwork &critic1, const NeuralNetwork &critic2,
+             const Td3Options &options = {});
+    torch::Tensor target_values(const Batch &batch) override;
+    const Td3Options &td3_options() const { return td3_; }
+
+  protected:
+    bool update_actor() const override;
+
+  private:
+    Td3Options td3_;
+};
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //
