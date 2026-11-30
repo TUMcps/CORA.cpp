@@ -1,0 +1,68 @@
+// identify - a nonlinear system fit to trajectories, as CORA's nonlinearSys.identify
+//
+// The model is x' = Theta phi(x, u) with the templates of basis, fit to the derivatives of the
+// data (central differences at the measured times, CORA's getDataPoints). The candidates of "dmd"
+// [1] and "sparse" [2] are ranked by simulating each one by the classical Runge-Kutta method with
+// the mean time step of the data (CORA simulates each with ode45 and interpolates); "opt"
+// refines the best one by Levenberg-Marquardt through that simulation (CORA's priv_identifyOpt
+// uses the same Runge-Kutta steps); "nested" fits per state the best of 36 nested templates.
+//
+// Syntax:   sys = NonlinearSys::identify(T);
+//           sys = NonlinearSys::identify(T, alg::SimulationFit{}, {.kind = "quad"});
+// Inputs:   trajectories - states x (and inputs u) and the times of one realization each
+//           alg - the algorithm, basis - the templates
+// Outputs:  sys - the system x' = Theta phi(x, u)
+// See also: NonlinearSysDT::identify, LinearSys::identify
+// References:
+//    [1] J. L. Proctor, S. L. Brunton, J. N. Kutz. "Dynamic mode decomposition with control", SIAM
+//        Journal on Applied Dynamical Systems 15(1), 2016, pp. 142-161.
+//    [2] S. L. Brunton, J. L. Proctor, J. N. Kutz. "Discovering governing equations from data by
+//        sparse identification of nonlinear dynamical systems", PNAS 113(15), 2016, pp. 3932-3937.
+//
+// CORA: contDynamics/@nonlinearSys/identify.m
+// CORA: contDynamics/@nonlinearSys/private/priv_identifyDMD.m
+// CORA: contDynamics/@nonlinearSys/private/priv_identifyOpt.m
+// CORA: contDynamics/@nonlinearSys/private/priv_identifySparse.m
+// CORA: contDynamics/@nonlinearSys/private/priv_identifyNested.m
+// CORA authors: Niklas Kochdumper
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cont_dynamics/nonlinear_sys_dt/private/priv_identify.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/global/error.h"
+
+#include <variant>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+NonlinearSys NonlinearSys::identify(const Trajectory &trajectories,
+                                    const alg::NonlinearIdentify &alg, const IdentifyBasis &basis) {
+    detail::Entry entry;
+    if (entry.check()) {
+        std::visit([](const auto &a) { a.validate(); }, alg);
+        basis.validate();
+    }
+    CORA_CHECK(trajectories.x() && trajectories.num_steps() >= 2 && !trajectories.t().empty(),
+               Error::wrong_value, [] {
+                   return std::string("identify: needs states and times at two or more points");
+               });
+    // the derivatives from the data as measured, the runs on a uniform grid
+    const DataPoints points = trajectories.data_points(true);
+    const Trajectory T = trajectories.uniform_time_step();
+    const PrivData data = priv_data(T, false);
+    const InputDynamics f = priv_identify(alg, basis, points.x, points.u, points.dx,
+                                          PrivModel::continuous, T.time_step(), 0, data);
+    return NonlinearSys(f, data.x.shape()[2], data.u ? data.u->shape()[2] : 0);
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

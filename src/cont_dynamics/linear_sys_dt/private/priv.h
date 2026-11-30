@@ -32,6 +32,8 @@ Tensor priv_signal(const Tensor &a, int64_t M, int64_t length, int64_t dim, cons
 
 /// The number of steps of t_final, a multiple of the sampling time (op names the operation).
 int64_t priv_steps(const LinearSysDT &sys, double t_final, const char *op);
+/// The same for the sampling time dt.
+int64_t priv_steps(double dt, double t_final, const char *op);
 
 /// What conform and isconform share: the augmented system, R0, U' = U x W x V and the sizes of its
 /// parts, the nominal initial states x0 (M, n) and inputs u (M, K, m'), the outputs y (M, S, K, p)
@@ -66,6 +68,10 @@ ConformResult priv_conform_white(const LinearSysDT &sys, const ConformSetup &set
 /// (CORA's aux_dynamicModeDecomposition), (R, n, n + 1 + m), rows of x, next and u as data.
 Tensor priv_dmd_candidates(const Tensor &x, const Tensor &next, const Tensor &u);
 
+/// The same for any regressors: the candidates M (R, n, q) of next = M z, rows z (N, q) and next
+/// (N, n), one per singular value above zero.
+Tensor priv_dmd_candidates_of(const Tensor &z, const Tensor &next);
+
 /// The mean squared error of the runs of the discrete-time candidates M (R, n, n + 1 + m) against
 /// the states of the trajectories (CORA's computeError), one per candidate (R).
 Tensor priv_simulation_error(const Tensor &M, const Trajectory &trajectories);
@@ -78,6 +84,11 @@ struct Discretized {
 };
 Tensor priv_simulation_fit(const Tensor &M0, const Trajectory &trajectories, int max_iterations,
                            const std::function<Discretized(const Tensor &)> &discretize);
+
+/// The parameters theta (of any shape, P entries) that minimize |r(theta)|^2 from theta0, by
+/// Levenberg-Marquardt; residuals(theta, J) returns r (N) and, if J is given, its Jacobian (N, P).
+Tensor priv_levenberg_marquardt(const Tensor &theta0, int max_iterations,
+                                const std::function<Tensor(const Tensor &, Tensor *)> &residuals);
 
 } // namespace cora
 

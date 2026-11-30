@@ -1,0 +1,65 @@
+// simulate - runs of a linear ARX model, as CORA's linearARX.simulate
+//
+// From the first p outputs of every run, y(k) = sum_i A_i y(k-i) + sum_i B_i u(k-i) for k >= p:
+// the window of the last p outputs (oldest first) times the matrices of the lags side by side, all
+// runs at once. The inputs are one per time point, or one per step when B_0 = 0 (CORA).
+//
+// Syntax:   T = sys.simulate(y0, t_final, u);
+// Inputs:   y0 - the first p outputs (M, p, q), t_final - a multiple of the sampling time
+//           u - the inputs: (m), (K, m) or (M, K, m)
+// Outputs:  T - the runs: the inputs u (M, K, m) and the outputs y (M, 1, K, q)
+// See also: compute_go, reach
+//
+// CORA: contDynamics/@linearARX/simulate.m
+// CORA authors: Laura Luetzow
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cont_dynamics/linear_arx/private/priv.h"
+#include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cora/cont_dynamics/linear_arx/linear_arx.h"
+#include "cora/global/error.h"
+
+#include <vector>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+Trajectory LinearARX::simulate(const Tensor &y0, double t_final,
+                               const std::optional<Tensor> &u) const {
+    detail::Entry entry;
+    const int64_t p = order(), q = output_dim(), m = input_dim();
+    const int64_t K = priv_steps(time_step_, t_final, "simulate") + 1;
+    CORA_CHECK(K >= p, Error::wrong_value, [&] {
+        return "simulate: the horizon must hold the " + std::to_string(p) + " given outputs";
+    });
+    const Tensor Y0 = priv_arx_initial(y0, p, q);
+    const int64_t M = Y0.shape()[0];
+    // the inputs of the time points: one per step only if B_0 = 0, as CORA
+    const bool last_free = B_bar_.slice(0, 0, 1).abs().max().item() == 0;
+    const Tensor U = priv_arx_inputs(u, A_bar_, M, K, m, last_free);
+    // the matrices of the lags oldest first, side by side: (q, p q) and (q, (p + 1) m)
+    const Tensor A = A_bar_.flip(0).permute_dims({1, 0, 2}).reshape(Shape{q, p * q});
+    const Tensor B = B_bar_.flip(0).permute_dims({1, 0, 2}).reshape(Shape{q, (p + 1) * m});
+    std::vector<Tensor> ys;
+    ys.reserve(std::size_t(K));
+    for (int64_t k = 0; k < p; ++k) ys.push_back(Y0.slice(1, k, k + 1).squeeze(1));
+    Tensor window = Y0.reshape(Shape{M, p * q});
+    for (int64_t k = p; k < K; ++k) {
+        const Tensor y = window.matmul(A.matrix_transpose()) +
+                         priv_arx_window(U, k, p).matmul(B.matrix_transpose());
+        ys.push_back(y);
+        window = Tensor::concat({window.slice(1, q, p * q), y}, 1);
+    }
+    return Trajectory(U, std::nullopt, Tensor::stack(ys, 1).expand_dims(1), {}, time_step_);
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

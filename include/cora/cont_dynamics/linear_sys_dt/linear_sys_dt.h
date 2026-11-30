@@ -11,8 +11,8 @@
 //             Trajectory T = sys.simulate(x0, t_final, u);
 //             ConformResult r = sys.conform(suite, {.initial_set = R0, .input_set = U});
 // Operations: the constructors (linear_sys_dt.cpp), simulate, reach, output_set, compute_go,
-//             identify, conform, isconform (one file each); the private algorithms of conform and
-//             identify in private/
+//             identify, conform, isconform, linear_arx (one file each); the private algorithms of
+//             conform and identify in private/
 // See also:   cora/cont_dynamics/trajectory/trajectory.h,
 // cora/cont_dynamics/linear_sys/linear_sys.h
 //
@@ -37,6 +37,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
+
+class LinearARX;
 
 // Problems and Results ----------------------------------------------------------------------------
 
@@ -65,6 +67,9 @@ struct DiscreteProblem {
 struct GOModel {
     Tensor A, B, C, D;
     std::optional<Tensor> x = std::nullopt, y = std::nullopt;
+    /// The maps (K, K, ., q) of the linearization errors l(j) to the states and the outputs of a
+    /// nonlinear ARX model (CORA's F and E); none for a linear model.
+    std::optional<Tensor> F = std::nullopt, E = std::nullopt;
 };
 
 /// What conform returns: the conformant sets, the cost (with the gradient of the optimal value on
@@ -139,6 +144,11 @@ class LinearSysDT {
     /// moved so that the reachable outputs hold every measurement of the test suite at least cost.
     ConformResult conform(const Trajectory &test_suite, const DiscreteProblem &problem,
                           const alg::Conform &alg = alg::ConformWhite{}) const;
+
+    /// The equivalent linear ARX model of the input [u; w; v] (CORA's linearARX): "observer" of the
+    /// least order (the observability index) or "cayley_hamilton" of order n; E, F the identity
+    /// where the system has none; the offsets c and k must be absent.
+    LinearARX linear_arx(const std::string &method = "observer") const;
 
     /// Reachset conformance checking (CORA's isconform "dyn"): whether every measurement lies in
     /// its reachable output set, up to tol (default: the repository tolerance); t_final infinity

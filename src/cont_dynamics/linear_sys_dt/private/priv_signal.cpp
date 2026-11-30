@@ -48,7 +48,10 @@ Tensor priv_signal(const Tensor &a, int64_t M, int64_t length, int64_t dim, cons
 }
 
 int64_t priv_steps(const LinearSysDT &sys, double t_final, const char *op) {
-    const double dt = sys.time_step();
+    return priv_steps(sys.time_step(), t_final, op);
+}
+
+int64_t priv_steps(double dt, double t_final, const char *op) {
     if (!(t_final >= 0) || !std::isfinite(t_final))
         CORA_FAIL(Error::wrong_value, std::string(op) + ": t_final must be finite and >= 0");
     const auto steps = int64_t(std::floor(t_final / dt + numerics::kStepCount));

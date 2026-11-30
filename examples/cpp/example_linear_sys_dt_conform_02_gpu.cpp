@@ -43,7 +43,7 @@ int main() {
     // the pedestrian model of the parameters p, which gradients reach
     const torch::Tensor p = torch::tensor({1.0, 0.01, 5e-5, 0.01}, gpu).requires_grad_(true);
     const torch::Tensor z = torch::zeros({}, gpu);
-    const auto row = [](std::vector<torch::Tensor> v) { return torch::stack(v); };
+    const auto row = [](const std::vector<torch::Tensor> &v) { return torch::stack(v); };
     const torch::Tensor A = torch::stack({row({p[0], z, p[1], z}), row({z, p[0], z, p[1]}),
                                           row({z, z, p[0], z}), row({z, z, z, p[0]})});
     const torch::Tensor B = torch::stack(

@@ -17,6 +17,8 @@
 //        2026.
 //    [4] J. L. Proctor, S. L. Brunton, J. N. Kutz. "Dynamic mode decomposition with control", SIAM
 //        Journal on Applied Dynamical Systems 15(1), 2016, pp. 142-161.
+//    [5] S. L. Brunton, J. L. Proctor, J. N. Kutz. "Discovering governing equations from data by
+//        sparse identification of nonlinear dynamical systems", PNAS 113(15), 2016, pp. 3932-3937.
 //
 // CORA: contDynamics/@linearSys/reach.m
 // CORA: contDynamics/@linearSys/verify.m
@@ -761,8 +763,8 @@ struct ConformWhite {
     }
 };
 
-/// CORA's identify "dmd" [4]: the least-squares fit of the next state (of the derivative for a
-/// continuous system) over the regressors [x; 1; u], one candidate per rank of their singular value
+/// CORA's identify "dmd" [4]: the least-squares fit of the next state (derivative, output) over the
+/// regressors ([x; 1; u] or the templates phi), one candidate per rank of their singular value
 /// decomposition; the candidate whose simulation fits the data best.
 struct Dmd {
     static constexpr const char *name = "dmd";
@@ -770,8 +772,8 @@ struct Dmd {
     void validate() const {}
 };
 
-/// CORA's identify "opt": the matrices [A c B] that minimize the squared error of the simulated
-/// trajectories, by Levenberg-Marquardt with exact Jacobians, started at the fit of Dmd.
+/// CORA's identify "opt": the coefficients ([A c B] or of the templates) of the least squared error
+/// of the simulated trajectories, by Levenberg-Marquardt with exact Jacobians from the fit of Dmd.
 struct SimulationFit {
     int max_iterations = 100; ///< the most Levenberg-Marquardt steps
 
@@ -780,6 +782,40 @@ struct SimulationFit {
         return std::make_tuple(field("max_iterations", &SimulationFit::max_iterations));
     }
     void validate() const { validate_order(max_iterations, 1, "max_iterations", "SimulationFit"); }
+};
+
+/// CORA's identify "sparse", SINDy [5]: the support of the coefficients by sequentially
+/// thresholded least squares (|c| < threshold dropped, the rest refit), then the rank of the
+/// dynamic mode decomposition on that support whose simulation fits best (CORA's refinement).
+struct Sparse {
+    double threshold = 1e-2; ///< the smallest magnitude of a coefficient that is kept
+    int iterations = 10;     ///< the most rounds of thresholding
+
+    static constexpr const char *name = "sparse";
+    static constexpr auto fields() {
+        return std::make_tuple(field("threshold", &Sparse::threshold),
+                               field("iterations", &Sparse::iterations));
+    }
+    void validate() const {
+        detail::Validation entry;
+        CORA_CHECK(threshold >= 0 && threshold < std::numeric_limits<double>::infinity(),
+                   Error::wrong_value,
+                   [] { return std::string("Sparse: the threshold must be >= 0 and finite"); });
+        validate_order(iterations, 1, "iterations", "Sparse");
+    }
+};
+
+/// CORA's identify "nested": for every state, each of 36 templates op(g1(a1'v), g2(a2'v)) with
+/// v = [x; u; 1], g in {z, 1/z, sin z, cos z} and op in {+, *} (and g1(a1'v) alone), fit by
+/// Levenberg-Marquardt from a = 1 (CORA's fmincon start); the template of least squared error.
+struct Nested {
+    int max_iterations = 100; ///< the most Levenberg-Marquardt steps per template
+
+    static constexpr const char *name = "nested";
+    static constexpr auto fields() {
+        return std::make_tuple(field("max_iterations", &Nested::max_iterations));
+    }
+    void validate() const { validate_order(max_iterations, 1, "max_iterations", "Nested"); }
 };
 
 /// The algorithms of each system and operation; the first is the default of Python.
@@ -794,6 +830,7 @@ using DiscreteReach = std::variant<DiscreteLinearization>;
 using Conform = std::variant<ConformWhite>;
 using LinearDiscreteReach = std::variant<DiscreteStandard>;
 using LinearIdentify = std::variant<Dmd, SimulationFit>;
+using NonlinearIdentify = std::variant<Dmd, SimulationFit, Sparse, Nested>;
 using DaeReach = std::variant<DaeLinearization>;
 using HybridReach = std::variant<HybridStandard>;
 

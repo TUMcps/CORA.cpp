@@ -195,6 +195,8 @@ inline constexpr double kConformRobustness = 1e-9; ///< CORA's cs.robustness: ma
 inline constexpr double kSamplingMatch = 1e-6;     ///< CORA's tol: a test case's sampling time
 inline constexpr double kLevenbergStart = 1e-3;    ///< Levenberg-Marquardt: the first damping
 inline constexpr double kLevenbergStop = 1e-12; ///< Levenberg-Marquardt: a relative gain that stops
+inline constexpr double kCharacteristicZero =
+    1e4 * std::numeric_limits<double>::epsilon(); ///< CORA's linearARX: a coefficient of poly(A)
 
 // Geometry of zonotopes and pictures --------------------------------------------------------------
 

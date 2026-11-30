@@ -1,0 +1,51 @@
+// linear_arx - the constructor of LinearARX: the matrices checked against each other
+//
+// A_bar holds p square matrices of the outputs, B_bar the p + 1 matrices of the inputs with the
+// rows of the outputs; the sampling time is positive. CORA takes cell arrays of matrices; here
+// each is one tensor with the lag as the leading axis.
+//
+// Syntax:   LinearARX sys(A_bar, B_bar, dt);
+// Inputs:   A_bar (p, q, q), B_bar (p + 1, q, m), time_step
+// Outputs:  sys - the model
+// See also: simulate, identify
+//
+// CORA: contDynamics/@linearARX/linearARX.m
+// CORA authors: Laura Luetzow
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cora/cont_dynamics/linear_arx/linear_arx.h"
+#include "cora/global/error.h"
+
+#include <cmath>
+#include <utility>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+LinearARX::LinearARX(Tensor A_bar, Tensor B_bar, double time_step)
+    : A_bar_(std::move(A_bar)), B_bar_(std::move(B_bar)), time_step_(time_step) {
+    detail::Entry entry;
+    CORA_CHECK(A_bar_.defined() && A_bar_.ndim() == 3 && A_bar_.shape()[0] >= 1 &&
+                   A_bar_.shape()[1] == A_bar_.shape()[2],
+               Error::wrong_input_in_constructor,
+               [] { return std::string("linearARX: A_bar must be (p, q, q) with p >= 1"); });
+    // the input matrices: one more lag than the outputs, their rows
+    CORA_CHECK(B_bar_.defined() && B_bar_.ndim() == 3 && A_bar_.ndim() == 3 &&
+                   B_bar_.shape()[0] == A_bar_.shape()[0] + 1 &&
+                   B_bar_.shape()[1] == A_bar_.shape()[1] && B_bar_.shape()[2] >= 1,
+               Error::wrong_input_in_constructor,
+               [] { return std::string("linearARX: B_bar must be (p + 1, q, m) with m >= 1"); });
+    CORA_CHECK(time_step_ > 0 && std::isfinite(time_step_), Error::wrong_input_in_constructor,
+               [] { return std::string("linearARX: the sampling time must be positive"); });
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //
