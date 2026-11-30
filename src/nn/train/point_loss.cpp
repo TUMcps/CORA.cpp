@@ -1,0 +1,47 @@
+// point_loss - the loss of the outputs at the points
+//
+// The regular training (CORA's 'point'): the objective of the network's outputs at the batch. CORA
+// takes this path for every method when the noise is 0, so the robust losses fall back on it.
+//
+// Syntax:   auto loss = priv_point_loss(PointOptions{});   LossValue v = (*loss)(net, x, t);
+// See also: cora/nn/train/loss.h, priv_loss_common.h
+//
+// CORA: nn/@neuralNetwork/train.m:aux_computeLoss
+// CORA authors: Lukas Koller
+// Authors:       Claude Sonnet 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "nn/train/private/priv_loss_common.h"
+#include "nn/train/private/priv_losses.h"
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+class PointLoss final : public TorchLoss {
+  public:
+    explicit PointLoss(const PointOptions &options) : TorchLoss(options.objective, 0) {}
+
+    LossValue operator()(const NeuralNetwork &net, const Tensor &x, const Tensor &t) override {
+        return priv_point_value(objective_, net, x, t);
+    }
+};
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+std::unique_ptr<Loss> priv_point_loss(const PointOptions &options) {
+    return std::make_unique<PointLoss>(options);
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

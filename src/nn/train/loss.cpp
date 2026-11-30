@@ -1,0 +1,39 @@
+// loss - the loss of the options of a method
+//
+// Syntax:   std::unique_ptr<Loss> loss = make_loss(GowalOptions{});
+// See also: cora/nn/train/loss.h
+//
+// CORA: nn/@neuralNetwork/train.m:aux_trainOtherMethods
+// CORA authors: Lukas Koller
+// Authors:       Claude Sonnet 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cora/nn/train/loss.h"
+#include "nn/train/private/priv_losses.h"
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+// ===========================================  MAIN  =========================================== //
+
+std::unique_ptr<Loss> make_loss(const MethodOptions &options) {
+    validate(options);
+    return std::visit(
+        [](const auto &o) -> std::unique_ptr<Loss> {
+            using T = std::decay_t<decltype(o)>;
+            if constexpr (std::is_same_v<T, PointOptions>) return priv_point_loss(o);
+            else if constexpr (std::is_same_v<T, SetOptions>) return priv_set_loss(o);
+            else if constexpr (std::is_same_v<T, MadryOptions>) return priv_madry_loss(o);
+            else if constexpr (std::is_same_v<T, GowalOptions>) return priv_gowal_loss(o);
+            else if constexpr (std::is_same_v<T, TradesOptions>) return priv_trades_loss(o);
+            else return priv_sabr_loss(o);
+        },
+        options);
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

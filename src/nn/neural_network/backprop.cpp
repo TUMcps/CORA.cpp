@@ -43,32 +43,6 @@ namespace {
 
 // The boxes ---------------------------------------------------------------------------------------
 
-/// The image of the box [l, u] under the activation (an interval function of each neuron).
-std::pair<Tensor, Tensor> aux_activation_box(Activation a, const Tensor &l, const Tensor &u) {
-    switch (a) {
-    case Activation::identity:
-        return {l, u};
-    case Activation::reciprocal:
-        // 1 / max(x, 1) falls
-        return {priv_apply(a, u), priv_apply(a, l)};
-    case Activation::square: {
-        // the least square is 0 where the box crosses it
-        const Tensor lo = l.square().minimum(u.square()), hi = l.square().maximum(u.square());
-        const Tensor crosses =
-            l.less_equal(l.zeros_like()).multiply(u.greater_equal(u.zeros_like()));
-        return {Tensor::where(crosses, lo.zeros_like(), lo), hi};
-    }
-    case Activation::product:
-        CORA_FAIL(Error::not_supported, "NeuralNetwork: a product layer has no box image here");
-    case Activation::group_sort:
-        CORA_FAIL(Error::not_supported, "NeuralNetwork: a group sort has no gradient bounds; CORA "
-                                        "takes its derivative as 1 (unsound), backprop at points");
-    default:
-        // relu, sigmoid, tanh, exp, sign, floor, softplus, root and inv_sqrt_root rise
-        return {priv_apply(a, l), priv_apply(a, u)};
-    }
-}
-
 /// The boxes of the pre-activations of every layer (rows (B, out)) by interval arithmetic from the
 /// box [l, u] (B, in): the midpoint through the layer, the radius through |W|.
 std::vector<std::pair<Tensor, Tensor>> aux_boxes(const NeuralNetwork &nn, const Tensor &l,
@@ -80,7 +54,7 @@ std::vector<std::pair<Tensor, Tensor>> aux_boxes(const NeuralNetwork &nn, const 
         const Tensor mid = (lo + hi) * 0.5, rad = (hi - lo) * 0.5;
         const Tensor c = layer.rows(mid) + layer.b, r = layer.abs_rows(rad);
         pre.emplace_back(c - r, c + r);
-        std::tie(lo, hi) = aux_activation_box(nn.activations()[k], c - r, c + r);
+        std::tie(lo, hi) = priv_activation_box(nn.activations()[k], c - r, c + r);
     }
     return pre;
 }
@@ -161,6 +135,49 @@ std::pair<Tensor, Tensor> NeuralNetwork::backprop_interval_batch(const Tensor &l
     return {lo, hi};
 }
 
+std::pair<Tensor, Tensor> NeuralNetwork::backprop_interval_batch(const Tensor &l, const Tensor &u,
+                                                                 const Tensor &gl,
+                                                                 const Tensor &gu,
+                                                                 WeightGradients &weights) const {
+    detail::Entry entry;
+    CORA_CHECK(l.shape() == u.shape() && l.ndim() == 2 && l.shape()[1] == input_dim() &&
+                   gl.shape() == gu.shape() && gl.ndim() == 2 && gl.shape()[0] == l.shape()[0] &&
+                   gl.shape()[1] == output_dim(),
+               Error::dimension_mismatch, [&] {
+                   return "backprop_interval_batch: the box is rows (B, " +
+                          std::to_string(input_dim()) + ") and the gradient bounds (B, " +
+                          std::to_string(output_dim()) + "), got " + shape_text(l.shape()) +
+                          " and " + shape_text(gl.shape());
+               });
+    CORA_CHECK(is_chain() && is_dense(), Error::not_supported, [] {
+        return std::string("backprop_interval_batch with weights: the layers must be a dense chain");
+    });
+    // the boxes of the pre-activations, and of each layer's input
+    const auto pre = aux_boxes(*this, l, u);
+    std::vector<std::pair<Tensor, Tensor>> in{{l, u}};
+    for (std::size_t k = 0; k + 1 < layers_.size(); ++k)
+        in.push_back(priv_activation_box(activations_[k], pre[k].first, pre[k].second));
+    weights.W.assign(layers_.size(), Tensor());
+    weights.b.assign(layers_.size(), Tensor());
+    Tensor lo = gl, hi = gu;
+    for (std::size_t k = layers_.size(); k-- > 0;) {
+        lo =
+            priv_slope_times_t(activations_[k], priv_derivative(activations_[k], pre[k].first), lo);
+        hi = priv_slope_times_t(activations_[k], priv_derivative(activations_[k], pre[k].second),
+                                hi);
+        // the weights: (gu + gl) mu^T + (gu - gl) r^T .* sign(W), and the bias sum (gu + gl)
+        const Tensor mu = (in[k].first + in[k].second) * 0.5, r = (in[k].second - in[k].first) * 0.5;
+        weights.W[k] = (hi + lo).matrix_transpose().matmul(mu) +
+                       (hi - lo).matrix_transpose().matmul(r).multiply(layers_[k].W.sign());
+        weights.b[k] = (hi + lo).sum(0);
+        const Tensor mid = layers_[k].rows_t((hi + lo) * 0.5);
+        const Tensor rad = layers_[k].abs_rows_t((hi - lo) * 0.5);
+        lo = mid - rad;
+        hi = mid + rad;
+    }
+    return {lo, hi};
+}
+
 // The bounds of a layer's input -------------------------------------------------------------------
 
 std::vector<NnBounds> NeuralNetwork::propagate_bounds(std::vector<NnBounds> bounds,
@@ -182,7 +199,7 @@ std::vector<NnBounds> NeuralNetwork::propagate_bounds(std::vector<NnBounds> boun
     const std::size_t first = std::size_t(i);
     if (activations_[first] == Activation::identity || !has(bounds[first])) return bounds;
     // the bounds after layer i's activation, through the layers up to the next activation
-    auto [lo, hi] = aux_activation_box(activations_[first], bounds[first].l.expand_dims(0),
+    auto [lo, hi] = priv_activation_box(activations_[first], bounds[first].l.expand_dims(0),
                                        bounds[first].u.expand_dims(0));
     for (std::size_t j = first + 1; j < layers_.size(); ++j) {
         const Tensor mid = (lo + hi) * 0.5, rad = (hi - lo) * 0.5;
