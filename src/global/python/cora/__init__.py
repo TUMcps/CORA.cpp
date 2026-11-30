@@ -143,13 +143,15 @@ from .tensor import (
 # the losses of training and CORA's backward passes need libtorch
 try:
     from ._cora import (
-        Loss,
-        evaluate_interval_batch_custom,
-        evaluate_zonotope_batch_custom,
-        make_loss,
+        Loss,  # noqa: F401  exported by _TORCH_ONLY
+        evaluate_interval_batch_custom,  # noqa: F401  exported by _TORCH_ONLY
+        evaluate_zonotope_batch_custom,  # noqa: F401  exported by _TORCH_ONLY
+        make_loss,  # noqa: F401  exported by _TORCH_ONLY
     )
+    _TORCH_ONLY = ["Loss", "make_loss", "evaluate_zonotope_batch_custom",
+                   "evaluate_interval_batch_custom"]
 except ImportError:  # a build without libtorch
-    pass
+    _TORCH_ONLY = []
 
 # An example prints its CORA START block here and its CORA END block on exit.
 banner.install(current_backend)
@@ -182,7 +184,8 @@ __all__ = [
     "Tensor", "cos",
     "exp", "eye", "log", "ones", "randn", "sin", "sqrt", "tan", "zeros",
     "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh",
-    "Loss", "make_loss", "evaluate_zonotope_batch_custom", "evaluate_interval_batch_custom",
 ]
+# the names of a build with libtorch
+__all__ += _TORCH_ONLY
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

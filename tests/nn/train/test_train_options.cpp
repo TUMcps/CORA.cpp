@@ -21,6 +21,8 @@
 #include "cora/nn/train/train.h"
 #include "testing.h"
 
+#include <limits>
+
 using namespace cora;
 using test::check;
 using test::raises;
@@ -76,10 +78,28 @@ int main() {
     set.num_approx_err = 2.5;
     check(raises([&] { validate(set); }, Error::wrong_field_value),
           "num_approx_err is an integer or inf");
+    // the order of the approximation errors
+    set.num_approx_err = 2.0;
+    set.approx_error_order = "random";
+    check(raises([&] { validate(set); }, Error::not_supported),
+          "approx_error_order is 'sequential' or 'length'");
     MadryOptions madry;
     madry.pgd.iterations = -1;
     check(raises([&] { validate(madry); }, Error::wrong_field_value),
           "pgd_iterations is nonnegative");
+    // the step size of the attack and its decay
+    madry.pgd.iterations = 2;
+    madry.pgd.stepsize = -0.1;
+    check(raises([&] { validate(madry); }, Error::wrong_field_value),
+          "pgd_stepsize is nonnegative");
+    madry.pgd.stepsize = 0.1;
+    madry.pgd.decay = std::numeric_limits<double>::infinity();
+    check(raises([&] { validate(madry); }, Error::wrong_field_value),
+          "pgd_stepsize_decay is finite");
+    // the bound of the interval method
+    GowalOptions gowal;
+    gowal.kappa = -1.0;
+    check(raises([&] { validate(gowal); }, Error::wrong_field_value), "kappa is nonnegative");
     SabrOptions sabr;
     sabr.lambda = -0.1;
     check(raises([&] { validate(sabr); }, Error::wrong_field_value), "lambda is nonnegative");
@@ -94,6 +114,7 @@ int main() {
           "the methods' names are CORA's");
     check(raises([] { method_of("mardy"); }, Error::wrong_field_value),
           "an unknown method is refused");
+    // the names of the losses, the volume heuristics and the generators' starts
     check(objective_of("softmax+log").kind == Objective::Kind::cross_entropy,
           "softmax+log is the cross-entropy");
     check(raises([] { objective_of("l1"); }, Error::wrong_field_value),
@@ -102,6 +123,9 @@ int main() {
           "the volume heuristics' names");
     check(raises([] { init_gens_of("fgsm1"); }, Error::not_supported),
           "fgsm generators are not ported");
+    check(raises([] { volume_heuristic_of("box"); }, Error::wrong_field_value) &&
+              raises([] { init_gens_of("gaussian"); }, Error::wrong_field_value),
+          "an unknown volume heuristic or generator start is refused");
     check(OptimizerOptions::sgd(0.01, 0.9).print() ==
               "SGDOptimizer, Learning Rate: 1.00e-02, Momentum: 9.00e-01",
           "SGD prints as CORA's print");

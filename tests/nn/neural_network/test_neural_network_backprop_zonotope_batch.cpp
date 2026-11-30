@@ -207,6 +207,31 @@ void networks(const std::string &b) {
         b + ": a center of the wrong size");
 }
 
+/// The gradients in the weights (CORA's 'sum' update): dW = g_c c^T + sum_b g_G G^T, db = sum g_c,
+/// only for a dense chain.
+void weights(const std::string &b) {
+    const NeuralNetwork lin({{Tensor({{1.0, -2.0}}), Tensor({0.0})}}, {Activation::identity});
+    const Tensor c({{0.5, 1.0}}), G = Tensor({0.2, -0.1}).reshape({1, 1, 2});
+    WeightGradients w;
+    const ZonotopeBatch g = lin.backprop_zonotope_batch(
+        c, G, Tensor({{3.0}}), Tensor({2.0}).reshape({1, 1, 1}), Tensor(), {}, false, w);
+    check(w.W.size() == 1 && test::close(w.W[0], std::vector<double>{1.9, 2.8}, 1e-12) &&
+              test::close(w.b[0], std::vector<double>{3.0}, 1e-12) &&
+              test::close(g.c, std::vector<double>{3.0, -6.0}, 1e-12),
+          b + ": the weights' gradients of an affine layer");
+    // a graph of layers has no weights of a chain
+    const NeuralNetwork graph(NeuralNetwork::softmax_layer(2));
+    check(test::raises(
+              [&] {
+                  WeightGradients v;
+                  graph.backprop_zonotope_batch(Tensor({{1.0, 2.0}}), Tensor::zeros({1, 1, 2}),
+                                                Tensor({{1.0, 1.0}}), Tensor::zeros({1, 1, 2}),
+                                                Tensor(), {}, false, v);
+              },
+              Error::not_supported),
+          b + ": the weights' gradients need a dense chain");
+}
+
 } // namespace
 
 
@@ -218,6 +243,7 @@ int main() {
         exact(b);
         held(b);
         networks(b);
+        weights(b);
     });
     // a valid call with the checks off
     {

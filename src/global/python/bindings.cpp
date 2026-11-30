@@ -7565,7 +7565,7 @@ void bind_train(py::module_ &m) {
                     "nnAdamOptimizer; lambda_ is the L2 weight decay")
         .def_static("sgd", &OptimizerOptions::sgd, py::arg("lr") = 1e-3, py::arg("momentum") = 0.9,
                     py::arg("lambda_") = 0.0, "nnSGDOptimizer; lambda_ is the L2 weight decay")
-        .def_readwrite("lr", &OptimizerOptions::lr)
+        .def_readwrite("lr", &OptimizerOptions::lr, "The learning rate")
         .def("__repr__", &OptimizerOptions::print);
     // the network's method, next to evaluate
     py::object cls = m.attr("NeuralNetwork");
@@ -7587,7 +7587,7 @@ void bind_train(py::module_ &m) {
                 "exp",      "reciprocal", "product",  "floor", "cube",          "inverse",
                 "sin",      "cos",        "softplus", "root",  "inv_sqrt_root", "group_sort"};
             std::vector<std::string> out;
-            for (const Activation a : nn.activations()) out.push_back(names[int(a)]);
+            for (const Activation a : nn.activations()) out.emplace_back(names[int(a)]);
             return out;
         },
         py::is_method(cls)));

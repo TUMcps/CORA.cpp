@@ -89,6 +89,31 @@ void gradients(const std::string &b) {
           b + ": the gradient of a product");
 }
 
+/// The gradients in the weights over a box: dW = (gu + gl) mu^T + (gu - gl) r^T .* sign(W) and
+/// db = sum (gu + gl) of each layer's input box; on a point box twice the chain rule.
+void weights(const std::string &b) {
+    // one affine layer over the box [0, 1]^2: mu = r = 0.5
+    const NeuralNetwork lin({{Tensor({{1.0, -2.0}}), Tensor({0.0})}}, {Activation::identity});
+    WeightGradients w;
+    lin.backprop_interval_batch(Tensor({{0.0, 0.0}}), Tensor({{1.0, 1.0}}), Tensor({{1.5}}),
+                                Tensor({{2.5}}), w);
+    check(w.W.size() == 1 && test::close(w.W[0], std::vector<double>{2.5, 1.5}, 1e-12) &&
+              test::close(w.b[0], std::vector<double>{4.0}, 1e-12),
+          b + ": the weights' gradients over a box");
+    // two layers at a point: the hidden layer is (0.05, 1.04), both neurons active
+    const NeuralNetwork nn({{Tensor({{1.0, -0.5}, {0.3, 0.8}}), Tensor({0.1, 0.2})},
+                            {Tensor({{1.0, 1.0}}), Tensor({0.0})}},
+                           {Activation::relu, Activation::identity});
+    const Tensor x({{0.4, 0.9}}), g({{2.0}});
+    WeightGradients p;
+    nn.backprop_interval_batch(x, x, g, g, p);
+    check(p.W.size() == 2 && test::close(p.W[1], std::vector<double>{0.2, 4.16}, 1e-12) &&
+              test::close(p.b[1], std::vector<double>{4.0}, 1e-12) &&
+              test::close(p.W[0], std::vector<double>{1.6, 3.6, 1.6, 3.6}, 1e-12) &&
+              test::close(p.b[0], std::vector<double>{4.0, 4.0}, 1e-12),
+          b + ": on a point box the weights' gradients are twice the chain rule");
+}
+
 /// A layer merged away entirely has no neurons: its gradient is the empty row, the one before it
 /// gets zero.
 void empty_layer(const std::string &b) {
@@ -148,6 +173,7 @@ void bounds(const std::string &b) {
 int main() {
     test::for_each_backend([](const std::string &b) {
         gradients(b);
+        weights(b);
         empty_layer(b);
         bounds(b);
     });
