@@ -24,6 +24,7 @@ Syntax:   X0 = cora.Zonotope(c, G)             c (..., n), G (..., m, n): one se
 Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 Written:       01-October-2026
 Last update:   21-November-2026
+               30-November-2026 (training)
 Reviewed:      ---
 """
 try:
@@ -55,6 +56,7 @@ from ._cora import (
     NeuralNetwork,
     NeurNetContrSys,
     NnVerifyOptions,
+    OptimizerOptions,
     NonlinDASys,
     NonlinearSys,
     NonlinearSysDT,
@@ -138,6 +140,12 @@ from .tensor import (
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
+# the losses of training and CORA's backward passes need libtorch
+try:
+    from ._cora import Loss, evaluate_interval_batch_custom, evaluate_zonotope_batch_custom, make_loss
+except ImportError:  # a build without libtorch
+    pass
+
 # An example prints its CORA START block here and its CORA END block on exit.
 banner.install(current_backend)
 
@@ -147,7 +155,7 @@ __all__ = [
     "Falsification", "Figure", "Fullspace", "HybridAutomaton", "HybridReachSet", "Interval",
     "LevelSet", "LinParamSys", "LinearReset", "LinearSys", "Location",
     "LocationReachSet",
-    "NeuralNetwork", "NeurNetContrSys", "NnVerifyOptions", "NonlinDASys", "NonlinearSys",
+    "NeuralNetwork", "NeurNetContrSys", "NnVerifyOptions", "NonlinDASys", "OptimizerOptions", "NonlinearSys",
     "NonlinearSysDT",
     "PolyLevelSet", "PolyZonotope", "Polygon", "Polytope",
     "ReachProblem",
@@ -168,6 +176,7 @@ __all__ = [
     "Tensor", "cos",
     "exp", "eye", "log", "ones", "randn", "sin", "sqrt", "tan", "zeros",
     "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh",
+    "Loss", "make_loss", "evaluate_zonotope_batch_custom", "evaluate_interval_batch_custom",
 ]
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

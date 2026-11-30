@@ -46,12 +46,19 @@
 #include "cora/global/threads.h"
 #include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/train/train.h"
+#ifdef CORACPP_TORCH
+#include "cora/nn/train/custom_backward.h"
+#include "cora/nn/train/loss.h"
+#endif
 #include "cora/specification/specification.h"
 #include "cora/specification/stl.h"
 #include "cora/specification/stl_interval.h"
 
 #include <limits>
 #include <map>
+#include <set>
+#include <variant>
 
 
 using namespace cora;
@@ -7382,6 +7389,246 @@ void bind_lean(py::module_ &top) {
 } // namespace
 
 
+
+// Training ----------------------------------------------------------------------------------------
+
+/// std::ostream into Python's sys.stdout (the table of train's losses while it runs).
+class PyStdout : public std::streambuf {
+  protected:
+    int_type overflow(int_type c) override {
+        if (c != traits_type::eof()) py::module_::import("sys").attr("stdout").attr("write")(std::string(1, char(c)));
+        return c;
+    }
+    std::streamsize xsputn(const char *s, std::streamsize n) override {
+        py::module_::import("sys").attr("stdout").attr("write")(std::string(s, size_t(n)));
+        return n;
+    }
+};
+
+/// The objective of the keyword `loss`: 'mse', 'softmax+log' or a function of (t, c, G).
+Objective objective_from(const py::object &loss) {
+    if (py::isinstance<py::str>(loss)) return objective_of(loss.cast<std::string>());
+    py::function f = py::reinterpret_borrow<py::function>(loss);
+    return Objective::function([f](const Tensor &t, const Tensor &c, const Tensor &G) {
+        const py::object out = f(values(t), values(c), G.defined() ? values(G) : py::none());
+        return tensor_of(out, "the loss function's result");
+    });
+}
+
+/// The options of the keywords: those of the method of that name, and the trainer's. Every keyword
+/// is read by one of them or refused.
+struct TrainKeywords {
+    MethodOptions method;
+    TrainOptions train;
+};
+
+TrainKeywords train_keywords(const std::string &method_name_, const py::kwargs &kwargs, bool trainer) {
+    TrainKeywords out{method_of(method_name_), {}};
+    std::set<std::string> used;
+    const auto take = [&](const char *name) -> std::optional<py::object> {
+        for (const auto &item : kwargs)
+            if (item.first.cast<std::string>() == name) {
+                used.insert(name);
+                return py::reinterpret_borrow<py::object>(item.second);
+            }
+        return std::nullopt;
+    };
+    const auto number = [&](const char *name, auto &field) {
+        if (auto v = take(name)) field = v->cast<std::remove_reference_t<decltype(field)>>();
+    };
+    // the method's
+    std::visit(
+        [&](auto &o) {
+            using T = std::decay_t<decltype(o)>;
+            if (auto v = take("loss")) o.objective = objective_from(*v);
+            if constexpr (!std::is_same_v<T, PointOptions>) {
+                number("noise", o.perturbation.noise);
+                if (auto v = take("input_space_inf")) o.perturbation.input_inf = tensor_of(*v, "input_space_inf");
+                if (auto v = take("input_space_sup")) o.perturbation.input_sup = tensor_of(*v, "input_space_sup");
+            }
+            if constexpr (std::is_same_v<T, SetOptions>) {
+                number("tau", o.tau);
+                if (auto v = take("volume_heuristic")) o.volume_heuristic = volume_heuristic_of(v->cast<std::string>());
+                if (auto v = take("init_gens")) o.init_gens = init_gens_of(v->cast<std::string>());
+                number("num_init_gens", o.num_init_gens);
+                number("num_approx_err", o.num_approx_err);
+                number("poly_method", o.poly_method);
+                number("approx_error_order", o.approx_error_order);
+                number("interval_center", o.interval_center);
+                number("custom_backward", o.custom_backward);
+                number("exact_backprop", o.exact_backprop);
+            }
+            if constexpr (std::is_same_v<T, GowalOptions>) {
+                number("kappa", o.kappa);
+                number("custom_backward", o.custom_backward);
+            }
+            if constexpr (std::is_same_v<T, MadryOptions> || std::is_same_v<T, TradesOptions> ||
+                          std::is_same_v<T, SabrOptions>) {
+                number("pgd_iterations", o.pgd.iterations);
+                number("pgd_stepsize", o.pgd.stepsize);
+                number("pgd_stepsize_decay", o.pgd.decay);
+                number("pgd_stepsize_decay_iter", o.pgd.decay_at);
+            }
+            if constexpr (std::is_same_v<T, TradesOptions> || std::is_same_v<T, SabrOptions>) {
+                number("lambda_", o.lambda);
+                number("lambda", o.lambda);
+            }
+            if constexpr (std::is_same_v<T, SabrOptions>) number("custom_backward", o.custom_backward);
+            if constexpr (!std::is_same_v<T, PointOptions> && !std::is_same_v<T, GowalOptions>)
+                number("seed", o.seed);
+        },
+        out.method);
+    // the trainer's
+    if (trainer) {
+        TrainOptions &t = out.train;
+        if (auto v = take("optim")) {
+            if (py::isinstance<py::str>(*v)) {
+                const std::string name = v->cast<std::string>();
+                t.optim = name == "sgd" ? OptimizerOptions::sgd() : OptimizerOptions::adam();
+            } else {
+                t.optim = v->cast<OptimizerOptions>();
+            }
+        }
+        number("max_epoch", t.max_epoch);
+        number("mini_batch_size", t.mini_batch_size);
+        number("shuffle", t.shuffle);
+        number("lr_decay", t.lr_decay);
+        number("lr_decay_epoch", t.lr_decay_epoch);
+        number("grad_threshold", t.grad_threshold);
+        number("warm_up", t.warm_up);
+        number("ramp_up", t.ramp_up);
+        number("val_freq", t.val_freq);
+        number("print_freq", t.print_freq);
+        number("early_stop", t.early_stop);
+        number("seed", t.seed);
+        number("device", t.device);
+        // one seed for the batches and the random starts
+        std::visit(
+            [&](auto &o) {
+                using T = std::decay_t<decltype(o)>;
+                if constexpr (!std::is_same_v<T, PointOptions> && !std::is_same_v<T, GowalOptions>)
+                    o.seed = t.seed;
+            },
+            out.method);
+    }
+    for (const auto &item : kwargs) {
+        const std::string name = item.first.cast<std::string>();
+        if (!used.count(name))
+            CORA_FAIL(Error::wrong_field_value,
+                      "train: the method '" + method_name_ + "' has no option '" + name + "'");
+    }
+    return out;
+}
+
+py::dict history_dict(const TrainHistory &h) {
+    py::dict d;
+    d["center"] = h.center;
+    d["vol"] = h.vol;
+    d["train"] = h.train;
+    d["iter_scale"] = h.iter_scale;
+    d["val_center"] = h.val_center;
+    d["val_vol"] = h.val_vol;
+    d["val_total"] = h.val_total;
+    d["val_iter"] = h.val_iter;
+    d["train_time"] = h.train_time;
+    d["stopped_early"] = h.stopped_early;
+    return d;
+}
+
+void bind_train(py::module_ &m) {
+    py::class_<OptimizerOptions>(m, "OptimizerOptions",
+                                 "CORA's nnSGDOptimizer / nnAdamOptimizer, on torch's SGD and Adam")
+        .def_static("adam", &OptimizerOptions::adam, py::arg("lr") = 1e-3, py::arg("beta1") = 0.9,
+                    py::arg("beta2") = 0.999, py::arg("epsilon") = 1e-8, py::arg("lambda_") = 0.0,
+                    py::arg("amsgrad") = false, "nnAdamOptimizer; lambda_ is the L2 weight decay")
+        .def_static("sgd", &OptimizerOptions::sgd, py::arg("lr") = 1e-3, py::arg("momentum") = 0.9,
+                    py::arg("lambda_") = 0.0, "nnSGDOptimizer; lambda_ is the L2 weight decay")
+        .def_readwrite("lr", &OptimizerOptions::lr)
+        .def("__repr__", &OptimizerOptions::print);
+    // the network's method, next to evaluate
+    py::object cls = m.attr("NeuralNetwork");
+    cls.attr("train") = py::cpp_function(
+        [](const NeuralNetwork &nn, const py::object &x, const py::object &t, const py::object &val_x,
+           const py::object &val_t, const std::string &method, bool verbose, const py::kwargs &kwargs) {
+            const TrainKeywords k = train_keywords(method, kwargs, true);
+            PyStdout buffer;
+            std::ostream stream(&buffer);
+            const TrainResult r = train(nn, point_of(x, "x"), point_of(t, "t"),
+                                        val_x.is_none() ? Tensor() : point_of(val_x, "val_x"),
+                                        val_t.is_none() ? Tensor() : point_of(val_t, "val_t"), k.method,
+                                        k.train, verbose ? &stream : nullptr);
+            return py::make_tuple(r.network, history_dict(r.loss));
+        },
+        py::name("train"), py::is_method(cls), py::arg("x"), py::arg("t"), py::arg("val_x") = py::none(),
+        py::arg("val_t") = py::none(), py::arg("method") = "point", py::arg("verbose") = false,
+        "Trains the network (CORA's train, on torch's autograd; the network is not changed): x (N, in), "
+        "t (N, out) rows on the torch backend; returns (trained network, losses). method: 'point', "
+        "'set', 'madry', 'gowal', 'trades' or 'sabr'; the keywords are the options of that method "
+        "(loss='mse'|'softmax+log'|a function of (t, c, G), noise, input_space_inf/sup, tau, "
+        "volume_heuristic, init_gens, num_init_gens, num_approx_err, poly_method, approx_error_order, "
+        "interval_center, custom_backward, exact_backprop, pgd_iterations, pgd_stepsize, "
+        "pgd_stepsize_decay, pgd_stepsize_decay_iter, kappa, lambda_) and of the trainer (optim, "
+        "max_epoch, mini_batch_size, shuffle, lr_decay, lr_decay_epoch, grad_threshold, warm_up, "
+        "ramp_up, val_freq, print_freq, early_stop, seed, device)");
+#ifdef CORACPP_TORCH
+    // the losses, for the user's own loop
+    py::class_<Loss>(m, "Loss", "A training method as a loss of (network, x, t): total, center, vol")
+        .def(
+            "__call__",
+            [](Loss &loss, const NeuralNetwork &net, const py::object &x, const py::object &t) {
+                const LossValue v = loss(net, point_of(x, "x"), point_of(t, "t"));
+                return py::make_tuple(values(v.total), values(v.center), values(v.vol));
+            },
+            py::arg("network"), py::arg("x"), py::arg("t"),
+            "The scalars (total, center, vol) of the batch, differentiable in the network's weights")
+        .def(
+            "at_points",
+            [](const Loss &loss, const NeuralNetwork &net, const py::object &x, const py::object &t) {
+                return values(loss.at_points(net, point_of(x, "x"), point_of(t, "t")));
+            },
+            py::arg("network"), py::arg("x"), py::arg("t"), "The objective at points (validation)")
+        .def("set_progress", &Loss::set_progress, py::arg("scale"),
+             "The progress of the noise's ramp-up in [0, 1]");
+    m.def(
+        "make_loss",
+        [](const std::string &method, const py::kwargs &kwargs) {
+            const TrainKeywords k = train_keywords(method, kwargs, false);
+            return std::shared_ptr<Loss>(make_loss(k.method));
+        },
+        py::arg("method") = "point",
+        "The loss of a training method ('point', 'set', 'madry', 'gowal', 'trades', 'sabr') with its "
+        "options as keywords (see NeuralNetwork.train)");
+    // CORA's backward passes as custom autograd functions
+    m.def(
+        "evaluate_zonotope_batch_custom",
+        [](const NeuralNetwork &nn, const py::object &c, const py::object &G, double num_approx_err,
+           const std::string &poly_method, const std::string &approx_error_order, bool exact) {
+            ZonotopeBatchOptions o;
+            o.num_approx_err = num_approx_err;
+            o.poly_method = poly_method;
+            o.approx_error_order = approx_error_order;
+            const ZonotopeBatch Y =
+                evaluate_zonotope_batch_custom(nn, point_of(c, "c"), tensor_of(G, "G"), o, exact);
+            return py::make_tuple(values(Y.c), values(Y.G), Y.dr.defined() ? values(Y.dr) : py::none());
+        },
+        py::arg("network"), py::arg("c"), py::arg("G"),
+        py::arg("num_approx_err") = std::numeric_limits<double>::infinity(),
+        py::arg("poly_method") = "bounds", py::arg("approx_error_order") = "sequential",
+        py::arg("exact") = true,
+        "network.evaluate_zonotope_batch with the backward pass of CORA's backpropZonotopeBatch "
+        "(custom autograd function; the weights' gradients too)");
+    m.def(
+        "evaluate_interval_batch_custom",
+        [](const NeuralNetwork &nn, const py::object &l, const py::object &u) {
+            const auto [lo, hi] = evaluate_interval_batch_custom(nn, point_of(l, "l"), point_of(u, "u"));
+            return py::make_tuple(values(lo), values(hi));
+        },
+        py::arg("network"), py::arg("l"), py::arg("u"),
+        "The output box of the network over the boxes [l, u] (interval arithmetic) with the backward "
+        "pass of CORA's backpropIntervalBatch (custom autograd function; the weights' gradients too)");
+#endif
+}
+
 // ===========================================  MAIN  =========================================== //
 
 PYBIND11_MODULE(_cora, m) {
@@ -7429,6 +7676,7 @@ PYBIND11_MODULE(_cora, m) {
     bind_nonlin_das_sys(m);
     bind_lin_param_sys(m);
     bind_neural_network(m);
+    bind_train(m);
     bind_verify(m);
     bind_plot(m);
     bind_specification(m);
