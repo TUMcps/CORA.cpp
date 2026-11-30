@@ -1,7 +1,9 @@
 // example_neural_network_train_05_gpu - training on the GPU
 //
 // The network, the data, the propagations, the random numbers and the optimizer stay on one device:
-// TrainOptions::device names it ("cuda", "cuda:1", or "cpu"); empty uses the network's. Set-based
+// TrainOptions::device names it ("cuda", "cuda:1", or "cpu"); empty uses the network's. train
+// returns the trained network on the device of the network it was given, so the example moves the
+// network and the data to the device first and the printed device is where training ran. Set-based
 // training of a network on CUDA is the same call as on the CPU. Without a GPU the example runs on
 // the CPU and says so.
 //
@@ -11,7 +13,7 @@
 //
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cora/global/backend/torch.h"
@@ -79,19 +81,22 @@ int main(int argc, char **argv) {
     const BackendScope backend_scope("torch");
     torch::manual_seed(1);
 
-    // Data ----------------------------------------------------------------------------------------
-
-    const auto [x, t] = problem(300);
-    const NeuralNetwork net = new_network();
-
-    // Training ------------------------------------------------------------------------------------
-
     // the device: the argument, else CUDA if there is one
     std::string device = argc > 1 ? argv[1] : (torch::cuda::is_available() ? "cuda" : "cpu");
     if (device.rfind("cuda", 0) == 0 && !torch::cuda::is_available()) {
         std::cout << "no GPU: running on the CPU\n";
         device = "cpu";
     }
+
+    // Data ----------------------------------------------------------------------------------------
+
+    // drawn on the CPU (the same values on every device), then moved to the device
+    const auto [x_cpu, t_cpu] = problem(300);
+    const torch::Tensor x = x_cpu.to(torch_device(device)), t = t_cpu.to(torch_device(device));
+    const NeuralNetwork net = new_network().to(DType::float64, device);
+
+    // Training ------------------------------------------------------------------------------------
+
     SetOptions set;
     set.objective = Objective::cross_entropy();
     set.perturbation.noise = 0.03;
