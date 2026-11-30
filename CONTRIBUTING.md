@@ -61,7 +61,8 @@ checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/glob
 `DD-Month-YYYY (Name)` (never a model; checked by `scripts/ci/layout.py`). `python scripts/review.py`
 picks a random file still to review, opens it in VS Code and asks: [g]ood stamps the review with the
 git user's name, [w]rong prints a pre-filled GitHub issue link, [m]inor does both (`--in src/cont_set`
-restricts it, `--kind cpp|python|other` picks a kind, `--updated` shows the files changed since their
+restricts it, `--kind cpp|python|other` picks a kind, `--main` only the main types (the file of `src/` or
+`include/` named as its folder, as `zonotope.cpp` and `zonotope.h`), `--updated` shows the files changed since their
 review with the diff, `--commit` commits each stamp). `python scripts/review.py --status` prints the
 share reviewed, overall and per folder.
 

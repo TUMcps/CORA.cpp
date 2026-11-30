@@ -5,11 +5,12 @@ in VS Code; [g]ood stamps `Reviewed: DD-Month-YYYY (Name)` with the git user's n
 a pre-filled GitHub issue link, [m]inor does both (accepted as it is, but worth an issue), [s]kip
 goes on, [q]uit stops. The block is read and written in the layout of scripts/ci/layout.py.
 
-Syntax:   python scripts/review.py [--any] [--in FRAGMENT] [--kind cpp|python|other] [--updated] [--commit]
+Syntax:   python scripts/review.py [--any] [--in FRAGMENT] [--kind cpp|python|other] [--main] [--updated] [--commit]
           python scripts/review.py --status
           python scripts/review.py --self-test
 Options:  --any every file, reviewed or not; --in only paths containing FRAGMENT; --kind one kind
-          of file; --updated only reviewed files whose `Last update:` is later than their last
+          of file; --main only the main types (a file of src/ or include/ named as its folder, as
+          zonotope.cpp and zonotope.h); --updated only reviewed files whose `Last update:` is later than their last
           review, with the diff since the review day ([g]ood adds a review line below the old one);
           --commit commits each stamp; --status the share reviewed, overall and per top folder
 Exit code: 0, or 1 with what is wrong (an unknown argument, a failed self-test).
@@ -49,7 +50,7 @@ KINDS = ("cpp", "python", "other")
 def main(argv):
     a = list(argv)
     # a mistyped flag would otherwise silently review from every file
-    known = {"--any", "--in", "--kind", "--updated", "--commit", "--status", "--self-test"}
+    known = {"--any", "--in", "--kind", "--main", "--updated", "--commit", "--status", "--self-test"}
     bad = [x for i, x in enumerate(a) if x not in known and (i == 0 or a[i - 1] not in ("--in", "--kind"))]
     if bad or ("--kind" in a and value_of(a, "--kind") not in KINDS):
         print(f"unknown argument(s): {' '.join(bad) or '--kind ' + str(value_of(a, '--kind'))}; "
@@ -60,7 +61,7 @@ def main(argv):
     if "--status" in a:
         return status()
     # the files to review, in random order, stamped with the git user's name
-    cands = units("--any" in a, value_of(a, "--in"), value_of(a, "--kind"), "--updated" in a)
+    cands = units("--any" in a, value_of(a, "--in"), value_of(a, "--kind"), "--updated" in a, "--main" in a)
     random.shuffle(cands)
     name = git("config", "user.name") or "Unknown"
     if name.startswith("Claude"):
@@ -211,13 +212,21 @@ def tracked():
     return [ROOT / p for p in git("ls-files").split("\n") if p and prefix_of(p) is not None]
 
 
-def units(any_, frag, kind, updated):
+def is_main_type(rel):
+    """A main type: a file of src/ or include/ named as its folder (the class's own file, as
+    src/cont_set/zonotope/zonotope.cpp, or a group's, as include/cora/cont_dynamics/cont_dynamics.h)."""
+    p = Path(rel)
+    return p.parts[0] in ("src", "include") and p.stem == p.parent.name
+
+
+def units(any_, frag, kind, updated, main=False):
     """The files still to review (every one with `any_`, only those updated since their review with
-    `updated`), filtered by a path fragment and a kind."""
+    `updated`, only main types with `main`), filtered by a path fragment and a kind."""
     out = []
     for f in tracked():
         rel = f.relative_to(ROOT).as_posix()
-        if (frag and frag not in rel) or (kind and kind_of(rel) != kind) or not f.exists():
+        if (frag and frag not in rel) or (kind and kind_of(rel) != kind) or not f.exists() \
+                or (main and not is_main_type(rel)):
             continue
         lines = f.read_text(encoding="utf-8").split("\n")
         st = block_state(lines, prefix_of(rel))
@@ -256,7 +265,7 @@ def status():
     """The reviewed files overall and per top folder, how many more reach GOAL, how many were
     updated since their review and how many were reviewed today."""
     t0 = time.perf_counter()
-    per, updated, today_ = {}, 0, 0
+    per, updated, today_, mrev, mtot = {}, 0, 0, 0, 0
     now = datetime.date.today()
     for f in tracked():
         rel = f.relative_to(ROOT).as_posix()
@@ -266,9 +275,12 @@ def status():
         st = block_state(lines, prefix_of(rel))
         if st is None:
             continue
+        # per top folder, the main types and the reviews updated or done today
         top = rel.split("/")[0] if "/" in rel else "(root)"
         rev, tot = per.get(top, (0, 0))
         per[top] = (rev + (st[1] > 0), tot + 1)
+        mtot += is_main_type(rel)
+        mrev += is_main_type(rel) and st[1] > 0
         updated += updated_since_review(lines, prefix_of(rel)) is not None
         today_ += now in review_dates(lines, prefix_of(rel))
     # the totals, the goal and one row per folder
@@ -282,9 +294,11 @@ def status():
 
     def pct(a, b):
         return f"{100 * a / max(1, b):5.1f} %"
+    # the table: overall, main types, the goal, the updates, today, then per folder
     print("-" * 52)
     print(f"Files with an author block (read in {time.perf_counter() - t0:.1f} s)")
     row("Reviewed", rev, tot, pct(rev, tot))
+    row("Main types", mrev, mtot, pct(mrev, mtot))
     row(f"Goal {GOAL:.0%}", rev, goal, f"{goal - rev} to go" if goal > rev else "reached")
     row("Updated", updated, rev, f"{updated} to review again" if updated else "none needs another review")
     row("Today", today_, rev)
@@ -338,6 +352,10 @@ def self_test():
             if name != "t.sh":
                 body, _ = layout.read_doc(t2.split("\n"), layout.language(name))
                 assert any(x.startswith("Reviewed:      02-September-2026") for x in body), name
+    # the main types are the class files of src/ and include/, no test or script
+    sel = {u.relative_to(ROOT).as_posix() for u in units(True, None, None, False, main=True)}
+    assert {"src/cont_set/zonotope/zonotope.cpp", "include/cora/cont_set/zonotope/zonotope.h"} <= sel, sel
+    assert not any(x.split("/")[0] not in ("src", "include") for x in sel), sel
     print("review.py self-test: ok")
     return 0
 
