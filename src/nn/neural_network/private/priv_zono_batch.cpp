@@ -549,15 +549,14 @@ Tensor aux_reverse(const ZonoPropagation &out, const ZonoNet &net, const Tensor 
                 g_dr = dr1.defined() ? g_dr.multiply(aux_abs_slope(m)) + g_rad : Tensor();
             }
         }
-        // the weights' gradients (CORA's 'sum'): the gradients at the layer's output times the set
-        // that entered it, the center's term and the generators', |W|'s through the radius
+        // the weights' gradients: the layer output's gradients times the set that entered it
         if (weights) {
             const std::size_t i = k;
-            Tensor dW = g_c.matrix_transpose().matmul(out.in_c[i]);
-            dW = dW + g_gen.matrix_transpose().matmul(out.in_G[i]).sum(0);
+            Tensor d_w = g_c.matrix_transpose().matmul(out.in_c[i]);
+            d_w = d_w + g_gen.matrix_transpose().matmul(out.in_G[i]).sum(0);
             if (out.in_dr[i].defined() && g_dr.defined())
-                dW = dW + g_dr.matrix_transpose().matmul(out.in_dr[i]).multiply(net.WT[k].sign());
-            weights->W[i] = dW;
+                d_w = d_w + g_dr.matrix_transpose().matmul(out.in_dr[i]).multiply(net.WT[k].sign());
+            weights->W[i] = d_w;
             weights->b[i] = g_c.sum(0);
         }
         // back to the inputs: a source's own factor rows (the input's center and radii unused)
@@ -1392,6 +1391,8 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
     }
     return value;
 }
+
+// The slopes of the lines -------------------------------------------------------------------------
 
 Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const Tensor &splits,
                            const Tensor &x, const Tensor &rad, const Tensor &rows,

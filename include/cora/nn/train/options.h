@@ -16,7 +16,6 @@
 //    [1] L. Koller, T. Ladner, M. Althoff. "Set-based training for neural network verification",
 //        Transactions on Machine Learning Research, 2025.
 //
-// CORA: nn/+nnHelper/validateNNoptions.m
 // CORA: nn/optim/nnOptimizer.m:nnOptimizer
 // CORA: nn/optim/nnSGDOptimizer.m:nnSGDOptimizer
 // CORA: nn/optim/nnAdamOptimizer.m:nnAdamOptimizer
@@ -50,9 +49,8 @@ namespace cora {
 /// set (undefined for points): a scalar, written with differentiable Tensor operations.
 using CustomLoss = std::function<Tensor(const Tensor &t, const Tensor &c, const Tensor &G)>;
 
-/// What a method minimizes on the network's outputs y at the targets t (rows): mse, half the squared
-/// error summed over the outputs and averaged over the batch (CORA's 'mse'); cross_entropy of the
-/// logits y with one-hot or probability targets (CORA's 'softmax+log'); or the program's function.
+/// What a method minimizes on the outputs y at the targets t (rows): mse (half the squared error,
+/// CORA's 'mse'), cross_entropy of the logits (CORA's 'softmax+log'), or the program's function.
 struct Objective {
     enum class Kind { mse, cross_entropy, custom };
     Kind kind = Kind::mse;
@@ -75,7 +73,7 @@ struct Perturbation {
 /// of decay_at (1-based). Steps 0 leave the random start.
 struct Pgd {
     int64_t iterations = 0;
-    double stepsize = 0.01;
+    double stepsize = 0.01; // NOLINT(tolerance): a step size, not a tolerance
     double decay = 1.0;
     std::vector<int64_t> decay_at = {};
 };
@@ -90,12 +88,14 @@ enum class InitGens { l_inf, random, sensitivity };
 /// (interval) or the Frobenius norm of the generator matrix (f_radius).
 enum class VolumeHeuristic { interval, f_radius };
 
-/// The loss of the outputs at the points (CORA's 'point'); also what a robust method does at noise 0.
+/// The loss of the outputs at the points (CORA's 'point'); also what a robust method does at noise
+/// 0.
 struct PointOptions {
     Objective objective;
 };
 
-/// Set-based training (CORA's 'set'): (1 - tau) loss of the output set's center + tau times its size.
+/// Set-based training (CORA's 'set'): (1 - tau) loss of the output set's center + tau times its
+/// size.
 struct SetOptions {
     Objective objective;
     Perturbation perturbation;
@@ -109,8 +109,8 @@ struct SetOptions {
     /// Whether the errors without a generator (num_approx_err) count in the size (CORA's
     /// interval_center); else they are dropped as in CORA's default.
     bool interval_center = false;
-    /// CORA's backpropZonotopeBatch as the backward pass (a custom autograd function with the weights'
-    /// gradients) instead of autograd's, with CORA's exact_backprop.
+    /// CORA's backpropZonotopeBatch as the backward pass (a custom autograd function with the
+    /// weights' gradients) instead of autograd's, with CORA's exact_backprop.
     bool custom_backward = false;
     bool exact_backprop = true;
     uint64_t seed = 1; ///< the random generators
@@ -124,8 +124,8 @@ struct MadryOptions {
     uint64_t seed = 1;
 };
 
-/// Interval bound propagation (CORA's 'gowal'): kappa loss + (1 - kappa) loss of the worst case over
-/// the interval bounds, kappa ramped from 1 at the start of the noise to this value.
+/// Interval bound propagation (CORA's 'gowal'): kappa loss + (1 - kappa) loss of the worst case
+/// over the interval bounds, kappa ramped from 1 at the start of the noise to this value.
 struct GowalOptions {
     Objective objective;
     Perturbation perturbation;
@@ -133,7 +133,8 @@ struct GowalOptions {
     bool custom_backward = false; ///< CORA's backpropIntervalBatch as the backward pass
 };
 
-/// TRADES (CORA's 'trades'): loss + 1 / lambda loss of an attacked output against the clean softmax.
+/// TRADES (CORA's 'trades'): loss + 1 / lambda loss of an attacked output against the clean
+/// softmax.
 struct TradesOptions {
     Objective objective;
     Perturbation perturbation;
@@ -142,7 +143,8 @@ struct TradesOptions {
     uint64_t seed = 1;
 };
 
-/// SABR (CORA's 'sabr'): interval bounds of a box of the fraction lambda of the ball around an attack.
+/// SABR (CORA's 'sabr'): interval bounds of a box of the fraction lambda of the ball around an
+/// attack.
 struct SabrOptions {
     Objective objective;
     Perturbation perturbation;
@@ -175,41 +177,41 @@ struct OptimizerOptions {
     enum class Kind { sgd, adam };
     Kind kind = Kind::adam;
     double lr = 1e-3;
-    double momentum = 0.9;                 ///< sgd
-    double beta1 = 0.9, beta2 = 0.999;     ///< adam
-    double epsilon = 1e-8;                 ///< adam
-    bool amsgrad = false;                  ///< adam
-    double lambda = 0.0;                   ///< weight decay (L2)
+    double momentum = 0.9;             ///< sgd
+    double beta1 = 0.9, beta2 = 0.999; ///< adam
+    double epsilon = 1e-8; ///< adam NOLINT(tolerance): the hyperparameter of Adam, not a tolerance
+    bool amsgrad = false;  ///< adam
+    double lambda = 0.0;   ///< weight decay (L2)
 
     /// CORA's nnSGDOptimizer(lr, momentum, lambda).
     static OptimizerOptions sgd(double lr = 1e-3, double momentum = 0.9, double lambda = 0.0);
     /// CORA's nnAdamOptimizer(lr, beta1, beta2, epsilon, lambda, amsgrad).
     static OptimizerOptions adam(double lr = 1e-3, double beta1 = 0.9, double beta2 = 0.999,
-                                 double epsilon = 1e-8, double lambda = 0.0, bool amsgrad = false);
+                                 double epsilon = 1e-8, // NOLINT(tolerance): Adam's hyperparameter
+                                 double lambda = 0.0, bool amsgrad = false);
     /// The text of CORA's print.
     std::string print() const;
     void validate() const;
 };
 
-/// The training loop (the trainer of train() and fit()): the optimizer and its schedule (the learning
-/// rate times lr_decay after each epoch of lr_decay_epoch), the clipping of the global gradient
-/// norm, the data, the noise's ramp (0 for warm_up epochs, then linear to the full radius at ramp_up)
-/// and the validation. Data are rows: one sample per row, (N, in) and (N, out).
+/// The training loop of train() and fit(): the optimizer, its schedule, the clipping of the
+/// gradient norm, the noise's ramp (0 for warm_up epochs, then linear to full at ramp_up) and the
+/// validation. Data are rows, (N, in) and (N, out).
 struct TrainOptions {
     OptimizerOptions optim = OptimizerOptions::adam();
     int64_t max_epoch = 10;
     int64_t mini_batch_size = 64;
-    bool shuffle = true;                 ///< a seeded random order every epoch
+    bool shuffle = true; ///< a seeded random order every epoch
     double lr_decay = 1.0;
     std::vector<int64_t> lr_decay_epoch = {};
-    double grad_threshold = 0.0;         ///< clip the L2 norm of all gradients together (0: off)
+    double grad_threshold = 0.0; ///< clip the L2 norm of all gradients together (0: off)
     int64_t warm_up = 0;
     int64_t ramp_up = 0;
-    int64_t val_freq = 50;               ///< validate every val_freq-th iteration (and first, last)
-    int64_t print_freq = 50;             ///< print every print_freq-th iteration (with a log)
+    int64_t val_freq = 50;   ///< validate every val_freq-th iteration (and first, last)
+    int64_t print_freq = 50; ///< print every print_freq-th iteration (with a log)
     double early_stop = std::numeric_limits<double>::infinity(); ///< non-decreasing validations
-    uint64_t seed = 1;                   ///< the shuffling (torch's global seed during the run)
-    std::string device = "";             ///< "cpu", "cuda", "cuda:1"; empty: where the network is
+    uint64_t seed = 1;       ///< the shuffling (torch's global seed during the run)
+    std::string device = ""; ///< "cpu", "cuda", "cuda:1"; empty: where the network is
 
     void validate() const;
 };

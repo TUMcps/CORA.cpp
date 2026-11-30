@@ -1,15 +1,17 @@
-// trainer - the bookkeeping of fit: the schedules, the step, the validation, the records
+// priv_trainer - the bookkeeping of fit: the schedules, the step, the validation, the records
 //
 // CORA's train.m without its MATLAB plumbing: the loop over the data is torch's loader (trainer.h),
-// the parameters are the module's, the gradients autograd's, the update torch's optimizer. What stays
-// is CORA's schedule of the noise (iterScale: 0 for warm_up epochs, then linear to 1 at ramp_up; a
-// ramp of length 0 is a step), the iterations of validation and printing (the first, every
-// freq-th, the last), the early stop (more than early_stop validations that did not decrease the
-// best), and the loss struct. The learning rate decays after each epoch of lr_decay_epoch (torch's
-// MultiStepLR; CORA decays it one iteration earlier, at the last step of the epoch).
+// the parameters are the module's, the gradients autograd's, the update torch's optimizer. What
+// stays is CORA's schedule of the noise (iterScale: 0 for warm_up epochs, then linear to 1 at
+// ramp_up; a ramp of length 0 is a step), the iterations of validation and printing (the first,
+// every freq-th, the last), the early stop (more than early_stop validations that did not decrease
+// the best), and the loss struct. The learning rate decays at the iteration epoch * per_epoch
+// of each lr_decay_epoch, before that iteration's update, as CORA's nnOptimizer.step does (a
+// custom step in the loop; torch's MultiStepLR would decay after the epoch).
 //
 // Syntax:   FitRun run(model, loss, optimizer, options, per_epoch, true, nullptr);
 // See also: cora/nn/train/trainer.h
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
 //
 // CORA: nn/@neuralNetwork/train.m
 // CORA authors: Lukas Koller
@@ -31,6 +33,8 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+// The schedules -----------------------------------------------------------------------------------
 
 /// The iterations (1-based) at which to validate or print: the first, every `freq`-th, the last.
 std::set<int64_t> aux_iterations(int64_t freq, int64_t total) {
@@ -56,13 +60,15 @@ FitRun::FitRun(NeuralNetworkModule &model, Loss &loss, torch::optim::Optimizer &
                const TrainOptions &options, int64_t iterations_per_epoch, bool validating,
                std::ostream *log)
     : model_(model), loss_(loss), optimizer_(optimizer), options_(options),
-      per_epoch_(iterations_per_epoch), min_val_(std::numeric_limits<double>::infinity()), log_(log),
-      started_(std::chrono::steady_clock::now()) {
+      per_epoch_(iterations_per_epoch), min_val_(std::numeric_limits<double>::infinity()),
+      log_(log), started_(std::chrono::steady_clock::now()) {
     const int64_t total = options.max_epoch * per_epoch_;
     print_at_ = aux_iterations(options.print_freq, total);
     if (validating) validate_at_ = aux_iterations(options.val_freq, total);
     if (log_) *log_ << "Epoch  Iteration      Time   Loss (train)     Loss (val)\n";
 }
+
+// The run -----------------------------------------------------------------------------------------
 
 bool FitRun::next_epoch() {
     if (epoch_ >= options_.max_epoch || history_.stopped_early) return false;
@@ -79,7 +85,11 @@ void FitRun::step(const torch::Tensor &x, const torch::Tensor &t) {
     optimizer_.zero_grad();
     const LossValue v = loss_(model_->network(), from_torch(x), from_torch(t));
     to_torch(v.total).backward();
-    if (options_.grad_threshold > 0.0) clip_grad_norm(model_->parameters(), options_.grad_threshold);
+    if (options_.grad_threshold > 0.0)
+        clip_grad_norm(model_->parameters(), options_.grad_threshold);
+    // CORA decays the rate at the iterations epoch * per_epoch, before the update
+    for (const int64_t e : options_.lr_decay_epoch)
+        if (iter_ == e * per_epoch_) scale_lr(optimizer_, options_.lr_decay);
     optimizer_.step();
     // the values of the iteration (the only host transfers of the loop)
     history_.center.push_back(to_torch(v.center).item<double>());
@@ -88,10 +98,11 @@ void FitRun::step(const torch::Tensor &x, const torch::Tensor &t) {
     history_.iter_scale.push_back(scale);
     if (log_ && print_at_.count(iter_) && !validate_at_.count(iter_)) {
         char line[160];
-        std::snprintf(line, sizeof line, "%6lld %10lld %9.1fs %14.4e\n", (long long)epoch_,
-                      (long long)iter_,
-                      std::chrono::duration<double>(std::chrono::steady_clock::now() - started_).count(),
-                      history_.train.back());
+        std::snprintf(
+            line, sizeof line, "%6lld %10lld %9.1fs %14.4e\n", (long long)epoch_, (long long)iter_,
+            std::chrono::duration<double>(std::chrono::steady_clock::now() - started_).count(),
+            history_.train.back());
+        // printing is the only output of the loop
         *log_ << line;
     }
 }
@@ -100,7 +111,8 @@ bool FitRun::validation_due() const { return validate_at_.count(iter_) != 0; }
 
 double FitRun::validation_sum(const torch::Tensor &x, const torch::Tensor &t) const {
     torch::NoGradGuard no_grad;
-    const torch::Tensor loss = to_torch(loss_.at_points(model_->network(), from_torch(x), from_torch(t)));
+    const torch::Tensor loss =
+        to_torch(loss_.at_points(model_->network(), from_torch(x), from_torch(t)));
     return loss.item<double>() * double(x.size(0));
 }
 
@@ -114,22 +126,17 @@ void FitRun::record_validation(double v) {
     min_val_ = std::min(min_val_, v);
     if (log_) {
         char line[160];
-        std::snprintf(line, sizeof line, "%6lld %10lld %9.1fs %14.4e %14.4e\n", (long long)epoch_,
-                      (long long)iter_,
-                      std::chrono::duration<double>(std::chrono::steady_clock::now() - started_).count(),
-                      history_.train.back(), v);
+        std::snprintf(
+            line, sizeof line, "%6lld %10lld %9.1fs %14.4e %14.4e\n", (long long)epoch_,
+            (long long)iter_,
+            std::chrono::duration<double>(std::chrono::steady_clock::now() - started_).count(),
+            history_.train.back(), v);
         *log_ << line;
     }
     if (double(non_decreasing_) > options_.early_stop) history_.stopped_early = true;
 }
 
-bool FitRun::end_epoch() {
-    // the learning rate's decay after the epochs of lr_decay_epoch
-    if (std::find(options_.lr_decay_epoch.begin(), options_.lr_decay_epoch.end(), epoch_) !=
-        options_.lr_decay_epoch.end())
-        scale_lr(optimizer_, options_.lr_decay);
-    return history_.stopped_early;
-}
+bool FitRun::end_epoch() { return history_.stopped_early; }
 
 TrainHistory FitRun::finish() {
     history_.train_time =

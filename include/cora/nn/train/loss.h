@@ -2,12 +2,13 @@
 //
 // A Loss is a function of a network (its weights torch tensors with gradients), a batch of inputs x
 // (B, in) and targets t (B, out), built from the propagations of the network: points (PointLoss),
-// the output zonotopes of noise balls (SetLoss), PGD attacks (MadryLoss, TradesLoss), interval bounds
-// (GowalLoss, SabrLoss). It returns scalars with their autograd graph, so that a program can use it
-// in its own loop: `net = module->network();  v = (*loss)(net, x, t);  v.total.backward();  step`.
-// train() and fit() are conveniences on top. The robust losses have a noise that the trainer ramps
-// up through set_progress; at noise 0 each is the point loss, as in CORA. The same loss is the
-// validation loss, evaluated at points. An actor or critic of reinforcement learning composes them.
+// the output zonotopes of noise balls (SetLoss), PGD attacks (MadryLoss, TradesLoss), interval
+// bounds (GowalLoss, SabrLoss). It returns scalars with their autograd graph, so that a program can
+// use it in its own loop: `net = module->network();  v = (*loss)(net, x, t);  v.total.backward();
+// step`. train() and fit() are conveniences on top. The robust losses have a noise that the trainer
+// ramps up through set_progress; at noise 0 each is the point loss, as in CORA. The same loss is
+// the validation loss, evaluated at points. An actor or critic of reinforcement learning composes
+// them.
 //
 // Syntax:   auto loss = make_loss(SetOptions{...});   LossValue v = (*loss)(net, x, t);
 // Inputs:   net - a dense chain on the torch backend, x, t - rows on the network's device
@@ -25,8 +26,7 @@
 //    [5] H. Zhang, Y. Yu, J. Jiao, E. Xing, L. El Ghaoui, M. Jordan. "Theoretically principled
 //        trade-off between robustness and accuracy", ICML 2019.
 //
-// CORA: nn/@neuralNetwork/train.m:aux_computeLoss
-// CORA: nn/@neuralNetwork/train.m:aux_trainOtherMethods
+// CORA: nn/@neuralNetwork/train.m
 // CORA authors: Lukas Koller
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026

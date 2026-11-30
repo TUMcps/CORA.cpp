@@ -1,4 +1,4 @@
-// gowal_loss - interval bound propagation
+// priv_gowal_loss - interval bound propagation
 //
 // kappa L(y) + (1 - kappa) L(z): the objective of the outputs and of the worst-case logits z of the
 // interval bounds of the noise ball (evaluate_interval_batch), with kappa ramped from 1 to
@@ -11,15 +11,15 @@
 //    [1] S. Gowal et al. "Scalable verified training for provably robust image classification",
 //        ICCV 2019.
 //
-// CORA: nn/@neuralNetwork/train.m:aux_trainOtherMethods
+// CORA: nn/@neuralNetwork/train.m
 // CORA authors: Lukas Koller
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "nn/train/private/priv_losses.h"
 #include "nn/train/private/priv_loss_common.h"
+#include "nn/train/private/priv_losses.h"
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -43,7 +43,8 @@ class GowalLoss final : public TorchLoss {
         const torch::Tensor clean = priv_objective(objective_, t, priv_outputs(net, x));
         const auto [l, u] = priv_input_box(o_.perturbation, x, noise);
         const auto [lower, upper] = priv_interval(net, o_.custom_backward, l, u);
-        const torch::Tensor robust = priv_objective(objective_, t, priv_worst_case(t, lower, upper));
+        const torch::Tensor robust =
+            priv_objective(objective_, t, priv_worst_case(t, lower, upper));
         const torch::Tensor total = kappa * clean + (1.0 - kappa) * robust;
         return priv_value(total, total, torch::zeros({}, total.options()));
     }

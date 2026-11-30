@@ -13,6 +13,7 @@
 //           the method options, options - the trainer's
 // Outputs:  r.network - the trained network (the dtype and device of nn), r.loss - TrainHistory
 // See also: cora/nn/train/options.h, cora/nn/train/loss.h, cora/nn/train/trainer.h
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
 //
 // CORA: nn/@neuralNetwork/train.m
 // CORA authors: Lukas Koller

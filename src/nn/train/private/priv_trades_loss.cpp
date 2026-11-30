@@ -1,8 +1,9 @@
-// trades_loss - the distance to an adversarial output
+// priv_trades_loss - the distance to an adversarial output
 //
-// L(y) + 1 / lambda L_rob: the objective of the outputs y plus that of the outputs z at the points of
-// a PGD attack against the clean softmax(y) as the target; without lambda only the first. CORA takes
-// softmax(y) as a constant target (detached; the original TRADES lets the gradient flow through it).
+// L(y) + 1 / lambda L_rob: the objective of the outputs y plus that of the outputs z at the points
+// of a PGD attack against the clean softmax(y) as the target; without lambda only the first. CORA
+// takes softmax(y) as a constant target (detached; the original TRADES lets the gradient flow
+// through it).
 //
 // Syntax:   auto loss = priv_trades_loss(TradesOptions{});   LossValue v = (*loss)(net, x, t);
 // See also: cora/nn/train/loss.h, priv_loss_common.h
@@ -10,15 +11,15 @@
 //    [1] H. Zhang, Y. Yu, J. Jiao, E. Xing, L. El Ghaoui, M. Jordan. "Theoretically principled
 //        trade-off between robustness and accuracy", ICML 2019.
 //
-// CORA: nn/@neuralNetwork/train.m:aux_trainOtherMethods
+// CORA: nn/@neuralNetwork/train.m
 // CORA authors: Lukas Koller
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "nn/train/private/priv_losses.h"
 #include "nn/train/private/priv_loss_common.h"
+#include "nn/train/private/priv_losses.h"
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 

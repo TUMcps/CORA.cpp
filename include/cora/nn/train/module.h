@@ -1,4 +1,4 @@
-// module - a network as a torch module: parameters, devices, dtypes and state_dict as torch has them
+// module - a network as a torch module: parameters, devices, dtypes and state_dict
 //
 // NeuralNetworkModule holds the weights W_k and biases b_k of a dense chain as the parameters of a
 // torch::nn::Module (named W0, b0, W1, ...), so that parameters(), to(device), to(dtype), train(),
@@ -7,8 +7,10 @@
 // is a copy detached from them (the NeuralNetwork a training returns).
 //
 // Syntax:   NeuralNetworkModule model(nn);   model->to(torch::kCUDA);
-//           torch::optim::Adam opt(model->parameters(), 1e-3);   NeuralNetwork net = model->network();
+//           torch::optim::Adam opt(model->parameters(), 1e-3);   NeuralNetwork net =
+//           model->network();
 // See also: cora/nn/train/loss.h, cora/nn/train/trainer.h
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
 //
 // CORA: nn/@neuralNetwork/castWeights.m
 // CORA authors: Lukas Koller

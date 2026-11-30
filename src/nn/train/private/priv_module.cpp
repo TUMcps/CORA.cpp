@@ -1,4 +1,4 @@
-// module - a network as a torch module
+// priv_module - a network as a torch module
 //
 // The weights of the layers are registered parameters W0, b0, W1, ...; network() builds the
 // NeuralNetwork on them (so a loss's graph reaches the parameters), trained() on detached copies.
@@ -6,6 +6,7 @@
 //
 // Syntax:   NeuralNetworkModule model(nn);   NeuralNetwork net = model->network();
 // See also: cora/nn/train/module.h
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
 //
 // CORA: nn/@neuralNetwork/castWeights.m
 // CORA authors: Lukas Koller
@@ -23,13 +24,14 @@
 
 namespace cora {
 
+
 // ===========================================  MAIN  =========================================== //
 
 NeuralNetworkModuleImpl::NeuralNetworkModuleImpl(const NeuralNetwork &nn) : structure_(nn) {
     detail::Entry entry;
-    CORA_CHECK(nn.is_dense() && nn.is_chain(), Error::not_supported, [] {
-        return std::string("NeuralNetworkModule: the network must be dense layers in a chain");
-    });
+    if (!(nn.is_dense() && nn.is_chain()))
+        CORA_FAIL(Error::not_supported,
+                  "NeuralNetworkModule: the network must be dense layers in a chain");
     for (std::size_t k = 0; k < nn.layers().size(); ++k) {
         params_.push_back(register_parameter("W" + std::to_string(k),
                                              to_torch(nn.layers()[k].W).detach().clone()));
@@ -39,6 +41,7 @@ NeuralNetworkModuleImpl::NeuralNetworkModuleImpl(const NeuralNetwork &nn) : stru
 }
 
 torch::Tensor NeuralNetworkModuleImpl::forward(const torch::Tensor &x) {
+    // the forward pass is the network's own
     return to_torch(network().evaluate(from_torch(x)));
 }
 
@@ -52,6 +55,7 @@ NeuralNetwork NeuralNetworkModuleImpl::network() const {
 }
 
 NeuralNetwork NeuralNetworkModuleImpl::trained(const std::string &device) const {
+    // the parameters' values go into the layers of the structure
     std::vector<NeuralNetwork::Layer> layers = structure_.layers();
     const auto move = [&](const torch::Tensor &p) {
         const torch::Tensor d = p.detach().clone();

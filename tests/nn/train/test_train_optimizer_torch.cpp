@@ -1,9 +1,10 @@
 // test_train_optimizer_torch - the optimizers are CORA's SGD and Adam updates on torch's
 //
-// A few steps of make_optimizer on a quadratic function agree with CORA's update formulas written out:
-// nnSGDOptimizer (the velocity v = momentum v - lr g, w += v) and nnAdamOptimizer (the moments, the bias
-// correction in the step size, amsgrad), each with the weight decay lambda w added to the gradient;
-// clip_grad_norm scales the joint norm of the gradients to the threshold, and does nothing below it.
+// A few steps of make_optimizer on a quadratic function agree with CORA's update formulas written
+// out: nnSGDOptimizer (the velocity v = momentum v - lr g, w += v) and nnAdamOptimizer (the
+// moments, the bias correction in the step size, amsgrad), each with the weight decay lambda w
+// added to the gradient; clip_grad_norm scales the joint norm of the gradients to the threshold,
+// and does nothing below it.
 //
 // PROPERTY: nn/optim/nnOptimizer.m:step
 // CORA: nn/optim/nnOptimizer.m:step
@@ -33,7 +34,8 @@ torch::Tensor aux_grad(const torch::Tensor &A, const torch::Tensor &b, const tor
     return A.matmul(w) - b;
 }
 
-/// Five steps of the optimizer of `o` from w0, and of CORA's formulas by hand; the largest difference.
+/// Five steps of the optimizer of `o` from w0, and of CORA's formulas by hand; the largest
+/// difference.
 double aux_gap(const OptimizerOptions &o, const std::string &device) {
     torch::manual_seed(5);
     const auto opt = torch::TensorOptions().dtype(torch::kDouble).device(torch::Device(device));
@@ -57,6 +59,7 @@ double aux_gap(const OptimizerOptions &o, const std::string &device) {
             r = r + v;
         } else {
             m = m + (1 - o.beta1) * (g - m);
+            // Adam's moments as CORA computes them
             s = o.beta2 * s + (1 - o.beta2) * g * g;
             torch::Tensor st = s;
             if (o.amsgrad) {
@@ -79,9 +82,12 @@ double aux_gap(const OptimizerOptions &o, const std::string &device) {
 int main() {
     for (const std::string &device : train_test::devices()) {
         const std::string at = " on " + device;
-        check(aux_gap(OptimizerOptions::sgd(0.05, 0.9), device) < 1e-12, "SGD with momentum = CORA's" + at);
-        check(aux_gap(OptimizerOptions::sgd(0.05, 0.0), device) < 1e-12, "SGD without momentum = CORA's" + at);
-        check(aux_gap(OptimizerOptions::sgd(0.05, 0.9, 0.1), device) < 1e-12, "SGD with weight decay = CORA's" + at);
+        check(aux_gap(OptimizerOptions::sgd(0.05, 0.9), device) < 1e-12,
+              "SGD with momentum = CORA's" + at);
+        check(aux_gap(OptimizerOptions::sgd(0.05, 0.0), device) < 1e-12,
+              "SGD without momentum = CORA's" + at);
+        check(aux_gap(OptimizerOptions::sgd(0.05, 0.9, 0.1), device) < 1e-12,
+              "SGD with weight decay = CORA's" + at);
         check(aux_gap(OptimizerOptions::adam(0.05), device) < 1e-12, "Adam = CORA's" + at);
         check(aux_gap(OptimizerOptions::adam(0.05, 0.8, 0.9, 1e-6, 0.1), device) < 1e-12,
               "Adam with weight decay (coupled L2) = CORA's" + at);
@@ -90,16 +96,20 @@ int main() {
 
         // the clipping of the joint norm
         const auto opt = torch::TensorOptions().dtype(torch::kDouble).device(torch::Device(device));
-        torch::Tensor a = torch::ones({2}, opt).set_requires_grad(true), b = torch::ones({1}, opt).set_requires_grad(true);
+        torch::Tensor a = torch::ones({2}, opt).set_requires_grad(true),
+                      b = torch::ones({1}, opt).set_requires_grad(true);
         a.mutable_grad() = torch::tensor({3.0, 0.0}, opt);
         b.mutable_grad() = torch::tensor({4.0}, opt);
         clip_grad_norm({a, b}, 1.0);
-        const double norm = std::sqrt(a.grad().square().sum().item<double>() + b.grad().square().sum().item<double>());
-        check(std::abs(norm - 1.0) < 1e-5, "clip_grad_norm scales the joint norm to the threshold" + at);
+        const double norm = std::sqrt(a.grad().square().sum().item<double>() +
+                                      b.grad().square().sum().item<double>());
+        check(std::abs(norm - 1.0) < 1e-5,
+              "clip_grad_norm scales the joint norm to the threshold" + at);
         a.mutable_grad() = torch::tensor({0.3, 0.0}, opt);
         b.mutable_grad() = torch::tensor({0.4}, opt);
         clip_grad_norm({a, b}, 1.0);
-        check(std::abs(a.grad()[0].item<double>() - 0.3) < 1e-12, "no clipping below the threshold" + at);
+        check(std::abs(a.grad()[0].item<double>() - 0.3) < 1e-12,
+              "no clipping below the threshold" + at);
     }
     return test::finish("train optimizer (libtorch)");
 }
