@@ -9,6 +9,9 @@
 // comes from the sensitivity recursion S(k+1) = dM z(k) + A_d S(k) of x(k+1) = M z(k), and the
 // parameters map to M by `discretize` (the identity in discrete time, an exponential in continuous
 // time). Every step is a batched tensor operation, so it runs on the device of the data.
+// The ranks end at the numerical rank of X1 (CORA: every singular value above zero): a singular
+// value below it is rounding, and dividing by it gives a candidate of noise that may simulate best
+// by chance, differently on every backend.
 //
 // Syntax:   Tensor C = priv_dmd_candidates(x, next, u);
 //           Tensor e = priv_simulation_error(C, trajectories);
@@ -25,13 +28,14 @@
 // CORA authors: Niklas Kochdumper
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tolerance.h"
 
+#include <algorithm>
 #include <cmath>
 #include <vector>
 
@@ -80,10 +84,13 @@ Tensor priv_dmd_candidates(const Tensor &x, const Tensor &next, const Tensor &u)
 Tensor priv_dmd_candidates_of(const Tensor &z, const Tensor &next) {
     const Tensor X1 = z.matrix_transpose(); // (q, N)
     const auto [V, S, W] = X1.svd();        // V (q, r), W (N, r)
-    // the rank of CORA: the singular values above zero
+    // the numerical rank: the singular values above max(q, N) eps max(s), the bound of pinv
     const std::vector<double> s = S.data();
+    const double bound =
+        s.empty() ? 0.0
+                  : s[0] * machine_eps(X1.dtype()) * double(std::max(X1.shape()[0], X1.shape()[1]));
     int64_t rank = 0;
-    for (const double v : s) rank += v > 0 ? 1 : 0;
+    for (const double v : s) rank += v > bound ? 1 : 0;
     if (rank == 0) CORA_FAIL(Error::wrong_value, "identify: the data points are all zero");
     const Tensor Vr = V.slice(1, 0, rank), Wr = W.slice(1, 0, rank);
     const Tensor Sr = S.reshape(Shape{int64_t(s.size())}).slice(0, 0, rank);
