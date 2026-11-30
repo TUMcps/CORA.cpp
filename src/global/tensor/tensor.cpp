@@ -135,21 +135,6 @@ Tensor aux_concat(It first, It last, int axis) {
     return Tensor(head.impl().concat({impls, count}, a));
 }
 
-/// The table's operation of a comparison or a mask function: ops.def lists them in the order of
-/// Tensor::Binary and Tensor::Unary.
-static_assert(int(TensorOp::greater_equal) - int(TensorOp::equal) ==
-              int(Tensor::Binary::greater_equal) - int(Tensor::Binary::equal));
-static_assert(int(TensorOp::isfinite) - int(TensorOp::isnan) ==
-              int(Tensor::Unary::isfinite) - int(Tensor::Unary::isnan));
-TensorOp aux_op_of(Tensor::Binary op) {
-    return static_cast<TensorOp>(static_cast<int>(TensorOp::equal) + static_cast<int>(op) -
-                                 static_cast<int>(Tensor::Binary::equal));
-}
-TensorOp aux_op_of(Tensor::Unary op) {
-    return static_cast<TensorOp>(static_cast<int>(TensorOp::isnan) + static_cast<int>(op) -
-                                 static_cast<int>(Tensor::Unary::isnan));
-}
-
 /// The names of the backends by id.
 const char *aux_backend_name(uint8_t id) {
     if (id == backend_id::eigen) return "eigen";
@@ -354,13 +339,9 @@ Tensor::Impl *Tensor::unique() {
     return impl_ && impl_.use_count() == 1 ? const_cast<Impl *>(impl_.get()) : nullptr;
 }
 
-// Comparisons produce masks, which carry no gradient.
+// Comparisons produce masks, which carry no gradient (a step function's is 0).
 Tensor Tensor::binary(Binary op, const Tensor &o) const & {
     detail::check_pair(*this, o, "binary");
-    if (op >= Binary::equal) {
-        const Tensor a = detail::without_gradient(aux_op_of(op), *this);
-        return Tensor(a.impl().binary(op, *detail::without_gradient(aux_op_of(op), o).impl_));
-    }
     return Tensor(impl_->binary(op, *o.impl_));
 }
 
@@ -374,9 +355,6 @@ Tensor Tensor::binary(Binary op, const Tensor &o) && {
 }
 
 Tensor Tensor::scalar_op(Binary op, double s, bool scalar_first) const & {
-    if (op >= Binary::equal)
-        return Tensor(
-            detail::without_gradient(aux_op_of(op), *this).impl().scalar(op, s, scalar_first));
     return Tensor(impl_->scalar(op, s, scalar_first));
 }
 
@@ -387,12 +365,8 @@ Tensor Tensor::scalar_op(Binary op, double s, bool scalar_first) && {
     return static_cast<const Tensor &>(*this).scalar_op(op, s, scalar_first);
 }
 
-// isnan, isinf and isfinite produce masks.
-Tensor Tensor::unary(Unary op) const & {
-    if (op >= Unary::isnan)
-        return Tensor(detail::without_gradient(aux_op_of(op), *this).impl().unary(op));
-    return Tensor(impl_->unary(op));
-}
+// isnan, isinf and isfinite produce masks, without gradient as the comparisons.
+Tensor Tensor::unary(Unary op) const & { return Tensor(impl_->unary(op)); }
 
 Tensor Tensor::unary(Unary op) && {
     if (op < Unary::isnan)
