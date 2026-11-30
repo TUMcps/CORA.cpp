@@ -2,7 +2,7 @@
 //
 // A not_differentiable operation given a tensor that needs gradients computes on the detached
 // tensor and warns once per operation ("CORA:notDifferentiable"); under GradientsScope it is an
-// error instead.
+// error instead. A piecewise operation, a mask included, is detached silently: its gradient is 0.
 //
 // Syntax:   for (const OpInfo &op : tensor_ops()) ...;   GradientsScope strict;
 // See also: ops.def, tensor.h, docs/tensor.md
@@ -10,7 +10,7 @@
 // CORA.cpp only: the Tensor operation table replaces MATLAB's matrices.
 // Authors:       Tobias Ladner
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cora/global/error.h"
@@ -56,10 +56,12 @@ GradientsScope::GradientsScope(bool strict) : previous_(aux_strict) { aux_strict
 
 GradientsScope::~GradientsScope() { aux_strict = previous_; }
 
-// One warning per operation and process; strict, an error.
+// A mask is detached silently; else one warning per operation and process, strict an error.
 Tensor detail::without_gradient(TensorOp op, const Tensor &t) {
     if (!t.requires_grad()) return t;
     const OpInfo &info = op_info(op);
+    // a mask's gradient is 0 wherever it is defined
+    if (info.gradient == Gradient::piecewise) return t.detach();
     const std::string message = std::string("CoraTensor::") + info.name +
                                 " is not differentiable: its result carries no gradient";
     if (aux_strict) CORA_FAIL(Error::not_supported, message + " (strict_gradients is on)");
