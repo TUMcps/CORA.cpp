@@ -11,8 +11,9 @@
 // networks of CORA's example; --device cuda trains on the GPU.
 //
 // Syntax:   build/examples/cpp/example_neural_network_rl_01_quadrocopter [--paper] [--device cuda]
-// Outputs:  the training returns, per perturbation and agent the lower bound and the attacked
-// returns See also: example_neural_network_rl_02_pendulum, docs/nn_rl.md References:
+// Outputs:  the returns, and the lower bound and attacked returns per perturbation
+// See also: example_neural_network_rl_02_pendulum, docs/nn_rl.md
+// References:
 //    [1] M. Wendl, L. Koller, T. Ladner, M. Althoff. "Training verifiably robust agents using
 //        set-based reinforcement learning", Transactions on Machine Learning Research, 2026.
 //
@@ -74,8 +75,6 @@ int main(int argc, char **argv) {
         device = "cpu";
     }
     const int64_t episodes = paper ? 300 : 60;
-    // the networks are small: a few threads do as well as all of them
-    set_num_threads(4);
 
     // Environment ---------------------------------------------------------------------------------
 

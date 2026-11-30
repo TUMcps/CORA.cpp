@@ -123,9 +123,9 @@ torch::Tensor pad_generators(const torch::Tensor &G, int64_t q_total) {
 }
 
 torch::Tensor volume_loss(const torch::Tensor &G) {
-    // r (B, k): the radius of each output; log(2 r) where it is positive, else 0 and no gradient
+    // r (B, k): the radius; log(2 r) above 1e-30, else (a point set) 0 and no gradient
     const torch::Tensor r = G.abs().sum(1);
-    const torch::Tensor positive = r > 0;
+    const torch::Tensor positive = r > 1e-30; // NOLINT(tolerance): the radius of a point set
     const torch::Tensor safe = torch::where(positive, r, torch::ones_like(r));
     return (torch::log(2.0 * safe) * positive.to(r.scalar_type())).sum() / double(G.size(0));
 }

@@ -28,6 +28,8 @@
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
 
+#include <ATen/Parallel.h>
+
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -89,6 +91,21 @@ void aux_print_row(std::ostream &log, int64_t episode, double seconds, const RlH
                   h.critic_center.back(), h.reward.back(), h.q0.back());
     log << line;
 }
+
+/// The intra-op threads of the CPU while an update or a loop runs: the tensors are small, so the
+/// thread pool costs more than it gains (0 leaves torch's own setting).
+class ThreadScope {
+  public:
+    explicit ThreadScope(int threads) : before_(at::get_num_threads()) {
+        if (threads > 0 && threads != before_) at::set_num_threads(threads);
+    }
+    ~ThreadScope() { at::set_num_threads(before_); }
+    ThreadScope(const ThreadScope &) = delete;
+    ThreadScope &operator=(const ThreadScope &) = delete;
+
+  private:
+    int before_;
+};
 
 } // namespace
 
@@ -152,8 +169,9 @@ torch::Tensor Agent::explore(const torch::Tensor &observation, const torch::Tens
 void Agent::observe(const torch::Tensor &state, const torch::Tensor &action,
                     const torch::Tensor &reward, const torch::Tensor &next_state,
                     const torch::Tensor &terminated) {
-    Transition t{state.to(tensor_options_), action.to(tensor_options_), reward.to(tensor_options_),
-                 next_state.to(tensor_options_), terminated.to(tensor_options_)};
+    ReplayTransition t{state.to(tensor_options_), action.to(tensor_options_),
+                       reward.to(tensor_options_), next_state.to(tensor_options_),
+                       terminated.to(tensor_options_)};
     // CORA stores the actor's set (its center, not the action executed with the noise)
     if (std::holds_alternative<SetCritic>(options_.critic.method)) {
         const SetValue A = act_set(t.state);
@@ -181,6 +199,7 @@ UpdateResult Agent::update() {
     if (!(ready()))
         CORA_FAIL(Error::wrong_value, "Agent::update: the buffer holds fewer than batch_size = " +
                                           std::to_string(options_.batch_size) + " transitions");
+    const ThreadScope threads(options_.threads);
     const Batch batch = buffer_->sample(options_.batch_size);
     const torch::Tensor target = target_values(batch);
     // the critics on the same targets; the loss recorded is their mean
@@ -255,6 +274,7 @@ torch::Tensor Td3Agent::target_values(const Batch &batch) {
 
 RlHistory Agent::train(Environment &env, const RlTrainOptions &options, std::ostream *log) {
     options.validate();
+    const ThreadScope threads(options_.threads);
     const int64_t N = env.num_envs(), n = actor_->network().input_dim(),
                   m = actor_->network().output_dim();
     if (!(env.observation_dim() == n && env.action_dim() == m))

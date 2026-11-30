@@ -21,7 +21,7 @@ Reviewed:      ---
 """
 import argparse
 
-from cora import CtrlEnvironment, DdpgAgent, NeuralNetwork, NonlinearSys, compare_agents, set_num_threads
+from cora import CtrlEnvironment, DdpgAgent, NeuralNetwork, NonlinearSys, compare_agents
 import torch
 
 
@@ -34,7 +34,7 @@ parser.add_argument("--save", metavar="FILE", help="write the training curves in
 args = parser.parse_args()
 episodes = 300 if args.paper else 60
 widths = (64, 32) if args.paper else (32, 16)
-set_num_threads(4)  # the networks are small: a few threads do as well as all of them
+
 
 # Environment --------------------------------------------------------------------------------------
 

@@ -132,6 +132,7 @@ Options aux_agent_options(const py::kwargs &kwargs, const std::string &who) {
     k.number("buffer_size", o.buffer_size);
     k.number("seed", o.seed);
     k.number("device", o.device);
+    k.number("threads", o.threads);
     if (auto v = k.take("noise")) {
         if (py::isinstance<py::float_>(*v) || py::isinstance<py::int_>(*v)) {
             o.noise.radius = v->cast<double>();
@@ -377,7 +378,7 @@ void bind_rl(py::module_ &m) {
                const torch::Tensor &reward, const torch::Tensor &next_state,
                const torch::Tensor &terminated, const std::optional<torch::Tensor> &action_gens) {
                 // one transition per row of the arrays
-                Transition t{state, action, reward, next_state, terminated};
+                ReplayTransition t{state, action, reward, next_state, terminated};
                 // the generators of the action set are stored with it
                 if (action_gens) t.action_gens = *action_gens;
                 b.add(t);
@@ -547,7 +548,7 @@ void bind_rl(py::module_ &m) {
             "critic_optim, actor_method ('point'|'set'|'rand'|'extreme'|'naive'|'grad'), "
             "actor_eta, actor_omega, actor_samples, actor_alpha, actor_beta, critic_method "
             "('point'|'set'), critic_eta, poly_method, num_approx_err, approx_error_order, "
-            "custom_backward, exact_backprop, seed, device");
+            "custom_backward, exact_backprop, seed, device, threads");
 
     // TD3 has a second critic and the smoothing of the target
     py::class_<Td3Agent, Agent, std::shared_ptr<Td3Agent>>(m, "Td3Agent", "CORA's agentTD3")

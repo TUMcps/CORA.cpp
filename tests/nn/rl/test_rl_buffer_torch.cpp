@@ -31,10 +31,11 @@ using test::check;
 namespace {
 
 /// N transitions whose rows say which they are: state (i, i), action (-i), reward i, flag i mod 2.
-Transition aux_rows(int64_t first, int64_t N, const torch::TensorOptions &options, int64_t gens) {
+ReplayTransition aux_rows(int64_t first, int64_t N, const torch::TensorOptions &options,
+                          int64_t gens) {
     const torch::Tensor i = torch::arange(first, first + N, options);
-    Transition t{torch::stack({i, i}, 1), -i.unsqueeze(1), i, torch::stack({i + 0.5, i + 0.5}, 1),
-                 torch::remainder(i, 2.0)};
+    ReplayTransition t{torch::stack({i, i}, 1), -i.unsqueeze(1), i,
+                       torch::stack({i + 0.5, i + 0.5}, 1), torch::remainder(i, 2.0)};
     if (gens > 0) t.action_gens = (i.view({N, 1, 1}) * torch::ones({N, gens, 1}, options));
     return t;
 }

@@ -179,6 +179,14 @@ int main() {
             check((G.grad()[0] - want[0]).abs().max().item<double>() < 1e-12 &&
                       G.grad()[2].abs().max().item<double>() == 0.0,
                   "the gradient of the volume loss is sign(G) / (B r), zero for a zero set");
+            // a set of radius 1e-40 in float32 is a point: no inf in the value or the gradient
+            torch::Tensor tiny = torch::full(
+                {2, 3, 2}, 1e-40, torch::TensorOptions().dtype(torch::kFloat32).device(device));
+            tiny.set_requires_grad(true);
+            volume_loss(tiny).backward();
+            check(std::isfinite(volume_loss(tiny).item<double>()) &&
+                      tiny.grad().abs().max().item<double>() == 0.0,
+                  "the volume loss of a collapsed set is 0 with a zero gradient");
         }
 
         // the critic's loss against finite differences

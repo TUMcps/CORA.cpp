@@ -58,7 +58,7 @@ ReplayBuffer::ReplayBuffer(int64_t capacity, int64_t observation_dim, int64_t ac
     terminated_ = torch::empty({capacity}, options);
 }
 
-void ReplayBuffer::add(const Transition &t) {
+void ReplayBuffer::add(const ReplayTransition &t) {
     const int64_t N = t.state.size(0);
     if (!(t.action.size(0) == N && t.next_state.size(0) == N && t.reward.numel() == N &&
           t.terminated.numel() == N))

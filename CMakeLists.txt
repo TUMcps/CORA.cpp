@@ -252,6 +252,12 @@ foreach(source IN LISTS example_sources)
     continue()
   endif()
   cora_executable(${name} "${source}" "examples/cpp")
+  # an example on the data of the benchmarks reads it as the benchmark programs do
+  if(example_text MATCHES "benchmark_(data|run|neur_net)\\.h")
+    target_include_directories(${name} PRIVATE "${CMAKE_SOURCE_DIR}/examples/cpp/benchmarks")
+    target_compile_definitions(${name} PRIVATE
+      "CORACPP_BENCHMARK_DATA=\"${CMAKE_SOURCE_DIR}/examples/benchmarks/data\"")
+  endif()
   if(MSVC)
     target_compile_options(${name} PRIVATE /FI cora/global/banner.h)
   else()

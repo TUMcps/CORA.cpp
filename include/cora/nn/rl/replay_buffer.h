@@ -11,7 +11,7 @@
 // Syntax:   ReplayBuffer buffer(capacity, obs_dim, act_dim, gens, options, seed);
 //           buffer.add(t);   Batch b = buffer.sample(64);
 // Inputs:   capacity - transitions kept, gens - rows of an action's generators (0: points),
-//           options - dtype and device of the tensors, t - a Transition of N rows
+//           options - dtype and device of the tensors, t - a ReplayTransition of N rows
 // Outputs:  b - the Batch: state (B, n), action (B, m), action_gens (B, q, m) if gens > 0, reward
 // (B)
 //           next_state (B, n) and terminated (B, 0 or 1)
@@ -41,19 +41,19 @@ namespace cora {
 
 /// N transitions: rows of states, actions, rewards, next states and terminal flags (0 or 1); the
 /// generators of the action sets (N, q, m) of a set-based critic (else undefined).
-struct Transition {
+struct ReplayTransition {
     torch::Tensor state, action, reward, next_state, terminated;
     torch::Tensor action_gens = torch::Tensor();
 };
 
-using Batch = Transition;
+using Batch = ReplayTransition;
 
 class ReplayBuffer {
   public:
     ReplayBuffer(int64_t capacity, int64_t observation_dim, int64_t action_dim, int64_t gens,
                  const torch::TensorOptions &options, uint64_t seed);
     /// Stores the rows of t after the last stored one (the oldest rows are overwritten when full).
-    void add(const Transition &t);
+    void add(const ReplayTransition &t);
     /// `batch` rows drawn uniformly with replacement; an error while the buffer is empty.
     Batch sample(int64_t batch);
     /// Empties the buffer (CORA's resetBuffer).

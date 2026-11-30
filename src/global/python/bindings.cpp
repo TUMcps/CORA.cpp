@@ -5057,6 +5057,31 @@ std::optional<TimedSpecification> timed_specification(const py::kwargs &kwargs) 
     return out;
 }
 
+/// The specifications of keyword arguments: specs, a list of Specification or of (Specification,
+/// (t0, t1)) pairs that must all hold (CORA's add(spec1, spec2)), or the one of spec.
+TimedSpecifications timed_specifications(const py::kwargs &kwargs) {
+    TimedSpecifications out;
+    if (kwargs.contains("specs") && !kwargs["specs"].is_none()) {
+        for (const py::handle item : kwargs["specs"]) {
+            // a pair (specification, (t0, t1)) or a specification for all times
+            if (py::isinstance<py::tuple>(item)) {
+                const py::tuple pair = item.cast<py::tuple>();
+                TimedSpecification one{py::cast<Specification>(pair[0])};
+                if (pair.size() > 1 && !pair[1].is_none()) {
+                    const auto t = py::cast<std::array<double, 2>>(pair[1]);
+                    one.time = std::make_pair(t[0], t[1]);
+                }
+                out.push_back(one);
+            } else {
+                out.push_back(TimedSpecification{py::cast<Specification>(item)});
+            }
+        }
+    } else if (const auto one = timed_specification(kwargs)) {
+        out.push_back(*one);
+    }
+    return out;
+}
+
 /// The sets of a closed-loop reach as a dict.
 template <class S>
 py::dict closed_loop_dict(const ClosedLoopReach<S> &R) {
@@ -5721,25 +5746,31 @@ void bind_neural_network(py::module_ &m) {
                         ? std::optional<Zonotope>(py::cast<Zonotope>(kwargs["input_set"]))
                         : std::nullopt;
                 const ClosedLoopOptions options = closed_loop_options(kwargs);
-                const std::optional<TimedSpecification> spec = timed_specification(kwargs);
+                const TimedSpecifications specs = timed_specifications(kwargs);
                 // the specification is required, the verdict of either kind of start set
-                if (!spec) CORA_FAIL(Error::wrong_value, "verify: give the specification as spec=");
+                if (specs.empty())
+                    CORA_FAIL(Error::wrong_value,
+                              "verify: give the specification as spec= or specs=");
+                // the splitting of the initial set, then the verdict of either kind of start set
                 VerifySplit split;
                 if (kwargs.contains("split_depth"))
                     split.depth = py::cast<int>(kwargs["split_depth"]);
                 if (kwargs.contains("split_threads"))
                     split.max_threads = py::cast<int>(kwargs["split_threads"]);
+                // the sets of the closed loop are reached from the start set
                 const ClosedLoopVerdict v = py::isinstance<PolyZonotope>(X0)
                                                 ? sys.verify(py::cast<PolyZonotope>(X0), U, t_final,
-                                                             options, *spec, points, rng, split)
+                                                             options, specs, points, rng, split)
                                                 : sys.verify(py::cast<Zonotope>(X0), U, t_final,
-                                                             options, *spec, points, rng, split);
+                                                             options, specs, points, rng, split);
                 return v.verdict == Verdict::verified    ? "VERIFIED"
                        : v.verdict == Verdict::falsified ? "FALSIFIED"
                                                          : "UNKNOWN";
             },
             py::arg("initial_set"), py::arg("t_final"), py::arg("points"), py::arg("rng"),
-            "verify(X0, t_final, points, rng, time_step=dt, spec=Specification, split_depth=0, "
+            "verify(X0, t_final, points, rng, time_step=dt, spec=Specification, "
+            "specs=[Specification | "
+            "(Specification, (t0, t1))], split_depth=0, "
             "split_threads=8, poly_method='singh', ...): 'VERIFIED', 'FALSIFIED' or 'UNKNOWN' "
             "(CORA's verify with splitR0 = split_depth)");
 }

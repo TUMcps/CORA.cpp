@@ -106,14 +106,12 @@ PrivLine aux_bounds_line(Activation activation, const Tensor &l, const Tensor &u
                                    (f(u) - f(l)).divide(Tensor::where(equal, one, width)));
     // f(x) - m x is stationary in xu: its root stays out of autograd
     const Tensor xu = aux_extreme_point(activation, m).detach();
-    // the least and the largest f(x) - m x over the candidates inside [l, u]
-    Tensor lo = l.full_like(l.shape(), kInf), hi = l.full_like(l.shape(), -kInf);
-    for (const Tensor &x : {xu.negative(), xu, l, u}) {
-        const Tensor d = f(x) - m.multiply(x);
-        const Tensor inside = x.greater_equal(l).multiply(x.less_equal(u));
-        lo = Tensor::where(inside, lo.minimum(d), lo);
-        hi = Tensor::where(inside, hi.maximum(d), hi);
-    }
+    // the least and the largest f(x) - m x over the candidates inside [l, u], the four at once
+    const Tensor X = Tensor::stack({xu.negative(), xu, l, u}, 0);
+    const Tensor D = f(X) - m.multiply(X);
+    const Tensor inside = X.greater_equal(l).multiply(X.less_equal(u));
+    const Tensor lo = Tensor::where(inside, D, D.full_like(D.shape(), kInf)).min(0);
+    const Tensor hi = Tensor::where(inside, D, D.full_like(D.shape(), -kInf)).max(0);
     return {m, (hi + lo) * 0.5, (hi - lo) * 0.5};
 }
 

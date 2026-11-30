@@ -22,7 +22,7 @@ Reviewed:      ---
 """
 import argparse
 
-from cora import GymEnvironment, NeuralNetwork, OptimizerOptions, Td3Agent, set_num_threads
+from cora import GymEnvironment, NeuralNetwork, OptimizerOptions, Td3Agent
 from cora.gymnasium_adapter import gymnasium_available
 import torch
 
@@ -37,7 +37,7 @@ parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else
 args = parser.parse_args()
 episodes = 150 if args.paper else 24
 steps = 200 if args.paper else 100
-set_num_threads(4)  # the networks are small: a few threads do as well as all of them
+
 
 
 def glorot_network(sizes, activations, seed):

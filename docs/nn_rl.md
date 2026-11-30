@@ -109,8 +109,66 @@ Every random number comes from seeded CPU generators of the agent, the buffer an
 the options), moved to the device: a seed gives the same run on CPU and CUDA up to the device's floating point, and
 torch's global generator is neither read nor reseeded. Networks, buffer, optimizers and the environment's tensors
 stay on `AgentOptions::device` (empty: the actor's); the host transfers of the loop are the flags of finished
-episodes, and the losses once per episode. The set-based update is limited by many small operations (about 15 ms
-for a batch of 64, whatever the width), not by arithmetic: a few threads do as well as many (`set_num_threads`).
+episodes, and the losses once per episode.
+
+## Cost of an update
+
+A set-based update is limited by the number of small tensor operations, not by arithmetic. For DDPG with a 2-32-16-1
+actor and a 3-32-16-1 critic, batch 64, on one CPU core (best of seven runs of 50 updates):
+
+| | before | after |
+|---|---|---|
+| set-based update, torch's default of 16 threads | 26.5 ms | 7.8 ms |
+| set-based update, 1 thread | 8.1 ms | 7.8 ms |
+| point-based update | 1.2 ms | 1.2 ms |
+| tensor operations per set-based update | about 4000 | about 3700 |
+
+The breakdown at one thread, before: the batch 0.04 ms, the targets 0.12 ms, the critic's update 3.3 ms, the actor's
+update 6.6 ms (two set propagations with their backward passes), the soft updates 0.13 ms. There is no host
+synchronization in an update; the losses stay on the device. What changed:
+
+- `AgentOptions::threads` (default 1; 0 keeps torch's setting). With the tensors this small the thread pool of the
+  intra-op parallelism cost more than it gained: at torch's default of 16 threads an update was 3.4 times slower than at
+  one. `update` and `train` set it for their duration and restore it. A width of 128 is arithmetic-bound (about 75 ms) and
+  gains nothing from either setting.
+- The four candidates of the "bounds" line of tanh and sigmoid are stacked into one tensor (7 % fewer operations,
+  4 % faster, forward values identical; the lean oracle tests are unchanged).
+
+On a GPU the same update is about 3700 kernel launches, about 20 to 30 ms at a launch cost of 5 to 8 us: not faster than
+the CPU at this size (an expectation, not a measurement). A GPU pays off with wider networks or batches, where the
+arithmetic dominates; capturing the update in a CUDA graph would remove the launch cost and is not done.
+
+## Verifying what was trained: NAV
+
+`example_neural_network_rl_04_nav` (C++ and Python) is the navigation task of the ARCH-COMP AINNCS category: the plant
+and the specification of `benchmark_neur_net_contr_reach_nav` (a robot x' = (x3 cos x4, x3 sin x4, u1, u2) from
+[2.9, 3.1]^2 at rest, in the goal [-0.5, 0.5]^2 at t = 6, never in the obstacle [1, 2]^2) as a `CtrlEnvironment`. A
+point-based and a set-based DDPG agent train from the same weights, and each trained actor goes to
+`NeurNetContrSys::verify` with the benchmark's settings (steps of 0.1, regression lines, 20 random runs, splitting of
+the initial set); the shipped network that Wendl et al. trained set-based is verified as a reference (VERIFIED). The
+reward is ours (progress to the goal, a bonus in the goal, a penalty and the end of the episode in the obstacle); the
+paper's is not in CORA.
+
+**The outcome the paper reports, a verifiable controller from set-based training, did not come out of a short run.**
+With the default settings (100 episodes of 8 environments, 32-32 networks, sizes of the sets weighted by 0.01 and 0.001,
+which are smaller than the defaults because the larger ones made the set-based actor saturate), over the seeds 1 to 30:
+
+| | point-based (PA-PC) | set-based (SA-SC) |
+|---|---|---|
+| verified | 4 of 30 (seeds 8, 13, 22, 26) | 0 of 30 |
+| falsified by the random runs | 26 of 30 | 30 of 30 |
+| return above 0 | 20 of 30 | 0 of 30 |
+
+The set-based return was above the point-based one in 3 of the 30 seeds. A run at 300 episodes with 64-64 networks
+(`--paper`, 470 s, seed 1) verified neither. The default seed 1 was not picked to show a difference: no seed of the 30
+gives a verified set-based and an unverified point-based controller (the opposite occurred four times). The set-based
+agent learns more slowly than the point-based one here (its actor is pulled to saturate by the size term of its sets);
+the shipped network was trained far longer and tuned for this task. What the example does show is the pipeline: train,
+extract the actor, verify it with the set-based reachability, and the time of each.
+
+Two defects of the library came out of this and are fixed: ReLU's autograd gradient at a point set was 0 / 0 in float32
+(the denominator 1e-300 underflows), and the size term of a collapsed set (radius below 1e-30) could overflow. Set-based
+runs had produced NaN weights; with the first fix they no longer do.
 
 ## Examples and tests
 
