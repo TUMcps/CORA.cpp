@@ -3,7 +3,10 @@
 // CORA's example model run from two given outputs under fixed inputs gives MATLAB CORA's outputs;
 // a run equals the recursion written out; runs of a batch are those of single runs; one input
 // per step is taken when B_0 = 0 (CORA); wrong models and calls are refused; the checks off do
-// not change a run.
+// not change a run. A single run equals its run in a batch bit for bit on Eigen. Torch does not
+// promise equal bits across batch sizes: MKL and cuBLAS take another kernel for one row (a
+// matrix-vector product) than for three, which sums the products of a step in another order, a
+// few ulps of each output; over the six steps 64 eps bounds it.
 //
 // CORA: contDynamics/@linearARX/linearARX.m
 // CORA: contDynamics/@linearARX/simulate.m
@@ -11,10 +14,12 @@
 // CORA authors: Laura Luetzow
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cont_dynamics/linear_arx/arx_testing.h"
+
+#include <limits>
 
 using namespace cora;
 using test::check;
@@ -58,7 +63,11 @@ void equals_the_recursion(const std::string &b) {
         sys.simulate(y0.slice(0, 1, 2).squeeze(0), 0.7, u.slice(0, 1, 2).squeeze(0))
             .y()
             ->squeeze(1);
-    check(test::close(single.squeeze(0), y.slice(0, 1, 2).squeeze(0), 0), b + ": batch = single");
+    // bit for bit on Eigen; on torch up to 64 eps (see the docstring)
+    const bool torch = b.rfind("torch", 0) == 0;
+    const double ulps = torch ? 64 * std::numeric_limits<double>::epsilon() : 0.0;
+    check(test::close(single.squeeze(0), y.slice(0, 1, 2).squeeze(0), ulps),
+          b + ": batch = single");
     // B_0 = 0: one input per step
     const Tensor steps = sys.simulate(y0, 0.7, u.slice(1, 0, 7)).y()->squeeze(1);
     check(test::close(steps, y, 0), b + ": one input per step without feedthrough");
