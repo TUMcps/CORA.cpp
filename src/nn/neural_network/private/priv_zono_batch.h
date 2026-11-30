@@ -69,6 +69,8 @@ struct ZonoBounds {
 struct ZonoPropagation {
     Tensor c, dr, G;
     std::vector<ZonoLayerRecord> layers;
+    /// with ZonoNet::record_inputs: the set that enters each layer (undefined dr: none)
+    std::vector<Tensor> in_c, in_dr, in_G;
 };
 
 /// The input zonotope: the set and the input dimension of each generator (B, q0).
@@ -105,6 +107,8 @@ class ZonoNet {
     std::string poly_method, approx_error_order;
     int64_t n0 = 0, q0 = 0, q = 0, num_outputs = 0, num_neurons = 0;
     bool interval_center = false;
+    /// whether forward records every layer's input set (for the weights' gradients)
+    bool record_inputs = false;
     /// forward without a record: a layer's slots are the neurons of an error above 0 alone (at
     /// most slots[k], and while the generators stay within these bytes; 0: slots[k] always).
     int64_t dynamic_slot_bytes = 0;
@@ -161,7 +165,8 @@ ZonoNet priv_batch_net(const NeuralNetwork &nn, int64_t q, const ZonotopeBatchOp
 /// those of a recorded propagation's output: the lines fixed (held slopes, CORA's backprop without
 /// exact_backprop), or exact through the lines' bounds (exact_backprop).
 ZonotopeBatch priv_backprop_set(const ZonoPropagation &out, const ZonoNet &net, const Tensor &g_c,
-                                const Tensor &g_gen, const Tensor &g_dr, bool exact);
+                                const Tensor &g_gen, const Tensor &g_dr, bool exact,
+                                WeightGradients *weights = nullptr);
 
 /// The F-radius sqrt(sum G^2)'s gradient in each generator's value (the input's, every slot's):
 /// exact (CORA's exact_backprop) through the lines, else the slopes held, |G_g|^2 / (v_g F).

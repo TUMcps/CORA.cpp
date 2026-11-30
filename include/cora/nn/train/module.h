@@ -1,0 +1,49 @@
+// module - a network as a torch module: parameters, devices, dtypes and state_dict as torch has them
+//
+// NeuralNetworkModule holds the weights W_k and biases b_k of a dense chain as the parameters of a
+// torch::nn::Module (named W0, b0, W1, ...), so that parameters(), to(device), to(dtype), train(),
+// torch::save and torch::load, torch's optimizers and schedulers work on it. network() is the
+// NeuralNetwork on the current parameters, with their autograd graph (what a loss reads); trained()
+// is a copy detached from them (the NeuralNetwork a training returns).
+//
+// Syntax:   NeuralNetworkModule model(nn);   model->to(torch::kCUDA);
+//           torch::optim::Adam opt(model->parameters(), 1e-3);   NeuralNetwork net = model->network();
+// See also: cora/nn/train/loss.h, cora/nn/train/trainer.h
+//
+// CORA: nn/@neuralNetwork/castWeights.m
+// CORA authors: Lukas Koller
+// Authors:       Claude Sonnet 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#pragma once
+
+#include "cora/nn/neural_network/neural_network.h"
+
+#include <torch/torch.h>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+class NeuralNetworkModuleImpl : public torch::nn::Module {
+  public:
+    /// The module of a dense chain on the torch backend: its weights are copied.
+    explicit NeuralNetworkModuleImpl(const NeuralNetwork &nn);
+    /// The outputs at the rows x (B, in).
+    torch::Tensor forward(const torch::Tensor &x);
+    /// The network on the parameters now (differentiable in them).
+    NeuralNetwork network() const;
+    /// The network of the parameters' values, detached, on `device` (empty: where they are).
+    NeuralNetwork trained(const std::string &device = "") const;
+
+  private:
+    NeuralNetwork structure_;
+    std::vector<torch::Tensor> params_;
+};
+TORCH_MODULE(NeuralNetworkModule);
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

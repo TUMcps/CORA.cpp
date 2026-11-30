@@ -77,6 +77,44 @@ ZonotopeBatch NeuralNetwork::backprop_zonotope_batch(const Tensor &c, const Tens
     return priv_backprop_set(out, zono, grad_c, grad_gen, g_dr, exact);
 }
 
+
+ZonotopeBatch NeuralNetwork::backprop_zonotope_batch(const Tensor &c, const Tensor &G,
+                                                     const Tensor &grad_c, const Tensor &grad_gen,
+                                                     const Tensor &grad_dr,
+                                                     const ZonotopeBatchOptions &options,
+                                                     bool exact,
+                                                     WeightGradients &weights) const {
+    detail::Entry entry;
+    CORA_CHECK(is_dense() && is_chain(), Error::not_supported, [] {
+        return std::string("backprop_zonotope_batch with weights: the layers must be a dense chain");
+    });
+    CORA_CHECK(
+        c.ndim() == 2 && G.ndim() == 3 && c.shape()[1] == input_dim() &&
+            G.shape()[2] == input_dim() && G.shape()[0] == c.shape()[0],
+        Error::dimension_mismatch, [&] {
+            return "backprop_zonotope_batch: the input sets are (B, n) and (B, q, n) with n = " +
+                   std::to_string(input_dim()) + ", not " + shape_text(c.shape()) + " and " +
+                   shape_text(G.shape());
+        });
+    // the forward pass, recorded
+    ZonoNet zono = priv_batch_net(*this, G.shape()[1], options);
+    zono.record_inputs = true;
+    const ZonoPropagation out = zono.forward(c, Tensor(), G, Tensor(), nullptr, true);
+    // the gradients are those of the output's center, generators and radius
+    CORA_CHECK(grad_c.shape() == out.c.shape() && grad_gen.shape() == out.G.shape() &&
+                   (!grad_dr.defined() || (out.dr.defined() && grad_dr.shape() == out.dr.shape())),
+               Error::dimension_mismatch, [&] {
+                   return "backprop_zonotope_batch: the output's gradients are " +
+                          shape_text(out.c.shape()) + " and " + shape_text(out.G.shape()) +
+                          " (and the radius's, if an error has no generator), got " +
+                          shape_text(grad_c.shape()) + " and " + shape_text(grad_gen.shape());
+               });
+    // a radius without a gradient has gradient 0
+    const Tensor g_dr =
+        out.dr.defined() ? (grad_dr.defined() ? grad_dr : out.dr.zeros_like()) : Tensor();
+    return priv_backprop_set(out, zono, grad_c, grad_gen, g_dr, exact, &weights);
+}
+
 } // namespace cora
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //
