@@ -20,7 +20,7 @@
 // CORA authors: Lukas Koller, Tobias Ladner
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   23-November-2026
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "nn/neural_network/private/priv_zono_batch.h"
@@ -164,15 +164,21 @@ struct LineJacobian {
 };
 
 /// A ReLU's line (both methods): exact outside the crossing, else m = u / (u - l) and the offset
-/// and radius -u l / (2 (u - l)).
+/// and radius -u l / (2 (u - l)). With w = u - l, p = u / w and n = -l / w (both in [0, 1]):
+/// dm/dl = p / w, dm/du = n / w, do/dl = -p^2 / 2, do/du = n^2 / 2. Written in p and n, no w^2
+/// appears: it underflows in float32 for w below 1e-19 (an almost point set), which gave 0 / 0.
+/// w is floored at the dtype's least normal (kTiny is 0 in float32), so 1 / w stays finite.
 LineJacobian aux_relu_jacobian(const Tensor &l, const Tensor &u) {
     const Tensor zero = l.zeros_like();
     const Tensor cross = u.greater(zero).multiply(l.less(zero));
-    const Tensor w2 = (u - l).maximum(numerics::kTiny).square();
-    const Tensor m_l = Tensor::where(cross, u.divide(w2), zero);
-    const Tensor m_u = Tensor::where(cross, l.negative().divide(w2), zero);
-    const Tensor o_l = Tensor::where(cross, u.square().divide(w2) * -0.5, zero);
-    const Tensor o_u = Tensor::where(cross, l.square().divide(w2) * 0.5, zero);
+    const double least = l.dtype() == DType::float32 ? double(std::numeric_limits<float>::min())
+                                                     : std::numeric_limits<double>::min();
+    const Tensor w = Tensor::where(cross, u - l, l.ones_like()).maximum(least);
+    const Tensor p = u.divide(w), n = l.negative().divide(w);
+    const Tensor m_l = Tensor::where(cross, p.divide(w), zero);
+    const Tensor m_u = Tensor::where(cross, n.divide(w), zero);
+    const Tensor o_l = Tensor::where(cross, p.square() * -0.5, zero);
+    const Tensor o_u = Tensor::where(cross, n.square() * 0.5, zero);
     return {m_l, m_u, o_l, o_u, o_l, o_u};
 }
 

@@ -15,7 +15,7 @@
 // CORA authors: Lukas Koller
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cora/nn/train/custom_backward.h"
@@ -214,6 +214,47 @@ int main() {
             // CORA's held softmax target is not seen by finite differences: lambda 0
             trades.lambda = 0.0;
             check(aux_fd_gap(nn, trades, x, t) < 1e-6, "trades (clean part): FD" + how + at);
+        }
+
+        // an almost point set in float32: a ReLU neuron that crosses 0 on a width of 2e-26 (its
+        // squared width underflows); the exact custom pass is finite and autograd's
+        for (const bool single : {true, false}) {
+            const auto o = torch::TensorOptions()
+                               .dtype(single ? torch::kFloat32 : torch::kFloat64)
+                               .device(torch::Device(device));
+            const std::string dt = single ? " (float32)" : " (float64)";
+            const NeuralNetwork tiny(
+                {{from_torch(torch::tensor({{1.0}, {2.0}}, o)), from_torch(torch::zeros({2}, o))},
+                 {from_torch(torch::tensor({{1.0, -1.0}}, o)), from_torch(torch::zeros({1}, o))}},
+                {Activation::relu, Activation::identity});
+            const torch::Tensor c = torch::full({1, 1}, 5e-27, o),
+                                G = torch::full({1, 1, 1}, 1e-26, o);
+            std::vector<std::vector<torch::Tensor>> grads;
+            for (const bool custom : {false, true}) {
+                auto p = tt::parameters(tiny);
+                torch::Tensor cg = c.clone().set_requires_grad(true),
+                              Gg = G.clone().set_requires_grad(true);
+                const NeuralNetwork on = tt::on(tiny, p);
+                const ZonotopeBatch Y =
+                    custom ? evaluate_zonotope_batch_custom(on, from_torch(cg), from_torch(Gg), {},
+                                                            true)
+                           : on.evaluate_zonotope_batch(from_torch(cg), from_torch(Gg));
+                (to_torch(Y.c).sum() + to_torch(Y.G).sum()).backward();
+                // the weights' and the set's gradients
+                std::vector<torch::Tensor> g{cg.grad(), Gg.grad()};
+                for (const torch::Tensor &q : p) g.push_back(q.grad());
+                grads.push_back(g);
+            }
+            bool finite = true;
+            double gap = 0.0;
+            for (std::size_t k = 0; k < grads[1].size(); ++k) {
+                finite = finite && torch::isfinite(grads[1][k]).all().item<bool>();
+                gap = std::max(gap, aux_max_diff(grads[0][k].to(torch::kDouble),
+                                                 grads[1][k].to(torch::kDouble)));
+            }
+            check(finite, "custom zonotope pass (exact): finite at an almost point set" + dt + at);
+            check(gap < 1e-6,
+                  "custom zonotope pass (exact): autograd's at an almost point set" + dt + at);
         }
     }
     return test::finish("train gradients (libtorch)");

@@ -212,7 +212,11 @@ the default of `SetPropagation` stays autograd) and the weights 0.003 and 0.0003
 
 Two defects of the library came out of this and are fixed: ReLU's autograd gradient at a point set was 0 / 0 in float32
 (the denominator 1e-300 underflows), and the size term of a collapsed set (radius below 1e-30) could overflow. Set-based
-runs had produced NaN weights; with the first fix they no longer do.
+runs had produced NaN weights; with the first fix they no longer do. The same 0 / 0 was in CORA's exact backward pass
+(`custom_backward`, `exact_backprop`): the derivatives of a crossing ReLU's line divided by the squared width of its
+bounds, which underflows in float32 below a width of about 1e-19 (a critic neuron at an action set that the saturated
+tanh of the actor has collapsed), so the actor's weights became NaN in about 40% of the NAV runs with a size weight;
+the derivatives are now written in u / (u - l) and -l / (u - l), with no square of the width.
 
 ## Examples and tests
 
