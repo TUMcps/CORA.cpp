@@ -6,15 +6,16 @@
 // (OptimizerOptions): the learning rate, the momentum or the moment decays, the weight decay lambda
 // (coupled L2) and amsgrad. TrainOptions adds the learning rate's decay after the epochs of
 // lr_decay_epoch and the clipping of the gradients' norm. The optimizers are also usable on their
-// own (make_optimizer).
+// own (make_optimizer). The argument names the device ("cuda", "cuda:1" or "cpu"; default CUDA if
+// there is one), where the network and the data are moved before training.
 //
-// Syntax:   build/examples/cpp/example_neural_network_train_04_optimizers
+// Syntax:   build/examples/cpp/example_neural_network_train_04_optimizers [device]
 // Outputs:  the final training loss of each configuration
 // See also: example_neural_network_train_02_methods, cora/nn/train/optimizer.h
 //
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cora/nn/train/optimizer.h"
@@ -61,7 +62,7 @@ NeuralNetwork new_network() {
 double certified(const NeuralNetwork &net, const torch::Tensor &x, const torch::Tensor &t,
                  double eps) {
     const torch::Tensor G =
-        (eps * torch::eye(2, torch::kDouble)).expand({x.size(0), 2, 2}).contiguous();
+        (eps * torch::eye(2, x.options())).expand({x.size(0), 2, 2}).contiguous();
     const torch::Tensor direction = (t.flip(1) - t).contiguous();
     const Zonotope Y = net.evaluate(Zonotope(from_torch(x), from_torch(G)));
     return (to_torch(Y.support_function(from_torch(direction))).flatten() < 0)
@@ -80,14 +81,23 @@ double accuracy(const NeuralNetwork &net, const torch::Tensor &x, const torch::T
 
 // ===========================================  MAIN  =========================================== //
 
-int main() {
+int main(int argc, char **argv) {
     const BackendScope backend_scope("torch");
     torch::manual_seed(1);
 
+    // the device: the argument, else CUDA if there is one
+    std::string device = argc > 1 ? argv[1] : (torch::cuda::is_available() ? "cuda" : "cpu");
+    if (device.rfind("cuda", 0) == 0 && !torch::cuda::is_available()) {
+        std::cout << "no GPU: running on the CPU\n";
+        device = "cpu";
+    }
+
     // Data ----------------------------------------------------------------------------------------
 
-    const auto [x, t] = problem(300);
-    const NeuralNetwork net = new_network();
+    // drawn on the CPU (the same values on every device), then moved to the device
+    const auto [x_cpu, t_cpu] = problem(300);
+    const torch::Tensor x = x_cpu.to(torch_device(device)), t = t_cpu.to(torch_device(device));
+    const NeuralNetwork net = new_network().to(DType::float64, device);
 
     // Training ------------------------------------------------------------------------------------
 
