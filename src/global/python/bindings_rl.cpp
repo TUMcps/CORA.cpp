@@ -255,6 +255,7 @@ py::dict aux_benchmark(const BenchmarkResult &r) {
     py::dict d;
     d["reach"] = r.reach;
     d["reward"] = r.reward;
+    d["failed"] = r.failed;
     d["reward_adv_naive"] = r.reward_adv_naive;
     d["reward_adv_grad"] = r.reward_adv_grad;
     return d;
@@ -344,11 +345,11 @@ void bind_rl(py::module_ &m) {
                int64_t step_number) {
                 // the set step, with its reach as a result
                 const SetStep s = env.step_set(state, action, step_number);
-                return py::make_tuple(s.state, s.reward, s.done, s.reach);
+                return py::make_tuple(s.state, s.reward, s.done, s.reach, s.failed);
             },
             py::arg("state"), py::arg("action"), py::arg("step_number") = 1,
             "The reachable set of a control step from the set of states with the set of actions: "
-            "(next states, reward, done, ReachSet)")
+            "(next states, reward, done, ReachSet, failed: the reachability analysis failed)")
         .def(
             "initial_set",
             [](const CtrlEnvironment &env, const std::string &initial) {
@@ -586,6 +587,7 @@ void bind_rl(py::module_ &m) {
             d["labels"] = c.labels;
             d["perturbation"] = c.perturbation;
             d["reward"] = c.reward;
+            d["failed"] = c.failed;
             d["reward_adv_naive"] = c.reward_adv_naive;
             d["reward_adv_grad"] = c.reward_adv_grad;
             return d;

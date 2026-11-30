@@ -8,8 +8,9 @@ omega 0.5) from the same initial networks, then both are evaluated against pertu
 observation: the lower bound of the return from the reachable sets of the closed loop, and the returns
 under the naive and the gradient attack of Pattanaik et al. The default is a short run (60 episodes,
 smaller networks); --paper runs the 300 episodes and the networks of CORA's example; --device cuda trains
-on the GPU; --save writes the training curves. A lower bound of -1e8 is CORA's reward of a step whose
-reachable set could not be computed.
+on the GPU; --save writes the training curves. Where the reachability analysis of the closed loop fails
+(the linearization error explodes for the perturbed observations), the lower bound reads "failed"
+instead of CORA's reward -1e8 of such a step.
 
 Syntax:   PYTHONPATH=build python examples/python/example_neural_network_rl_02_pendulum.py [--paper] [--device cuda] [--save FILE]
 Outputs:  the training returns, per perturbation and agent the lower bound and the attacked returns
@@ -77,11 +78,9 @@ env = CtrlEnvironment(plant, reward, collision, [-math.pi, 0.0], [math.pi, 0.0],
 
 
 def glorot_network(sizes, activations, seed):
-    """Dense layers with Glorot-uniform weights and zero biases (the default of MATLAB's networks)."""
-    generator = torch.Generator().manual_seed(seed)
-    layers = [((2 * torch.rand(o, i, generator=generator) - 1) * (6 / (i + o)) ** 0.5, torch.zeros(o))
-              for i, o in zip(sizes[:-1], sizes[1:], strict=True)]
-    return NeuralNetwork(layers, activations)
+    """Dense layers with CORA's glorot initialization (zero biases), as the C++ example's."""
+    layers = [(torch.zeros(o, i), torch.zeros(o)) for i, o in zip(sizes[:-1], sizes[1:], strict=True)]
+    return NeuralNetwork(layers, activations).init_weights("glorot", seed)
 
 
 actor = glorot_network([2, *widths, 1], ["relu", "relu", "tanh"], 1)
@@ -108,7 +107,8 @@ table = compare_agents(list(agents.values()), env, epsilons)
 print(f"\n{'agent':<6} {'epsilon':>7} {'lower bound':>12} {'naive attack':>12} {'grad attack':>12}")
 for k, name in enumerate(agents):
     for e, epsilon in enumerate(epsilons):
-        print(f"{name:<6} {epsilon:7.2f} {table['reward'][k][e]:12.2f} {table['reward_adv_naive'][k][e]:12.2f} "
+        bound = "failed" if table["failed"][k][e] else f"{table['reward'][k][e]:.2f}"
+        print(f"{name:<6} {epsilon:7.2f} {bound:>12} {table['reward_adv_naive'][k][e]:12.2f} "
               f"{table['reward_adv_grad'][k][e]:12.2f}")
 
 # Visualization ------------------------------------------------------------------------------------

@@ -279,9 +279,9 @@ class Environments(unittest.TestCase):
 
         def set_reward(R):
             last = R.time_point[-1]
-            return -max(
-                abs(float(last.support_function(weights))), abs(float(last.support_function(-weights)))
-            )
+            # the directions on the device of the sets
+            d = weights.to(last.center.device)
+            return -max(abs(float(last.support_function(d))), abs(float(last.support_function(-d))))
 
         # the reach of the plant for the set-valued step
         env = self.env(initial="inf", set_reward=set_reward, set_collision=lambda R: False)
@@ -293,17 +293,31 @@ class Environments(unittest.TestCase):
             torch.tensor([1.0], dtype=torch.float64), torch.zeros(0, 1, dtype=torch.float64)
         )
         # one set-valued step from the initial set
-        next_state, reward, done, reach = env.step_set(state, action, 1)
+        next_state, reward, done, reach, failed = env.step_set(state, action, 1)
+        self.assertFalse(failed)
         self.assertEqual(next_state.dim, 2)
         self.assertLess(reward, 0)
         self.assertFalse(done)
+        # a plant that blows up: the reach fails, CORA's reward -1e8 and the end of the episode, flagged
+        blowup = cora.NonlinearSys(
+            lambda x, u: [10 * x[1] * x[1] * x[0] + u[0], 50 * x[0] * x[0] * x[1]], 2, 1
+        )
+        bad = cora.CtrlEnvironment(
+            blowup, lambda x, t: -x[:, -1, 0].abs(), lambda x: x[:, :, 0] > 1e9, [-3.0, -3.0], [3.0, 3.0],
+            dt=0.5, time_step=0.25, max_step=0.25, max_steps=3, set_reward=lambda R: -1.0,
+            set_collision=lambda R: False,
+        )
+        wide = cora.Zonotope(torch.zeros(2, dtype=torch.float64), 3 * torch.eye(2, dtype=torch.float64))
+        _, bad_reward, bad_done, _, bad_failed = bad.step_set(wide, action, 1)
+        self.assertEqual((bad_reward, bad_done, bad_failed), (-1e8, True, True))
         zero = agent.benchmark(env, 0.0)
         big = agent.benchmark(env, 0.3)
         self.assertLessEqual(big["reward"], zero["reward"] + 1e-6)
-        self.assertEqual(set(zero), {"reach", "reward", "reward_adv_naive", "reward_adv_grad"})
+        self.assertEqual(set(zero), {"reach", "reward", "failed", "reward_adv_naive", "reward_adv_grad"})
         table = cora.compare_agents([agent], env, [0.0, 0.1])
         self.assertEqual(table["labels"], ["PA-PC"])
         self.assertAlmostEqual(table["reward"][0][0], zero["reward"], places=9)
+        self.assertEqual(table["failed"], [[False, False]])
 
 
 class Buffer(unittest.TestCase):

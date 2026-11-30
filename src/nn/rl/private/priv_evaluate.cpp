@@ -127,6 +127,7 @@ BenchmarkResult benchmark(const Agent &agent, CtrlEnvironment &env, double pertu
                               from_torch(to_torch(Y.G).squeeze(0)));
         SetStep s = env.step_set(state, action, step);
         out.reward += s.reward;
+        out.failed = out.failed || s.failed;
         out.reach.time_interval.insert(out.reach.time_interval.end(), s.reach.time_interval.begin(),
                                        s.reach.time_interval.end());
         out.reach.time_point.insert(out.reach.time_point.end(), s.reach.time_point.begin(),
@@ -180,18 +181,22 @@ std::string agent_label(const Agent &agent) {
 
 Comparison compare_agents(const std::vector<const Agent *> &agents, CtrlEnvironment &env,
                           const std::vector<double> &perturbation, EnvOptions::Initial initial) {
+    // every agent against every perturbation
     Comparison out;
     out.perturbation = perturbation;
     for (const Agent *agent : agents) {
         out.labels.push_back(agent_label(*agent));
         std::vector<double> reward, naive, grad;
+        std::vector<bool> failed;
         for (const double epsilon : perturbation) {
             const BenchmarkResult r = benchmark(*agent, env, epsilon, initial);
             reward.push_back(r.reward);
+            failed.push_back(r.failed);
             naive.push_back(r.reward_adv_naive);
             grad.push_back(r.reward_adv_grad);
         }
         out.reward.push_back(reward);
+        out.failed.push_back(failed);
         out.reward_adv_naive.push_back(naive);
         out.reward_adv_grad.push_back(grad);
     }

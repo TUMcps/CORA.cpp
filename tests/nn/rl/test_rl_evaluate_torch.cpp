@@ -164,6 +164,8 @@ int main() {
         check(c.labels.size() == 2 && c.reward.size() == 2 && c.reward[1].size() == 2 &&
                   std::abs(c.reward[0][0] - zero.reward) < 1e-9,
               "the comparison runs every agent and perturbation");
+        check(c.failed.size() == 2 && !c.failed[0][0] && !c.failed[1][1] && !zero.failed,
+              "a reach that succeeds is not flagged as failed");
         DdpgAgent point2(aux_actor(device, 7), aux_critic(device), DdpgOptions{});
         RlHistory h1, h2;
         h1.reward = {-4.0, -2.0}, h1.q0 = {1.0, 2.0};

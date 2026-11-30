@@ -8,6 +8,8 @@ controller, and the shipped network of Wendl et al. (set-trained) is verified as
 The seed 9 was chosen to show the difference: over the seeds 1 to 40 the set-based agent was
 verified in 1 (this one) and the point-based in 5 (docs/nn_rl.md has the rates and why). --paper
 trains longer and verifies deeper; --device cuda trains on the GPU.
+The seed-9 verdicts are from the CPU: on CUDA the runs differ, as RL amplifies last-bit floating point
+differences between devices (seed 9 gave PA-PC 9.07 and SA-SC -13.02 there, both falsified).
 
 Syntax:   PYTHONPATH=build python example_neural_network_rl_04_nav.py [--paper] [--seed 9]
 Outputs:  per agent the return, the verdict, the training and the verification time

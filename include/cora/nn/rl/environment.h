@@ -108,12 +108,14 @@ struct EnvOptions {
 };
 
 /// The result of a set-valued step: the zonotope of the next states, the reward, the end of the
-/// episode, and the reachable set of the step (the states and the action).
+/// episode, and the reachable set of the step (the states and the action). `failed`: the
+/// reachability analysis of the step failed (CORA's reward -1e8, the end of the episode).
 struct SetStep {
     Zonotope state;
     double reward = 0.0;
     bool done = false;
     ReachSet reach;
+    bool failed = false;
 };
 
 

@@ -154,6 +154,10 @@ seeds 1 to 40 the set-based agent was verified once (seed 9) and the point-based
 a verifiable controller more likely here; the example shows that it can, and what the pipeline costs. The shipped
 network of the paper is verified in 0.1 s.
 
+The numbers of seed 9 are from the CPU. On CUDA the runs differ, because RL amplifies last-bit floating point differences
+between devices: seed 9 gave 9.07 (point-based) and -13.02 (set-based) there, both falsified. The rates above are the
+honest ones for a sweep.
+
 ### Why set-based training fails here, and what helps
 
 The setup of the paper was taken from the authors' script `benchmark_rl_agentDDPG_NavTask.m`

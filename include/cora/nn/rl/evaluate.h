@@ -43,6 +43,8 @@ namespace cora {
 struct BenchmarkResult {
     ReachSet reach;
     double reward = 0.0, reward_adv_naive = 0.0, reward_adv_grad = 0.0;
+    /// the reachability analysis of a step failed: `reward` then holds CORA's -1e8 of that step
+    bool failed = false;
 };
 
 /// The three evaluations of the agent against the perturbation, from the initial states `initial`.
@@ -53,11 +55,13 @@ BenchmarkResult benchmark(const Agent &agent, CtrlEnvironment &env, double pertu
 /// SA-SC-omega=0, SA-SC-omega=0.5 (point or set actor, point or set critic).
 std::string agent_label(const Agent &agent);
 
-/// The rewards [agent][perturbation] of the three evaluations.
+/// The rewards [agent][perturbation] of the three evaluations, and whether the reachability
+/// analysis of the first failed there (then its reward holds CORA's -1e8: report it apart).
 struct Comparison {
     std::vector<std::string> labels;
     std::vector<double> perturbation;
     std::vector<std::vector<double>> reward, reward_adv_naive, reward_adv_grad;
+    std::vector<std::vector<bool>> failed;
 };
 Comparison compare_agents(const std::vector<const Agent *> &agents, CtrlEnvironment &env,
                           const std::vector<double> &perturbation,

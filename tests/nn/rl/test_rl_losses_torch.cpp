@@ -242,12 +242,12 @@ int main() {
                           aux_fd(actor, with_point_critic)) < 1e-6,
                   "the gradient of the set-based actor's loss with a point critic matches finite "
                   "differences");
-            // set-based against a set critic: minus the value, (1 - omega) eta / scale of the size
-            // of the value set and omega eta / scale of that of the actions, exactly differentiated
+            // set-based actor against a set critic: minus the value plus the two weighed sizes
             const SetCritic set_critic{0.01, autograd};
             const double scale = p.noise.scale(), s1 = (1 - set.omega) * set.eta / scale,
                          k = set.eta * set.omega / scale;
             const torch::Tensor G0 = noise_generators(p.noise, 2, 5, options);
+            // the objective written out with autograd-differentiable pieces
             const auto objective = [&] {
                 const SetValue A = evaluate_set(actor->network(), state, G0, autograd);
                 const torch::Tensor Gc = torch::cat({pad_generators(G0, A.G.size(1)), A.G}, 2);

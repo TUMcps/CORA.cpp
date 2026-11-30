@@ -224,13 +224,14 @@ SetStep CtrlEnvironment::step_set(const Zonotope &state, const Zonotope &action,
     problem.t_final = options_.dt;
     alg::Linearization alg = options_.reach;
     alg.time_step = options_.time_step;
-    SetStep out{state, 0.0, false, {}};
+    SetStep out{state, 0.0, false, {}, false};
     try {
         out.reach = closed_loop_.reach(problem, alg);
     } catch (const Error &) {
         // the sets of the step cannot be computed: CORA's reward -1e8 and the end of the episode
         out.reward = -1e8;
         out.done = true;
+        out.failed = true;
         return out;
     }
     out.reward = set_reward_(out.reach);

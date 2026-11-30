@@ -74,11 +74,9 @@ env = CtrlEnvironment(plant, reward, collision, [-4.0, 0.0], [4.0, 0.0], initial
 
 
 def glorot_network(sizes, activations, seed):
-    """Dense layers with Glorot-uniform weights and zero biases (the default of MATLAB's networks)."""
-    generator = torch.Generator().manual_seed(seed)
-    layers = [((2 * torch.rand(o, i, generator=generator) - 1) * (6 / (i + o)) ** 0.5, torch.zeros(o))
-              for i, o in zip(sizes[:-1], sizes[1:], strict=True)]
-    return NeuralNetwork(layers, activations)
+    """Dense layers with CORA's glorot initialization (zero biases), as the C++ example's."""
+    layers = [(torch.zeros(o, i), torch.zeros(o)) for i, o in zip(sizes[:-1], sizes[1:], strict=True)]
+    return NeuralNetwork(layers, activations).init_weights("glorot", seed)
 
 
 actor = glorot_network([2, *widths, 1], ["relu", "relu", "tanh"], 1)

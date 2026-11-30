@@ -8,7 +8,9 @@
 // evaluated against perturbations of the observation: the lower bound of the return from the
 // reachable sets of the closed loop, and the returns under the naive and the gradient attack of
 // Pattanaik et al. The default is a short run (60 episodes, smaller networks); --paper runs the 300
-// episodes and the networks of CORA's example. --device cuda trains on the GPU.
+// episodes and the networks of CORA's example. --device cuda trains on the GPU. Where the
+// reachability analysis of the closed loop fails (the linearization error explodes for the
+// perturbed observations), the lower bound reads "failed" instead of CORA's reward -1e8.
 //
 // Syntax:   build/examples/cpp/example_neural_network_rl_02_pendulum [--paper] [--device cuda]
 // Outputs:  the returns, and the lower bound and attacked returns per perturbation
@@ -154,9 +156,13 @@ int main(int argc, char **argv) {
     std::printf("\n%-6s %7s %12s %12s %12s\n", "agent", "epsilon", "lower bound", "naive attack",
                 "grad attack");
     for (std::size_t k = 0; k < c.labels.size(); ++k)
-        for (std::size_t e = 0; e < epsilons.size(); ++e)
-            std::printf("%-6s %7.2f %12.2f %12.2f %12.2f\n", c.labels[k].c_str(), epsilons[e],
-                        c.reward[k][e], c.reward_adv_naive[k][e], c.reward_adv_grad[k][e]);
+        for (std::size_t e = 0; e < epsilons.size(); ++e) {
+            // a failed reachability analysis is reported, not averaged in as CORA's -1e8
+            char bound[32] = "failed";
+            if (!c.failed[k][e]) std::snprintf(bound, sizeof bound, "%.2f", c.reward[k][e]);
+            std::printf("%-6s %7.2f %12s %12.2f %12.2f\n", c.labels[k].c_str(), epsilons[e], bound,
+                        c.reward_adv_naive[k][e], c.reward_adv_grad[k][e]);
+        }
 
     // example completed
     return 0;
