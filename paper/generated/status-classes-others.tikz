@@ -86,8 +86,7 @@
 \node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:35,10) {100\%\hspace{0.8em}\textcolor{black!40}{+8}};
 \begin{scope}\clip([yshift=-2.5pt]axis cs:0,11) [rounded corners=1.25pt] -- ([yshift=-2.5pt]axis cs:30,11) -- ([yshift=2.5pt]axis cs:30,11) [sharp corners] -- ([yshift=2.5pt]axis cs:0,11) -- cycle;
 \fill[CORAcolorReachSet] ([yshift=-2.5pt]axis cs:0,11) rectangle ([yshift=2.5pt]axis cs:27,11);
-\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-2.5pt]axis cs:27,11) rectangle ([yshift=2.5pt]axis cs:28,11);
-\fill[CORAcolorReachSet2] ([yshift=-2.5pt]axis cs:28,11) rectangle ([yshift=2.5pt]axis cs:30,11);
+\fill[CORAcolorReachSet!50!CORAcolorReachSet2] ([yshift=-2.5pt]axis cs:27,11) rectangle ([yshift=2.5pt]axis cs:30,11);
 \end{scope}
 \draw[black, line width=0.2pt] ([yshift=-2.5pt]axis cs:0,11) [rounded corners=1.25pt] -- ([yshift=-2.5pt]axis cs:30,11) -- ([yshift=2.5pt]axis cs:30,11) [sharp corners] -- ([yshift=2.5pt]axis cs:0,11) -- cycle;
 \node[anchor=west, font=\ttfamily\scriptsize, inner sep=3pt] at (axis cs:30,11) {90\%\hspace{0.8em}\textcolor{black!40}{+31}};
@@ -106,7 +105,7 @@
 \node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:6.5,8) {11};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:17.5,10) {35};
 \node[font=\ttfamily\scriptsize, text=white, inner sep=0pt] at (axis cs:13.5,11) {27};
-\node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:29,11) {2};
+\node[font=\ttfamily\scriptsize, text=black, inner sep=0pt] at (axis cs:28.5,11) {3};
 \end{axis}
 
 \node[anchor=north, yshift=-1ex] at (current bounding box.south) {\ref*{classlegendothers}};
