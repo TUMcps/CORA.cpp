@@ -195,15 +195,17 @@ RlLoss actor_loss(const NeuralNetwork &actor, const NeuralNetwork &critic,
         const torch::Tensor vol = vol_a / scale;
         return {center + set_actor->eta * vol, center, vol};
     }
-    // the value set of the action set: the generators' gradient is (1 - omega) eta / scale of it
+    // the value set of the action set: its size enters with (1 - omega) eta / scale, the actor's
+    // own with omega eta / scale: autograd differentiates this sum exactly (CORA's held lines have
+    // no gradient of the size through the action's center; its exact_backprop weighs that part by
+    // 1)
     const double s = (1.0 - set_actor->omega) * set_actor->eta / scale;
-    const torch::Tensor Gs = s * A.G + (1.0 - s) * A.G.detach();
-    const torch::Tensor G = torch::cat({pad_generators(G0, A.G.size(1)), Gs}, 2);
+    const torch::Tensor G = torch::cat({pad_generators(G0, A.G.size(1)), A.G}, 2);
     const SetValue Q =
         evaluate_set(critic, torch::cat({state, A.c}, 1), G, set_critic->propagation);
     const torch::Tensor center = -Q.c.mean();
     const torch::Tensor total =
-        center + volume_loss(Q.G) + set_actor->eta * set_actor->omega / scale * vol_a;
+        center + s * volume_loss(Q.G) + set_actor->eta * set_actor->omega / scale * vol_a;
     return {total, center, vol_a / scale};
 }
 

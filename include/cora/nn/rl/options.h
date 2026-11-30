@@ -135,6 +135,8 @@ struct AgentOptions {
     uint64_t seed = 1;       ///< exploration, replay sampling, attacks: seeded CPU generators
     std::string device = ""; ///< "cpu", "cuda", "cuda:1"; empty: where the actor's network is
     int threads = 1; ///< intra-op threads of an update on the CPU (small tensors); 0: torch's own
+    int ramp_episodes =
+        0; ///< the weights of the sizes of the sets grow linearly from 0 over this many episodes
 
     void validate() const;
 };

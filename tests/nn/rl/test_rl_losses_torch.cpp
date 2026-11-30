@@ -83,14 +83,6 @@ double aux_gap(const std::vector<torch::Tensor> &a, const std::vector<torch::Ten
     return gap;
 }
 
-/// a + scale b of lists of tensors.
-std::vector<torch::Tensor> aux_combine(const std::vector<torch::Tensor> &a,
-                                       const std::vector<torch::Tensor> &b, double scale) {
-    std::vector<torch::Tensor> out;
-    for (std::size_t i = 0; i < a.size(); ++i) out.push_back(a[i] + scale * b[i]);
-    return out;
-}
-
 /// The batch of a problem: states, actions of the actor's set, rewards, flags.
 struct Problem {
     NeuralNetwork actor_nn, critic_nn;
@@ -250,44 +242,28 @@ int main() {
                           aux_fd(actor, with_point_critic)) < 1e-6,
                   "the gradient of the set-based actor's loss with a point critic matches finite "
                   "differences");
-            // set-based against a set critic: CORA's combination of the three gradients
+            // set-based against a set critic: minus the value, (1 - omega) eta / scale of the size
+            // of the value set and omega eta / scale of that of the actions, exactly differentiated
             const SetCritic set_critic{0.01, autograd};
             const double scale = p.noise.scale(), s1 = (1 - set.omega) * set.eta / scale,
                          k = set.eta * set.omega / scale;
             const torch::Tensor G0 = noise_generators(p.noise, 2, 5, options);
-            const torch::Tensor c0 = evaluate_set(actor->network(), state, G0, autograd).c.detach(),
-                                Ga0 =
-                                    evaluate_set(actor->network(), state, G0, autograd).G.detach();
-            // the critic's loss L(c, G), with c or G from the current weights and the other held
-            const auto L = [&](const torch::Tensor &c, const torch::Tensor &Ga) {
-                const torch::Tensor Gc = torch::cat({pad_generators(G0, Ga.size(1)), Ga}, 2);
+            const auto objective = [&] {
+                const SetValue A = evaluate_set(actor->network(), state, G0, autograd);
+                const torch::Tensor Gc = torch::cat({pad_generators(G0, A.G.size(1)), A.G}, 2);
                 const SetValue Q =
-                    evaluate_set(critic->network(), torch::cat({state, c}, 1), Gc, autograd);
-                return -Q.c.mean() + volume_loss(Q.G);
+                    evaluate_set(critic->network(), torch::cat({state, A.c}, 1), Gc, autograd);
+                return -Q.c.mean() + s1 * volume_loss(Q.G) + k * volume_loss(A.G);
             };
-            const auto through_c = [&] {
-                return L(evaluate_set(actor->network(), state, G0, autograd).c, Ga0);
-            };
-            // the same through the generators
-            const auto through_G = [&] {
-                return L(c0, evaluate_set(actor->network(), state, G0, autograd).G);
-            };
-            const auto size = [&] {
-                return volume_loss(evaluate_set(actor->network(), state, G0, autograd).G);
-            };
-            const std::vector<torch::Tensor> expected =
-                aux_combine(aux_combine(aux_fd(actor, through_c), aux_fd(actor, through_G), s1),
-                            aux_fd(actor, size), k);
             const auto both = [&] {
                 return actor_loss(actor->network(), critic->network(), state, p.noise, set,
                                   set_critic)
                     .total;
             };
-            const double gap = aux_gap(aux_autograd(actor, both), expected);
-            check(
-                gap < 1e-5,
-                "the set-based actor's gradient against a set critic is CORA's combination, gap " +
-                    std::to_string(gap));
+            const double gap = aux_gap(aux_autograd(actor, both), aux_fd(actor, objective));
+            check(gap < 1e-5, "the set-based actor's gradient against a set critic is that of its "
+                              "objective, gap " +
+                                  std::to_string(gap));
         }
 
         // the attacks

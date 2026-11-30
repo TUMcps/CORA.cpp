@@ -133,6 +133,7 @@ Options aux_agent_options(const py::kwargs &kwargs, const std::string &who) {
     k.number("seed", o.seed);
     k.number("device", o.device);
     k.number("threads", o.threads);
+    k.number("ramp_episodes", o.ramp_episodes);
     if (auto v = k.take("noise")) {
         if (py::isinstance<py::float_>(*v) || py::isinstance<py::int_>(*v)) {
             o.noise.radius = v->cast<double>();
@@ -548,7 +549,7 @@ void bind_rl(py::module_ &m) {
             "critic_optim, actor_method ('point'|'set'|'rand'|'extreme'|'naive'|'grad'), "
             "actor_eta, actor_omega, actor_samples, actor_alpha, actor_beta, critic_method "
             "('point'|'set'), critic_eta, poly_method, num_approx_err, approx_error_order, "
-            "custom_backward, exact_backprop, seed, device, threads");
+            "custom_backward, exact_backprop, seed, device, threads, ramp_episodes");
 
     // TD3 has a second critic and the smoothing of the target
     py::class_<Td3Agent, Agent, std::shared_ptr<Td3Agent>>(m, "Td3Agent", "CORA's agentTD3")

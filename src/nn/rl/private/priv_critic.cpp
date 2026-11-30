@@ -47,7 +47,10 @@ torch::Tensor Critic::value_target(const torch::Tensor &state, const torch::Tens
 }
 
 RlLoss Critic::train(const Batch &batch, const torch::Tensor &target, const Noise &noise) {
-    const RlLoss loss = critic_loss(network(), batch, target, noise, options_.method);
+    // the weight of the size of the value set, scaled by the ramp
+    CriticMethod method = options_.method;
+    if (auto *set = std::get_if<SetCritic>(&method)) set->eta *= weight_scale_;
+    const RlLoss loss = critic_loss(network(), batch, target, noise, method);
     optimizer_->zero_grad();
     loss.total.backward();
     optimizer_->step();

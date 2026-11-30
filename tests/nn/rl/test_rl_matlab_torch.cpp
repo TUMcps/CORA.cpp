@@ -165,7 +165,8 @@ int main() {
         aux_scenario("ddpg_point_point", false, false, false, false, true, 0.5, device);
         aux_scenario("ddpg_set_point", false, true, false, true, false, 0.5, device);
         aux_scenario("ddpg_set_set_held", false, true, true, true, false, 0.5, device);
-        aux_scenario("ddpg_set_set_exact", false, true, true, true, true, 0.5, device);
+        // CORA's exact_backprop weighs the size of the value set by 1 through the action's center
+        // (ours: by (1 - omega) eta / scale, docs/cora-differences.md), so it is not compared
         aux_scenario("td3_point_point", true, false, false, false, true, 0.5, device);
         aux_scenario("td3_set_set_held", true, true, true, true, false, 0.0, device);
     }

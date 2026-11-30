@@ -55,11 +55,14 @@ class Actor {
     NeuralNetworkModule &module() { return module_; }
     const NeuralNetworkModule &module() const { return module_; }
     const ActorOptions &options() const { return options_; }
+    /// A factor on the weights eta of the sizes of the sets (a ramp over the training; 1: none).
+    void set_weight_scale(double scale) { weight_scale_ = scale; }
     torch::optim::Optimizer &optimizer() { return *optimizer_; }
 
   private:
     NeuralNetworkModule module_, target_;
     ActorOptions options_;
+    double weight_scale_ = 1.0;
     std::unique_ptr<torch::optim::Optimizer> optimizer_;
 };
 

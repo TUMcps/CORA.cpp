@@ -292,6 +292,13 @@ RlHistory Agent::train(Environment &env, const RlTrainOptions &options, std::ost
     double factor = 1.0;
     if (log) *log << "   Epoch      Time   Actor loss  Critic loss       Reward           Q0\n";
     for (int64_t episode = 1; episode <= options.episodes; ++episode) {
+        // the ramp of the weights of the sizes of the sets
+        const double ramp =
+            options_.ramp_episodes > 0
+                ? std::min(1.0, double(episode - 1) / double(options_.ramp_episodes))
+                : 1.0;
+        actor_->set_weight_scale(ramp);
+        for (auto &critic : critics_) critic->set_weight_scale(ramp);
         // one episode: reset, then act, store and update until all are done
         torch::Tensor obs = env.reset().to(tensor_options_);
         factor = aux_exploration_factor(factor, options_.exploration.decay);
@@ -356,6 +363,9 @@ RlHistory Agent::train(Environment &env, const RlTrainOptions &options, std::ost
         }
     }
     history.train_time = elapsed();
+    // the weights are back to their full size
+    actor_->set_weight_scale(1.0);
+    for (auto &critic : critics_) critic->set_weight_scale(1.0);
     return history;
 }
 

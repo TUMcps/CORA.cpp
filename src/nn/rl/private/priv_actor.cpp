@@ -64,8 +64,11 @@ int64_t Actor::action_generators(const Noise &noise) const {
 }
 
 RlLoss Actor::train(const Critic &critic, const torch::Tensor &state, const Noise &noise) {
-    const RlLoss loss = actor_loss(network(), critic.network(), state, noise, options_.method,
-                                   critic.options().method);
+    // the weights of the sizes of the sets, scaled by the ramp
+    ActorMethod method = options_.method;
+    if (auto *set = std::get_if<SetActor>(&method)) set->eta *= weight_scale_;
+    const RlLoss loss =
+        actor_loss(network(), critic.network(), state, noise, method, critic.options().method);
     // only the actor's parameters are differentiated
     const std::vector<torch::Tensor> params = module_->parameters();
     const std::vector<torch::Tensor> grads =

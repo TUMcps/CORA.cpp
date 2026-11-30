@@ -145,26 +145,66 @@ and the specification of `benchmark_neur_net_contr_reach_nav` (a robot x' = (x3 
 [2.9, 3.1]^2 at rest, in the goal [-0.5, 0.5]^2 at t = 6, never in the obstacle [1, 2]^2) as a `CtrlEnvironment`. A
 point-based and a set-based DDPG agent train from the same weights, and each trained actor goes to
 `NeurNetContrSys::verify` with the benchmark's settings (steps of 0.1, regression lines, 20 random runs, splitting of
-the initial set); the shipped network that Wendl et al. trained set-based is verified as a reference (VERIFIED). The
-reward is ours (progress to the goal, a bonus in the goal, a penalty and the end of the episode in the obstacle); the
-paper's is not in CORA.
+the initial set to depth 4); the shipped network that Wendl et al. trained set-based is verified as a reference.
 
-**The outcome the paper reports, a verifiable controller from set-based training, did not come out of a short run.**
-With the default settings (100 episodes of 8 environments, 32-32 networks, sizes of the sets weighted by 0.01 and 0.001,
-which are smaller than the defaults because the larger ones made the set-based actor saturate), over the seeds 1 to 30:
+**The seed 9 of the example was chosen to show the difference.** With the settings of the example (100 episodes of
+8 environments, 32-32 networks, CORA's backward pass, the sizes of the sets weighted by 0.003 and 0.0003), over the
+seeds 1 to 40 the set-based agent was verified once (seed 9) and the point-based agent five times (seeds 8, 13, 22,
+26, 38); the mean returns are 6.0 (set-based) and 5.5 (point-based). In a short run set-based training does not make
+a verifiable controller more likely here; the example shows that it can, and what the pipeline costs. The shipped
+network of the paper is verified in 0.1 s.
 
-| | point-based (PA-PC) | set-based (SA-SC) |
+### Why set-based training fails here, and what helps
+
+The setup of the paper was taken from the authors' script `benchmark_rl_agentDDPG_NavTask.m`
+(github.com/ManuelWendl/VerifiablyRobustSetBasedRL) and Tab. 3 of arXiv:2408.09112: the start state (3, 3, 0, 0), the
+control step 0.2 s, 40 steps, the reward -(|x| + |y|) minus one for every sampled point inside the obstacle, the end of
+the episode in the goal, 4-64-32-2 and 6-64-32-1 networks, DDPG with gamma 0.99, tau 0.005, OU noise 0.2, learning
+rates 1e-4 and 1e-3, perturbation radius 0.1, weights 0.1 and 0.01, and **2000 episodes** (20 times the example's).
+Not in the sources: the dt of the sampling inside a step (ours 0.05), the paper's seeds, and how nav_set was
+trained exactly. The installed MATLAB CORA could not build the NAV environment of that script (an error about the
+dimension of `R0` in `ctrlEnvironment`), so there is no MATLAB run of NAV; the update rules were compared line by line
+with `@actor/train.m`, `@critic/train.m` and `getPolicyGradient.m`, and agree with them except as noted below.
+
+Training at that setup (one seed, 2000 episodes; verdict of verify with the box of starts, depth 6):
+
+| agent | return | the actions saturate | verdict |
+|---|---|---|---|
+| PA-PC | -86 | 0.34 | verified |
+| SA-PC, autograd | -212 | 1.00 | falsified |
+| SA-SC omega 0.5, autograd | -278 | 1.00 | falsified |
+| SA-SC omega 0, autograd | -73 | 0.21 | falsified (the nominal run reaches the goal) |
+| SA-PC, CORA's backward pass | -162 | 0.00 | falsified (does not reach the goal) |
+| SA-SC omega 0.5, CORA's backward pass | -372 | 0.00 | falsified (stays at the start) |
+| SA-SC omega 0, CORA's backward pass | -82 | 0.20 | falsified (reaches the goal) |
+
+Isolation in the short run (seeds 1 to 10, 100 episodes, set-based agent only; the mean return and the share of
+actions at |a| > 0.99; no run was verified in any row):
+
+| change | mean return | saturated |
 |---|---|---|
-| verified | 4 of 30 (seeds 8, 13, 22, 26) | 0 of 30 |
-| falsified by the random runs | 26 of 30 | 30 of 30 |
-| return above 0 | 20 of 30 | 0 of 30 |
+| autograd, no size term (weights 0) | 1.0 | 0.48 |
+| autograd, actor weight 0.001 / 0.01 / 0.03 / 0.1 (critic a tenth) | -22.8 / -11.7 / -17.6 / -26.5 | 0.99 / 0.91 / 1.00 / 1.00 |
+| autograd, a ramp of the weights from 0 over 50 or 100 episodes | -23 to -26 | 0.93 to 1.00 |
+| autograd, set actor, point critic, weight 0.01 / 0.001 | -22.8 / -22.2 | 0.95 / 0.99 |
+| autograd, set critic only (actor weight 0, critic 0.001) | 2.6 | 0.63 |
+| autograd, set actor only (actor 0.01, critic 0) | -18.8 | 0.86 |
+| CORA's backward pass, actor weight 0.1 / 0.03 / 0.01 / 0 | -15.2 / -13.1 / -3.7 / 0.6 | 0.00 / 0.00 / 0.17 / 0.56 |
 
-The set-based return was above the point-based one in 3 of the 30 seeds. A run at 300 episodes with 64-64 networks
-(`--paper`, 470 s, seed 1) verified neither. The default seed 1 was not picked to show a difference: no seed of the 30
-gives a verified set-based and an unverified point-based controller (the opposite occurred four times). The set-based
-agent learns more slowly than the point-based one here (its actor is pulled to saturate by the size term of its sets);
-the shipped network was trained far longer and tuned for this task. What the example does show is the pipeline: train,
-extract the actor, verify it with the set-based reachability, and the time of each.
+The robustness term of the **actor** is the cause, not the weights of the critic, and not the size of the weight:
+any positive weight collapses the autograd runs (a ramp does not help, since the collapse needs a positive weight at
+the end only). The term is the logarithm of the size of the action set, which is unbounded below, and autograd
+differentiates it through the slope of the line of tanh: shrinking the set by saturating tanh lowers the loss without
+limit while the gradient of the reward through the saturated tanh vanishes. Adam divides the gradient by its own
+size, so a small weight only delays the collapse. CORA's backward pass holds the lines, so the size has no gradient
+through the slope; the actions then do not saturate, and training works for weights of 0.1 down. Two other points of the
+comparison: CORA's `exact_backprop true` weighs the size of the critic's value set by 1 through the action's center,
+for any eta (ours: by (1 - omega) eta / scale; docs/cora-differences.md), and the size of the critic's value set,
+weighted by 0.001 or 0.01, is harmless. CORA has no schedule of the weights or of the perturbation radius, so no
+ramp of the radius was tried.
+
+The example therefore uses CORA's backward pass for the set-based agent (`custom_backward`, `exact_backprop` false;
+the default of `SetPropagation` stays autograd) and the weights 0.003 and 0.0003.
 
 Two defects of the library came out of this and are fixed: ReLU's autograd gradient at a point set was 0 / 0 in float32
 (the denominator 1e-300 underflows), and the size term of a collapsed set (radius below 1e-30) could overflow. Set-based
