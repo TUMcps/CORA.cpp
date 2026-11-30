@@ -125,6 +125,8 @@ inline constexpr double kFradSmoothing = 1e-12;    ///< verify: keeps the F-radi
 inline constexpr double kAdamEpsilon = 1e-8;       ///< verify: Adam's floor of the step's root
 inline constexpr double kHeuristicGradient = 1e-3; ///< verify: CORA's offset of a gradient score
 inline constexpr double kVerifiedMargin = 1e-4;    ///< verify: float32 network vs float64 enclosure
+inline constexpr double kFoldedMargin = 1e-5;      ///< verify: a folded property's margin (mscn)
+inline constexpr double kFoldedMarginTight = 1e-6; ///< verify: nn4sys' folded margin (float64)
 inline constexpr double kInverseFloor = 1e-12;     ///< verify: a heuristic's least input of 1 / x
 inline constexpr double kEmptySide = 1e-6; ///< verify: a split side beyond the box by this is empty
 

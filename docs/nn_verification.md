@@ -338,21 +338,23 @@ vnnlib file ─> cora.vnnlib.Property: cases = input box + union of polytopes {y
   groups gives input generators to at most as many inputs as a case leaves free (`num_init_gens`;
   a fixed input's generator is zero, and the heuristic ranks it last), 10 error slots per layer
   and batches of up to 4096 boxes (`FOLDED_PARTS`): each box is cheap, and there are many.
-  pensieve_big, not folded, goes unknown at 59 s with either the cap or the 10 slots. A property
-  that folds in one group (all cases fix the masks alike, mscn_2048d_dual's cardinality_1_1) is a
-  folded property of one part as well. mscn's outputs come within 4e-5 of the property's bounds
+  pensieve_big, not folded, goes unknown at 59 s with either the cap or the 10 slots. With
+  `fold_one_group` (nn4sys' preset), a property that folds in one group (all cases fix the masks
+  alike, mscn_2048d_dual's cardinality_1_1) is a folded property of one part as well. mscn's outputs come within 4e-5 of the property's bounds
   (cardinality_0_3800: 0.67690 against 0.67695), and mscn_2048d_dual's within 1.04e-5 to 5e-5
   (its min over the box is at `X = 0.9999`, where both copies nearly agree), below the default
   `verified_margin` of 1e-4 and at the old folded 1e-5, so no box there could ever verify. A
-  folded property takes `verified_margin` 1e-6 (`FOLDED_PARTS`), and with it the search in
-  float64 (`dtype`): the bounds are over the float64 network and the outer float64 boxes
+  folded property takes `verified_margin` at most `folded_margin` (default 1e-5, nn4sys' preset
+  1e-6), and with it the search in float64 (`dtype`): the bounds are over the float64 network and the outer float64 boxes
   (`NnProblem::net`), rounded to nearest; float64's rounding of these bounds (n u |W||x| per layer of n = 2048,
   u = 1.1e-16) stays near 1e-10, far under the margin. The margin is also the buffer against the
   float32 graph of the scoring: on 240 boxes of seed 1001's dual instances (201 points each) the
-  float32 and float64 outputs differ by at most 2.6e-7 (measured, not a bound). A folded property
-  also takes the zonotope without error slots under CROWN's backward bound, no slope steps, 8
-  pieces per split and 3 refinement passes (`FOLDED_BOUNDING`); the parts that their share leaves
-  open get a second round in the time the others left. mscn_2048d_dual (seed 1001, A100, real
+  float32 and float64 outputs differ by at most 2.6e-7 (measured, not a bound). With
+  `folded_bounding` a folded property takes the zonotope without error slots under CROWN's
+  backward bound, no slope steps, 8 pieces per split and 3 refinement passes (`FOLDED_BOUNDING`);
+  with `parts_second_round` the parts that their share leaves open get a second round in the time
+  the others left. nn4sys' preset turns all three on; every other preset keeps the defaults, the
+  behaviour before. mscn_2048d_dual (seed 1001, A100, real
   runner): cardinality_1_1, 1_240 and 1_360 unsat in 6, 120 and 156 s of 20, 140 and 160 (all
   unknown before); 1_480 and larger stay unknown (each case needs hundreds of boxes, and the
   folded net computes all 11 rows of a set, 10 of them constant). On 31 sampled nn4sys rows no

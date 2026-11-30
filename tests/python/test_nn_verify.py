@@ -194,16 +194,28 @@ class Verdicts(unittest.TestCase):
         prop = os.path.join(self.dir.name, "mask.vnnlib")
         with open(prop, "w") as out:
             out.write(head + box + "(assert (<= Y[0,0] 100.0))\n")
-        # it lowers and equals the graph at points of the box; one folded part of all cases
+        # it lowers and equals the graph at points of the box; folded in one group
         instance = nn_verify.load(path, prop)
         self.assertIsNotNone(instance.network, instance.why)
-        self.assertEqual([cases for _, cases in instance.parts], [None])
+        self.assertTrue(instance.folded)
+        self.assertIsNone(instance.parts)
         rng = np.random.default_rng(5)
         for _ in range(5):
             x = np.concatenate([rng.uniform(-1, 1, (3, 2)), np.array(mask)[:, None]], 1)
             want = masked_mean(x)
             got = np.asarray(instance.network.evaluate(x.reshape(1, -1))).ravel()
             np.testing.assert_allclose(got, want, rtol=1e-6, atol=1e-6)
+        # one group: a folded property only with fold_one_group (nn4sys' preset)
+        real, seen = nn_verify._verify_cases, []
+
+        def margins(prop, network, cases, timeout, opts, confirm):
+            seen.append(opts.verified_margin)
+            return real(prop, network, cases, timeout, opts, confirm)
+
+        with mock.patch.object(nn_verify, "_verify_cases", margins):
+            nn_verify.verify(instance, 5, cora.vnncomp_options("test"))
+            nn_verify.verify(instance, 5, cora.vnncomp_options("nn4sys"))
+        self.assertEqual(seen, [1e-4, 1e-6])
         # the attack's counterexample passes the scoring's check
         result = nn_verify.verify(instance, 20, cora.vnncomp_options("test"))
         self.assertEqual(result.status, "sat")
@@ -253,7 +265,6 @@ class Verdicts(unittest.TestCase):
                     x[0, 0] = k / 4
                     got = np.asarray(network.evaluate(x.reshape(1, -1))).ravel()
                     np.testing.assert_allclose(got, masked_mean(x), rtol=1e-6, atol=1e-6)
-        options = cora.vnncomp_options("test")
         real, seen = nn_verify._verify_cases, []
 
         def first_open(prop, network, cases, timeout, opts, confirm):
@@ -263,13 +274,23 @@ class Verdicts(unittest.TestCase):
                 return {"status": "unknown", "stats": {}, "note": ""}
             return real(prop, network, cases, timeout, opts, confirm)
 
+        # the default options: the margin 1e-5, CORA's bounding, no second round (unknown)
+        options = cora.vnncomp_options("test")
+        with mock.patch.object(nn_verify, "_verify_cases", first_open):
+            result = nn_verify.verify(instance, 30, options)
+        self.assertEqual(result.status, "unknown")
+        self.assertNotIn("parts_retried", result.stats)
+        self.assertEqual([c for c, *_ in seen], [[1], [0, 2]])
+        self.assertEqual(seen[0][1:], (1e-5, "float64", options.bounding_method))
+        # nn4sys' preset: the margin 1e-6, the folded bounding, the second round decides it
+        options, seen[:] = cora.vnncomp_options("nn4sys"), []
         with mock.patch.object(nn_verify, "_verify_cases", first_open):
             result = nn_verify.verify(instance, 30, options)
         self.assertEqual(result.status, "unsat")
         self.assertEqual((result.stats["parts"], result.stats["parts_retried"]), (2, 1))
         self.assertEqual([c for c, *_ in seen], [[1], [0, 2], [1]])
-        # the parts' margin of 1e-6, float64 search and bounding were the call's own
         self.assertEqual(seen[0][1:], (1e-6, "float64", "zonotope-alpha"))
+        # the parts' margin, float64 search and bounding were the call's own
         self.assertEqual((options.verified_margin, options.dtype), (1e-4, "float32"))
         # a reachable output: sat, the counterexample checked on the graph
         prop = write(-bound)

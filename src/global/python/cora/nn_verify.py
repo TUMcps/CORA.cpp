@@ -63,11 +63,12 @@ class Instance:
     prop: object
     vnnlib_text: str
     backend: str = "eigen"
-    parts: list = None  # [(network, case indices or None)] of a property folded (in groups)
+    parts: list = None  # [(network, case indices)] of a property folded in groups of cases
     merged_relu_pairs: int = 0  # the ReLU pairs folded into linear maps (OnnxNetwork.layers)
     joint: object = None  # the _Joint of a property of several networks or related inputs
     nonlinear: object = None  # (NonlinearProperty, (layers, activations)) beyond output polytopes
     onnx_net: object = None  # the OnnxNetwork of the file, for the robust counterexample check
+    folded: bool = False  # the property fixes inputs that the network was folded on
 
 
 def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
@@ -149,8 +150,8 @@ def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
             return _unbuilt(onnx_path, net, why, vnnlib_path)
         parts.append((network, cases))
     return Instance(str(onnx_path), parts[0][0], "", prop, text, backend,
-                    parts if folded else None, getattr(net, "merged_relu_pairs", 0),
-                    onnx_net=net)
+                    parts if len(parts) > 1 else None, getattr(net, "merged_relu_pairs", 0),
+                    onnx_net=net, folded=bool(folded))
 
 
 def choose_backend(layers, device="cpu", activations=()):
@@ -182,24 +183,28 @@ def verify(instance, timeout, options=None):
         return _verify_nonlinear(instance, timeout)
     options = options or cora.NnVerifyOptions()
     changes = {}
-    if instance.parts:
-        # a folded property (mscn, in one group or several): many small boxes, each cheap
-        # (FOLDED_PARTS, FOLDED_BOUNDING), an input generator only for as many inputs as a case
+    parts = instance.parts
+    if parts is None and instance.folded and options.fold_one_group:
+        parts = [(instance.network, None)]  # one group: a folded property as well
+    if parts:
+        # a folded property (mscn): many small boxes, each cheap (FOLDED_PARTS; FOLDED_BOUNDING
+        # if options.folded_bounding), an input generator only for as many inputs as a case
         # leaves free (mscn: 1 to 3 of 308)
         free = max(int(np.count_nonzero(c.hi > c.lo)) for c in instance.prop.cases)
         changes["num_init_gens"] = min(options.num_init_gens, float(max(free, 1)))
         changes["num_approx_err"] = min(options.num_approx_err, FOLDED_PARTS["num_approx_err"])
         changes["mini_batch_size"] = max(options.mini_batch_size, FOLDED_PARTS["mini_batch_size"])
-        margin = min(options.verified_margin, FOLDED_PARTS["verified_margin"])
+        margin = min(options.verified_margin, options.folded_margin)
         if margin < options.verified_margin:
             # a thinner margin than the float32 search's buffer: the search in float64
             changes["verified_margin"], changes["dtype"] = margin, "float64"
-        changes.update(FOLDED_BOUNDING)
+        if options.folded_bounding:
+            changes.update(FOLDED_BOUNDING)
     before = {name: getattr(options, name) for name in changes}
     for name, value in changes.items():
         setattr(options, name, value)
     try:
-        status, stats, x, y = _verify_parts(instance, timeout, options)
+        status, stats, x, y = _verify_parts(instance, parts, timeout, options)
     finally:
         for name, value in before.items():
             setattr(options, name, value)
@@ -219,18 +224,18 @@ def verify(instance, timeout, options=None):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 
-def _verify_parts(instance, timeout, options):
+def _verify_parts(instance, parts, timeout, options):
     """(status, stats, x, y) of C++'s verify on each part of the instance: the parts of fewer
     cases first, each an equal share of the time left (the time an easy part leaves goes to the
-    later, larger ones), then the parts left open once more in the time that is left; sat as soon
-    as one part is, unsat only if every part is."""
+    later, larger ones), then (options.parts_second_round) the parts left open once more in the
+    time that is left; sat as soon as one part is, unsat only if every part is."""
     confirm = _JointConfirm(instance) if instance.joint is not None else _Confirm(instance)
-    parts = sorted(instance.parts or [(instance.network, None)],
+    parts = sorted(parts or [(instance.network, None)],
                    key=lambda p: 0 if p[1] is None else len(p[1]))
     deadline = time.monotonic() + timeout
     confirm.deadline, confirm.timeout = deadline, timeout
     stats, note, x, y, unsat = {}, "", None, None, 0
-    queue, retried = list(parts), len(parts) > 1
+    queue, retried = list(parts), len(parts) > 1 and options.parts_second_round
     for rnd in range(2 if retried else 1):
         left = []
         for k, (network, cases) in enumerate(queue):
@@ -260,7 +265,7 @@ def _verify_parts(instance, timeout, options):
                 unsat += 1
             elif out["status"] == "unknown" and rnd == 0:
                 left.append((network, cases))
-        if not left or deadline - time.monotonic() < MIN_RETRY_SECONDS:
+        if not retried or not left or deadline - time.monotonic() < MIN_RETRY_SECONDS:
             break
         # the parts left open by their share: once more, each an equal share of the time left
         stats["parts_retried"] = len(left)
@@ -301,13 +306,14 @@ def _verify_cases(prop, network, cases, timeout, options, confirm):
 
 FOLDABLE = ("of two values", "Div by a value")  # refusals that fixed inputs may lift
 LAZY_PARTS_BYTES = 2**31  # the folded groups' layers beyond which each is built when verified
-# a folded property: input generators for its free inputs only, batches of up to 4096 boxes, the
-# zonotope without error slots under CROWN's backward bound, 8 pieces per split, 3 refinement
-# passes; mscn_2048d_dual's outputs come within 1.1e-5 of its bounds: the margin 1e-6, with the
-# search in float64 (docs/nn_verification.md, "Fixed inputs")
-FOLDED_PARTS = {"num_approx_err": 0, "mini_batch_size": 4096, "verified_margin": 1e-6}
+# a folded property: input generators for its free inputs only, 10 error slots per layer, batches
+# of up to 4096 boxes, verified_margin at most options.folded_margin (then the search in float64);
+# options.folded_bounding (nn4sys' preset): the zonotope without slots under CROWN's backward
+# bound, 8 pieces per split, 3 refinement passes (docs/nn_verification.md, "Fixed inputs")
+FOLDED_PARTS = {"num_approx_err": 10, "mini_batch_size": 4096}
 FOLDED_BOUNDING = {"bounding_method": "zonotope-alpha", "backward_bound": True,
-                   "alpha_iterations": 0, "num_splits": 8, "refinement_max_iter": 3}
+                   "num_approx_err": 0, "alpha_iterations": 0, "num_splits": 8,
+                   "refinement_max_iter": 3}
 MIN_RETRY_SECONDS = 2.0  # the time left at least for a second round of the open parts
 MAX_FOLD_GROUPS = 32  # groups of cases folded apart at most (mscn: 10 to 12 masks, 0.7 s each)
 
