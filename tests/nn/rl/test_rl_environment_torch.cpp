@@ -16,7 +16,7 @@
 // CORA authors: Manuel Wendl
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cora/nn/rl/environment.h"
@@ -173,6 +173,10 @@ int main() {
                 check(r.terminated[0].item<bool>() == check_collision &&
                           !r.truncated[0].item<bool>(),
                       "a collision ends the episode");
+                // the flags are where the states are (a CPU flag broke the steps on CUDA)
+                check(r.terminated.device() == r.observation.device() &&
+                          r.truncated.device() == r.observation.device(),
+                      "the flags are on the environment's device (" + device + ")");
             }
             EnvOptions o = aux_options(device);
             CtrlEnvironment env(aux_plant(), aux_reward(), aux_collision(), o);
@@ -205,9 +209,11 @@ int main() {
             // the functions of the sets
             env.set_set_functions(
                 [](const ReachSet &R) {
-                    return -R.time_point.back()
-                                .support_function(
-                                    from_torch(torch::tensor({1.0, 0.0, 0.0}, torch::kDouble)))
+                    // the direction on the device of the sets (the environment's)
+                    const Zonotope &last = R.time_point.back();
+                    return -last
+                                .support_function(from_torch(torch::tensor(
+                                    {1.0, 0.0, 0.0}, to_torch(last.center()).options())))
                                 .item();
                 },
                 [](const ReachSet &) { return false; });
@@ -227,14 +233,14 @@ int main() {
                     // the factors a and b of the generators move the states and the action together
                     const double x1 = 0.5 + 0.1 * a, x2 = 0.2 * b, u = 1.0 + 0.5 * a + 0.25 * b;
                     const double e1 = x1 + x2 * 0.1 + u * 0.005, e2 = x2 + u * 0.1;
+                    // the directions on the device of the set
+                    const torch::TensorOptions on = to_torch(end.center()).options();
                     for (const double sign : {-1.0, 1.0}) {
                         const double hi1 =
-                            end.support_function(
-                                   from_torch(torch::tensor({sign, 0.0, 0.0}, torch::kDouble)))
+                            end.support_function(from_torch(torch::tensor({sign, 0.0, 0.0}, on)))
                                 .item();
                         const double hi2 =
-                            end.support_function(
-                                   from_torch(torch::tensor({0.0, sign, 0.0}, torch::kDouble)))
+                            end.support_function(from_torch(torch::tensor({0.0, sign, 0.0}, on)))
                                 .item();
                         inside = inside && sign * e1 <= hi1 + 1e-9 && sign * e2 <= hi2 + 1e-9;
                     }

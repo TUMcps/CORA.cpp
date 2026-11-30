@@ -18,7 +18,7 @@
 // CORA authors: Manuel Wendl
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cora/nn/rl/environment.h"
@@ -173,12 +173,14 @@ StepResult CtrlEnvironment::step(const torch::Tensor &action) {
     out.reward = reward_(x, t);
     state_ = x.select(1, samples).clone();
     out.observation = state_.clone();
-    // CORA: done at the last step or on a collision
+    // CORA: done at the last step or on a collision; the flags on the environment's device
+    const torch::TensorOptions flags =
+        torch::TensorOptions().dtype(torch::kBool).device(tensor_options_.device());
     const torch::Tensor collided = options_.collision_check
-                                       ? collision_(x).to(torch::kBool)
-                                       : torch::zeros({options_.num_envs}, torch::kBool);
+                                       ? collision_(x).to(flags)
+                                       : torch::zeros({options_.num_envs}, flags);
     const bool last = step_number_ == options_.max_steps;
-    const torch::Tensor limit = torch::full({options_.num_envs}, last, torch::kBool);
+    const torch::Tensor limit = torch::full({options_.num_envs}, last, flags);
     out.terminated = options_.time_limit_terminal ? (collided | limit) : collided;
     out.truncated = options_.time_limit_terminal ? torch::zeros_like(limit) : (limit & ~collided);
     ++step_number_;
