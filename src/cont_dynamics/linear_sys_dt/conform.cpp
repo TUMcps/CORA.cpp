@@ -1,0 +1,62 @@
+// conform - reachset conformance synthesis of a linear discrete-time system, as CORA's conform
+//
+// Finds the uncertain sets R0, U, W and V of the least cost whose reachable outputs hold every
+// measured output of the test suite (white box: the system is known, the sets are scaled and
+// moved). The sets of the problem give the shape: their generators are scaled, their centers
+// moved. The algorithm is one linear program (priv_conform_white); the cost of the result carries
+// the gradient of the optimal cost on torch, so that the matrices of the system can be fit by
+// gradient descent through it (gray box, docs/conformance.md).
+//
+// Syntax:   r = sys.conform(suite, problem);
+//           r = sys.conform(suite, problem, alg::ConformWhite{.constraints = "gen"});
+// Inputs:   suite - the test cases (u, initial states x, outputs y)
+//           problem - R0, U, W, V (their shapes) and t_final
+//           alg - alg::ConformWhite (constraints, robustness, a_min, a_max, cp_lim, weights)
+// Outputs:  r - the conformant sets, the cost, the scaling factors, the deviations, feasibility
+// See also: isconform, compute_go
+// References:
+//    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
+//        2026.
+//    [2] M. Althoff, J. M. Dolan. "Reachability computation of low-order models for the safety
+//        verification of high-order road vehicle models", ACC 2012, pp. 3559-3566.
+//
+// CORA: contDynamics/@contDynamics/conform.m
+// CORA authors: Matthias Althoff, Laura Luetzow
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cora/global/error.h"
+
+#include <variant>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+ConformResult LinearSysDT::conform(const Trajectory &test_suite, const DiscreteProblem &problem,
+                                   const alg::Conform &alg) const {
+    detail::Entry entry;
+    if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);
+    CORA_CHECK(problem.t_final >= 0, Error::wrong_value,
+               [] { return std::string("conform: t_final must be >= 0 (0: the whole suite)"); });
+    const ConformSetup setup = priv_conform_setup(*this, test_suite, problem, "conform");
+    return std::visit(
+        [&](const auto &a) -> ConformResult {
+            using A = std::decay_t<decltype(a)>;
+            if constexpr (std::is_same_v<A, alg::ConformWhite>)
+                return priv_conform_white(*this, setup, problem, a);
+            else
+                CORA_FAIL(Error::wrong_value, "conform: unknown algorithm");
+        },
+        alg);
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

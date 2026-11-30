@@ -1,0 +1,101 @@
+// identify - a linear system fit to trajectories, as CORA's linearSys.identify
+//
+// The derivatives are estimated by central differences at the measured times (CORA's
+// getDataPoints); the errors of the candidates are taken on the data resampled at its mean step.
+// "dmd" (alg::Dmd) takes the candidate [A c B] of every rank of the dynamic mode decomposition of
+// the derivatives [1] whose simulation has the least error; the candidates are simulated exactly,
+// each discretized by one exponential of [A c B; 0] (CORA simulates and interpolates). "opt"
+// (alg::SimulationFit) minimizes the squared error of the simulated states by Levenberg-Marquardt,
+// the Jacobian of the exponential by Van Loan's block formula, started at that candidate (CORA:
+// fmincon from zero, the Jacobian by a truncated series).
+//
+// Syntax:   fit = LinearSys::identify(T, alg::Dmd{});
+// Inputs:   trajectories - states x (and inputs u) of one realization each, with their times
+//           alg - alg::Dmd or alg::SimulationFit
+// Outputs:  fit - the system x' = A x + B u (fit.sys) and its constant input c (fit.c)
+// See also: LinearSysDT::identify, linear_sys_dt
+// References:
+//    [1] J. L. Proctor, S. L. Brunton, J. N. Kutz. "Dynamic mode decomposition with control", SIAM
+//        Journal on Applied Dynamical Systems 15(1), 2016, pp. 142-161.
+//
+// CORA: contDynamics/@linearSys/identify.m
+// CORA authors: Niklas Kochdumper
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cont_dynamics/linear_sys/private/priv.h"
+#include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
+
+#include <variant>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The parameters [A c B] (..., n, q) as the square (..., q, q) [A c B; 0] times dt.
+Tensor aux_square(const Tensor &theta, double dt) {
+    std::vector<int64_t> shape = theta.shape();
+    const int64_t n = shape[shape.size() - 2], q = shape.back();
+    shape[shape.size() - 2] = q - n;
+    return Tensor::concat({theta, theta.zeros_like(Shape(shape))}, -2) * dt;
+}
+
+/// The discrete-time [A_d c_d B_d] of [A c B] and its derivatives by every entry (Van Loan: the
+/// upper right block of e^{[X E; 0 X]} is the derivative of e^X along E).
+Discretized aux_discretize(const Tensor &theta, double dt) {
+    const int64_t n = theta.shape()[0], q = theta.shape()[1], P = n * q;
+    const Tensor X = aux_square(theta, dt);
+    Discretized d;
+    d.M = X.expm().slice(0, 0, n);
+    // the directions E_p dt, unit entries of the first n rows, as P blocks [X E; 0 X]
+    const Tensor E = aux_square(X.eye_like(P).reshape(Shape{P, n, q}), dt);
+    const Tensor Xs = X.expand_dims(0).broadcast_to(Shape{P, q, q});
+    const Tensor top = Tensor::concat({Xs, E}, 2);
+    const Tensor bottom = Tensor::concat({Xs.zeros_like(), Xs}, 2);
+    d.derivative = Tensor::concat({top, bottom}, 1).expm().slice(1, 0, n).slice(2, q, 2 * q);
+    return d;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+LinearFit LinearSys::identify(const Trajectory &trajectories, const alg::LinearIdentify &alg) {
+    detail::Entry entry;
+    if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);
+    CORA_CHECK(trajectories.x() && trajectories.num_steps() >= 2 && !trajectories.t().empty(),
+               Error::wrong_value, [] {
+                   return std::string("identify: needs states and times at two or more points");
+               });
+    // the candidates from the data as measured, their errors on a uniform grid
+    const DataPoints points = trajectories.data_points(true);
+    const Trajectory T = trajectories.uniform_time_step();
+    const double dt = T.time_step();
+    const Tensor candidates = priv_dmd_candidates(points.x, points.dx, points.u);
+    // every candidate discretized and simulated, the first of least error kept
+    const int64_t n = candidates.shape()[1], q = candidates.shape()[2];
+    const Tensor discrete = aux_square(candidates, dt).expm().slice(1, 0, n);
+    const std::vector<double> errors = priv_simulation_error(discrete, T).data();
+    int64_t best = 0;
+    for (std::size_t i = 1; i < errors.size(); ++i)
+        if (errors[i] < errors[std::size_t(best)]) best = int64_t(i);
+    Tensor M = candidates.slice(0, best, best + 1).squeeze(0);
+    if (const auto *fit = std::get_if<alg::SimulationFit>(&alg))
+        M = priv_simulation_fit(M, T, fit->max_iterations,
+                                [&](const Tensor &theta) { return aux_discretize(theta, dt); });
+    const Tensor A = M.slice(1, 0, n), c = M.slice(1, n, n + 1).squeeze(1);
+    if (q == n + 1) return LinearFit{LinearSys(A), c};
+    return LinearFit{LinearSys(A, M.slice(1, n + 1, q)), c};
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

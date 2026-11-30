@@ -1,0 +1,98 @@
+// compute_go - the matrices that map the initial state and the inputs to the outputs, as computeGO
+//
+// y(k) = C A^k x(0) + sum_{j<k} C A^(k-1-j) B u(j) + D u(k) (+ offsets), so the outputs of a run
+// are linear in its initial state and inputs with the matrices C_k and D_kj; conformance builds the
+// reachable output sets from them. The powers of A are formed once; the blocks D_kj with the same
+// k - j are the same matrix. Given nominal initial states and inputs, the nominal run is simulated
+// too; unlike CORA's, its states and outputs include c and k (docs/cora-differences.md).
+//
+// The matrices: A (K, n, n) = A^(k+1), B (K, K, n, m) = A^(k-j) B for j <= k, C (K, p, n) = C A^k,
+// D (K, K, p, m) = C A^(k-1-j) B for j < k and D for j = k, zero for j > k.
+//
+// Syntax:   G = sys.compute_go(K);   G = sys.compute_go(K, x0, u);
+// Inputs:   steps - the number K of time points
+//           x0 - the nominal initial states (M, n)
+//           u - the nominal inputs (M, K_u, m), K_u >= K
+// Outputs:  G - A, B, C, D of the GO model and the nominal run x (M, K + 1, n), y (M, K, p)
+// See also: simulate, conform
+// References:
+//    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
+//        2026.
+//
+// CORA: contDynamics/@linearSysDT/computeGO.m
+// CORA authors: Laura Luetzow
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cora/global/error.h"
+
+#include <vector>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+GOModel LinearSysDT::compute_go(int64_t steps, const std::optional<Tensor> &x0,
+                                const std::optional<Tensor> &u) const {
+    detail::Entry entry;
+    CORA_CHECK(steps >= 1, Error::wrong_value,
+               [] { return std::string("compute_go: needs at least one time point"); });
+    CORA_CHECK(!x0 || (x0->ndim() == 2 && x0->shape()[1] == dim()), Error::dimension_mismatch,
+               [] { return std::string("compute_go: x0 must be rows (M, n)"); });
+    const int64_t n = dim(), m = input_dim(), p = output_dim(), K = steps;
+    const Tensor C = C_ ? *C_ : A_.eye_like(n);
+    // the powers A^0 .. A^K
+    std::vector<Tensor> power{A_.eye_like(n)};
+    for (int64_t i = 0; i < K; ++i) power.push_back(A_.matmul(power.back()));
+    GOModel G;
+    std::vector<Tensor> As, Cs;
+    for (int64_t k = 0; k < K; ++k) {
+        As.push_back(power[std::size_t(k + 1)]);
+        Cs.push_back(C.matmul(power[std::size_t(k)]));
+    }
+    G.A = Tensor::stack(As, 0);
+    G.C = Tensor::stack(Cs, 0);
+    if (m > 0) {
+        // A^i B and C A^i B for i = 0..K-1, then the blocks by k - j
+        const Tensor B = B_ ? *B_ : A_.zeros_like(Shape{n, m});
+        const Tensor D = D_ ? *D_ : A_.zeros_like(Shape{p, m});
+        std::vector<Tensor> AB, CAB;
+        for (int64_t i = 0; i < K; ++i) {
+            AB.push_back(power[std::size_t(i)].matmul(B));
+            CAB.push_back(C.matmul(AB.back()));
+        }
+        const Tensor zero_n = A_.zeros_like(Shape{n, m}), zero_p = A_.zeros_like(Shape{p, m});
+        std::vector<Tensor> Bs, Ds;
+        for (int64_t k = 0; k < K; ++k)
+            for (int64_t j = 0; j < K; ++j) {
+                Bs.push_back(j <= k ? AB[std::size_t(k - j)] : zero_n);
+                Ds.push_back(j == k ? D : (j < k ? CAB[std::size_t(k - 1 - j)] : zero_p));
+            }
+        G.B = Tensor::stack(Bs, 0).reshape(Shape{K, K, n, m});
+        G.D = Tensor::stack(Ds, 0).reshape(Shape{K, K, p, m});
+    }
+    if (!x0) return G;
+    // the nominal run: the states at K + 1 time points, the outputs at K
+    const int64_t M = x0->shape()[0];
+    CORA_CHECK(
+        !u || (u->ndim() == 3 && u->shape()[0] == M && u->shape()[1] >= K && u->shape()[2] == m),
+        Error::dimension_mismatch,
+        [] { return std::string("compute_go: u must be (M, K_u, m) with K_u >= K"); });
+    // the input of the last state, which no output reads, repeats the one before
+    std::optional<Tensor> input;
+    if (u) input = Tensor::concat({u->slice(1, 0, K), u->slice(1, K - 1, K)}, 1);
+    const Trajectory run = simulate(*x0, double(K) * time_step_, input);
+    G.x = run.x()->squeeze(1);
+    G.y = run.y()->squeeze(1).slice(1, 0, K);
+    return G;
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

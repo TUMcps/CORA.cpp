@@ -25,6 +25,7 @@ Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 Written:       01-October-2026
 Last update:   21-November-2026
                30-November-2026 (training)
+               30-November-2026 (conformance)
 Reviewed:      ---
 """
 try:
@@ -35,10 +36,14 @@ except ImportError:  # numpy and Eigen only
 from . import banner, errors
 from ._cora import (
     Capsule,
+    ConformCheck,
+    ConformResult,
     ConPolyZono,
     ContSet,
     ConZonotope,
     DaeReachSet,
+    DataPoints,
+    DiscreteProblem,
     Ellipsoid,
     EmptySet,
     Expr,
@@ -50,6 +55,7 @@ from ._cora import (
     LevelSet,
     LinearReset,
     LinearSys,
+    LinearSysDT,
     LinParamSys,
     Location,
     LocationReachSet,
@@ -72,6 +78,7 @@ from ._cora import (
     StlExpr,
     StlInterval,
     Taylm,
+    Trajectory,
     Transition,
     VerifyResult,
     ZonoBundle,
@@ -164,7 +171,8 @@ __all__ = [
     "LocationReachSet",
     "NeuralNetwork", "NeurNetContrSys", "NnVerifyOptions", "NonlinDASys", "OptimizerOptions",
     "NonlinearSys",
-    "NonlinearSysDT",
+    "NonlinearSysDT", "ConformCheck", "ConformResult", "DataPoints", "DiscreteProblem",
+    "LinearSysDT", "Trajectory",
     "PolyLevelSet", "PolyZonotope", "Polygon", "Polytope",
     "ReachProblem",
     "ReachSet", "Rng", "Specification", "Stl", "StlExpr", "StlInterval", "Taylm", "Transition",
