@@ -17,7 +17,7 @@ Exit code: 0 if the files are written or up to date, else 1 with what is wrong.
 
 Authors:       Claude Opus 5.5
 Written:       24-November-2026
-Last update:   29-November-2026
+Last update:   30-November-2026
 Reviewed:      ---
 """
 import argparse
@@ -55,8 +55,9 @@ def main():
     table = tally(rows)
     source = Path(args.results).name if args.results else RESULTS
     output = Path(args.output) if args.output else Path(OUTPUT)
-    texts = {output: render(table, dims, source),
-             output.with_name(Path(SUMMARY).name): render_summary(table, dims, source, load_scores(args.scores))}
+    scores = load_scores(args.scores)
+    texts = {output: render(table, dims, source, scores),
+             output.with_name(Path(SUMMARY).name): render_summary(table, dims, source, scores)}
     # the totals in the log, so that a reader sees the state without the PDF
     for tool, _ in TOOLS:
         ran = [b for b in table if table[b][tool]["run"]]
@@ -107,6 +108,8 @@ SHORT = {"challenging_certified_training_2026": "cert_training", "traffic_signs_
 RESULTS_KNOWN = {"unsat", "sat", "unknown", "timeout", "error", "not run"}
 # the marks of the appendix: a tool that has not run all instances of a benchmark, an incorrect result
 PARTIAL, WRONG = r"\dag", r"\ddag"
+# the mark of a benchmark of the extended track (the others are the regular track)
+EXT_MARK = r"\mathrm{e}"
 
 
 def load(path):
@@ -222,16 +225,17 @@ def header(first, table, lead=2):
     machines = [SUB[t] for t, _ in TOOLS if t in SUB]
     if not machines:
         return rf"\textbf{{{first}}} & " + " & ".join(names) + r" \\"
-    # one CORA++ heading over its machines' columns (they come last), the machines below it
+    # one CORA++ heading over its machines' columns (they come last); the other names on the row of the machines
     start = len(names) + lead + 1
-    return (rf"\textbf{{{first}}} & " + " & ".join(names) + rf" & \multicolumn{{{len(machines)}}}{{c@{{}}}}"
-            r"{\textbf{CORA++}} \\" + "\n" + rf"\cmidrule(l){{{start}-{start + len(machines) - 1}}}" + "\n"
-            + " & " * (len(names) + lead) + " & ".join(rf"\textbf{{{m}}}" for m in machines) + r" \\")
+    return (" & " * (len(names) + lead) + rf"\multicolumn{{{len(machines)}}}{{c@{{}}}}{{\textbf{{CORA++}}}} \\"
+            + "\n" + rf"\cmidrule(l){{{start}-{start + len(machines) - 1}}}" + "\n"
+            + rf"\textbf{{{first}}} & " + " & ".join(names) + " & "
+            + " & ".join(rf"\textbf{{{m}}}" for m in machines) + r" \\")
 
 
-def render(table, dims, source):
+def render(table, dims, source, scores=None):
     """The table: a tabular in booktabs style (the paper's float holds it whole, on one page),
-    verified/falsified/unknown per tool."""
+    verified/falsified/unknown per tool; with scores, the summed official score of each track below."""
     ncols = len(TOOLS) + 2
     # the header has the input dimension after the benchmark
     head = header("Benchmark", table).replace(r"\textbf{Benchmark} & ", r"\textbf{Benchmark} & \textbf{$n$} & ")
@@ -255,7 +259,8 @@ def render(table, dims, source):
         # the benchmark's row: its cells, or that no tool has run it
         if not any(entry[t]["run"] for t, _ in TOOLS):
             across = rf"\multicolumn{{{len(TOOLS)}}}{{c@{{}}}}{{\textit{{not run yet}}}}"
-            out.append(rf"{label(b)} & {fmt_dims(dims[b])} & {across} \\")
+            mark = rf"$^{EXT_MARK}$" if b in EXTENDED else ""
+            out.append(rf"{label(b)}{mark} & {fmt_dims(dims[b])} & {across} \\")
             continue
         shown = [entry[t] for t, _ in TOOLS if entry[t]["run"]]
         bests = (max(e["verified"] for e in shown), max(e["falsified"] for e in shown),
@@ -270,18 +275,31 @@ def render(table, dims, source):
             marks = [m for m, on in ((PARTIAL, e["not run"]), (WRONG, e["incorrect"])) if on]
             used.update(marks)
             cells.append(text + (rf"\textsuperscript{{{','.join(marks)}}}" if marks else ""))
-        out.append(" & ".join([label(b), fmt_dims(dims[b]), *cells]) + r" \\")
+        name = label(b) + (rf"$^{EXT_MARK}$" if b in EXTENDED else "")
+        out.append(" & ".join([name, fmt_dims(dims[b]), *cells]) + r" \\")
     # the total over every benchmark; a benchmark a tool has not run counts as unsolved (VNN-COMP's rule)
     total, cells = sum_cells(table, list(table))
     out += [r"\midrule", " & ".join([rf"\multicolumn{{2}}{{@{{}}l}}{{All ({total} instances)}}", *cells]) + r" \\"]
+    # the official score of each track, as in the summary
+    if scores is not None:
+        out.append(r"\midrule")
+        for name, ext in TRACKS:
+            benches = [b for b in table if (b in EXTENDED) == ext]
+            if benches:
+                out.append(" & ".join([rf"\multicolumn{{2}}{{@{{}}l}}{{{name} (score)}}",
+                                       *score_cells(scores, benches)]) + r" \\")
     # the marks that occur, in a last row of the table
     notes = {PARTIAL: rf"\textsuperscript{{{PARTIAL}}}~{partial_note(table)}",
              WRONG: rf"\textsuperscript{{{WRONG}}}~incorrect results (contradicted by another tool) "
                     r"included, not counted as solved."}
     lines = [notes[m] for m in (PARTIAL, WRONG) if m in used]
+    if any(b in EXTENDED for b in table):
+        lines.insert(0, rf"$^{EXT_MARK}$~Extended track; all other benchmarks form the regular track.")
+    # the notes below the rule
+    out.append(r"\bottomrule \\" if lines else r"\bottomrule")
     if lines:
         out.append(rf"\multicolumn{{{ncols}}}{{@{{}}p{{\linewidth}}@{{}}}}{{" + " ".join(lines) + r"} \\")
-    out += [r"\bottomrule", r"\end{tabular}}"]
+    out.append(r"\end{tabular}}")
     return "\n".join(out) + "\n"
 
 
