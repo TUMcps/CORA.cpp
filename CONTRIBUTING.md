@@ -57,6 +57,15 @@ checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/glob
    comment per 20 lines of code; a `///` doc comment of a function is at most 3 lines.
 4. Names: classes PascalCase; functions, arguments, variables and files snake_case (docs/naming.md).
 
+**Reviews.** `Reviewed:` records human reviews only: `---`, or one line per review
+`DD-Month-YYYY (Name)` (never a model; checked by `scripts/ci/layout.py`). `python scripts/review.py`
+picks a random file still to review, opens it in VS Code and asks: [g]ood stamps the review with the
+git user's name, [w]rong prints a pre-filled GitHub issue link, [m]inor does both (`--in src/cont_set`
+restricts it, `--kind cpp|python|other` picks a kind, `--main` only the main types (the file of `src/` or
+`include/` named as its folder, as `zonotope.cpp` and `zonotope.h`), `--updated` shows the files changed since their
+review with the diff, `--commit` commits each stamp). `python scripts/review.py --status` prints the
+share reviewed, overall and per folder.
+
 Shell scripts (`.sh`), CMake files (`.cmake`, `CMakeLists.txt`) and `.def` tables follow 1 to 3 with
 three differences: the header is the comment block at the top (after a shebang) and has no CORA tag,
 there is only `BEGIN CODE` and `END OF CODE` (no `AUXILIARY` or `MAIN`: they split functions from
