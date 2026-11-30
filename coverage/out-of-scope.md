@@ -56,7 +56,6 @@ coverage tables count them separately; a method that a source tags cannot be lis
 | `nn/neuralNetwork/resetBounds` | clears the MATLAB-side stored bounds of the layers: plumbing, CORA.cpp keeps no such state |
 | `nn/neuralNetwork/resetGNN` | resets GNN layer state: CORA.cpp ports no GNN |
 | `nn/neuralNetwork/setInputSize` | sets the MATLAB-side input size used by the visualization and GNN layers: plumbing |
-| `nn/neuralNetwork/train` | training with the MATLAB Deep Learning Toolbox: CORA.cpp verifies trained networks and does not train |
 | `nn/neuralNetwork/visLossLandscape` | plots a loss landscape: display only |
 
 ## Not comparable with CORALean

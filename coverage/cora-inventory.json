@@ -1242,6 +1242,44 @@
    ]
   },
   "nn": {
+   "actor": [
+    "actor",
+    "train"
+   ],
+   "agentDDPG": [
+    "agentDDPG",
+    "saveobj"
+   ],
+   "agentRL": [
+    "agentRL",
+    "benchmark",
+    "computeAdversarialAttack",
+    "train"
+   ],
+   "agentTD3": [
+    "agentTD3",
+    "saveobj"
+   ],
+   "buffer": [
+    "buffer",
+    "fillBuffer",
+    "getRandomBatch",
+    "storeVisualData"
+   ],
+   "critic": [
+    "critic",
+    "getPolicyGradient",
+    "train"
+   ],
+   "ctrlEnvironment": [
+    "ctrlEnvironment",
+    "reset",
+    "step"
+   ],
+   "functions": [
+    "compareAgents",
+    "evaluateAgentsStatistically"
+   ],
    "layers": [
     "backpropZonotopeBatch",
     "computeApproxPoly",
@@ -1349,6 +1387,20 @@
     "train",
     "verify",
     "visLossLandscape"
+   ],
+   "nnAdamOptimizer": [
+    "nnAdamOptimizer",
+    "print"
+   ],
+   "nnOptimizer": [
+    "deleteGrad",
+    "nnOptimizer",
+    "print",
+    "step"
+   ],
+   "nnSGDOptimizer": [
+    "nnSGDOptimizer",
+    "print"
    ]
   },
   "specification": {
