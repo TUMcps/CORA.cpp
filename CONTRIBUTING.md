@@ -142,10 +142,9 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
   from `examples/benchmarks/data/arch26_tool_times.csv` (with the report table of each), the system dimensions from
   `arch26_dimensions.csv` (the states of each model, clocks and constant states not counted). Run it after a change of
   any of them; `--check` (in `checks` of ci.yml) fails on a stale file.
-- `scripts/paper/vnn_table.py` writes `paper/generated/vnn-comp-table.tex`, the paper's preliminary VNN-COMP table,
-  from `examples/vnncomp/results/dev_results.csv` (one row per benchmark, instance and tool; a new tool adds rows;
-  `--results` takes another CSV). Run it after a change of the CSV; `--check` (in `checks` of ci.yml) fails on a
-  stale file.
+- `scripts/paper/vnn_table.py` writes `paper/generated/vnn-comp-table.tex` and `vnn-comp-summary.tex`, the paper's
+  VNN-COMP 2026 tables, from `examples/vnncomp/results/final_results.csv` (the official counts and score per
+  benchmark and tool). Run it after a change of the CSV; `--check` (in `checks` of ci.yml) fails on a stale file.
 - The generated files hold the data only; the captions are the paper's own. `scripts/paper/sync_paper.py PAPER`
   copies them into the paper repository and keeps the caption that the paper has.
 

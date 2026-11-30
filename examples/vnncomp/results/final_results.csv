@@ -1,0 +1,165 @@
+benchmark,tool,instances,verified,falsified,unknown,score
+acasxu_2023,alpha-beta-CROWN,186,139,47,0,100
+acasxu_2023,CORA,186,137,47,2,98.9247
+acasxu_2023,PyRAT,186,139,47,0,100
+acasxu_2023,vibecheck,186,139,47,0,100
+acasxu_2023,CORA++ A100,186,139,47,0,100
+acasxu_2023,CORA++ laptop,186,139,47,0,100
+adaptive_cruise_control_non_linear_2026,alpha-beta-CROWN,50,34,16,0,100
+adaptive_cruise_control_non_linear_2026,PyRAT,50,32,17,1,98
+adaptive_cruise_control_non_linear_2026,vibecheck,50,32,17,1,98
+adaptive_cruise_control_non_linear_2026,CORA++ A100,50,34,16,0,100
+adaptive_cruise_control_non_linear_2026,CORA++ laptop,50,34,16,0,100
+cctsdb_yolo_2023,alpha-beta-CROWN,39,11,28,0,100
+cctsdb_yolo_2023,PyRAT,39,11,28,0,100
+cctsdb_yolo_2023,vibecheck,39,11,28,0,100
+cctsdb_yolo_2023,CORA++ A100,39,11,28,0,100
+cctsdb_yolo_2023,CORA++ laptop,39,0,28,11,71.7949
+cersyve,alpha-beta-CROWN,12,6,6,0,100
+cersyve,CORA,12,5,6,1,91.6667
+cersyve,PyRAT,12,5,6,1,91.6667
+cersyve,vibecheck,12,6,6,0,100
+cersyve,CORA++ A100,12,5,6,1,91.6667
+cersyve,CORA++ laptop,12,4,6,2,83.3333
+cgan2026,alpha-beta-CROWN,21,8,12,1,100
+cgan2026,CORA,21,0,7,14,35
+cgan2026,PyRAT,21,8,11,2,95
+cgan2026,vibecheck,21,8,12,1,100
+cgan2026,CORA++ A100,21,3,12,6,75
+cgan2026,CORA++ laptop,21,0,12,9,60
+challenging_certified_training_2026,alpha-beta-CROWN,60,27,11,22,100
+challenging_certified_training_2026,PyRAT,60,6,10,44,42.1053
+challenging_certified_training_2026,vibecheck,60,22,11,27,86.8421
+challenging_certified_training_2026,CORA++ A100,60,24,13,23,97.3684
+challenging_certified_training_2026,CORA++ laptop,60,14,13,33,71.0526
+cifar100_2024,alpha-beta-CROWN,200,127,33,40,100
+cifar100_2024,PyRAT,200,88,31,81,74.375
+cifar100_2024,vibecheck,200,125,33,42,98.75
+cifar100_2024,CORA++ A100,200,126,33,41,99.375
+cifar100_2024,CORA++ laptop,200,61,33,106,58.75
+collins_aerospace_benchmark,alpha-beta-CROWN,6,0,6,0,100
+collins_aerospace_benchmark,PyRAT,6,0,6,0,100
+collins_aerospace_benchmark,vibecheck,6,0,6,0,100
+collins_aerospace_benchmark,CORA++ A100,6,0,6,0,100
+collins_aerospace_benchmark,CORA++ laptop,6,0,6,0,100
+collins_rul_cnn_2022,alpha-beta-CROWN,62,45,17,0,100
+collins_rul_cnn_2022,CORA,62,45,0,17,72.5806
+collins_rul_cnn_2022,PyRAT,62,45,17,0,100
+collins_rul_cnn_2022,vibecheck,62,45,17,0,100
+collins_rul_cnn_2022,CORA++ A100,62,44,17,1,98.3871
+collins_rul_cnn_2022,CORA++ laptop,62,44,17,1,98.3871
+cora_2024,alpha-beta-CROWN,180,25,127,28,100
+cora_2024,CORA,180,21,119,40,92.1053
+cora_2024,PyRAT,180,24,126,30,98.6842
+cora_2024,vibecheck,180,25,127,28,100
+cora_2024,CORA++ A100,180,21,126,33,96.7105
+cora_2024,CORA++ laptop,180,21,126,33,96.7105
+dist_shift_2023,alpha-beta-CROWN,72,64,8,0,100
+dist_shift_2023,CORA,72,64,8,0,100
+dist_shift_2023,PyRAT,72,64,8,0,100
+dist_shift_2023,vibecheck,72,64,8,0,100
+dist_shift_2023,CORA++ A100,72,64,8,0,100
+dist_shift_2023,CORA++ laptop,72,64,8,0,100
+isomorphic_acasxu_2026,alpha-beta-CROWN,50,46,4,0,100
+isomorphic_acasxu_2026,CORA,50,28,4,18,64
+isomorphic_acasxu_2026,PyRAT,50,40,0,10,80
+isomorphic_acasxu_2026,vibecheck,50,34,4,12,76
+isomorphic_acasxu_2026,CORA++ A100,50,46,4,0,100
+isomorphic_acasxu_2026,CORA++ laptop,50,40,4,6,88
+linearizenn_2024,alpha-beta-CROWN,60,59,1,0,100
+linearizenn_2024,CORA,60,59,1,0,100
+linearizenn_2024,PyRAT,60,59,1,0,100
+linearizenn_2024,vibecheck,60,59,1,0,100
+linearizenn_2024,CORA++ A100,60,59,1,0,100
+linearizenn_2024,CORA++ laptop,60,59,1,0,100
+lsnc_relu,alpha-beta-CROWN,80,68,12,0,100
+lsnc_relu,PyRAT,80,0,8,72,10
+lsnc_relu,vibecheck,80,68,12,0,100
+lsnc_relu,CORA++ A100,80,68,12,0,100
+lsnc_relu,CORA++ laptop,80,0,10,70,12.5
+malbeware,alpha-beta-CROWN,150,121,29,0,100
+malbeware,CORA,150,116,10,24,84
+malbeware,PyRAT,150,118,28,4,97.3333
+malbeware,vibecheck,150,121,27,2,98.6667
+malbeware,CORA++ A100,150,120,29,1,99.3333
+malbeware,CORA++ laptop,150,120,29,1,99.3333
+metaroom_2023,alpha-beta-CROWN,100,93,6,1,100
+metaroom_2023,CORA,100,90,0,10,90.9091
+metaroom_2023,PyRAT,100,93,5,2,98.9899
+metaroom_2023,vibecheck,100,93,6,1,100
+metaroom_2023,CORA++ A100,100,88,6,6,94.9495
+metaroom_2023,CORA++ laptop,100,88,6,6,94.9495
+ml4acopf_2024,alpha-beta-CROWN,69,62,6,1,100
+ml4acopf_2024,PyRAT,69,34,6,29,58.8235
+ml4acopf_2024,vibecheck,69,60,6,3,97.0588
+ml4acopf_2024,CORA++ A100,69,40,5,24,66.1765
+ml4acopf_2024,CORA++ laptop,69,40,5,24,66.1765
+monotonic_acasxu_2026,alpha-beta-CROWN,50,0,50,0,100
+monotonic_acasxu_2026,CORA,50,0,47,3,94
+monotonic_acasxu_2026,PyRAT,50,0,50,0,100
+monotonic_acasxu_2026,vibecheck,50,0,50,0,100
+monotonic_acasxu_2026,CORA++ A100,50,0,50,0,100
+monotonic_acasxu_2026,CORA++ laptop,50,0,50,0,100
+nn4sys,alpha-beta-CROWN,194,194,0,0,100
+nn4sys,PyRAT,194,163,0,31,84.0206
+nn4sys,vibecheck,194,184,0,10,94.8454
+nn4sys,CORA++ A100,194,163,0,31,84.0206
+nn4sys,CORA++ laptop,194,136,0,58,70.1031
+relusplitter_2026,alpha-beta-CROWN,120,96,24,0,100
+relusplitter_2026,PyRAT,120,70,24,26,78.3333
+relusplitter_2026,vibecheck,120,96,24,0,100
+relusplitter_2026,CORA++ A100,120,90,24,6,95
+relusplitter_2026,CORA++ laptop,120,85,24,11,90.8333
+safenlp_2024,alpha-beta-CROWN,1080,418,662,0,100
+safenlp_2024,CORA,1080,258,639,183,83.0556
+safenlp_2024,PyRAT,1080,387,660,33,96.9444
+safenlp_2024,vibecheck,1080,418,662,0,100
+safenlp_2024,CORA++ A100,1080,398,662,20,98.1481
+safenlp_2024,CORA++ laptop,1080,392,662,26,97.5926
+sat_relu,alpha-beta-CROWN,100,50,50,0,100
+sat_relu,CORA,100,50,49,1,84
+sat_relu,PyRAT,100,39,50,11,89
+sat_relu,vibecheck,100,50,50,0,100
+sat_relu,CORA++ A100,100,50,50,0,100
+sat_relu,CORA++ laptop,100,50,50,0,100
+smart_turn_multimodal_2026,alpha-beta-CROWN,50,0,50,0,100
+smart_turn_multimodal_2026,vibecheck,50,0,50,0,100
+smart_turn_multimodal_2026,CORA++ A100,50,0,47,3,94
+smart_turn_multimodal_2026,CORA++ laptop,50,0,44,6,88
+soundnessbench_2026,alpha-beta-CROWN,60,14,45,1,80
+soundnessbench_2026,CORA,60,14,0,46,25.4545
+soundnessbench_2026,PyRAT,60,14,7,39,38.1818
+soundnessbench_2026,vibecheck,60,14,39,7,96.3636
+soundnessbench_2026,CORA++ A100,60,14,41,5,100
+soundnessbench_2026,CORA++ laptop,60,14,31,15,81.8182
+tinyimagenet_2024,alpha-beta-CROWN,200,139,38,23,99.4382
+tinyimagenet_2024,PyRAT,200,75,35,90,61.7978
+tinyimagenet_2024,vibecheck,200,139,39,22,100
+tinyimagenet_2024,CORA++ A100,200,139,37,24,98.8764
+tinyimagenet_2024,CORA++ laptop,200,0,36,164,20.2247
+tllverifybench_2023,alpha-beta-CROWN,32,20,12,0,100
+tllverifybench_2023,CORA,32,19,12,1,96.875
+tllverifybench_2023,PyRAT,32,20,12,0,100
+tllverifybench_2023,vibecheck,32,20,12,0,100
+tllverifybench_2023,CORA++ A100,32,20,12,0,100
+tllverifybench_2023,CORA++ laptop,32,18,12,2,93.75
+traffic_signs_recognition_2023,alpha-beta-CROWN,45,0,36,9,100
+traffic_signs_recognition_2023,PyRAT,45,0,1,44,2.7778
+traffic_signs_recognition_2023,vibecheck,45,0,22,23,61.1111
+traffic_signs_recognition_2023,CORA++ A100,45,0,33,12,91.6667
+traffic_signs_recognition_2023,CORA++ laptop,45,0,33,12,91.6667
+vggnet16_2022,alpha-beta-CROWN,18,18,0,0,100
+vggnet16_2022,PyRAT,18,15,0,3,83.3333
+vggnet16_2022,vibecheck,18,16,0,2,88.8889
+vggnet16_2022,CORA++ A100,18,15,0,3,83.3333
+vggnet16_2022,CORA++ laptop,18,12,0,6,66.6667
+vit_2023,alpha-beta-CROWN,200,123,0,77,61.5
+vit_2023,PyRAT,200,70,0,130,35
+vit_2023,vibecheck,200,111,0,89,55.5
+vit_2023,CORA++ A100,200,123,0,77,61.5
+vit_2023,CORA++ laptop,200,48,0,152,24
+yolo_2023,alpha-beta-CROWN,72,66,0,6,100
+yolo_2023,PyRAT,72,50,0,22,75.7576
+yolo_2023,vibecheck,72,64,0,8,96.9697
+yolo_2023,CORA++ A100,72,64,0,8,96.9697
+yolo_2023,CORA++ laptop,72,0,0,72,0
