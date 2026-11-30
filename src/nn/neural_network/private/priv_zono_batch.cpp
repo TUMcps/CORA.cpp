@@ -104,7 +104,8 @@ PrivLine aux_bounds_line(Activation activation, const Tensor &l, const Tensor &u
     const Tensor one = l.ones_like();
     const Tensor m = Tensor::where(equal, aux_derivative(activation, center),
                                    (f(u) - f(l)).divide(Tensor::where(equal, one, width)));
-    const Tensor xu = aux_extreme_point(activation, m);
+    // f(x) - m x is stationary in xu: its root stays out of autograd
+    const Tensor xu = aux_extreme_point(activation, m).detach();
     // the least and the largest f(x) - m x over the candidates inside [l, u]
     Tensor lo = l.full_like(l.shape(), kInf), hi = l.full_like(l.shape(), -kInf);
     for (const Tensor &x : {xu.negative(), xu, l, u}) {

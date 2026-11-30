@@ -43,14 +43,14 @@ namespace cora {
 // The set propagation -----------------------------------------------------------------------------
 
 /// How a network is propagated as a set (CORA's options.nn): the lines, the errors, the backward
-/// pass. The default is CORA's: the lines held (exact_backprop false); custom_backward false is
-/// autograd's gradient, which breaks down for tanh where a set is a point (docs/nn_rl.md).
+/// pass. The default is autograd's gradient; custom_backward switches to CORA's hand-written pass
+/// (with the lines held for exact_backprop false), as in the training module.
 struct SetPropagation {
     std::string poly_method = "bounds";
     double num_approx_err = std::numeric_limits<double>::infinity();
     std::string approx_error_order = "sequential";
-    bool custom_backward = true;
-    bool exact_backprop = false;
+    bool custom_backward = false;
+    bool exact_backprop = true;
 };
 
 /// The radius of the perturbation of an observation: a box of the half-width `radius` (a scalar),

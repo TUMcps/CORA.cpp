@@ -65,10 +65,11 @@ The replay buffer of a set-based critic stores the generators of the action set 
 actor's set at the state at the time, over the noise's generators and the errors of its activations. As CORA
 does, the stored action is the center of that set, not the action executed with the exploration noise.
 
-The gradients use CORA's backward pass by default: the lines of the activations are held (`custom_backward`
-true, `exact_backprop` false, `SetPropagation`), as CORA's `validateRLoptions` does. Autograd's exact gradient is
-`custom_backward` false; it differentiates the square roots in the lines of tanh and sigmoid, which gives NaN
-where a set has collapsed to a point.
+The gradients are autograd's by default, as everywhere in the training stack. CORA's hand-written backward pass is
+the option `SetPropagation::custom_backward`, and with `exact_backprop` false it holds the lines of the activations,
+as CORA's `validateRLoptions` does. Autograd is finite where a set has collapsed to a point: the extreme point of
+the "bounds" line is stationary for f(x) - m x, so it stays out of the graph, and the gradient is -x through the
+slope (test_neural_network_evaluate_degenerate_torch).
 
 ## Environments
 
