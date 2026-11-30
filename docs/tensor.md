@@ -43,7 +43,10 @@ must agree with the default (`tests/global/tensor/test_tensor_overrides.cpp`):
 ## Gradients
 
 Each operation has a tag. **differentiable**: gradients pass. **piecewise**: the gradient of the
-branch taken, the choice held fixed, as `torch.sort` (selections are made on detached values).
+branch taken, the choice held fixed, as `torch.sort` (selections are made on detached values). The
+comparisons, `isnan`, `isinf` and `isfinite` are piecewise: a mask is a step function, whose gradient is 0 wherever it is defined (as `sign` and
+`floor`), so it carries no graph and raises no warning, and `where` through a mask passes the
+gradient of its branches.
 **not_differentiable**: on torch, given tensors that need gradients, the operation computes on the
 detached tensors and warns once per operation (`CORA:notDifferentiable`, a `cora.CORAWarning`);
 `GradientsScope` (Python: `with cora.strict_gradients():`) makes that an error. Every operation that
@@ -91,12 +94,12 @@ carries over to the other backends up to these bounds of its primitives.
 | `minimum` | core | piecewise | exact | the smaller of a and b, broadcast |
 | `remainder` | core | piecewise | exact | fmod(a, b), plus b where their signs differ (MATLAB mod) |
 | `atan2` | core | differentiable | ulp 2 | the angle of (b, a), broadcast |
-| `equal` | core | not_differentiable | exact | 1 where a == b, else 0 |
-| `not_equal` | core | not_differentiable | exact | 1 where a != b, else 0 |
-| `less` | core | not_differentiable | exact | 1 where a < b, else 0 |
-| `less_equal` | core | not_differentiable | exact | 1 where a <= b, else 0 |
-| `greater` | core | not_differentiable | exact | 1 where a > b, else 0 |
-| `greater_equal` | core | not_differentiable | exact | 1 where a >= b, else 0 |
+| `equal` | core | piecewise | exact | 1 where a == b, else 0 |
+| `not_equal` | core | piecewise | exact | 1 where a != b, else 0 |
+| `less` | core | piecewise | exact | 1 where a < b, else 0 |
+| `less_equal` | core | piecewise | exact | 1 where a <= b, else 0 |
+| `greater` | core | piecewise | exact | 1 where a > b, else 0 |
+| `greater_equal` | core | piecewise | exact | 1 where a >= b, else 0 |
 | `negative` | core | differentiable | exact | -x |
 | `abs` | core | piecewise | exact | |x| |
 | `sign` | core | piecewise | exact | -1, 0 or 1 |
@@ -118,9 +121,9 @@ carries over to the other backends up to these bounds of its primitives.
 | `asinh` | core | differentiable | ulp 2 | inverse hyperbolic sine |
 | `acosh` | core | differentiable | ulp 2 | inverse hyperbolic cosine |
 | `atanh` | core | differentiable | ulp 2 | inverse hyperbolic tangent |
-| `isnan` | core | not_differentiable | exact | 1 where x is NaN, else 0 |
-| `isinf` | core | not_differentiable | exact | 1 where x is infinite, else 0 |
-| `isfinite` | core | not_differentiable | exact | 1 where x is finite, else 0 |
+| `isnan` | core | piecewise | exact | 1 where x is NaN, else 0 |
+| `isinf` | core | piecewise | exact | 1 where x is infinite, else 0 |
+| `isfinite` | core | piecewise | exact | 1 where x is finite, else 0 |
 | `where` | core | piecewise | exact | a where the condition is nonzero, else b, broadcast |
 | `square` | derived | differentiable | exact | x * x |
 | `sigmoid` | derived | differentiable | ulp 4 | 1 / (1 + e^-x) |

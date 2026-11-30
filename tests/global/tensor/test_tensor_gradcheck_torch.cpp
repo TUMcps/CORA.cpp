@@ -7,7 +7,7 @@
 //
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cora/global/backend/torch.h"
@@ -48,8 +48,10 @@ void gradcheck(const std::string &op, const Fn &f, const std::vector<torch::Tens
     std::vector<torch::Tensor> x, weights;
     for (const torch::Tensor &t : inputs) x.push_back(t.detach().clone().requires_grad_(true));
     const torch::Tensor loss = aux_loss(f, x, weights);
+    // a mask has no graph: its gradient is 0, an undefined entry below
     const std::vector<torch::Tensor> grads =
-        torch::autograd::grad({loss}, x, {}, false, false, true);
+        loss.requires_grad() ? torch::autograd::grad({loss}, x, {}, false, false, true)
+                             : std::vector<torch::Tensor>(x.size());
     const double h = 1e-6;
     bool ok = true;
     for (std::size_t k = 0; k < x.size() && ok; ++k) {
@@ -117,11 +119,27 @@ void elementwise() {
               {aux_randn({3, 4}), aux_randn({3, 4}) + 5});
     gradcheck("remainder", [](const V &v) { return V{v[0].remainder(v[1])}; },
               {aux_within({3, 4}, 0.1, 0.4), aux_within({3, 4}, 0.6, 1)});
+    // atan2, then the unary operations
     gradcheck("atan2", [](const V &v) { return V{v[0].atan2(v[1])}; },
               {aux_randn({3, 4}), aux_away({3, 4})});
     const auto one = [](Tensor (Tensor::*op)() const) {
         return [op](const V &v) { return V{(v[0].*op)()}; };
     };
+    // comparisons are masks: gradient 0 away from equality
+    const auto cmp = [](Tensor (Tensor::*op)(const Tensor &) const) {
+        return [op](const V &v) { return V{(v[0].*op)(v[1])}; };
+    };
+    const std::vector<torch::Tensor> apart = {aux_randn({3, 4}), aux_randn({3, 4}) + 5};
+    gradcheck("equal", cmp(&Tensor::equal), apart);
+    gradcheck("not_equal", cmp(&Tensor::not_equal), apart);
+    gradcheck("less", cmp(&Tensor::less), apart);
+    gradcheck("less_equal", cmp(&Tensor::less_equal), apart);
+    gradcheck("greater", cmp(&Tensor::greater), apart);
+    gradcheck("greater_equal", cmp(&Tensor::greater_equal), apart);
+    gradcheck("isnan", one(&Tensor::isnan), {aux_away({3, 4})});
+    gradcheck("isinf", one(&Tensor::isinf), {aux_away({3, 4})});
+    gradcheck("isfinite", one(&Tensor::isfinite), {aux_away({3, 4})});
+    // the unary operations
     gradcheck("negative", one(&Tensor::negative), {aux_randn({3, 4})});
     gradcheck("abs", [](const V &v) { return V{v[0].abs()}; }, {aux_away({3, 4})});
     gradcheck("sign", one(&Tensor::sign), {aux_away({3, 4})});

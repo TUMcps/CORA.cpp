@@ -3,7 +3,7 @@
 CORA authors: Tobias Ladner, Lukas Koller
 Authors:       Tobias Ladner, Claude Opus 5.5
 Written:       02-November-2026
-Last update:   16-November-2026
+Last update:   30-November-2026
 Reviewed:      ---
 """
 # CORA: nn/@neuralNetwork/evaluate.m
@@ -108,6 +108,17 @@ class Evaluate(unittest.TestCase):
         for W, _b in parameters:
             self.assertTrue(torch.isfinite(W.grad).all() and W.grad.abs().sum() > 0)
         self.assertTrue(torch.isfinite(c.grad).all())
+
+    def test_set_propagation_is_strict_gradient_clean(self):
+        # the ReLU masks (comparisons) are piecewise: no notDifferentiable warning, not even strict
+        layer_list = layers([2, 6, 2])
+        parameters = [(W.clone().requires_grad_(), b.clone().requires_grad_()) for W, b in layer_list]
+        c = torch.tensor([0.3, -0.2], dtype=torch.float64, requires_grad=True)
+        with cora.strict_gradients():
+            G = 0.1 * torch.eye(2, dtype=torch.float64)
+            box = cora.NeuralNetwork(parameters).evaluate(cora.Zonotope(c, G)).interval()
+            (box.sup - box.inf).sum().backward()
+        self.assertTrue(all(W.grad is not None and W.grad.abs().sum() > 0 for W, _b in parameters))
 
     def test_wrong_arguments_are_described(self):
         W = torch.ones(2, 2, dtype=torch.float64)

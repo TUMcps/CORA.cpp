@@ -5,7 +5,7 @@
 //
 // Authors:       Tobias Ladner
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cora/global/backend/torch.h"
@@ -44,6 +44,28 @@ int main() {
     }
     check(!x.argsort(-1).requires_grad(), "outside the scope, a warning again (already given)");
     check(warnings == 2, "and no second warning");
+    // comparisons are piecewise: a mask, silently, also when strict, and where keeps the gradient
+    {
+        const GradientsScope strict;
+        const Tensor y = from_torch(torch::randn({3, 4}, torch::kDouble).requires_grad_(true));
+        const Tensor mask = x.less_equal(y);
+        check(!mask.requires_grad(), "a mask carries no gradient");
+        for (const Tensor &t : {x.less(y), x.greater(y), x.equal(y), x.not_equal(y),
+                                x.greater_equal(y), x.isfinite(), x.isnan(), x.isinf()})
+            check(!t.requires_grad(), "every mask carries no gradient");
+        // where picks x where the mask holds, else y: each gets the gradient of its entries
+        const Tensor m = Tensor::where(mask, x, y);
+        check(m.requires_grad(), "where through a mask keeps the gradient of its branches");
+        const torch::Tensor tx = to_torch(x), ty = to_torch(y);
+        const torch::Tensor loss = to_torch(m).sum();
+        const std::vector<torch::Tensor> g =
+            torch::autograd::grad({loss}, {tx, ty}, {}, false, false, true);
+        const torch::Tensor expected = to_torch(mask);
+        check(torch::allclose(g[0], expected) && torch::allclose(g[1], 1 - expected),
+              "the gradient goes to the branch taken");
+    }
+    // none of the masks warned
+    check(warnings == 2, "comparisons give no warning: " + std::to_string(warnings));
     std::size_t tagged = 0;
     for (const OpInfo &op : tensor_ops()) tagged += op.gradient == Gradient::not_differentiable;
     check(tagged > 0 && tensor_ops().size() == kOpCount, "the table lists every operation");

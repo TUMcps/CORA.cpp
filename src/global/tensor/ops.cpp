@@ -2,7 +2,8 @@
 //
 // A not_differentiable operation given a tensor that needs gradients computes on the detached
 // tensor and warns once per operation ("CORA:notDifferentiable"); under GradientsScope it is an
-// error instead.
+// error instead. A mask (a comparison, isnan, isinf, isfinite) is piecewise: it carries no gradient
+// and never comes here.
 //
 // Syntax:   for (const OpInfo &op : tensor_ops()) ...;   GradientsScope strict;
 // See also: ops.def, tensor.h, docs/tensor.md
@@ -10,7 +11,7 @@
 // CORA.cpp only: the Tensor operation table replaces MATLAB's matrices.
 // Authors:       Tobias Ladner
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cora/global/error.h"
