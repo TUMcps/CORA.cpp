@@ -171,9 +171,7 @@ struct LineJacobian {
 LineJacobian aux_relu_jacobian(const Tensor &l, const Tensor &u) {
     const Tensor zero = l.zeros_like();
     const Tensor cross = u.greater(zero).multiply(l.less(zero));
-    const double least = l.dtype() == DType::float32 ? double(std::numeric_limits<float>::min())
-                                                     : std::numeric_limits<double>::min();
-    const Tensor w = Tensor::where(cross, u - l, l.ones_like()).maximum(least);
+    const Tensor w = Tensor::where(cross, u - l, l.ones_like()).maximum(least_normal(l.dtype()));
     const Tensor p = u.divide(w), n = l.negative().divide(w);
     const Tensor m_l = Tensor::where(cross, p.divide(w), zero);
     const Tensor m_u = Tensor::where(cross, n.divide(w), zero);

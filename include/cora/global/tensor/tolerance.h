@@ -14,7 +14,7 @@
 // CORA.cpp only: CORA has a default per function; CORA.cpp has one policy
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   21-November-2026
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #pragma once
@@ -38,6 +38,13 @@ using Tol = std::optional<double>;
 inline double machine_eps(DType dtype) noexcept {
     return dtype == DType::float32 ? double(std::numeric_limits<float>::epsilon())
                                    : std::numeric_limits<double>::epsilon();
+}
+
+/// The least positive normal number of dtype: a floor of a denominator that keeps 1 / x finite
+/// in that dtype (kTiny is 0 in float32, and a width below this squared or inverted overflows).
+inline double least_normal(DType dtype) noexcept {
+    return dtype == DType::float32 ? double(std::numeric_limits<float>::min())
+                                   : std::numeric_limits<double>::min();
 }
 
 /// The machine epsilon of double, for scalar code.

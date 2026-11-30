@@ -166,9 +166,10 @@ class CustomBackward(unittest.TestCase):
                         fd = (loss(up, True) - loss(down, True)) / 2e-6
                         self.assertAlmostEqual(fd.item(), grads[1][k][i].item(), places=5)
 
-    def test_the_exact_custom_pass_is_finite_at_an_almost_point_set_in_float32(self):
-        # a ReLU neuron crossing 0 on a width of 2e-26: its squared width underflows in float32
-        for device in DEVICES:
+    def test_the_passes_are_finite_at_an_almost_point_set_in_float32(self):
+        # a ReLU neuron crossing 0 on a width of 2e-26: its squared width underflows in float32; on a
+        # width of 2e-39 (subnormal, the line's denominator floored) both passes are finite
+        for device, (c0, r0) in [(d, w) for d in DEVICES for w in ((5e-27, 1e-26), (5e-40, 1e-39))]:
             grads = []
             for custom in (False, True):
                 o = dict(dtype=torch.float32, device=device)
@@ -176,16 +177,17 @@ class CustomBackward(unittest.TestCase):
                           torch.tensor([[1.0, -1.0]], **o), torch.zeros(1, **o)]
                 params = [p.requires_grad_() for p in params]
                 n = cora.NeuralNetwork([(params[0], params[1]), (params[2], params[3])], ["relu", "identity"])
-                c = torch.full((1, 1), 5e-27, **o, requires_grad=True)
-                G = torch.full((1, 1, 1), 1e-26, **o, requires_grad=True)
+                c = torch.full((1, 1), c0, **o, requires_grad=True)
+                G = torch.full((1, 1, 1), r0, **o, requires_grad=True)
                 y, Gy, _ = (cora.evaluate_zonotope_batch_custom(n, c, G, exact=True) if custom
                             else n.evaluate_zonotope_batch(c, G))
                 (y.sum() + Gy.sum()).backward()
                 grads.append([t.grad for t in [*params, c, G]])
-            with self.subTest(device=device):
+            with self.subTest(device=device, width=2 * r0):
                 for a, b in zip(*grads, strict=True):
-                    self.assertTrue(torch.isfinite(b).all())
-                    self.assertTrue(torch.allclose(a, b, atol=1e-6))
+                    self.assertTrue(torch.isfinite(a).all() and torch.isfinite(b).all())
+                    if r0 > 1e-38:
+                        self.assertTrue(torch.allclose(a, b, atol=1e-6))
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

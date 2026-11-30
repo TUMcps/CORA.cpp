@@ -216,7 +216,11 @@ runs had produced NaN weights; with the first fix they no longer do. The same 0 
 (`custom_backward`, `exact_backprop`): the derivatives of a crossing ReLU's line divided by the squared width of its
 bounds, which underflows in float32 below a width of about 1e-19 (a critic neuron at an action set that the saturated
 tanh of the actor has collapsed), so the actor's weights became NaN in about 40% of the NAV runs with a size weight;
-the derivatives are now written in u / (u - l) and -l / (u - l), with no square of the width.
+the derivatives are now written in u / (u - l) and -l / (u - l), with no square of the width. Autograd had the
+same defect at widths below float's least normal (1.2e-38, a critic neuron whose weights on the observation have
+decayed to 1e-27): the floor 1e-300 of the denominator is 0 in float32, and autograd's u / (u - l)^2 overflowed
+(NaN in the 300-episode NAV run, lambda 0.997). Both passes now floor the width at the dtype's least normal
+(`least_normal`); a slope in [0, 1] is sound at any width, so only these subnormal widths see a different slope.
 
 ## Examples and tests
 

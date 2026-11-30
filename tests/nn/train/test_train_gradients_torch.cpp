@@ -217,18 +217,23 @@ int main() {
         }
 
         // an almost point set in float32: a ReLU neuron that crosses 0 on a width of 2e-26 (its
-        // squared width underflows); the exact custom pass is finite and autograd's
-        for (const bool single : {true, false}) {
+        // squared width underflows): the exact custom pass is finite and autograd's; on a width of
+        // 2e-39 (below float's least normal, where the line's denominator is floored) both finite
+        for (const int variant : {0, 1, 2}) {
+            // float32, float64, float32 at the subnormal width
+            const bool single = variant != 1, subnormal = variant == 2;
             const auto o = torch::TensorOptions()
                                .dtype(single ? torch::kFloat32 : torch::kFloat64)
                                .device(torch::Device(device));
-            const std::string dt = single ? " (float32)" : " (float64)";
+            const std::string dt = subnormal ? " (float32, subnormal width)"
+                                   : single  ? " (float32)"
+                                             : " (float64)";
             const NeuralNetwork tiny(
                 {{from_torch(torch::tensor({{1.0}, {2.0}}, o)), from_torch(torch::zeros({2}, o))},
                  {from_torch(torch::tensor({{1.0, -1.0}}, o)), from_torch(torch::zeros({1}, o))}},
                 {Activation::relu, Activation::identity});
-            const torch::Tensor c = torch::full({1, 1}, 5e-27, o),
-                                G = torch::full({1, 1, 1}, 1e-26, o);
+            const torch::Tensor c = torch::full({1, 1}, subnormal ? 5e-40 : 5e-27, o),
+                                G = torch::full({1, 1, 1}, subnormal ? 1e-39 : 1e-26, o);
             std::vector<std::vector<torch::Tensor>> grads;
             for (const bool custom : {false, true}) {
                 auto p = tt::parameters(tiny);
@@ -248,13 +253,16 @@ int main() {
             bool finite = true;
             double gap = 0.0;
             for (std::size_t k = 0; k < grads[1].size(); ++k) {
-                finite = finite && torch::isfinite(grads[1][k]).all().item<bool>();
+                finite = finite && torch::isfinite(grads[0][k]).all().item<bool>() &&
+                         torch::isfinite(grads[1][k]).all().item<bool>();
                 gap = std::max(gap, aux_max_diff(grads[0][k].to(torch::kDouble),
                                                  grads[1][k].to(torch::kDouble)));
             }
-            check(finite, "custom zonotope pass (exact): finite at an almost point set" + dt + at);
-            check(gap < 1e-6,
-                  "custom zonotope pass (exact): autograd's at an almost point set" + dt + at);
+            check(finite,
+                  "autograd and the exact custom pass: finite at an almost point set" + dt + at);
+            if (!subnormal)
+                check(gap < 1e-6,
+                      "custom zonotope pass (exact): autograd's at an almost point set" + dt + at);
         }
     }
     return test::finish("train gradients (libtorch)");
