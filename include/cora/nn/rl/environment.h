@@ -30,7 +30,7 @@
 // CORA authors: Manuel Wendl
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #pragma once
@@ -78,7 +78,8 @@ using RewardFn = std::function<torch::Tensor(const torch::Tensor &x, const torch
 /// Whether the trajectories (N, T, n) collide (N, bool).
 using CollisionFn = std::function<torch::Tensor(const torch::Tensor &x)>;
 /// The reward of the reachable set of a control step (the states and the action: n + m
-/// dimensions), and whether the set of the states (n dimensions) collides.
+/// dimensions), and whether the set of the states (n dimensions) collides. The sets are on the
+/// environment's device: a direction or a bound made in the function belongs there too.
 using SetRewardFn = std::function<double(const ReachSet &R)>;
 using SetCollisionFn = std::function<bool(const ReachSet &R)>;
 

@@ -15,7 +15,7 @@
 // CORA authors: Manuel Wendl
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cora/nn/rl/evaluate.h"
@@ -59,9 +59,10 @@ CtrlEnvironment aux_env(const std::string &device) {
         [](const torch::Tensor &x) { return (x.slice(2, 0, 2).abs() < 0.05).all(2).all(1); }, o);
     env.set_set_functions(
         [](const ReachSet &R) {
-            // CORA's worst case of w x over the last set, w = (1, 0.01, 0)
-            const Tensor w = from_torch(torch::tensor({1.0, 0.01, 0.0}, torch::kDouble));
-            const Tensor w_neg = from_torch(torch::tensor({-1.0, -0.01, 0.0}, torch::kDouble));
+            // CORA's worst case of w x over the last set, w = (1, 0.01, 0), on the sets' device
+            const torch::TensorOptions on = to_torch(R.time_point.back().center()).options();
+            const Tensor w = from_torch(torch::tensor({1.0, 0.01, 0.0}, on));
+            const Tensor w_neg = from_torch(torch::tensor({-1.0, -0.01, 0.0}, on));
             const double upper = R.time_point.back().support_function(w).item();
             const double lower = -R.time_point.back().support_function(w_neg).item();
             return -std::max(std::abs(lower), std::abs(upper));

@@ -17,7 +17,7 @@ See also: example_neural_network_rl_01_quadrocopter, example_neural_network_rl_0
 
 Authors:       Claude Sonnet 5.5
 Written:       30-November-2026
-Last update:   ---
+Last update:   30-November-2026
 Reviewed:      ---
 """
 import argparse
@@ -61,7 +61,8 @@ w = torch.tensor([1.0, 0.01, 0.0], dtype=torch.float64)
 def set_reward(R):
     """The worst case of x1 + 0.01 x2 over the reachable set at the end of the step."""
     last = R.time_point[-1]
-    return -max(abs(float(last.support_function(w))), abs(float(last.support_function(-w))))
+    d = w.to(last.center.device)  # the sets are on the environment's device
+    return -max(abs(float(last.support_function(d))), abs(float(last.support_function(-d))))
 
 
 def set_collision(R):

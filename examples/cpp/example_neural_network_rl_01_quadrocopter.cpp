@@ -19,7 +19,7 @@
 //
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cora/global/backend/torch.h"
@@ -104,9 +104,11 @@ int main(int argc, char **argv) {
     // the same for sets: the worst case of x1 + 0.01 x2 over the reachable set at the end
     env.set_set_functions(
         [](const ReachSet &R) {
-            const Tensor w = from_torch(torch::tensor({1.0, 0.01, 0.0}, torch::kDouble));
-            const Tensor w_negative = from_torch(torch::tensor({-1.0, -0.01, 0.0}, torch::kDouble));
+            // the directions on the device of the sets (the environment's)
             const Zonotope &last = R.time_point.back();
+            const torch::TensorOptions on = to_torch(last.center()).options();
+            const Tensor w = from_torch(torch::tensor({1.0, 0.01, 0.0}, on));
+            const Tensor w_negative = from_torch(torch::tensor({-1.0, -0.01, 0.0}, on));
             return -std::max(std::abs(-last.support_function(w_negative).item()),
                              std::abs(last.support_function(w).item()));
         },
