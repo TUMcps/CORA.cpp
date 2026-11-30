@@ -7,9 +7,9 @@
 // priv_conform_whiteCon): "gen" writes every point as G_k beta with |beta| <= alpha; "half" bounds
 // the support of the set along the facet normals of G_k [2]; "auto" takes "half" when every set is
 // full-dimensional. The cost is the interval norm sum_k w_k sum |G_k| alpha [1], with random
-// rotations, or half the Frobenius norm sum_k w_k sum_l |P^(1/2) G_k e_l|^2 alpha_l^2: Kelley's
-// cuts [3] near its optimum, then active sets exactly. Many rows: row generation. On torch the
-// cost carries the gradient of the optimal value (envelope theorem: that of the Lagrangian).
+// rotations, or half the Frobenius norm sum_k w_k sum_l |P^(1/2) G_k e_l|^2 alpha_l^2, exactly by
+// the primal active-set method [3]. Many rows: row generation. On torch the cost carries the
+// gradient of the optimal value (envelope theorem: that of the Lagrangian).
 //
 // Syntax:   ConformSolved r = priv_conform_solve(data, alg, run, true);
 // See also: conform, priv_conform_setup, priv_conform_strategies
@@ -18,8 +18,7 @@
 //        2026.
 //    [2] S. B. Liu, M. Althoff. "Reachset conformance of forward dynamic models for the formal
 //        analysis of robots", IROS 2018, pp. 370-376.
-//    [3] J. E. Kelley. "The cutting-plane method for solving convex programs", Journal of the SIAM
-//        8(4), 1960, pp. 703-712.
+//    [3] J. Nocedal, S. J. Wright. "Numerical Optimization", 2nd ed., Springer, 2006.
 //
 // CORA: contDynamics/@contDynamics/private/priv_conform_white.m
 // CORA: contDynamics/@contDynamics/private/priv_conform_whiteCon.m
@@ -491,258 +490,192 @@ LinProgResult aux_linprog(const LinProg &lp) {
     return linprog(lp);
 }
 
-// Kelley's Cutting Planes -------------------------------------------------------------------------
-
-/// The program lp widened by one variable t_a >= 0 per factor (alpha are its first n_a), whose
-/// cost is sum t.
-LinProg aux_epigraph(LinProg lp, int64_t n_a) {
-    const int n0 = lp.n;
-    lp.n = n0 + int(n_a);
-    const auto widen = [&](const std::vector<double> &A) {
-        std::vector<double> out;
-        for (std::size_t r = 0; r < A.size() / std::size_t(n0); ++r) {
-            out.insert(out.end(), A.begin() + long(r * std::size_t(n0)),
-                       A.begin() + long((r + 1) * std::size_t(n0)));
-            out.insert(out.end(), std::size_t(n_a), 0.0);
-        }
-        return out;
-    };
-    lp.Aineq = widen(lp.Aineq);
-    lp.Aeq = widen(lp.Aeq);
-    lp.f.assign(std::size_t(lp.n), 0.0);
-    for (int64_t a = 0; a < n_a; ++a) lp.f[std::size_t(n0 + a)] = 1.0;
-    lp.lb.resize(std::size_t(lp.n), 0.0);
-    lp.ub.resize(std::size_t(lp.n), kInf);
-    return lp;
-}
-
-/// The solution (all variables of the program) of min sum h alpha^2 over it: t_a >= h_a alpha_a^2
-/// by tangent cuts at the iterates, until the model of the cuts meets the cost (to 1e-8 of it).
-std::vector<double> aux_kelley(const LinProg &program, const std::vector<double> &h, int64_t n_a) {
-    LinProg lp = aux_epigraph(program, n_a);
-    const int n0 = program.n;
-    // a tangent cut at x: 2 h x alpha - t <= h x^2, scaled to a largest coefficient of one
-    const auto cut = [&](int64_t a, double x) {
-        const double s = std::max(1.0, std::abs(2 * h[std::size_t(a)] * x));
-        std::vector<double> row(std::size_t(lp.n), 0.0);
-        row[std::size_t(a)] = 2 * h[std::size_t(a)] * x / s;
-        row[std::size_t(n0 + a)] = -1.0 / s;
-        lp.Aineq.insert(lp.Aineq.end(), row.begin(), row.end());
-        lp.bineq.push_back(h[std::size_t(a)] * x * x / s);
-    };
-    // the violation of the rows of the program at x
-    const auto violation = [&](const std::vector<double> &x) {
-        double v = 0;
-        for (std::size_t r = 0; r < program.bineq.size(); ++r) {
-            double e = -program.bineq[r];
-            for (int j = 0; j < n0; ++j)
-                e += program.Aineq[r * std::size_t(n0) + std::size_t(j)] * x[std::size_t(j)];
-            v = std::max(v, e / (1.0 + std::abs(program.bineq[r])));
-        }
-        for (std::size_t r = 0; r < program.beq.size(); ++r) {
-            double e = -program.beq[r];
-            for (int j = 0; j < n0; ++j)
-                e += program.Aeq[r * std::size_t(n0) + std::size_t(j)] * x[std::size_t(j)];
-            v = std::max(v, std::abs(e) / (1.0 + std::abs(program.beq[r])));
-        }
-        return v;
-    };
-    for (int64_t a = 0; a < n_a; ++a) cut(a, 1.0);
-    // the best feasible iterate (the simplex loses accuracy as the cuts pile up)
-    std::vector<double> best;
-    double best_cost = kInf;
-    for (int it = 0; it < 100; ++it) {
-        const LinProgResult res = aux_linprog(lp);
-        if (res.status != LinProgResult::Status::optimal) break;
-        // the cost at the iterate against the model of the cuts
-        double cost = 0, model = 0;
-        for (int64_t a = 0; a < n_a; ++a) {
-            cost += h[std::size_t(a)] * res.x[std::size_t(a)] * res.x[std::size_t(a)];
-            model += res.x[std::size_t(n0 + a)];
-        }
-        if (cost < best_cost && violation(res.x) <= numerics::kKelleyFeasible) {
-            best_cost = cost;
-            best.assign(res.x.begin(), res.x.begin() + n0);
-        }
-        if (cost - model <= numerics::kKelleyGap * cost) break;
-        for (int64_t a = 0; a < n_a; ++a) {
-            const double x = res.x[std::size_t(a)];
-            if (h[std::size_t(a)] * x * x - res.x[std::size_t(n0 + a)] >
-                numerics::kKelleyCut * cost)
-                cut(a, x);
-        }
-    }
-    return best;
-}
-
 // The Active Set ----------------------------------------------------------------------------------
 
-/// The quadratic optimum exactly by active sets (KKT systems by the pseudoinverse), from the rows
-/// of positive duals in res and the bounds res.x meets; on success res holds the solution and the
-/// multipliers of the rows, else it stays.
-void aux_exact_quadratic(const Tensor &like, const LinProg &lp, const std::vector<double> &ub,
-                         const std::vector<double> &h, int64_t n_a, LinProgResult &res) {
-    const int n = lp.n;
-    const std::size_t mi = lp.bineq.size(), me = lp.beq.size();
-    // every constraint a row a' x <= b (or = b): inequalities, equalities, then the bounds
-    struct Row {
-        std::vector<double> a;
-        double b;
-        bool eq;
-        std::size_t ineq; // the inequality of the program, or mi for none
-    };
-    std::vector<Row> all;
-    all.reserve(mi + me + 2 * std::size_t(n));
+/// A constraint a' x <= b (or = b), from the inequality ineq of the program (or mi), the equality
+/// eq (or me), or a bound (both mi and me).
+struct Constraint {
+    std::vector<double> a;
+    double b;
+    std::size_t ineq, eq;
+};
+
+/// Every constraint of lp: the inequalities, the equalities, then the finite bounds.
+std::vector<Constraint> aux_constraints(const LinProg &lp) {
+    const std::size_t n = std::size_t(lp.n), mi = lp.bineq.size(), me = lp.beq.size();
+    std::vector<Constraint> all;
     for (std::size_t r = 0; r < mi; ++r)
-        all.push_back({std::vector<double>(lp.Aineq.begin() + long(r * std::size_t(n)),
-                                           lp.Aineq.begin() + long((r + 1) * std::size_t(n))),
-                       lp.bineq[r], false, r});
-    std::vector<std::size_t> eqs;
-    for (std::size_t r = 0; r < me; ++r) {
-        eqs.push_back(all.size());
-        all.push_back({std::vector<double>(lp.Aeq.begin() + long(r * std::size_t(n)),
-                                           lp.Aeq.begin() + long((r + 1) * std::size_t(n))),
-                       lp.beq[r], true, mi});
-    }
-    // the working set: the rows of positive duals, the equalities, the bounds met
+        all.push_back({std::vector<double>(lp.Aineq.begin() + long(r * n),
+                                           lp.Aineq.begin() + long((r + 1) * n)),
+                       lp.bineq[r], r, me});
+    for (std::size_t r = 0; r < me; ++r)
+        all.push_back(
+            {std::vector<double>(lp.Aeq.begin() + long(r * n), lp.Aeq.begin() + long((r + 1) * n)),
+             lp.beq[r], mi, r});
+    // the bounds, a row each
+    for (std::size_t j = 0; j < n; ++j)
+        for (const double sign : {-1.0, 1.0}) {
+            const double bound =
+                sign < 0 ? (lp.lb.empty() ? -kInf : -lp.lb[j]) : (lp.ub.empty() ? kInf : lp.ub[j]);
+            if (!std::isfinite(bound)) continue;
+            std::vector<double> e(n, 0.0);
+            e[j] = sign;
+            all.push_back({std::move(e), bound, mi, me});
+        }
+    return all;
+}
+
+/// Whether the row a is independent of the orthonormal rows Q (then appended to them).
+bool aux_independent(std::vector<std::vector<double>> &Q, std::vector<double> a) {
+    double norm0 = 0;
+    for (const double v : a) norm0 += v * v;
+    // Gram-Schmidt, twice for accuracy
+    for (int pass = 0; pass < 2; ++pass)
+        for (const std::vector<double> &q : Q) {
+            double dot = 0;
+            for (std::size_t j = 0; j < a.size(); ++j) dot += q[j] * a[j];
+            for (std::size_t j = 0; j < a.size(); ++j) a[j] -= dot * q[j];
+        }
+    double norm = 0;
+    for (const double v : a) norm += v * v;
+    if (norm <= numerics::kIndependentRow * numerics::kIndependentRow * norm0 || norm == 0)
+        return false;
+    for (double &v : a) v /= std::sqrt(norm);
+    Q.push_back(std::move(a));
+    return true;
+}
+
+/// min sum h alpha^2 over lp exactly by the primal active-set method [3, Alg. 16.3] from the
+/// feasible x of res; on success res holds the solution and the multipliers of the working set
+/// (its rows independent: the nearest blocking row enters, the most negative multiplier leaves).
+bool aux_active_set(const Tensor &like, const LinProg &lp, const std::vector<double> &h,
+                    int64_t n_a, LinProgResult &res) {
+    const int64_t n = lp.n;
+    const std::size_t mi = lp.bineq.size(), me = lp.beq.size();
+    const std::vector<Constraint> all = aux_constraints(lp);
+    std::vector<double> x = res.x;
+    const auto slack = [&](const Constraint &c) {
+        double v = c.b;
+        for (int64_t j = 0; j < n; ++j) v -= c.a[std::size_t(j)] * x[std::size_t(j)];
+        return v;
+    };
+    // the first working set: the equalities, then the rows met, larger multipliers first
+    std::vector<std::size_t> order, W;
+    for (std::size_t r = 0; r < all.size(); ++r)
+        if (all[r].eq < me || slack(all[r]) <= numerics::kActiveRow * (1.0 + std::abs(all[r].b)))
+            order.push_back(r);
+    const auto dual = [&](std::size_t r) {
+        if (all[r].eq < me) return kInf;
+        return all[r].ineq < mi && !res.dual_ineq.empty() ? res.dual_ineq[all[r].ineq] : 0.0;
+    };
+    std::stable_sort(order.begin(), order.end(),
+                     [&](std::size_t a, std::size_t b) { return dual(a) > dual(b); });
+    // its independent rows, by Gram-Schmidt
+    std::vector<std::vector<double>> Q;
+    for (const std::size_t r : order)
+        if (aux_independent(Q, all[r].a)) W.push_back(r);
     std::vector<char> in(all.size(), 0);
-    for (std::size_t r = 0; r < mi; ++r) in[r] = res.dual_ineq[r] > 0;
-    for (const std::size_t e : eqs) in[e] = 1;
-    for (int j = 0; j < n; ++j) {
-        const double lo = lp.lb.empty() ? -kInf : lp.lb[std::size_t(j)];
-        const double hi = ub.empty() ? kInf : ub[std::size_t(j)];
-        std::vector<double> e(std::size_t(n), 0.0);
-        if (std::isfinite(lo)) {
-            e[std::size_t(j)] = -1.0;
-            in.push_back(std::abs(res.x[std::size_t(j)] - lo) <=
-                         numerics::kActiveBound * std::max(1.0, std::abs(lo)));
-            all.push_back({e, -lo, false, mi});
-        }
-        // the upper bound, a row of its own
-        if (std::isfinite(hi)) {
-            e[std::size_t(j)] = 1.0;
-            in.push_back(std::abs(res.x[std::size_t(j)] - hi) <=
-                         numerics::kActiveBound * std::max(1.0, std::abs(hi)));
-            all.push_back({e, hi, false, mi});
-        }
-    }
-    for (int it = 0; it < 100; ++it) {
-        // the KKT system [2H A'; A 0] [x; mu] = [0; b] of the working set
-        std::vector<std::size_t> W;
-        for (std::size_t r = 0; r < all.size(); ++r)
-            if (in[r]) W.push_back(r);
+    for (const std::size_t r : W) in[r] = 1;
+    const int iterations = int(10 * (all.size() + std::size_t(n)) + 100);
+    for (int it = 0; it < iterations; ++it) {
+        // the step p of the KKT system [2H A'; A 0] [p; mu] = [-2 H x; b - A x] of the working set
         const int64_t k = int64_t(W.size()), N = n + k;
         std::vector<double> K(std::size_t(N * N), 0.0), rhs(std::size_t(N), 0.0);
-        for (int64_t a = 0; a < n_a; ++a) K[std::size_t(a * N + a)] = 2 * h[std::size_t(a)];
-        for (int64_t r = 0; r < k; ++r) {
-            const Row &row = all[W[std::size_t(r)]];
-            for (int j = 0; j < n; ++j) {
-                K[std::size_t((n + r) * N + j)] = row.a[std::size_t(j)];
-                K[std::size_t(j * N + n + r)] = row.a[std::size_t(j)];
-            }
-            rhs[std::size_t(n + r)] = row.b;
+        for (int64_t a = 0; a < n_a; ++a) {
+            K[std::size_t(a * N + a)] = 2 * h[std::size_t(a)];
+            rhs[std::size_t(a)] = -2 * h[std::size_t(a)] * x[std::size_t(a)];
         }
+        for (int64_t r = 0; r < k; ++r) {
+            const Constraint &c = all[W[std::size_t(r)]];
+            for (int64_t j = 0; j < n; ++j) {
+                K[std::size_t((n + r) * N + j)] = c.a[std::size_t(j)];
+                K[std::size_t(j * N + n + r)] = c.a[std::size_t(j)];
+            }
+            rhs[std::size_t(n + r)] = slack(c);
+        }
+        // the minimum-norm solution: the curvature is zero beyond the factors
         const Tensor T = Tensor::like(like, K, {N, N});
         const std::vector<double> z = T.pinv().matmul(Tensor::like(like, rhs, {N, 1})).data();
-        const std::vector<double> back = T.matmul(Tensor::like(like, z, {N, 1})).data();
-        for (int64_t i = 0; i < N; ++i)
-            if (std::abs(back[std::size_t(i)] - rhs[std::size_t(i)]) >
-                numerics::kKktResidual * (1.0 + std::abs(rhs[std::size_t(i)])))
-                return; // an inconsistent working set
-        // the most negative multiplier of an inequality leaves
-        double worst = -numerics::kActiveMultiplier;
-        std::ptrdiff_t leave = -1;
-        for (int64_t r = 0; r < k; ++r)
-            if (!all[W[std::size_t(r)]].eq && z[std::size_t(n + r)] < worst) {
-                worst = z[std::size_t(n + r)];
-                leave = std::ptrdiff_t(W[std::size_t(r)]);
-            }
-        if (leave >= 0) {
-            in[std::size_t(leave)] = 0;
-            continue;
+        double step = 0, size = 1;
+        for (int64_t j = 0; j < n; ++j) {
+            step = std::max(step, std::abs(z[std::size_t(j)]));
+            size = std::max(size, std::abs(x[std::size_t(j)]));
         }
-        // the most violated inequality enters
-        double most = 0;
-        std::ptrdiff_t enter = -1;
-        for (std::size_t r = 0; r < all.size(); ++r) {
-            if (in[r] || all[r].eq) continue;
-            double v = -all[r].b;
-            for (int j = 0; j < n; ++j) v += all[r].a[std::size_t(j)] * z[std::size_t(j)];
-            v /= 1.0 + std::abs(all[r].b);
-            if (v > std::max(most, numerics::kActiveViolation)) {
-                most = v;
-                enter = std::ptrdiff_t(r);
-            }
-        }
-        if (enter >= 0) {
-            in[std::size_t(enter)] = 1;
-            continue;
-        }
-        // the optimum: the solution and the multipliers of the rows of the program
-        res.x.assign(z.begin(), z.begin() + n);
-        res.dual_ineq.assign(mi, 0.0);
-        res.dual_eq.assign(me, 0.0);
-        for (int64_t r = 0; r < k; ++r) {
-            const Row &row = all[W[std::size_t(r)]];
-            if (row.ineq < mi) res.dual_ineq[row.ineq] = z[std::size_t(n + r)];
-        }
-        for (std::size_t e = 0; e < me; ++e)
+        if (step <= numerics::kActiveStep * size) {
+            // the optimum on the working set (the step corrects rounding); a negative multiplier?
+            for (int64_t j = 0; j < n; ++j) x[std::size_t(j)] += z[std::size_t(j)];
+            double worst = -numerics::kActiveMultiplier;
+            std::ptrdiff_t leave = -1;
             for (int64_t r = 0; r < k; ++r)
-                if (W[std::size_t(r)] == eqs[e]) res.dual_eq[e] = z[std::size_t(n + r)];
-        return;
+                if (all[W[std::size_t(r)]].eq >= me && z[std::size_t(n + r)] < worst) {
+                    worst = z[std::size_t(n + r)];
+                    leave = std::ptrdiff_t(r);
+                }
+            if (leave < 0) {
+                // the solution and the multipliers of the rows of the program
+                res.x = x;
+                res.dual_ineq.assign(mi, 0.0);
+                res.dual_eq.assign(me, 0.0);
+                for (int64_t r = 0; r < k; ++r) {
+                    const Constraint &c = all[W[std::size_t(r)]];
+                    if (c.ineq < mi) res.dual_ineq[c.ineq] = z[std::size_t(n + r)];
+                    if (c.eq < me) res.dual_eq[c.eq] = z[std::size_t(n + r)];
+                }
+                return true;
+            }
+            // that row leaves
+            in[W[std::size_t(leave)]] = 0;
+            W.erase(W.begin() + leave);
+            continue;
+        }
+        // the rows the step heads into, with the fraction of the step that reaches them
+        std::vector<std::pair<double, std::size_t>> blocking;
+        for (std::size_t r = 0; r < all.size(); ++r) {
+            if (in[r] || all[r].eq < me) continue;
+            double ap = 0, norm = 0;
+            for (int64_t j = 0; j < n; ++j) {
+                ap += all[r].a[std::size_t(j)] * z[std::size_t(j)];
+                norm += std::abs(all[r].a[std::size_t(j)]);
+            }
+            if (ap <= numerics::kActiveStep * norm * step) continue;
+            const double reach = std::max(slack(all[r]), 0.0) / ap;
+            if (reach < 1) blocking.emplace_back(reach, r);
+        }
+        // the nearest independent of the working set enters; the step stops there
+        std::sort(blocking.begin(), blocking.end());
+        Q.clear();
+        for (const std::size_t r : W) aux_independent(Q, all[r].a);
+        double t = 1;
+        for (const auto &[reach, r] : blocking)
+            if (aux_independent(Q, all[r].a)) {
+                t = reach;
+                in[r] = 1;
+                W.push_back(r);
+                break;
+            }
+        for (int64_t j = 0; j < n; ++j) x[std::size_t(j)] += t * z[std::size_t(j)];
     }
+    return false;
 }
 
 // The Quadratic Program ---------------------------------------------------------------------------
 
-/// The "frob" program: Kelley's factors, then one clean linear program of the cost linearized at
-/// them with the factors at most a little above (the simplex loses accuracy as the cuts pile up;
-/// this solution holds the constraints exactly); fval the cost at the result.
+/// The "frob" program: from a vertex of the cost linearized at alpha = 1, the active-set method to
+/// the optimum; fval the cost at the result.
 LinProgResult aux_quadratic(const Tensor &like, LinProg lp, const std::vector<double> &h,
-                            int64_t n_a, double rob, double &fval) {
-    const std::vector<double> star = aux_kelley(lp, h, n_a);
-    LinProgResult res;
-    if (star.empty()) return res;
-    const auto quadratic = [&](const std::vector<double> &x) {
-        double q = 0;
-        for (int64_t a = 0; a < n_a; ++a)
-            q += h[std::size_t(a)] * x[std::size_t(a)] * x[std::size_t(a)];
-        return q;
-    };
-    const double target = quadratic(star);
+                            int64_t n_a, double &fval) {
+    // the start: a vertex of the cost linearized at alpha = 1
     lp.f.assign(std::size_t(lp.n), 0.0);
+    for (int64_t a = 0; a < n_a; ++a) lp.f[std::size_t(a)] = 2 * h[std::size_t(a)];
+    LinProgResult res = aux_linprog(lp);
+    if (res.status != LinProgResult::Status::optimal) return res;
+    if (!aux_active_set(like, lp, h, n_a, res))
+        CORA_FAIL(Error::not_converged,
+                  "conform: the active-set method of the \"frob\" cost did not converge");
+    fval = 0;
     for (int64_t a = 0; a < n_a; ++a)
-        lp.f[std::size_t(a)] = 2 * h[std::size_t(a)] * star[std::size_t(a)];
-    // first without bounds: its duals are the quadratic program's (complementary slackness)
-    const LinProgResult unbounded = aux_linprog(lp);
-    const auto optimal = [](const LinProgResult &r) {
-        return r.status == LinProgResult::Status::optimal;
-    };
-    res = unbounded;
-    const std::vector<double> ub = lp.ub;
-    for (double eps = numerics::kPolishSlack; eps <= numerics::kPolishSlackMax; eps *= 100) {
-        if (optimal(res) && quadratic(res.x) <= target * (1 + numerics::kPolishCost)) break;
-        for (int64_t a = 0; a < n_a; ++a)
-            lp.ub[std::size_t(a)] = std::min(ub[std::size_t(a)], star[std::size_t(a)] * (1 + eps) +
-                                                                     (eps * 1e-3 + 1e3 * rob));
-        const LinProgResult bounded = aux_linprog(lp);
-        if (optimal(bounded) && (!optimal(res) || quadratic(bounded.x) < quadratic(res.x)))
-            res = bounded;
-    }
-    if (!optimal(res) || quadratic(res.x) > target * (1 + numerics::kPolishCost)) {
-        // Kelley's feasible point itself (no multipliers without the linearized program)
-        res.status = LinProgResult::Status::optimal;
-        res.x = star;
-        res.dual_ineq.assign(lp.bineq.size(), 0.0);
-        res.dual_eq.assign(lp.beq.size(), 0.0);
-    }
-    if (optimal(unbounded)) {
-        res.fval = target;
-        res.dual_ineq = unbounded.dual_ineq;
-        res.dual_eq = unbounded.dual_eq;
-        aux_exact_quadratic(like, lp, ub, h, n_a, res);
-    }
-    fval = quadratic(res.x);
+        fval += h[std::size_t(a)] * res.x[std::size_t(a)] * res.x[std::size_t(a)];
+    res.fval = fval;
     return res;
 }
 
@@ -846,13 +779,13 @@ ConformSolved priv_conform_solve(const ConformData &d, const alg::ConformWhite &
             out.b.push_back(ineq.b[r] + alg.robustness);
         }
     LinProg lp = aux_program(z, run, alg, L, ineq, eq);
-    // the cost: a linear program, or Kelley's cuts for "frob"
+    // the cost: a linear program, or the quadratic program of "frob"
     Tensor cost = aux_cost(d, z, alg, run);
     if (run.earlier_cost) cost = cost + *run.earlier_cost;
     const std::vector<double> c = cost.data();
     LinProgResult res;
     if (alg.cost == "frob") {
-        res = aux_quadratic(d.G, lp, c, z.n_a, alg.robustness, out.fval);
+        res = aux_quadratic(d.G, lp, c, z.n_a, out.fval);
     } else {
         lp.f.assign(std::size_t(lp.n), 0.0);
         std::copy(c.begin(), c.end(), lp.f.begin());

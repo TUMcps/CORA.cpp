@@ -3,8 +3,9 @@
 // The optimal cost of conform as a function of the parameters of the pedestrian model (gray box)
 // and of the measurements, for both encodings of the containment, the "frob" cost, rotations and
 // an outlier: the autograd gradient (the Lagrangian at the optimum) against central differences
-// of the solved programs, in float64, on the CPU and on the GPU when there is one; the GO matrices
-// on the GPU equal those on the CPU.
+// of the solved programs, in float64, on the CPU and on the GPU when there is one (the data drawn
+// on the CPU, so both see the same); "frob" over twelve draws of the data. The GO matrices on the
+// GPU equal those on the CPU.
 //
 // CORA: contDynamics/@contDynamics/conform.m
 // CORA: contDynamics/@linearSysDT/computeGO.m
@@ -49,17 +50,19 @@ struct Data {
     Trajectory suite;
     DiscreteProblem estimate;
 };
-/// Data.
-Data aux_data(const torch::TensorOptions &o) {
-    torch::manual_seed(3);
+/// The data of the seed: drawn on the CPU by a generator of its own, then moved to the device.
+Data aux_data(const torch::TensorOptions &o, uint64_t seed) {
+    at::Generator gen = at::make_generator<at::CPUGeneratorImpl>(seed);
+    const torch::TensorOptions cpu = o.device(torch::kCPU);
     const torch::Tensor truth = torch::tensor({1.0, 0.01, 5e-5, 0.01}, o);
     const LinearSysDT sys = aux_pedestrian(truth);
     const int64_t M = 2, S = 3, K = 4;
-    const torch::Tensor u = torch::randn({M, K, 4}, o);
-    const torch::Tensor x0 = 0.1 * torch::randn({M, 4}, o);
+    const torch::Tensor u = torch::randn({M, K, 4}, gen, cpu).to(o.device());
+    const torch::Tensor x0 = 0.1 * torch::randn({M, 4}, gen, cpu).to(o.device());
     std::vector<torch::Tensor> ys;
     for (int64_t s = 0; s < S; ++s) {
-        const torch::Tensor us = u + 0.2 * (2 * torch::rand({M, K, 4}, o) - 1);
+        const torch::Tensor us =
+            u + 0.2 * (2 * torch::rand({M, K, 4}, gen, cpu).to(o.device()) - 1);
         ys.push_back(to_torch(*sys.simulate(from_torch(x0), 0.03, from_torch(us)).y()).squeeze(1));
     }
     // the realizations side by side
@@ -98,24 +101,19 @@ double aux_gradient_error(F f, const torch::Tensor &x0, double h,
     return worst;
 }
 
-/// The gradient is that of the optimum.
-void the_gradient_is_that_of_the_optimum(const torch::TensorOptions &o, const std::string &d) {
-    const Data data = aux_data(o);
+/// The gradient of the options at the data of the seed is that of the optimum.
+void aux_gradient_check(const torch::TensorOptions &o, const std::string &d, uint64_t seed,
+                        const std::vector<std::pair<std::string, alg::ConformWhite>> &configs) {
+    const Data data = aux_data(o, seed);
     const torch::Tensor p = torch::tensor({0.98, 0.012, 6e-5, 0.009}, o);
-    const std::vector<std::pair<std::string, alg::ConformWhite>> configs{
-        {"gen", {.constraints = "gen"}},
-        {"half", {.constraints = "half"}},
-        {"frob", {.constraints = "half", .cost = "frob"}},
-        {"rotations", {.constraints = "half", .num_rotations = 2}},
-        {"outlier", {.constraints = "gen", .num_outliers = 1}}};
-    for (const auto &[constraints, a] : configs) {
+    for (const auto &[name, a] : configs) {
+        const std::string what = d + " " + name + " (seed " + std::to_string(seed) + ")";
         // the parameters of the model: a gray-box loss
         const auto by_parameters = [&](const torch::Tensor &q) {
             return to_torch(aux_pedestrian(q).conform(data.suite, data.estimate, a).cost);
         };
         const double e1 = aux_gradient_error(by_parameters, p, 1e-7, {0, 1, 2, 3});
-        check(e1 < 1e-4, d + " " + constraints + ": the gradient by the parameters is off by " +
-                             std::to_string(e1));
+        check(e1 < 1e-4, what + ": the gradient by the parameters is off by " + std::to_string(e1));
         // the measurements
         const torch::Tensor y = to_torch(*data.suite.y());
         const auto by_data = [&](const torch::Tensor &q) {
@@ -123,9 +121,20 @@ void the_gradient_is_that_of_the_optimum(const torch::TensorOptions &o, const st
             return to_torch(aux_pedestrian(p).conform(suite, data.estimate, a).cost);
         };
         const double e2 = aux_gradient_error(by_data, y, 1e-7, {0, 7, 18, 29, 47});
-        check(e2 < 1e-4,
-              d + " " + constraints + ": the gradient by the data is off by " + std::to_string(e2));
+        check(e2 < 1e-4, what + ": the gradient by the data is off by " + std::to_string(e2));
     }
+}
+
+/// The gradient is that of the optimum: every option at one draw of the data, "frob" (a quadratic
+/// program, solved exactly by active sets) at twelve.
+void the_gradient_is_that_of_the_optimum(const torch::TensorOptions &o, const std::string &d) {
+    aux_gradient_check(o, d, 3,
+                       {{"gen", {.constraints = "gen"}},
+                        {"half", {.constraints = "half"}},
+                        {"rotations", {.constraints = "half", .num_rotations = 2}},
+                        {"outlier", {.constraints = "gen", .num_outliers = 1}}});
+    for (uint64_t seed = 1; seed <= 12; ++seed)
+        aux_gradient_check(o, d, seed, {{"frob", {.constraints = "half", .cost = "frob"}}});
 }
 
 /// The go model on the device.

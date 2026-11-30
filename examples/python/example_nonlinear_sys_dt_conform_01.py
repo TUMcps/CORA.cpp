@@ -19,7 +19,7 @@ Reviewed:      ---
 import argparse
 import time
 
-from cora import NonlinearSysDT, Trajectory, Zonotope, sin
+from cora import NonlinearSysDT, Rng, Trajectory, Zonotope, sin
 import numpy as np
 
 
@@ -44,19 +44,27 @@ sys = NonlinearSysDT(lambda x, u: [x[0] + dt * x[1], x[1] + dt * (-sin(x[0]) - 0
 # Test Suite ---------------------------------------------------------------------------------
 
 M, S, K = (40, 20, 10) if args.long else (16, 3, 10)
-rng = np.random.default_rng(0)
-x0 = rng.uniform(-0.5, 0.5, (M, 2))
-u = rng.uniform(-0.3, 0.3, (M, K, 1))
+rng = Rng(0)  # the library's generator: the data of the C++ example
+
+
+def box(radius, count):
+    """count points of the box [-radius, radius]^n as rows, drawn by rng."""
+    return np.asarray(Zonotope(np.zeros(len(radius)), np.diag(radius)).rand_point(count, rng))
+
+
+# nominal initial states and inputs; the samples perturbed by up to 0.05 and 0.02
+x0 = box([0.5, 0.5], M)
+u = box([0.3], M * K).reshape(M, K, 1)
 ys = []
 for _ in range(S):
-    # the realizations: initial states within 0.05, inputs within 0.02
-    xs = x0 + rng.uniform(-0.05, 0.05, x0.shape)
-    signal = [u[:, k] + rng.uniform(-0.02, 0.02, (M, 1)) for k in range(K)]
-    run = sys.simulate(xs, (K - 1) * dt, input_signal=signal, with_output=True)
+    xs = x0 + box([0.05, 0.05], M)
+    us = u + box([0.02], M * K).reshape(M, K, 1)
+    run = sys.simulate(xs, (K - 1) * dt, input_signal=[us[:, k] for k in range(K)],
+                       with_output=True)
     ys.append(np.asarray(run["y"]).transpose(1, 0, 2))
 y = np.stack(ys, 1)
 outliers = [3, 11]
-y[outliers] += [0.4, -0.3]                                     # two corrupted test cases
+y[outliers] += [0.4, -0.3]  # test cases 3 and 11 corrupted: an offset on every measurement
 suite = Trajectory(u=u, x=x0[:, None, None], y=y, time_step=dt)
 
 # Conformance Synthesis ----------------------------------------------------------------------
@@ -68,8 +76,8 @@ for what, options in [("every test case", {}),
                       ("Frobenius cost", {"cost": "frob", "num_outliers": 2})]:
     start = time.perf_counter()
     r = sys.conform(suite, R0, input_set=U, constraints="half", **options)
-    print(f"{what}: cost {r.cost:.4g}, outliers {list(r.outliers) or 'none'} "
-          f"({time.perf_counter() - start:.3f} s)")
+    found = " ".join(str(m) for m in r.outliers) or "none"
+    print(f"{what}: cost {r.cost:.6g}, outliers {found} ({time.perf_counter() - start:.6g} s)")
 
 # Visualization ------------------------------------------------------------------------------
 

@@ -996,7 +996,7 @@ CORA.cpp's `NonlinearSysDT.compute_go` and `conform`, the outlier search of `con
 `LinearARX.conform` and `NonlinearARX.conform` have CORALean definitions for the parts below; the
 oracle does not serve them. Until then the rows are oracle debt and their tests are property tests
 and comparisons with MATLAB CORA. `HybridAutomaton.simulate`, `identify`, `best_initial_location`,
-Kelley's program of `"frob"` and k-means have no CORALean definition (CORA.cpp only).
+The active-set program of `"frob"` and k-means have no CORALean definition (CORA.cpp only).
 
 | op (proposed) | CORALean definition (`src/CORALean/ContDynamics/`) | request fields | reply |
 |---|---|---|---|

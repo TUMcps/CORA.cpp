@@ -19,7 +19,8 @@ Reviewed:      ---
 import argparse
 import time
 
-from cora import HybridAutomaton, LinearReset, LinearSys, Location, Polytope, Trajectory, Transition
+from cora import (HybridAutomaton, LinearReset, LinearSys, Location, Polytope, Rng, Trajectory,
+                  Transition)
 import numpy as np
 
 
@@ -59,9 +60,10 @@ truth = HybridAutomaton("roomHeating", [
 
 M, horizon, dt = (20, 10.0, 0.01) if args.long else (8, 6.0, 0.01)
 K = round(horizon / dt)
-rng = np.random.default_rng(12)
-x0 = rng.uniform(15, 25, (M, 2))
-outside = rng.uniform(18, 22, M)
+# runs from random temperatures in [15, 25], the outside at a random constant in [18, 22]
+rng = Rng(12)  # the library's generator: the data of the C++ example
+x0 = rng.uniform(2 * M, 15, 25).reshape(M, 2)
+outside = rng.uniform(M, 18, 22)
 xs, us = [], []
 for m in range(M):
     u = np.full((K, 1), outside[m])
@@ -75,11 +77,12 @@ x, u = np.stack(xs), np.stack(us)
 
 start = time.perf_counter()
 HA = HybridAutomaton.identify(Trajectory(u=u, x=x[:, None], time_step=dt))
-print(f"computation time of identify: {time.perf_counter() - start:.3f} s")
+print(f"computation time of identify: {time.perf_counter() - start:.6g} s")
 print(f"identified locations: {len(HA.locations)}")
 for L in HA.locations:
-    print(f"  {L.name}: A = {np.round(np.asarray(L.flow.A), 3).tolist()}, "
-          f"c = {np.round(np.asarray(L.c), 3).tolist()}")
+    a, c = np.asarray(L.flow.A).ravel(), np.asarray(L.c)
+    print(f"  {L.name}: A = [{a[0]:.6g} {a[1]:.6g}; {a[2]:.6g} {a[3]:.6g}], "
+          f"c = [{c[0]:.6g} {c[1]:.6g}], {len(L.transitions)} transitions")
 
 # Evaluation --------------------------------------------------------------------------------
 
@@ -93,7 +96,7 @@ for m in range(M):
     distances.append(np.linalg.norm(replay - x[m], axis=1))
 stopped = sum(bool(np.isnan(d[-1])) for d in distances)
 print(f"mean distance of the identified runs to the data: "
-      f"{np.nanmean(np.concatenate(distances)):.4f} degrees; runs that stop: {stopped} of {M}")
+      f"{np.nanmean(np.concatenate(distances)):.6g} degrees; runs that stop: {stopped} of {M}")
 
 # Visualization -----------------------------------------------------------------------------
 

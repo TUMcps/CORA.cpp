@@ -8314,7 +8314,26 @@ PYBIND11_MODULE(_cora, m) {
               "with it";
 
     py::class_<cora::Rng>(m, "Rng", "Random numbers; a seed makes a draw repeatable.")
-        .def(py::init<uint64_t>(), py::arg("seed") = 0);
+        .def(py::init<uint64_t>(), py::arg("seed") = 0)
+        .def(
+            "uniform",
+            [](cora::Rng &rng, py::ssize_t count, double low, double high) {
+                py::array_t<double> out(count);
+                rng.uniform(out.mutable_data(), std::size_t(count), low, high);
+                return out;
+            },
+            py::arg("count"), py::arg("low") = 0.0, py::arg("high") = 1.0,
+            "count numbers of U[low, high), the stream of the C++ Rng::uniform")
+        // the normal draws of the same stream
+        .def(
+            "normal",
+            [](cora::Rng &rng, py::ssize_t count, double scale) {
+                py::array_t<double> out(count);
+                rng.normal(out.mutable_data(), std::size_t(count), scale);
+                return out;
+            },
+            py::arg("count"), py::arg("scale") = 1.0,
+            "count numbers of scale N(0, 1), the stream of the C++ Rng::normal");
 #ifdef CORACPP_PYTHON_TORCH
     m.attr("has_torch") = true;
 #else

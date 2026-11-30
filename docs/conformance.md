@@ -87,10 +87,11 @@ model with Adam. The gradient is checked against central differences of the solv
 
 - **`cost = "frob"`**: the sum over the time points of the squared Frobenius norms of the scaled
   generators, `sum_k w_k sum_l |P^(1/2) G_k e_l|^2 alpha_l^2 / 2` (CORA's `quadprog` objective,
-  `P` the weighting of the outputs). A convex quadratic program: Kelley's cutting planes [8]
-  approach the optimum by linear programs; an active-set iteration then solves its KKT system
-  exactly on the rows that bind, so the cost is the optimum to rounding and the multipliers give
-  the gradient as for the interval norm. On `"gen"` it takes the facets when the sets allow (the
+  `P` the weighting of the outputs). A convex quadratic program, solved exactly by the primal
+  active-set method [8, Alg. 16.3] from a vertex of the cost linearized at `alpha = 1` (steps on a
+  working set of independent rows, the nearest blocking row entering, the most negative multiplier
+  leaving), so the cost is the optimum to rounding and the multipliers give the gradient as for
+  the interval norm. On `"gen"` it takes the facets when the sets allow (the
   same optimum, few variables).
 - **`num_rotations`**: the interval norm also along random rotations `R` of the outputs,
   `sum |R G_k| alpha` (CORA's `numRotations`); the rotations are orthonormal bases by Gram-Schmidt
@@ -255,7 +256,7 @@ crossing, stops there (NaN, as CORA's `simulate`); the examples report such runs
 
 ## On the GPU
 
-Everything but the linear programs (with Kelley's cuts and the active sets of `"frob"`), the
+Everything but the linear programs (with the active-set method of `"frob"`), the
 outlier and recursion decisions, the labels of the clustering, the exit surfaces and the
 Levenberg-Marquardt decisions (a few numbers) runs on the device of the data: the GO model, the deviations, the cost and its gradient, the candidates of
 the identification and their simulation, the sensitivities of the fits, and the reachable sets of
@@ -281,7 +282,7 @@ CORALean formalizes `linearSysDT` (`computeGOFloat`, `simulate`, `reach`), `Line
 (`Conform.searchOutliers`, with its optimality theorem), but its oracle does not serve them yet; the requests are in
 [oracle-requests.md](oracle-requests.md), and the rows are oracle debt until then. Their tests are
 property tests and comparisons with MATLAB CORA. CORALean has no hybrid identification or
-simulation, no Kelley or active-set program and no k-means; those are CORA.cpp only.
+simulation, no active-set program and no k-means; those are CORA.cpp only.
 
 ## References
 
@@ -298,8 +299,7 @@ simulation, no Kelley or active-set program and no k-means; those are CORA.cpp o
 6. S. L. Brunton, J. L. Proctor, J. N. Kutz. "Discovering governing equations from data by sparse
    identification of nonlinear dynamical systems", PNAS 113(15), 2016, pp. 3932-3937.
 7. L. Luetzow, M. Althoff. "Reachability analysis of ARMAX models", CDC 2023, pp. 7027-7034.
-8. J. E. Kelley. "The cutting-plane method for solving convex programs", Journal of the SIAM 8(4),
-   1960, pp. 703-712.
+8. J. Nocedal, S. J. Wright. "Numerical Optimization", 2nd ed., Springer, 2006.
 9. L. Luetzow, M. Eichelbeck, M. J. Kochenderfer, M. Althoff. "Zono-conformal prediction:
    zonotope-based uncertainty quantification for regression and classification tasks", Journal of
    Machine Learning Research, 2025.

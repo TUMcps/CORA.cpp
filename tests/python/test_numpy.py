@@ -2,7 +2,7 @@
 
 Authors:       Claude Sonnet 5.5
 Written:       30-September-2026
-Last update:   ---
+Last update:   30-November-2026
 Reviewed:      ---
 """
 import unittest
@@ -67,6 +67,18 @@ class NumpyOnly(unittest.TestCase):
         Y = net.evaluate(cora.Zonotope(x, 0.1 * np.eye(2)))
         spec = cora.Specification.safe_set(cora.Polytope(np.array([[1.0, 0.0]]), np.array([10.0])))
         self.assertTrue(spec.check(Y))
+
+    def test_rng_draws_the_library_stream(self):
+        # the numbers of the C++ Rng: repeatable, in range, a stream that moves on
+        a = cora.Rng(3).uniform(6, 2.0, 4.0)
+        np.testing.assert_array_equal(a, cora.Rng(3).uniform(6, 2.0, 4.0))
+        self.assertTrue(np.all((2.0 <= a) & (a < 4.0)))
+        rng = cora.Rng(3)
+        np.testing.assert_array_equal(rng.uniform(6, 2.0, 4.0), a)
+        self.assertFalse(np.array_equal(rng.uniform(6, 2.0, 4.0), a))
+        n = cora.Rng(5).normal(1000, 2.0)
+        np.testing.assert_array_equal(n, cora.Rng(5).normal(1000, 2.0))
+        self.assertLess(abs(np.std(n) - 2.0), 0.2)
 
     def test_plot_takes_numpy_points(self):
         # plotting arrays
