@@ -215,7 +215,16 @@ class Verdicts(unittest.TestCase):
         with mock.patch.object(nn_verify, "_verify_cases", margins):
             nn_verify.verify(instance, 5, cora.vnncomp_options("test"))
             nn_verify.verify(instance, 5, cora.vnncomp_options("nn4sys"))
-        self.assertEqual(seen, [1e-4, 1e-6])
+        rounding = nn_verify._group_rounding(instance.prop, None, instance.lowered[None])
+        self.assertEqual(seen, [1e-4, 1e-6 + nn_verify.ROUNDING_CHAINS * rounding])
+        # the rounding bound: below the margin, above the float64 net's error to extended precision
+        self.assertGreater(rounding, 0.0)
+        self.assertLess(nn_verify.ROUNDING_CHAINS * rounding, 1e-9)
+        for _ in range(20):
+            x = np.concatenate([rng.uniform(-1, 1, (3, 2)), np.array(mask)[:, None]], 1)
+            got = np.asarray(instance.network.evaluate(x.reshape(1, -1))).ravel()
+            self.assertLessEqual(float(abs(got - masked_mean(x, np.longdouble)).max()),
+                                 rounding)
         # the attack's counterexample passes the scoring's check
         result = nn_verify.verify(instance, 20, cora.vnncomp_options("test"))
         self.assertEqual(result.status, "sat")
@@ -289,7 +298,9 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(result.status, "unsat")
         self.assertEqual((result.stats["parts"], result.stats["parts_retried"]), (2, 1))
         self.assertEqual([c for c, *_ in seen], [[1], [0, 2], [1]])
-        self.assertEqual(seen[0][1:], (1e-6, "float64", "zonotope-alpha"))
+        margin = 1e-6 + nn_verify.ROUNDING_CHAINS * nn_verify._group_rounding(
+            instance.prop, [1], instance.lowered[(1,)])
+        self.assertEqual(seen[0][1:], (margin, "float64", "zonotope-alpha"))
         # the parts' margin, float64 search and bounding were the call's own
         self.assertEqual((options.verified_margin, options.dtype), (1e-4, "float32"))
         # a reachable output: sat, the counterexample checked on the graph
@@ -537,11 +548,12 @@ def masked_mean_network(path):
     onnx.save(m, path)
 
 
-def masked_mean(x):
-    """masked_mean_network on one input (3, 3) in float64."""
+def masked_mean(x, dtype=np.float64):
+    """masked_mean_network on one input (3, 3) in float64 (or dtype)."""
+    x = np.asarray(x, dtype=dtype)
     f, m = x[:, :2], x[:, 2:]
-    mean = (np.maximum(f @ WF.astype(np.float64), 0) * m).sum(0) / m.sum()
-    return WO.astype(np.float64) @ mean
+    mean = (np.maximum(f @ WF.astype(dtype), 0) * m).sum(0) / m.sum()
+    return WO.astype(dtype) @ mean
 
 
 def outputs(x, weights=None):

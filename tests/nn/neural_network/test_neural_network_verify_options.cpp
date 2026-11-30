@@ -188,8 +188,9 @@ void options_and_strategies() {
           "nn4sys' preset: CORA's bounding without CROWN, a brief attack");
     // nn4sys: its folded properties' margin, bounding, one group and second round; others not
     check(sys.folded_margin == 1e-6 && sys.folded_bounding && sys.fold_one_group &&
-              sys.parts_second_round && ours.folded_margin == 1e-5 && !ours.folded_bounding &&
-              !ours.fold_one_group && !ours.parts_second_round,
+              sys.parts_second_round && sys.folded_rounding && ours.folded_margin == 1e-5 &&
+              !ours.folded_bounding && !ours.fold_one_group && !ours.parts_second_round &&
+              !ours.folded_rounding,
           "nn4sys' preset: the folded properties' own settings, other benchmarks the old ones");
     check(vnncomp_options("tinyimagenet_2024").alpha_iterations == 0 &&
               vnncomp_options("metaroom_2023").alpha_iterations == 0 &&

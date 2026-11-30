@@ -315,7 +315,7 @@ NnVerifyOptions vnncomp_options(const std::string &category) {
         o.attack_time_share = 0.05;
         // mscn's folded properties: outputs within 1.04e-5 of the bounds (mscn_2048d_dual)
         o.folded_margin = numerics::kFoldedMarginTight;
-        o.folded_bounding = o.fold_one_group = o.parts_second_round = true;
+        o.folded_bounding = o.fold_one_group = o.parts_second_round = o.folded_rounding = true;
     }
     // vit: all 3072 inputs a generator (32 GiB), no slope steps (docs/nn_verification.md)
     if (name == "vit") {

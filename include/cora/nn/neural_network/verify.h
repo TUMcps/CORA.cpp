@@ -245,6 +245,7 @@ struct NnVerifyOptions {
     bool folded_bounding = false;    ///< a folded property: cora.nn_verify's FOLDED_BOUNDING
     bool fold_one_group = false;     ///< a property folded in one group is folded as well
     bool parts_second_round = false; ///< the parts left open by their share: once more
+    bool folded_rounding = false;    ///< folded_margin plus the bounds' float64 rounding bound
     // the repairs of CORA's unsound steps (docs/nn_verification.md), on by default
     bool project_stale_factors = true; ///< the split rows keep the input factors after one pass
     bool drop_dummy_duplicates = true; ///< a dummy split drops its duplicate child only

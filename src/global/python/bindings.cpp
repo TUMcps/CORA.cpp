@@ -5964,6 +5964,7 @@ void bind_verify(py::module_ &m) {
     CORA_VERIFY_FIELD(folded_bounding, "A folded property: nn_verify's FOLDED_BOUNDING");
     CORA_VERIFY_FIELD(fold_one_group, "A property folded in one group is folded as well");
     CORA_VERIFY_FIELD(parts_second_round, "The parts left open by their share: once more");
+    CORA_VERIFY_FIELD(folded_rounding, "folded_margin plus the bounds' float64 rounding bound");
     CORA_VERIFY_FIELD(memory_budget, "Bytes per set; 0: 1 GiB");
     CORA_VERIFY_FIELD(batch_memory_budget, "Bytes per batch of sets; 0: memory_budget");
     CORA_VERIFY_FIELD(device, "Where the network goes ('cpu', 'cuda'); empty: its own");

@@ -346,10 +346,23 @@ vnnlib file ─> cora.vnnlib.Property: cases = input box + union of polytopes {y
   `verified_margin` of 1e-4 and at the old folded 1e-5, so no box there could ever verify. A
   folded property takes `verified_margin` at most `folded_margin` (default 1e-5, nn4sys' preset
   1e-6), and with it the search in float64 (`dtype`): the bounds are over the float64 network and the outer float64 boxes
-  (`NnProblem::net`), rounded to nearest; float64's rounding of these bounds (n u |W||x| per layer of n = 2048,
-  u = 1.1e-16) stays near 1e-10, far under the margin. The margin is also the buffer against the
-  float32 graph of the scoring: on 240 boxes of seed 1001's dual instances (201 points each) the
-  float32 and float64 outputs differ by at most 2.6e-7 (measured, not a bound). With
+  (`NnProblem::net`), rounded to nearest. With `folded_rounding` (nn4sys' preset) each part's
+  margin is `folded_margin` plus `ROUNDING_CHAINS` (8) times a bound of the float64 rounding of one
+  pass through its folded network (`_rounding`): per layer the interval of its values on each
+  case's box (magnitudes `m`, widened by 1e-9) and the error `e' = |W| e + gamma_(K+2) (|W| m +
+  |b|)`, Higham's bound of a sum of `K` products and a bias (`gamma_k = k u / (1 - k u)`,
+  `u = 2^-53`), a residual sum rounded once more, an activation twice its Lipschitz constant times
+  `e` (its line built on bounds off by `e`) plus its own rounding. A bound of the verifier is a few
+  such chains of products over the same layers and magnitudes: the forward pass, at most three
+  refinement passes, CROWN's backward pass (its matrices and their use), the folded constants
+  and the check, so 8 of them. This is a derivation over the layers' arithmetic, not a machine
+  proof of the C++ code. On mscn_2048d_dual the bound is at most 9.3e-8 per pass (8 chains:
+  7.5e-7, so a margin of 1.75e-6, under the property's 1.04e-5), mscn_2048d 8.6e-9, mscn_128d_dual
+  5.9e-10, mscn_128d 9.9e-11; a Python test checks it against the float64 network's error to an
+  extended-precision evaluation and below the margin. It takes about 1 s per part on the GPU (9 s
+  for cardinality_1_11080). The margin is not a buffer against the float32 graph of the scoring:
+  on 240 boxes of seed 1001's dual instances (201 points each) the float32 and float64 outputs
+  differ by at most 2.6e-7 (measured, not a bound; an accepted risk at this margin). With
   `folded_bounding` a folded property takes the zonotope without error slots under CROWN's
   backward bound, no slope steps, 8 pieces per split and 3 refinement passes (`FOLDED_BOUNDING`);
   with `parts_second_round` the parts that their share leaves open get a second round in the time

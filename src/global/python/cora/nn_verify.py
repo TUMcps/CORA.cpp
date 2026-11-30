@@ -69,6 +69,7 @@ class Instance:
     nonlinear: object = None  # (NonlinearProperty, (layers, activations)) beyond output polytopes
     onnx_net: object = None  # the OnnxNetwork of the file, for the robust counterexample check
     folded: bool = False  # the property fixes inputs that the network was folded on
+    lowered: dict = None  # a folded property's lowerings by group (its cases' tuple, None: all)
 
 
 def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
@@ -149,9 +150,11 @@ def load(onnx_path, vnnlib_path, backend="eigen", device="cpu"):
         if network is None:
             return _unbuilt(onnx_path, net, why, vnnlib_path)
         parts.append((network, cases))
+    # a folded property's lowerings, for the rounding bound of its parts (options.folded_rounding)
+    lowered = {None if c is None else tuple(c): low for c, _, low in folded} if folded else None
     return Instance(str(onnx_path), parts[0][0], "", prop, text, backend,
                     parts if len(parts) > 1 else None, getattr(net, "merged_relu_pairs", 0),
-                    onnx_net=net, folded=bool(folded))
+                    onnx_net=net, folded=bool(folded), lowered=lowered)
 
 
 def choose_backend(layers, device="cpu", activations=()):
@@ -247,7 +250,19 @@ def _verify_parts(instance, parts, timeout, options):
                     note = why
                     continue
             share = max(0.0, deadline - time.monotonic()) / (len(queue) - k)
-            out = _verify_cases(instance.prop, built, cases, share, options, confirm)
+            margin = options.verified_margin
+            if options.folded_rounding and instance.lowered:
+                # the part's margin above the float64 rounding of its bounds' chains of products
+                key = None if cases is None else tuple(cases)
+                rounding = _group_rounding(instance.prop, cases, instance.lowered[key],
+                                           _rounding_device(instance))
+                options.verified_margin = margin + ROUNDING_CHAINS * rounding
+                stats["rounding_margin"] = max(stats.get("rounding_margin", 0.0),
+                                               options.verified_margin)
+            try:
+                out = _verify_cases(instance.prop, built, cases, share, options, confirm)
+            finally:
+                options.verified_margin = margin
             built = None
             for key, value in out["stats"].items():
                 stats[key] = _joined(key, stats.get(key), value)
@@ -314,6 +329,10 @@ FOLDED_PARTS = {"num_approx_err": 10, "mini_batch_size": 4096}
 FOLDED_BOUNDING = {"bounding_method": "zonotope-alpha", "backward_bound": True,
                    "num_approx_err": 0, "alpha_iterations": 0, "num_splits": 8,
                    "refinement_max_iter": 3}
+MAGNITUDE_SLACK = 1e-9  # the widening of the rounding bound's magnitudes (computed rounded)
+ROUNDING_CHUNK = 1024  # cases per pass of the rounding bound (its magnitudes are (n, chunk))
+ROUNDING_CHAINS = 8  # the bound's chains of float64 products through the net (forward, refinement,
+# backward), each rounded at most by _rounding's bound (docs/nn_verification.md, "Fixed inputs")
 MIN_RETRY_SECONDS = 2.0  # the time left at least for a second round of the open parts
 MAX_FOLD_GROUPS = 32  # groups of cases folded apart at most (mscn: 10 to 12 masks, 0.7 s each)
 
@@ -362,6 +381,125 @@ def _folded(net, vnnlib_path):
             return None
         out.append((cases, folded, lowered))
     return out
+
+
+def _group_rounding(prop, cases, lowered, device="cpu"):
+    """_rounding of a folded group's lowered network, the largest over its cases' boxes."""
+    picked = prop.cases if cases is None else [prop.cases[k] for k in cases]
+    worst = 0.0
+    for k in range(0, len(picked), ROUNDING_CHUNK):
+        chunk = picked[k:k + ROUNDING_CHUNK]
+        lo = torch.as_tensor(np.stack([c.lo for c in chunk], 1), dtype=torch.float64)
+        hi = torch.as_tensor(np.stack([c.hi for c in chunk], 1), dtype=torch.float64)
+        worst = max(worst, _rounding(lowered, lo.to(device), hi.to(device)))
+    return worst
+
+
+def _rounding_device(instance):
+    """The device of the rounding bound's passes: a CUDA device for a torch instance if any."""
+    return "cuda" if instance.backend == "torch" and torch.cuda.is_available() else "cpu"
+
+
+def _rounding(lowered, lo, hi):
+    """A bound of the float64 rounding of one evaluation of the lowered network (layers,
+    activations) on the boxes [lo, hi] (n, B), the largest over them: per layer the interval
+    [c - r, c + r] of its values (magnitudes m = |c| + r, widened by MAGNITUDE_SLACK) and the error
+    e, e' = |W| e + gamma_(K+2) (|W| m + |b|) (Higham's bound of a sum of K products and a bias),
+    the residuals' sum rounded once more, an activation's line on rounded bounds twice its
+    Lipschitz constant times e plus its own rounding; inf for a layer of another kind."""
+    lo = torch.as_tensor(lo, dtype=torch.float64)
+    hi = torch.as_tensor(hi, dtype=torch.float64, device=lo.device)
+    layers, activations = lowered
+    values = []  # per layer (c, r, e)
+    for i, layer in enumerate(layers):
+        if not isinstance(layer, dict) or activations[i] not in ("identity", "relu", "sigmoid"):
+            return float("inf")
+
+        def read(source):
+            # a source's center, radius and error (-1: the input box, exact)
+            if source < 0:
+                return (lo + hi) / 2, (hi - lo) / 2, torch.zeros_like(lo)
+            return values[source]
+
+        out = _map_rounding(layer, *read(layer.get("source", i - 1)))
+        if out is None:
+            return float("inf")
+        c, r, e = out
+        for res in layer.get("residuals", ()):
+            more = _map_rounding(res["map"], *read(res["source"]))
+            if more is None:
+                return float("inf")
+            c, r, e = c + more[0], r + more[1], e + more[2]
+        if layer.get("residuals"):
+            e = e + _gamma64(len(layer["residuals"]) + 1) * _magnitude(c, r)
+        act = activations[i]
+        if act != "identity":
+            # the activation on the interval (monotone), its line's error on rounded bounds
+            f = torch.relu if act == "relu" else torch.sigmoid
+            low, up = f(c - r), f(c + r)
+            c, r = (low + up) / 2, (up - low) / 2
+            e = 2.0 * (0.25 if act == "sigmoid" else 1.0) * e + _gamma64(4) * _magnitude(c, r)
+        values.append((c, r, e))
+    return float(values[-1][2].max()) if values else 0.0
+
+
+def _magnitude(c, r):
+    """The largest magnitude of [c - r, c + r], widened for the rounding of c and r."""
+    return (c.abs() + r) * (1.0 + MAGNITUDE_SLACK) + MAGNITUDE_SLACK
+
+
+def _map_rounding(layer, c, r, e):
+    """(center, radius, error) of one map (a dense pair, a layer's dict or None: the identity) of
+    the values [c - r, c + r] with errors e; None for a map of another kind."""
+    if layer is None:
+        return c, r, e
+    if not isinstance(layer, dict):
+        layer = {"W": layer[0], "bias": layer[1]}
+    bias = layer.get("bias")
+    dev = c.device
+    bias = torch.zeros(1, 1, dtype=torch.float64, device=dev) if bias is None else \
+        bias.to(dev, torch.float64).reshape(-1, 1)
+    m = _magnitude(c, r)
+    if "gather" in layer:
+        index = torch.as_tensor(layer["gather"], device=dev)
+        scale = layer.get("scale")
+        scale = torch.ones(len(index), 1, dtype=torch.float64, device=dev) if scale is None else \
+            scale.to(dev, torch.float64).reshape(-1, 1)
+        pick, valid = index.clamp(min=0), (index >= 0).reshape(-1, 1)
+
+        def take(v):
+            return torch.where(valid, v[pick], 0.0)
+
+        co, ro = scale * take(c) + bias, scale.abs() * take(r)
+        return co, ro, scale.abs() * take(e) + _gamma64(2) * (scale.abs() * take(m) + bias.abs())
+    if "W" in layer:
+        w = layer["W"].to(dev, torch.float64)
+        wa = w.abs()
+        return (w @ c + bias, wa @ r,
+                wa @ e + _gamma64(w.shape[1] + 2) * (wa @ m + bias.abs()))
+    if "conv2d" in layer:
+        k = layer["conv2d"].to(dev, torch.float64)
+        shape, groups = layer["input"], layer.get("groups", 1)
+        top, left, bottom, right = layer["pads"]
+
+        def conv(v, kernel):
+            # the columns (n, B) as a batch of images (B, C, H, W), the output's columns
+            img = v.T.reshape(-1, *shape)
+            img = torch.nn.functional.pad(img, (left, right, top, bottom))
+            out = torch.nn.functional.conv2d(img, kernel, stride=layer["stride"],
+                                             dilation=layer["dilation"], groups=groups)
+            return out.reshape(out.shape[0], -1).T
+
+        ka = k.abs()
+        return (conv(c, k) + bias, conv(r, ka),
+                conv(e, ka) + _gamma64(k[0].numel() + 2) * (conv(m, ka) + bias.abs()))
+    return None
+
+
+def _gamma64(k):
+    """gamma_k of float64: k u / (1 - k u), u = 2^-53 (Higham)."""
+    u = 2.0**-53
+    return k * u / (1.0 - k * u)
 
 
 def _unbuilt(onnx_path, net, why, vnnlib_path):
