@@ -16,7 +16,7 @@
 // CORA authors: Lukas Koller
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #pragma once
@@ -38,7 +38,8 @@ torch::Tensor priv_outputs(const NeuralNetwork &net, const torch::Tensor &x);
 torch::Tensor priv_objective(const Objective &objective, const torch::Tensor &t,
                              const torch::Tensor &y);
 
-/// The input space's bounds as tensors like x (broadcast over the rows); default [0, 1].
+/// The input space's bounds as tensors like x (broadcast over the rows); default [0, 1] as host
+/// scalars (the operations with x take them as numbers).
 std::pair<torch::Tensor, torch::Tensor> priv_input_space(const Perturbation &p,
                                                          const torch::Tensor &x);
 

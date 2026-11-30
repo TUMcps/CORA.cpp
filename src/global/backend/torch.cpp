@@ -7,12 +7,14 @@
 // CORA.cpp only: the backends of Tensor replace MATLAB's matrices.
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   23-November-2026
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
 #include "cora/global/threads.h"
+
+#include <ATen/ScalarOps.h>
 
 #include <limits>
 #include <mutex>
@@ -166,8 +168,17 @@ struct TorchTensor : Tensor::Impl {
         CORA_FAIL(Error::wrong_value, "CoraTensor: unknown elementwise operation");
     }
     Ptr binary(Binary op, const Impl &o) const override { return wrap(apply(op, t, of(o))); }
+    // the operations whose values and type do not depend on the form of the number
+    static bool exact_with_scalar(Binary op) {
+        return op == Binary::add || op == Binary::subtract || op == Binary::multiply ||
+               op == Binary::maximum || op == Binary::minimum;
+    }
     Ptr scalar(Binary op, double s, bool scalar_first) const override {
-        const torch::Tensor v = torch::scalar_tensor(s, t.options().requires_grad(false));
+        // on a GPU an exact operation of float32 or float64 takes the number as a host scalar
+        const bool host = t.is_cuda() && exact_with_scalar(op) &&
+                          (t.scalar_type() == torch::kDouble || t.scalar_type() == torch::kFloat);
+        const torch::Tensor v = host ? at::native::wrapped_scalar_tensor(s)
+                                     : torch::scalar_tensor(s, t.options().requires_grad(false));
         return wrap(scalar_first ? apply(op, v, t) : apply(op, t, v));
     }
     // round halves away from zero (MATLAB), torch.round to even; a zero is +0, as CORALean's

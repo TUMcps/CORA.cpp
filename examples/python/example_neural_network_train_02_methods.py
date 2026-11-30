@@ -4,17 +4,19 @@ Point-based training, set-based training (Koller, Ladner, Althoff), PGD adversar
 interval bound propagation (gowal), TRADES and SABR train the same network on the points of a circle.
 Each method is a loss with options of its own; `NeuralNetwork.train` puts the loss, torch's Adam and a
 data loader together. The robust methods raise the share of training points whose noise ball the
-zonotope propagation certifies.
+zonotope propagation certifies. The argument names the device ("cuda", "cuda:1" or "cpu"; default CUDA if there is
+one), where the network and the data are moved before training.
 
-Syntax:   PYTHONPATH=build python examples/python/example_neural_network_train_02_methods.py
+Syntax:   PYTHONPATH=build python examples/python/example_neural_network_train_02_methods.py [device]
 Outputs:  accuracy and certified share of the balls of radius 0.03 around the points, per method
 See also: example_neural_network_train_01_set_based, docs/nn_training.md
 
 Authors:       Claude Sonnet 5.5
 Written:       30-November-2026
-Last update:   ---
+Last update:   30-November-2026
 Reviewed:      ---
 """
+import sys
 import time
 
 from cora import NeuralNetwork, OptimizerOptions, Zonotope
@@ -47,7 +49,7 @@ def accuracy(net, x, t):
 
 def certified(net, x, t, eps):
     """The share of the points whose eps-ball the zonotope propagation certifies as its class."""
-    Y = net.evaluate(Zonotope(x, eps * torch.eye(2, dtype=dtype).expand(len(x), 2, 2)))
+    Y = net.evaluate(Zonotope(x, eps * torch.eye(2, dtype=dtype, device=x.device).expand(len(x), 2, 2)))
     return (Y.support_function(t.flip(1) - t) < 0).double().mean().item()
 
 
@@ -55,11 +57,17 @@ def certified(net, x, t, eps):
 # Data -------------------------------------------------------------------------------------------
 
 torch.manual_seed(1)
-x, t = problem(300)
-vx, vt = problem(200)
+# the device: the argument, else CUDA if there is one
+device = sys.argv[1] if len(sys.argv) > 1 else ("cuda" if torch.cuda.is_available() else "cpu")
+if device.startswith("cuda") and not torch.cuda.is_available():
+    print("no GPU: running on the CPU")
+    device = "cpu"
+# drawn on the CPU (the same values on every device), then moved to the device
+x, t = (a.to(device) for a in problem(300))
+vx, vt = (a.to(device) for a in problem(200))
 # Training -----------------------------------------------------------------------------------------
 
-net = new_network()
+net = new_network().to("float64", device)
 
 # the options of each method: the noise ball of radius 0.03, cut to [0, 1]^2
 common = dict(loss="softmax+log", noise=0.03)

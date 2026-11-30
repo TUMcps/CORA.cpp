@@ -11,11 +11,13 @@
 // CORA authors: Lukas Koller
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "nn/train/private/priv_loss_common.h"
 #include "cora/global/error.h"
+
+#include <ATen/ScalarOps.h>
 
 #include <algorithm>
 
@@ -52,9 +54,9 @@ torch::Tensor priv_objective(const Objective &objective, const torch::Tensor &t,
 
 std::pair<torch::Tensor, torch::Tensor> priv_input_space(const Perturbation &p,
                                                          const torch::Tensor &x) {
-    // a bound of the input box: the given one, or the fallback
+    // a bound of the input box: the given one, or the fallback as a host scalar (no kernel)
     const auto bound = [&](const Tensor &given, double fallback) {
-        if (!given.defined()) return torch::full({}, fallback, x.options());
+        if (!given.defined()) return at::native::wrapped_scalar_tensor(fallback);
         return to_torch(given).to(x.options());
     };
     return {bound(p.input_inf, 0.0), bound(p.input_sup, 1.0)};

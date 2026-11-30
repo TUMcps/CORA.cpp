@@ -4,15 +4,17 @@
 // (madry), interval bound propagation (gowal), TRADES and SABR train the same network on the points
 // of a circle. Each method is a loss with options of its own (cora/nn/train/options.h); train()
 // puts the loss, torch's Adam and a data loader together. The robust methods raise the share of
-// training points whose noise ball the zonotope propagation certifies.
+// training points whose noise ball the zonotope propagation certifies. The argument names the
+// device ("cuda", "cuda:1" or "cpu"; default CUDA if there is one), where the network and the data
+// are moved before training.
 //
-// Syntax:   build/examples/cpp/example_neural_network_train_02_methods
+// Syntax:   build/examples/cpp/example_neural_network_train_02_methods [device]
 // Outputs:  accuracy and certified share of the balls of radius 0.03 around the points, per method
 // See also: example_neural_network_train_01_set_based, docs/nn_training.md
 //
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cora/global/backend/torch.h"
@@ -57,7 +59,7 @@ NeuralNetwork new_network() {
 double certified(const NeuralNetwork &net, const torch::Tensor &x, const torch::Tensor &t,
                  double eps) {
     const torch::Tensor G =
-        (eps * torch::eye(2, torch::kDouble)).expand({x.size(0), 2, 2}).contiguous();
+        (eps * torch::eye(2, x.options())).expand({x.size(0), 2, 2}).contiguous();
     const torch::Tensor direction = (t.flip(1) - t).contiguous();
     const Zonotope Y = net.evaluate(Zonotope(from_torch(x), from_torch(G)));
     return (to_torch(Y.support_function(from_torch(direction))).flatten() < 0)
@@ -76,15 +78,25 @@ double accuracy(const NeuralNetwork &net, const torch::Tensor &x, const torch::T
 
 // ===========================================  MAIN  =========================================== //
 
-int main() {
+int main(int argc, char **argv) {
     const BackendScope backend_scope("torch");
     torch::manual_seed(1);
 
+    // the device: the argument, else CUDA if there is one
+    std::string device = argc > 1 ? argv[1] : (torch::cuda::is_available() ? "cuda" : "cpu");
+    if (device.rfind("cuda", 0) == 0 && !torch::cuda::is_available()) {
+        std::cout << "no GPU: running on the CPU\n";
+        device = "cpu";
+    }
+
     // Data ----------------------------------------------------------------------------------------
 
-    const auto [x, t] = problem(300);
-    const auto [vx, vt] = problem(200);
-    const NeuralNetwork net = new_network();
+    // drawn on the CPU (the same values on every device), then moved to the device
+    const torch::Device on = torch_device(device);
+    const auto [x_cpu, t_cpu] = problem(300);
+    const auto [vx_cpu, vt_cpu] = problem(200);
+    const torch::Tensor x = x_cpu.to(on), t = t_cpu.to(on), vx = vx_cpu.to(on), vt = vt_cpu.to(on);
+    const NeuralNetwork net = new_network().to(DType::float64, device);
 
     // Training ------------------------------------------------------------------------------------
 

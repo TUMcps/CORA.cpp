@@ -1,8 +1,10 @@
 """example_neural_network_train_05_gpu - training on the GPU
 
 The network, the data, the propagations, the random numbers and the optimizer stay on one device:
-`device` names it ("cuda", "cuda:1" or "cpu"); by default the network's is used. Set-based training on CUDA is
-the same call as on the CPU. Without a GPU the example runs on the CPU and says so.
+`device` names it ("cuda", "cuda:1" or "cpu"); by default the network's is used. `train` returns the trained
+network on the device of the network it was given, so the example moves the network and the data to the device
+first and the printed device is where training ran. Set-based training on CUDA is the same call as on the CPU.
+Without a GPU the example runs on the CPU and says so.
 
 Syntax:   PYTHONPATH=build python examples/python/example_neural_network_train_05_gpu.py [device]
 Outputs:  the device, the final loss and the time
@@ -10,7 +12,7 @@ See also: example_neural_network_train_01_set_based, docs/nn_training.md
 
 Authors:       Claude Sonnet 5.5
 Written:       30-November-2026
-Last update:   ---
+Last update:   30-November-2026
 Reviewed:      ---
 """
 import sys
@@ -54,16 +56,17 @@ def certified(net, x, t, eps):
 # Data -------------------------------------------------------------------------------------------
 
 torch.manual_seed(1)
-x, t = problem(300)
-# Training -----------------------------------------------------------------------------------------
-
-net = new_network()
-
 # the device: the argument, else CUDA if there is one
 device = sys.argv[1] if len(sys.argv) > 1 else ("cuda" if torch.cuda.is_available() else "cpu")
 if device.startswith("cuda") and not torch.cuda.is_available():
     print("no GPU: running on the CPU")
     device = "cpu"
+# drawn on the CPU (the same values on every device), then moved to the device
+x, t = (a.to(device) for a in problem(300))
+# Training -----------------------------------------------------------------------------------------
+
+net = new_network().to("float64", device)
+
 start = time.time()
 trained, loss = net.train(x, t, method="set", loss="softmax+log", noise=0.03, tau=0.02, device=device,
                           optim=OptimizerOptions.adam(0.01), max_epoch=30, mini_batch_size=50)

@@ -21,7 +21,7 @@
 // CORA authors: Lukas Koller
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #pragma once
@@ -73,6 +73,10 @@ class FitRun {
     int64_t non_decreasing_ = 0;
     std::ostream *log_;
     std::chrono::steady_clock::time_point started_;
+    /// The (center, vol, total) of the iterations not yet in history_, on the device: they are
+    /// copied to the host at once where a value is printed and at the end (no sync per iteration).
+    std::vector<torch::Tensor> pending_;
+    void flush();
 };
 
 /// Trains `model` with `loss` and `optimizer` on the batches of `loader` (and validates on

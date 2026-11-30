@@ -3,17 +3,19 @@
 CORA's nnSGDOptimizer and nnAdamOptimizer are torch's SGD and Adam with CORA's hyperparameters
 (OptimizerOptions): the learning rate, the momentum or the moment decays, the weight decay lambda
 (coupled L2) and amsgrad. `train` adds the learning rate's decay after the epochs of lr_decay_epoch and the
-clipping of the gradients' norm.
+clipping of the gradients' norm. The argument names the device ("cuda", "cuda:1" or "cpu"; default CUDA if there
+is one), where the network and the data are moved before training.
 
-Syntax:   PYTHONPATH=build python examples/python/example_neural_network_train_04_optimizers.py
+Syntax:   PYTHONPATH=build python examples/python/example_neural_network_train_04_optimizers.py [device]
 Outputs:  the final training loss of each configuration
 See also: example_neural_network_train_02_methods, docs/nn_training.md
 
 Authors:       Claude Sonnet 5.5
 Written:       30-November-2026
-Last update:   ---
+Last update:   30-November-2026
 Reviewed:      ---
 """
+import sys
 import time
 
 from cora import NeuralNetwork, OptimizerOptions, Zonotope
@@ -46,7 +48,7 @@ def accuracy(net, x, t):
 
 def certified(net, x, t, eps):
     """The share of the points whose eps-ball the zonotope propagation certifies as its class."""
-    Y = net.evaluate(Zonotope(x, eps * torch.eye(2, dtype=dtype).expand(len(x), 2, 2)))
+    Y = net.evaluate(Zonotope(x, eps * torch.eye(2, dtype=dtype, device=x.device).expand(len(x), 2, 2)))
     return (Y.support_function(t.flip(1) - t) < 0).double().mean().item()
 
 
@@ -54,10 +56,16 @@ def certified(net, x, t, eps):
 # Data -------------------------------------------------------------------------------------------
 
 torch.manual_seed(1)
-x, t = problem(300)
+# the device: the argument, else CUDA if there is one
+device = sys.argv[1] if len(sys.argv) > 1 else ("cuda" if torch.cuda.is_available() else "cpu")
+if device.startswith("cuda") and not torch.cuda.is_available():
+    print("no GPU: running on the CPU")
+    device = "cpu"
+# drawn on the CPU (the same values on every device), then moved to the device
+x, t = (a.to(device) for a in problem(300))
 # Training -----------------------------------------------------------------------------------------
 
-net = new_network()
+net = new_network().to("float64", device)
 
 runs = {
     "Adam": dict(optim=OptimizerOptions.adam(0.01)),
