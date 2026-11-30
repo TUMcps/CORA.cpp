@@ -108,6 +108,9 @@ How much of CORA this has, and how much of it is checked against CORALean, per C
 `python scripts/coverage/coverage.py --summary` prints the totals per group and class; every CI run shows
 them in its job summary.
 
+Files are also reviewed by people: `python scripts/review.py --status` shows how many
+([CONTRIBUTING.md](CONTRIBUTING.md), "Reviews").
+
 ## Connection to CORALean
 
 ![CORA.cpp and CORALean](docs/coralean.svg)
