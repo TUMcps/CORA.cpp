@@ -9,20 +9,20 @@
 // Syntax:     LinearSys sys(A);   LinearSys sys(A, B, C);
 //             ReachSet R = sys.reach({.initial_set = X0, .t_final = 2}, alg::Standard{});
 //             VerifyResult r = sys.verify(problem, specs, alg::ReachAvoidZonotope{});
-// Operations: reach, output_set, simulate, simulate_random, verify (one file each); the building
-//             blocks of reach correction_matrix_state, correction_matrix_input, expm_remainder,
-//             input_solution, canonical_form, homogeneous_solution, particular_solution_*,
-//             affine_solution, one_step, init_reach, post, error_solution_adaptive; validate (the
-//             checks of a problem); equality, printing, generate_random, nonlinear_sys; the
-//             algorithms behind reach and verify are in private/; the constructors check their
-//             input (linear_sys.cpp)
+// Operations: reach, output_set, simulate, simulate_random, verify, linear_sys_dt, identify (one
+//             file each); the building blocks of reach correction_matrix_state,
+//             correction_matrix_input, expm_remainder, input_solution, canonical_form,
+//             homogeneous_solution, particular_solution_*, affine_solution, one_step, init_reach,
+//             post, error_solution_adaptive; validate; equality, printing, generate_random,
+//             nonlinear_sys; the algorithms of reach and verify in private/; the constructors
+//             (linear_sys.cpp)
 // See also:   cora/cont_dynamics/algorithms.h, cora/cont_dynamics/cont_dynamics.h
 //
 // CORA: contDynamics/@linearSys/linearSys.m
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   09-November-2026
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #pragma once
@@ -125,6 +125,9 @@ struct ReachStep {
 };
 
 class NonlinearSys;
+class LinearSysDT;
+class Trajectory;
+struct LinearFit;
 
 // The System --------------------------------------------------------------------------------------
 
@@ -275,6 +278,14 @@ class LinearSys {
     /// operator<< and, in Python, repr.
     std::string display() const;
 
+    /// The system sampled with the step time_step, inputs held over a step (CORA's linearSysDT):
+    /// e^{A dt} and the integral of e^{A s} B over the step, from one exponential of [A B; 0 0].
+    LinearSysDT linear_sys_dt(double time_step) const;
+
+    /// The system x' = A x + B u + c fit to trajectories (CORA's identify), resampled at their mean
+    /// time step; c comes apart, as LinearSys has no constant input.
+    static LinearFit identify(const Trajectory &trajectories, const alg::LinearIdentify &alg);
+
     /// The system as a NonlinearSys, x' = A x (CORA's nonlinearSys); NonlinearSys has no inputs
     /// and no output map, so a system with B or a C other than the identity is refused with
     /// Error::not_supported. Not a batch of systems.
@@ -314,6 +325,12 @@ struct CanonicalForm {
     LinearSys sys;
     Zonotope U;
     Tensor u;
+};
+
+/// What identify returns: the system and its constant input c (n), x' = A x + B u + c.
+struct LinearFit {
+    LinearSys sys;
+    Tensor c;
 };
 
 } // namespace cora

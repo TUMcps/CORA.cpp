@@ -1,0 +1,80 @@
+// data_points - the pairs of successive states of trajectories, with their inputs and derivatives
+//
+// Every time point but the last of every trajectory gives one row: the state, its successor, the
+// input at that point and, if asked, the derivative, by a forward difference at the first time
+// point, a backward one at the last and central ones between (CORA's aux_derivative). The
+// differences are one matrix of weights on the time axis, so they run on the device of the data.
+//
+// Syntax:   P = T.data_points();   P = T.data_points(false);
+// Inputs:   T - trajectories with states x of one realization each
+//           derivatives - whether to compute dx
+// Outputs:  P - x, x_next, dx, u as rows (M (K - 1), .)
+// See also: uniform_time_step
+//
+// CORA: global/classes/@trajectory/getDataPoints.m
+// CORA authors: Niklas Kochdumper, Laura Luetzow
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+
+#include <vector>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The weights (K, K) of the finite differences at the times t.
+std::vector<double> aux_differences(const std::vector<double> &t) {
+    const std::size_t K = t.size();
+    std::vector<double> D(K * K, 0.0);
+    for (std::size_t i = 0; i < K; ++i) {
+        // forward at the first point, backward at the last, central between
+        const std::size_t lo = i == 0 ? 0 : i - 1, hi = i + 1 == K ? i : i + 1;
+        const double span = t[hi] - t[lo];
+        D[i * K + hi] += 1.0 / span;
+        D[i * K + lo] -= 1.0 / span;
+    }
+    return D;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+DataPoints Trajectory::data_points(bool derivatives) const {
+    detail::Entry entry;
+    CORA_CHECK(x_ && x_->shape()[2] == K_ && K_ >= 2, Error::wrong_value, [] {
+        return std::string("data_points: needs the states at two or more time points");
+    });
+    CORA_CHECK(S_ == 1, Error::not_supported, [] {
+        return std::string("data_points: trajectories with more than one realization (n_s > 1)");
+    });
+    CORA_CHECK(!derivatives || int64_t(t_.size()) == K_, Error::wrong_value,
+               [] { return std::string("data_points: the derivatives need the time points"); });
+    const int64_t n = x_->shape()[3], N = M_ * (K_ - 1);
+    const Tensor x = x_->reshape(Shape{M_, K_, n});
+    DataPoints P;
+    P.x = x.slice(1, 0, K_ - 1).reshape(Shape{N, n});
+    P.x_next = x.slice(1, 1, K_).reshape(Shape{N, n});
+    if (derivatives) {
+        const Tensor D = Tensor::like(x, aux_differences(t_), {K_, K_});
+        P.dx = D.matmul(x).slice(1, 0, K_ - 1).reshape(Shape{N, n});
+    }
+    // the input at every point but the last
+    if (u_) P.u = u_->slice(1, 0, K_ - 1).reshape(Shape{N, u_->shape()[2]});
+    return P;
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

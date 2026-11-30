@@ -13,6 +13,10 @@
 //        Computation 289, 2022.
 //    [2] M. Althoff. "Reachability analysis of large linear systems with uncertain inputs in the
 //        Krylov subspace", IEEE TAC 65(2), 2020, pp. 477-492.
+//    [3] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
+//        2026.
+//    [4] J. L. Proctor, S. L. Brunton, J. N. Kutz. "Dynamic mode decomposition with control", SIAM
+//        Journal on Applied Dynamical Systems 15(1), 2016, pp. 142-161.
 //
 // CORA: contDynamics/@linearSys/reach.m
 // CORA: contDynamics/@linearSys/verify.m
@@ -24,7 +28,7 @@
 // CORA authors: Mark Wetzlinger, Tobias Ladner, Matthias Althoff, Niklas Kochdumper
 // Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   11-November-2026
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #pragma once
@@ -35,6 +39,7 @@
 
 #include <array>
 #include <cstdint>
+#include <limits>
 #include <string>
 #include <variant>
 #include <vector>
@@ -702,6 +707,81 @@ struct DiscreteLinearization {
     }
 };
 
+/// CORA's linAlg "standard" of linearSysDT: R(k+1) = A R(k) + B (U + u(k)) + c + E W, reduced to
+/// zonotope_order * n generators (Girard) after every step.
+struct DiscreteStandard {
+    int zonotope_order = 50; ///< the sets are reduced to zonotope_order * n generators
+
+    static constexpr const char *name = "standard";
+    static constexpr auto fields() {
+        return std::make_tuple(field("zonotope_order", &DiscreteStandard::zonotope_order));
+    }
+    void validate() const {
+        validate_order(zonotope_order, 1, "zonotope_order", "DiscreteStandard");
+    }
+};
+
+// Conformance and identification ----------------------------------------------------------------
+
+/// CORA's conform "white" [3]: the generators of the uncertain sets are scaled by factors alpha in
+/// [a_min, a_max] and their centers moved by at most cp_lim, so that every measured output lies in
+/// the reachable output set at the least interval norm summed over the steps; one linear program.
+struct ConformWhite {
+    std::string constraints = "auto"; ///< "gen", "half" (the facets), "auto": half if it can
+    double robustness = numerics::kConformRobustness;        ///< the margin of every containment
+    double a_min = 0;                                        ///< the least scaling factor
+    double a_max = std::numeric_limits<double>::infinity();  ///< the largest scaling factor
+    double cp_lim = std::numeric_limits<double>::infinity(); ///< the largest move of a center
+    std::vector<double> weights = {}; ///< the weight of each step in the cost (CORA's w; ones)
+
+    static constexpr const char *name = "white";
+    static constexpr auto fields() {
+        return std::make_tuple(
+            field("constraints", &ConformWhite::constraints),
+            field("robustness", &ConformWhite::robustness), field("a_min", &ConformWhite::a_min),
+            field("a_max", &ConformWhite::a_max), field("cp_lim", &ConformWhite::cp_lim),
+            field("weights", &ConformWhite::weights));
+    }
+    void validate() const {
+        detail::Validation entry;
+        // the kind of constraints, then the bounds of the factors and the centers
+        CORA_CHECK(constraints == "gen" || constraints == "half" || constraints == "auto",
+                   Error::wrong_value, [&] {
+                       return "ConformWhite: constraints must be 'gen', 'half' or 'auto', got '" +
+                              constraints + "'";
+                   });
+        CORA_CHECK(a_min >= 0 && a_max >= a_min && cp_lim >= 0 && robustness >= 0,
+                   Error::wrong_value, [] {
+                       return std::string("ConformWhite: need 0 <= a_min <= a_max, cp_lim >= 0 "
+                                          "and robustness >= 0");
+                   });
+        for (const double w : weights)
+            CORA_CHECK(w >= 0, Error::wrong_value,
+                       [] { return std::string("ConformWhite: the weights must be >= 0"); });
+    }
+};
+
+/// CORA's identify "dmd" [4]: the least-squares fit of the next state (of the derivative for a
+/// continuous system) over the regressors [x; 1; u], one candidate per rank of their singular value
+/// decomposition; the candidate whose simulation fits the data best.
+struct Dmd {
+    static constexpr const char *name = "dmd";
+    static constexpr auto fields() { return std::make_tuple(); }
+    void validate() const {}
+};
+
+/// CORA's identify "opt": the matrices [A c B] that minimize the squared error of the simulated
+/// trajectories, by Levenberg-Marquardt with exact Jacobians, started at the fit of Dmd.
+struct SimulationFit {
+    int max_iterations = 100; ///< the most Levenberg-Marquardt steps
+
+    static constexpr const char *name = "opt";
+    static constexpr auto fields() {
+        return std::make_tuple(field("max_iterations", &SimulationFit::max_iterations));
+    }
+    void validate() const { validate_order(max_iterations, 1, "max_iterations", "SimulationFit"); }
+};
+
 /// The algorithms of each system and operation; the first is the default of Python.
 using LinearReach = std::variant<Standard, WrappingFree, FromStart, Decomposition>;
 using LinearVerify = std::variant<ReachAvoidSupportFunction, ReachAvoidZonotope, ReachAvoidKrylov>;
@@ -711,6 +791,9 @@ using PolyNonlinearReach = std::variant<Polynomialization, Linearization>;
 using LinParamReach = std::variant<LinParamStandard>;
 using NonlinearSimulate = std::variant<RungeKutta4>;
 using DiscreteReach = std::variant<DiscreteLinearization>;
+using Conform = std::variant<ConformWhite>;
+using LinearDiscreteReach = std::variant<DiscreteStandard>;
+using LinearIdentify = std::variant<Dmd, SimulationFit>;
 using DaeReach = std::variant<DaeLinearization>;
 using HybridReach = std::variant<HybridStandard>;
 
