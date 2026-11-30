@@ -39,6 +39,11 @@ def row_of_path(path):
         found = ("nn", "layers", name)
     elif parts[0] == "nn" and dirs == ["@neuralNetwork"]:
         found = ("nn", cls, name)
+    elif parts[0] == "nn" and dirs == ["optim"]:
+        # the optimisers are single-file classes named after the file
+        found = ("nn", name, None)
+    elif parts[0] == "nn" and dirs[:1] == ["rl"]:
+        found = rl_row(dirs[1:], name)
     elif parts[0] == "specification":
         dirs = dirs[1:] if dirs[:1] == ["signals"] else dirs
         cls = at_class(dirs[0]) if dirs else None
@@ -50,6 +55,18 @@ def row_of_path(path):
     if found is None or found[1] is None:
         raise ValueError(f"`{path}` is no method file of an inventory class")
     return found
+
+
+def rl_row(dirs, name):
+    """The row of a file under `nn/rl/`: the `@class` folders, the single-file agents (a class
+    named after the file, `agents/agentTD3.m`) and the loose `functions/`."""
+    if dirs[:1] == ["agents"]:
+        dirs = dirs[1:]
+        return ("nn", at_class(dirs[0]), name) if len(dirs) == 1 and at_class(dirs[0]) else (
+            ("nn", name, None) if not dirs else None)
+    if dirs == ["functions"]:
+        return ("nn", "functions", name)
+    return ("nn", at_class(dirs[0]), name) if len(dirs) == 1 and at_class(dirs[0]) else None
 
 
 def other_row(root, dirs, cls, name):
