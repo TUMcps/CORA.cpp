@@ -1,0 +1,64 @@
+// train - train a network: CORA's neuralNetwork/train on libtorch
+//
+// train() is the convenience: it puts the network in a NeuralNetworkModule, the data in a torch
+// dataset and DataLoader (torch's random sampler, seeded), the method's loss and torch's optimizer
+// into fit() (trainer.h), and returns a new network and the losses; the network given is not
+// changed. The losses of the methods (loss.h) and fit() are usable on their own. Needs the torch
+// backend and a dense chain; a build without libtorch, or another backend, is the error
+// CORA:notSupported.
+//
+// Syntax:   TrainResult r = train(nn, x, t, val_x, val_t, SetOptions{...}, TrainOptions{});
+// Inputs:   nn - a dense chain, x, t - the training inputs and targets (N, in), (N, out) on the
+//           torch backend, val_x, val_t - the validation data (may be undefined), method - one of
+//           the method options, options - the trainer's
+// Outputs:  r.network - the trained network (the dtype and device of nn), r.loss - TrainHistory
+// See also: cora/nn/train/options.h, cora/nn/train/loss.h, cora/nn/train/trainer.h
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+//
+// CORA: nn/@neuralNetwork/train.m
+// CORA authors: Lukas Koller
+// Authors:       Claude Sonnet 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#pragma once
+
+#include "cora/nn/neural_network/neural_network.h"
+#include "cora/nn/train/options.h"
+
+#include <ostream>
+#include <vector>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+/// CORA's loss struct: the loss of each iteration (center: of the output's center, vol: the set's
+/// size, train: total) and of each validation (at the iterations val_iter, 1-based).
+struct TrainHistory {
+    std::vector<double> center, vol, train, iter_scale;
+    std::vector<double> val_center, val_vol, val_total;
+    std::vector<int64_t> val_iter;
+    double train_time = 0.0; ///< seconds
+    bool stopped_early = false;
+};
+
+/// The trained network and the losses.
+struct TrainResult {
+    NeuralNetwork network;
+    TrainHistory loss;
+};
+
+/// Trains `nn` on (x, t) with validation on (val_x, val_t) by the method of `method`; with `log`
+/// the table of the losses is printed every print_freq iterations.
+TrainResult train(const NeuralNetwork &nn, const Tensor &x, const Tensor &t, const Tensor &val_x,
+                  const Tensor &val_t, const MethodOptions &method = PointOptions{},
+                  const TrainOptions &options = {}, std::ostream *log = nullptr);
+
+/// Whether this build can train (it has libtorch).
+bool can_train();
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

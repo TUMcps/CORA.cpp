@@ -6,24 +6,25 @@ the output set, both for the input set of an eps-ball around every training poin
 
     L = (1 - tau) CE(center of Y, t)  +  tau / eps * ||Y||_F,     ||Y||_F = sqrt(sum G^2) / n
 
-with the output zonotope Y = <c, G>. Here the gradients come from autograd through the set
-propagation of `NeuralNetwork.evaluate`, which is differentiable. This reproduces the paper's Fig. 7
+with the output zonotope Y = <c, G>. `NeuralNetwork.train(method="set")` is this loss: its gradients come
+from autograd through the set propagation, or with `custom_backward=True` from CORA's hand-written
+backpropZonotopeBatch (a custom autograd function; the same network). This reproduces the paper's Fig. 7
 (data and hyperparameters from its Appendix C): both networks learn the 20 points perfectly, but the
 decision boundary of the standard one cuts through the eps-boxes around the points, and that of the
 set-based one does not; the boxes it keeps clear are certified by the zonotope propagation.
 
-Syntax:   PYTHONPATH=build python examples/python/example_neural_network_train_01_set_based.py [--save FILE]
+Syntax:   PYTHONPATH=build python examples/python/example_neural_network_train_01_set_based.py [--save FILE] [--custom-backward] [--paper]
 Outputs:  accuracy and certified share of the training points for both models, and the figure
 See also: example_neuralNetwork_verify_01, example_linear_learn_01_dynamics
 
 Authors:       Tobias Ladner
 Written:       02-November-2026
-Last update:   ---
+Last update:   30-November-2026
 Reviewed:      ---
 """
 import argparse
 
-from cora import NeuralNetwork, Zonotope
+from cora import NeuralNetwork, OptimizerOptions, Zonotope
 import torch
 from matplotlib.patches import Rectangle
 from torch import nn
@@ -33,6 +34,8 @@ from torch import nn
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--save", metavar="FILE", help="write the figure instead of showing it")
+parser.add_argument("--custom-backward", action="store_true", help="CORA's backpropZonotopeBatch as the backward pass")
+parser.add_argument("--paper", action="store_true", help="the 1500 epochs of the paper (about a minute)")
 parser.add_argument("--seed", type=int, default=1, help="seed of the weights and the batches")
 args = parser.parse_args()
 if args.save:
@@ -48,7 +51,7 @@ import matplotlib.pyplot as plt
 eps_train = 0.05       # half-width of the input boxes during set-based training
 # tau and epochs are tuned (paper Fig. 7: tau = 0.1, 200 epochs); tau >= 0.3 gives a constant class
 tau = 0.05            # weight of the output-set size against the loss of the center
-epochs = 1500
+epochs = 1500 if args.paper else 300  # 300 already show the effect
 batch_size = 10
 learning_rate = 0.01
 epsilons = [0.02, 0.05]
@@ -65,56 +68,37 @@ points = torch.tensor([
     dtype=dtype)
 labels = torch.tensor([1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0])
 
-# Models and Set-Based Loss -----------------------------------------------------------------
+# Models and Training -----------------------------------------------------------------------
+
+targets = nn.functional.one_hot(labels, 2).to(dtype)
 
 
-def new_model():
-    """Five linear layers, four hidden layers of 100 ReLUs (the paper's nn-med)."""
+def new_network():
+    """Five linear layers, four hidden layers of 100 ReLUs (the paper's nn-med), torch's initialization."""
     torch.manual_seed(args.seed)
-    layers = [nn.Linear(2, 100), nn.ReLU()]
-    for _ in range(3):
-        layers += [nn.Linear(100, 100), nn.ReLU()]
-    return nn.Sequential(*layers, nn.Linear(100, 2)).to(dtype)
+    layers = [nn.Linear(2, 100)] + [nn.Linear(100, 100) for _ in range(3)] + [nn.Linear(100, 2)]
+    return NeuralNetwork([(m.weight.detach().to(dtype), m.bias.detach().to(dtype)) for m in layers],
+                         ["relu"] * 4 + ["identity"])
 
 
-def output_set(model, x, eps):
-    """The output zonotopes of the eps-boxes around all points x: one batch, one call."""
-    net = NeuralNetwork([(m.weight, m.bias) for m in model if isinstance(m, nn.Linear)])
-    return net.evaluate(Zonotope(x, eps * torch.eye(2, dtype=dtype).expand(len(x), 2, 2)))
-
-
-def f_radius(Y):
-    """The F-radius of the output sets (Koller et al., Prop. 5): sqrt(sum of squared generators) / n."""
-    return ((Y.generators ** 2).sum(dim=(-2, -1)) + 1e-12).sqrt() / Y.generators.shape[-2]
-
-
-def certified(model, eps):
+def certified(net, eps):
     """Per training point whether every input of the eps-box is classified as its class: the largest
     value of (logit of the other class - logit of the true class) over the output set is below 0."""
-    d = torch.where((labels == 0)[:, None], torch.tensor([-1.0, 1.0], dtype=dtype),
-                    torch.tensor([1.0, -1.0], dtype=dtype))
-    return output_set(model, points, eps).support_function(d) < 0
+    d = targets.flip(1) - targets
+    Y = net.evaluate(Zonotope(points, eps * torch.eye(2, dtype=dtype).expand(len(points), 2, 2)))
+    return Y.support_function(d) < 0
 
 
 # Training ----------------------------------------------------------------------------------
 
 
 def train(set_based):
-    model = new_model()
-    optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
-    generator = torch.Generator().manual_seed(args.seed)
-    for epoch in range(epochs):
-        for batch in torch.randperm(len(points), generator=generator).split(batch_size):
-            optimizer.zero_grad()
-            if set_based:
-                Y = output_set(model, points[batch], eps_train)
-                loss = ((1 - tau) * nn.functional.cross_entropy(Y.center, labels[batch])
-                        + tau / eps_train * f_radius(Y).mean())
-            else:
-                loss = nn.functional.cross_entropy(model(points[batch]), labels[batch])
-            loss.backward()
-            optimizer.step()
-    return model
+    options = dict(loss="softmax+log", optim=OptimizerOptions.adam(learning_rate), max_epoch=epochs,
+                   mini_batch_size=batch_size, seed=args.seed)
+    if set_based:
+        options.update(noise=eps_train, tau=tau, custom_backward=args.custom_backward)
+    net, _ = new_network().train(points, targets, method="set" if set_based else "point", **options)
+    return net
 
 
 models = {"standard": train(False), "set-based": train(True)}
@@ -124,7 +108,7 @@ models = {"standard": train(False), "set-based": train(True)}
 print(f"{'method':<10} {'accuracy':>8} " + " ".join(f"{'eps=' + str(e):>9}" for e in epsilons)
       + "   (share of the 20 points whose eps-box is certified)")
 for name, model in models.items():
-    accuracy = (model(points).argmax(dim=1) == labels).double().mean().item()
+    accuracy = (model.evaluate(points).argmax(dim=1) == labels).double().mean().item()
     cert = [certified(model, e).double().mean().item() for e in epsilons]
     print(f"{name:<10} {accuracy:8.3f} " + " ".join(f"{c:9.3f}" for c in cert))
 
@@ -133,7 +117,7 @@ for name, model in models.items():
 fig, axes = plt.subplots(1, 2, figsize=(11, 5))
 axis = torch.linspace(0, 1, 300, dtype=dtype)
 grid = torch.stack(torch.meshgrid(axis, axis, indexing="xy"), dim=-1).reshape(-1, 2)
-regions = {name: model(grid).argmax(dim=1).reshape(300, 300) for name, model in models.items()}
+regions = {name: model.evaluate(grid).argmax(dim=1).reshape(300, 300) for name, model in models.items()}
 colors = ["tab:orange", "tab:blue"]
 for ax, (name, model) in zip(axes, models.items()):
     ax.contourf(axis, axis, regions[name], levels=[-0.5, 0.5, 1.5], colors=["#f8dca0", "#a6c8f5"])

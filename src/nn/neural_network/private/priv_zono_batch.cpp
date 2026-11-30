@@ -439,9 +439,13 @@ LineJacobian aux_alpha_jacobian(const LineJacobian &base, const Tensor &l, const
 Tensor aux_reverse(const ZonoPropagation &out, const ZonoNet &net, const Tensor &splits, Tensor g_c,
                    Tensor g_gen, Tensor g_dr, const std::vector<Tensor> *alpha,
                    std::vector<Tensor> *g_alpha, std::vector<Tensor> *slot_grads, bool need_input,
-                   bool held = false, Tensor *c_in = nullptr) {
+                   bool held = false, Tensor *c_in = nullptr, WeightGradients *weights = nullptr) {
     // the factor rows of each output (rows[j + 1]; 0: the input), from the output's back
     const std::size_t L = net.W.size();
+    if (weights) {
+        weights->W.assign(L, Tensor());
+        weights->b.assign(L, Tensor());
+    }
     std::vector<int64_t> rows(L + 1);
     rows[L] = g_gen.shape()[1];
     for (std::size_t k = L, i = out.layers.size(); k-- > 0;) {
@@ -544,6 +548,16 @@ Tensor aux_reverse(const ZonoPropagation &out, const ZonoNet &net, const Tensor 
                 g_gen = m.expand_dims(1).multiply(g_gen) + G1.sign().multiply(g_rad.expand_dims(1));
                 g_dr = dr1.defined() ? g_dr.multiply(aux_abs_slope(m)) + g_rad : Tensor();
             }
+        }
+        // the weights' gradients: the layer output's gradients times the set that entered it
+        if (weights) {
+            const std::size_t i = k;
+            Tensor d_w = g_c.matrix_transpose().matmul(out.in_c[i]);
+            d_w = d_w + g_gen.matrix_transpose().matmul(out.in_G[i]).sum(0);
+            if (out.in_dr[i].defined() && g_dr.defined())
+                d_w = d_w + g_dr.matrix_transpose().matmul(out.in_dr[i]).multiply(net.WT[k].sign());
+            weights->W[i] = d_w;
+            weights->b[i] = g_c.sum(0);
         }
         // back to the inputs: a source's own factor rows (the input's center and radii unused)
         const auto back = [&](int64_t j, const auto &map, const auto &map_abs) {
@@ -866,6 +880,7 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
                                  const ZonoBounds *bounds) const {
     Tensor c = c_, dr = dr_, G = G_;
     ZonoPropagation out;
+    if (record_inputs) out.in_c = out.in_dr = out.in_G = std::vector<Tensor>(W.size());
     const bool split = splits.defined() && splits.shape()[1] > 0;
     // without a record a layer's error generators stay diagonal until the next linear map
     Tensor pending_values, pending_neurons;
@@ -906,6 +921,11 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
             c = from.c;
             dr = from.dr;
             G = from.G;
+        }
+        if (record_inputs) {
+            out.in_c[k] = c;
+            out.in_dr[k] = dr;
+            out.in_G[k] = G;
         }
         c = map(k, c) + b[k];
         if (const int64_t own = G.shape()[1];
@@ -1067,11 +1087,12 @@ Tensor priv_frad_gradients(ZonoPropagation &out, const ZonoInput &in, const Zono
 }
 
 ZonotopeBatch priv_backprop_set(const ZonoPropagation &out, const ZonoNet &net, const Tensor &g_c,
-                                const Tensor &g_gen, const Tensor &g_dr, bool exact) {
+                                const Tensor &g_gen, const Tensor &g_dr, bool exact,
+                                WeightGradients *weights) {
     // the reverse pass to the input's center and generators, the slopes held or exact
     Tensor c_in;
     const Tensor G_in = aux_reverse(out, net, Tensor(), g_c, g_gen, g_dr, nullptr, nullptr, nullptr,
-                                    true, !exact, &c_in);
+                                    true, !exact, &c_in, weights);
     return {c_in, G_in, Tensor()};
 }
 
@@ -1370,6 +1391,8 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
     }
     return value;
 }
+
+// The slopes of the lines -------------------------------------------------------------------------
 
 Tensor priv_backward_alpha(const ZonoPropagation &out, const ZonoNet &net, const Tensor &splits,
                            const Tensor &x, const Tensor &rad, const Tensor &rows,

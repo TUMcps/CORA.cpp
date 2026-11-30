@@ -24,6 +24,7 @@ Syntax:   X0 = cora.Zonotope(c, G)             c (..., n), G (..., m, n): one se
 Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 Written:       01-October-2026
 Last update:   21-November-2026
+               30-November-2026 (training)
 Reviewed:      ---
 """
 try:
@@ -58,6 +59,7 @@ from ._cora import (
     NonlinDASys,
     NonlinearSys,
     NonlinearSysDT,
+    OptimizerOptions,
     Polygon,
     PolyLevelSet,
     Polytope,
@@ -138,6 +140,19 @@ from .tensor import (
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
+# the losses of training and CORA's backward passes need libtorch
+try:
+    from ._cora import (
+        Loss,  # noqa: F401  exported by _TORCH_ONLY
+        evaluate_interval_batch_custom,  # noqa: F401  exported by _TORCH_ONLY
+        evaluate_zonotope_batch_custom,  # noqa: F401  exported by _TORCH_ONLY
+        make_loss,  # noqa: F401  exported by _TORCH_ONLY
+    )
+    _TORCH_ONLY = ["Loss", "make_loss", "evaluate_zonotope_batch_custom",
+                   "evaluate_interval_batch_custom"]
+except ImportError:  # a build without libtorch
+    _TORCH_ONLY = []
+
 # An example prints its CORA START block here and its CORA END block on exit.
 banner.install(current_backend)
 
@@ -147,7 +162,8 @@ __all__ = [
     "Falsification", "Figure", "Fullspace", "HybridAutomaton", "HybridReachSet", "Interval",
     "LevelSet", "LinParamSys", "LinearReset", "LinearSys", "Location",
     "LocationReachSet",
-    "NeuralNetwork", "NeurNetContrSys", "NnVerifyOptions", "NonlinDASys", "NonlinearSys",
+    "NeuralNetwork", "NeurNetContrSys", "NnVerifyOptions", "NonlinDASys", "OptimizerOptions",
+    "NonlinearSys",
     "NonlinearSysDT",
     "PolyLevelSet", "PolyZonotope", "Polygon", "Polytope",
     "ReachProblem",
@@ -169,5 +185,7 @@ __all__ = [
     "exp", "eye", "log", "ones", "randn", "sin", "sqrt", "tan", "zeros",
     "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh",
 ]
+# the names of a build with libtorch
+__all__ += _TORCH_ONLY
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #

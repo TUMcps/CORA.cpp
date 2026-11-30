@@ -254,6 +254,12 @@ struct Explanation {
 struct ReducedNetwork;
 class NetworkSystemDT;
 
+/// The gradients of a loss in the weights of a dense network, one per layer: W (out, in) and b
+/// (out) (what CORA's layers accumulate in backprop.grad while the gradient goes back).
+struct WeightGradients {
+    std::vector<Tensor> W, b;
+};
+
 // The network -------------------------------------------------------------------------------------
 
 class NeuralNetwork {
@@ -497,17 +503,35 @@ class NeuralNetwork {
                                           const Tensor &grad_gen, const Tensor &grad_dr = Tensor(),
                                           const ZonotopeBatchOptions &options = {},
                                           bool exact = false) const;
+    /// The same with the gradients in the weights (CORA's zonotope_weight_update 'sum': the
+    /// center's term g_c c^T plus the generators' g_G G^T summed over the batch, the bias from the
+    /// center).
+    ZonotopeBatch backprop_zonotope_batch(const Tensor &c, const Tensor &G, const Tensor &grad_c,
+                                          const Tensor &grad_gen, const Tensor &grad_dr,
+                                          const ZonotopeBatchOptions &options, bool exact,
+                                          WeightGradients &weights) const;
 
     /// The gradient of the loss at the input (B, in) for the loss's gradient grad_out (B, out) at
     /// the output of the network at the points x (B, in) (CORA's backprop; the weights are not
     /// updated). A chain of any layers but a product.
     Tensor backprop(const Tensor &x, const Tensor &grad_out) const;
 
+    /// The box [yl, yu] (B, out) of the outputs over the box [l, u] (B, in) by interval arithmetic
+    /// (Gowal et al. 2019): a layer's midpoint through W, its radius through |W|. Differentiable on
+    /// the torch backend, in the weights too.
+    std::pair<Tensor, Tensor> evaluate_interval_batch(const Tensor &l, const Tensor &u) const;
+
     /// The bounds [gl, gu] (B, in) of the gradients at the input over the box [l, u] (B, in)
     /// from the bounds (B, out) at the output (CORA's backpropIntervalBatch, Gowal et al. 2019):
     /// each layer's input box is that of interval arithmetic.
     std::pair<Tensor, Tensor> backprop_interval_batch(const Tensor &l, const Tensor &u,
                                                       const Tensor &gl, const Tensor &gu) const;
+    /// The same with the gradients in the weights (CORA's nnLinearLayer/backpropIntervalBatch:
+    /// dW = (gu + gl) mu^T + (gu - gl) r^T .* sign(W), db = sum (gu + gl) of the layer's input
+    /// box).
+    std::pair<Tensor, Tensor> backprop_interval_batch(const Tensor &l, const Tensor &u,
+                                                      const Tensor &gl, const Tensor &gu,
+                                                      WeightGradients &weights) const;
 
     /// CORA's propagateBounds as a function: the bounds (one per layer; those of a layer without
     /// an activation are never read) after the bounds of layer i's activation input went through

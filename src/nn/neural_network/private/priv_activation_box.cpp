@@ -1,0 +1,51 @@
+// priv_activation_box - the image of a box under an activation, neuron by neuron
+//
+// See also: priv_layers.h, evaluate_interval_batch.cpp, backprop.cpp
+// References: none (interval arithmetic of the activations)
+//
+// CORA.cpp only: the interval propagation of CORA's train, differentiable in the weights
+// Authors:       Claude Sonnet 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cora/global/error.h"
+#include "nn/neural_network/private/priv_layers.h"
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+/// The image of the box [l, u] under the activation (an interval function of each neuron).
+std::pair<Tensor, Tensor> priv_activation_box(Activation a, const Tensor &l, const Tensor &u) {
+    switch (a) {
+    case Activation::identity:
+        return {l, u};
+    case Activation::reciprocal:
+        // 1 / max(x, 1) falls
+        return {priv_apply(a, u), priv_apply(a, l)};
+    case Activation::square: {
+        // the least square is 0 where the box crosses it
+        const Tensor lo = l.square().minimum(u.square()), hi = l.square().maximum(u.square());
+        const Tensor crosses =
+            l.less_equal(l.zeros_like()).multiply(u.greater_equal(u.zeros_like()));
+        return {Tensor::where(crosses, lo.zeros_like(), lo), hi};
+    }
+    case Activation::product:
+        CORA_FAIL(Error::not_supported, "NeuralNetwork: a product layer has no box image here");
+    case Activation::group_sort:
+        CORA_FAIL(Error::not_supported, "NeuralNetwork: a group sort has no gradient bounds; CORA "
+                                        "takes its derivative as 1 (unsound), backprop at points");
+    default:
+        // relu, sigmoid, tanh, exp, sign, floor, softplus, root and inv_sqrt_root rise
+        return {priv_apply(a, l), priv_apply(a, u)};
+    }
+}
+
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

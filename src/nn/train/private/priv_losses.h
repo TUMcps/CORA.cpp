@@ -1,0 +1,31 @@
+// priv_losses - the constructors of the losses of the methods, one per file
+//
+// Syntax:   std::unique_ptr<Loss> loss = priv_set_loss(SetOptions{});
+// See also: cora/nn/train/loss.h, loss.cpp
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+//
+// CORA: nn/@neuralNetwork/train.m
+// CORA authors: Lukas Koller
+// Authors:       Claude Sonnet 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#pragma once
+
+#include "cora/nn/train/loss.h"
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+std::unique_ptr<Loss> priv_point_loss(const PointOptions &options);
+std::unique_ptr<Loss> priv_set_loss(const SetOptions &options);
+std::unique_ptr<Loss> priv_madry_loss(const MadryOptions &options);
+std::unique_ptr<Loss> priv_gowal_loss(const GowalOptions &options);
+std::unique_ptr<Loss> priv_trades_loss(const TradesOptions &options);
+std::unique_ptr<Loss> priv_sabr_loss(const SabrOptions &options);
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

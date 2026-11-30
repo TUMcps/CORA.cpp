@@ -8,7 +8,9 @@
 // (CORA's exact_backprop) the gradients also flow through the line's dependence on the neuron's
 // bounds (slope, offset and error), as through the bounds' center and generators. CORA stores the
 // forward pass in the layers; here the batch goes forward again (evaluate_zonotope_batch's
-// propagation) and the weights are not updated (the network is immutable).
+// propagation) and the weights are not updated (the network is immutable). An error without a
+// generator (in the interval center) is the chain rule here, not CORA's exact pass, which is not
+// the gradient of its loss there (docs/cora-differences.md).
 //
 // Syntax:   backprop_zonotope_batch() - the member of NeuralNetwork, e.g.
 //           ZonotopeBatch g = nn.backprop_zonotope_batch(c, G, grad_c, grad_gen);
@@ -42,25 +44,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
-// ===========================================  MAIN  =========================================== //
+namespace {
 
-ZonotopeBatch NeuralNetwork::backprop_zonotope_batch(const Tensor &c, const Tensor &G,
-                                                     const Tensor &grad_c, const Tensor &grad_gen,
-                                                     const Tensor &grad_dr,
-                                                     const ZonotopeBatchOptions &options,
-                                                     bool exact) const {
+/// The backward pass of both overloads: with the weights' gradients when `weights` is given.
+ZonotopeBatch aux_backprop_zono(const NeuralNetwork &nn, const Tensor &c, const Tensor &G,
+                                const Tensor &grad_c, const Tensor &grad_gen, const Tensor &grad_dr,
+                                const ZonotopeBatchOptions &options, bool exact,
+                                WeightGradients *weights) {
     detail::Entry entry;
+    if (weights)
+        CORA_CHECK(nn.is_dense() && nn.is_chain(), Error::not_supported, [] {
+            return std::string(
+                "backprop_zonotope_batch with weights: the layers must be a dense chain");
+        });
     CORA_CHECK(
-        c.ndim() == 2 && G.ndim() == 3 && c.shape()[1] == input_dim() &&
-            G.shape()[2] == input_dim() && G.shape()[0] == c.shape()[0],
+        c.ndim() == 2 && G.ndim() == 3 && c.shape()[1] == nn.input_dim() &&
+            G.shape()[2] == nn.input_dim() && G.shape()[0] == c.shape()[0],
         Error::dimension_mismatch, [&] {
             return "backprop_zonotope_batch: the input sets are (B, n) and (B, q, n) with n = " +
-                   std::to_string(input_dim()) + ", not " + shape_text(c.shape()) + " and " +
+                   std::to_string(nn.input_dim()) + ", not " + shape_text(c.shape()) + " and " +
                    shape_text(G.shape());
         });
-    // the forward pass, recorded
-    const ZonoNet zono = priv_batch_net(*this, G.shape()[1], options);
+    // the forward pass, recorded (with the inputs of the layers when the weights ask for them)
+    ZonoNet zono = priv_batch_net(nn, G.shape()[1], options);
+    zono.record_inputs = weights != nullptr;
     const ZonoPropagation out = zono.forward(c, Tensor(), G, Tensor(), nullptr, true);
     // the gradients are those of the output's center, generators and radius
     CORA_CHECK(grad_c.shape() == out.c.shape() && grad_gen.shape() == out.G.shape() &&
@@ -74,7 +83,32 @@ ZonotopeBatch NeuralNetwork::backprop_zonotope_batch(const Tensor &c, const Tens
     // a radius without a gradient has gradient 0
     const Tensor g_dr =
         out.dr.defined() ? (grad_dr.defined() ? grad_dr : out.dr.zeros_like()) : Tensor();
-    return priv_backprop_set(out, zono, grad_c, grad_gen, g_dr, exact);
+    return priv_backprop_set(out, zono, grad_c, grad_gen, g_dr, exact, weights);
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// The gradients of the sets ----------------------------------------------------------------------
+
+ZonotopeBatch NeuralNetwork::backprop_zonotope_batch(const Tensor &c, const Tensor &G,
+                                                     const Tensor &grad_c, const Tensor &grad_gen,
+                                                     const Tensor &grad_dr,
+                                                     const ZonotopeBatchOptions &options,
+                                                     bool exact) const {
+    return aux_backprop_zono(*this, c, G, grad_c, grad_gen, grad_dr, options, exact, nullptr);
+}
+
+// The gradients of the sets and of the weights ---------------------------------------------------
+
+ZonotopeBatch NeuralNetwork::backprop_zonotope_batch(const Tensor &c, const Tensor &G,
+                                                     const Tensor &grad_c, const Tensor &grad_gen,
+                                                     const Tensor &grad_dr,
+                                                     const ZonotopeBatchOptions &options,
+                                                     bool exact, WeightGradients &weights) const {
+    return aux_backprop_zono(*this, c, G, grad_c, grad_gen, grad_dr, options, exact, &weights);
 }
 
 } // namespace cora

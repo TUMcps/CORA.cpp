@@ -72,6 +72,10 @@ list(FILTER lib_sources EXCLUDE REGEX "/src/global/python/")
 list(FILTER lib_sources EXCLUDE REGEX "/src/global/backend/torch\\.cpp$")
 if(CORACPP_HAS_TORCH)
   list(APPEND lib_sources "${CMAKE_SOURCE_DIR}/src/global/backend/torch.cpp")
+  list(FILTER lib_sources EXCLUDE REGEX "/src/nn/train/private/priv_train_unavailable\\.cpp$")
+else()
+  # the training's optimizer, losses and methods are written on libtorch's autograd
+  list(FILTER lib_sources EXCLUDE REGEX "/src/nn/train/private/priv_(train|optimizer|module|trainer|loss|custom_backward|point_loss|set_loss|madry_loss|gowal_loss|trades_loss|sabr_loss|loss_common)\\.cpp$")
 endif()
 
 include(scripts/cmake/library.cmake)
