@@ -8,8 +8,8 @@ on `Tensor`, so that the data, the models and the costs live on any backend and 
 torch, pass gradients. Part of #213.
 
 This page covers trajectories and test suites, the discrete-time linear system, conformance of
-linear systems, linear and nonlinear identification, and the ARX models. The hybrid automaton and
-the remaining options of `conform` follow (see [Not yet](#not-yet)).
+linear, nonlinear and ARX models with the options of `conform`, linear and nonlinear
+identification, the ARX models, and the identification of hybrid automata.
 
 ## Data: `Trajectory`
 
@@ -80,6 +80,57 @@ the model parameters, each evaluation one linear program) by gradient descent th
 model with Adam. The gradient is checked against central differences of the solved programs in
 `tests/cont_dynamics/linear_sys_dt/test_linear_sys_dt_conform_torch.cpp` and
 `tests/python/test_linear_sys_dt.py`.
+
+### The options of `conform`
+
+`alg::ConformWhite` (Python: keywords of `conform`) holds CORA's `options.cs`:
+
+- **`cost = "frob"`**: the sum over the time points of the squared Frobenius norms of the scaled
+  generators, `sum_k w_k sum_l |P^(1/2) G_k e_l|^2 alpha_l^2 / 2` (CORA's `quadprog` objective,
+  `P` the weighting of the outputs). A convex quadratic program: Kelley's cutting planes [8]
+  approach the optimum by linear programs; an active-set iteration then solves its KKT system
+  exactly on the rows that bind, so the cost is the optimum to rounding and the multipliers give
+  the gradient as for the interval norm. On `"gen"` it takes the facets when the sets allow (the
+  same optimum, few variables).
+- **`num_rotations`**: the interval norm also along random rotations `R` of the outputs,
+  `sum |R G_k| alpha` (CORA's `numRotations`); the rotations are orthonormal bases by Gram-Schmidt
+  from normal vectors of the seed `seed`, so a run repeats.
+- **Outliers** (`num_outliers`, `outlier_method`): that many test cases may lie outside the sets.
+  `"rmse"` leaves out those of the largest root-mean-square deviation from the nominal outputs;
+  `"greedy"` (CORA's `searchG`) removes one test case at a time, the one whose removal lowers the
+  cost most; `"search"` (CORA's `search`) follows every removal [9, Sec. 5.1.1]. Only test cases on
+  the boundary of the sets are tried (the tight facets; for `"gen"` every test case). The result
+  is the best program found, its outliers in `ConformResult.outliers`. CORA's `"MILP"` needs a
+  mixed-integer solver and is refused.
+- **Recursion** (`recursive`, `batch_size`, `forgetting`, `forgetting_cost`, `num_points`,
+  `num_clusters`): the test cases in batches, one program after the other, without center moves
+  [10]. `"alpha"` bounds the factors below by those of the batch before times `forgetting`, the
+  cost of the earlier batches scaled by `forgetting_cost`; `"unsico"` keeps the facets of the
+  earlier batches, each normalized, clusters of similar rows (k-means [11]) replaced by their
+  envelope unless that cuts off one of `num_points` optimal points. Needs the interval norm;
+  `"unsico"` the facets.
+- **Classification** (`task = "class"`): the outputs are one-hot labels (an entry above 0.5 marks
+  the class); every set must reach the half-space where the true class leads every other by the
+  robustness. `"gen"` writes a point of the set per true class, `"half"` a point bounded by the
+  facets; both are the programs of [9].
+
+The gradient (the envelope theorem above) holds for the regression task without recursion; with
+outliers it is the gradient of the program left at the end.
+
+### Nonlinear systems and the ARX models
+
+`NonlinearSysDT.conform` linearizes the system along the nominal run of every test case
+(`compute_go`, CORA's `computeGO` of `nonlinearSysDT`: the Jacobians along the run, the disturbance
+`w` added to the state and the noise `v` to the output). The output sets are those of the
+linearization, one set of GO matrices per test case, and the program is that of the linear systems
+with the centers fixed (CORA moves no centers for nonlinear systems). The cost sums over the test
+cases, as CORA's.
+
+`LinearARX.conform` and `isconform` take the window of the first `p` outputs as the initial state
+(`initial_set` is a set of windows) and the noise as an input of the current output (`B_0 = I`, as
+`reach`); CORA's ARX test suites start from that window too. `NonlinearARX.conform` linearizes
+along the nominal run (`compute_go` with the maps `E` of the linearization), the noise entering
+through `E`.
 
 ## Identification
 
@@ -154,16 +205,65 @@ On torch every operation of the ARX models is differentiable: the size of the re
 simulation error or the ARX model of a state-space system pass gradients to the matrices
 (`tests/cont_dynamics/linear_arx/test_linear_arx_torch.cpp`).
 
+## Hybrid automata
+
+`HybridAutomaton.simulate` runs the automaton (CORA's `simulate`): a linear flow exactly by the
+exponential of `[A B c; 0 0 0]` over each step, a nonlinear one by classical Runge-Kutta steps; the
+time a run leaves its invariant is found by bisection of the step (60 halvings), and the first
+guard that holds the state there fires its reset. A run that leaves its invariant where no guard
+holds it stops (NaN after, location `-1`). All runs share one grid of the time step.
+`best_initial_location` is CORA's `bestInitialMode`: of the locations whose invariant holds the
+first state, the one whose flow follows the run best.
+
+`HybridAutomaton.identify(T, alg::HybridIdentify)` fits an automaton of linear locations to state
+trajectories. CORA clusters the data points and grows a decision tree on them, whose leaves become
+the invariants and guards. CORA.cpp keeps the clustering and replaces the tree by the observed
+switches, with well-known algorithms:
+
+1. **Data**: the runs on a uniform grid, the jumps (steps far longer than the steps around them),
+   the derivatives by central differences between jumps (CORA's Equation (3); second order at the
+   ends of a stretch).
+2. **Local models** (Ferrari-Trecate et al. [12], CORA's windows): an affine model
+   `dx = [A c B] [x; 1; u]` by least squares on windows of `2 (n + 1 + m) + 1` points; every point
+   takes the window of least residual that holds it.
+3. **Clusters**: k-means++ [11] with Lloyd's iteration [13] on the standardized models, then
+   k-plane clustering [14]: the model of every cluster refit to its points, every point reassigned
+   to the model that fits its derivative best, a location left only after a dwell of `n + 1 + m`
+   points, until the labels settle. `C` clusters start from k-means and from the clusters of
+   `C - 1` with the points they fit worst split off; the better one is kept. More clusters are tried
+   while the error of the runs simulated with them improves by more than `threshold` (CORA's
+   Equation (8)).
+4. **Automaton**: one location per cluster. Every observed crossing `(from, to, jump)` gets an exit
+   surface: the plane through its crossing points (midpoints of a switch, the points before a jump)
+   by total least squares, or with fewer than `n` points the plane through their mean normal to the
+   line between the clusters, oriented so that most points of `from` hold it, and moved out to
+   hold every point of the location and every state it is entered with. The invariant is the
+   intersection of the exits; the guard of an exit is its plane (a run leaving through it takes
+   the transition observed there); a jump's reset is the minimum-norm affine fit of the states
+   after it to those before, a switch's the identity.
+
+The tree of CORA classifies points by thresholds on single states; the surfaces of the observed
+switches are planes in any direction, need no tree, and carry hysteresis as it is observed (each
+direction of a switch has its own surface). On exact runs of the bouncing ball the identified
+automaton has one location with the ball's flow and its floor, and its runs are closer to the data
+than those of CORA's `identify` (mean distance over the first second below CORA's 0.164,
+`tests/hybrid_dynamics/hybrid_automaton/test_hybrid_automaton_identify.cpp`). On the room heating
+it finds the four locations from eight runs. The result depends on how well the runs cover the
+locations: a location seen in few points can merge with another (its flow then fits neither), and
+a run of the automaton that enters a location outside its invariant, away from every observed
+crossing, stops there (NaN, as CORA's `simulate`); the examples report such runs.
+
 ## On the GPU
 
-Everything but the linear program and the Levenberg-Marquardt decisions (a few numbers) runs on
-the device of the data: the GO model, the deviations, the cost and its gradient, the candidates of
+Everything but the linear programs (with Kelley's cuts and the active sets of `"frob"`), the
+outlier and recursion decisions, the labels of the clustering, the exit surfaces and the
+Levenberg-Marquardt decisions (a few numbers) runs on the device of the data: the GO model, the deviations, the cost and its gradient, the candidates of
 the identification and their simulation, the sensitivities of the fits, and the reachable sets of
 the ARX models. The supports of sparse regression and the choice of a nested template are decided
 on the host. Run on a machine with CUDA:
 
 ```bash
-ctest --test-dir build -R "linear_sys_dt|trajectory|linear_sys_identify|linear_arx|nonlinear_arx|nonlinear_sys_dt_identify|nonlinear_sys_identify"   # device-parametrised: "torch:cuda"
+ctest --test-dir build -R "linear_sys_dt|trajectory|linear_sys_identify|linear_arx|nonlinear_arx|nonlinear_sys_dt_identify|nonlinear_sys_identify|nonlinear_sys_dt_conform|nonlinear_sys_dt_compute_go|hybrid_automaton_simulate|hybrid_automaton_identify|kmeans"   # device-parametrised: "torch:cuda"
 build/examples/cpp/example_linear_sys_dt_conform_02_gpu
 build/examples/cpp/example_arx_identify_02_gpu
 python examples/python/example_linear_sys_dt_conform_03_gpu.py
@@ -176,17 +276,12 @@ python -m unittest tests/python/test_linear_sys_dt.py tests/python/test_identifi
 CORALean formalizes `linearSysDT` (`computeGOFloat`, `simulate`, `reach`), `LinearSysDT.identify`,
 `LinearSys.identify`, `LinearSysDT.IsConformDyn`, `NonlinearSysDT.identify`,
 `NonlinearSys.identify`, `LinearARX` (`simulate`, `computeGOFloat`, `reachOutExact`, `identify`,
-`ofObserver`, `ofCharpoly`) and `NonlinearARX` (`simulate`, `computeGOFloat`,
-`toNonlinearSysDTFloat`), but its oracle does not serve them yet; the requests are in
+`ofObserver`, `ofCharpoly`), `NonlinearARX` (`simulate`, `computeGOFloat`,
+`toNonlinearSysDTFloat`), `NonlinearSysDT.computeGOFloat` and the outlier search
+(`Conform.searchOutliers`, with its optimality theorem), but its oracle does not serve them yet; the requests are in
 [oracle-requests.md](oracle-requests.md), and the rows are oracle debt until then. Their tests are
-property tests and comparisons with MATLAB CORA.
-
-## Not yet
-
-Planned for the next part (stacked on this one): `hybridAutomaton.identify` with its clustering
-and decision trees, the conformance of the nonlinear systems and the ARX models, and the options
-of `conform` left out so far: the cost `"frob"` (a quadratic program), random rotations of the
-interval norm (`numRotations`), outlier detection, the recursive methods and classification tasks.
+property tests and comparisons with MATLAB CORA. CORALean has no hybrid identification or
+simulation, no Kelley or active-set program and no k-means; those are CORA.cpp only.
 
 ## References
 
@@ -203,3 +298,18 @@ interval norm (`numRotations`), outlier detection, the recursive methods and cla
 6. S. L. Brunton, J. L. Proctor, J. N. Kutz. "Discovering governing equations from data by sparse
    identification of nonlinear dynamical systems", PNAS 113(15), 2016, pp. 3932-3937.
 7. L. Luetzow, M. Althoff. "Reachability analysis of ARMAX models", CDC 2023, pp. 7027-7034.
+8. J. E. Kelley. "The cutting-plane method for solving convex programs", Journal of the SIAM 8(4),
+   1960, pp. 703-712.
+9. L. Luetzow, M. Eichelbeck, M. J. Kochenderfer, M. Althoff. "Zono-conformal prediction:
+   zonotope-based uncertainty quantification for regression and classification tasks", Journal of
+   Machine Learning Research, 2025.
+10. L. Luetzow, M. Althoff. "Recursive identification of reachset-conformant models using
+    constraint underapproximation", ACC 2025.
+11. D. Arthur, S. Vassilvitskii. "k-means++: the advantages of careful seeding", SODA 2007,
+    pp. 1027-1035.
+12. G. Ferrari-Trecate, M. Muselli, D. Liberati, M. Morari. "A clustering technique for the
+    identification of piecewise affine systems", Automatica 39(2), 2003, pp. 205-217.
+13. S. P. Lloyd. "Least squares quantization in PCM", IEEE Transactions on Information Theory
+    28(2), 1982, pp. 129-137.
+14. P. S. Bradley, O. L. Mangasarian. "k-plane clustering", Journal of Global Optimization 16(1),
+    2000, pp. 23-32.

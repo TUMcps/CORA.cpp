@@ -4976,7 +4976,9 @@ void bind_conformance(py::module_ &m) {
         .def_property_readonly(
             "deviations", [](const ConformResult &r) { return values(r.deviations); },
             "y - y_nom (M, S, K, p) of the new centers")
-        .def_readonly("feasible", &ConformResult::feasible, "whether conformant sets exist");
+        .def_readonly("feasible", &ConformResult::feasible, "whether conformant sets exist")
+        .def_readonly("outliers", &ConformResult::outliers,
+                      "the test cases left outside the sets (num_outliers > 0)");
     // the result of the check
     py::class_<ConformCheck>(m, "ConformCheck", "What isconform returns.")
         // conformance synthesis and checking
@@ -5164,6 +5166,26 @@ py::dict algorithm_options(const py::kwargs &kwargs) {
     return options;
 }
 
+/// conform(test_suite, initial_set, ...) of a system S with the options as keywords.
+template <class S>
+void def_conform(py::class_<S> &c, const char *doc) {
+    c.def(
+        "conform",
+        [](const S &s, const Trajectory &test_suite, const Zonotope &initial_set,
+           const std::optional<Zonotope> &input_set, const std::optional<Zonotope> &disturbance_set,
+           const std::optional<Zonotope> &noise_set, double t_final, const std::string &alg,
+           const py::kwargs &kwargs) {
+            return s.conform(
+                test_suite,
+                discrete_problem(initial_set, input_set, disturbance_set, noise_set, py::none(),
+                                 t_final),
+                step_algorithm<alg::Conform>(alg, algorithm_options(kwargs), "conform"));
+        },
+        py::arg("test_suite"), py::arg("initial_set"), py::arg("input_set") = py::none(),
+        py::arg("disturbance_set") = py::none(), py::arg("noise_set") = py::none(),
+        py::arg("t_final") = 0.0, py::arg("alg") = "white", doc);
+}
+
 /// Identification of nonlinear systems, the ARX models and the conversions.
 void bind_identification(py::module_ &m) {
     // identify of the nonlinear systems, added to their classes
@@ -5336,6 +5358,40 @@ void bind_identification(py::module_ &m) {
             py::arg("time_step") = py::none(),
             "identify(trajectories, alg, order=2, basis='trig', input_affine=True, phi=None, "
             "time_step=None, options): y(k) = Theta phi(window, inputs)");
+    // conformance of the ARX models and of the nonlinear discrete-time system
+    auto linear_arx = py::reinterpret_borrow<py::class_<LinearARX>>(py::type::of<LinearARX>());
+    def_conform(linear_arx, "conform(test_suite, initial_set (the window), input_set, noise_set, "
+                            "options of LinearSysDT.conform): the conformant sets");
+    // the check of the sets of a problem
+    linear_arx.def(
+        "isconform",
+        [](const LinearARX &s, const Trajectory &test_suite, const Zonotope &initial_set,
+           const std::optional<Zonotope> &input_set, const std::optional<Zonotope> &noise_set,
+           double t_final, Tol tol) {
+            return s.isconform(test_suite,
+                               discrete_problem(initial_set, input_set, std::nullopt, noise_set,
+                                                py::none(), t_final),
+                               tol);
+        },
+        py::arg("test_suite"), py::arg("initial_set"), py::arg("input_set") = py::none(),
+        py::arg("noise_set") = py::none(), py::arg("t_final") = 0.0, py::arg("tol") = py::none(),
+        "Whether every measured output lies in its reachable set (a ConformCheck)");
+    // the nonlinear ARX model and the nonlinear discrete-time system
+    auto nonlinear_arx =
+        py::reinterpret_borrow<py::class_<NonlinearARX>>(py::type::of<NonlinearARX>());
+    def_conform(nonlinear_arx, "conform(test_suite, initial_set (the window), input_set, "
+                               "noise_set, options): the conformant sets of the linearizations");
+    auto nonlinear_dt =
+        py::reinterpret_borrow<py::class_<NonlinearSysDT>>(py::type::of<NonlinearSysDT>());
+    nonlinear_dt.def(
+        "compute_go",
+        [](const NonlinearSysDT &s, int64_t steps, const py::object &x0, const py::object &u) {
+            return go_dict(s.compute_go(steps, point_of(x0, "x0"), optional_array(u, "u")));
+        },
+        py::arg("steps"), py::arg("x0"), py::arg("u") = py::none(),
+        "The GO matrices of the system linearized along the run from x0, as a dict");
+    def_conform(nonlinear_dt, "conform(test_suite, initial_set, input_set, disturbance_set, "
+                              "noise_set, options): the conformant sets of the linearizations");
     // the ARX model of a state-space system
     auto linear = py::reinterpret_borrow<py::class_<LinearSysDT>>(py::type::of<LinearSysDT>());
     linear.def("linear_arx", &LinearSysDT::linear_arx, py::arg("method") = "observer",
@@ -6960,10 +7016,19 @@ void bind_hybrid(py::module_ &m) {
              }),
              py::arg("name"), py::arg("invariant"), py::arg("transitions"), py::arg("flow"),
              "x' = f(x, u) of a NonlinearSys flow inside the invariant")
+        // the parts of the location
         .def_property_readonly("name", &Location::name, "The name")
         .def_property_readonly("invariant", &Location::invariant,
                                "The invariant: a polytope or a level set")
         .def_property_readonly("transitions", &Location::transitions, "The transitions")
+        .def_property_readonly(
+            "flow",
+            [](const Location &L) {
+                return std::visit([](const auto &f) { return py::cast(f); }, L.flow());
+            },
+            "The flow: a LinearSys, LinParamSys or NonlinearSys")
+        .def_property_readonly(
+            "c", [](const Location &L) { return values(L.c()); }, "The offset c of a linear flow")
         .def_property_readonly("dim", &Location::dim, "The number of states");
     // the results: one branch per visit of a location
     py::class_<LocationReachSet>(m, "LocationReachSet", "The sets of one visit of a location.")
@@ -7037,7 +7102,58 @@ void bind_hybrid(py::module_ &m) {
             py::arg("enclose") = std::vector<std::string>{"box"}, py::arg("guard_order") = 0,
             py::arg("box") = "fm", py::arg("fm_passes") = 10, py::arg("specs") = py::list(),
             "The reachable sets up to t_final (alg::HybridStandard); specs are Specifications or "
-            "(Specification, [locations]) pairs");
+            "(Specification, [locations]) pairs")
+        // runs, the start location of a run, and identification
+        .def(
+            "simulate",
+            [](const HybridAutomaton &HA, const py::object &initial_state, double t_final,
+               const py::object &start_location, double t_start, const py::object &input,
+               double time_step) {
+                HybridSimulationProblem p{.initial_state = point_of(initial_state, "initial_state"),
+                                          .t_start = t_start,
+                                          .t_final = t_final,
+                                          .input = optional_array(input, "input"),
+                                          .time_step = time_step};
+                // one location for every run, or one per run
+                if (is_number(start_location))
+                    p.start_location = py::cast<int64_t>(start_location);
+                else
+                    p.start_locations = py::cast<std::vector<int64_t>>(start_location);
+                const HybridSimulation r = HA.simulate(p);
+                return py::make_tuple(r.runs, values(r.locations));
+            },
+            py::arg("initial_state"), py::arg("t_final"), py::arg("start_location") = 0,
+            py::arg("t_start") = 0.0, py::arg("input") = py::none(), py::arg("time_step") = 0.01,
+            "Runs from initial_state (n) or (M, n): (Trajectory, locations (M, K + 1), -1 after "
+            "a run stops)")
+        // the location a run starts in, and identification
+        .def(
+            "best_initial_location",
+            [](const HybridAutomaton &HA, const py::object &x, double time_step,
+               const py::object &u) {
+                return HA.best_initial_location(point_of(x, "x"), time_step,
+                                                optional_array(u, "u"));
+            },
+            py::arg("x"), py::arg("time_step"), py::arg("u") = py::none(),
+            "The location to simulate the run x (K, n) from (CORA's bestInitialMode)")
+        // identification with the options of alg::HybridIdentify
+        .def_static(
+            "identify",
+            [](const Trajectory &T, int max_locations, double threshold, double jump_factor,
+               int window, int replicates, int seed) {
+                return HybridAutomaton::identify(T,
+                                                 alg::HybridIdentify{.max_locations = max_locations,
+                                                                     .threshold = threshold,
+                                                                     .jump_factor = jump_factor,
+                                                                     .window = window,
+                                                                     .replicates = replicates,
+                                                                     .seed = seed});
+            },
+            py::arg("trajectories"), py::arg("max_locations") = 10, py::arg("threshold") = 0.1,
+            py::arg("jump_factor") = 10.0, py::arg("window") = 0, py::arg("replicates") = 10,
+            py::arg("seed") = 0,
+            "The automaton fit to the state trajectories: clusters of local affine models, "
+            "exit surfaces from the observed switches and jumps");
 }
 
 /// The time intervals of signal temporal logic.

@@ -65,6 +65,16 @@ class LinearARX {
     /// input with B_0 = I (CORA's augment_u_with_v). Exact: the outputs of R.outputs.
     ReachSetDT reach(const DiscreteProblem &problem) const;
 
+    /// Reachset conformance synthesis (CORA's conform, white box): R0 (the window, p q) and U (V,
+    /// entering as B_0 = I) scaled and moved so that the measured outputs of the test suite lie in
+    /// the reachable outputs from its first p outputs; the options as LinearSysDT::conform.
+    ConformResult conform(const Trajectory &test_suite, const DiscreteProblem &problem,
+                          const alg::Conform &alg = alg::ConformWhite{}) const;
+
+    /// Reachset conformance checking: whether every measured output lies in its reachable set.
+    ConformCheck isconform(const Trajectory &test_suite, const DiscreteProblem &problem,
+                           Tol tol = std::nullopt) const;
+
     /// The model of order p fit to the outputs (else the states) of trajectories, resampled at
     /// time_step (default: their mean step) (CORA's identify).
     static LinearARX identify(const Trajectory &trajectories, const alg::LinearIdentify &alg,

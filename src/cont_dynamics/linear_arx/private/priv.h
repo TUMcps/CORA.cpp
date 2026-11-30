@@ -1,7 +1,7 @@
 // priv - the private functions of linear_arx and nonlinear_arx: the signals of a run
 //
-// Not for callers of the classes: simulate, compute_go and reach of both ARX models use them. A run
-// reads the first p outputs as given and the inputs at every time point.
+// Not for callers of the classes: simulate, compute_go, reach and conform of both ARX models use
+// them. A run reads the first p outputs as given and the inputs at every time point.
 //
 // Syntax:   Tensor y0 = priv_arx_initial(y0, p, q);
 //           Tensor u = priv_arx_inputs(u, M, K, m, true);
@@ -10,11 +10,13 @@
 // CORA.cpp only: the declarations of the private functions of the ARX models.
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #pragma once
 
+#include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cora/cont_dynamics/linear_arx/linear_arx.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <optional>
@@ -41,6 +43,16 @@ struct ArxPoints {
     Tensor windows, inputs, next;
 };
 ArxPoints priv_arx_points(const Tensor &y, const std::optional<Tensor> &u, int64_t p);
+
+/// The suite of an ARX model of order p, q outputs and m inputs in conformance: the initial state
+/// is the window of the first p measured outputs (of the first sample); the noise V has q
+/// components, a disturbance W is refused (as CORA's augment_u_with_w).
+ConformSuite priv_arx_conform_suite(const Trajectory &suite, const DiscreteProblem &problem,
+                                    int64_t p, int64_t q, int64_t m, double time_step,
+                                    const Tensor &like, const char *op);
+
+/// The data of a linear ARX model at the centers of the sets, V entering as B_0 = I.
+ConformData priv_arx_conform_data(const LinearARX &sys, const ConformSuite &s);
 
 } // namespace cora
 

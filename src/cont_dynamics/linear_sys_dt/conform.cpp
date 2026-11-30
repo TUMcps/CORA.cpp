@@ -3,15 +3,16 @@
 // Finds the uncertain sets R0, U, W and V of the least cost whose reachable outputs hold every
 // measured output of the test suite (white box: the system is known, the sets are scaled and
 // moved). The sets of the problem give the shape: their generators are scaled, their centers
-// moved. The algorithm is one linear program (priv_conform_white); the cost of the result carries
-// the gradient of the optimal cost on torch, so that the matrices of the system can be fit by
+// moved. The algorithm is one linear program (priv_conform_white), a quadratic one for the "frob"
+// cost, or several for outliers and the recursion (priv_conform_strategies); the cost carries the
+// gradient of the optimal cost on torch, so that the matrices of the system can be fit by
 // gradient descent through it (gray box, docs/conformance.md).
 //
 // Syntax:   r = sys.conform(suite, problem);
 //           r = sys.conform(suite, problem, alg::ConformWhite{.constraints = "gen"});
 // Inputs:   suite - the test cases (u, initial states x, outputs y)
 //           problem - R0, U, W, V (their shapes) and t_final
-//           alg - alg::ConformWhite (constraints, robustness, a_min, a_max, cp_lim, weights)
+//           alg - alg::ConformWhite (constraints, cost, task, bounds, outliers, recursion)
 // Outputs:  r - the conformant sets, the cost, the scaling factors, the deviations, feasibility
 // See also: isconform, compute_go
 // References:
@@ -24,7 +25,7 @@
 // CORA authors: Matthias Althoff, Laura Luetzow
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
@@ -46,11 +47,12 @@ ConformResult LinearSysDT::conform(const Trajectory &test_suite, const DiscreteP
     CORA_CHECK(problem.t_final >= 0, Error::wrong_value,
                [] { return std::string("conform: t_final must be >= 0 (0: the whole suite)"); });
     const ConformSetup setup = priv_conform_setup(*this, test_suite, problem, "conform");
+    const ConformData data = priv_conform_data(setup);
     return std::visit(
         [&](const auto &a) -> ConformResult {
             using A = std::decay_t<decltype(a)>;
             if constexpr (std::is_same_v<A, alg::ConformWhite>)
-                return priv_conform_white(*this, setup, problem, a);
+                return priv_conform_result(problem, setup, data, priv_conform_program(data, a));
             else
                 CORA_FAIL(Error::wrong_value, "conform: unknown algorithm");
         },

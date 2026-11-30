@@ -1,16 +1,17 @@
 // test_linear_sys_dt_conform_torch - the gradient of the conformance cost, against differences
 //
 // The optimal cost of conform as a function of the parameters of the pedestrian model (gray box)
-// and of the measurements, for both encodings of the containment: the autograd gradient (the
-// Lagrangian at the optimum) against central differences of the solved programs, in float64, on
-// the CPU and on the GPU when there is one; the GO matrices on the GPU equal those on the CPU.
+// and of the measurements, for both encodings of the containment, the "frob" cost, rotations and
+// an outlier: the autograd gradient (the Lagrangian at the optimum) against central differences
+// of the solved programs, in float64, on the CPU and on the GPU when there is one; the GO matrices
+// on the GPU equal those on the CPU.
 //
 // CORA: contDynamics/@contDynamics/conform.m
 // CORA: contDynamics/@linearSysDT/computeGO.m
 // CORA authors: Laura Luetzow, Matthias Althoff
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
@@ -101,8 +102,13 @@ double aux_gradient_error(F f, const torch::Tensor &x0, double h,
 void the_gradient_is_that_of_the_optimum(const torch::TensorOptions &o, const std::string &d) {
     const Data data = aux_data(o);
     const torch::Tensor p = torch::tensor({0.98, 0.012, 6e-5, 0.009}, o);
-    for (const std::string constraints : {"gen", "half"}) {
-        const alg::ConformWhite a{.constraints = constraints};
+    const std::vector<std::pair<std::string, alg::ConformWhite>> configs{
+        {"gen", {.constraints = "gen"}},
+        {"half", {.constraints = "half"}},
+        {"frob", {.constraints = "half", .cost = "frob"}},
+        {"rotations", {.constraints = "half", .num_rotations = 2}},
+        {"outlier", {.constraints = "gen", .num_outliers = 1}}};
+    for (const auto &[constraints, a] : configs) {
         // the parameters of the model: a gray-box loss
         const auto by_parameters = [&](const torch::Tensor &q) {
             return to_torch(aux_pedestrian(q).conform(data.suite, data.estimate, a).cost);

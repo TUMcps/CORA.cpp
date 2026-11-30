@@ -42,17 +42,6 @@ namespace cora {
 
 namespace {
 
-// Containment -------------------------------------------------------------------------------------
-
-/// Which of the points (N, d) lie in Z, NaN rows counted as inside; flags (N).
-Tensor aux_inside(const Zonotope &Z, const Tensor &points, Tol tol) {
-    const int64_t N = points.shape()[0];
-    const Tensor nan = points.detach().isnan().any(1);
-    const Tensor clean = Tensor::where(points.detach().isnan(), points.zeros_like(), points);
-    const Tensor in = Z.contains(clean, "exact", tol).tensor().reshape(Shape{N});
-    return Tensor::where(nan, nan.ones_like(), in);
-}
-
 // The Infinite Horizon ----------------------------------------------------------------------------
 
 /// Corollary 1 of [1]: x(1) - (A x(0) + B u(0) + c) in E W and y(0) - (C x(0) + D u(0) + k) in F V.
@@ -87,7 +76,8 @@ ConformCheck aux_infinite_horizon(const LinearSysDT &sys, const Trajectory &suit
     const Zonotope FV = problem.noise_set
                             ? problem.noise_set->linear_map(sys.F() ? *sys.F() : A.eye_like(p))
                             : Zonotope(A.zeros_like(Shape{p}), A.zeros_like(Shape{1, p}));
-    const Tensor inside = aux_inside(EW, w, tol).multiply(aux_inside(FV, v, tol));
+    const Tensor inside =
+        priv_conform_contains(EW, w, tol).multiply(priv_conform_contains(FV, v, tol));
     ConformCheck c;
     c.inside = inside.reshape(Shape{M, S, 1});
     c.deviations = v.reshape(Shape{M, S, 1, p});
@@ -105,21 +95,10 @@ ConformCheck LinearSysDT::isconform(const Trajectory &test_suite, const Discrete
     detail::Entry entry;
     if (std::isinf(problem.t_final)) return aux_infinite_horizon(*this, test_suite, problem, tol);
     const ConformSetup setup = priv_conform_setup(*this, test_suite, problem, "isconform");
-    const OutputGenerators out = priv_output_generators(setup);
-    const int64_t M = out.deviations.shape()[0], S = out.deviations.shape()[1];
-    const int64_t K = setup.K, p = output_dim();
-    std::vector<Tensor> flags;
-    for (int64_t k = 0; k < K; ++k) {
-        // the output set at time point k: R0 and the inputs up to step k
-        const Tensor G =
-            out.G.slice(0, k, k + 1).squeeze(0).slice(1, 0, out.eta_x + (k + 1) * out.eta_u);
-        const Zonotope Y(G.zeros_like(Shape{p}), G.matrix_transpose());
-        const Tensor points = out.deviations.slice(2, k, k + 1).reshape(Shape{M * S, p});
-        flags.push_back(aux_inside(Y, points, tol).reshape(Shape{M, S}));
-    }
+    const ConformData data = priv_conform_data(setup);
     ConformCheck c;
-    c.inside = Tensor::stack(flags, 2);
-    c.deviations = out.deviations;
+    c.inside = priv_conform_inside(data, tol);
+    c.deviations = data.deviations;
     c.conform = c.inside.min().item() > 0;
     return c;
 }

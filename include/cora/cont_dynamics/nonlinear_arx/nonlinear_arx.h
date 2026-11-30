@@ -63,6 +63,12 @@ class NonlinearARX {
     /// input u(k), linearized at every step (NonlinearSysDT::post): R.outputs.
     ReachSetDT reach(const DiscreteProblem &problem, const alg::DiscreteLinearization &alg) const;
 
+    /// Reachset conformance synthesis (CORA's conform, white box): R0 (the window) and U (V
+    /// entering with the output) scaled so that the measured outputs lie in the reachable outputs
+    /// of the model linearized along every test case; the centers stay (CORA).
+    ConformResult conform(const Trajectory &test_suite, const DiscreteProblem &problem,
+                          const alg::Conform &alg = alg::ConformWhite{}) const;
+
     /// The model as a NonlinearSysDT (CORA's nonlinearSysDT): the state is the window, the input
     /// the p + 1 latest inputs, x+ = [the window without its oldest output; f(x, u)].
     NonlinearSysDT nonlinear_sys_dt() const;

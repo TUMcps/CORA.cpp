@@ -19,6 +19,12 @@
 //        Journal on Applied Dynamical Systems 15(1), 2016, pp. 142-161.
 //    [5] S. L. Brunton, J. L. Proctor, J. N. Kutz. "Discovering governing equations from data by
 //        sparse identification of nonlinear dynamical systems", PNAS 113(15), 2016, pp. 3932-3937.
+//    [6] L. Luetzow, M. Althoff. "Recursive identification of reachset-conformant models using
+//        constraint underapproximation", ACC 2025.
+//    [7] N. Kochdumper et al. "Robust identification of hybrid automata from noisy data", HSCC
+//        2025.
+//    [8] D. Arthur, S. Vassilvitskii. "k-means++: the advantages of careful seeding", SODA 2007,
+//        pp. 1027-1035.
 //
 // CORA: contDynamics/@linearSys/reach.m
 // CORA: contDynamics/@linearSys/verify.m
@@ -39,6 +45,7 @@
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tolerance.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <limits>
@@ -727,31 +734,64 @@ struct DiscreteStandard {
 
 /// CORA's conform "white" [3]: the generators of the uncertain sets are scaled by factors alpha in
 /// [a_min, a_max] and their centers moved by at most cp_lim, so that every measured output lies in
-/// the reachable output set at the least interval norm summed over the steps; one linear program.
+/// the reachable output set (task "reg") or the set reaches its class (task "class") at least cost.
 struct ConformWhite {
     std::string constraints = "auto"; ///< "gen", "half" (the facets), "auto": half if it can
+    std::string cost = "interval";    ///< "interval" (a linear program) or "frob" (quadratic)
+    std::string task = "reg";         ///< "reg": y in the set; "class": a point of the set wins y
     double robustness = numerics::kConformRobustness;        ///< the margin of every containment
     double a_min = 0;                                        ///< the least scaling factor
     double a_max = std::numeric_limits<double>::infinity();  ///< the largest scaling factor
     double cp_lim = std::numeric_limits<double>::infinity(); ///< the largest move of a center
     std::vector<double> weights = {}; ///< the weight of each step in the cost (CORA's w; ones)
+    std::vector<double> P = {}; ///< the weight (p, p) of the "frob" cost, row-major; the identity
+    int num_rotations = 0;      ///< random rotations added to the "interval" cost
+    int seed = 0;               ///< the seed of the rotations
+    int num_outliers = 0;       ///< test cases that may lie outside the sets
+    std::string outlier_method = "rmse"; ///< "rmse", "search" or "greedy" (CORA's searchG)
+    std::string recursive = "";          ///< "", "alpha" or "unsico": batches of test cases [6]
+    int batch_size = 50;                 ///< the test cases of a batch
+    double forgetting = 1;               ///< the factor of the bounds of the earlier batches
+    double forgetting_cost = 1;          ///< the factor of the cost of the earlier batches
+    int num_points = 1;                  ///< "unsico": the optimal points the constraints keep
+    int num_clusters = 10;               ///< "unsico": the clusters of the constraints
 
     static constexpr const char *name = "white";
     static constexpr auto fields() {
         return std::make_tuple(
-            field("constraints", &ConformWhite::constraints),
-            field("robustness", &ConformWhite::robustness), field("a_min", &ConformWhite::a_min),
-            field("a_max", &ConformWhite::a_max), field("cp_lim", &ConformWhite::cp_lim),
-            field("weights", &ConformWhite::weights));
+            field("constraints", &ConformWhite::constraints), field("cost", &ConformWhite::cost),
+            field("task", &ConformWhite::task), field("robustness", &ConformWhite::robustness),
+            field("a_min", &ConformWhite::a_min), field("a_max", &ConformWhite::a_max),
+            field("cp_lim", &ConformWhite::cp_lim), field("weights", &ConformWhite::weights),
+            field("P", &ConformWhite::P), field("num_rotations", &ConformWhite::num_rotations),
+            field("seed", &ConformWhite::seed), field("num_outliers", &ConformWhite::num_outliers),
+            field("outlier_method", &ConformWhite::outlier_method),
+            field("recursive", &ConformWhite::recursive),
+            field("batch_size", &ConformWhite::batch_size),
+            field("forgetting", &ConformWhite::forgetting),
+            field("forgetting_cost", &ConformWhite::forgetting_cost),
+            field("num_points", &ConformWhite::num_points),
+            field("num_clusters", &ConformWhite::num_clusters));
     }
     void validate() const {
         detail::Validation entry;
-        // the kind of constraints, then the bounds of the factors and the centers
-        CORA_CHECK(constraints == "gen" || constraints == "half" || constraints == "auto",
-                   Error::wrong_value, [&] {
-                       return "ConformWhite: constraints must be 'gen', 'half' or 'auto', got '" +
-                              constraints + "'";
-                   });
+        // the names: the constraints, the cost, the task, the outliers and the recursion
+        const auto one_of = [&](const std::string &value, const std::vector<std::string> &names,
+                                const char *what) {
+            CORA_CHECK(std::find(names.begin(), names.end(), value) != names.end(),
+                       Error::wrong_value, [&] {
+                           std::string list;
+                           for (const std::string &n : names) list += " '" + n + "'";
+                           return std::string("ConformWhite: ") + what + " must be one of" + list +
+                                  ", got '" + value + "'";
+                       });
+        };
+        one_of(constraints, {"gen", "half", "auto"}, "constraints");
+        one_of(cost, {"interval", "frob"}, "cost");
+        one_of(task, {"reg", "class"}, "task");
+        one_of(outlier_method, {"rmse", "search", "greedy"}, "outlier_method");
+        one_of(recursive, {"", "alpha", "unsico"}, "recursive");
+        // the bounds of the factors and the centers, the weights
         CORA_CHECK(a_min >= 0 && a_max >= a_min && cp_lim >= 0 && robustness >= 0,
                    Error::wrong_value, [] {
                        return std::string("ConformWhite: need 0 <= a_min <= a_max, cp_lim >= 0 "
@@ -760,6 +800,16 @@ struct ConformWhite {
         for (const double w : weights)
             CORA_CHECK(w >= 0, Error::wrong_value,
                        [] { return std::string("ConformWhite: the weights must be >= 0"); });
+        // the counts and the factors of the recursion
+        CORA_CHECK(num_rotations >= 0 && num_outliers >= 0 && batch_size >= 1 && num_points >= 1 &&
+                       num_clusters >= 1,
+                   Error::wrong_value, [] {
+                       return std::string("ConformWhite: num_rotations and num_outliers must be "
+                                          ">= 0, batch_size, num_points and num_clusters >= 1");
+                   });
+        CORA_CHECK(forgetting > 0 && forgetting_cost >= 0, Error::wrong_value, [] {
+            return std::string("ConformWhite: need forgetting > 0 and forgetting_cost >= 0");
+        });
     }
 };
 
@@ -827,6 +877,42 @@ using PolyNonlinearReach = std::variant<Polynomialization, Linearization>;
 using LinParamReach = std::variant<LinParamStandard>;
 using NonlinearSimulate = std::variant<RungeKutta4>;
 using DiscreteReach = std::variant<DiscreteLinearization>;
+
+// Identification of hybrid automata ---------------------------------------------------------------
+
+/// CORA's hybridAutomaton.identify [7]: the points clustered by the affine models of windows
+/// around them (k-means [8], then each point to the best-fitting cluster model), one location per
+/// cluster, and an exit surface per observed switch or jump as invariant and guard.
+struct HybridIdentify {
+    int max_locations = 10;  ///< the most clusters tried (CORA: 10)
+    double threshold = 0.1;  ///< CORA's thres: the least relative gain of one more cluster
+    double jump_factor = 10; ///< a step this many times the median step (scaled) is a jump
+    int window = 0;          ///< the points of a local model; 0: 2 (n + 1 + m) + 1
+    int replicates = 10;     ///< the k-means replicates (CORA: 10)
+    int seed = 0;            ///< the seed of k-means
+
+    static constexpr const char *name = "clustering";
+    static constexpr auto fields() {
+        return std::make_tuple(field("max_locations", &HybridIdentify::max_locations),
+                               field("threshold", &HybridIdentify::threshold),
+                               field("jump_factor", &HybridIdentify::jump_factor),
+                               field("window", &HybridIdentify::window),
+                               field("replicates", &HybridIdentify::replicates),
+                               field("seed", &HybridIdentify::seed));
+    }
+    void validate() const {
+        detail::Validation entry;
+        // the counts, then the threshold and the factor of the jumps
+        CORA_CHECK(max_locations >= 1 && replicates >= 1 && window >= 0, Error::wrong_value, [] {
+            return std::string("HybridIdentify: max_locations and replicates must be >= 1, "
+                               "window >= 0");
+        });
+        CORA_CHECK(threshold >= 0 && threshold <= 1 && jump_factor > 1, Error::wrong_value, [] {
+            return std::string("HybridIdentify: need 0 <= threshold <= 1 and jump_factor > 1");
+        });
+    }
+};
+
 using Conform = std::variant<ConformWhite>;
 using LinearDiscreteReach = std::variant<DiscreteStandard>;
 using LinearIdentify = std::variant<Dmd, SimulationFit>;

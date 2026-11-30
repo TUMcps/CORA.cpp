@@ -26,6 +26,8 @@
 
 namespace cora {
 
+// Signals and Steps -------------------------------------------------------------------------------
+
 /// A signal of M runs over `length` time points of `dim` components (M, length, dim), from one
 /// vector, one per time point (length, dim), or one per run and time point.
 Tensor priv_signal(const Tensor &a, int64_t M, int64_t length, int64_t dim, const char *what);
@@ -35,11 +37,19 @@ int64_t priv_steps(const LinearSysDT &sys, double t_final, const char *op);
 /// The same for the sampling time dt.
 int64_t priv_steps(double dt, double t_final, const char *op);
 
-/// What conform and isconform share: the augmented system, R0, U' = U x W x V and the sizes of its
-/// parts, the nominal initial states x0 (M, n) and inputs u (M, K, m'), the outputs y (M, S, K, p)
-/// and the number K of time points.
-struct ConformSetup {
-    LinearSysDT sys;
+// The Data of Conformance -------------------------------------------------------------------------
+
+/// The sizes of a system in conformance: n states (the window of an ARX model), p outputs, m
+/// inputs, and the r disturbances and s noises its W and V enter with (0: not given).
+struct ConformDims {
+    int64_t n = 0, p = 0, m = 0, r = 0, s = 0;
+    double time_step = 0;
+};
+
+/// What conform and isconform share: R0, U' = U x W x V (CORA's augment_u_with_w and
+/// augment_u_with_v), the parts m, r, s of the inputs, the nominal initial states x0 (M, n) and
+/// inputs u (M, K, m + r + s), the outputs y (M, S, K, p) and the number K of time points.
+struct ConformSuite {
     Zonotope X0;
     std::optional<Zonotope> U = std::nullopt;
     int64_t m = 0, r = 0, s = 0;
@@ -47,22 +57,94 @@ struct ConformSetup {
     int64_t K = 0;
 };
 
-/// The setup of the conformance problem (CORA's aux_updateSys and aux_preprocessTestSuite).
+/// The suite of a conformance problem (CORA's aux_preprocessTestSuite); x0 replaces the initial
+/// states of the test cases (the first window of an ARX model).
+ConformSuite priv_conform_suite(const Trajectory &suite, const DiscreteProblem &problem,
+                                const ConformDims &dims, const Tensor &like, const char *op,
+                                const std::optional<Tensor> &x0 = std::nullopt);
+
+/// The suite and the augmented linear system x+ = A x + [B E 0] u', y = C x + [D 0 F] u'.
+struct ConformSetup : ConformSuite {
+    LinearSysDT sys;
+};
+
+/// The setup of a linear system (CORA's aux_updateSys).
 ConformSetup priv_conform_setup(const LinearSysDT &sys, const Trajectory &suite,
                                 const DiscreteProblem &problem, const char *op);
 
-/// The generators of the output sets at every time point (K, p, g) with g = eta_X0 + K eta_U (the
-/// columns of the inputs after step k are zero), the matrices Q_c (K, p, n + m') of the centers,
-/// and the deviations y - y_nom (M, S, K, p) from the nominal outputs of the given centers.
-struct OutputGenerators {
-    Tensor G, Q, deviations;
+/// What the program needs (CORA's p_GO, union_y_a): the generators G (Mg, K, p, eta_x + K eta_u),
+/// Mg = 1 (shared) or M; the maps Q (Mg, K, p, n + m') of the center moves (none: they stay); the
+/// deviations y - y_nom (M, S, K, p) and the nominal outputs (M, K, p).
+struct ConformData {
+    Tensor G;
+    std::optional<Tensor> Q = std::nullopt;
+    Tensor deviations, nominal;
     int64_t eta_x = 0, eta_u = 0;
 };
-OutputGenerators priv_output_generators(const ConformSetup &setup);
 
-/// CORA's priv_conform_white with priv_conform_whiteCon for linear systems.
-ConformResult priv_conform_white(const LinearSysDT &sys, const ConformSetup &setup,
-                                 const DiscreteProblem &problem, const alg::ConformWhite &alg);
+/// The data from the GO matrices C (Mg, K, p, n) and D (Mg, K, K, p, m') at the centers of the sets
+/// and the nominal outputs y_nom (M, K, p); `moves`: the centers may move (linear systems).
+ConformData priv_conform_data(const ConformSuite &s, const Tensor &C,
+                              const std::optional<Tensor> &D, const Tensor &y_nom, bool moves);
+
+/// The data of a linear system at the centers of its sets.
+ConformData priv_conform_data(const ConformSetup &s);
+
+// The Program -------------------------------------------------------------------------------------
+
+/// The solution of the program: feasibility, the cost (with the gradient of the optimal value on
+/// torch where the program gives one), the factors alpha (n_a), the moves dc and the outliers.
+struct ConformSolution {
+    bool feasible = false;
+    Tensor cost, alpha, dc;
+    std::vector<int64_t> outliers;
+};
+
+/// CORA's priv_conform_white with priv_conform_whiteCon, its outliers and its recursion.
+ConformSolution priv_conform_program(const ConformData &data, const alg::ConformWhite &alg);
+
+/// One program of the strategies: the test cases whose measurements must lie in the sets
+/// (`constrained`, M), those whose sets the cost counts (`costed`, Mg), the least alpha (none:
+/// a_min), extra rows A alpha <= b (R, n_a; the recursion), and the cost of earlier batches.
+struct ConformRun {
+    std::vector<char> constrained, costed;
+    std::optional<std::vector<double>> lb = std::nullopt;
+    std::vector<double> A = {}, b = {};
+    std::optional<Tensor> earlier_cost = std::nullopt;
+};
+
+/// What one program gives: the solution, its value, the test cases on the boundary of the sets
+/// (their removal may lower the cost), the "half" rows on alpha (R, n_a) and their bounds without
+/// the robustness (without center moves), and the cost of every alpha ("interval").
+struct ConformSolved {
+    ConformSolution solution;
+    double fval = 0;
+    std::vector<int64_t> active;
+    std::vector<double> A, b;
+    Tensor cost;
+};
+
+/// The program of one run; `gradient`: the cost carries the gradient of the optimal value.
+ConformSolved priv_conform_solve(const ConformData &data, const alg::ConformWhite &alg,
+                                 const ConformRun &run, bool gradient);
+
+// The Results -------------------------------------------------------------------------------------
+
+/// The conformant sets from the factors and the moves: R0, then U, W and V from the parts of U'.
+ConformResult priv_conform_result(const DiscreteProblem &problem, const ConformSuite &s,
+                                  const ConformData &data, const ConformSolution &solution);
+
+/// The flags (N) of the points (N, d) in Z; rows with a NaN count as inside.
+Tensor priv_conform_contains(const Zonotope &Z, const Tensor &points, Tol tol);
+
+/// The flags (M, S, K) of the measurements inside their output set (NaN measurements inside).
+Tensor priv_conform_inside(const ConformData &data, Tol tol);
+
+/// The GO matrices of the linearizations x(k+1) ~ A_k x(k) + B_k u(k), y(k) ~ C_k x(k) + D_k u(k)
+/// along a run: A (K, n, n), B (K, n, m), C (K, p, n), D (K, p, m) give C (K, p, n) = C_k
+/// A_(k-1)..A_0 and D (K, K, p, m) as LinearSysDT::compute_go, and A, B of the GO model.
+GOModel priv_go_time_varying(const Tensor &A, const std::optional<Tensor> &B, const Tensor &C,
+                             const std::optional<Tensor> &D);
 
 /// The candidates [A c B] of every rank of the dynamic mode decomposition of next = M [x; 1; u]
 /// (CORA's aux_dynamicModeDecomposition), (R, n, n + 1 + m), rows of x, next and u as data.

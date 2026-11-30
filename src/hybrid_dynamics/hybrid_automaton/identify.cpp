@@ -1,0 +1,57 @@
+// identify - a hybrid automaton fit to trajectories, as CORA's hybridAutomaton.identify
+//
+// The trajectories are resampled at a uniform time step; jumps are the steps far longer than the
+// median step. The points are clustered by the affine models fit to windows around them (k-means
+// of the models, then each point to the cluster model that fits its derivative best), with as many
+// clusters as improve the error of the simulated runs by more than alg.threshold (CORA's Section
+// 3.1). Each cluster becomes a location with its affine flow. Where CORA learns a decision tree
+// over the state space and patches the hysteresis it cannot express with "bounce" surfaces, here
+// every observed switch or jump out of a location gives an exit surface (a hyperplane through its
+// crossing points) that bounds the invariant of that location and is the guard of the transition;
+// a jump gets the affine reset fit to it, a switch the identity. Hysteresis needs nothing more.
+//
+// Syntax:   HA = HybridAutomaton::identify(trajectories);
+//           HA = HybridAutomaton::identify(trajectories, {.max_locations = 4});
+// Inputs:   trajectories - the runs: states x (M, S, K, n) and inputs u (M, K, m)
+//           alg - alg::HybridIdentify (max_locations, threshold, jump_factor, window, seed)
+// Outputs:  HA - the identified automaton
+// See also: simulate, best_initial_location
+// References:
+//    [1] N. Kochdumper et al. "Robust identification of hybrid automata from noisy data", HSCC
+//        2025.
+//
+// CORA: hybridDynamics/@hybridAutomaton/identify.m
+// CORA authors: Niklas Kochdumper
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "hybrid_dynamics/hybrid_automaton/private/priv.h"
+
+#include "cora/global/error.h"
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+HybridAutomaton HybridAutomaton::identify(const Trajectory &trajectories,
+                                          const alg::HybridIdentify &alg) {
+    detail::Entry entry;
+    if (entry.check()) alg.validate();
+    CORA_CHECK(trajectories.x().has_value(), Error::wrong_value,
+               [] { return std::string("identify: the trajectories need the states x"); });
+    CORA_CHECK(trajectories.num_steps() >= 3, Error::wrong_value,
+               [] { return std::string("identify: the trajectories need three time points"); });
+    // the data, the clusters of the local models, then the automaton of the clusters
+    const HybridData data = priv_hybrid_data(trajectories, alg.jump_factor);
+    const HybridClusters clusters = priv_hybrid_clusters(data, alg);
+    return priv_hybrid_automaton(data, clusters);
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

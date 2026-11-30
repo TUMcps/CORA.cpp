@@ -130,6 +130,29 @@ inline constexpr double kFoldedMarginTight = 1e-6; ///< verify: nn4sys' folded m
 inline constexpr double kInverseFloor = 1e-12;     ///< verify: a heuristic's least input of 1 / x
 inline constexpr double kEmptySide = 1e-6; ///< verify: a split side beyond the box by this is empty
 
+// Conformance and identification ------------------------------------------------------------------
+
+inline constexpr double kFacetNormal = 1e-6;       ///< conform: a shorter facet normal is none
+inline constexpr double kRowViolation = 1e-12;     ///< conform: a row violated by this enters
+inline constexpr double kTightRow = 1e-7;          ///< conform: a facet row of this slack is tight
+inline constexpr double kKelleyFeasible = 1e-9;    ///< "frob": a Kelley iterate this feasible
+inline constexpr double kKelleyGap = 1e-8;         ///< "frob": a model this close ends Kelley
+inline constexpr double kKelleyCut = 1e-14;        ///< "frob": a cut where the gap exceeds this
+inline constexpr double kActiveBound = 1e-9;       ///< "frob": a bound this close is active
+inline constexpr double kKktResidual = 1e-9;       ///< "frob": a KKT solve this exact holds
+inline constexpr double kActiveMultiplier = 1e-12; ///< "frob": a multiplier below minus this leaves
+inline constexpr double kActiveViolation = 1e-11;  ///< "frob": a row violated by this enters
+inline constexpr double kPolishSlack = 1e-9;       ///< "frob": the first slack of the polish
+inline constexpr double kPolishSlackMax = 1e-3;    ///< "frob": the last slack of the polish
+inline constexpr double kPolishCost = 1e-6;        ///< "frob": a vertex this close in cost
+inline constexpr double kRegionSlack = 1e-6;       ///< hybrid: an invariant's slack at a start
+inline constexpr double kInvariantSlack = 1e-9;    ///< hybrid simulate: an invariant's slack
+inline constexpr double kGuardSlack = 1e-6;        ///< hybrid simulate: a guard's slack
+inline constexpr double kRidgeScale = 1e-10;       ///< identify: a local fit's relative ridge
+inline constexpr double kConstantFeature = 1e-9;   ///< identify: a feature this flat is constant
+inline constexpr double kZeroVariance = 1e-24;     ///< identify: a state this flat is constant
+inline constexpr double kZeroError = 1e-12;        ///< identify: an error this small needs no more
+
 // Powers and pieces -------------------------------------------------------------------------------
 
 inline constexpr int64_t kPowerProduct = 64; ///< integer powers up to this many factors: products

@@ -989,3 +989,17 @@ rows are oracle debt and their tests are property tests and comparisons with MAT
 | `nonlinearARX.nonlinearSysDT` | `NonlinearARX.toNonlinearSysDTFloat` (`NonlinearARX/Operations/ToNonlinearSysDTFloat.lean`) | `f`, `q`, `m`, `p`, a state and an input | the step of the converted system |
 | `nonlinearSysDT.identify` (`dmd`) | `NonlinearSysDT.identify`, `identifyCandidate` (`NonlinearSysDT/Operations/Identify*.lean`; real, phi and the SVD as input) | the data points, the templates as expressions, the SVD | Theta of the chosen rank, the errors of every rank |
 | `nonlinearSys.identify` (`dmd`) | `NonlinearSys.identify`, `identifyCandidate` (`NonlinearSys/Operations/Identify*.lean`; real) | as above, with the derivatives and the times | as above (CORA.cpp ranks by Runge-Kutta steps, CORALean by its own `lt`) |
+
+## Conformance of nonlinear systems, its options, hybrid identification (PR "dyn/conform-identify-3", part of #213)
+
+CORA.cpp's `NonlinearSysDT.compute_go` and `conform`, the outlier search of `conform`,
+`LinearARX.conform` and `NonlinearARX.conform` have CORALean definitions for the parts below; the
+oracle does not serve them. Until then the rows are oracle debt and their tests are property tests
+and comparisons with MATLAB CORA. `HybridAutomaton.simulate`, `identify`, `best_initial_location`,
+Kelley's program of `"frob"` and k-means have no CORALean definition (CORA.cpp only).
+
+| op (proposed) | CORALean definition (`src/CORALean/ContDynamics/`) | request fields | reply |
+|---|---|---|---|
+| `nonlinearSysDT.computeGO` | `NonlinearSysDT.computeGOFloat` (`NonlinearSysDT/Operations/ComputeGOFloat.lean`; interval matrices, points at `nearest`) | `f`, `g` (expression trees of `Expr::to_json`) with their Jacobians, `x0`, `u` (a column per time point), `nk` | `C` (`nk` matrices), `D` (`nk` lists of `nk` matrices), `y` |
+| `conform.searchOutliers` | `Conform.searchOutliers` (`Conform/Operations/SearchOutliers.lean`; the cost and the boundary points as arguments, with `searchOutliers_optimal`) | the costs and boundary test cases of the nodes (a replay of CORA.cpp's programs) | the least leaf cost and its outliers |
+| `nonlinearARX.conform` (the window selection) | `Conform.narxE`, `narxAext`, `narxBext` (`Conform/Operations/Narx*.lean`) | `q`, `p`, `m` | the selection matrices of the window |
