@@ -8,7 +8,9 @@
 // (CORA's exact_backprop) the gradients also flow through the line's dependence on the neuron's
 // bounds (slope, offset and error), as through the bounds' center and generators. CORA stores the
 // forward pass in the layers; here the batch goes forward again (evaluate_zonotope_batch's
-// propagation) and the weights are not updated (the network is immutable).
+// propagation) and the weights are not updated (the network is immutable). An error without a
+// generator (in the interval center) is the chain rule here, not CORA's exact pass, which is not
+// the gradient of its loss there (docs/cora-differences.md).
 //
 // Syntax:   backprop_zonotope_batch() - the member of NeuralNetwork, e.g.
 //           ZonotopeBatch g = nn.backprop_zonotope_batch(c, G, grad_c, grad_gen);

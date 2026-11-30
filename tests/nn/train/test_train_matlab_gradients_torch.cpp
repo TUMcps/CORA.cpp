@@ -2,14 +2,13 @@
 //
 // One step of nnSGDOptimizer(1, 0) changes the weights by minus their gradient, so MATLAB's train
 // shows the gradient of its hand-written backward pass. For a network 2-4-2 with ReLUs, two points,
-// noise 0.1, tau 0.5 and the cross-entropy: with every error in a generator (num_approx_err inf),
-// and with held lines (exact_backprop false) also with num_approx_err 2, MATLAB's gradient is
-// autograd's and the finite differences' (within single precision); with exact_backprop true and
-// num_approx_err 2 it is not: the neurons without a generator keep their error's offset in the
-// center, and the exact pass leaves out how that offset moves with the neuron's bounds. Its
-// gradient then differs from the finite differences of its own loss by up to 3e-2 (a candidate
-// error of CORA, docs/cora-differences.md); autograd, and the custom pass of this port, give the
-// finite differences'.
+// noise 0.1, tau 0.5 and the cross-entropy: with the lines held the custom pass of this port is
+// MATLAB's; exact, it is autograd's and the float64 finite differences of the loss, which MATLAB's
+// is too with every error in a generator (num_approx_err inf). With exact_backprop and
+// num_approx_err 2 MATLAB's exact pass is wrong: a neuron whose error has no generator puts it in
+// the interval center ([cl, cu] gains [el, eu]), and the pass adds -el_l to gcl and eu_u to gcu
+// instead of gl el_l + gu eu_l and gl el_u + gu eu_u, and nothing for the generators (off by 3e-2,
+// docs/cora-differences.md). There the finite differences are the reference, not MATLAB.
 //
 // CORA: nn/@neuralNetwork/train.m
 // CORA: nn/layers/nonlinear/@nnActivationLayer/backpropZonotopeBatch.m
@@ -34,7 +33,8 @@ namespace tt = train_test;
 
 namespace {
 
-/// MATLAB's gradient (gW1, gb1, gW2, gb2 flattened) for num_approx_err and exact_backprop.
+/// MATLAB's gradient (gW1, gb1, gW2, gb2 flattened) for num_approx_err and exact_backprop, empty
+/// where MATLAB's pass is not the gradient of its loss.
 struct Witness {
     double num_approx_err;
     bool exact;
@@ -56,12 +56,8 @@ const std::vector<Witness> kMatlab = {
       0.0493306443, -0.0305525307, 0.0373704135,  -0.00167830137, -0.0746792182, 0.0629192665,
       0.053819526,  -0.123182952,  0.0122280242,  0.0304815285,   -0.10491576,   0.190663636,
       0.0523835719, -0.0509566553, 0.00152574328, -0.00152572838}},
-    // MATLAB's gradient, case 3: num_approx_err and exact_backprop as below
-    {2, true, {0.0574846566,  -0.0870199054, -0.0469540693, 0.233400866,  -0.0346415415,
-               -0.0172550734, 0.360253543,   0.0518834963,  0.0732522309, -0.00167830137,
-               0.00275403308, 0.500710368,   0.0541648455,  -0.124193311, 0.0113591077,
-               0.0295587443,  -0.105653606,  0.192335129,   0.0523982495, -0.0461875089,
-               0.00152574328, -0.00152572838}},
+    // case 3: MATLAB's exact pass is wrong here (file docstring), the finite differences decide
+    {2, true, {}},
     // MATLAB's gradient, case 4: num_approx_err and exact_backprop as below
     {2, false, {0.0480358303,  -0.109864727,  -0.0469540693, 0.233400866,  -0.0640661493,
                 -0.0575203672, 0.0494218692,  -0.031296812,  0.0373704135, -0.00167830137,
@@ -142,28 +138,17 @@ int main() {
         for (const Witness &w : kMatlab) {
             const std::string what = "num_approx_err " + std::to_string(w.num_approx_err) +
                                      (w.exact ? ", exact" : ", held");
-            const std::vector<double> autograd = aux_gradient(w, false, x, t, device, false);
             const std::vector<double> custom = aux_gradient(w, true, x, t, device, false);
-            const double to_matlab = aux_gap(custom, w.gradient);
             if (w.exact) {
-                // autograd is the finite differences' gradient, and so is this port's pass
+                // exact: the custom pass and autograd are the gradient of the loss
+                const std::vector<double> autograd = aux_gradient(w, false, x, t, device, false);
                 const std::vector<double> fd = aux_gradient(w, false, x, t, device, true);
                 check(aux_gap(autograd, fd) < 1e-6, "autograd = finite differences, " + what + at);
                 check(aux_gap(custom, fd) < 1e-6, "custom pass = finite differences, " + what + at);
-                std::cout << "  " << what << at
-                          << ": MATLAB differs from the finite differences by "
-                          << aux_gap(w.gradient, fd) << "\n";
-                if (std::isinf(w.num_approx_err)) {
-                    check(aux_gap(w.gradient, fd) < 1e-6,
-                          "MATLAB = finite differences, " + what + at);
-                } else {
-                    // MATLAB's exact pass is not its loss's gradient (errors without generator)
-                    check(aux_gap(w.gradient, fd) > 5e-3,
-                          "MATLAB's exact pass differs from the finite differences, " + what + at);
-                }
-            } else {
-                check(to_matlab < 1e-6, "custom pass with held lines = MATLAB's, " + what + at);
             }
+            // and MATLAB's, where MATLAB's pass is the gradient of its loss
+            if (!w.gradient.empty())
+                check(aux_gap(custom, w.gradient) < 1e-6, "custom pass = MATLAB's, " + what + at);
         }
     }
     return test::finish("train gradients against MATLAB CORA (libtorch)");
