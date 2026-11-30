@@ -136,6 +136,8 @@ void elementwise() {
     gradcheck("less_equal", cmp(&Tensor::less_equal), apart);
     gradcheck("greater", cmp(&Tensor::greater), apart);
     gradcheck("greater_equal", cmp(&Tensor::greater_equal), apart);
+    gradcheck("isnan", one(&Tensor::isnan), {aux_away({3, 4})});
+    gradcheck("isinf", one(&Tensor::isinf), {aux_away({3, 4})});
     gradcheck("isfinite", one(&Tensor::isfinite), {aux_away({3, 4})});
     // the unary operations
     gradcheck("negative", one(&Tensor::negative), {aux_randn({3, 4})});

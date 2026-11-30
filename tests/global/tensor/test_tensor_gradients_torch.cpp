@@ -51,7 +51,7 @@ int main() {
         const Tensor mask = x.less_equal(y);
         check(!mask.requires_grad(), "a mask carries no gradient");
         for (const Tensor &t : {x.less(y), x.greater(y), x.equal(y), x.not_equal(y),
-                                x.greater_equal(y), x.isfinite()})
+                                x.greater_equal(y), x.isfinite(), x.isnan(), x.isinf()})
             check(!t.requires_grad(), "every mask carries no gradient");
         // where picks x where the mask holds, else y: each gets the gradient of its entries
         const Tensor m = Tensor::where(mask, x, y);
