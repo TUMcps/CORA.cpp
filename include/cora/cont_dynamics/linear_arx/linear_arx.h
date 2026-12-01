@@ -25,7 +25,7 @@
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
-// Reviewed:      ---
+// Reviewed:      01-December-2026 (Tobias Ladner)
 
 // CORA authors: Laura Luetzow
 // CORA: contDynamics/@linearARX/linearARX.m

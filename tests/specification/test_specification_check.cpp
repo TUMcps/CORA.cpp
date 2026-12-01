@@ -3,7 +3,7 @@
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   19-November-2026
-// Reviewed:      ---
+// Reviewed:      01-December-2026 (Tobias Ladner)
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
 // CORA: specification/@specification/check.m

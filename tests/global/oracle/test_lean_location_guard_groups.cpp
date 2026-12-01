@@ -8,7 +8,7 @@
 // Authors:       Claude Sonnet 5.5
 // Written:       10-November-2026
 // Last update:   ---
-// Reviewed:      ---
+// Reviewed:      01-December-2026 (Tobias Ladner)
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
 // CORA: hybridDynamics/@location/guardIntersect.m

@@ -20,7 +20,7 @@
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
-// Reviewed:      ---
+// Reviewed:      01-December-2026 (Tobias Ladner)
 
 // CORA authors: Florian Lercher
 // CORA: specification/@stlInterval/stlInterval.m
