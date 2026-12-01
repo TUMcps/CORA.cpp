@@ -42,17 +42,18 @@ namespace {
 
 // Sets --------------------------------------------------------------------------------------------
 
-/// Why the set is refused, if it is: another dimension, or a zonotope with too many corners.
-detail::Refusal aux_zonotope_refusal(const Capsule &C, const Zonotope &Z) {
+/// Raises if the set is refused: another dimension, or a zonotope with too many corners.
+void aux_check_zonotope(const Capsule &C, const Zonotope &Z, const char *operation) {
     if (Z.dim() != C.dim())
-        return std::pair{Error::dimension_mismatch, "the sets differ in dimension, " +
-                                                        std::to_string(C.dim()) + " and " +
-                                                        std::to_string(Z.dim())};
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string(operation) + ": " +
+                      ("the sets differ in dimension, " + std::to_string(C.dim()) + " and " +
+                       std::to_string(Z.dim())));
     if (Z.compact().nr_generators() > Zonotope::kMaxCornerGenerators)
-        return std::pair{Error::not_supported,
-                         std::string("a set of more than 12 generators has too many corners to "
-                                     "test one by one")};
-    return std::nullopt;
+        CORA_FAIL(Error::not_supported,
+                  std::string(operation) + ": " +
+                      (std::string("a set of more than 12 generators has too many corners to "
+                                   "test one by one")));
 }
 
 // Points ------------------------------------------------------------------------------------------
@@ -74,8 +75,7 @@ Tensor aux_points_inside(const Capsule &C, const Tensor &p, double tol) {
 Mask Capsule::contains(const Tensor &p, Tol tol_arg) const {
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "contains");
-    const detail::Refusal refusal = priv_points_refusal(*this, p);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "contains: " + refusal->second; });
+    if (checks.on()) priv_check_points(*this, p, "contains");
     // end of input checks ---
 
     // a point, or N points (..., N, n) per member, as CORA's columns (..., n, N): a flag each
@@ -106,8 +106,7 @@ bool Capsule::contains(const Capsule &S, Tol tol_arg) const {
 bool Capsule::contains(const Zonotope &Z, Tol tol_arg) const {
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "contains");
-    const detail::Refusal refusal = aux_zonotope_refusal(*this, Z);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "contains: " + refusal->second; });
+    if (checks.on()) aux_check_zonotope(*this, Z, "contains");
     // end of input checks ---
 
     // a convex set holds a zonotope exactly if it holds its corners
@@ -126,8 +125,7 @@ bool Capsule::contains(const Interval &I, Tol tol_arg) const {
     if (I.is_empty()) return true;
     // a box is the zonotope of its axes
     const Zonotope Z = I.zonotope();
-    const detail::Refusal refusal = aux_zonotope_refusal(*this, Z);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "contains: " + refusal->second; });
+    if (checks.on()) aux_check_zonotope(*this, Z, "contains");
     // end of input checks ---
 
     return priv_all(aux_points_inside(*this, Z.compact().corners().matrix_transpose(), tol));

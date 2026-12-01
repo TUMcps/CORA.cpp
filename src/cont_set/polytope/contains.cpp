@@ -46,15 +46,14 @@ namespace cora {
 
 namespace {
 
-// Refusals and points -----------------------------------------------------------------------------
+// Checks and points -------------------------------------------------------------------------------
 
-/// Why the method is refused, if it is.
-detail::Refusal aux_method_refusal(const std::string &method) {
+/// Raises if the method is refused.
+void aux_check_method(const std::string &method) {
     if (method == "exact" || method == "exact:venum" || method == "exact:polymax" ||
         method == "approx")
-        return std::nullopt;
-    return std::pair{Error::no_specific_alg,
-                     "contains: no algorithm '" + method + "' for this set"};
+        return;
+    CORA_FAIL(Error::no_specific_alg, "contains: no algorithm '" + method + "' for this set");
 }
 
 /// Whether every entry of a 0/1 mask is 1 (true for none).
@@ -150,7 +149,7 @@ bool aux_is_empty(const ContSet &S) {
 bool Polytope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, (is_h_rep() ? A_ : V_).dtype(), "contains");
-    CORA_CHECK_REFUSAL(aux_method_refusal(method));
+    if (checks.on()) aux_check_method(method);
     CORA_CHECK(p.defined() && is_vector(p, dim()), Error::dimension_mismatch, [&] {
         return "contains: the points must be (..., " + std::to_string(dim()) +
                "), one per row, got the shape " + (p.defined() ? shape_text(p.shape()) : "()");
@@ -170,7 +169,7 @@ bool Polytope::contains(const ContSet &S, const std::string &method, Tol tol_arg
     detail::InputChecks checks; // ---
     const Tensor &like = is_h_rep() ? A_ : V_;
     const double tol = resolve_tol(checks, tol_arg, like.dtype(), "contains");
-    CORA_CHECK_REFUSAL(aux_method_refusal(method));
+    if (checks.on()) aux_check_method(method);
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "contains: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(S.dim());

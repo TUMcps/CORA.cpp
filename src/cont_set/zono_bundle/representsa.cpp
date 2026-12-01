@@ -43,7 +43,7 @@ bool ZonoBundle::representsa(const std::string &type, Tol tol_arg) const {
     CORA_CHECK(priv_is_set_type(type), Error::wrong_value,
                [&] { return "representsa: '" + type + "' is not a type of set that CORA knows"; });
     const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "representsa");
-    CORA_CHECK_REFUSAL(priv_batch_refusal(Z_.front().center().expand_dims(-1), "representsa"));
+    if (checks.on()) priv_check_batch(Z_.front().center().expand_dims(-1), "representsa");
     CORA_CHECK(!priv_type_in(type, {"point", "zonotope", "capsule", "ellipsoid", "conHyperplane",
                                     "parallelotope", "polygon"}),
                Error::not_supported, [&] {

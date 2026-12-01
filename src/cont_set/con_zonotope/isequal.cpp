@@ -84,11 +84,10 @@ bool aux_equal(const ConZonotope &cz, const ConZonotope &S, double tol) {
 
 // The answer --------------------------------------------------------------------------------------
 
-/// Why two sets are refused: a batch (a linear program per set).
-detail::Refusal aux_refusal(const ConZonotope &cz, const ConZonotope &S) {
-    if (cz.c().ndim() == 1 && S.c().ndim() == 1) return std::nullopt;
-    return std::pair{Error::not_supported,
-                     std::string("isequal: it supports single sets, not a batch")};
+/// Raises if two sets are refused: a batch (a linear program per set).
+void aux_check_inputs(const ConZonotope &cz, const ConZonotope &S) {
+    if (cz.c().ndim() == 1 && S.c().ndim() == 1) return;
+    CORA_FAIL(Error::not_supported, std::string("isequal: it supports single sets, not a batch"));
 }
 
 /// The answer for two checked sets: a different dimension is false, empty sets are equal only to
@@ -109,7 +108,7 @@ bool aux_isequal(const ConZonotope &cz, const ConZonotope &S, double tol) {
 bool ConZonotope::isequal(const ConZonotope &S, Tol tol) const {
     detail::InputChecks checks; // ---
     const double tol_value = resolve_tol(checks, tol, c_.dtype(), "isequal");
-    CORA_CHECK_REFUSAL(aux_refusal(*this, S));
+    if (checks.on()) aux_check_inputs(*this, S);
     // end of input checks ---
 
     return aux_isequal(*this, S, tol_value);

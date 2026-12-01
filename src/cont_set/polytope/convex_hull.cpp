@@ -101,12 +101,12 @@ Polytope aux_hull(const Polytope &P, const Operand &S) {
     return Polytope(priv_points_tensor(like, n, kept));
 }
 
-/// Why the hull is refused, if it is: the dimensions must agree.
-detail::Refusal aux_refusal(const Polytope &P, int64_t n2) {
-    if (P.dim() == n2) return std::nullopt;
-    return std::pair{Error::dimension_mismatch, "convex_hull: the sets differ in dimension, " +
-                                                    std::to_string(P.dim()) + " and " +
-                                                    std::to_string(n2)};
+/// Raises if the hull is refused: the dimensions must agree.
+void aux_check_inputs(const Polytope &P, int64_t n2) {
+    if (P.dim() == n2) return;
+    CORA_FAIL(Error::dimension_mismatch, "convex_hull: the sets differ in dimension, " +
+                                             std::to_string(P.dim()) + " and " +
+                                             std::to_string(n2));
 }
 
 } // namespace
@@ -119,7 +119,7 @@ detail::Refusal aux_refusal(const Polytope &P, int64_t n2) {
 Polytope Polytope::convex_hull(const Polytope &P2) const {
     // the vertices of a polytope are found when the hull needs them
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(aux_refusal(*this, P2.dim()));
+    if (checks.on()) aux_check_inputs(*this, P2.dim());
     // end of input checks ---
 
     Operand S{priv_polytope_is_empty(P2), priv_is_fullspace(P2), P2,
@@ -131,7 +131,7 @@ Polytope Polytope::convex_hull(const Polytope &P2) const {
 Polytope Polytope::convex_hull(const Interval &I) const {
     // the corners of a box are its vertices
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(aux_refusal(*this, I.dim()));
+    if (checks.on()) aux_check_inputs(*this, I.dim());
     // end of input checks ---
 
     Operand S{I.is_empty(), aux_interval_fullspace(I), priv_polytope_of_interval(I),

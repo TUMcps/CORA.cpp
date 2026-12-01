@@ -10,7 +10,7 @@ Syntax:
           python3 scripts/ci/input_checks_rename.py --dry    only count
 
 Outputs:
-          the numbers of files, functions marked and refusal checks changed
+          the numbers of files and functions marked
 
 See also: scripts/ci/layout.py, CONTRIBUTING.md (Conventions)
 """
@@ -95,51 +95,6 @@ def mark(lines):
     return out, changed
 
 
-REFUSAL_DECL = re.compile(r"^(?:const )?(?:detail::)?Refusal (\w+) =\s*(.*);$", re.S)
-
-
-def skip_refusals(lines):
-    """`const detail::Refusal r = EXPR;` and `CORA_CHECK(!r, r->first, [&] { return r->second; });` become
-    `CORA_CHECK_REFUSAL(EXPR);`, which evaluates EXPR only if the checks are on (#388)."""
-    out, changed, i = list(lines), 0, 0
-    while i < len(out):
-        guard = GUARD.match(out[i])
-        i += 1
-        if not guard:
-            continue
-        indent = len(guard.group(1))
-        stop = next((k for k in range(i, len(out))
-                     if out[k].lstrip().startswith("}") and len(out[k]) - len(out[k].lstrip()) < indent), len(out))
-        # a declaration of a refusal, directly followed by its check, in the statements of the function
-        parts = units(out, i, stop, indent)
-        for n in range(len(parts) - 1):
-            (a, b, _), (c, d, _) = parts[n], parts[n + 1]
-            while out[a].lstrip().startswith("//"):  # the comment above the declaration stays above the call
-                a += 1
-            decl = REFUSAL_DECL.match(" ".join(x.strip() for x in out[a:b + 1] if not x.lstrip().startswith("//")))
-            if not decl or b + 1 != c:
-                continue
-            name = decl.group(1)
-            check = " ".join(x.strip() for x in out[c:d + 1])
-            if check != f"CORA_CHECK(!{name}, {name}->first, [&] {{ return {name}->second; }});":
-                continue
-            if any(re.search(rf"\b{name}\b", x) for x in out[d + 1:stop]):
-                continue
-            # the call takes the expression of the declaration
-            first = re.sub(rf"^\s*(?:const )?(?:detail::)?Refusal {name} =\s*", "", out[a])
-            body = ([first] if first.strip() else []) + out[a + 1:b + 1]
-            if body[0].startswith("checks.on() ? ") and body[-1].rstrip().endswith(": std::nullopt;"):
-                body[0] = body[0][len("checks.on() ? "):]  # the macro asks checks.on() itself
-                body[-1] = body[-1].rstrip()[:-len(": std::nullopt;")].rstrip() + ";"
-            body[-1] = body[-1].rstrip()[:-1] + ");"  # the semicolon of the declaration closes the call
-            new = [" " * indent + "CORA_CHECK_REFUSAL(" + body[0].lstrip()] + body[1:]
-            out[a:d + 1] = new
-            changed += 1
-            return_again = skip_refusals(out)
-            return return_again[0], changed + return_again[1]
-    return out, changed
-
-
 # ----------------------------------------  AUXILIARY  ------------------------------------------- #
 
 def tracked():
@@ -151,7 +106,7 @@ def tracked():
 # ===========================================  MAIN  =========================================== #
 
 def main():
-    files = functions = refusals = 0
+    files = functions = 0
     for name in tracked():
         path = os.path.join(ROOT, name)
         with open(path, encoding="utf-8") as f:
@@ -159,14 +114,13 @@ def main():
         text = rename(old)
         if name.endswith((".cpp", ".h")):
             lines, count = mark(text.split("\n"))
-            lines, skipped = skip_refusals(lines)
-            text, functions, refusals = "\n".join(lines), functions + count, refusals + skipped
+            text, functions = "\n".join(lines), functions + count
         if text != old:
             files += 1
             if "--dry" not in sys.argv:
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(text)
-    print(f"{files} files, {functions} functions marked, {refusals} refusal checks skip their evaluation")
+    print(f"{files} files, {functions} functions marked")
 
 
 if __name__ == "__main__":

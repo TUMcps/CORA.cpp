@@ -55,7 +55,7 @@ Ellipsoid Ellipsoid::mink_diff(const Tensor &v) const {
 
 Ellipsoid Ellipsoid::mink_diff(const Ellipsoid &S2) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(priv_pair_refusal(*this, S2, "mink_diff"));
+    if (checks.on()) priv_check_pair(*this, S2, "mink_diff");
     // end of input checks ---
 
     const double tol = std::min(tol_, S2.tol_);

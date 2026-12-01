@@ -72,9 +72,9 @@ bool Zonotope::is_intersecting(const Zonotope &S, const std::string &method, Tol
         return "is_intersecting: the zonotopes differ in dimension, " + std::to_string(dim()) +
                " and " + std::to_string(S.dim());
     });
-    const Refusal refusal =
-        priv_intersecting_refusal(method, c_.expand_dims(-1), S.center().expand_dims(-1));
-    CORA_CHECK(!refusal, refusal->first, [&] { return "is_intersecting: " + refusal->second; });
+    // the method, then the batch: the centers as columns
+    const Tensor mine = c_.expand_dims(-1), theirs = S.center().expand_dims(-1);
+    if (checks.on()) priv_check_intersecting(method, mine, theirs, "is_intersecting");
     // end of input checks ---
 
     return method == "exact" ? aux_overlap_exact(*this, S, tol)
@@ -90,9 +90,9 @@ bool Zonotope::is_intersecting(const Interval &I, const std::string &method, Tol
                shape_text(I.inf().shape());
     });
     const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "is_intersecting");
-    const Refusal refusal =
-        priv_intersecting_refusal(method, c_.expand_dims(-1), I.inf().expand_dims(-1));
-    CORA_CHECK(!refusal, refusal->first, [&] { return "is_intersecting: " + refusal->second; });
+    if (checks.on())
+        priv_check_intersecting(method, c_.expand_dims(-1), I.inf().expand_dims(-1),
+                                "is_intersecting");
     // end of input checks ---
 
     if (I.is_empty()) return false;
@@ -104,8 +104,7 @@ Mask Zonotope::is_intersecting(const Tensor &p, const std::string &method, Tol t
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "is_intersecting");
     // points are in the set or not: both types decide by containment
-    const Refusal refusal = priv_intersecting_points_refusal(method, c_, p);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "is_intersecting: " + refusal->second; });
+    if (checks.on()) priv_check_intersecting_points(method, c_, p, "is_intersecting");
     // end of input checks ---
 
     return contains(p, "exact", tol);

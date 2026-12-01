@@ -1,15 +1,12 @@
 // priv_coordinate - what the entries that take a coordinate of the set refuse
 //
 // Syntax:
-//           detail::Refusal r = priv_coordinate_refusal(N, n, "split");
+//           priv_check_coordinate(N, n, "split");
 //
 // Inputs:
 //           N - the coordinate (0-based)
 //           n - the dimension of the set
 //           who - the name of the operation, for the message
-//
-// Outputs:
-//           r - the identifier and the message of the refusal, or nothing
 //
 // See also: ConZonotope::split, ZonoBundle::split
 
@@ -28,7 +25,7 @@
 
 namespace cora {
 
-detail::Refusal priv_coordinate_refusal(int64_t N, int64_t n, const char *who);
+void priv_check_coordinate(int64_t N, int64_t n, const char *who);
 
 } // namespace cora
 

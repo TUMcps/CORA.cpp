@@ -89,12 +89,13 @@ Zonotope aux_cloud_to_zonotope(Tensor X, double ratio) {
 
 // Checks ------------------------------------------------------------------------------------------
 
-/// Why the points are refused, if they are: they must be a nonempty matrix of rows.
-Refusal aux_refusal(const Tensor &points) {
-    if (points.ndim() == 2 && points.shape()[0] >= 1 && points.shape()[1] >= 1) return std::nullopt;
-    return std::pair{Error::wrong_value,
-                     "the points must be a nonempty matrix (N, n) of rows, got the shape " +
-                         shape_text(points.shape())};
+/// Raises if the points are refused: they must be a nonempty matrix of rows.
+void aux_check_inputs(const Tensor &points, const char *operation) {
+    if (points.ndim() == 2 && points.shape()[0] >= 1 && points.shape()[1] >= 1) return;
+    CORA_FAIL(Error::wrong_value,
+              std::string(operation) + ": " +
+                  ("the points must be a nonempty matrix (N, n) of rows, got the shape " +
+                   shape_text(points.shape())));
 }
 
 /// The box around the points, CORA's columns (n, N), in the frame U, as a zonotope.
@@ -116,8 +117,7 @@ Zonotope aux_in_frame(const Tensor &points, const Tensor &U) {
 
 Zonotope Zonotope::enclose_points(const Tensor &points, const Tensor &U) {
     detail::InputChecks checks; // ---
-    const Refusal refusal = aux_refusal(points);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "enclose_points: " + refusal->second; });
+    if (checks.on()) aux_check_inputs(points, "enclose_points");
     const int64_t n = points.shape()[1];
     // the frame must be square
     CORA_CHECK(U.ndim() == 2 && U.shape()[0] == n && U.shape()[1] == n, Error::dimension_mismatch,
@@ -132,8 +132,7 @@ Zonotope Zonotope::enclose_points(const Tensor &points, const Tensor &U) {
 
 Zonotope Zonotope::enclose_points(const Tensor &points, const std::string &method) {
     detail::InputChecks checks; // ---
-    const Refusal refusal = aux_refusal(points);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "enclose_points: " + refusal->second; });
+    if (checks.on()) aux_check_inputs(points, "enclose_points");
     // the two methods CORA has
     CORA_CHECK(method == "maiga" || method == "stursberg", Error::wrong_value, [&] {
         return "enclose_points: the method must be 'maiga' or 'stursberg', got '" + method + "'";

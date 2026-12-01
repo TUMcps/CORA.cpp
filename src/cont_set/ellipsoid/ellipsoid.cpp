@@ -66,9 +66,9 @@ bool aux_finite(const Tensor &t) {
 }
 
 /// Why the data are no ellipsoid, if they are none (CORA's checks of the constructor).
-detail::Refusal aux_refusal(const Tensor &q, const Tensor &Q, double tol) {
+void aux_check_inputs(const Tensor &q, const Tensor &Q, double tol) {
     const auto fail = [](const std::string &text) {
-        return detail::Refusal(std::pair{Error::wrong_input_in_constructor, "Ellipsoid: " + text});
+        CORA_FAIL(Error::wrong_input_in_constructor, "Ellipsoid: " + text);
     };
     if (Q.ndim() < 2) return fail("the shape matrix must be a matrix (..., n, n)");
     // the center is a vector (..., n): one axis fewer than Q, so swapped arguments fail here
@@ -85,12 +85,11 @@ detail::Refusal aux_refusal(const Tensor &q, const Tensor &Q, double tol) {
         Q_batch(Q.shape().begin(), Q.shape().end() - 2);
     if (q_batch != Q_batch)
         return fail("the shape matrix and the center must have one batch shape");
-    if (Q.numel() == 0) return std::nullopt;
+    if (Q.numel() == 0) return;
     // symmetric up to tol and no eigenvalue below -tol
     const bool symmetric = within_tol(Q, Q.matrix_transpose(), tol).min().item() != 0.0;
     if (!symmetric || Q.eigh().first.min().item() < -tol)
         return fail("The shape matrix needs to be positive semidefinite/symmetric.");
-    return std::nullopt;
 }
 
 } // namespace
@@ -107,7 +106,7 @@ Ellipsoid::Ellipsoid(Tensor q, Tensor Q, Tol tol)
         return std::string("Ellipsoid: the shape matrix and the center must be tensors");
     });
     tol_ = resolve_tol(checks, tol, Q_.dtype(), "Ellipsoid");
-    CORA_CHECK_REFUSAL(aux_refusal(q_, Q_, tol_));
+    if (checks.on()) aux_check_inputs(q_, Q_, tol_);
     // end of input checks ---
 }
 

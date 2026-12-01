@@ -21,7 +21,7 @@
 namespace cora {
 
 /// Why p is no matrix of points (..., n, N) of the dimension n of C, if it is none.
-detail::Refusal priv_points_refusal(const Capsule &C, const Tensor &p);
+void priv_check_points(const Capsule &C, const Tensor &p, const char *operation);
 
 /// 1 for the empty members of C (its empty_mask()), else 0, as (..., 1, 1).
 Tensor priv_empty_mask(const Capsule &C);

@@ -265,18 +265,19 @@ bool aux_meets_set(const Polytope &P, const ContSet &S, const std::string &metho
     return convert(priv_host_h(P.constraints()));
 }
 
-/// Why a call is refused: the method, a batch, a dimension.
-detail::Refusal aux_refusal(const Polytope &P, const ContSet &S, const std::string &method) {
+/// Raises if a call is refused: the method, a batch, a dimension.
+void aux_check_inputs(const Polytope &P, const ContSet &S, const std::string &method,
+                      const char *operation) {
     const Tensor &like = P.is_h_rep() ? P.A() : P.V();
-    if (const Refusal r = priv_intersecting_refusal(method, like, like)) return r;
+    priv_check_intersecting(method, like, like, operation);
     if (like.ndim() != 2)
-        return std::pair{Error::not_supported,
-                         std::string("a linear program per set: single sets")};
+        CORA_FAIL(Error::not_supported, std::string(operation) + ": " +
+                                            (std::string("a linear program per set: single sets")));
     if (S.dim() != P.dim())
-        return std::pair{Error::dimension_mismatch, "the sets differ in dimension, " +
-                                                        std::to_string(P.dim()) + " and " +
-                                                        std::to_string(S.dim())};
-    return std::nullopt;
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string(operation) + ": " +
+                      ("the sets differ in dimension, " + std::to_string(P.dim()) + " and " +
+                       std::to_string(S.dim())));
 }
 
 } // namespace
@@ -290,8 +291,7 @@ bool Polytope::is_intersecting(const Polytope &S, const std::string &method, Tol
     detail::InputChecks checks; // ---
     const double tol =
         resolve_tol(checks, tol_arg, (is_h_rep() ? A_ : V_).dtype(), "is_intersecting");
-    const detail::Refusal refusal = aux_refusal(*this, S, method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "is_intersecting: " + refusal->second; });
+    if (checks.on()) aux_check_inputs(*this, S, method, "is_intersecting");
     // end of input checks ---
 
     // the whole space meets every set that is not empty
@@ -309,8 +309,7 @@ bool Polytope::is_intersecting(const ConZonotope &S, const std::string &method, 
     // the tolerance is checked; the exact test needs none
     static_cast<void>(
         resolve_tol(checks, tol_arg, (is_h_rep() ? A_ : V_).dtype(), "is_intersecting"));
-    const detail::Refusal refusal = aux_refusal(*this, S, method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "is_intersecting: " + refusal->second; });
+    if (checks.on()) aux_check_inputs(*this, S, method, "is_intersecting");
     // the bounds of "approx" are support functions, which a constrained zonotope does not have yet
     CORA_CHECK(method == "exact", Error::not_supported, [] {
         return std::string("is_intersecting: 'approx' needs the support function of a constrained "
@@ -327,8 +326,7 @@ bool Polytope::is_intersecting(const Zonotope &Z, const std::string &method, Tol
     detail::InputChecks checks; // ---
     const double tol =
         resolve_tol(checks, tol_arg, (is_h_rep() ? A_ : V_).dtype(), "is_intersecting");
-    const detail::Refusal refusal = aux_refusal(*this, Z, method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "is_intersecting: " + refusal->second; });
+    if (checks.on()) aux_check_inputs(*this, Z, method, "is_intersecting");
     // end of input checks ---
 
     return aux_meets_set(*this, Z, method, tol,
@@ -345,8 +343,7 @@ bool Polytope::is_intersecting(const Interval &I, const std::string &method, Tol
     });
     // an empty box meets nothing
     if (I.is_empty()) return false;
-    const detail::Refusal refusal = aux_refusal(*this, I, method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "is_intersecting: " + refusal->second; });
+    if (checks.on()) aux_check_inputs(*this, I, method, "is_intersecting");
     // end of input checks ---
 
     return aux_meets_set(*this, I, method, tol,
@@ -357,8 +354,7 @@ bool Polytope::is_intersecting(const ZonoBundle &S, const std::string &method, T
     detail::InputChecks checks; // ---
     const double tol =
         resolve_tol(checks, tol_arg, (is_h_rep() ? A_ : V_).dtype(), "is_intersecting");
-    const detail::Refusal refusal = aux_refusal(*this, S, method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "is_intersecting: " + refusal->second; });
+    if (checks.on()) aux_check_inputs(*this, S, method, "is_intersecting");
     // end of input checks ---
 
     return aux_meets_set(*this, S, method, tol,

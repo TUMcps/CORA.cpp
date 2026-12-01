@@ -19,41 +19,41 @@ using test::check;
 
 namespace {
 
-int evaluated = 0; // how often a condition or a refusal was computed
+int evaluated = 0; // how often a condition or a helper ran
 
 bool costly(bool value) {
     ++evaluated;
     return value;
 }
 
-std::optional<std::pair<Error::Id, std::string>> refusal(bool refuse) {
+void check_operands(bool refuse) {
     ++evaluated;
-    if (!refuse) return std::nullopt;
-    return std::pair{Error::wrong_value, std::string("refused")};
+    if (!refuse) return;
+    CORA_FAIL(Error::wrong_value, std::string("refused"));
 }
 
-/// An operation with several checks, a refusal, and a hand-over, as the library writes them.
+/// An operation with several checks and a checking helper, as the library writes them.
 void operation(bool condition, bool refuse) {
     detail::InputChecks checks; // ---
     CORA_CHECK(costly(condition), Error::wrong_value, [] { return std::string("first"); });
     CORA_CHECK(costly(true), Error::dimension_mismatch, [] { return std::string("second"); });
-    CORA_CHECK_REFUSAL(refusal(refuse));
+    if (checks.on()) check_operands(refuse);
     // end of input checks ---
 }
 
 void a_check_evaluates_only_with_the_checks_on() {
     evaluated = 0;
     operation(true, false);
-    check(evaluated == 3, "the checks on: both conditions and the refusal are evaluated");
+    check(evaluated == 3, "the checks on: both conditions and the helper run");
     check(test::raises([] { operation(false, false); }, Error::wrong_value),
           "a false condition raises");
-    check(test::raises([] { operation(true, true); }, Error::wrong_value), "a refusal raises");
+    check(test::raises([] { operation(true, true); }, Error::wrong_value), "a helper raises");
     evaluated = 0;
     {
         ChecksScope off(false);
         operation(false, true);
     }
-    check(evaluated == 0, "the checks off: no condition and no refusal is evaluated");
+    check(evaluated == 0, "the checks off: no condition and no helper runs");
 }
 
 void a_nested_operation_does_not_check() {

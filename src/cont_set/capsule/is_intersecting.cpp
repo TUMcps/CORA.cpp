@@ -40,8 +40,7 @@ namespace cora {
 Mask Capsule::is_intersecting(const Tensor &p, Tol tol_arg) const {
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "is_intersecting");
-    const detail::Refusal refusal = priv_points_refusal(*this, p);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "is_intersecting: " + refusal->second; });
+    if (checks.on()) priv_check_points(*this, p, "is_intersecting");
     // end of input checks ---
 
     // the points of the numeric case are CORA's call of contains_

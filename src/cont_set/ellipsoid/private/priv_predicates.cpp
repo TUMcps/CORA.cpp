@@ -2,7 +2,7 @@
 //
 // Syntax:
 //           bool empty = priv_is_empty(E);   bool point = priv_is_point(E);
-//           detail::Refusal r = priv_unbatched_refusal(E, "is_bigger");
+//           priv_check_unbatched(E, "is_bigger");
 //
 // Inputs:
 //           E - an ellipsoid
@@ -40,25 +40,22 @@ bool priv_is_point(const Ellipsoid &E) {
     return near_zero.reshape({near_zero.numel()}).all(0).item() != 0.0;
 }
 
-detail::Refusal priv_unbatched_refusal(const Ellipsoid &E, const char *operation) {
-    if (E.Q().ndim() == 2) return std::nullopt;
-    return std::pair{Error::not_supported,
-                     std::string(operation) +
-                         ": it decides one ellipsoid; a batch is not supported"};
+void priv_check_unbatched(const Ellipsoid &E, const char *operation) {
+    if (E.Q().ndim() == 2) return;
+    CORA_FAIL(Error::not_supported,
+              std::string(operation) + ": it decides one ellipsoid; a batch is not supported");
 }
 
-detail::Refusal priv_pair_refusal(const Ellipsoid &E1, const Ellipsoid &E2, const char *operation) {
+void priv_check_pair(const Ellipsoid &E1, const Ellipsoid &E2, const char *operation) {
     const std::string name = operation;
     if (E1.dim() != E2.dim())
-        return std::pair{Error::dimension_mismatch,
-                         name + ": the ellipsoids differ in dimension, " +
-                             std::to_string(E1.dim()) + " and " + std::to_string(E2.dim())};
-    detail::Refusal refusal = priv_unbatched_refusal(E1, operation);
-    if (!refusal) refusal = priv_unbatched_refusal(E2, operation);
-    if (!refusal && (priv_is_empty(E1) || priv_is_empty(E2)))
-        refusal = std::pair{Error::empty_set, name + ": an ellipsoid is empty"};
-    // an empty refusal means that the pair is admissible
-    return refusal;
+        CORA_FAIL(Error::dimension_mismatch, name + ": the ellipsoids differ in dimension, " +
+                                                 std::to_string(E1.dim()) + " and " +
+                                                 std::to_string(E2.dim()));
+    priv_check_unbatched(E1, operation);
+    priv_check_unbatched(E2, operation);
+    if (priv_is_empty(E1) || priv_is_empty(E2))
+        CORA_FAIL(Error::empty_set, name + ": an ellipsoid is empty");
 }
 
 } // namespace cora

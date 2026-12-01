@@ -56,7 +56,7 @@ bool aux_loewner(const Tensor &Q1, const Tensor &Q2, double tol) {
 
 bool Ellipsoid::is_bigger(const Ellipsoid &E2) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(priv_pair_refusal(*this, E2, "is_bigger"));
+    if (checks.on()) priv_check_pair(*this, E2, "is_bigger");
     // end of input checks ---
 
     const double tol = std::min(tol_, E2.tol());

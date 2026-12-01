@@ -87,7 +87,7 @@ Tensor aux_extreme(const ConZonotope &cz, int64_t N, Rng &rng) {
 
 Tensor ConZonotope::rand_point(int64_t N, Rng &rng, const std::string &type) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(priv_rand_point_refusal(N, type));
+    if (checks.on()) priv_check_rand_point(N, type);
     // end of input checks ---
 
     return rand_point_impl(N, rng, type);
@@ -97,6 +97,7 @@ Tensor ConZonotope::rand_point_impl(int64_t N, Rng &rng) const {
     return rand_point_impl(N, rng, "standard");
 }
 
+// an unknown type was refused by priv_check_rand_point (CORA_FAIL) in the entry
 Tensor ConZonotope::rand_point_impl(int64_t N, Rng &rng, const std::string &type) const {
     if (A().shape()[A().ndim() - 2] == 0) return Zonotope(c_, G_).rand_point(N, rng, type);
     // the sampling runs on CORA's columns (n, N); the points are their rows

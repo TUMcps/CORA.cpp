@@ -971,13 +971,13 @@ CHECKS_END = "// end of input checks ---"  # closes the block; an empty line fol
 GUARD_LINE = re.compile(r"^(\s*)(const )?(?:cora::)?detail::(?:InputChecks|Validation) checks;( // ---)?$")
 
 # a statement that checks, one that only prepares a check, and the rest ends the block
-CHECKISH = re.compile(r"\bCORA_CHECK(_REFUSAL)?\b|\bchecks\.on\(\)|\bchecks\.hand_over\(\)|\bresolve_tol\(checks\b"
+CHECKISH = re.compile(r"\bCORA_CHECK\b|\bchecks\.on\(\)|\bchecks\.hand_over\(\)|\bresolve_tol\(checks\b"
                       r"|\b(priv_check_|priv_require_|validate_|check_)\w*\(|\baux_check_inputs\(")
-SETUP = re.compile(r"^(const\b|detail::Refusal\b|Refusal\b|if \(!(r|refusal)\) (r|refusal) =|(r|refusal) =)")
+SETUP = re.compile(r"^const\b")
 
 
 
-CHECK_USE = re.compile(r"\bCORA_CHECK(_REFUSAL)?\b|\bchecks\.(on|hand_over)\(\)|\baux_check_inputs\(")
+CHECK_USE = re.compile(r"\bCORA_CHECK\b|\bchecks\.(on|hand_over)\(\)|\baux_check_inputs\(")
 
 MAX_CODE_RUN = 20  # lines of code without a comment
 

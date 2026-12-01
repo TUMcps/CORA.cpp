@@ -61,10 +61,9 @@ bool aux_has_nan(const Tensor &t) { return t.numel() > 0 && t.detach().isnan().s
 bool aux_has_inf(const Tensor &t) { return t.numel() > 0 && t.detach().isinf().sum().item() > 0.0; }
 
 /// Why the halfspaces are no polytope, if they are none.
-detail::Refusal aux_h_refusal(const Tensor &A, const Tensor &b, const Tensor &Ae,
-                              const Tensor &be) {
+void aux_check_h(const Tensor &A, const Tensor &b, const Tensor &Ae, const Tensor &be) {
     const auto fail = [](const std::string &text) {
-        return detail::Refusal(std::pair{Error::wrong_input_in_constructor, "Polytope: " + text});
+        CORA_FAIL(Error::wrong_input_in_constructor, "Polytope: " + text);
     };
     if (!A.defined() || !b.defined() || !Ae.defined() || !be.defined())
         return fail("the constraints must be tensors");
@@ -89,13 +88,12 @@ detail::Refusal aux_h_refusal(const Tensor &A, const Tensor &b, const Tensor &Ae
     if (aux_batch(A) != aux_batch(b, 1) || aux_batch(A) != aux_batch(Ae) ||
         aux_batch(A) != aux_batch(be, 1))
         return fail("the constraints must have one batch shape");
-    return std::nullopt;
 }
 
 /// Why the vertices are no polytope, if they are none.
-detail::Refusal aux_v_refusal(const Tensor &V) {
+void aux_check_v(const Tensor &V) {
     const auto fail = [](const std::string &text) {
-        return detail::Refusal(std::pair{Error::wrong_input_in_constructor, "Polytope: " + text});
+        CORA_FAIL(Error::wrong_input_in_constructor, "Polytope: " + text);
     };
     if (!V.defined()) return fail("the vertices must be a tensor");
     if (V.ndim() < 2)
@@ -103,7 +101,6 @@ detail::Refusal aux_v_refusal(const Tensor &V) {
                     shape_text(V.shape()));
     if (aux_has_nan(V)) return fail("vertices have to be non-nan");
     if (V.size(-1) > 1 && aux_has_inf(V)) return fail("nD vertices for n > 1 have to be finite");
-    return std::nullopt;
 }
 
 /// The rows of the halfspaces with an offset that is not +Inf (all, if the offsets are finite).
@@ -133,7 +130,7 @@ bool aux_infeasible_offset(const Tensor &b, const Tensor &be) {
 
 Polytope::Polytope(Tensor V) : ContSet(kClassId), V_(std::move(V)) {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(aux_v_refusal(V_));
+    if (checks.on()) aux_check_v(V_);
     // end of input checks ---
 
     // no vertex: the empty set
@@ -149,7 +146,7 @@ Polytope::Polytope(Tensor A, Tensor b, Tensor Ae, Tensor be)
     : ContSet(kClassId), A_(std::move(A)), b_(std::move(b)), Ae_(std::move(Ae)),
       be_(std::move(be)) {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(aux_h_refusal(A_, b_, Ae_, be_));
+    if (checks.on()) aux_check_h(A_, b_, Ae_, be_);
     // end of input checks ---
 
     const bool batch = A_.ndim() > 2;
@@ -188,7 +185,7 @@ Polytope Polytope::equalities(Tensor Ae, Tensor be) {
     const bool none = aux_rows(Ae) == 0;
     Tensor A = none ? Ae : zeros_block(Ae, 0, Ae.shape().back());
     Tensor b = none ? be : zeros_block(Ae, 0, 1).squeeze(-1);
-    CORA_CHECK_REFUSAL(aux_h_refusal(A, b, Ae, be));
+    if (checks.on()) aux_check_h(A, b, Ae, be);
     CORA_CHECK(!aux_has_inf(be), Error::wrong_input_in_constructor,
                [] { return std::string("Polytope: the equality offsets must be finite"); });
     // end of input checks ---

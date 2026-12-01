@@ -49,8 +49,8 @@ ZonoBundle aux_plus_each(const std::vector<Zonotope> &members, const Zonotope &Z
 }
 
 /// The refusal of the sum with a set of dimension n whose tensors are like `like`, if any.
-detail::Refusal aux_refusal(const ZonoBundle &bundle, int64_t n, const Tensor &like) {
-    return priv_operand_refusal(bundle, n, like, "plus");
+void aux_check_inputs(const ZonoBundle &bundle, int64_t n, const Tensor &like) {
+    priv_check_operand(bundle, n, like, "plus");
 }
 
 } // namespace
@@ -60,7 +60,7 @@ detail::Refusal aux_refusal(const ZonoBundle &bundle, int64_t n, const Tensor &l
 
 ZonoBundle ZonoBundle::plus(const Zonotope &Z) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(aux_refusal(*this, Z.dim(), Z.center().expand_dims(-1)));
+    if (checks.on()) aux_check_inputs(*this, Z.dim(), Z.center().expand_dims(-1));
     // end of input checks ---
 
     return aux_plus_each(Z_, Z);
@@ -68,7 +68,7 @@ ZonoBundle ZonoBundle::plus(const Zonotope &Z) const {
 
 ZonoBundle ZonoBundle::plus(const Interval &I) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(aux_refusal(*this, I.dim(), I.inf().expand_dims(-1)));
+    if (checks.on()) aux_check_inputs(*this, I.dim(), I.inf().expand_dims(-1));
     // end of input checks ---
 
     // the empty box has no points to add
@@ -78,8 +78,8 @@ ZonoBundle ZonoBundle::plus(const Interval &I) const {
 
 ZonoBundle ZonoBundle::plus(const ZonoBundle &S) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(
-        aux_refusal(*this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1)));
+    if (checks.on())
+        aux_check_inputs(*this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1));
     // end of input checks ---
 
     std::vector<Zonotope> sums;

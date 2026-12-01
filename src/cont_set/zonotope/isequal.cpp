@@ -64,12 +64,12 @@ bool aux_isequal(const Zonotope &Z, const Zonotope &S, double tol) {
     return a.m == b.m && aux_same_columns(a.G, b.G, a.n, a.m, tol);
 }
 
-/// Why the call is refused, if it is: a batch (the generators are compared one set at a time).
-Refusal aux_refusal(const Tensor &c, const Tensor &c2) {
+/// Raises if the call is refused: a batch (the generators are compared one set at a time).
+void aux_check_inputs(const Tensor &c, const Tensor &c2, const char *operation) {
     if (c.ndim() != 2 || c2.ndim() != 2)
-        return std::pair{Error::not_supported, std::string("it supports a single zonotope, not a "
-                                                           "batch")};
-    return std::nullopt;
+        CORA_FAIL(Error::not_supported, std::string(operation) + ": " +
+                                            (std::string("it supports a single zonotope, not a "
+                                                         "batch")));
 }
 
 } // namespace
@@ -80,8 +80,7 @@ Refusal aux_refusal(const Tensor &c, const Tensor &c2) {
 bool Zonotope::isequal(const Zonotope &S, Tol tol_arg) const {
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "isequal");
-    const Refusal refusal = aux_refusal(c_.expand_dims(-1), S.center().expand_dims(-1));
-    CORA_CHECK(!refusal, refusal->first, [&] { return "isequal: " + refusal->second; });
+    if (checks.on()) aux_check_inputs(c_.expand_dims(-1), S.center().expand_dims(-1), "isequal");
     // end of input checks ---
 
     return S.dim() == dim() && aux_isequal(*this, S, tol);
@@ -90,8 +89,7 @@ bool Zonotope::isequal(const Zonotope &S, Tol tol_arg) const {
 bool Zonotope::isequal(const Interval &I, Tol tol_arg) const {
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "isequal");
-    const Refusal refusal = aux_refusal(c_.expand_dims(-1), I.inf().expand_dims(-1));
-    CORA_CHECK(!refusal, refusal->first, [&] { return "isequal: " + refusal->second; });
+    if (checks.on()) aux_check_inputs(c_.expand_dims(-1), I.inf().expand_dims(-1), "isequal");
     // end of input checks ---
 
     // a box is the zonotope of its axes; the empty box is no zonotope
@@ -103,8 +101,7 @@ bool Zonotope::isequal(const Tensor &p, Tol tol_arg) const {
     const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "isequal");
     CORA_CHECK(p.ndim() == 1, Error::dimension_mismatch,
                [] { return std::string("isequal: a point must be a vector (n)"); });
-    const Refusal refusal = aux_refusal(c_.expand_dims(-1), p.expand_dims(-1));
-    CORA_CHECK(!refusal, refusal->first, [&] { return "isequal: " + refusal->second; });
+    if (checks.on()) aux_check_inputs(c_.expand_dims(-1), p.expand_dims(-1), "isequal");
     // end of input checks ---
 
     return p.shape()[0] == dim() && aux_isequal(*this, priv_zonotope_of_point(p), tol);

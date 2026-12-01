@@ -49,7 +49,7 @@ namespace {
 
 Ellipsoid Ellipsoid::enclose(const Ellipsoid &E2) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(priv_pair_refusal(*this, E2, "enclose"));
+    if (checks.on()) priv_check_pair(*this, E2, "enclose");
     // end of input checks ---
 
     aux_no_sdp_solver();
@@ -62,15 +62,13 @@ Ellipsoid Ellipsoid::enclose(const Tensor &M, const Ellipsoid &Eplus) const {
                    return "enclose: M must be a matrix (" + std::to_string(dim()) + ", " +
                           std::to_string(Eplus.dim()) + ")";
                });
-    detail::Refusal refusal = priv_unbatched_refusal(Eplus, "enclose");
-    if (!refusal && priv_is_empty(Eplus))
-        refusal = std::pair{Error::empty_set, std::string("enclose: Eplus is empty")};
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    if (checks.on()) priv_check_unbatched(Eplus, "enclose");
+    CORA_CHECK(!priv_is_empty(Eplus), Error::empty_set,
+               [] { return std::string("enclose: Eplus is empty"); });
     // the second ellipsoid is M Eplus
     const Ellipsoid E2(M.matmul(Eplus.q().expand_dims(-1)).squeeze(-1),
                        priv_congruence(M, Eplus.Q()), Eplus.tol());
-    refusal = priv_pair_refusal(*this, E2, "enclose");
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    if (checks.on()) priv_check_pair(*this, E2, "enclose");
     // end of input checks ---
 
     aux_no_sdp_solver();

@@ -202,59 +202,61 @@ std::vector<int64_t> aux_batch(const Tensor &t, std::size_t rank) {
 }
 
 /// The input checks: the shapes of the parts fit each other, and the options are known.
-void aux_check_inputs(const detail::InputChecks &checks, const Tensor &c, const Tensor &G,
-                      const Tensor &A, const Tensor &b, const std::optional<Tensor> &dr_arg,
-                      int num_union_const, const ConZonotope::BoundsOptions &options) {
-    if (!checks.on()) return;
-    CORA_CHECK(c.ndim() >= 1 && G.ndim() >= 2 && A.ndim() >= 2 && b.ndim() >= 1,
-               Error::dimension_mismatch, [&] {
-                   return "approximate_bounds: c (..., n), G (..., m, n), A (..., p, q) and b "
-                          "(..., p) are needed, got the shapes " +
-                          shape_text(c.shape()) + ", " + shape_text(G.shape()) + ", " +
-                          shape_text(A.shape()) + " and " + shape_text(b.shape());
-               });
+void aux_check_inputs(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b,
+                      const std::optional<Tensor> &dr_arg, int num_union_const,
+                      const ConZonotope::BoundsOptions &options) {
+    if (!(c.ndim() >= 1 && G.ndim() >= 2 && A.ndim() >= 2 && b.ndim() >= 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "approximate_bounds: c (..., n), G (..., m, n), A (..., p, q) and b "
+                  "(..., p) are needed, got the shapes " +
+                      shape_text(c.shape()) + ", " + shape_text(G.shape()) + ", " +
+                      shape_text(A.shape()) + " and " + shape_text(b.shape()));
+
     // the sets share one batch shape
-    CORA_CHECK(aux_batch(c, 1) == aux_batch(G, 2) && aux_batch(c, 1) == aux_batch(A, 2) &&
-                   aux_batch(c, 1) == aux_batch(b, 1) &&
-                   (!dr_arg || (aux_batch(*dr_arg, 1) == aux_batch(c, 1) &&
-                                is_vector(*dr_arg, c.shape().back()))),
-               Error::dimension_mismatch, [] {
-                   return std::string("approximate_bounds: the sets need one batch shape and dr a "
-                                      "vector of the dimension");
-               });
+    if (!(aux_batch(c, 1) == aux_batch(G, 2) && aux_batch(c, 1) == aux_batch(A, 2) &&
+          aux_batch(c, 1) == aux_batch(b, 1) &&
+          (!dr_arg ||
+           (aux_batch(*dr_arg, 1) == aux_batch(c, 1) && is_vector(*dr_arg, c.shape().back())))))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("approximate_bounds: the sets need one batch shape and dr a "
+                              "vector of the dimension"));
+
     // the shapes of the parts fit each other
-    CORA_CHECK(G.shape().back() == c.shape().back() &&
-                   A.shape().back() >= G.shape()[G.ndim() - 2] &&
-                   b.shape().back() == A.shape()[A.ndim() - 2],
-               Error::dimension_mismatch, [&] {
-                   return "approximate_bounds: G needs the dimension of c, A at least the rows of "
-                          "G, b the rows of A; got " +
-                          shape_text(G.shape()) + ", " + shape_text(A.shape()) + " and " +
-                          shape_text(b.shape());
-               });
+    if (!(G.shape().back() == c.shape().back() && A.shape().back() >= G.shape()[G.ndim() - 2] &&
+          b.shape().back() == A.shape()[A.ndim() - 2]))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "approximate_bounds: G needs the dimension of c, A at least the rows of "
+                  "G, b the rows of A; got " +
+                      shape_text(G.shape()) + ", " + shape_text(A.shape()) + " and " +
+                      shape_text(b.shape()));
+
     const int64_t p = A.shape()[A.ndim() - 2];
-    CORA_CHECK(p == 0 || (num_union_const >= 1 && num_union_const <= p), Error::wrong_value, [&] {
-        return "approximate_bounds: num_union_const must be in [1, " + std::to_string(p) +
-               "], got " + std::to_string(num_union_const);
-    });
+
+    if (!(p == 0 || (num_union_const >= 1 && num_union_const <= p)))
+        CORA_FAIL(Error::wrong_value, "approximate_bounds: num_union_const must be in [1, " +
+                                          std::to_string(p) + "], got " +
+                                          std::to_string(num_union_const));
+
     // the method and the number of passes
-    CORA_CHECK(options.method == "fourier-motzkin" || options.method == "exact" ||
-                   options.method == "dual-iter",
-               Error::wrong_field_value, [&] {
-                   return "approximate_bounds: the method '" + options.method +
-                          "' is unknown; use 'fourier-motzkin', 'dual-iter' or 'exact'";
-               });
-    CORA_CHECK(options.method != "dual-iter", Error::not_supported, [] {
-        return std::string("approximate_bounds: the method 'dual-iter' (a quasi-Newton iteration "
-                           "on the dual) is not ported");
-    });
-    CORA_CHECK(options.order == "cora" || options.order == "coralean", Error::wrong_field_value,
-               [&] {
-                   return "approximate_bounds: the order '" + options.order +
-                          "' is unknown; use 'cora' or 'coralean'";
-               });
-    CORA_CHECK(options.max_iter >= 0, Error::wrong_value,
-               [] { return std::string("approximate_bounds: max_iter must be nonnegative"); });
+    if (!(options.method == "fourier-motzkin" || options.method == "exact" ||
+          options.method == "dual-iter"))
+        CORA_FAIL(Error::wrong_field_value,
+                  "approximate_bounds: the method '" + options.method +
+                      "' is unknown; use 'fourier-motzkin', 'dual-iter' or 'exact'");
+
+    if (!(options.method != "dual-iter"))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("approximate_bounds: the method 'dual-iter' (a quasi-Newton iteration "
+                        "on the dual) is not ported"));
+
+    if (!(options.order == "cora" || options.order == "coralean"))
+        CORA_FAIL(Error::wrong_field_value, "approximate_bounds: the order '" + options.order +
+                                                "' is unknown; use 'cora' or 'coralean'");
+
+    if (!(options.max_iter >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("approximate_bounds: max_iter must be nonnegative"));
 }
 
 } // namespace
@@ -268,7 +270,7 @@ ConZonotope::approximate_bounds(const Tensor &c, const Tensor &G, const Tensor &
                                 const std::optional<BoundsOptions> &options_arg) {
     detail::InputChecks checks; // ---
     const BoundsOptions options = options_arg.value_or(BoundsOptions{});
-    aux_check_inputs(checks, c, G, A, b, dr_arg, num_union_const, options);
+    if (checks.on()) aux_check_inputs(c, G, A, b, dr_arg, num_union_const, options);
     // end of input checks ---
 
     // the batch as one axis

@@ -35,7 +35,7 @@ namespace cora {
 
 Interval Interval::project_high_dim(int64_t N, const std::vector<int64_t> &proj) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(detail::project_high_dim_refusal(dim(), N, proj));
+    if (checks.on()) detail::check_project_high_dim(dim(), N, proj);
     // end of input checks ---
 
     return project_high_dim_impl(N, proj).as<Interval>();

@@ -37,11 +37,11 @@ namespace cora {
 
 std::vector<bool> Ellipsoid::is_bad_dir(const Ellipsoid &E2, const Tensor &L) const {
     detail::InputChecks checks; // ---
-    detail::Refusal refusal = priv_pair_refusal(*this, E2, "is_bad_dir");
-    if (!refusal && !(L.defined() && L.ndim() == 2 && L.shape()[1] == dim()))
-        refusal = std::pair{Error::wrong_value, "is_bad_dir: L must have " + std::to_string(dim()) +
-                                                    " columns, one row per direction"};
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    if (checks.on()) priv_check_pair(*this, E2, "is_bad_dir");
+    CORA_CHECK(L.defined() && L.ndim() == 2 && L.shape()[1] == dim(), Error::wrong_value, [&] {
+        return "is_bad_dir: L must have " + std::to_string(dim()) +
+               " columns, one row per direction";
+    });
     // end of input checks ---
 
     const double tol = std::min(tol_, E2.tol());

@@ -664,28 +664,28 @@ bool lookup(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol) {
     CORA_FAIL(Error::noops, aux_noops(op, S1, S2));
 }
 
-Refusal refusal(BinaryOp op, const ContSet &S1, const ContSet &S2) {
+void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2, const char *context) {
     // the product is the one operation of sets of different dimensions
-    if (op == BinaryOp::cart_prod || S1.dim() == S2.dim()) return std::nullopt;
-    return std::pair{Error::dimension_mismatch,
-                     std::string(binary_op_name(op)) + ": the sets differ in dimension, " +
-                         S1.class_name() + " of " + std::to_string(S1.dim()) + " and " +
-                         S2.class_name() + " of " + std::to_string(S2.dim())};
+    if (op == BinaryOp::cart_prod || S1.dim() == S2.dim()) return;
+    CORA_FAIL(Error::dimension_mismatch, std::string(context) + binary_op_name(op) +
+                                             ": the sets differ in dimension, " + S1.class_name() +
+                                             " of " + std::to_string(S1.dim()) + " and " +
+                                             S2.class_name() + " of " + std::to_string(S2.dim()));
 }
 
-Refusal refusal(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol) {
-    if (const Refusal r = refusal(op, S1, S2)) return r;
+void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol,
+                    const char *context) {
+    check_operands(op, S1, S2, context);
     // an unset tol is resolved by the class
-    if (!tol || *tol >= 0) return std::nullopt;
-    return std::pair{Error::wrong_value, std::string(binary_op_name(op)) +
-                                             ": tol must be nonnegative, got " +
-                                             std::to_string(*tol)};
+    if (!tol || *tol >= 0) return;
+    CORA_FAIL(Error::wrong_value, std::string(context) + binary_op_name(op) +
+                                      ": tol must be nonnegative, got " + std::to_string(*tol));
 }
 
 Set dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2) {
     // the checked entry of an operation without an unchecked form of its own
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(refusal(op, S1, S2));
+    if (checks.on()) check_operands(op, S1, S2);
     // the class's own operation is then the outermost, as for a direct call: it checks too
     checks.hand_over();
     // end of input checks ---
@@ -696,7 +696,7 @@ Set dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2) {
 bool dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol) {
     // the same for a predicate
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(refusal(op, S1, S2, tol));
+    if (checks.on()) check_operands(op, S1, S2, tol);
     checks.hand_over();
     // end of input checks ---
 

@@ -200,7 +200,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 - `src/cont_set/polytope/private/priv_host.cpp`: 41 instances
 - `src/cont_set/taylm/evaluate.cpp`: 2 instances
 - `src/cont_set/zono_bundle/private/priv_linear_programs.cpp`: 3 instances
-- `src/cont_set/zono_bundle/private/priv_members_refusal.cpp`: 6 instances
+- `src/cont_set/zono_bundle/private/priv_check_members.cpp`: 6 instances
 - `src/cont_set/zonotope/private/priv_host_zonotope.cpp`: 1 instance
 - `src/cont_set/zonotope/private/priv_select_generators.cpp`: 15 instances
 - `src/cont_set/zonotope/private/priv_stacking.cpp`: 3 instances

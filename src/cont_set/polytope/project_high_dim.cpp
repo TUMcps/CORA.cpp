@@ -54,7 +54,7 @@ Tensor aux_zero_rows(const Tensor &like, int64_t N, const std::vector<int64_t> &
 
 Polytope Polytope::project_high_dim(int64_t N, const std::vector<int64_t> &dims) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(detail::project_high_dim_refusal(dim(), N, dims));
+    if (checks.on()) detail::check_project_high_dim(dim(), N, dims);
     std::vector<int64_t> sorted = dims;
     std::sort(sorted.begin(), sorted.end());
     CORA_CHECK(std::adjacent_find(sorted.begin(), sorted.end()) == sorted.end(), Error::wrong_value,

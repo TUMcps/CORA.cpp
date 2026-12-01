@@ -105,25 +105,24 @@ bool aux_contains_zonotope(const Ellipsoid &E, const Tensor &c, const Tensor &G,
     return aux_inside(E, all, norms, order, 0, all.zeros_like({E.dim(), 1}), total, tol);
 }
 
-// Refusals ----------------------------------------------------------------------------------------
+// Checks ------------------------------------------------------------------------------------------
 
-/// Why the call is refused, if it is: a batch, a method, or the wrong dimension. Only points
+/// Raises if the call is refused: a batch, a method, or the wrong dimension. Only points
 /// are decided with "approx" (exactly, as CORA does); for a set it needs an SDP.
-detail::Refusal aux_refusal(const Ellipsoid &E, int64_t n, const std::string &method, bool is_set) {
+void aux_check_inputs(const Ellipsoid &E, int64_t n, const std::string &method, bool is_set) {
     if (E.Q().ndim() != 2)
-        return std::pair{Error::not_supported, std::string("contains: it decides one ellipsoid; "
-                                                           "a batch is not supported")};
+        CORA_FAIL(Error::not_supported, std::string("contains: it decides one ellipsoid; "
+                                                    "a batch is not supported"));
     if (method != "exact" && method != "approx")
-        return std::pair{Error::wrong_value,
-                         "contains: the method must be 'exact' or 'approx', got '" + method + "'"};
+        CORA_FAIL(Error::wrong_value,
+                  "contains: the method must be 'exact' or 'approx', got '" + method + "'");
     if (is_set && method == "approx")
-        return std::pair{Error::not_supported,
-                         std::string("contains: the method 'approx' needs an SDP solver")};
+        CORA_FAIL(Error::not_supported,
+                  std::string("contains: the method 'approx' needs an SDP solver"));
     if (n != E.dim())
-        return std::pair{Error::dimension_mismatch, "contains: the set has dimension " +
-                                                        std::to_string(n) + ", the ellipsoid " +
-                                                        std::to_string(E.dim())};
-    return std::nullopt;
+        CORA_FAIL(Error::dimension_mismatch, "contains: the set has dimension " +
+                                                 std::to_string(n) + ", the ellipsoid " +
+                                                 std::to_string(E.dim()));
 }
 
 /// The outcome for an ellipsoid that is a point p0 or empty, if it is one: whether the set
@@ -149,7 +148,7 @@ Mask Ellipsoid::contains(const Tensor &p, const std::string &method, Tol tol_arg
     CORA_CHECK(p.defined() && p.ndim() >= 1, Error::wrong_value, [] {
         return std::string("contains: the points must be (..., n), one point per row");
     });
-    CORA_CHECK_REFUSAL(aux_refusal(*this, p.size(-1), method, false));
+    if (checks.on()) aux_check_inputs(*this, p.size(-1), method, false);
     // end of input checks ---
 
     // one flag per point; an empty ellipsoid contains none, and no points violate nothing
@@ -179,7 +178,7 @@ Mask Ellipsoid::contains(const Tensor &p, const std::string &method, Tol tol_arg
 bool Ellipsoid::contains(const Zonotope &S, const std::string &method, Tol tol_arg) const {
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, Q_.dtype(), "contains");
-    CORA_CHECK_REFUSAL(aux_refusal(*this, S.dim(), method, true));
+    if (checks.on()) aux_check_inputs(*this, S.dim(), method, true);
     // end of input checks ---
 
     // a zonotope that is a point is decided as a point
@@ -193,7 +192,7 @@ bool Ellipsoid::contains(const Zonotope &S, const std::string &method, Tol tol_a
 bool Ellipsoid::contains(const Interval &S, const std::string &method, Tol tol_arg) const {
     detail::InputChecks checks; // ---
     static_cast<void>(resolve_tol(checks, tol_arg, Q_.dtype(), "contains"));
-    CORA_CHECK_REFUSAL(aux_refusal(*this, S.dim(), method, true));
+    if (checks.on()) aux_check_inputs(*this, S.dim(), method, true);
     // end of input checks ---
 
     // an empty box is contained anywhere, an unbounded one nowhere (E is bounded)
@@ -205,7 +204,7 @@ bool Ellipsoid::contains(const Interval &S, const std::string &method, Tol tol_a
 bool Ellipsoid::contains(const Ellipsoid &S, const std::string &method, Tol tol_arg) const {
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, Q_.dtype(), "contains");
-    CORA_CHECK_REFUSAL(aux_refusal(*this, S.dim(), method, true));
+    if (checks.on()) aux_check_inputs(*this, S.dim(), method, true);
     CORA_CHECK(S.Q().ndim() == 2, Error::not_supported, [] {
         return std::string("contains: it decides one ellipsoid; a batch is not supported");
     });

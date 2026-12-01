@@ -30,7 +30,7 @@ namespace cora {
 
 Set intersect(const ContSet &S1, const ContSet &S2) {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(detail::refusal(BinaryOp::intersect, S1, S2));
+    if (checks.on()) detail::check_operands(BinaryOp::intersect, S1, S2);
     checks.hand_over();
     // end of input checks ---
 

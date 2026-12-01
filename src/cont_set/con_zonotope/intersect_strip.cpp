@@ -67,29 +67,35 @@ ConZonotope aux_with_strips(const ConZonotope &cz, const Zonotope &Z, const Tens
     return {Z.center(), Z.generators(), cz.factor_polytope().pad_left(k).stack_rows(rows)};
 }
 
-// Refusals ----------------------------------------------------------------------------------------
+// Checks ------------------------------------------------------------------------------------------
 
 /// Why the method is refused for the strips, if it is: an unknown one, one that needs an optimizer
 /// or an observer, one for a single strip, or 'bravo' for a batch.
-detail::Refusal aux_method_refusal(const ConZonotope &cz, const Tensor &C,
-                                   const std::string &method) {
+void aux_check_method(const ConZonotope &cz, const Tensor &C, const std::string &method,
+                      const char *operation) {
     const bool known = method == "normGen" || method == "svd" || method == "radius" ||
                        method == "alamo-FRad" || method == "wang-FRad" || method == "bravo";
-    if (!known) return std::pair{Error::wrong_value, "unknown method '" + method + "'"};
+    if (!known)
+        CORA_FAIL(Error::wrong_value,
+                  std::string(operation) + ": " + "unknown method '" + method + "'");
+    // the methods that need more than the set
     if (method == "svd" || method == "radius")
-        return std::pair{Error::not_supported,
-                         "the method '" + method + "' needs an unconstrained optimizer"};
+        CORA_FAIL(Error::not_supported,
+                  std::string(operation) + ": " +
+                      ("the method '" + method + "' needs an unconstrained optimizer"));
     if (method == "wang-FRad")
-        return std::pair{Error::wrong_value,
-                         std::string("the method 'wang-FRad' needs the matrices E, F, A, C of the "
-                                     "observer: pass a StripObserver")};
+        CORA_FAIL(Error::wrong_value,
+                  std::string(operation) + ": " +
+                      (std::string("the method 'wang-FRad' needs the matrices E, F, A, C of the "
+                                   "observer: pass a StripObserver")));
     if (method == "alamo-FRad" && C.shape()[0] != 1)
-        return std::pair{Error::special_error, "'" + method + "' is for a single strip"};
+        CORA_FAIL(Error::special_error,
+                  std::string(operation) + ": " + "'" + method + "' is for a single strip");
     if (method == "bravo" && cz.c().ndim() != 1)
-        return std::pair{Error::not_supported,
-                         std::string("'bravo' chooses among candidates per set; it supports a "
-                                     "single set, not a batch")};
-    return std::nullopt;
+        CORA_FAIL(Error::not_supported,
+                  std::string(operation) + ": " +
+                      (std::string("'bravo' chooses among candidates per set; it supports a "
+                                   "single set, not a batch")));
 }
 
 } // namespace
@@ -100,9 +106,8 @@ detail::Refusal aux_method_refusal(const ConZonotope &cz, const Tensor &C,
 ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                                          const std::string &method) const {
     detail::InputChecks checks; // ---
-    Refusal refusal = priv_strip_refusal(dim(), C, phi, y);
-    if (!refusal) refusal = aux_method_refusal(*this, C, method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "intersect_strip: " + refusal->second; });
+    if (checks.on()) priv_check_strip(dim(), C, phi, y, "intersect_strip");
+    if (checks.on()) aux_check_method(*this, C, method, "intersect_strip");
     // end of input checks ---
 
     const Zonotope Z = Zonotope(c_, G_).intersect_strip(C, phi, y, method);
@@ -115,9 +120,8 @@ ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, con
                                          const Tensor &lambda) const {
     detail::InputChecks checks; // ---
     // a given gain: any matrix of the right size gives an enclosure
-    Refusal refusal = priv_strip_refusal(dim(), C, phi, y);
-    if (!refusal) refusal = priv_gain_refusal(dim(), C, lambda);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "intersect_strip: " + refusal->second; });
+    if (checks.on()) priv_check_strip(dim(), C, phi, y, "intersect_strip");
+    if (checks.on()) priv_check_gain(dim(), C, lambda, "intersect_strip");
     // end of input checks ---
 
     // CORALean's order: c + L (y - C c), G - L (C G) and L diag(phi), not (I - L C) G
@@ -135,9 +139,8 @@ ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, con
                                          const StripObserver &aux) const {
     detail::InputChecks checks; // ---
     // the gain of "wang-FRad" from the observer's matrices
-    Refusal refusal = priv_strip_refusal(dim(), C, phi, y);
-    if (!refusal) refusal = priv_observer_refusal(dim(), aux);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "intersect_strip: " + refusal->second; });
+    if (checks.on()) priv_check_strip(dim(), C, phi, y, "intersect_strip");
+    if (checks.on()) priv_check_observer(dim(), aux, "intersect_strip");
     // end of input checks ---
 
     return aux_with_strips(*this, Zonotope(c_, G_).intersect_strip(C, phi, y, aux), C, phi, y);

@@ -177,15 +177,16 @@ Zonotope aux_mink_diff_zono(const Zonotope &minuend, const Zonotope &subtrahend,
 
 // The options -------------------------------------------------------------------------------------
 
-/// Why the method is refused, if it is: CORA's list of methods.
-Refusal aux_refusal(const std::string &method) {
+/// Raises if the method is refused: CORA's list of methods.
+void aux_check_inputs(const std::string &method, const char *operation) {
     for (const char *known : {"exact", "inner", "outer", "outer:coarse", "outer:scaling", "approx",
                               "inner:conZonotope", "inner:RaghuramanKoeln"})
-        if (method == known) return std::nullopt;
-    return std::pair{Error::wrong_value,
-                     "the method must be one of exact, inner, outer, outer:coarse, "
-                     "outer:scaling, approx, inner:conZonotope, inner:RaghuramanKoeln, got '" +
-                         method + "'"};
+        if (method == known) return;
+    CORA_FAIL(Error::wrong_value,
+              std::string(operation) + ": " +
+                  ("the method must be one of exact, inner, outer, outer:coarse, "
+                   "outer:scaling, approx, inner:conZonotope, inner:RaghuramanKoeln, got '" +
+                   method + "'"));
 }
 
 /// CORA's minkDiff of two zonotopes, after the checks.
@@ -236,8 +237,7 @@ Zonotope Zonotope::mink_diff(const Zonotope &subtrahend, const std::string &meth
         return "mink_diff: the zonotopes differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(subtrahend.dim());
     });
-    const Refusal refusal = aux_refusal(method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "mink_diff: " + refusal->second; });
+    if (checks.on()) aux_check_inputs(method, "mink_diff");
     CORA_CHECK(c_.ndim() == 1 && subtrahend.center().ndim() == 1, Error::not_supported, [] {
         return std::string("mink_diff: facets of one zonotope at a time; it supports single "
                            "zonotopes, not a batch");
@@ -256,8 +256,7 @@ Zonotope Zonotope::mink_diff(const Interval &subtrahend, const std::string &meth
                    return "mink_diff: the interval must be a single box of the dimension " +
                           std::to_string(dim()) + " of the zonotope";
                });
-    const Refusal refusal = aux_refusal(method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "mink_diff: " + refusal->second; });
+    if (checks.on()) aux_check_inputs(method, "mink_diff");
     CORA_CHECK(c_.ndim() == 1, Error::not_supported, [] {
         return std::string("mink_diff: facets of one zonotope at a time; it supports a single "
                            "zonotope, not a batch");
@@ -276,8 +275,7 @@ Zonotope Zonotope::mink_diff(const Tensor &p, const std::string &method) const {
         return "mink_diff: the point must be a vector (" + std::to_string(dim()) +
                "), got the shape " + shape_text(p.shape());
     });
-    const Refusal refusal = aux_refusal(method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "mink_diff: " + refusal->second; });
+    if (checks.on()) aux_check_inputs(method, "mink_diff");
     // end of input checks ---
 
     return *this - p;

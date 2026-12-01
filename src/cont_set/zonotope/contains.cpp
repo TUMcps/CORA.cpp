@@ -145,23 +145,22 @@ bool aux_contains_zonotope(const Zonotope &Z, const Zonotope &S, const std::stri
     return scaling <= 1 + tol;
 }
 
-/// Why the call is refused, if it is: a batch, a method not known for the operand (points or a
+/// Raises if the call is refused: a batch, a method not known for the operand (points or a
 /// set) or not supported.
-std::optional<std::pair<Error::Id, std::string>> aux_refusal(bool batch, const std::string &method,
-                                                             bool points) {
-    using Reason = std::pair<Error::Id, std::string>;
+void aux_check_inputs(bool batch, const std::string &method, bool points, const char *operation) {
+    const std::string name = operation;
     if (batch)
-        return Reason{Error::not_supported, "a linear program per set: it supports a single "
-                                            "zonotope, not a batch"};
+        CORA_FAIL(Error::not_supported, name + ": a linear program per set: it supports a single "
+                                               "zonotope, not a batch");
     const bool for_sets = method == "approx:st" || method == "approx:stDual" ||
                           method == "sampling" || method == "sampling:primal" ||
                           method == "sampling:dual" || method == "opt";
     const bool known = method == "exact" || method == "exact:venum" || method == "exact:polymax" ||
                        method == "approx" || (!points && for_sets);
-    if (!known) return Reason{Error::no_specific_alg, "no algorithm '" + method + "' for this set"};
+    if (!known)
+        CORA_FAIL(Error::no_specific_alg, name + ": no algorithm '" + method + "' for this set");
     if (method == "approx:stDual" || method == "opt" || method.rfind("sampling", 0) == 0)
-        return Reason{Error::not_supported, "the method '" + method + "' is not supported"};
-    return std::nullopt;
+        CORA_FAIL(Error::not_supported, name + ": the method '" + method + "' is not supported");
 }
 
 // Matrices ----------------------------------------------------------------------------------------
@@ -209,8 +208,7 @@ Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
         return "contains: the points must be (..., " + std::to_string(dim()) +
                "), one per row, got the shape " + shape_text(p.shape());
     });
-    const auto refusal = aux_refusal(c_.ndim() != 1, method, true);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "contains: " + refusal->second; });
+    if (checks.on()) aux_check_inputs(c_.ndim() != 1, method, true, "contains");
     // end of input checks ---
 
     Shape batch = p.shape();
@@ -228,8 +226,8 @@ bool Zonotope::contains(const Zonotope &S, const std::string &method, Tol tol_ar
         return "contains: the zonotopes differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(S.dim());
     });
-    const auto refusal = aux_refusal(c_.ndim() != 1 || S.center().ndim() != 1, method, false);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "contains: " + refusal->second; });
+    if (checks.on())
+        aux_check_inputs(c_.ndim() != 1 || S.center().ndim() != 1, method, false, "contains");
     // end of input checks ---
 
     return aux_contains_zonotope(*this, S, method, tol);
@@ -242,9 +240,8 @@ bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_ar
         return "contains: the interval must be a box of the dimension " + std::to_string(dim()) +
                " of the zonotope, got bounds of the shape " + shape_text(I.inf().shape());
     });
-    const auto refusal = aux_refusal(c_.ndim() != 1 || I.inf().ndim() != 1, method, false);
-
-    CORA_CHECK(!refusal, refusal->first, [&] { return "contains: " + refusal->second; });
+    if (checks.on())
+        aux_check_inputs(c_.ndim() != 1 || I.inf().ndim() != 1, method, false, "contains");
     // end of input checks ---
 
     // a box is the zonotope of its axes

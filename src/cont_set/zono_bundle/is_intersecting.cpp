@@ -37,16 +37,12 @@ namespace {
 
 /// Why the method is refused, if it is, or the call is for a batch (this bundle or the other set,
 /// whose tensors are like `other`).
-detail::Refusal aux_refusal(const ZonoBundle &bundle, const Tensor &other,
-                            const std::string &method) {
+void aux_check_inputs(const ZonoBundle &bundle, const Tensor &other, const std::string &method) {
     if (method != "exact" && method != "approx")
-        return std::pair{Error::wrong_value,
-                         "is_intersecting: the method must be 'exact' or 'approx', got '" + method +
-                             "'"};
-    if (const detail::Refusal batch = priv_batch_refusal(
-            (bundle.zonotopes().front()).center().expand_dims(-1), "is_intersecting"))
-        return batch;
-    return priv_batch_refusal(other, "is_intersecting");
+        CORA_FAIL(Error::wrong_value,
+                  "is_intersecting: the method must be 'exact' or 'approx', got '" + method + "'");
+    priv_check_batch((bundle.zonotopes().front()).center().expand_dims(-1), "is_intersecting");
+    priv_check_batch(other, "is_intersecting");
 }
 
 } // namespace
@@ -60,9 +56,8 @@ bool ZonoBundle::is_intersecting(const ZonoBundle &S, const std::string &method,
     const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "is_intersecting");
     // the operand's first member is the shape to compare with
     const Tensor other = (S.zonotopes().front()).center().expand_dims(-1);
-    detail::Refusal r = priv_operand_refusal(*this, S.dim(), other, "is_intersecting");
-    if (!r) r = aux_refusal(*this, other, method);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    if (checks.on()) priv_check_operand(*this, S.dim(), other, "is_intersecting");
+    if (checks.on()) aux_check_inputs(*this, other, method);
     // end of input checks ---
 
     if (method == "approx") return interval().is_intersecting(S.interval(), tol).all();
@@ -72,10 +67,9 @@ bool ZonoBundle::is_intersecting(const ZonoBundle &S, const std::string &method,
 bool ZonoBundle::is_intersecting(const Zonotope &Z, const std::string &method, Tol tol_arg) const {
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "is_intersecting");
-    detail::Refusal r =
-        priv_operand_refusal(*this, Z.dim(), Z.center().expand_dims(-1), "is_intersecting");
-    if (!r) r = aux_refusal(*this, Z.center().expand_dims(-1), method);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    if (checks.on())
+        priv_check_operand(*this, Z.dim(), Z.center().expand_dims(-1), "is_intersecting");
+    if (checks.on()) aux_check_inputs(*this, Z.center().expand_dims(-1), method);
     // end of input checks ---
 
     // the boxes, or the emptiness of the bundle of both
@@ -86,10 +80,8 @@ bool ZonoBundle::is_intersecting(const Zonotope &Z, const std::string &method, T
 bool ZonoBundle::is_intersecting(const Interval &I, const std::string &method, Tol tol_arg) const {
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "is_intersecting");
-    detail::Refusal r =
-        priv_operand_refusal(*this, I.dim(), I.inf().expand_dims(-1), "is_intersecting");
-    if (!r) r = aux_refusal(*this, I.inf().expand_dims(-1), method);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    if (checks.on()) priv_check_operand(*this, I.dim(), I.inf().expand_dims(-1), "is_intersecting");
+    if (checks.on()) aux_check_inputs(*this, I.inf().expand_dims(-1), method);
     // end of input checks ---
 
     if (method == "approx") return interval().is_intersecting(I, tol).all();
@@ -99,7 +91,7 @@ bool ZonoBundle::is_intersecting(const Interval &I, const std::string &method, T
 
 bool ZonoBundle::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(aux_refusal(*this, Z_.front().center().expand_dims(-1), method));
+    if (checks.on()) aux_check_inputs(*this, Z_.front().center().expand_dims(-1), method);
     // end of input checks ---
 
     // CORA tests the points with contains_, whatever the method

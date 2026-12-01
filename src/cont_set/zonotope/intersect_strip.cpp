@@ -146,8 +146,7 @@ Zonotope aux_bravo(const Zonotope &Z, const Tensor &C, const Tensor &phi, const 
 Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                                    const std::string &method) const {
     detail::InputChecks checks; // ---
-    const Refusal refusal = priv_strip_refusal(dim(), C, phi, y);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "intersect_strip: " + refusal->second; });
+    if (checks.on()) priv_check_strip(dim(), C, phi, y, "intersect_strip");
     // The methods ---------------------------------------------------------------------------------
     // the methods CORA has, and which of them are supported
     const bool known = method == "normGen" || method == "svd" || method == "radius" ||
@@ -191,9 +190,8 @@ Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Ten
                                    const Tensor &lambda) const {
     detail::InputChecks checks; // ---
     // a given gain: any matrix of the right size gives an enclosure
-    Refusal refusal = priv_strip_refusal(dim(), C, phi, y);
-    if (!refusal) refusal = priv_gain_refusal(dim(), C, lambda);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "intersect_strip: " + refusal->second; });
+    if (checks.on()) priv_check_strip(dim(), C, phi, y, "intersect_strip");
+    if (checks.on()) priv_check_gain(dim(), C, lambda, "intersect_strip");
     // end of input checks ---
 
     return aux_from_lambda(*this, phi.expand_dims(-1), C, y.expand_dims(-1), lambda);
@@ -203,12 +201,10 @@ Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Ten
                                    const StripObserver &aux) const {
     detail::InputChecks checks; // ---
     // the gain of "wang-FRad" from the observer's matrices
-    Refusal refusal = priv_strip_refusal(dim(), C, phi, y);
-    if (!refusal) refusal = priv_observer_refusal(dim(), aux);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "intersect_strip: " + refusal->second; });
+    if (checks.on()) priv_check_strip(dim(), C, phi, y, "intersect_strip");
+    if (checks.on()) priv_check_observer(dim(), aux, "intersect_strip");
     const Tensor lambda = aux_gain_wang_frad(*this, aux);
-    const Refusal gain = priv_gain_refusal(dim(), C, lambda);
-    CORA_CHECK(!gain, gain->first, [&] { return "intersect_strip: " + gain->second; });
+    if (checks.on()) priv_check_gain(dim(), C, lambda, "intersect_strip");
     // end of input checks ---
 
     return aux_from_lambda(*this, phi.expand_dims(-1), C, y.expand_dims(-1), lambda);

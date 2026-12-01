@@ -138,30 +138,26 @@ Ellipsoid::StripResult aux_liu(const Ellipsoid &E, const Tensor &C,
     return {aux_result(E, shape, E.q().expand_dims(-1) + K.matmul(delta), sigma_sq), sigma_sq};
 }
 
-/// Why the ellipsoid, the strip or the number is refused, if it is.
-detail::Refusal aux_refusal(const Ellipsoid &E, const Tensor &C, const Tensor &y,
-                            double sigma_sq_prev) {
+/// Raises if the ellipsoid, the strip or the number is refused.
+void aux_check_inputs(const Ellipsoid &E, const Tensor &C, const Tensor &y, double sigma_sq_prev) {
     const int64_t n = E.dim();
-    if (priv_is_empty(E))
-        return std::pair{Error::empty_set, std::string("intersect_strip: E is empty")};
+    if (priv_is_empty(E)) CORA_FAIL(Error::empty_set, std::string("intersect_strip: E is empty"));
     if (E.Q().ndim() != 2)
-        return std::pair{Error::not_supported,
-                         std::string("intersect_strip: it updates one ellipsoid, not a batch")};
+        CORA_FAIL(Error::not_supported,
+                  std::string("intersect_strip: it updates one ellipsoid, not a batch"));
     if (!E.is_full_dim())
-        return std::pair{Error::degenerate_set,
-                         std::string("intersect_strip: the ellipsoid must be full-dimensional")};
+        CORA_FAIL(Error::degenerate_set,
+                  std::string("intersect_strip: the ellipsoid must be full-dimensional"));
     if (!C.defined() || C.ndim() != 2 || C.shape()[1] != n)
-        return std::pair{Error::dimension_mismatch,
-                         "intersect_strip: C must be a matrix (m, " + std::to_string(n) + ")"};
+        CORA_FAIL(Error::dimension_mismatch,
+                  "intersect_strip: C must be a matrix (m, " + std::to_string(n) + ")");
     if (!y.defined() || y.ndim() != 1 || !is_vector(y, C.shape()[0]))
-        return std::pair{Error::dimension_mismatch, "intersect_strip: y must be a vector (" +
-                                                        std::to_string(C.shape()[0]) +
-                                                        "), one center per row of C"};
+        CORA_FAIL(Error::dimension_mismatch, "intersect_strip: y must be a vector (" +
+                                                 std::to_string(C.shape()[0]) +
+                                                 "), one center per row of C");
     // sigma_sq_prev must be finite
     if (!std::isfinite(sigma_sq_prev))
-        return std::pair{Error::wrong_value,
-                         std::string("intersect_strip: sigma_sq_prev must be finite")};
-    return std::nullopt;
+        CORA_FAIL(Error::wrong_value, std::string("intersect_strip: sigma_sq_prev must be finite"));
 }
 
 } // namespace
@@ -174,10 +170,9 @@ detail::Refusal aux_refusal(const Ellipsoid &E, const Tensor &C, const Tensor &y
 Ellipsoid::StripResult Ellipsoid::intersect_strip(const Tensor &C, double phi, const Tensor &y,
                                                   double sigma_sq_prev) const {
     detail::InputChecks checks; // ---
-    detail::Refusal refusal = aux_refusal(*this, C, y, sigma_sq_prev);
-    if (!refusal && !std::isfinite(phi))
-        refusal = std::pair{Error::wrong_value, std::string("intersect_strip: phi must be finite")};
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    if (checks.on()) aux_check_inputs(*this, C, y, sigma_sq_prev);
+    CORA_CHECK(std::isfinite(phi), Error::wrong_value,
+               [] { return std::string("intersect_strip: phi must be finite"); });
     // end of input checks ---
 
     return aux_gollamudi(*this, C, phi, y, sigma_sq_prev);
@@ -187,16 +182,15 @@ Ellipsoid::StripResult Ellipsoid::intersect_strip(const Tensor &C, const StripMe
                                                   const Tensor &y, double sigma_sq_prev) const {
     detail::InputChecks checks; // ---
     // the measurement model is checked with the strip
-    detail::Refusal refusal = aux_refusal(*this, C, y, sigma_sq_prev);
+    if (checks.on()) aux_check_inputs(*this, C, y, sigma_sq_prev);
     const int64_t m = C.defined() && C.ndim() == 2 ? C.shape()[0] : 0;
     const auto is_square = [&](const Tensor &M) {
         return M.defined() && M.ndim() == 2 && M.shape()[0] == m && M.shape()[1] == m;
     };
-    if (!refusal && !(is_square(sys.V) && is_square(sys.bar_V)))
-        refusal =
-            std::pair{Error::wrong_value, "intersect_strip: V and bar_V must be matrices (" +
-                                              std::to_string(m) + ", " + std::to_string(m) + ")"};
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    CORA_CHECK(is_square(sys.V) && is_square(sys.bar_V), Error::wrong_value, [&] {
+        return "intersect_strip: V and bar_V must be matrices (" + std::to_string(m) + ", " +
+               std::to_string(m) + ")";
+    });
     // end of input checks ---
 
     return aux_liu(*this, C, sys, y, sigma_sq_prev);

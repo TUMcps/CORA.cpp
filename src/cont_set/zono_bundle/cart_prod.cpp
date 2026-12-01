@@ -33,12 +33,11 @@ namespace cora {
 
 namespace {
 
-/// Why the point is refused, if it is: it has no coordinates.
-detail::Refusal aux_point_refusal(const Tensor &p) {
-    if (p.ndim() >= 1) return std::nullopt;
-    return std::pair{Error::dimension_mismatch,
-                     "cart_prod: the point must be a vector (n), got the shape " +
-                         shape_text(p.shape())};
+/// Raises if the point is refused: it has no coordinates.
+void aux_check_point(const Tensor &p) {
+    if (p.ndim() >= 1) return;
+    CORA_FAIL(Error::dimension_mismatch,
+              "cart_prod: the point must be a vector (n), got the shape " + shape_text(p.shape()));
 }
 
 /// The bundle of f(Z) for every member Z.
@@ -56,8 +55,9 @@ ZonoBundle aux_map(const ZonoBundle &bundle, F f) {
 
 ZonoBundle ZonoBundle::cart_prod(const ZonoBundle &S) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(priv_operand_refusal(
-        *this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1), "cart_prod", false));
+    if (checks.on())
+        priv_check_operand(*this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1),
+                           "cart_prod", false);
     // end of input checks ---
 
     std::vector<Zonotope> pairs;
@@ -68,8 +68,8 @@ ZonoBundle ZonoBundle::cart_prod(const ZonoBundle &S) const {
 
 ZonoBundle ZonoBundle::cart_prod(const Zonotope &Z) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(
-        priv_operand_refusal(*this, Z.dim(), Z.center().expand_dims(-1), "cart_prod", false));
+    if (checks.on())
+        priv_check_operand(*this, Z.dim(), Z.center().expand_dims(-1), "cart_prod", false);
     // end of input checks ---
 
     // the zonotope goes behind every member
@@ -78,8 +78,8 @@ ZonoBundle ZonoBundle::cart_prod(const Zonotope &Z) const {
 
 ZonoBundle ZonoBundle::cart_prod(const Interval &I) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(
-        priv_operand_refusal(*this, I.dim(), I.inf().expand_dims(-1), "cart_prod", false));
+    if (checks.on())
+        priv_check_operand(*this, I.dim(), I.inf().expand_dims(-1), "cart_prod", false);
     CORA_CHECK(!I.is_empty(), Error::not_supported,
                [] { return std::string("cart_prod: the empty box has no zonotope"); });
     // end of input checks ---
@@ -90,7 +90,7 @@ ZonoBundle ZonoBundle::cart_prod(const Interval &I) const {
 
 ZonoBundle ZonoBundle::cart_prod(const Tensor &p) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(aux_point_refusal(p));
+    if (checks.on()) aux_check_point(p);
     // end of input checks ---
 
     // a point adds rows of zeros to the generators of every member
@@ -99,7 +99,7 @@ ZonoBundle ZonoBundle::cart_prod(const Tensor &p) const {
 
 ZonoBundle ZonoBundle::cart_prod(const Tensor &p, const ZonoBundle &bundle) {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(aux_point_refusal(p));
+    if (checks.on()) aux_check_point(p);
     // end of input checks ---
 
     // the point goes in front of every member

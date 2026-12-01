@@ -36,14 +36,13 @@ namespace cora {
 
 namespace {
 
-/// Why the split is refused, if it is: a batch, or an empty set.
-detail::Refusal aux_refusal(const ZonoBundle &bundle) {
+/// Raises if the split is refused: a batch, or an empty set.
+void aux_check_inputs(const ZonoBundle &bundle) {
     if ((bundle.zonotopes().front()).center().expand_dims(-1).ndim() != 2)
-        return std::pair{Error::not_supported,
-                         std::string("split: it supports a single set, not a batch")};
+        CORA_FAIL(Error::not_supported,
+                  std::string("split: it supports a single set, not a batch"));
     if (priv_bundle_is_empty(bundle))
-        return std::pair{Error::empty_set, std::string("split: the set is empty")};
-    return std::nullopt;
+        CORA_FAIL(Error::empty_set, std::string("split: the set is empty"));
 }
 
 /// The pieces of the box I cut at the middle of coordinate d (CORA's aux_splitOneDim): the lower
@@ -68,9 +67,8 @@ std::pair<ZonoBundle, ZonoBundle> aux_split_dim(const ZonoBundle &bundle, const 
 
 std::pair<ZonoBundle, ZonoBundle> ZonoBundle::split(int64_t N) const {
     detail::InputChecks checks; // ---
-    detail::Refusal refusal = priv_coordinate_refusal(N, dim(), "split");
-    if (!refusal) refusal = aux_refusal(*this);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    if (checks.on()) priv_check_coordinate(N, dim(), "split");
+    if (checks.on()) aux_check_inputs(*this);
     // end of input checks ---
 
     return aux_split_dim(*this, interval(), N);
@@ -78,7 +76,7 @@ std::pair<ZonoBundle, ZonoBundle> ZonoBundle::split(int64_t N) const {
 
 std::vector<std::pair<ZonoBundle, ZonoBundle>> ZonoBundle::split() const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(aux_refusal(*this));
+    if (checks.on()) aux_check_inputs(*this);
     // end of input checks ---
 
     std::vector<std::pair<ZonoBundle, ZonoBundle>> pieces;

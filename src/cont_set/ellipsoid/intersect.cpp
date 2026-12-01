@@ -58,7 +58,7 @@ Ellipsoid Ellipsoid::intersect(const Tensor &p) const {
     CORA_CHECK(p.defined() && is_vector(p, dim()) && p.ndim() == 1, Error::dimension_mismatch, [&] {
         return "intersect: the point must be a vector (" + std::to_string(dim()) + ")";
     });
-    CORA_CHECK_REFUSAL(priv_unbatched_refusal(*this, "intersect"));
+    if (checks.on()) priv_check_unbatched(*this, "intersect");
     // end of input checks ---
 
     // the machine epsilon is CORA's tolerance of this test
@@ -75,9 +75,8 @@ Ellipsoid Ellipsoid::intersect(const Ellipsoid &S, const std::string &method) co
     CORA_CHECK(method == "outer" || method == "inner", Error::wrong_value, [&] {
         return "intersect: the method must be 'outer' or 'inner', got '" + method + "'";
     });
-    detail::Refusal refusal = priv_unbatched_refusal(*this, "intersect");
-    if (!refusal) refusal = priv_unbatched_refusal(S, "intersect");
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    if (checks.on()) priv_check_unbatched(*this, "intersect");
+    if (checks.on()) priv_check_unbatched(S, "intersect");
     // end of input checks ---
 
     if (priv_is_empty(*this) || priv_is_empty(S)) return empty(dim());

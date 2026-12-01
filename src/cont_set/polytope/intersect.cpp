@@ -35,23 +35,22 @@ namespace cora {
 
 namespace {
 
-// Shapes and refusals -----------------------------------------------------------------------------
+// Shapes and checks -------------------------------------------------------------------------------
 
 /// The tensor that holds the data of the polytope: its halfspaces' matrix or its vertices.
 const Tensor &aux_data(const Polytope &P) { return P.is_h_rep() ? P.A() : P.V(); }
 
-/// Why the intersection is refused, if it is: the sets must share a dimension and a batch shape.
-detail::Refusal aux_refusal(const Polytope &P1, const Polytope &P2) {
+/// Raises if the intersection is refused: the sets must share a dimension and a batch shape.
+void aux_check_inputs(const Polytope &P1, const Polytope &P2) {
     if (P1.dim() != P2.dim())
-        return std::pair{Error::dimension_mismatch, "intersect: the sets differ in dimension, " +
-                                                        std::to_string(P1.dim()) + " and " +
-                                                        std::to_string(P2.dim())};
+        CORA_FAIL(Error::dimension_mismatch, "intersect: the sets differ in dimension, " +
+                                                 std::to_string(P1.dim()) + " and " +
+                                                 std::to_string(P2.dim()));
     const std::vector<int64_t> a = aux_data(P1).shape(), b = aux_data(P2).shape();
     if (a.size() != b.size() || !std::equal(a.begin(), a.end() - 2, b.begin()))
-        return std::pair{Error::dimension_mismatch,
-                         "intersect: the sets must have the same batch shape, got " +
-                             shape_text(a) + " and " + shape_text(b)};
-    return std::nullopt;
+        CORA_FAIL(Error::dimension_mismatch,
+                  "intersect: the sets must have the same batch shape, got " + shape_text(a) +
+                      " and " + shape_text(b));
 }
 
 /// The intersection of two polytopes: R^n is neutral, else the rows stack.
@@ -72,7 +71,7 @@ Polytope aux_intersect(const Polytope &P, const Polytope &S) {
 
 Polytope Polytope::intersect(const Polytope &S) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(aux_refusal(*this, S));
+    if (checks.on()) aux_check_inputs(*this, S);
     // end of input checks ---
 
     return aux_intersect(*this, S);
@@ -82,7 +81,7 @@ Polytope Polytope::intersect(const Interval &I) const {
     // a box is the polytope of its bounds
     detail::InputChecks checks; // ---
     const Polytope S = priv_polytope_of_interval(I);
-    CORA_CHECK_REFUSAL(aux_refusal(*this, S));
+    if (checks.on()) aux_check_inputs(*this, S);
     // end of input checks ---
 
     return aux_intersect(*this, S);

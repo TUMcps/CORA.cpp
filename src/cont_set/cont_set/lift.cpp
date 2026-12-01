@@ -43,24 +43,18 @@ namespace detail {
 
 LiftPlan lift_plan(int64_t n, int64_t N, const std::vector<int64_t> &dims) {
     LiftPlan plan;
-    plan.refusal = project_high_dim_refusal(n, N, dims, "lift");
-    if (plan.refusal) return plan;
-    if (int64_t(dims.size()) != N) {
-        plan.refusal = std::pair{Error::not_defined,
-                                 std::string("lift: the new dimensions cannot be unbounded, as the "
-                                             "set is always bounded; dims must be a permutation of "
-                                             "all N states")};
-        return plan;
-    }
+    check_project_high_dim(n, N, dims, "lift");
+    if (int64_t(dims.size()) != N)
+        CORA_FAIL(Error::not_defined,
+                  std::string("lift: the new dimensions cannot be unbounded, as the "
+                              "set is always bounded; dims must be a permutation of "
+                              "all N states"));
     // the state at position j of the result is the state i with dims[i] = j
     plan.source.assign(std::size_t(N), -1);
     for (int64_t i = 0; i < N; ++i) {
-        if (plan.source[dims[i]] >= 0) {
-            const std::string position = std::to_string(dims[i]);
-            plan.refusal =
-                std::pair{Error::wrong_value, "lift: the position " + position + " is used twice"};
-            return plan;
-        }
+        if (plan.source[dims[i]] >= 0)
+            CORA_FAIL(Error::wrong_value,
+                      "lift: the position " + std::to_string(dims[i]) + " is used twice");
         plan.source[dims[i]] = i;
     }
     return plan;
@@ -76,7 +70,7 @@ Set ContSet::lift(int64_t N, const std::optional<std::vector<int64_t>> &proj) co
         positions = *proj;
     else
         std::iota(positions.begin(), positions.end(), int64_t{0});
-    CORA_CHECK_REFUSAL(detail::project_high_dim_refusal(dim(), N, positions, "lift"));
+    if (checks.on()) detail::check_project_high_dim(dim(), N, positions, "lift");
     checks.hand_over();
     // end of input checks ---
 

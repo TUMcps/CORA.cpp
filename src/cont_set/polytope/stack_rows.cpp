@@ -36,17 +36,16 @@ namespace cora {
 namespace {
 
 /// Why the rows do not stack, if they do not: one dimension and one batch shape.
-detail::Refusal aux_refusal(const Polytope::Constraints &C1, const Polytope::Constraints &C2) {
+void aux_check_inputs(const Polytope::Constraints &C1, const Polytope::Constraints &C2) {
     const Shape a = C1.A.shape(), b = C2.A.shape();
     if (a.back() != b.back())
-        return std::pair{Error::dimension_mismatch, "stack_rows: the sets differ in dimension, " +
-                                                        std::to_string(a.back()) + " and " +
-                                                        std::to_string(b.back())};
+        CORA_FAIL(Error::dimension_mismatch, "stack_rows: the sets differ in dimension, " +
+                                                 std::to_string(a.back()) + " and " +
+                                                 std::to_string(b.back()));
     if (a.size() != b.size() || !std::equal(a.begin(), a.end() - 2, b.begin()))
-        return std::pair{Error::dimension_mismatch,
-                         "stack_rows: the sets must have the same batch shape, got " +
-                             shape_text(a) + " and " + shape_text(b)};
-    return std::nullopt;
+        CORA_FAIL(Error::dimension_mismatch,
+                  "stack_rows: the sets must have the same batch shape, got " + shape_text(a) +
+                      " and " + shape_text(b));
 }
 
 } // namespace
@@ -57,7 +56,7 @@ detail::Refusal aux_refusal(const Polytope::Constraints &C1, const Polytope::Con
 Polytope Polytope::stack_rows(const Polytope &P2) const {
     detail::InputChecks checks; // ---
     const Constraints C1 = constraints(), C2 = P2.constraints();
-    CORA_CHECK_REFUSAL(aux_refusal(C1, C2));
+    if (checks.on()) aux_check_inputs(C1, C2);
     // end of input checks ---
 
     return Polytope(Parts{Tensor::concat({C1.A, C2.A}, -2), Tensor::concat({C1.b, C2.b}, -1),

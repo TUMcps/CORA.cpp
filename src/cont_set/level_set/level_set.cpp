@@ -56,7 +56,7 @@ int aux_max_var(const Expr &e, std::unordered_set<const void *> &seen) {
 }
 
 /// The first reason the constraints are refused, or "".
-std::string aux_refusal(const std::vector<Expr> &eq, int64_t n, std::size_t ops) {
+std::string aux_check_inputs(const std::vector<Expr> &eq, int64_t n, std::size_t ops) {
     if (eq.empty()) return "at least one constraint is needed";
     if (eq.size() != ops)
         return "there are " + std::to_string(eq.size()) + " constraints but " +
@@ -77,7 +77,7 @@ std::string aux_refusal(const std::vector<Expr> &eq, int64_t n, std::size_t ops)
 LevelSet::LevelSet(std::vector<Expr> eq, int64_t n, std::vector<CompOp> ops)
     : DimensionSet(kClassId, n), eq_(std::move(eq)), ops_(std::move(ops)) {
     detail::InputChecks checks; // ---
-    const std::string why = aux_refusal(eq_, n, ops_.size());
+    const std::string why = aux_check_inputs(eq_, n, ops_.size());
     CORA_CHECK(why.empty(), Error::wrong_input_in_constructor, [&] { return "LevelSet: " + why; });
     // end of input checks ---
 

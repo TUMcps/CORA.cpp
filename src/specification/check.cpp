@@ -45,12 +45,6 @@ namespace cora {
 
 namespace {
 
-/// The refusal of the operands of the operation (they differ in dimension), if any; the entry of
-/// check raises it, since a nested entry does not check.
-detail::Refusal aux_refusal(BinaryOp op, const ContSet &S, const ContSet &R) {
-    return detail::refusal(op, S, R, std::nullopt);
-}
-
 /// Whether the windows [a0, a1] and [b0, b1] intersect, up to tol.
 bool aux_overlap(const TimeSpan &a, const TimeSpan &b, double tol) {
     return a.first <= b.second + tol && b.first <= a.second + tol;
@@ -85,8 +79,8 @@ bool Specification::check_in(const ContSet &R, const std::optional<TimeSpan> &ti
     const ContSet &S = set_->get();
     const BinaryOp op =
         type_ == SpecType::safe_set ? BinaryOp::contains : BinaryOp::is_intersecting;
-    const detail::Refusal refusal = aux_refusal(op, S, R);
-    if (refusal) CORA_FAIL(refusal->first, "check: " + refusal->second);
+    // not under the input checks: a nested entry does not check, and the operands must fit
+    detail::check_operands(op, S, R, std::nullopt, "check: ");
     if (type_ == SpecType::safe_set) return detail::contains_impl(S, R, std::nullopt);
     const bool intersecting = detail::is_intersecting_impl(S, R, std::nullopt);
     return type_ == SpecType::invariant ? intersecting : !intersecting;

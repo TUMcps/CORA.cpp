@@ -41,8 +41,7 @@ Capsule Capsule::lift(int64_t N, const std::vector<int64_t> &dims) const {
     // end of input checks ---
 
     const detail::LiftPlan plan = detail::lift_plan(dim(), N, dims);
-    // lift_impl comes here after the generic checks, which do not see the permutation: always fail
-    if (plan.refusal) CORA_FAIL(plan.refusal->first, plan.refusal->second);
+    // lift_plan fails checks on or off: the generic checks do not see the permutation
     return {Unchecked{}, cc().take(plan.source, -2), gc().take(plan.source, -2), rc(), empty_};
 }
 

@@ -63,7 +63,7 @@ Tensor aux_factors(const Tensor &like, const Tensor &G, int64_t N, Rng &rng, boo
 
 Tensor Zonotope::rand_point(int64_t N, Rng &rng, const std::string &type) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(priv_rand_point_refusal(N, type));
+    if (checks.on()) priv_check_rand_point(N, type);
     // end of input checks ---
 
     return rand_point_impl(N, rng, type);

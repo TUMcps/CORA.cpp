@@ -37,7 +37,7 @@ namespace cora {
 
 Tensor ZonoBundle::rand_point(int64_t N, Rng &rng, const std::string &type) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(priv_rand_point_refusal(N, type));
+    if (checks.on()) priv_check_rand_point(N, type);
     // end of input checks ---
 
     return con_zonotope().rand_point(N, rng, type);

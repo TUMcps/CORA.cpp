@@ -40,17 +40,18 @@ namespace cora {
 
 namespace {
 
-/// Why the call is refused, if it is: a batch, or a point that is not a column of the dimension.
-Refusal aux_refusal(const Zonotope &Z, const Tensor &p) {
+/// Raises if the call is refused: a batch, or a point that is not a column of the dimension.
+void aux_check_inputs(const Zonotope &Z, const Tensor &p, const char *operation) {
     if (Z.center().ndim() != 1)
-        return std::pair{Error::not_supported,
-                         std::string("a linear program per zonotope: it supports a single "
-                                     "zonotope, not a batch")};
+        CORA_FAIL(Error::not_supported,
+                  std::string(operation) + ": " +
+                      (std::string("a linear program per zonotope: it supports a single "
+                                   "zonotope, not a batch")));
     if (p.shape() != Shape{Z.dim()})
-        return std::pair{Error::dimension_mismatch,
-                         "the point must be a vector (" + std::to_string(Z.dim()) +
-                             "), got the shape " + shape_text(p.shape())};
-    return std::nullopt;
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string(operation) + ": " +
+                      ("the point must be a vector (" + std::to_string(Z.dim()) +
+                       "), got the shape " + shape_text(p.shape())));
 }
 
 /// The norm and the minimizer on the host.
@@ -65,8 +66,7 @@ ZonotopeNorm aux_solve(const Zonotope &Z, const Tensor &p) {
 
 Tensor Zonotope::zonotope_norm(const Tensor &p) const {
     detail::InputChecks checks; // ---
-    const Refusal refusal = aux_refusal(*this, p);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "zonotope_norm: " + refusal->second; });
+    if (checks.on()) aux_check_inputs(*this, p, "zonotope_norm");
     // end of input checks ---
 
     return Tensor::like(G_, {aux_solve(*this, p).value}, {});
@@ -74,9 +74,7 @@ Tensor Zonotope::zonotope_norm(const Tensor &p) const {
 
 std::pair<Tensor, Tensor> Zonotope::zonotope_norm_minimizer(const Tensor &p) const {
     detail::InputChecks checks; // ---
-    const Refusal refusal = aux_refusal(*this, p);
-    CORA_CHECK(!refusal, refusal->first,
-               [&] { return "zonotope_norm_minimizer: " + refusal->second; });
+    if (checks.on()) aux_check_inputs(*this, p, "zonotope_norm_minimizer");
     // end of input checks ---
 
     const ZonotopeNorm solution = aux_solve(*this, p);

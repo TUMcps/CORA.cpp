@@ -49,9 +49,8 @@ bool aux_members_equal(const ZonoBundle &bundle, const ZonoBundle &S, double tol
 bool ZonoBundle::isequal(const ZonoBundle &S, Tol tol_arg) const {
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "isequal");
-    detail::Refusal r = priv_batch_refusal(Z_.front().center().expand_dims(-1), "isequal");
-    if (!r) r = priv_batch_refusal((S.zonotopes().front()).center().expand_dims(-1), "isequal");
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    if (checks.on()) priv_check_batch(Z_.front().center().expand_dims(-1), "isequal");
+    if (checks.on()) priv_check_batch((S.zonotopes().front()).center().expand_dims(-1), "isequal");
     // end of input checks ---
 
     if (S.dim() != dim()) return false;

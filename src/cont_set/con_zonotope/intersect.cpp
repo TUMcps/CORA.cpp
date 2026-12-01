@@ -46,12 +46,12 @@ namespace {
 
 // Two constrained zonotopes -----------------------------------------------------------------------
 
-/// Why the intersection is refused, if it is: the sets must have the same dimension.
-detail::Refusal aux_refusal(const ConZonotope &cz, const ConZonotope &S) {
-    if (S.dim() == cz.dim()) return std::nullopt;
-    return std::pair{Error::dimension_mismatch, "intersect: the sets differ in dimension, " +
-                                                    std::to_string(cz.dim()) + " and " +
-                                                    std::to_string(S.dim())};
+/// Raises if the intersection is refused: the sets must have the same dimension.
+void aux_check_inputs(const ConZonotope &cz, const ConZonotope &S) {
+    if (S.dim() == cz.dim()) return;
+    CORA_FAIL(Error::dimension_mismatch, "intersect: the sets differ in dimension, " +
+                                             std::to_string(cz.dim()) + " and " +
+                                             std::to_string(S.dim()));
 }
 
 /// The intersection of two sets: the agreement rows of the images c + G x, without zeros.
@@ -114,7 +114,7 @@ ConZonotope aux_intersection(const ConZonotope &cz, const Polytope &P) {
 
 ConZonotope ConZonotope::intersect(const ConZonotope &S) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(aux_refusal(*this, S));
+    if (checks.on()) aux_check_inputs(*this, S);
     // end of input checks ---
 
     return aux_intersection(*this, S);
@@ -124,7 +124,7 @@ ConZonotope ConZonotope::intersect(const ConZonotope &S) const {
 ConZonotope ConZonotope::intersect(const Zonotope &Z) const {
     detail::InputChecks checks; // ---
     const ConZonotope S(Z);
-    CORA_CHECK_REFUSAL(aux_refusal(*this, S));
+    if (checks.on()) aux_check_inputs(*this, S);
     // end of input checks ---
 
     return aux_intersection(*this, S);
@@ -133,7 +133,7 @@ ConZonotope ConZonotope::intersect(const Zonotope &Z) const {
 ConZonotope ConZonotope::intersect(const Interval &I) const {
     detail::InputChecks checks; // ---
     const ConZonotope S(I);
-    CORA_CHECK_REFUSAL(aux_refusal(*this, S));
+    if (checks.on()) aux_check_inputs(*this, S);
     // end of input checks ---
 
     return aux_intersection(*this, S);

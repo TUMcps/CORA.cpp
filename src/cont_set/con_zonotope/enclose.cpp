@@ -62,15 +62,15 @@ std::string aux_problem(const ConZonotope &cz, const ConZonotope &cz2) {
     return "";
 }
 
-/// Why the second set is refused, if it is: another dimension, or no image of the first set.
-detail::Refusal aux_refusal(const ConZonotope &cz, const ConZonotope &cz2) {
+/// Raises if the second set is refused: another dimension, or no image of the first set.
+void aux_check_inputs(const ConZonotope &cz, const ConZonotope &cz2) {
     if (cz2.dim() != cz.dim())
-        return std::pair{Error::dimension_mismatch, "enclose: the sets differ in dimension, " +
-                                                        std::to_string(cz.dim()) + " and " +
-                                                        std::to_string(cz2.dim())};
+        CORA_FAIL(Error::dimension_mismatch, "enclose: the sets differ in dimension, " +
+                                                 std::to_string(cz.dim()) + " and " +
+                                                 std::to_string(cz2.dim()));
     const std::string problem = aux_problem(cz, cz2);
-    if (problem.empty()) return std::nullopt;
-    return std::pair{Error::special_error, problem};
+    if (problem.empty()) return;
+    CORA_FAIL(Error::special_error, problem);
 }
 
 /// The enclosure: the zonotope part is that of Zonotope::enclose, the constraints those of the
@@ -94,7 +94,7 @@ ConZonotope aux_enclosure(const ConZonotope &cz, const ConZonotope &cz2) {
 
 ConZonotope ConZonotope::enclose(const ConZonotope &cz2) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(aux_refusal(*this, cz2));
+    if (checks.on()) aux_check_inputs(*this, cz2);
     // end of input checks ---
 
     return aux_enclosure(*this, cz2);
@@ -111,7 +111,7 @@ ConZonotope ConZonotope::enclose(const Tensor &M, const ConZonotope &S) const {
                });
     // the second set is M this + S
     const ConZonotope image = priv_minkowski_sum(priv_affine_image(*this, M, std::nullopt), S);
-    CORA_CHECK_REFUSAL(aux_refusal(*this, image));
+    if (checks.on()) aux_check_inputs(*this, image);
     // end of input checks ---
 
     return aux_enclosure(*this, image);
@@ -126,7 +126,7 @@ ConZonotope ConZonotope::enclose(const Tensor &M, const Tensor &t) const {
                           " and " + shape_text(t.shape());
                });
     const ConZonotope image = priv_affine_image(*this, M, t);
-    CORA_CHECK_REFUSAL(aux_refusal(*this, image));
+    if (checks.on()) aux_check_inputs(*this, image);
     // end of input checks ---
 
     return aux_enclosure(*this, image);

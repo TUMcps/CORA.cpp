@@ -60,9 +60,9 @@ Tensor aux_radius_like(const Tensor &c, double value) {
 }
 
 /// Why the data are no capsule, if they are none.
-detail::Refusal aux_refusal(const Tensor &c, const Tensor &g, const Tensor &r) {
+void aux_check_inputs(const Tensor &c, const Tensor &g, const Tensor &r) {
     const auto wrong_value = [](const std::string &text) {
-        return detail::Refusal(std::pair{Error::wrong_value, "Capsule: " + text});
+        CORA_FAIL(Error::wrong_value, "Capsule: " + text);
     };
     if (!c.defined() || !g.defined() || !r.defined())
         return wrong_value("the center, the generator and the radius must be tensors");
@@ -73,10 +73,9 @@ detail::Refusal aux_refusal(const Tensor &c, const Tensor &g, const Tensor &r) {
                                "got the shape " +
                                shape_text(vector->shape()));
     if (c.shape() != g.shape())
-        return detail::Refusal(
-            std::pair{Error::wrong_input_in_constructor,
-                      std::string("Capsule: Dimension of center and generator do "
-                                  "not match.")});
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("Capsule: Dimension of center and generator do "
+                              "not match."));
     // one radius per capsule of the batch
     if (r.shape() != aux_radius_shape(c))
         return wrong_value("the radius must be a number (...) per capsule, got the shape " +
@@ -85,7 +84,6 @@ detail::Refusal aux_refusal(const Tensor &c, const Tensor &g, const Tensor &r) {
         return wrong_value("the entries must be finite");
     if (!priv_all(r.detach().greater_equal(r.zeros_like())))
         return wrong_value("the radius must be nonnegative");
-    return std::nullopt;
 }
 
 } // namespace
@@ -102,7 +100,7 @@ Capsule::Capsule(Unchecked, const Tensor &c, const Tensor &g, const Tensor &r, E
 Capsule::Capsule(const Tensor &c, const Tensor &g, Tensor r)
     : ContSet(kClassId), c_(c), g_(g), r_(std::move(r)) {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(aux_refusal(c_, g_, r_));
+    if (checks.on()) aux_check_inputs(c_, g_, r_);
     // end of input checks ---
 }
 

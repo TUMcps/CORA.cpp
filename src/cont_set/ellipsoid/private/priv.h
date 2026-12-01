@@ -34,11 +34,11 @@ bool priv_is_point(const Ellipsoid &E);
 
 /// Why two ellipsoids are refused by an operation that decides for single, nonempty ones: unequal
 /// dimensions, a batch, an empty ellipsoid (the identifier and text), if any.
-detail::Refusal priv_pair_refusal(const Ellipsoid &E1, const Ellipsoid &E2, const char *operation);
+void priv_check_pair(const Ellipsoid &E1, const Ellipsoid &E2, const char *operation);
 
 /// Why a batch is refused by an operation that decides per ellipsoid (the identifier and text of
 /// the Error::not_supported), if Q has batch axes.
-detail::Refusal priv_unbatched_refusal(const Ellipsoid &E, const char *operation);
+void priv_check_unbatched(const Ellipsoid &E, const char *operation);
 
 // Linear algebra ----------------------------------------------------------------------------------
 

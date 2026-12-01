@@ -45,8 +45,9 @@ ZonoBundle aux_appended(const ZonoBundle &bundle, const std::vector<Zonotope> &m
 
 ZonoBundle ZonoBundle::intersect(const ZonoBundle &S) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(priv_operand_refusal(
-        *this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1), "intersect"));
+    if (checks.on())
+        priv_check_operand(*this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1),
+                           "intersect");
     // end of input checks ---
 
     return aux_appended(*this, S.zonotopes());
@@ -55,8 +56,7 @@ ZonoBundle ZonoBundle::intersect(const ZonoBundle &S) const {
 // a zonotope or a box joins the bundle as one more member
 ZonoBundle ZonoBundle::intersect(const Zonotope &Z) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(
-        priv_operand_refusal(*this, Z.dim(), Z.center().expand_dims(-1), "intersect"));
+    if (checks.on()) priv_check_operand(*this, Z.dim(), Z.center().expand_dims(-1), "intersect");
     // end of input checks ---
 
     return aux_appended(*this, {Z});
@@ -64,7 +64,7 @@ ZonoBundle ZonoBundle::intersect(const Zonotope &Z) const {
 
 ZonoBundle ZonoBundle::intersect(const Interval &I) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(priv_operand_refusal(*this, I.dim(), I.inf().expand_dims(-1), "intersect"));
+    if (checks.on()) priv_check_operand(*this, I.dim(), I.inf().expand_dims(-1), "intersect");
     CORA_CHECK(!I.is_empty(), Error::not_supported,
                [] { return std::string("intersect: the empty box has no zonotope"); });
     // end of input checks ---

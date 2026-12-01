@@ -33,7 +33,7 @@ namespace cora {
 
 Zonotope ZonoBundle::zonotope() const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(priv_batch_refusal(Z_.front().center().expand_dims(-1), "zonotope"));
+    if (checks.on()) priv_check_batch(Z_.front().center().expand_dims(-1), "zonotope");
     // end of input checks ---
 
     // the index of the least volume is a host decision; the member itself is returned unchanged

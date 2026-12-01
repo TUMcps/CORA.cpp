@@ -34,7 +34,7 @@ namespace cora {
 bool ZonoBundle::is_full_dim(Tol tol_arg) const {
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "is_full_dim");
-    CORA_CHECK_REFUSAL(priv_batch_refusal(Z_.front().center().expand_dims(-1), "is_full_dim"));
+    if (checks.on()) priv_check_batch(Z_.front().center().expand_dims(-1), "is_full_dim");
     // end of input checks ---
 
     for (const Zonotope &Z : Z_)
@@ -44,9 +44,7 @@ bool ZonoBundle::is_full_dim(Tol tol_arg) const {
 
 bool ZonoBundle::is_full_dim_impl(Tol tol) const {
     // the entry of ContSet checked the tolerance only: a batch cannot be decided, checks on or off
-    const detail::Refusal batch =
-        priv_batch_refusal(Z_.front().center().expand_dims(-1), "is_full_dim");
-    if (batch) CORA_FAIL(batch->first, batch->second);
+    priv_check_batch(Z_.front().center().expand_dims(-1), "is_full_dim");
     return is_full_dim(tol);
 }
 

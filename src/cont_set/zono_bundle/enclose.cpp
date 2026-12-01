@@ -41,22 +41,21 @@ namespace {
 
 // Checks ------------------------------------------------------------------------------------------
 
-/// Why M is refused, if it is: it is not (..., n, n) of the dimension of the bundle.
-detail::Refusal aux_matrix_refusal(const ZonoBundle &bundle, const Tensor &M) {
-    if (M.ndim() >= 2 && M.size(-2) == bundle.dim() && M.size(-1) == bundle.dim())
-        return std::nullopt;
-    return std::pair{Error::dimension_mismatch,
-                     "enclose: M must be square of the dimension " + std::to_string(bundle.dim()) +
-                         " of the bundle, got the shape " + shape_text(M.shape())};
+/// Raises if M is refused: it is not (..., n, n) of the dimension of the bundle.
+void aux_check_matrix(const ZonoBundle &bundle, const Tensor &M) {
+    if (M.ndim() >= 2 && M.size(-2) == bundle.dim() && M.size(-1) == bundle.dim()) return;
+    CORA_FAIL(Error::dimension_mismatch,
+              "enclose: M must be square of the dimension " + std::to_string(bundle.dim()) +
+                  " of the bundle, got the shape " + shape_text(M.shape()));
 }
 
 /// Why a bundle S with as many members is required, if it is not given.
-detail::Refusal aux_count_refusal(const ZonoBundle &bundle, const ZonoBundle &S) {
-    if (S.parallel_sets() == bundle.parallel_sets()) return std::nullopt;
-    return std::pair{Error::wrong_value,
-                     "enclose: the bundles must have the same number of zonotopes, got " +
-                         std::to_string(bundle.parallel_sets()) + " and " +
-                         std::to_string(S.parallel_sets())};
+void aux_check_count(const ZonoBundle &bundle, const ZonoBundle &S) {
+    if (S.parallel_sets() == bundle.parallel_sets()) return;
+    CORA_FAIL(Error::wrong_value,
+              "enclose: the bundles must have the same number of zonotopes, got " +
+                  std::to_string(bundle.parallel_sets()) + " and " +
+                  std::to_string(S.parallel_sets()));
 }
 
 } // namespace
@@ -68,10 +67,10 @@ detail::Refusal aux_count_refusal(const ZonoBundle &bundle, const ZonoBundle &S)
 
 ZonoBundle ZonoBundle::enclose(const ZonoBundle &S) const {
     detail::InputChecks checks; // ---
-    detail::Refusal r = priv_operand_refusal(
-        *this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1), "enclose");
-    if (!r) r = aux_count_refusal(*this, S);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    if (checks.on())
+        priv_check_operand(*this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1),
+                           "enclose");
+    if (checks.on()) aux_check_count(*this, S);
     // end of input checks ---
 
     // member i of the result encloses member i of both bundles
@@ -83,7 +82,7 @@ ZonoBundle ZonoBundle::enclose(const ZonoBundle &S) const {
 
 ZonoBundle ZonoBundle::enclose(const Zonotope &Z) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(priv_operand_refusal(*this, Z.dim(), Z.center().expand_dims(-1), "enclose"));
+    if (checks.on()) priv_check_operand(*this, Z.dim(), Z.center().expand_dims(-1), "enclose");
     // end of input checks ---
 
     // the zonotope is enclosed with every member
@@ -97,10 +96,9 @@ ZonoBundle ZonoBundle::enclose(const Zonotope &Z) const {
 
 ZonoBundle ZonoBundle::enclose(const Tensor &M, const Zonotope &Zplus) const {
     detail::InputChecks checks; // ---
-    detail::Refusal r =
-        priv_operand_refusal(*this, Zplus.dim(), Zplus.center().expand_dims(-1), "enclose");
-    if (!r) r = aux_matrix_refusal(*this, M);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    if (checks.on())
+        priv_check_operand(*this, Zplus.dim(), Zplus.center().expand_dims(-1), "enclose");
+    if (checks.on()) aux_check_matrix(*this, M);
     // end of input checks ---
 
     // member i of the second set is M Z_i + Zplus
@@ -112,10 +110,10 @@ ZonoBundle ZonoBundle::enclose(const Tensor &M, const Zonotope &Zplus) const {
 
 ZonoBundle ZonoBundle::enclose(const Tensor &M, const ZonoBundle &S) const {
     detail::InputChecks checks; // ---
-    detail::Refusal r = priv_operand_refusal(
-        *this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1), "enclose");
-    if (!r) r = aux_matrix_refusal(*this, M);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    if (checks.on())
+        priv_check_operand(*this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1),
+                           "enclose");
+    if (checks.on()) aux_check_matrix(*this, M);
     // CORA's plus replaces the bundle by the zonotope of its box
     const Interval box = S.interval();
     CORA_CHECK(!box.is_empty(), Error::not_supported,
@@ -132,19 +130,16 @@ ZonoBundle ZonoBundle::enclose(const Tensor &M, const ZonoBundle &S) const {
 
 Set ZonoBundle::enclose_impl(const ContSet &S2) const {
     // the entry of ContSet checked the dimension only: the members must pair up, checks on or off
-    detail::Refusal r;
     if (S2.class_id() == ClassId::zono_bundle) {
         const ZonoBundle &S = static_cast<const ZonoBundle &>(S2);
-        r = priv_operand_refusal(*this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1),
-                                 "enclose");
-        if (!r) r = aux_count_refusal(*this, S);
-        if (r) CORA_FAIL(r->first, r->second);
+        priv_check_operand(*this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1),
+                           "enclose");
+        aux_check_count(*this, S);
         return enclose(S);
     }
     if (S2.class_id() == ClassId::zonotope) {
         const Zonotope &Z = static_cast<const Zonotope &>(S2);
-        r = priv_operand_refusal(*this, Z.dim(), Z.center().expand_dims(-1), "enclose");
-        if (r) CORA_FAIL(r->first, r->second);
+        priv_check_operand(*this, Z.dim(), Z.center().expand_dims(-1), "enclose");
         return enclose(Z);
     }
     priv_noops("enclose", *this, &S2);

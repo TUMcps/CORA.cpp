@@ -37,26 +37,24 @@ namespace cora {
 namespace detail {
 
 
-Refusal project_high_dim_refusal(int64_t n, int64_t N, const std::vector<int64_t> &proj,
-                                 const char *operation) {
+void check_project_high_dim(int64_t n, int64_t N, const std::vector<int64_t> &proj,
+                            const char *operation) {
     const std::string name = std::string(operation) + ": ";
     // CORA's checks, in its order: the size of the space, the number and the range of coordinates
     if (N < n)
-        return std::pair{Error::wrong_value,
-                         name + "the space of " + std::to_string(N) +
-                             " dimensions must not be smaller than the set of " +
-                             std::to_string(n)};
+        CORA_FAIL(Error::wrong_value, name + "the space of " + std::to_string(N) +
+                                          " dimensions must not be smaller than the set of " +
+                                          std::to_string(n));
     if (static_cast<int64_t>(proj.size()) != n)
-        return std::pair{Error::wrong_value,
-                         name +
-                             "one coordinate per dimension of the set is needed, "
-                             "got " +
-                             std::to_string(proj.size()) + " for " + std::to_string(n)};
+        CORA_FAIL(Error::wrong_value, name +
+                                          "one coordinate per dimension of the set is needed, "
+                                          "got " +
+                                          std::to_string(proj.size()) + " for " +
+                                          std::to_string(n));
     for (const int64_t d : proj)
         if (d < 0 || d >= N)
-            return std::pair{Error::wrong_value, name + "the coordinate " + std::to_string(d) +
-                                                     " is not in [0, " + std::to_string(N) + ")"};
-    return std::nullopt;
+            CORA_FAIL(Error::wrong_value, name + "the coordinate " + std::to_string(d) +
+                                              " is not in [0, " + std::to_string(N) + ")");
 }
 
 } // namespace detail
@@ -64,7 +62,7 @@ Refusal project_high_dim_refusal(int64_t n, int64_t N, const std::vector<int64_t
 
 Set ContSet::project_high_dim(int64_t N, const std::vector<int64_t> &proj) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(detail::project_high_dim_refusal(dim(), N, proj));
+    if (checks.on()) detail::check_project_high_dim(dim(), N, proj);
     checks.hand_over();
     // end of input checks ---
 

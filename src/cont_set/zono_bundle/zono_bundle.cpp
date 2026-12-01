@@ -39,7 +39,7 @@ namespace cora {
 ZonoBundle::ZonoBundle(std::vector<Zonotope> zonotopes)
     : ContSet(kClassId), Z_(std::move(zonotopes)) {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(priv_members_refusal(Z_));
+    if (checks.on()) priv_check_members(Z_);
     // end of input checks ---
 }
 

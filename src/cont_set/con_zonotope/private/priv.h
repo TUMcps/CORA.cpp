@@ -58,10 +58,10 @@ inline Tensor priv_b_column(const ConZonotope &cz) { return cz.b().expand_dims(-
 
 // Pairs and compaction ---------------------------------------------------------------------------
 
-/// Why a binary operation of two constrained zonotopes is refused, if it is: the sets must have
+/// Raises if a binary operation of two constrained zonotopes is refused: the sets must have
 /// one batch shape and, if same_dim, one dimension. `operation` names it in the message.
-detail::Refusal priv_pair_refusal(const char *operation, const ConZonotope &a, const ConZonotope &b,
-                                  bool same_dim);
+void priv_check_pair(const char *operation, const ConZonotope &a, const ConZonotope &b,
+                     bool same_dim);
 
 /// The rows of [A, b] that are not all zero, as host indices (of a batch, those that some member
 /// keeps).

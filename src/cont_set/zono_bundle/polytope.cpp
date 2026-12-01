@@ -43,7 +43,7 @@ Polytope aux_member(const Zonotope &Z) { return Z.polytope(); }
 
 Polytope ZonoBundle::polytope() const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(priv_batch_refusal(Z_.front().center().expand_dims(-1), "polytope"));
+    if (checks.on()) priv_check_batch(Z_.front().center().expand_dims(-1), "polytope");
     // end of input checks ---
 
     Polytope P = aux_member(Z_.front());

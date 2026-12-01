@@ -33,13 +33,12 @@ Zonotope Zonotope::tensor_multiplication_zono(const Tensor &M_center,
                                               const std::vector<Tensor> &M_generators,
                                               const TensorLists &list) const {
     detail::InputChecks checks; // ---
-    const Refusal refusal = priv_tensor_multiplication_refusal(*this, M_center, list);
-    CORA_CHECK(!refusal, refusal->first,
-               [&] { return "tensor_multiplication_zono: " + refusal->second; });
+    if (checks.on())
+        priv_check_tensor_multiplication(*this, M_center, list, "tensor_multiplication_zono");
     for (const Tensor &M : M_generators) {
-        const Refusal generator = priv_tensor_multiplication_refusal(*this, M, list);
-        CORA_CHECK(!generator, generator->first,
-                   [&] { return "tensor_multiplication_zono: a generator: " + generator->second; });
+        if (checks.on())
+            priv_check_tensor_multiplication(*this, M, list,
+                                             "tensor_multiplication_zono: a generator");
     }
     // end of input checks ---
 

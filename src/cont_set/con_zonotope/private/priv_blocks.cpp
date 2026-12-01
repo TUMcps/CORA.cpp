@@ -47,20 +47,19 @@ std::vector<int64_t> aux_positions(const Tensor &keep, int64_t count) {
 
 // Pairs and corners -------------------------------------------------------------------------------
 
-detail::Refusal priv_pair_refusal(const char *operation, const ConZonotope &a, const ConZonotope &b,
-                                  bool same_dim) {
+void priv_check_pair(const char *operation, const ConZonotope &a, const ConZonotope &b,
+                     bool same_dim) {
     const std::string name = std::string(operation) + ": ";
     // the leading axes are the batch
     const Shape shape_a = a.c().shape(), shape_b = b.c().shape();
     if (!std::equal(shape_a.begin(), shape_a.end() - 1, shape_b.begin(), shape_b.end() - 1))
-        return std::pair{Error::dimension_mismatch,
-                         name + "the sets must have the same batch shape, got " +
-                             shape_text(shape_a) + " and " + shape_text(shape_b)};
+        CORA_FAIL(Error::dimension_mismatch,
+                  name + "the sets must have the same batch shape, got " + shape_text(shape_a) +
+                      " and " + shape_text(shape_b));
     if (same_dim && a.dim() != b.dim())
-        return std::pair{Error::dimension_mismatch, name + "the sets differ in dimension, " +
-                                                        std::to_string(a.dim()) + " and " +
-                                                        std::to_string(b.dim())};
-    return std::nullopt;
+        CORA_FAIL(Error::dimension_mismatch, name + "the sets differ in dimension, " +
+                                                 std::to_string(a.dim()) + " and " +
+                                                 std::to_string(b.dim()));
 }
 
 // Compacting --------------------------------------------------------------------------------------

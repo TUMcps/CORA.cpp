@@ -24,8 +24,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
+#include "cont_set/con_zonotope/private/priv_check_data.h"
 #include "cont_set/con_zonotope/private/priv_finite.h"
-#include "cont_set/con_zonotope/private/priv_refusal.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "global/blocks.h"
@@ -40,7 +40,7 @@ namespace cora {
 Polytope ConZonotope::factor_polytope_of(const Tensor &c, const Tensor &G, Tensor A, Tensor b) {
     detail::InputChecks checks; // ---
     // the checks of the data, which an operation's own sets skip
-    CORA_CHECK_REFUSAL(priv_refusal(c, G, A, b));
+    if (checks.on()) priv_check_data(c, G, A, b);
     // end of input checks ---
 
     return Polytope::equalities(std::move(A), std::move(b));

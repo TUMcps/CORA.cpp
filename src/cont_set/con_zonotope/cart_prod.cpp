@@ -34,7 +34,7 @@ namespace cora {
 
 namespace {
 
-// Refusals ----------------------------------------------------------------------------------------
+// Checks ------------------------------------------------------------------------------------------
 
 /// The leading (batch) axes of a tensor.
 std::vector<int64_t> aux_batch(const Tensor &t) {
@@ -42,13 +42,12 @@ std::vector<int64_t> aux_batch(const Tensor &t) {
     return {shape.begin(), shape.end() - 2};
 }
 
-/// Why the product is refused, if it is: the sets must have one batch shape.
-detail::Refusal aux_refusal(const ConZonotope &cz1, const ConZonotope &cz2) {
-    if (aux_batch(cz1.c().expand_dims(-1)) == aux_batch(cz2.c().expand_dims(-1)))
-        return std::nullopt;
-    return std::pair{Error::dimension_mismatch,
-                     "cart_prod: the sets must have the same batch shape, got " +
-                         shape_text(cz1.c().shape()) + " and " + shape_text(cz2.c().shape())};
+/// Raises if the product is refused: the sets must have one batch shape.
+void aux_check_inputs(const ConZonotope &cz1, const ConZonotope &cz2) {
+    if (aux_batch(cz1.c().expand_dims(-1)) == aux_batch(cz2.c().expand_dims(-1))) return;
+    CORA_FAIL(Error::dimension_mismatch,
+              "cart_prod: the sets must have the same batch shape, got " +
+                  shape_text(cz1.c().shape()) + " and " + shape_text(cz2.c().shape()));
 }
 
 /// The point p (n) as a set without generators.
@@ -56,12 +55,11 @@ ConZonotope aux_point(const Tensor &p) {
     return {p, zeros_block(p.expand_dims(-1), 0, p.size(-1))};
 }
 
-/// Why the point is refused, if it is.
-detail::Refusal aux_point_refusal(const Tensor &p) {
-    if (p.ndim() >= 1) return std::nullopt;
-    return std::pair{Error::dimension_mismatch,
-                     "cart_prod: the point must be a vector (n), got the shape " +
-                         shape_text(p.shape())};
+/// Raises if the point is refused.
+void aux_check_point(const Tensor &p) {
+    if (p.ndim() >= 1) return;
+    CORA_FAIL(Error::dimension_mismatch,
+              "cart_prod: the point must be a vector (n), got the shape " + shape_text(p.shape()));
 }
 
 // The product -------------------------------------------------------------------------------------
@@ -82,7 +80,7 @@ ConZonotope aux_product(const ConZonotope &cz1, const ConZonotope &cz2) {
 
 ConZonotope ConZonotope::cart_prod(const ConZonotope &S) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(aux_refusal(*this, S));
+    if (checks.on()) aux_check_inputs(*this, S);
     // end of input checks ---
 
     return aux_product(*this, S);
@@ -91,7 +89,7 @@ ConZonotope ConZonotope::cart_prod(const ConZonotope &S) const {
 ConZonotope ConZonotope::cart_prod(const Zonotope &Z) const {
     detail::InputChecks checks; // ---
     const ConZonotope S(Z);
-    CORA_CHECK_REFUSAL(aux_refusal(*this, S));
+    if (checks.on()) aux_check_inputs(*this, S);
     // end of input checks ---
 
     return aux_product(*this, S);
@@ -100,7 +98,7 @@ ConZonotope ConZonotope::cart_prod(const Zonotope &Z) const {
 ConZonotope ConZonotope::cart_prod(const Interval &I) const {
     detail::InputChecks checks; // ---
     const ConZonotope S(I);
-    CORA_CHECK_REFUSAL(aux_refusal(*this, S));
+    if (checks.on()) aux_check_inputs(*this, S);
     // end of input checks ---
 
     return aux_product(*this, S);
@@ -110,12 +108,10 @@ ConZonotope ConZonotope::cart_prod(const Interval &I) const {
 ConZonotope ConZonotope::cart_prod(const Tensor &p) const {
     // the refusal of a point and of the dimensions comes before the product
     detail::InputChecks checks; // ---
-    detail::Refusal refusal = aux_point_refusal(p);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    if (checks.on()) aux_check_point(p);
     // a point has no generators
     const ConZonotope S = aux_point(p);
-    refusal = aux_refusal(*this, S);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    if (checks.on()) aux_check_inputs(*this, S);
     // end of input checks ---
 
     return aux_product(*this, S);
@@ -123,11 +119,9 @@ ConZonotope ConZonotope::cart_prod(const Tensor &p) const {
 
 ConZonotope ConZonotope::cart_prod(const Tensor &p, const ConZonotope &cz) {
     detail::InputChecks checks; // ---
-    detail::Refusal refusal = aux_point_refusal(p);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    if (checks.on()) aux_check_point(p);
     const ConZonotope S = aux_point(p);
-    refusal = aux_refusal(S, cz);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    if (checks.on()) aux_check_inputs(S, cz);
     // end of input checks ---
 
     return aux_product(S, cz);

@@ -37,8 +37,8 @@
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cont_set/con_zonotope/private/priv.h"
+#include "cont_set/con_zonotope/private/priv_check_data.h"
 #include "cont_set/con_zonotope/private/priv_finite.h"
-#include "cont_set/con_zonotope/private/priv_refusal.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "global/blocks.h"
 #include "global/format.h"
@@ -50,14 +50,13 @@ namespace cora {
 namespace {
 
 /// Why the factor polytope does not fit the center and the generators, if it does not.
-detail::Refusal aux_polytope_refusal(const Tensor &c, const Tensor &G, const Polytope &F) {
+void aux_check_polytope(const Tensor &c, const Tensor &G, const Polytope &F) {
     const auto fail = [](const std::string &text) {
-        return detail::Refusal(
-            std::pair{Error::wrong_input_in_constructor, "ConZonotope: " + text});
+        CORA_FAIL(Error::wrong_input_in_constructor, "ConZonotope: " + text);
     };
     if (!F.is_h_rep() || F.A().shape()[F.A().ndim() - 2] != 0)
         return fail("the factor polytope must be equalities A x = b only");
-    return priv_refusal(c, G, F.Ae(), F.be());
+    priv_check_data(c, G, F.Ae(), F.be());
 }
 
 } // namespace
@@ -73,7 +72,7 @@ ConZonotope::ConZonotope(Tensor c, Tensor G, Tensor A, Tensor b)
 ConZonotope::ConZonotope(Tensor c, Tensor G, Polytope F)
     : ContSet(kClassId), c_(std::move(c)), G_(std::move(G)), F_(std::move(F)) {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(aux_polytope_refusal(c_, G_, F_));
+    if (checks.on()) aux_check_polytope(c_, G_, F_);
     // end of input checks ---
 }
 

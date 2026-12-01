@@ -40,7 +40,7 @@ namespace {
 /// The sum of two sets after the checks of their batch shape and dimension.
 ConZonotope aux_sum(const ConZonotope &cz, const ConZonotope &S) {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(priv_pair_refusal("plus", cz, S, true));
+    if (checks.on()) priv_check_pair("plus", cz, S, true);
     // end of input checks ---
 
     return priv_minkowski_sum(cz, S);

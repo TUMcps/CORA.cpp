@@ -37,7 +37,7 @@ namespace cora {
 
 Interval Interval::lift(int64_t N, const std::vector<int64_t> &dims) const {
     detail::InputChecks checks; // ---
-    CORA_CHECK_REFUSAL(detail::project_high_dim_refusal(dim(), N, dims, "lift"));
+    if (checks.on()) detail::check_project_high_dim(dim(), N, dims, "lift");
     // end of input checks ---
 
     if (is_empty())

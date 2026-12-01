@@ -98,7 +98,7 @@ ConZonotope ConZonotope::quad_map(const ConZonotope &cz2, const std::vector<Tens
     detail::InputChecks checks; // ---
     const std::string problem = priv_quad_map_problem(Q, dim());
     CORA_CHECK(problem.empty(), Error::dimension_mismatch, [&] { return "quad_map: " + problem; });
-    CORA_CHECK_REFUSAL(priv_pair_refusal("quad_map", *this, cz2, true));
+    if (checks.on()) priv_check_pair("quad_map", *this, cz2, true);
     // end of input checks ---
 
     const ConZonotope first = aux_rescaled(*this), second = aux_rescaled(cz2);

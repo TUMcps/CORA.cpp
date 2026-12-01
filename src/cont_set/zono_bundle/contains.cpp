@@ -44,30 +44,26 @@ namespace {
 
 // Checks ------------------------------------------------------------------------------------------
 
-/// Why the call is refused, if it is: a batch, a method that is unknown, needs Polytope, or is
+/// Raises if the call is refused: a batch, a method that is unknown, needs Polytope, or is
 /// not supported for a set.
-detail::Refusal aux_refusal(const ZonoBundle &bundle, const std::string &method, bool points) {
-    if (detail::Refusal batch =
-            priv_batch_refusal((bundle.zonotopes().front()).center().expand_dims(-1), "contains"))
-        return batch;
+void aux_check_inputs(const ZonoBundle &bundle, const std::string &method, bool points) {
+    priv_check_batch((bundle.zonotopes().front()).center().expand_dims(-1), "contains");
     const bool known = method == "exact" || method == "exact:zonotope" ||
                        method == "exact:polytope" || method == "approx";
     if (!known)
-        return std::pair{Error::no_specific_alg,
-                         "contains: no algorithm '" + method + "' for this set"};
+        CORA_FAIL(Error::no_specific_alg, "contains: no algorithm '" + method + "' for this set");
     if (method == "approx" && !points)
-        return std::pair{Error::not_supported,
-                         std::string("contains: the method 'approx' is not supported for a set; "
-                                     "use 'exact'")};
-    return std::nullopt;
+        CORA_FAIL(Error::not_supported,
+                  std::string("contains: the method 'approx' is not supported for a set; "
+                              "use 'exact'"));
 }
 
-/// Why the points are refused, if they are: not (..., n).
-detail::Refusal aux_points_refusal(const ZonoBundle &bundle, const Tensor &p) {
-    if (is_vector(p, bundle.dim())) return std::nullopt;
-    return std::pair{Error::dimension_mismatch,
-                     "contains: the points must be (..., " + std::to_string(bundle.dim()) +
-                         "), one per row, got the shape " + shape_text(p.shape())};
+/// Raises if the points are refused: not (..., n).
+void aux_check_points(const ZonoBundle &bundle, const Tensor &p) {
+    if (is_vector(p, bundle.dim())) return;
+    CORA_FAIL(Error::dimension_mismatch,
+              "contains: the points must be (..., " + std::to_string(bundle.dim()) +
+                  "), one per row, got the shape " + shape_text(p.shape()));
 }
 
 // Members -----------------------------------------------------------------------------------------
@@ -94,9 +90,8 @@ bool aux_all_members(const ZonoBundle &bundle, const S &set, double tol) {
 bool ZonoBundle::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "contains");
-    detail::Refusal r = aux_points_refusal(*this, p);
-    if (!r) r = aux_refusal(*this, method, true);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    if (checks.on()) aux_check_points(*this, p);
+    if (checks.on()) aux_check_inputs(*this, method, true);
     // end of input checks ---
 
     if (method == "exact:zonotope") return aux_all_members(*this, p, tol);
@@ -109,10 +104,8 @@ bool ZonoBundle::contains(const Tensor &p, const std::string &method, Tol tol_ar
 bool ZonoBundle::contains(const Zonotope &S, const std::string &method, Tol tol_arg) const {
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "contains");
-    detail::Refusal r =
-        priv_operand_refusal(*this, S.dim(), S.center().expand_dims(-1), "contains");
-    if (!r) r = aux_refusal(*this, method, false);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    if (checks.on()) priv_check_operand(*this, S.dim(), S.center().expand_dims(-1), "contains");
+    if (checks.on()) aux_check_inputs(*this, method, false);
     // end of input checks ---
 
     if (method == "exact:polytope") return polytope().contains(S, "exact", tol);
@@ -122,9 +115,8 @@ bool ZonoBundle::contains(const Zonotope &S, const std::string &method, Tol tol_
 bool ZonoBundle::contains(const Interval &I, const std::string &method, Tol tol_arg) const {
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "contains");
-    detail::Refusal r = priv_operand_refusal(*this, I.dim(), I.inf().expand_dims(-1), "contains");
-    if (!r) r = aux_refusal(*this, method, false);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    if (checks.on()) priv_check_operand(*this, I.dim(), I.inf().expand_dims(-1), "contains");
+    if (checks.on()) aux_check_inputs(*this, method, false);
     // end of input checks ---
 
     // the empty box is in every set
@@ -136,11 +128,11 @@ bool ZonoBundle::contains(const Interval &I, const std::string &method, Tol tol_
 bool ZonoBundle::contains(const ZonoBundle &S, const std::string &method, Tol tol_arg) const {
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "contains");
-    detail::Refusal r = priv_operand_refusal(
-        *this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1), "contains");
-    if (!r) r = aux_refusal(*this, method, false);
-    if (!r) r = priv_batch_refusal((S.zonotopes().front()).center().expand_dims(-1), "contains");
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    if (checks.on())
+        priv_check_operand(*this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1),
+                           "contains");
+    if (checks.on()) aux_check_inputs(*this, method, false);
+    if (checks.on()) priv_check_batch((S.zonotopes().front()).center().expand_dims(-1), "contains");
     // end of input checks ---
 
     if (method == "exact:polytope") return polytope().contains(S, "exact", tol);

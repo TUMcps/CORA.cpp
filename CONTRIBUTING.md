@@ -167,16 +167,20 @@ property of the code, or a waiver in the file with its reason: `// NOLINT(rule):
   it. The block holds the checks and the locals they need, nothing else; `scripts/ci/layout.py`
   enforces it. `CORA_CHECK` reads the local `checks`.
 - With the checks off nothing of the block is computed (issue #388): `CORA_CHECK` evaluates its
-  condition only if `checks.on()`, so a condition may be as costly as it needs to be; a check that
-  first needs work (a refusal from an `aux_` helper, a `validate()`) is `CORA_CHECK_REFUSAL(expr)`
-  or inside `if (checks.on()) { ... }`.
+  condition only if `checks.on()`, and everything that needs work first goes into a helper that the
+  block calls as `if (checks.on()) aux_check_inputs(...);` (for a loop,
+  `if (checks.on()) for (...) aux_check_inputs(...);`).
+- A helper that checks raises itself, with `CORA_FAIL(id, message)`, and returns `void`; it does not
+  take `checks` (the caller guards) and there is no `Refusal` type that returns the reason for the
+  caller to raise. A helper of one file is `aux_check_inputs`, or `aux_check_<what>` where the file
+  has several, in its AUXILIARY section; a helper that several files share is `priv_check_<what>`
+  in `private/`. Its messages name the public operation as before: it takes `const char *operation`
+  where it serves several (`"contains: " + ...`), and the error identifier stays the same.
 - The block of a public operation that holds only checks and the locals they need, and takes more
-  than 30 lines, moves into `aux_check_inputs` in the AUXILIARY section (as MATLAB's
-  `aux_parseInputs`; `layout.py` checks the threshold): it takes `const detail::InputChecks &checks`
-  and the inputs, begins with `if (!checks.on()) return;`, and holds the `CORA_CHECK`s; the operation calls it in the block as
-  `aux_check_inputs(checks, ...);`. Shorter blocks stay in the operation, one `CORA_CHECK` per
-  condition, in the order of the arguments; so does a block with computation between its checks (an
-  intermediate result), and the `validate()` helpers (`detail::Validation`) are such helpers already.
+  than 30 lines, moves into `aux_check_inputs` (as MATLAB's `aux_parseInputs`; `layout.py` checks
+  the threshold). Shorter blocks stay in the operation, one `CORA_CHECK` per condition, in the
+  order of the arguments; so does a block with computation between its checks (an intermediate
+  result), and the `validate()` helpers (`detail::Validation`) are such helpers already.
 - Every option switch handles all options and ends in `CORA_FAIL`; a test covers each option.
 - The tests of an operation call it with an invalid input (`test::raises(f, Error::<id>)`) and
   once with the checks off (`ChecksScope off(false);`).

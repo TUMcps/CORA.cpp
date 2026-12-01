@@ -36,7 +36,7 @@ ZonoBundle ZonoBundle::replace(int64_t index, const Zonotope &Z) const {
         return "replace: the index " + std::to_string(index) + " is not in [0, " +
                std::to_string(parallel_sets()) + ")";
     });
-    CORA_CHECK_REFUSAL(priv_operand_refusal(*this, Z.dim(), Z.center().expand_dims(-1), "replace"));
+    if (checks.on()) priv_check_operand(*this, Z.dim(), Z.center().expand_dims(-1), "replace");
     // end of input checks ---
 
     std::vector<Zonotope> members = Z_;

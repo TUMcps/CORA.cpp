@@ -35,12 +35,12 @@ namespace cora {
 
 namespace {
 
-/// Why the call is refused, if it is: a batch (a rank per zonotope).
-Refusal aux_refusal(const Tensor &G) {
+/// Raises if the call is refused: a batch (a rank per zonotope).
+void aux_check_inputs(const Tensor &G, const char *operation) {
     if (G.ndim() != 2)
-        return std::pair{Error::not_supported, std::string("a rank per zonotope: it supports a "
-                                                           "single zonotope, not a batch")};
-    return std::nullopt;
+        CORA_FAIL(Error::not_supported, std::string(operation) + ": " +
+                                            (std::string("a rank per zonotope: it supports a "
+                                                         "single zonotope, not a batch")));
 }
 
 } // namespace
@@ -51,8 +51,7 @@ Refusal aux_refusal(const Tensor &G) {
 bool Zonotope::is_full_dim(Tol tol_arg) const {
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, G_.dtype(), "is_full_dim");
-    const Refusal refusal = aux_refusal(G_);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "is_full_dim: " + refusal->second; });
+    if (checks.on()) aux_check_inputs(G_, "is_full_dim");
     // end of input checks ---
 
     return nr_generators() > 0 && G_.matrix_rank(tol) == dim();
@@ -61,8 +60,7 @@ bool Zonotope::is_full_dim(Tol tol_arg) const {
 std::pair<bool, Tensor> Zonotope::is_full_dim_subspace(Tol tol_arg) const {
     detail::InputChecks checks; // ---
     const double tol = resolve_tol(checks, tol_arg, G_.dtype(), "is_full_dim");
-    const Refusal refusal = aux_refusal(G_);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "is_full_dim: " + refusal->second; });
+    if (checks.on()) aux_check_inputs(G_, "is_full_dim");
     // end of input checks ---
 
     const int64_t n = dim();
