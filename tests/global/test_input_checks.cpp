@@ -26,19 +26,26 @@ bool costly(bool value) {
     return value;
 }
 
-void check_operands(bool refuse) {
+/// Raises if the first condition is false, then if the second (always true) is false.
+void aux_check_conditions(bool condition) {
+    if (!costly(condition)) CORA_FAIL(Error::wrong_value, std::string("first"));
+    if (!costly(true)) CORA_FAIL(Error::dimension_mismatch, std::string("second"));
+}
+
+/// Raises if the operands are refused.
+void aux_check_operands(bool refuse) {
     ++evaluated;
     if (!refuse) return;
     CORA_FAIL(Error::wrong_value, std::string("refused"));
 }
 
-/// An operation with several checks and a checking helper, as the library writes them.
+/// An operation with two checking helpers, as the library writes them.
 void operation(bool condition, bool refuse) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(costly(condition), Error::wrong_value, [] { return std::string("first"); });
-    CORA_CHECK(costly(true), Error::dimension_mismatch, [] { return std::string("second"); });
-    if (checks.on()) check_operands(refuse);
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_conditions(condition);
+
+    if (checks.on()) aux_check_operands(refuse);
 }
 
 void a_check_evaluates_only_with_the_checks_on() {
@@ -58,19 +65,19 @@ void a_check_evaluates_only_with_the_checks_on() {
 
 void a_nested_operation_does_not_check() {
     evaluated = 0;
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     check(checks.on(), "the outermost operation checks");
-    // end of input checks ---
 
     operation(false, true);
     check(evaluated == 0, "a nested operation evaluates nothing, and raises nothing");
 }
 
 void handing_over_makes_the_next_operation_outermost() {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     checks.hand_over();
     check(!checks.on(), "a handed-over guard does not check");
-    // end of input checks ---
 
     check(test::raises([] { operation(false, false); }, Error::wrong_value),
           "the operation called next is outermost, so it checks");

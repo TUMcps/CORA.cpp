@@ -463,21 +463,21 @@ def check_file_name(path, issues):
 
 
 def check_checks(path, code_lines, issues):
-    """The guard of a public operation, CORA_CHECK only in guarded functions, no raw throw."""
+    """The guard of a public operation, checks.on() only in guarded functions, no raw throw."""
     r = rel(path)
     text = "\n".join(code_lines)
     if r != "src/global/error.cpp" and re.search(r"\bthrow\b", text):
-        issues.append("a raw throw: use CORA_CHECK for an input and CORA_FAIL for a failure")
-    if "/private/" in r and "CORA_CHECK" in text:
-        issues.append("CORA_CHECK under private/: the public entry point checks, private code never")
+        issues.append("a raw throw: use CORA_FAIL, in a check helper for an input")
+    if "/private/" in r and "checks.on()" in text:
+        issues.append("checks.on() under private/: the public entry point checks, private code never")
     for name, first, last in functions(code_lines):
         body = code_lines[first:last + 1]
-        has_check = any("CORA_CHECK" in l for l in body)
+        has_check = any("checks.on()" in l for l in body)
         guarded = any(re.search(r"\b(InputChecks|Validation)\s+checks\b", l) for l in body)
         if has_check and name.endswith("_impl"):
-            issues.append(f"line {first + 1}: CORA_CHECK in {name}: an _impl is unchecked")
+            issues.append(f"line {first + 1}: checks.on() in {name}: an _impl is unchecked")
         elif has_check and not guarded:
-            issues.append(f"line {first + 1}: CORA_CHECK in {name}, which has no guard "
+            issues.append(f"line {first + 1}: checks.on() in {name}, which has no guard "
                           "'InputChecks checks;'")
     if not is_operation_file(r) or cpp_only(path):
         return
@@ -513,7 +513,7 @@ def check_options(path, lines, issues):
     code = code_only(text)
     option = re.search(r'==\s*"[^"]+"', code) or (re.search(r"\bswitch\s*\(", code) and "default:" not in code)
     if option and not path.endswith(".h"):
-        if "CORA_FAIL" not in text and "CORA_CHECK" not in text:
+        if "CORA_FAIL" not in text and "priv_check_" not in text:  # a shared helper refuses the option
             issues.append("it tests an option but never fails: an unknown option should raise an error")
     code = "\n".join(l for l in lines if not l.lstrip().startswith("//"))
     for m in re.finditer(r'CORA_FAIL\(\s*[\w:]+,\s*"((?:[^"\\]|\\.)*)"\s*\)|'

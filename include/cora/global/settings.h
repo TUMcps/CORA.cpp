@@ -3,15 +3,14 @@
 // MATLAB CORA's CHECKS_ENABLED, in three forms: the CMake option CORACPP_CHECKS (OFF compiles
 // every check out), a process default (set_checks_enabled, or CORACPP_CHECKS=0 in the
 // environment), and a scope that overrides it on one thread (ChecksScope). A public operation
-// starts with `InputChecks checks; // ---` and its checks follow as one block, closed by
-// `// end of input checks ---`: only the outermost operation on a thread checks, so operations
-// that the library calls internally never validate again (CORA's and/and_ split). With the
-// checks off nothing of the block runs but the guard: CORA_CHECK does not evaluate its condition.
+// starts with `// check inputs`, `InputChecks checks;` and the call of its check helper,
+// `if (checks.on()) aux_check_inputs(...);`: only the outermost operation on a thread checks, so
+// operations that the library calls internally never validate again (CORA's and/and_ split). With
+// the checks off no condition is evaluated: the helper is not called.
 //
 // Syntax:
 //           cora::ChecksScope off(false);   cora::set_checks_enabled(false);
-//           InputChecks checks;   CORA_CHECK(cond, Error::wrong_value, [&] { return ...;
-//           }); if (checks.on()) { ... }   checks.hand_over();
+//           InputChecks checks;   if (checks.on()) aux_check_inputs(...);   checks.hand_over();
 //
 // See also: global/error.h, global/tensor/tensor.h (BackendScope), global/oracle/oracle.h
 
@@ -54,10 +53,9 @@ inline thread_local int entry_depth = 0;
 
 } // namespace detail
 
-/// The guard of a public entry point (the local `checks`): counts the depth, and on() says whether
-/// this entry is the outermost one with checks on. For the library's own entry points only: a user
-/// must not construct one, since it changes which call counts as the outermost (a user switches the
-/// checks with ChecksScope). Empty with CORACPP_CHECKS=OFF; hand_over() ends the guard early.
+/// The guard of a public entry point (the local `checks`): on() says whether this entry is the
+/// outermost one with checks on. Library-internal: a user switches the checks with ChecksScope, as
+/// a guard of their own changes which call is outermost. Empty with CORACPP_CHECKS=OFF.
 class InputChecks {
   public:
     InputChecks() noexcept {

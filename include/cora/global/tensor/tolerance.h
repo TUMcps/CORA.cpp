@@ -70,13 +70,6 @@ double resolve_tol(Tol tol, DType dtype) noexcept;
 void check_tol(Tol tol, DType dtype, const char *operation);
 void check_tol(Tol tol, const char *operation);
 
-/// resolve_tol at a public entry point: if the entry checks, a negative or NaN tol is
-/// Error::wrong_value, "<operation>: tol must be nonnegative, got <tol>".
-double resolve_tol(const InputChecks &checks, Tol tol, DType dtype, const char *operation);
-
-/// resolve_tol at the entry point of an operation on numbers only (a set that holds no tensor).
-double resolve_tol(const InputChecks &checks, Tol tol, const char *operation);
-
 /// resolve_tol for numbers, which are doubles.
 inline double resolve_tol(Tol tol) noexcept { return resolve_tol(tol, DType::float64); }
 

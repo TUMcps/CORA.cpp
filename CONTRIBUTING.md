@@ -173,7 +173,7 @@ property of the code, or a waiver in the file with its reason: `// NOLINT(rule):
 - The checks are a helper, never inline: a free function of the file's AUXILIARY section,
   `aux_check_inputs`, or `aux_check_<what>` where the file has several; a helper that several files
   share is `priv_check_<what>` in `private/`. It returns `void` and raises, with
-  `if (!(cond)) CORA_FAIL(Error::<id>, message);` (there is no `CORA_CHECK`), and does not compute
+  `if (!(cond)) CORA_FAIL(Error::<id>, message);`, and does not compute
   anything that its caller uses. The call is the only place where `checks.on()` stands, so with the
   checks off no condition is evaluated (issue #388). A check that needs an intermediate result is a
   helper of its own, called where the intermediate exists: `if (checks.on()) aux_check_<what>(...);`.
@@ -186,7 +186,7 @@ property of the code, or a waiver in the file with its reason: `// NOLINT(rule):
   once with the checks off (`ChecksScope off(false);`).
 - Tolerances: where CORA's function has a `tol`, ours has it too, as the last argument of type
   `Tol` (Python `tol=None`), unset by default. The entry resolves it with
-  `resolve_tol(checks, tol, dtype, "name")`, the comparison goes through `within_tol(a, b, tol)`,
+  `resolve_tol(tol, dtype)` (its helper has `check_tol(tol, dtype, "name")`), the comparison goes through `within_tol(a, b, tol)`,
   and the docstring says what `tol` relaxes, "default: the repository tolerance
   (docs/architecture.md)". No literal like `1e-8` or `epsilon()` outside `tolerance.h`: use
   `default_tol`, `machine_eps` or a `numerics::k...` threshold there.

@@ -10,16 +10,17 @@ operation file says which CORA file it implements (`// CORA: <path>.m`) or why C
 (`// CORA.cpp only: ...`). `tests/global/test_coding_conventions.py` checks the style and the tag.
 
 **A checked boundary around an unchecked core.** Every public operation is a non-virtual entry
-point. It begins with `detail::InputChecks checks; // ---`, checks its input with `CORA_CHECK`, and then calls
-the unchecked implementation. For a set operation that is the protected virtual
+point. It begins with `// check inputs`, `InputChecks checks;` and `if (checks.on()) aux_check_inputs(...);`, and
+then calls the unchecked implementation. For a set operation that is the protected virtual
 `<operation>_impl`, which corresponds to CORA's `supportFunc_` behind `supportFunc`.
-- `detail::InputChecks` counts the public entries active on the thread. Only the outermost one checks,
+- `InputChecks` counts the public entries active on the thread. Only the outermost one checks,
   so an operation that the library calls from inside another one never validates again (CORA's
   `and`/`and_` split). A generic entry (`ContSet::enclose`, `detail::dispatch`) that has checked
   what it owns calls `checks.hand_over()` before it hands over to the class, so the class's own entry
   is outermost and checks as for a direct call; with the checks off nothing checks, and the input
   is trusted.
-- `CORA_CHECK(cond, Error::id, [&] { return message; })` builds its message only on failure.
+- The checks are a helper (`aux_check_inputs`, in the file's AUXILIARY section) that raises with
+  `if (!(cond)) CORA_FAIL(Error::id, message);`; with the checks off the helper is not called.
 - `CORA_FAIL(id, message)` raises a failure that is not an input error (an option switch with
   no branch left, an algorithm that cannot go on), whether the checks are on or off.
 - The checks have three switches:
@@ -30,11 +31,11 @@ the unchecked implementation. For a set operation that is the protected virtual
   - `ChecksScope off(false)` (Python: `with cora.checks(False):`) switches them off on one
     thread.
 - An option struct (`alg::Standard`) and a problem have `validate()` methods guarded by
-  `detail::Validation`. These check whenever the checks are on, because only a checking entry
+  `Validation`. These check whenever the checks are on, because only a checking entry
   calls them.
 - The conventions test enforces the pattern:
-  - the guard comes first;
-  - `CORA_CHECK` appears only in guarded functions, never in an `_impl` or under `private/`;
+  - the guard stands under `// check inputs` and is followed by the call of the check helper;
+  - `checks.on()` appears only in guarded functions, never in an `_impl` or under `private/`;
   - there is no raw `throw` outside `global/error.cpp`;
   - every operation's tests include an invalid input and a call with the checks off.
 - Files: `include/cora/global/settings.h`, `include/cora/global/error.h`, and

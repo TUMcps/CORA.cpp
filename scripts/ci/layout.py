@@ -888,9 +888,9 @@ def units(lines, first, stop, indent):
 
 
 def check_input_checks(lines, issues):
-    """A function with input checks has no inline checks: `// check inputs` stands above `InputChecks checks;`,
-    which is followed by one `if (checks.on()) aux_check_...(...);` or an empty line, and `checks.on()` stands
-    only in such a call line (a late check has its own call where its intermediate result exists)."""
+    """A function with input checks has no inline checks: `// check inputs`, then `InputChecks checks;`, then
+    one `if (checks.on()) aux_check_...(...);` (or a `validate_<what>` call, or `a.validate()`) or an empty
+    line; `checks.on()` stands only in such a call line (a late check has a call of its own)."""
     code = scan(lines, "cpp")
     for i, line in enumerate(lines):
         if line.rstrip().endswith("checks; " + CHECKS_OPEN) or line.strip() == CHECKS_END:
@@ -898,15 +898,19 @@ def check_input_checks(lines, issues):
         guard = GUARD_LINE.match(line)
         if not guard:
             continue
+
+        # the comment above the guard, then what follows it
         indent = guard.group(1)
         if lines[i - 1] != indent + CHECKS_COMMENT:
             issues.append(f"line {i + 1}: the guard stands under the line '{CHECKS_COMMENT}'")
         stop = next((k for k in range(i + 1, len(lines))
                      if lines[k].lstrip().startswith("}") and len(lines[k]) - len(lines[k].lstrip()) < len(indent)),
                     len(lines))
+        # the line under the guard is a call or empty
         if not (lines[i + 1] == "" or CHECK_CALL.match(lines[i + 1].lstrip())):
             issues.append(f"line {i + 2}: the guard is followed by 'if (checks.on()) aux_check_...(...);' "
                           "(or an empty line, if every check needs an intermediate result)")
+        # checks.on() stands in such calls only
         for k in range(i + 1, stop):
             if re.search(r"\bchecks\.on\(\)", code[k][0]) and not CHECK_CALL.match(lines[k].lstrip()):
                 issues.append(f"line {k + 1}: checks.on() stands in the call of a check helper only: "
@@ -917,7 +921,7 @@ def check_file(path, lines):
     """All layout checks of one C++ or Python file (path relative to the repository)."""
     lang = language(path)
     issues = []
-    if lang == "cpp":
+    if lang == "cpp" and not path.startswith("tests/"):  # a test builds guards of its own
         check_input_checks(lines, issues)
     check_docstring(path, lines, style_of(path), issues)
     check_markers(path, lines, lang, issues)
@@ -955,7 +959,9 @@ GUARD_LINE = re.compile(r"^(\s*)(?:const )?(?:cora::)?(?:detail::)?(?:InputCheck
 
 CHECKS_COMMENT = "// check inputs"  # stands above the guard
 
-CHECK_CALL = re.compile(r"if \(checks\.on\(\)\) (?:\w+::)*(?:aux|priv)_check\w*\(|if \(checks\.on\(\)\) (?:\w+::)*check_\w+\(")
+_CALLEE = r"(?:(?:\w+::)*(?:(?:aux|priv)_check\w*|check_\w+|validate_\w+)\(|[\w.]+\.validate\(\);"
+_CALLEE += r"|std::visit\(\[\]\(const auto &a\) \{ a\.validate\(\); \}|\{$)"
+CHECK_CALL = re.compile(r"if \(checks\.on\(\)\)(?: " + _CALLEE + r")?$|if \(checks\.on\(\)\) " + _CALLEE)
 
 # a statement that checks, one that only prepares a check, and the rest ends the block
 CHECKISH = re.compile(r"\bCORA_CHECK\b|\bchecks\.on\(\)|\bchecks\.hand_over\(\)|\bresolve_tol\(checks\b"

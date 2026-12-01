@@ -221,14 +221,16 @@ class InputChecks(unittest.TestCase):
     def test_the_guard_and_its_call_pass(self):
         self.assertEqual(check(self.with_body(self.GOOD)), [])
         # every check needs an intermediate result: an empty line follows the guard
-        late = "    // check inputs\n    InputChecks checks;\n\n    helper();\n    if (checks.on()) aux_check_late(x);\n"
+        late = ("    // check inputs\n    InputChecks checks;\n\n    helper();\n"
+                "    if (checks.on()) aux_check_late(x);\n")
         self.assertEqual(check(self.with_body(late)), [])
 
     def test_the_comment_stands_above_the_guard(self):
         self.fails(self.GOOD.replace("    // check inputs\n", ""), "stands under the line")
 
     def test_the_guard_is_followed_by_the_call(self):
-        self.fails(self.GOOD.replace("    if (checks.on()) aux_check_inputs(x);\n\n", "    helper();\n"), "is followed by")
+        bad = self.GOOD.replace("    if (checks.on()) aux_check_inputs(x);\n\n", "    helper();\n")
+        self.fails(bad, "is followed by")
 
     def test_no_markers(self):
         self.fails(self.GOOD.replace("InputChecks checks;", "InputChecks checks; // ---"), "no markers")

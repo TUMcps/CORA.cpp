@@ -9,13 +9,12 @@ Every guarded function ends up as
     // its steps
 
 The checks of a function (CORA_CHECK, `if (checks.on()) ...`, the tolerance check of resolve_tol) move
-into a free helper of the file's AUXILIARY section that raises with `if (!(cond)) CORA_FAIL(...)`.
-The helper takes what the checks read as arguments: the parameters, the locals above them, `*this` as
-`self` for public members, a private member by value. A check that needs an intermediate result gets
-a helper of its own, called where the intermediate exists. libclang gives the declarations (their
-types); the identifiers of a check are found in its text. What the script cannot move safely (an
-early return, a private member of another object, a local that cannot be named) is left, for a
-hand edit: layout.py names it. Idempotent.
+into a free helper of the AUXILIARY section that raises with `if (!(cond)) CORA_FAIL(...)`. The helper
+takes what the checks read as arguments: parameters, locals above them, `*this` as `self`, private
+members by value. A check that needs an intermediate result gets a helper of its own, called where
+the intermediate exists. libclang gives the declarations; the identifiers of a check are found in its
+text. What it cannot move safely (an early return, a private member of another object, a local that
+cannot be named) is left for a hand edit: layout.py names it.
 
 Syntax:
           python3 scripts/ci/input_checks_helpers.py --build-dir DIR [--dry] [PATH ...]
@@ -43,12 +42,11 @@ import os
 import re
 import shlex
 import subprocess
-import sys
 
+import clang.cindex as ci
 import layout
 from input_checks_raise import depth_end
 
-import clang.cindex as ci
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GUARD = re.compile(r"^(\s*)(?:const )?(?:cora::)?(?:detail::)?(InputChecks|Validation) checks;( // ---)?$")
@@ -277,6 +275,8 @@ def unit_kind(lines, a, b, first, later):
     rest = re.sub(r"\bchecks\.on\(\)|\bresolve_tol\(checks", "", code)
     if re.search(r"\bchecks\b", rest):
         return "mixed"
+    if re.search(r"\bvalidate_\w+\(|\.validate\(\)", code) and not re.search(r"\bCORA_CHECK\b", code):
+        return "other"  # a private member check or a validate() of options: it guards itself
     if re.search(r"\bresolve_tol\(checks", code) and not re.search(r"\bCORA_CHECK\b|\bchecks\.on\(\)", code):
         return "tol"
     if re.search(r"\bCORA_CHECK\b|\bchecks\.on\(\)|\bresolve_tol\(checks", code):
@@ -317,6 +317,7 @@ def transform(lines, g, e, func, path, taken):
         nonlocal cur, tails, calls
         if any(k in ("check", "tol") for _, k, _, _ in cur):
             runs = [t for t, _, _, _ in cur]
+            # a lone call that already checks stays as it is
             if len(cur) == 1 and cur[0][1] == "check" and re.fullmatch(
                     r"\s*if \(checks\.on\(\)\) (?:\w+::)?(?:aux|priv)_check\w*\([^;]*\);", cur[0][0], re.S):
                 call = cur[0][0].strip()
@@ -326,6 +327,7 @@ def transform(lines, g, e, func, path, taken):
                 call = indent + call
                 if helper:
                     helpers.extend(helper)
+            # the call under what stands above it, then the main parts of the run's units
             if len(out) > len(guard):
                 out.append("")
             out.append(call if call.startswith(indent) else indent + call.strip())
@@ -336,7 +338,7 @@ def transform(lines, g, e, func, path, taken):
         cur, tails = [], []
 
     helpers = []
-    for (a, b, first), kind in zip(units, kinds):
+    for (a, b, _), kind in zip(units, kinds, strict=True):
         text = "\n".join(lines[a:b + 1])
         if kind == "tol":
             main, check = tolerance(text)
@@ -344,7 +346,8 @@ def transform(lines, g, e, func, path, taken):
             if main:
                 nm = re.match(r"\s*(?:const\s+)?(?:[\w:<>]+\s+)?(\w+)\s*=", main)
                 name = nm.group(1) if nm else None
-                ahead = "\n".join(blank(lines, x, y) for (x, y, _), k2 in zip(units, kinds) if x > a and k2 != "other")
+                ahead = "\n".join(blank(lines, x, y) for (x, y, _), k2 in zip(units, kinds, strict=True)
+                                   if x > a and k2 != "other")
                 if name and re.search(rf"\b{name}\b", ahead):  # a later check reads it: the helper resolves it too
                     if not re.match(r"\s*(?:const\s+)?\w+\s+\w+\s*=", main):
                         raise Hand(f"a check reads the tolerance {name} that is assigned")
@@ -354,7 +357,8 @@ def transform(lines, g, e, func, path, taken):
             cur.append((text, kind, a, b))
         else:
             flush()
-            if out[-1].strip() != "" and (lines[a - 1].strip() == "" or len(out) <= len(guard) or
+            if out[-1].strip() != "" and (lines[a - 1].strip() == "" or (
+                    len(out) <= len(guard) and not lines[a].lstrip().startswith("if (checks.on())")) or
                                           out[-1].lstrip().startswith("if (checks.on())")):
                 out.append("")
             out.extend(lines[a:b + 1])
@@ -364,6 +368,7 @@ def transform(lines, g, e, func, path, taken):
 
 def build_helper(lines, first, last, func, path, runs, taken, index):
     """(helper lines, call line) of a run of checks."""
+    # the class of the function, and the locals above the checks
     cls = func.semantic_parent if func.kind in (ci.CursorKind.CXX_METHOD, ci.CursorKind.CONSTRUCTOR) else None
     members = class_members(cls) if cls is not None else {}
     static = func.kind == ci.CursorKind.CXX_METHOD and func.is_static_method()
@@ -375,21 +380,23 @@ def build_helper(lines, first, last, func, path, runs, taken, index):
         if c.kind == ci.CursorKind.VAR_DECL and c.location.file and c.location.file.name == path \
                 and c.location.line < first_line and c.spelling != "checks":
             outer[c.spelling] = c
+    # the text of the helper, and the names its checks use
     body = convert_checks("\n".join(runs))
     code = re.sub(r"\bsizeof\b", "", layout.scan(body.split("\n"), "cpp") and
                   "\n".join(x[0] for x in layout.scan(body.split("\n"), "cpp")))
     args, signature, rewrites, used = [], [], [], set()
     uses_self = False
-    for name, start, end in names_in(code):
+    for name, _, _end in names_in(code):
         if name in used or name in inner or name in ("checks", "this"):
             continue
-        followed = code[end:].lstrip()[:1]
         if name in params or name in outer:
             used.add(name)
             c = params.get(name) or outer[name]
             args.append(name)
-            signature.append(f"{type_of(c, cls)}{'' if type_of(c, cls).endswith('&') else ' '}{name}".replace("& ", "&"))
+            kind_c = type_of(c, cls)
+            signature.append(f"{kind_c}{'' if kind_c.endswith('&') else ' '}{name}".replace("& ", "&"))
             continue
+        # a member of the class: a method or a field
         member = members.get(name)
         if member is None:
             continue
@@ -413,30 +420,34 @@ def build_helper(lines, first, last, func, path, runs, taken, index):
             continue
         else:
             used.add(name)
-            pname = name.rstrip("_") if name.endswith("_") and name.rstrip("_") not in {*params, *outer, *inner} else name
+            taken_names = {*params, *outer, *inner}
+            pname = name.rstrip("_") if name.endswith("_") and name.rstrip("_") not in taken_names else name
             rewrites.append((name, pname))
             args.append(name)
-            signature.append(f"{type_of(decl, cls)}{'' if type_of(decl, cls).endswith('&') else ' '}{pname}".replace("& ", "&"))
-    for name in args:  # the checks only read what they are given
+            kind_d = type_of(decl, cls)
+            signature.append(f"{kind_d}{'' if kind_d.endswith('&') else ' '}{pname}".replace("& ", "&"))
+    # the checks only read what they are given
+    for name in args:
         bare = name.rstrip("()")
         if re.search(rf"\b{bare}\b(?:\[[^\]]*\])*\s*(?:=(?!=)|\+=|-=|\*=|\+\+|--)|\b{bare}\.(?:push_back|emplace_back|"
                      rf"insert|erase|assign|resize|clear)\b|(?:\+\+|--)\s*{bare}\b", code):
             raise Hand(f"the checks change {bare}")
     if any("__" in x or "(unnamed" in x for x in signature):
         raise Hand("a type that cannot be named")
-    # the members of another object, the members of this by method, and `this`
-    for name, start, end in [(m.group(0), m.start(), m.end()) for m in IDENT.finditer(code)]:
+    # a private member of another object cannot be read by the helper
+    for name, start, _ in [(m.group(0), m.start(), m.end()) for m in IDENT.finditer(code)]:
         before = code[max(0, start - 2):start].rstrip(" ")
         if before.endswith((".", "->")) and name in members and members[name][0] == "field" \
                 and members[name][1] != "PUBLIC":
             raise Hand(f"the private member {name} of another object")
+    # the names of the members as the helper's parameters, the methods through `self`
     for old, new in rewrites:
         if old.endswith("()"):
             body = re.sub(rf"(?<![\w.>:]){re.escape(old)}", new, body)
         elif old != new:
             body = re.sub(rf"(?<![\w.>:])\b{old}\b(?!\s*\()", new, body)
     if cls is not None:
-        for name, (kind, access, is_static, decl) in members.items():
+        for name, (kind, _, is_static, _) in members.items():
             if kind == "method":
                 qual = f"{cls.spelling}::" if (static or is_static) else "self."
                 body = re.sub(rf"(?<![\w.>:]){name}\(", f"{qual}{name}(", body)
@@ -447,6 +458,7 @@ def build_helper(lines, first, last, func, path, runs, taken, index):
     if uses_self and not static and cls is not None:
         signature.insert(0, f"const {cls.type.spelling.replace('cora::', '')} &self")
         args.insert(0, "*this")
+    # the first run is aux_check_inputs, later ones aux_check_late; a repeated body shares its helper
     name = "aux_check_inputs" if index == 0 else "aux_check_late"
     sig = ", ".join(signature)
     key = re.sub(r"\s*\w+(?=[,)]|$)", "", sig)
@@ -458,6 +470,7 @@ def build_helper(lines, first, last, func, path, runs, taken, index):
         name = f"{'aux_check_inputs' if index == 0 else 'aux_check_late'}_{k}"
     taken[(name, key)] = None
     taken[(key, body)] = name
+    # the helper with its doc line
     doc = cls.spelling + "::" if cls is not None else ""
     helper = [f"/// Raises if the inputs of {doc}{func.spelling} are wrong.", f"void {name}({sig}) {{"]
     helper += [("" if x.strip() == "" else x) for x in body.split("\n")]
@@ -472,11 +485,13 @@ def process(path, commands, dry, stats):
     guards = [i for i, l in enumerate(lines) if GUARD.match(l) and lines[i - 1].strip() != "// check inputs"]
     if not guards:
         return
+    # the declarations come from the compiler's view of the file
     tu = ci.Index.create().parse(path, args=compile_args(path, commands), options=0)
     funcs = functions_of(tu, path)
     taken = {}
     edits, helpers = [], []
     main = next((i for i, l in enumerate(lines) if l == layout.MAIN_MARKER), None)
+    # one guarded function after the other: what the script cannot move is left for a hand edit
     for g in guards:
         e = next((k for k in range(g + 1, len(lines)) if lines[k].strip() == END), None)
         func = next((f for f, a, b in funcs if a <= g + 1 <= b), None)
@@ -510,9 +525,11 @@ def process(path, commands, dry, stats):
 
 def insert_helpers(lines, helpers):
     """The helpers at the end of the AUXILIARY section (made if the file has none)."""
+    # the helpers go above the main part, in a section of their own
     main = next(i for i, l in enumerate(lines) if l == layout.MAIN_MARKER)
     section = ["// Checks ".ljust(100, "-"), ""]
     aux = next((i for i, l in enumerate(lines) if l == layout.AUX_MARKER), None)
+    # a file without an AUXILIARY section gets one, with its anonymous namespace
     if aux is None:
         ns = max(i for i in range(main) if lines[i].startswith("namespace cora {"))
         new = ["", layout.AUX_MARKER, "", "namespace {", ""] + section + helpers + ["} // namespace", "", ""]
@@ -522,6 +539,7 @@ def insert_helpers(lines, helpers):
 
 
 def main():
+    # the build directory, the paths and whether to write
     ap = argparse.ArgumentParser()
     ap.add_argument("--build-dir", required=True)
     ap.add_argument("--dry", action="store_true")
@@ -531,6 +549,7 @@ def main():
         commands = {c["file"]: c for c in json.load(f)}
     names = subprocess.run(["git", "ls-files", *ns.paths], cwd=ROOT, capture_output=True, text=True,
                            check=True).stdout.split()
+    # every C++ file of the paths that the build compiles
     stats = {"moved": 0, "helpers": 0, "hand": []}
     for name in names:
         path = os.path.join(ROOT, name)

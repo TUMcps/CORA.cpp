@@ -2,7 +2,8 @@
 //
 // Every set class derives from it; code that needs only what it offers (a specification, a
 // plot, a simulation) takes any set. An operation has a public, non-virtual entry point here
-// that checks its input once (InputChecks, CORA_CHECK) and calls the class's protected
+// that checks its input once (InputChecks, an aux_check_inputs helper) and calls the class's
+// protected
 // `<operation>_impl`, which checks nothing: CORA's supportFunc and supportFunc_. Sets are
 // immutable values: an operation returns a new set. They run on every Tensor backend and
 // batch wherever the backend does; a point is (..., n), N points are (..., N, n) (#163).
@@ -291,7 +292,7 @@ inline std::ostream &operator<<(std::ostream &out, const ContSet &S) { return ou
 namespace detail {
 
 /// The refusal of project_high_dim(N, proj) for a set of dimension n; the entries of every set
-/// class that has the operation raise it with CORA_CHECK. `operation` names it in the message
+/// class that has the operation raise it. `operation` names it in the message
 /// (lift has the same checks).
 void check_project_high_dim(int64_t n, int64_t N, const std::vector<int64_t> &proj,
                             const char *operation = "project_high_dim");
