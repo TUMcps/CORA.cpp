@@ -1,0 +1,51 @@
+// reindex_vars - the reindex_vars of PolyLevelSet
+//
+// Syntax:
+//           res = P.reindex_vars(f);
+//
+// Inputs:
+//           f - a std::vector<int64_t>
+//
+// Outputs:
+//           res - a PolyLevelSet
+//
+// See also: poly_level_set
+
+// Authors:       Claude Opus 5.5
+// Written:       25-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
+#include "cora/cont_set/poly_level_set/poly_level_set.h"
+#include "cora/global/error.h"
+#include "global/format.h"
+
+#include <cstdint>
+#include <string>
+#include <utility>
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+PolyLevelSet PolyLevelSet::reindex_vars(const std::vector<int64_t> &f) const {
+    // factor k of the new system reads the old factor f[k]
+    Exponents R;
+    for (const std::vector<int> &col : R_) {
+        std::vector<int> e;
+        e.reserve(f.size());
+        for (const int64_t k : f) e.push_back(col[std::size_t(k)]);
+        R.push_back(std::move(e));
+    }
+    return {A_, b_, std::move(R), int64_t(f.size())};
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //
