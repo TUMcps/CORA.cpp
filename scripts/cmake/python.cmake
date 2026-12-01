@@ -74,7 +74,8 @@ if(python_ok)
                   "import sysconfig; print(sysconfig.get_config_var('EXT_SUFFIX'))"
                   OUTPUT_VARIABLE extension_suffix OUTPUT_STRIP_TRAILING_WHITESPACE)
   # the module, linked to the library, and to torch_python or the headers of pybind11
-  add_library(_cora MODULE "${CMAKE_SOURCE_DIR}/src/global/python/bindings.cpp")
+  file(GLOB binding_sources CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/global/python/bindings/*.cpp")
+  add_library(_cora MODULE "${CMAKE_SOURCE_DIR}/src/global/python/bindings.cpp" ${binding_sources})
   target_link_libraries(_cora PRIVATE cora Python3::Module)
   target_include_directories(_cora PRIVATE "${CMAKE_SOURCE_DIR}/src")
   if(python_torch)
