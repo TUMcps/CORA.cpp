@@ -29,6 +29,7 @@ if(CORACPP_VENV)
   # (requirements-vnncomp.txt).
   set(venv_min_python 3.10)
   set(venv "${CMAKE_SOURCE_DIR}/.venv")
+  # the interpreter inside the environment (Windows puts it under Scripts)
   if(WIN32)
     set(venv_python "${venv}/Scripts/python.exe")
   else()
@@ -39,6 +40,7 @@ if(CORACPP_VENV)
     message(STATUS "creating ${venv} with Python ${Python3_VERSION}")
     execute_process(COMMAND "${Python3_EXECUTABLE}" -m venv "${venv}" COMMAND_ERROR_IS_FATAL ANY)
   endif()
+  # an environment made earlier must be new enough as well
   execute_process(COMMAND "${venv_python}" -c "import platform; print(platform.python_version())"
                   OUTPUT_VARIABLE venv_python_version OUTPUT_STRIP_TRAILING_WHITESPACE
                   COMMAND_ERROR_IS_FATAL ANY)
