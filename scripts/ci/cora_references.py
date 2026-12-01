@@ -1,13 +1,16 @@
 """cora_references - the CORA files that cite papers, for the check that CORA.cpp ports them
 
+With --check, the exit code is 1 when scripts/ci/cora_references.txt differs from CORA.
+
 Syntax:
           python3 scripts/ci/cora_references.py <path of CORA> > scripts/ci/cora_references.txt
+          python3 scripts/ci/cora_references.py --check <path of CORA>
 
 Inputs:
           CORA - the root folder of the CORA checkout
 
 Outputs:
-          the paths (relative to CORA) of the .m files with a '% References:' block that has entries
+          the paths (relative to CORA) of the .m files with references, one per line
 
 See also: scripts/ci/layout.py
 """
@@ -24,8 +27,8 @@ import re
 import sys
 
 
-def main(cora):
-    """Print the paths, sorted, one per line."""
+def main(cora, check=False):
+    """Print the paths, sorted, one per line; with check, compare them with the stored list."""
     found = []
     # every .m file of CORA except the unit tests, kept when its block has entries
     for folder, _, files in os.walk(cora):
@@ -34,7 +37,18 @@ def main(cora):
             rel = os.path.relpath(full, cora)
             if name.endswith(".m") and "unitTests" not in rel and references_of(full):
                 found.append(rel)
-    print("\n".join(sorted(found)))
+
+    # print the list, or compare it with the stored one
+    text = "\n".join(sorted(found))
+    if not check:
+        print(text)
+        return 0
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cora_references.txt")) as handle:
+        stored = handle.read().strip()
+    if stored != text:
+        print("scripts/ci/cora_references.txt is out of date: regenerate it with cora_references.py")
+        return 1
+    return 0
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
@@ -56,6 +70,7 @@ def references_of(path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    args = [a for a in sys.argv[1:] if a != "--check"]
+    sys.exit(main(args[0], check="--check" in sys.argv))
 
 # ----------------------------------------  END OF CODE  ----------------------------------------- #
