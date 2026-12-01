@@ -14,7 +14,7 @@
 // CORA.cpp only: CORA has a default per function; CORA.cpp has one policy
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   21-November-2026
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #pragma once
@@ -188,6 +188,13 @@ inline constexpr double kGuardTimePoint = 1e-10; ///< CORA's tol: a time-point s
 inline constexpr double kGuardFlat = 1e-12;      ///< zonoGirard: CORA's bounds this close are one
 inline constexpr double kGuardSide =
     100 * std::numeric_limits<double>::epsilon(); ///< CORA's 100 eps: a center this close is inside
+
+// Conformance and identification ------------------------------------------------------------------
+
+inline constexpr double kConformRobustness = 1e-9; ///< CORA's cs.robustness: margin of containment
+inline constexpr double kSamplingMatch = 1e-6;     ///< CORA's tol: a test case's sampling time
+inline constexpr double kLevenbergStart = 1e-3;    ///< Levenberg-Marquardt: the first damping
+inline constexpr double kLevenbergStop = 1e-12; ///< Levenberg-Marquardt: a relative gain that stops
 
 // Geometry of zonotopes and pictures --------------------------------------------------------------
 

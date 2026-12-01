@@ -1,0 +1,98 @@
+// concat - trajectories of several objects as one, the shorter ones padded with NaN
+//
+// CORA keeps a test suite as an array of trajectory objects of their own lengths and pads the
+// shorter ones with NaN where it stacks them (priv_conform_white, computeOutputDev); here the
+// padding happens once, when the suite is built. The parts share the sampling time, the number of
+// realizations and the dimensions.
+//
+// Syntax:   Trajectory S = Trajectory::concat({T1, T2});
+// Inputs:   parts - the trajectories, at least one
+// Outputs:  S - all trajectories, the time vector of the longest
+// See also: Trajectory
+//
+// CORA.cpp only: CORA's arrays of trajectory objects are one batched object here
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cora/cont_dynamics/trajectory/trajectory.h"
+#include "cora/global/error.h"
+#include "cora/global/settings.h"
+#include "cora/global/tensor/tolerance.h"
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The array a padded with NaN along `axis` to `length` entries.
+Tensor aux_pad(const Tensor &a, int axis, int64_t length) {
+    const int64_t have = a.shape()[axis];
+    if (have >= length) return a;
+    std::vector<int64_t> shape = a.shape();
+    shape[std::size_t(axis)] = length - have;
+    return Tensor::concat({a, a.full_like(Shape(shape), std::numeric_limits<double>::quiet_NaN())},
+                          axis);
+}
+
+/// The arrays of one kind joined along the trajectories: each padded by the time points its
+/// trajectory lacks to the longest (K), arrays of one time point (initial states) left as they are.
+std::optional<Tensor> aux_join(const std::vector<Trajectory> &parts,
+                               const std::optional<Tensor> &(Trajectory::*get)() const noexcept,
+                               int axis, int64_t K, const char *what) {
+    const bool any = std::any_of(parts.begin(), parts.end(),
+                                 [&](const Trajectory &T) { return (T.*get)().has_value(); });
+    if (!any) return std::nullopt;
+    bool all_initial = true;
+    int64_t length = 0;
+    for (const Trajectory &T : parts) {
+        if (!(T.*get)())
+            CORA_FAIL(Error::wrong_value,
+                      std::string("concat: every part needs ") + what + " if one has it");
+        // the time points a part lacks to the longest are added to its own
+        const int64_t have = (T.*get)()->shape()[axis];
+        all_initial = all_initial && have == 1;
+        length = std::max(length, have + K - T.num_steps());
+    }
+    if (all_initial) length = 1;
+    std::vector<Tensor> padded;
+    padded.reserve(parts.size());
+    for (const Trajectory &T : parts) padded.push_back(aux_pad(*(T.*get)(), axis, length));
+    return Tensor::concat(padded, 0);
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+Trajectory Trajectory::concat(const std::vector<Trajectory> &parts) {
+    detail::Entry entry;
+    CORA_CHECK(!parts.empty(), Error::wrong_value,
+               [] { return std::string("concat: give at least one trajectory"); });
+    const Trajectory *longest = &parts.front();
+    for (const Trajectory &T : parts) {
+        CORA_CHECK(std::abs(T.time_step() - parts.front().time_step()) <= numerics::kSamplingMatch,
+                   Error::wrong_value,
+                   [] { return std::string("concat: the parts must share the sampling time"); });
+        if (T.num_steps() > longest->num_steps()) longest = &T;
+    }
+    const int64_t K = longest->num_steps();
+    // the time axis is 1 for the inputs and 2 for the states and outputs
+    std::optional<Tensor> u = aux_join(parts, &Trajectory::u, 1, K, "u");
+    std::optional<Tensor> x = aux_join(parts, &Trajectory::x, 2, K, "x");
+    std::optional<Tensor> y = aux_join(parts, &Trajectory::y, 2, K, "y");
+    return Trajectory(u, x, y, longest->t(), longest->time_step(), longest->name());
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

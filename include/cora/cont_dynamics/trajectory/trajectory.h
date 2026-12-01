@@ -1,0 +1,90 @@
+// trajectory - measured or simulated trajectories, as CORA's trajectory, batched
+//
+// One object holds M trajectories of K time points that share the time vector: the nominal inputs
+// u (M, K_u, m) with K_u = K or K - 1, the states x (M, S, K_x, n) with K_x = K or 1 (only the
+// initial state), and the outputs y (M, S, K, p), S realizations of each, which start from the same
+// state under the same input (CORA's n_s). A test suite of CORA (an array of trajectory) is one
+// object; trajectories of unequal length are joined by concat, which pads with NaN, and NaN entries
+// count as not measured. Every array is a Tensor, so a suite lives on any backend and device.
+//
+// Syntax:     Trajectory T(u, x, y, t);   Trajectory T(u, x, y, {}, dt, "name");
+//             Trajectory S = Trajectory::concat({T1, T2});
+// Operations: the constructor (trajectory.cpp), concat (concat.cpp), uniform_time_step
+//             (uniform_time_step.cpp), data_points (data_points.cpp)
+// See also:   cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h
+//
+// CORA: global/classes/@trajectory/trajectory.m
+// CORA authors: Laura Luetzow
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#pragma once
+
+#include "cora/global/tensor/tensor.h"
+
+#include <optional>
+#include <string>
+#include <vector>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+/// The data points of trajectories (CORA's getDataPoints), one per row: the states x (N, n), the
+/// successors x_next (N, n), the derivatives dx (N, n, by finite differences; empty unless asked)
+/// and the inputs u (N, m; empty without inputs).
+struct DataPoints {
+    Tensor x, x_next, dx, u;
+};
+
+class Trajectory {
+  public:
+    /// The trajectories from the arrays above; a rank lower than stated means one trajectory
+    /// (u (K_u, m)) or one trajectory and one realization (x and y (K, n)). The time vector t (K)
+    /// or the sampling time gives the times; with both, the time step is checked against t.
+    Trajectory(std::optional<Tensor> u, std::optional<Tensor> x, std::optional<Tensor> y,
+               std::vector<double> t = {}, std::optional<double> time_step = std::nullopt,
+               std::string name = "");
+
+    const std::optional<Tensor> &u() const noexcept { return u_; }
+    const std::optional<Tensor> &x() const noexcept { return x_; }
+    const std::optional<Tensor> &y() const noexcept { return y_; }
+    const std::vector<double> &t() const noexcept { return t_; }
+    /// The mean time step (CORA's dt).
+    double time_step() const noexcept { return time_step_; }
+    const std::string &name() const noexcept { return name_; }
+    /// Whether every time step equals time_step (CORA's constant_dt).
+    bool constant_time_step() const noexcept { return constant_; }
+    int64_t num_trajectories() const noexcept { return M_; } ///< M
+    int64_t num_samples() const noexcept { return S_; }      ///< S (CORA's n_s)
+    int64_t num_steps() const noexcept { return K_; }        ///< K (CORA's n_k)
+    /// The initial states (M, n): x at the first time point of the first realization.
+    Tensor initial_state() const;
+
+    /// The trajectories of all `parts` as one object, the shorter ones padded with NaN; the parts
+    /// share the sampling time and the dimensions.
+    static Trajectory concat(const std::vector<Trajectory> &parts);
+
+    /// The trajectories resampled at the multiples of time_step (default: the mean step) by linear
+    /// interpolation, extrapolated at the end (CORA's uniformTimeStepSize); unchanged if the steps
+    /// are uniform already.
+    Trajectory uniform_time_step(std::optional<double> time_step = std::nullopt) const;
+
+    /// The pairs of successive states with their inputs (CORA's getDataPoints); one realization
+    /// per trajectory. derivatives: also the derivatives by central differences.
+    DataPoints data_points(bool derivatives = true) const;
+
+  private:
+    std::optional<Tensor> u_, x_, y_;
+    std::vector<double> t_;
+    double time_step_ = 0;
+    std::string name_;
+    bool constant_ = true;
+    int64_t M_ = 0, S_ = 0, K_ = 0;
+};
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

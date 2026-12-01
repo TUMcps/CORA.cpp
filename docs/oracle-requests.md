@@ -954,3 +954,18 @@ zonotopes), `or` (CORALean's union has a slack row), `quadMap` (the error box ab
 `isIntersecting_`, `enclose`, `reduceConstraints`, `randPoint_` and the conversions to
 `conZonotope`, `ellipsoid` and `polytope`. `interval -> conPolyZono` is CORA.cpp's through the box's
 zonotope; CORALean's `Interval.conPolyZono` is the point `0` with the box as its error box.
+
+## Discrete-time linear systems, conformance and identification (PR "dyn/conform-identify", part of #213)
+
+CORA.cpp's `LinearSysDT` (`include/cora/cont_dynamics/linear_sys_dt/`) has the operations below;
+CORALean has their definitions, the oracle does not serve them. Until then the rows are oracle debt
+and their tests are property tests and comparisons with MATLAB CORA.
+
+| op (proposed) | CORALean definition (`src/CORALean/ContDynamics/`) | request fields | reply |
+|---|---|---|---|
+| `linearSysDT.computeGO` | `LinearSysDT.computeGOFloat` (`LinearSysDT/Operations/ComputeGOFloat.lean`; interval matrices, points at `nearest`) | `A`, `C`, `D` (matrices), `nk` | `A`, `C` (lists of `nk` matrices), `B`, `D` (`nk` lists of `nk` matrices, `j` inner) |
+| `linearSysDT.simulate` | `LinearSysDT.simulate` (`LinearSysDT/Operations/Simulate.lean`) | `A`, `B`, `c`, `C`, `D`, `k`, `x0`, `u` (matrix, a column per step) | `x`, `y` (matrices, a column per time point) |
+| `linearSysDT.reach` | `LinearSysDT.reach` (`LinearSysDT/Operations/Reach.lean`) with the float sets of the zonotope | `A`, `B`, `c`, `R0`, `U` (zonotopes), `uTrans` (a column per step), `K`, `zonotopeOrder` | `R` (list of zonotopes) |
+| `linearSys.linearSysDT` | `LinearSys.discretizeEnclosureFloat` (`LinearSys/...`: an enclosure of the exponential, not CORA's series) | `A`, `B`, `dt`, `eta` | `A`, `B` as interval matrices (a containment test, `*_enclosure`, not bit-exact: CORA.cpp takes one exponential) |
+| `linearSysDT.identify` (`dmd`) | `LinearSysDT.identify`, `identifyCandidate` (`LinearSysDT/Operations/Identify.lean`; real, the SVD as input) | `x`, `xNext`, `u` (matrices), `V`, `s`, `W` (the SVD), `dt` | `A`, `B`, `c` of the chosen rank, the errors of every rank |
+| `linearSysDT.isconformDyn` | `LinearSysDT.IsConformDyn`, `conformReach`, `nominalState` (`LinearSysDT/Definitions/IsConformDyn.lean`; a proposition) | a float check of the containment of the deviations in `conformReach` would be needed | `conform` (bool), the deviations |
