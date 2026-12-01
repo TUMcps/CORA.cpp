@@ -35,18 +35,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of HybridAutomaton::best_initial_location are wrong.
+void aux_check_inputs(const HybridAutomaton &self, const Tensor &x, double time_step) {
+    if (!(x.ndim() == 2 && x.shape()[1] == self.dim() && x.shape()[0] >= 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("best_initial_location: x must be (K, n)"));
+    if (!(time_step > 0))
+        CORA_FAIL(Error::wrong_value, std::string("best_initial_location: time_step must be > 0"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 int64_t HybridAutomaton::best_initial_location(const Tensor &x, double time_step,
                                                const std::optional<Tensor> &u) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(x.ndim() == 2 && x.shape()[1] == dim() && x.shape()[0] >= 1,
-               Error::dimension_mismatch,
-               [] { return std::string("best_initial_location: x must be (K, n)"); });
-    CORA_CHECK(time_step > 0, Error::wrong_value,
-               [] { return std::string("best_initial_location: time_step must be > 0"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, x, time_step);
 
     const int64_t K = x.shape()[0];
     const Tensor x0 = x.slice(0, 0, 1).squeeze(0);

@@ -54,67 +54,68 @@ struct Pending {
 
 // The checks --------------------------------------------------------------------------------------
 
+/// Raises if the inputs of aux_validate are wrong.
+void aux_check_inputs(const HybridAutomaton &HA, const HybridReachProblem &p,
+                      const alg::HybridStandard &a, const std::vector<HybridSpecification> &specs) {
+    const int64_t n = HA.dim(), count = int64_t(HA.locations().size());
+    // exactly one initial set, of the dimension, and the algorithm that goes with its class
+    if (!(p.initial_set.has_value() != p.initial_poly_set.has_value()))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("reach: the problem needs exactly one of initial_set and "
+                              "initial_poly_set"));
+    if (!(p.initial_poly_set
+              ? p.initial_poly_set->dim() == n
+              : (p.initial_set->center().expand_dims(-1).shape() == std::vector<int64_t>({n, 1}) &&
+                 p.initial_set->generators().matrix_transpose().ndim() == 2)))
+        CORA_FAIL(Error::wrong_value,
+                  "reach: the initial set must be one set of the dimension " + std::to_string(n));
+    // the algorithm goes with the class of the initial set
+    if (!(!a.polynomialization || p.initial_poly_set.has_value()))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("reach: polynomialization = true needs initial_poly_set (the "
+                              "polynomial zonotope alg \"poly\" starts from one)"));
+    if (!(p.start_location >= 0 && p.start_location < count))
+        CORA_FAIL(Error::wrong_value, "reach: start_location must be a location from 0 to " +
+                                          std::to_string(count - 1) + ", got " +
+                                          std::to_string(p.start_location));
+    if (!(std::isfinite(p.t_start) && std::isfinite(p.t_final) && p.t_final > p.t_start))
+        CORA_FAIL(Error::wrong_value, "reach: t_final must be finite and after t_start, got " +
+                                          std::to_string(p.t_start) + " and " +
+                                          std::to_string(p.t_final));
+    // one input set for all locations or one each, of the columns of each B
+    const std::size_t inputs = p.input_set.size();
+    if (!(inputs <= 1 || inputs == std::size_t(count)))
+        CORA_FAIL(Error::wrong_value,
+                  "reach: input_set must hold none, one, or one per location (" +
+                      std::to_string(count) + "), got " + std::to_string(inputs));
+    for (std::size_t i = 0; i < std::size_t(count) && inputs > 0; ++i) {
+        const Zonotope &U = p.input_set[inputs == 1 ? 0 : i];
+        if (!(U.center().ndim() == 1 && U.dim() == HA.locations()[i].input_dim()))
+            CORA_FAIL(Error::dimension_mismatch,
+                      "reach: the input set of location " + std::to_string(i) +
+                          " must have the dimension " +
+                          std::to_string(HA.locations()[i].input_dim()) +
+                          " of the columns of its B, got " + std::to_string(U.dim()));
+    }
+    // the step sizes, and the locations the specifications name
+    if (!(a.time_step.size() == 1 || a.time_step.size() == std::size_t(count)))
+        CORA_FAIL(Error::wrong_value,
+                  "reach: time_step must hold one step size or one per location (" +
+                      std::to_string(count) + "), got " + std::to_string(a.time_step.size()));
+    for (const HybridSpecification &s : specs)
+        for (int64_t loc : s.locations)
+            if (!(loc >= 0 && loc < count))
+                CORA_FAIL(Error::wrong_value, "reach: a specification names the location " +
+                                                  std::to_string(loc) + ", but there are " +
+                                                  std::to_string(count));
+}
+
 /// The checks of the problem, the algorithm and the specifications against the automaton.
 void aux_validate(const HybridAutomaton &HA, const HybridReachProblem &p,
                   const alg::HybridStandard &a, const std::vector<HybridSpecification> &specs) {
-    detail::Validation checks; // ---
-    const int64_t n = HA.dim(), count = int64_t(HA.locations().size());
-    // exactly one initial set, of the dimension, and the algorithm that goes with its class
-    CORA_CHECK(p.initial_set.has_value() != p.initial_poly_set.has_value(), Error::wrong_value, [] {
-        return std::string("reach: the problem needs exactly one of initial_set and "
-                           "initial_poly_set");
-    });
-    CORA_CHECK(
-        p.initial_poly_set
-            ? p.initial_poly_set->dim() == n
-            : (p.initial_set->center().expand_dims(-1).shape() == std::vector<int64_t>({n, 1}) &&
-               p.initial_set->generators().matrix_transpose().ndim() == 2),
-        Error::wrong_value, [&] {
-            return "reach: the initial set must be one set of the dimension " + std::to_string(n);
-        });
-    // the algorithm goes with the class of the initial set
-    CORA_CHECK(!a.polynomialization || p.initial_poly_set.has_value(), Error::wrong_value, [] {
-        return std::string("reach: polynomialization = true needs initial_poly_set (the "
-                           "polynomial zonotope alg \"poly\" starts from one)");
-    });
-    CORA_CHECK(p.start_location >= 0 && p.start_location < count, Error::wrong_value, [&] {
-        return "reach: start_location must be a location from 0 to " + std::to_string(count - 1) +
-               ", got " + std::to_string(p.start_location);
-    });
-    CORA_CHECK(std::isfinite(p.t_start) && std::isfinite(p.t_final) && p.t_final > p.t_start,
-               Error::wrong_value, [&] {
-                   return "reach: t_final must be finite and after t_start, got " +
-                          std::to_string(p.t_start) + " and " + std::to_string(p.t_final);
-               });
-    // one input set for all locations or one each, of the columns of each B
-    const std::size_t inputs = p.input_set.size();
-    CORA_CHECK(inputs <= 1 || inputs == std::size_t(count), Error::wrong_value, [&] {
-        return "reach: input_set must hold none, one, or one per location (" +
-               std::to_string(count) + "), got " + std::to_string(inputs);
-    });
-    for (std::size_t i = 0; i < std::size_t(count) && inputs > 0; ++i) {
-        const Zonotope &U = p.input_set[inputs == 1 ? 0 : i];
-        CORA_CHECK(U.center().ndim() == 1 && U.dim() == HA.locations()[i].input_dim(),
-                   Error::dimension_mismatch, [&] {
-                       return "reach: the input set of location " + std::to_string(i) +
-                              " must have the dimension " +
-                              std::to_string(HA.locations()[i].input_dim()) +
-                              " of the columns of its B, got " + std::to_string(U.dim());
-                   });
-    }
-    // the step sizes, and the locations the specifications name
-    CORA_CHECK(a.time_step.size() == 1 || a.time_step.size() == std::size_t(count),
-               Error::wrong_value, [&] {
-                   return "reach: time_step must hold one step size or one per location (" +
-                          std::to_string(count) + "), got " + std::to_string(a.time_step.size());
-               });
-    for (const HybridSpecification &s : specs)
-        for (int64_t loc : s.locations)
-            CORA_CHECK(loc >= 0 && loc < count, Error::wrong_value, [&] {
-                return "reach: a specification names the location " + std::to_string(loc) +
-                       ", but there are " + std::to_string(count);
-            });
-    // end of input checks ---
+    // check inputs
+    Validation checks;
+    if (checks.on()) aux_check_inputs(HA, p, a, specs);
 }
 
 // The specifications per location -----------------------------------------------------------------
@@ -138,13 +139,14 @@ std::vector<Specification> aux_specs_of(const std::vector<HybridSpecification> &
 HybridReachSet HybridAutomaton::reach(const HybridReachProblem &problem,
                                       const alg::HybridReach &alg,
                                       const std::vector<HybridSpecification> &specs) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const auto &a = std::get<alg::HybridStandard>(alg);
     if (checks.on()) {
         a.validate();
         aux_validate(*this, problem, a, specs);
     }
-    // end of input checks ---
 
     HybridReachSet out;
     std::deque<Pending> queue{

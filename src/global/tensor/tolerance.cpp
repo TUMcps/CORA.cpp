@@ -71,19 +71,6 @@ void check_tol(Tol tol, DType dtype, const char *operation) {
 
 void check_tol(Tol tol, const char *operation) { check_tol(tol, DType::float64, operation); }
 
-double resolve_tol(const InputChecks &checks, Tol tol, DType dtype, const char *operation) {
-    const double resolved = resolve_tol(tol, dtype);
-    // NaN fails the comparison too
-    if (checks.on() && !(resolved >= 0))
-        CORA_FAIL(Error::wrong_value, std::string(operation) + ": tol must be nonnegative, got " +
-                                          std::to_string(resolved));
-    return resolved;
-}
-
-double resolve_tol(const InputChecks &checks, Tol tol, const char *operation) {
-    return resolve_tol(checks, tol, DType::float64, operation);
-}
-
 ToleranceScope::ToleranceScope(double tol) noexcept : previous_(aux_scope) { aux_scope = tol; }
 
 ToleranceScope::~ToleranceScope() { aux_scope = previous_; }

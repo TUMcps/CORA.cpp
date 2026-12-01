@@ -37,18 +37,25 @@ namespace {
 /// CORALean's `absolute`: `maximum a (-a)`, so that |0| is -0.
 double aux_absolute(double a) { return a <= -a ? -a : a; }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of SparseMatrix::quad_bound_up are wrong.
+void aux_check_inputs(int64_t rows, int64_t cols) {
+    if (!(rows == cols))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "SparseMatrix::quad_bound_up: a square matrix is needed, got " +
+                      std::to_string(rows) + " x " + std::to_string(cols));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 double SparseMatrix::quad_bound_up() const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(rows_ == cols_, Error::dimension_mismatch, [&] {
-        return "SparseMatrix::quad_bound_up: a square matrix is needed, got " +
-               std::to_string(rows_) + " x " + std::to_string(cols_);
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(rows_, cols_);
 
     const SparseMatrix T = transpose();
     double bound = 0.0;

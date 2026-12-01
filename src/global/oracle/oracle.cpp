@@ -162,6 +162,13 @@ std::string aux_read_line(Process &oracle) {
     return line;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of set_default_dtype are wrong.
+void aux_check_inputs(const std::string &spec) {
+    if (!(aux_known(spec))) CORA_FAIL(Error::wrong_value, aux_unknown(spec));
+}
+
 } // namespace
 
 
@@ -170,9 +177,9 @@ std::string aux_read_line(Process &oracle) {
 // Dtype -----------------------------------------------------------------------------------
 
 void set_default_dtype(const std::string &spec) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(aux_known(spec), Error::wrong_value, [&] { return aux_unknown(spec); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(spec);
 
     std::lock_guard<std::mutex> lock(default_mutex);
     default_dtype = spec;
@@ -185,9 +192,9 @@ std::string dtype() {
 }
 
 DTypeScope::DTypeScope(const std::string &spec) : dtype_(spec), previous_(scoped_dtype) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(aux_known(spec), Error::wrong_value, [&] { return aux_unknown(spec); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(spec);
 
     if (spec == "nearest")
         warn("CORA:lean", "the dtype 'nearest' rounds to nearest without any guarantee; use it "
