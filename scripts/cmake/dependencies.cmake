@@ -25,8 +25,9 @@ endif()
 find_package(OpenMP COMPONENTS CXX)  # optional: Apple's clang has none without libomp
 if(CORACPP_VENV)
   # The virtual environment of the project: created once, filled from the requirements, and the
-  # Python that the rest of the configuration uses.
-  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  # Python that the rest of the configuration uses. 3.10 is the oldest Python of onnx==1.21.0
+  # (requirements-vnncomp.txt).
+  set(venv_min_python 3.10)
   set(venv "${CMAKE_SOURCE_DIR}/.venv")
   if(WIN32)
     set(venv_python "${venv}/Scripts/python.exe")
@@ -34,8 +35,16 @@ if(CORACPP_VENV)
     set(venv_python "${venv}/bin/python")
   endif()
   if(NOT EXISTS "${venv_python}")
-    message(STATUS "creating ${venv}")
+    find_package(Python3 ${venv_min_python} REQUIRED COMPONENTS Interpreter)
+    message(STATUS "creating ${venv} with Python ${Python3_VERSION}")
     execute_process(COMMAND "${Python3_EXECUTABLE}" -m venv "${venv}" COMMAND_ERROR_IS_FATAL ANY)
+  endif()
+  execute_process(COMMAND "${venv_python}" -c "import platform; print(platform.python_version())"
+                  OUTPUT_VARIABLE venv_python_version OUTPUT_STRIP_TRAILING_WHITESPACE
+                  COMMAND_ERROR_IS_FATAL ANY)
+  if(venv_python_version VERSION_LESS venv_min_python)
+    message(FATAL_ERROR "${venv} has Python ${venv_python_version}; the requirements need ${venv_min_python} "
+                        "or newer. Delete ${venv} and configure with -DPython3_EXECUTABLE=<a newer python>.")
   endif()
   message(STATUS "installing ${CORACPP_VENV_REQUIREMENTS} into ${venv}")
   execute_process(COMMAND "${venv_python}" -m pip install -q -r "${CMAKE_SOURCE_DIR}/${CORACPP_VENV_REQUIREMENTS}"
