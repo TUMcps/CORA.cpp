@@ -46,9 +46,16 @@ if(CORACPP_VENV)
     message(FATAL_ERROR "${venv} has Python ${venv_python_version}; the requirements need ${venv_min_python} "
                         "or newer. Delete ${venv} and configure with -DPython3_EXECUTABLE=<a newer python>.")
   endif()
+  file(STRINGS "${CMAKE_SOURCE_DIR}/${CORACPP_VENV_REQUIREMENTS}" venv_torch REGEX "^torch")
+  if(venv_torch)
+    # torch from the PyTorch index alone: pip takes the highest version over all indexes, and on
+    # Windows PyPI's newer torch is a CPU build
+    message(STATUS "installing torch from ${CORACPP_VENV_TORCH_INDEX} into ${venv}")
+    execute_process(COMMAND "${venv_python}" -m pip install -q torch --index-url "${CORACPP_VENV_TORCH_INDEX}"
+                    COMMAND_ERROR_IS_FATAL ANY)
+  endif()
   message(STATUS "installing ${CORACPP_VENV_REQUIREMENTS} into ${venv}")
   execute_process(COMMAND "${venv_python}" -m pip install -q -r "${CMAKE_SOURCE_DIR}/${CORACPP_VENV_REQUIREMENTS}"
-                          --extra-index-url "${CORACPP_VENV_TORCH_INDEX}"
                   COMMAND_ERROR_IS_FATAL ANY)
   unset(Python3_EXECUTABLE CACHE)
   set(Python3_EXECUTABLE "${venv_python}")
