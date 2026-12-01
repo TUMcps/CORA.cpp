@@ -145,11 +145,11 @@ class LinearSys {
     };
 
     // Data ----------------------------------------------------------------------------------------
-    Tensor A_; ///< undefined for a sparse system
-    std::shared_ptr<const SparseMatrix> A_sparse_;
-    std::shared_ptr<DenseA> dense_A_;
-    std::optional<Tensor> B_;
-    std::optional<Tensor> C_;
+    Tensor A_; ///< the state matrix (n, n); undefined for a sparse system
+    std::shared_ptr<const SparseMatrix> A_sparse_; ///< the sparse A; null for a dense system
+    std::shared_ptr<DenseA> dense_A_;              ///< the dense A of a sparse system, once formed
+    std::optional<Tensor> B_; ///< the input matrix (n, m); none for an autonomous system
+    std::optional<Tensor> C_; ///< the output matrix (p, n); none: the identity
 
   public:
     // Construction --------------------------------------------------------------------------------

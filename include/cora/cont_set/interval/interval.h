@@ -54,9 +54,9 @@ class Zonotope;
 class Interval : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
-    Tensor inf_;
-    Tensor sup_;
-    int elem_rank_ = 1;
+    Tensor inf_;        ///< the lower bounds (batch..., elem...)
+    Tensor sup_;        ///< the upper bounds (batch..., elem...)
+    int elem_rank_ = 1; ///< the element dims: 1 a vector box, 2 an interval matrix
 
   public:
     static constexpr ClassId kClassId = ClassId::interval;

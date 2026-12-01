@@ -89,11 +89,11 @@ class ZonoBundle;
 class PolyZonotope : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
-    Tensor c_;
-    Tensor G_;
-    Tensor GI_;
-    Exponents E_;
-    std::vector<int64_t> id_;
+    Tensor c_;                ///< the center (n)
+    Tensor G_;                ///< the dependent generators (h, n), one per row
+    Tensor GI_;               ///< the independent generators (q, n), one per row
+    Exponents E_;             ///< the exponents of the factors in every dependent generator
+    std::vector<int64_t> id_; ///< the identifiers of the factors
 
   public:
     static constexpr ClassId kClassId = ClassId::poly_zonotope;

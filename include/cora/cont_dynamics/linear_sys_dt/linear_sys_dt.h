@@ -53,15 +53,15 @@ class LinearARX;
 class LinearSysDT {
   private:
     // Data ----------------------------------------------------------------------------------------
-    Tensor A_;
-    std::optional<Tensor> B_;
-    std::optional<Tensor> c_;
-    std::optional<Tensor> C_;
-    std::optional<Tensor> D_;
-    std::optional<Tensor> k_;
-    std::optional<Tensor> E_;
-    std::optional<Tensor> F_;
-    double time_step_;
+    Tensor A_;                ///< the state matrix (n, n)
+    std::optional<Tensor> B_; ///< the input matrix (n, m); none without inputs
+    std::optional<Tensor> c_; ///< the constant offset of the state (n); none: zero
+    std::optional<Tensor> C_; ///< the output matrix (p, n); none: the identity
+    std::optional<Tensor> D_; ///< the feedthrough matrix (p, m); none: zero
+    std::optional<Tensor> k_; ///< the constant offset of the output (p); none: zero
+    std::optional<Tensor> E_; ///< the disturbance matrix (n, r); none: no disturbance
+    std::optional<Tensor> F_; ///< the noise matrix (p, s); none: no noise
+    double time_step_;        ///< the sampling time
 
   public:
     // Construction --------------------------------------------------------------------------------

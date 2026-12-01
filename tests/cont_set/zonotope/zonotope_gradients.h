@@ -100,7 +100,6 @@ inline std::vector<torch::Tensor> random_zonotope_rows(int64_t n, int64_t m) {
 }
 
 /// The center and generators of a zonotope, as the outputs of a function.
-
 inline Inputs parts(const cora::Zonotope &Z) { return {Z.center(), Z.generators()}; }
 
 } // namespace test

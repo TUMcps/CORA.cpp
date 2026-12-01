@@ -60,11 +60,11 @@ class PolyZonotope;
 class Polytope : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
-    Tensor A_;
-    Tensor b_;
-    Tensor Ae_;
-    Tensor be_;
-    Tensor V_;
+    Tensor A_;  ///< the inequality rows A x <= b, A (..., m, n); undefined for a vertex polytope
+    Tensor b_;  ///< the offsets b (..., m)
+    Tensor Ae_; ///< the equality rows Ae x = be, Ae (..., k, n)
+    Tensor be_; ///< the equality offsets be (..., k)
+    Tensor V_;  ///< the vertices (..., p, n), one per row; undefined for a halfspace polytope
 
   public:
     static constexpr ClassId kClassId = ClassId::polytope;

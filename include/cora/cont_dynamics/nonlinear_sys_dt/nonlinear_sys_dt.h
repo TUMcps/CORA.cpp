@@ -45,9 +45,9 @@ namespace cora {
 class NonlinearSysDT {
   private:
     // Data ----------------------------------------------------------------------------------------
-    NonlinearSys state_;
-    NonlinearSys output_;
-    double time_step_;
+    NonlinearSys state_;  ///< the dynamics f of the states, as a NonlinearSys
+    NonlinearSys output_; ///< the output equation g, as a NonlinearSys
+    double time_step_;    ///< the sampling time
 
   public:
     // Construction --------------------------------------------------------------------------------

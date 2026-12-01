@@ -62,10 +62,10 @@ struct LinParamStep {
 class LinParamSys {
   private:
     // Data ----------------------------------------------------------------------------------------
-    Zonotope A_;
-    std::optional<Tensor> B_;
-    Tensor c_;
-    ParamType type_;
+    Zonotope A_;              ///< the matrix zonotope of the possible system matrices (n, n)
+    std::optional<Tensor> B_; ///< the input matrix (n, m); none without inputs
+    Tensor c_;                ///< the constant offset (n)
+    ParamType type_; ///< whether a matrix of the set is constant over time or changes arbitrarily
 
   public:
     // Construction --------------------------------------------------------------------------------

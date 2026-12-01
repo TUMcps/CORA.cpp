@@ -48,8 +48,9 @@ namespace cora {
 class Polygon : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
-    std::vector<Polytope> pieces_;
-    Tensor like_; // (0, 2), of the pieces' backend and dtype: what new tensors are made like
+    std::vector<Polytope> pieces_; ///< the convex pieces whose union is the polygon
+    Tensor
+        like_; ///< a (0, 2) tensor of the pieces' backend and dtype: what new tensors are made like
 
   public:
     static constexpr ClassId kClassId = ClassId::polygon;

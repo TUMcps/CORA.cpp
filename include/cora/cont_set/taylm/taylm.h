@@ -57,11 +57,11 @@ class Taylm {
 
   private:
     // Data ----------------------------------------------------------------------------------------
-    int64_t vars_;
-    int max_order_;
-    std::map<Monomial, double> terms_;
-    double rem_lo_ = 0;
-    double rem_hi_ = 0;
+    int64_t vars_;                     ///< the number of variables a_1..a_k
+    int max_order_;                    ///< the highest degree of the polynomial
+    std::map<Monomial, double> terms_; ///< the coefficient of every monomial
+    double rem_lo_ = 0;                ///< the lower bound of the remainder interval
+    double rem_hi_ = 0;                ///< the upper bound of the remainder interval
 
   public:
     /// CORA's default for the degree of the polynomial part.

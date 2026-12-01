@@ -34,9 +34,9 @@ namespace cora {
 class LinearReset {
   private:
     // Data ----------------------------------------------------------------------------------------
-    Tensor A_;
-    std::optional<Tensor> B_;
-    std::optional<Tensor> c_;
+    Tensor A_;                ///< the state matrix of the reset x+ = A x + B u + c
+    std::optional<Tensor> B_; ///< the input matrix; none without inputs
+    std::optional<Tensor> c_; ///< the constant offset; none: zero
 
   public:
     // Construction --------------------------------------------------------------------------------

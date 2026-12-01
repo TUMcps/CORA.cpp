@@ -53,8 +53,8 @@ namespace cora {
 class ConPolyZono : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
-    PolyZonotope poly_;
-    PolyLevelSet cons_;
+    PolyZonotope poly_; ///< the polynomial zonotope before the constraints
+    PolyLevelSet cons_; ///< the polynomial constraints on its dependent factors
 
   public:
     static constexpr ClassId kClassId = ClassId::con_poly_zono;

@@ -56,9 +56,9 @@ class PolyZonotope;
 class Ellipsoid : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
-    Tensor Q_;
-    Tensor q_;
-    double tol_;
+    Tensor Q_;   ///< the shape matrix (batch..., n, n), symmetric and positive semidefinite
+    Tensor q_;   ///< the center (batch..., n)
+    double tol_; ///< the tolerance of the object (CORA's TOL) for the symmetry and rank decisions
 
   public:
     static constexpr ClassId kClassId = ClassId::ellipsoid;

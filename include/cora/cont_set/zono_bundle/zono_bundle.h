@@ -57,7 +57,7 @@ class Polytope;
 class ZonoBundle : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
-    std::vector<Zonotope> Z_;
+    std::vector<Zonotope> Z_; ///< the zonotopes whose intersection is the set
 
   public:
     static constexpr ClassId kClassId = ClassId::zono_bundle;

@@ -47,11 +47,11 @@ using Flow = std::variant<LinearSys, LinParamSys, NonlinearSys>;
 class Location {
   private:
     // Data ----------------------------------------------------------------------------------------
-    std::string name_;
-    Region invariant_;
-    std::vector<Transition> transitions_;
-    Flow flow_;
-    Tensor c_;
+    std::string name_;                    ///< the name of the location
+    Region invariant_;                    ///< the region in which the system may stay
+    std::vector<Transition> transitions_; ///< the transitions that leave the location
+    Flow flow_;                           ///< the continuous dynamics
+    Tensor c_;                            ///< the constant offset of the flow (n)
 
   public:
     // Construction --------------------------------------------------------------------------------

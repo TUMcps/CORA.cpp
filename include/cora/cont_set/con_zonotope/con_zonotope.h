@@ -57,9 +57,9 @@ class ZonoBundle;
 class ConZonotope : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
-    Tensor c_;
-    Tensor G_;
-    Polytope F_;
+    Tensor c_;   ///< the center (batch..., n)
+    Tensor G_;   ///< the generators (batch..., m, n), one per row
+    Polytope F_; ///< the factor polytope: the constraints A x = b on the factors
 
   public:
     static constexpr ClassId kClassId = ClassId::con_zonotope;

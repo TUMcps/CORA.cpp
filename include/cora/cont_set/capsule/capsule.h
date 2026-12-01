@@ -55,9 +55,9 @@ class Rng;
 class Capsule : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
-    Tensor c_;
-    Tensor g_;
-    Tensor r_;
+    Tensor c_; ///< the center (batch..., n)
+    Tensor g_; ///< the generator: the segment runs from c - g to c + g (batch..., n)
+    Tensor r_; ///< the radius around the segment (batch...), nonnegative
 
   public:
     static constexpr ClassId kClassId = ClassId::capsule;

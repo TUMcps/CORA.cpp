@@ -102,10 +102,11 @@ struct VerifySplit {
 class NeurNetContrSys {
   private:
     // Data ----------------------------------------------------------------------------------------
-    NonlinearSys plant_;
-    NeuralNetwork nn_;
-    double dt_;
-    NonlinearSys closed_loop_;
+    NonlinearSys plant_;       ///< the plant x' = f(x, u)
+    NeuralNetwork nn_;         ///< the network that gives the first inputs of the plant
+    double dt_;                ///< the control period: the network output is held over it
+    NonlinearSys closed_loop_; ///< the plant extended by the held network outputs as states with
+                               ///< zero derivative
 
   public:
     // Construction --------------------------------------------------------------------------------

@@ -40,11 +40,11 @@ namespace cora {
 class NonlinearARX {
   private:
     // Data ----------------------------------------------------------------------------------------
-    InputDynamics fun_;
-    NonlinearSys f_;
-    int64_t m_;
-    int64_t p_;
-    double time_step_;
+    InputDynamics fun_; ///< the function f of the window and the inputs, as given
+    NonlinearSys f_;    ///< f as a NonlinearSys of q components over the window and the inputs
+    int64_t m_;         ///< the number of inputs
+    int64_t p_;         ///< the order: the number of past time points
+    double time_step_;  ///< the sampling time
 
   public:
     // Construction --------------------------------------------------------------------------------

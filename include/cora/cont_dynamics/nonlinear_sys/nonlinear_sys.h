@@ -106,11 +106,13 @@ class NonlinearSys {
     struct ThirdOrder; // the third-order tensor, derived once on first use (nonlinear_sys.cpp)
 
     // Data ----------------------------------------------------------------------------------------
-    int64_t n_;
-    int64_t m_;
-    int64_t r_;
-    std::vector<Expr> f_, jacobian_, hessian_; ///< row-major over (i, j) and (i, j, k)
-    std::shared_ptr<ThirdOrder> third_;
+    int64_t n_;                  ///< the number of states
+    int64_t m_;                  ///< the number of inputs
+    int64_t r_;                  ///< the number of components of f (the rows of the derivatives)
+    std::vector<Expr> f_;        ///< the dynamics, one expression per component
+    std::vector<Expr> jacobian_; ///< the Jacobian, row-major over (i, j)
+    std::vector<Expr> hessian_;  ///< the Hessians, row-major over (i, j, k)
+    std::shared_ptr<ThirdOrder> third_; ///< the third-order derivatives, derived on first use
 
   public:
     // Construction --------------------------------------------------------------------------------

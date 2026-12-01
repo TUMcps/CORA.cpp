@@ -51,8 +51,8 @@ enum class CompOp { le, lt, eq };
 class LevelSet : public detail::DimensionSet {
   private:
     // Data ----------------------------------------------------------------------------------------
-    std::vector<Expr> eq_;
-    std::vector<CompOp> ops_;
+    std::vector<Expr> eq_;    ///< the functions f_i of the constraints f_i(x) compared with 0
+    std::vector<CompOp> ops_; ///< the comparison of each function: <=, < or ==
     std::vector<std::vector<Expr>> grad_; ///< grad_[i][j] = d f_i / d x_j
 
   public:

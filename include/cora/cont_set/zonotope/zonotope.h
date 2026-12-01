@@ -60,9 +60,9 @@ class PolyZonotope;
 class Zonotope : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
-    Tensor c_;
-    Tensor G_;
-    int64_t elem_rank_ = 1;
+    Tensor c_;              ///< the center (batch..., elem...)
+    Tensor G_;              ///< the generators (batch..., h, elem...), one per row
+    int64_t elem_rank_ = 1; ///< the element dims: 1 a vector zonotope, 2 a matrix zonotope
 
   public:
     static constexpr ClassId kClassId = ClassId::zonotope;

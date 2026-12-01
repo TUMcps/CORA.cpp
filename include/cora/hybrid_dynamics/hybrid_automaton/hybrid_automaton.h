@@ -97,8 +97,8 @@ struct HybridSimulationProblem {
 class HybridAutomaton {
   private:
     // Data ----------------------------------------------------------------------------------------
-    std::string name_;
-    std::vector<Location> locations_;
+    std::string name_;                ///< the name of the automaton
+    std::vector<Location> locations_; ///< the locations
 
   public:
     // Construction --------------------------------------------------------------------------------

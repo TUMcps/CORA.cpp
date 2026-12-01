@@ -50,17 +50,17 @@ struct DataPoints {
 class Trajectory {
   private:
     // Data ----------------------------------------------------------------------------------------
-    std::optional<Tensor> u_;
-    std::optional<Tensor> x_;
-    std::optional<Tensor> y_;
-    std::optional<Tensor> locations_;
-    std::vector<double> t_;
-    double time_step_ = 0;
-    std::string name_;
-    bool constant_ = true;
-    int64_t M_ = 0;
-    int64_t S_ = 0;
-    int64_t K_ = 0;
+    std::optional<Tensor> u_;         ///< the nominal inputs (M, K_u, m); none without inputs
+    std::optional<Tensor> x_;         ///< the states (M, S, K_x, n)
+    std::optional<Tensor> y_;         ///< the outputs (M, S, K, p)
+    std::optional<Tensor> locations_; ///< the location of every point (M, K); none unless hybrid
+    std::vector<double> t_;           ///< the time vector that the trajectories share (K)
+    double time_step_ = 0;            ///< the sampling time; 0 if the times are not equidistant
+    std::string name_;                ///< the name of the trajectories
+    bool constant_ = true;            ///< whether every time step equals time_step
+    int64_t M_ = 0;                   ///< the number of trajectories
+    int64_t S_ = 0;                   ///< the realizations of each trajectory (CORA's n_s)
+    int64_t K_ = 0;                   ///< the number of time points
 
   public:
     // Construction --------------------------------------------------------------------------------

@@ -40,10 +40,10 @@ namespace cora {
 class PolyLevelSet {
   private:
     // Data ----------------------------------------------------------------------------------------
-    Tensor A_;
-    Tensor b_;
-    Exponents R_;
-    int64_t p_;
+    Tensor A_;    ///< the coefficients of the monomials (m, q), one row per equation
+    Tensor b_;    ///< the right-hand sides (m)
+    Exponents R_; ///< the exponents of the monomials, one column of p entries each
+    int64_t p_;   ///< the number of factors
 
   public:
     // Construction --------------------------------------------------------------------------------

@@ -43,9 +43,9 @@ namespace cora {
 class LinearARX {
   private:
     // Data ----------------------------------------------------------------------------------------
-    Tensor A_bar_;
-    Tensor B_bar_;
-    double time_step_;
+    Tensor A_bar_;     ///< the output matrices A_1..A_p (p, q, q)
+    Tensor B_bar_;     ///< the input matrices B_0..B_p (p + 1, q, m)
+    double time_step_; ///< the sampling time
 
   public:
     // Construction --------------------------------------------------------------------------------
