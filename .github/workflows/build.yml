@@ -86,13 +86,19 @@ jobs:
         with:
           path: build/${{ inputs.preset }}/coralean
           key: coralean-${{ hashFiles('scripts/coralean.cmake') }}
+      # Ninja on Linux and macOS: CMake's top-level Makefile is .NOTPARALLEL, so `--target a b c` (the test
+      # programs of a label) built one program after another; the torch tests' 325 programs took 70 minutes
+      - name: ninja
+        if: runner.os != 'Windows'
+        run: command -v ninja || { sudo apt-get update -q && sudo apt-get install -y -q ninja-build; } || brew install ninja
       - name: configure
         env:
+          GENERATOR: ${{ runner.os != 'Windows' && 'Ninja' || '' }}
           CMAKE_CXX_COMPILER_LAUNCHER: ${{ steps.ccache.outcome == 'success' && 'ccache' || '' }}
           BUILD_TYPE: ${{ inputs.build_type }}
           CXX_FLAGS: ${{ inputs.cxx_flags }}
           ORACLE: ${{ inputs.oracle && '-DCORACPP_ORACLE=DOWNLOAD' || '' }}
-        run: cmake --preset ${{ inputs.preset }} -DCORACPP_NATIVE=OFF ${BUILD_TYPE:+-DCMAKE_BUILD_TYPE=$BUILD_TYPE} "-DCMAKE_CXX_FLAGS=$CXX_FLAGS" $ORACLE
+        run: cmake --preset ${{ inputs.preset }} ${GENERATOR:+-G $GENERATOR} -DCORACPP_NATIVE=OFF ${BUILD_TYPE:+-DCMAKE_BUILD_TYPE=$BUILD_TYPE} "-DCMAKE_CXX_FLAGS=$CXX_FLAGS" $ORACLE
       - name: build
         id: build
         env:
@@ -108,7 +114,12 @@ jobs:
             labels="^(${BUILD_LABELS// /|})\$"
             ctest --preset ${{ inputs.preset }} -N -L "$labels" | sed -nE 's/^ *Test +#[0-9]+: //p' \
               | sed -E 's#.*/##; s/:.*$//' | sort -u > wanted.txt
-            cmake --build --preset ${{ inputs.preset }} --target help | sed -nE 's/^\.\.\. //p' | sort -u > targets.txt
+            # the build's targets (Ninja lists them with -t targets, Makefiles with the help target)
+            if [ -f build/${{ inputs.preset }}/build.ninja ]; then
+              ninja -C build/${{ inputs.preset }} -t targets all | sed -nE 's/^([^:/]+): .*/\1/p' | sort -u > targets.txt
+            else
+              cmake --build --preset ${{ inputs.preset }} --target help | sed -nE 's/^\.\.\. //p' | sort -u > targets.txt
+            fi
             echo "building $(comm -12 wanted.txt targets.txt | wc -l) test programs"
             cmake --build --preset ${{ inputs.preset }} --target $(comm -12 wanted.txt targets.txt | tr '\n' ' ')
           fi
