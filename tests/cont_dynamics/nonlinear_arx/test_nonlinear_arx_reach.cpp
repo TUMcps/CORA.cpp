@@ -1,0 +1,100 @@
+// test_nonlinear_arx_reach - nonlinearARX reach: enclosure of runs and of the exact linear sets
+//
+// Random runs of CORA's example from the initial window under inputs from U (extreme points, fixed
+// seed) lie in the output sets; with a linear equation the sets hold the exact ones of the linear
+// ARX model; wrong problems are refused, and the checks off do not change the sets.
+//
+// CORA: contDynamics/@nonlinearARX/reach.m
+// PROPERTY: contDynamics/@nonlinearARX/reach.m
+// CORA authors: Laura Luetzow
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cont_dynamics/linear_arx/arx_testing.h"
+
+using namespace cora;
+using test::check;
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The problem of CORA's example: a box around the MATLAB window, a small input set.
+DiscreteProblem aux_problem() {
+    return {.initial_set =
+                Zonotope(test::arx::nonlinear_y0().reshape(Shape{6}), Tensor::eye(6) * 0.05),
+            .input_set = Zonotope(test::vec({0.0, 0.05}), Tensor::eye(2) * 0.02),
+            .input = test::arx::nonlinear_inputs(),
+            .t_final = 1.25};
+}
+
+/// Reach encloses runs.
+void reach_encloses_runs(const std::string &b) {
+    const NonlinearARX sys = test::arx::nonlinear();
+    const DiscreteProblem problem = aux_problem();
+    const ReachSetDT R = sys.reach(problem, alg::DiscreteLinearization{});
+    Rng rng(8);
+    const int64_t M = 100;
+    const Tensor y0 = problem.initial_set->rand_point(M, rng, "extreme").reshape(Shape{M, 2, 3});
+    const Tensor u = problem.input_set->rand_point(M * 6, rng, "extreme").reshape(Shape{M, 6, 2}) +
+                     test::arx::nonlinear_inputs().expand_dims(0);
+    const Tensor y = sys.simulate(y0, 1.25, u).y()->squeeze(1);
+    bool inside = R.outputs.size() == 6;
+    for (int64_t k = 0; k < 6 && inside; ++k)
+        inside = R.outputs[std::size_t(k)]
+                     .contains(y.slice(1, k, k + 1).squeeze(1), "exact", 1e-9)
+                     .all();
+    check(inside, b + ": the runs lie in the sets");
+}
+
+/// The sets hold the exact linear ones.
+void holds_the_exact_linear_sets(const std::string &b) {
+    const DiscreteProblem linear{.initial_set =
+                                     Zonotope(test::vec({1, 2, -1, 0.5}), Tensor::eye(4) * 0.1),
+                                 .input_set = Zonotope(test::vec({0.05}), Tensor({{0.1}})),
+                                 .t_final = 0.9};
+    const ReachSetDT Rn =
+        test::arx::linear_as_nonlinear().reach(linear, alg::DiscreteLinearization{});
+    const ReachSetDT Rl = test::arx::linear().reach(linear);
+    bool holds = true;
+    for (std::size_t k = 0; k < 10; ++k)
+        holds = holds && Rn.outputs[k].contains(Rl.outputs[k], "exact", 1e-9);
+    check(holds, b + ": the exact sets of the linear model");
+}
+
+/// Wrong problems are refused.
+void wrong_problems_are_refused(const std::string &b) {
+    const NonlinearARX sys = test::arx::nonlinear();
+    const Zonotope point(test::vec({1, 2, 3}), Tensor::zeros({0, 3}));
+    check(
+        test::raises(
+            [&] { sys.reach({.initial_set = point, .t_final = 1}, alg::DiscreteLinearization{}); },
+            Error::dimension_mismatch),
+        b + ": the initial set is the window");
+    const Tensor on =
+        sys.reach(aux_problem(), alg::DiscreteLinearization{}).outputs.back().generators();
+    ChecksScope off(false);
+    const Tensor G =
+        sys.reach(aux_problem(), alg::DiscreteLinearization{}).outputs.back().generators();
+    check(test::close(G, on, 0), b + ": the checks off");
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+int main() {
+    test::for_each_backend([](const std::string &b) {
+        reach_encloses_runs(b);
+        holds_the_exact_linear_sets(b);
+        wrong_problems_are_refused(b);
+    });
+    return test::finish("nonlinearARX reach");
+}
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

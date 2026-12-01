@@ -1,0 +1,59 @@
+// compute_go - the GO model of the system linearized along a run, as CORA's computeGO
+//
+// Along the nominal run x(k+1) = f(x(k), u(k)), y(k) = g(x(k), u(k)) from x0, the system is
+// linearized at every step: A_k, B_k the Jacobians of f and C_k, D_k those of g at (x(k), u(k)).
+// The outputs of a nearby run are, to first order, linear in its initial state and inputs with the
+// matrices of the time-varying linear system (priv_go_linearized): C (K, r, n) = C_k A_(k-1)
+// .. A_0 and D (K, K, r, m) = C_k A_(k-1) .. A_(j+1) B_j for j < k, D_k for j = k.
+//
+// Syntax:   G = sys.compute_go(K, x0, u);
+// Inputs:   steps - the number K of time points
+//           x0 - the initial state (n)
+//           u - the inputs: one (m) or one per time point (K, m)
+// Outputs:  G - A, B, C, D of the GO model and the nominal run x (1, K + 1, n), y (1, K, r)
+// See also: conform, cont_dynamics/linear_sys_dt/compute_go.cpp
+// References:
+//    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
+//        2026.
+//
+// CORA: contDynamics/@nonlinearSysDT/computeGO.m
+// CORA authors: Laura Luetzow
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cont_dynamics/nonlinear_sys_dt/private/priv_go.h"
+#include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
+#include "cora/global/error.h"
+
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+GOModel NonlinearSysDT::compute_go(int64_t steps, const Tensor &x0,
+                                   const std::optional<Tensor> &u) const {
+    detail::Entry entry;
+    const int64_t n = dim(), m = input_dim(), K = steps;
+    CORA_CHECK(K >= 1, Error::wrong_value,
+               [] { return std::string("compute_go: needs at least one time point"); });
+    CORA_CHECK(x0.ndim() == 1 && x0.shape()[0] == n, Error::dimension_mismatch,
+               [] { return std::string("compute_go: x0 must be one state (n)"); });
+    CORA_CHECK(m == 0 || (u && ((u->ndim() == 1 && u->shape()[0] == m) ||
+                                (u->ndim() == 2 && u->shape()[0] >= K && u->shape()[1] == m))),
+               Error::dimension_mismatch,
+               [] { return std::string("compute_go: u must be (m) or (K, m)"); });
+    // the inputs at every time point, then the run and its Jacobians
+    std::optional<Tensor> u_k;
+    if (m > 0)
+        u_k = u->ndim() == 1 ? u->expand_dims(0).broadcast_to(Shape{K, m}) : u->slice(0, 0, K);
+    return priv_go_linearized(*this, x0, u_k, K, 0, 0);
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

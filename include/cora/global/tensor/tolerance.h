@@ -130,6 +130,23 @@ inline constexpr double kFoldedMarginTight = 1e-6; ///< verify: nn4sys' folded m
 inline constexpr double kInverseFloor = 1e-12;     ///< verify: a heuristic's least input of 1 / x
 inline constexpr double kEmptySide = 1e-6; ///< verify: a split side beyond the box by this is empty
 
+// Conformance and identification ------------------------------------------------------------------
+
+inline constexpr double kFacetNormal = 1e-6;       ///< conform: a shorter facet normal is none
+inline constexpr double kRowViolation = 1e-12;     ///< conform: a row violated by this enters
+inline constexpr double kTightRow = 1e-7;          ///< conform: a facet row of this slack is tight
+inline constexpr double kActiveRow = 1e-9;         ///< "frob": a row this close is met at the start
+inline constexpr double kIndependentRow = 1e-9;    ///< "frob": a row this far from the others' span
+inline constexpr double kActiveStep = 1e-9;        ///< "frob": a relative step this short is none
+inline constexpr double kActiveMultiplier = 1e-12; ///< "frob": a multiplier below minus this leaves
+inline constexpr double kRegionSlack = 1e-6;       ///< hybrid: an invariant's slack at a start
+inline constexpr double kInvariantSlack = 1e-9;    ///< hybrid simulate: an invariant's slack
+inline constexpr double kGuardSlack = 1e-6;        ///< hybrid simulate: a guard's slack
+inline constexpr double kRidgeScale = 1e-10;       ///< identify: a local fit's relative ridge
+inline constexpr double kConstantFeature = 1e-9;   ///< identify: a feature this flat is constant
+inline constexpr double kZeroVariance = 1e-24;     ///< identify: a state this flat is constant
+inline constexpr double kZeroError = 1e-12;        ///< identify: an error this small needs no more
+
 // Powers and pieces -------------------------------------------------------------------------------
 
 inline constexpr int64_t kPowerProduct = 64; ///< integer powers up to this many factors: products
@@ -195,6 +212,8 @@ inline constexpr double kConformRobustness = 1e-9; ///< CORA's cs.robustness: ma
 inline constexpr double kSamplingMatch = 1e-6;     ///< CORA's tol: a test case's sampling time
 inline constexpr double kLevenbergStart = 1e-3;    ///< Levenberg-Marquardt: the first damping
 inline constexpr double kLevenbergStop = 1e-12; ///< Levenberg-Marquardt: a relative gain that stops
+inline constexpr double kCharacteristicZero =
+    1e4 * std::numeric_limits<double>::epsilon(); ///< CORA's linearARX: a coefficient of poly(A)
 
 // Geometry of zonotopes and pictures --------------------------------------------------------------
 

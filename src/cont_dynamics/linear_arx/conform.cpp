@@ -1,0 +1,55 @@
+// conform - reachset conformance synthesis of a linear ARX model, as CORA's conform
+//
+// The outputs of a linear ARX model are linear in its first window and its inputs with the
+// matrices of its GO model, so its reachable outputs are zonotopes and the sets are found as for a
+// linear system (priv_conform_white): the generators of R0 (a set of windows) and of U are scaled
+// by the factors of least cost, and their centers moved, such that every measured output lies in
+// its set. The noise V enters as an input of the current output (CORA's augment_u_with_v). The
+// options, outliers and recursion are those of LinearSysDT::conform; on torch the cost carries the
+// gradient of the optimal value.
+//
+// Syntax:   r = sys.conform(suite, problem);   r = sys.conform(suite, problem, alg);
+// Inputs:   suite - the test cases (u, outputs y; the first p outputs give the window)
+//           problem - R0 (p q), U, V and t_final
+//           alg - alg::ConformWhite
+// Outputs:  r - the conformant sets, the cost, the scaling factors, the deviations, feasibility
+// See also: isconform, compute_go
+// References:
+//    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
+//        2026.
+//
+// CORA: contDynamics/@contDynamics/conform.m
+// CORA authors: Matthias Althoff, Laura Luetzow
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cont_dynamics/linear_arx/private/priv.h"
+#include "cora/global/error.h"
+
+#include <variant>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+ConformResult LinearARX::conform(const Trajectory &test_suite, const DiscreteProblem &problem,
+                                 const alg::Conform &alg) const {
+    detail::Entry entry;
+    if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);
+    CORA_CHECK(problem.t_final >= 0, Error::wrong_value,
+               [] { return std::string("conform: t_final must be >= 0 (0: the whole suite)"); });
+    const ConformSuite s = priv_arx_conform_suite(test_suite, problem, order(), output_dim(),
+                                                  input_dim(), time_step_, A_bar_, "conform");
+    const ConformData data = priv_arx_conform_data(*this, s);
+    const alg::ConformWhite &a = std::get<alg::ConformWhite>(alg);
+    return priv_conform_result(problem, s, data, priv_conform_program(data, a));
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -19,6 +19,7 @@
 #pragma once
 
 #include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/hybrid_dynamics/location/location.h"
 #include "cora/specification/specification.h"
 
@@ -30,6 +31,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
+
+// Reachability ------------------------------------------------------------------------------------
 
 /// What reach of a hybrid automaton is asked (CORA's params).
 struct HybridReachProblem {
@@ -82,6 +85,28 @@ struct HybridReachSet {
     bool verified = true;
 };
 
+// Simulation --------------------------------------------------------------------------------------
+
+/// What simulate is asked: runs from initial_state (n) or (M, n) in start_location (or one per
+/// run) from t_start to t_final under the input: constant (m), or one per step (K, m) or (M, K, m).
+struct HybridSimulationProblem {
+    Tensor initial_state;
+    int64_t start_location = 0;                ///< 0-based (CORA's startLoc)
+    std::vector<int64_t> start_locations = {}; ///< one per run instead
+    double t_start = 0, t_final = 0;
+    std::optional<Tensor> input = std::nullopt; ///< CORA's u
+    double time_step = 0.01; ///< the points of the runs and the steps of the inputs
+};
+
+/// The runs: a Trajectory of the inputs and the states (M, 1, K + 1, n) at the multiples of the
+/// time step, and the location of every point (M, K + 1; -1 after a run stops).
+struct HybridSimulation {
+    Trajectory runs;
+    Tensor locations;
+};
+
+// The Automaton -----------------------------------------------------------------------------------
+
 class HybridAutomaton {
   public:
     /// The automaton of the locations, which must all have the same number of states; every
@@ -98,6 +123,20 @@ class HybridAutomaton {
     /// specifications checked on every set of a location where they are active.
     HybridReachSet reach(const HybridReachProblem &problem, const alg::HybridReach &alg,
                          const std::vector<HybridSpecification> &specs = {}) const;
+
+    /// Runs of the automaton (CORA's simulate): the flows recorded at the multiples of the time
+    /// step, the jumps where a run leaves its invariant through a guard.
+    HybridSimulation simulate(const HybridSimulationProblem &problem) const;
+
+    /// The location to simulate the run x (K, n) from (CORA's bestInitialMode): of those whose
+    /// invariant holds x(0), the one whose flow follows the run best.
+    int64_t best_initial_location(const Tensor &x, double time_step,
+                                  const std::optional<Tensor> &u = std::nullopt) const;
+
+    /// The automaton fit to trajectories (CORA's identify): locations of the clusters of local
+    /// affine models, invariants and guards from the observed switches and jumps.
+    static HybridAutomaton identify(const Trajectory &trajectories,
+                                    const alg::HybridIdentify &alg = {});
 
   private:
     std::string name_;

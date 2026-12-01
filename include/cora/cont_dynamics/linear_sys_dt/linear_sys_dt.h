@@ -11,8 +11,8 @@
 //             Trajectory T = sys.simulate(x0, t_final, u);
 //             ConformResult r = sys.conform(suite, {.initial_set = R0, .input_set = U});
 // Operations: the constructors (linear_sys_dt.cpp), simulate, reach, output_set, compute_go,
-//             identify, conform, isconform (one file each); the private algorithms of conform and
-//             identify in private/
+//             identify, conform, isconform, linear_arx (one file each); the private algorithms of
+//             conform and identify in private/
 // See also:   cora/cont_dynamics/trajectory/trajectory.h,
 // cora/cont_dynamics/linear_sys/linear_sys.h
 //
@@ -26,6 +26,7 @@
 #pragma once
 
 #include "cora/cont_dynamics/algorithms.h"
+#include "cora/cont_dynamics/conformance.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -38,50 +39,9 @@
 
 namespace cora {
 
-// Problems and Results ----------------------------------------------------------------------------
+// Declarations ------------------------------------------------------------------------------------
 
-/// The uncertain sets of a discrete-time linear system (CORA's params), the nominal input of reach
-/// and the horizon (conformance: 0 is the whole suite, infinity asks isconform for every horizon).
-struct DiscreteProblem {
-    std::optional<Zonotope> initial_set = std::nullopt;     ///< R0 (CORA's R0), required
-    std::optional<Zonotope> input_set = std::nullopt;       ///< U (CORA's U)
-    std::optional<Zonotope> disturbance_set = std::nullopt; ///< W (CORA's W)
-    std::optional<Zonotope> noise_set = std::nullopt;       ///< V (CORA's V)
-    std::optional<Tensor> input = std::nullopt;             ///< u_nom of reach (CORA's uTransVec)
-    double t_final = 0;                                     ///< the horizon (CORA's tFinal)
-
-    static constexpr auto fields() {
-        return std::make_tuple(field("initial_set", &DiscreteProblem::initial_set),
-                               field("input_set", &DiscreteProblem::input_set),
-                               field("disturbance_set", &DiscreteProblem::disturbance_set),
-                               field("noise_set", &DiscreteProblem::noise_set),
-                               field("input", &DiscreteProblem::input),
-                               field("t_final", &DiscreteProblem::t_final));
-    }
-};
-
-/// The GO model (CORA's p_GO) of K time points: A (K, n, n), B (K, K, n, m), C (K, p, n) and
-/// D (K, K, p, m) as compute_go.cpp states them, and the nominal run x (M, K + 1, n), y (M, K, p).
-struct GOModel {
-    Tensor A, B, C, D;
-    std::optional<Tensor> x = std::nullopt, y = std::nullopt;
-};
-
-/// What conform returns: the conformant sets, the cost (with the gradient of the optimal value on
-/// torch), the scaling factors, the deviations y - y_nom (M, S, K, p) of the new centers, and
-/// whether a solution exists.
-struct ConformResult {
-    DiscreteProblem sets;
-    Tensor cost, scaling, deviations;
-    bool feasible = false;
-};
-
-/// What isconform returns: whether every measurement lies in its reachable output set, the
-/// deviations (M, S, K, p) and the flags (M, S, K), 1 inside (NaN measurements count as inside).
-struct ConformCheck {
-    bool conform = false;
-    Tensor deviations, inside;
-};
+class LinearARX;
 
 // The System --------------------------------------------------------------------------------------
 
@@ -139,6 +99,11 @@ class LinearSysDT {
     /// moved so that the reachable outputs hold every measurement of the test suite at least cost.
     ConformResult conform(const Trajectory &test_suite, const DiscreteProblem &problem,
                           const alg::Conform &alg = alg::ConformWhite{}) const;
+
+    /// The equivalent linear ARX model of the input [u; w; v] (CORA's linearARX): "observer" of the
+    /// least order (the observability index) or "cayley_hamilton" of order n; E, F the identity
+    /// where the system has none; the offsets c and k must be absent.
+    LinearARX linear_arx(const std::string &method = "observer") const;
 
     /// Reachset conformance checking (CORA's isconform "dyn"): whether every measurement lies in
     /// its reachable output set, up to tol (default: the repository tolerance); t_final infinity

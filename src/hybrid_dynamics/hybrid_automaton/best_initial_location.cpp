@@ -1,0 +1,77 @@
+// best_initial_location - the location to simulate a run from, as CORA's bestInitialMode
+//
+// Several invariants may hold the first state of a measured run. Of the locations whose invariant
+// holds it, the one whose flow (without jumps) follows the run best: the mean squared distance of
+// the flow from the first state to the run, up to the time the flow leaves the invariant.
+//
+// Syntax:   l = HA.best_initial_location(x, time_step);   l = HA.best_initial_location(x, dt, u);
+// Inputs:   x - the states of the run (K, n) at the multiples of time_step
+//           time_step - the sampling time
+//           u - the inputs (K - 1, m) or (K, m), or one (m)
+// Outputs:  l - the location, 0-based
+// See also: simulate, identify
+//
+// CORA: hybridDynamics/@hybridAutomaton/bestInitialMode.m
+// CORA authors: Niklas Kochdumper
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "hybrid_dynamics/hybrid_automaton/private/priv.h"
+
+#include "cora/global/error.h"
+
+#include <limits>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+int64_t HybridAutomaton::best_initial_location(const Tensor &x, double time_step,
+                                               const std::optional<Tensor> &u) const {
+    detail::Entry entry;
+    CORA_CHECK(x.ndim() == 2 && x.shape()[1] == dim() && x.shape()[0] >= 1,
+               Error::dimension_mismatch,
+               [] { return std::string("best_initial_location: x must be (K, n)"); });
+    CORA_CHECK(time_step > 0, Error::wrong_value,
+               [] { return std::string("best_initial_location: time_step must be > 0"); });
+    const int64_t K = x.shape()[0];
+    const Tensor x0 = x.slice(0, 0, 1).squeeze(0);
+    double best = std::numeric_limits<double>::infinity();
+    int64_t choice = 0;
+    for (int64_t l = 0; l < int64_t(locations_.size()); ++l) {
+        const Location &L = locations_[std::size_t(l)];
+        if (!priv_region_contains(L.invariant(), x0, numerics::kRegionSlack,
+                                  "best_initial_location"))
+            continue;
+        // the flow from the first state, as long as it stays in the invariant
+        Tensor z = x0;
+        double cost = 0;
+        int64_t count = 1;
+        for (int64_t k = 1; k < K; ++k) {
+            std::optional<Tensor> uk;
+            if (u) uk = u->ndim() == 1 ? *u : u->slice(0, k - 1, k).squeeze(0);
+            z = priv_flow_step(L, z, uk, time_step);
+            if (!priv_region_contains(L.invariant(), z, numerics::kRegionSlack,
+                                      "best_initial_location"))
+                break;
+            cost += (z - x.slice(0, k, k + 1).squeeze(0)).square().sum().item();
+            ++count;
+        }
+        // the mean squared distance; the least wins
+        cost /= double(count);
+        if (cost < best) {
+            best = cost;
+            choice = l;
+        }
+    }
+    return choice;
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

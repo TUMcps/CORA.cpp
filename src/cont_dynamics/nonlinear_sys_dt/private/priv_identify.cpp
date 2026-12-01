@@ -1,0 +1,584 @@
+// priv_identify - the identification of models linear in their coefficients, x+ = Theta phi(x, u)
+//
+// The templates are expressions (cora/global/expr.h), evaluated on whole batches of points; their
+// derivatives by the states are taken once. A run steps all candidates and all trajectories at
+// once (R, M, .); the fit carries the sensitivities S = dx/dTheta along the run: S+ = E(phi) +
+// Theta J_phi S for a step (E(phi) the derivative of Theta phi by Theta), the same through the four
+// stages of a Runge-Kutta step [2], and through the window of past outputs of an ARX model. Sparse
+// regression is the sequentially thresholded least squares of SINDy [1]; its support is refined
+// as CORA refines the support of its lasso. The nested templates are fit by Levenberg-Marquardt
+// with the derivatives of the expressions by their coefficients.
+//
+// Syntax:   Templates phi = priv_templates(basis, n, m);
+//           Tensor theta = priv_run_fit(theta0, run, data, 100);
+// Inputs:   basis - the kind of templates, run - the model, data - the measured runs
+// Outputs:  the templates, the errors of candidates, a fit Theta (r, q), candidates (R, r, q)
+// See also: identify
+// References:
+//    [1] S. L. Brunton, J. L. Proctor, J. N. Kutz. "Discovering governing equations from data by
+//        sparse identification of nonlinear dynamical systems", PNAS 113(15), 2016, pp. 3932-3937.
+//    [2] J. C. Butcher. "Numerical methods for ordinary differential equations", Wiley, 2016.
+//
+// CORA: contDynamics/@nonlinearSysDT/private/priv_identifyDMD.m
+// CORA: contDynamics/@nonlinearSysDT/private/priv_identifyOpt.m
+// CORA: contDynamics/@nonlinearSysDT/private/priv_identifySparse.m
+// CORA: contDynamics/@nonlinearSysDT/private/priv_identifyNested.m
+// CORA: global/classes/@trajectory/computeError.m
+// CORA authors: Niklas Kochdumper, Laura Luetzow
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cont_dynamics/nonlinear_sys_dt/private/priv_identify.h"
+
+#include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cora/global/error.h"
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <string>
+#include <variant>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The variables of the rows x (..., n) and u (..., m), one tensor (...) each.
+std::vector<Tensor> aux_variables(const Tensor &x, const std::optional<Tensor> &u) {
+    std::vector<Tensor> vars;
+    vars.reserve(std::size_t(x.shape().back()) + (u ? std::size_t(u->shape().back()) : 0));
+    const int last = int(x.ndim()) - 1;
+    for (int64_t j = 0; j < x.shape().back(); ++j)
+        vars.push_back(x.slice(last, j, j + 1).squeeze(last));
+    if (u)
+        for (int64_t j = 0; j < u->shape().back(); ++j)
+            vars.push_back(u->slice(last, j, j + 1).squeeze(last).broadcast_to(vars[0].shape()));
+    return vars;
+}
+
+/// The values of exprs at vars, stacked along a new last axis; a zero stays a zero.
+Tensor aux_stack(const std::vector<Expr> &exprs, const std::vector<Tensor> &vars) {
+    const Tensor zero = vars[0].zeros_like();
+    std::vector<Expr> nonzero;
+    for (const Expr &e : exprs)
+        if (!e.is_zero()) nonzero.push_back(e);
+    const std::vector<Tensor> values = Expr::eval_tensor(nonzero, vars);
+    std::vector<Tensor> parts;
+    parts.reserve(exprs.size());
+    std::size_t next = 0;
+    for (const Expr &e : exprs)
+        parts.push_back(e.is_zero() ? zero : values[next++].broadcast_to(zero.shape()));
+    return Tensor::stack(parts, int(zero.ndim()));
+}
+
+/// E(phi): the derivative of Theta phi by the entries of Theta (r, q), (..., r, r q).
+Tensor aux_unit(const Tensor &phi, int64_t r) {
+    Shape shape = phi.shape();
+    const int64_t q = shape.back();
+    std::vector<int64_t> lead(shape.begin(), shape.end() - 1);
+    std::vector<int64_t> expanded = lead, out = lead;
+    expanded.insert(expanded.end(), {1, 1, q});
+    out.insert(out.end(), {r, r * q});
+    std::vector<int64_t> eye(lead.size(), 1);
+    eye.insert(eye.end(), {r, r, 1});
+    return phi.eye_like(r)
+        .reshape(Shape(eye))
+        .multiply(phi.reshape(Shape(expanded)))
+        .reshape(Shape(out));
+}
+
+/// The rows (..., q) of the templates times Theta (..., r, q): (..., r).
+Tensor aux_apply(const Tensor &phi, const Tensor &theta) {
+    return phi.expand_dims(int(phi.ndim()) - 1)
+        .matmul(theta.matrix_transpose())
+        .squeeze(int(phi.ndim()) - 1);
+}
+
+/// The inputs of time point k (M, m), the last one held where the inputs end; none without.
+std::optional<Tensor> aux_input(const PrivData &data, int64_t k) {
+    if (!data.u) return std::nullopt;
+    const int64_t last = std::min(k, data.u->shape()[1] - 1);
+    return data.u->slice(1, last, last + 1).squeeze(1);
+}
+
+/// The inputs u(k - p .. k) of an ARX model, oldest first (M, (p + 1) m); none without.
+std::optional<Tensor> aux_window(const PrivData &data, int64_t k, int64_t p) {
+    if (!data.u) return std::nullopt;
+    const int64_t M = data.u->shape()[0], m = data.u->shape()[2];
+    return data.u->slice(1, k - p, k + 1).reshape(Shape{M, (p + 1) * m});
+}
+
+/// The number of time points a run predicts: those with an input where the model reads one.
+int64_t aux_points(const PrivRun &run, const PrivData &data) {
+    const int64_t K = data.x.shape()[1];
+    if (run.model == PrivModel::arx && data.u) return std::min(K, data.u->shape()[1]);
+    return K;
+}
+
+/// The residual of a prediction (..., r) and the measurement (M, r): 0 where nothing is measured.
+Tensor aux_residual(const Tensor &prediction, const Tensor &measured) {
+    const Tensor d = prediction - measured;
+    return Tensor::where(measured.isnan(), d.zeros_like(), d);
+}
+
+/// One step of x' = Theta phi(x, u) by the classical Runge-Kutta method, with the sensitivities.
+struct Stage {
+    Tensor x, S;
+};
+Stage aux_runge_kutta(const PrivRun &run, const Tensor &theta, const Tensor &x, const Tensor &S,
+                      const std::optional<Tensor> &u, bool sensitivities) {
+    const double h = run.dt;
+    const int64_t r = theta.shape()[theta.ndim() - 2];
+    // the right-hand side and its sensitivity at x + a k (S + a dk)
+    const auto rhs = [&](const Tensor &at, const Tensor &dat) {
+        const Tensor phi = run.phi(at, u);
+        Stage s{aux_apply(phi, theta), Tensor()};
+        if (sensitivities)
+            s.S = aux_unit(phi, r) + theta.matmul(run.phi.jacobian(at, u)).matmul(dat);
+        return s;
+    };
+    const Stage k1 = rhs(x, S);
+    const Stage k2 = rhs(x + k1.x * (h / 2), sensitivities ? S + k1.S * (h / 2) : S);
+    const Stage k3 = rhs(x + k2.x * (h / 2), sensitivities ? S + k2.S * (h / 2) : S);
+    const Stage k4 = rhs(x + k3.x * h, sensitivities ? S + k3.S * h : S);
+    Stage next{x + (k1.x + k2.x * 2 + k3.x * 2 + k4.x) * (h / 6), Tensor()};
+    if (sensitivities) next.S = S + (k1.S + k2.S * 2 + k3.S * 2 + k4.S) * (h / 6);
+    return next;
+}
+
+/// The step of a run of the state x (..., n) with the input u (none for an ARX model, which reads
+/// its window): the next state, with its sensitivity if S is defined.
+Stage aux_step(const PrivRun &run, const Tensor &theta, const Tensor &x, const Tensor &S,
+               const std::optional<Tensor> &u) {
+    const bool sensitivities = S.defined();
+    const int64_t r = theta.shape()[theta.ndim() - 2];
+    if (run.model == PrivModel::continuous)
+        return aux_runge_kutta(run, theta, x, S, u, sensitivities);
+    const Tensor phi = run.phi(x, u);
+    Stage next{aux_apply(phi, theta), Tensor()};
+    if (sensitivities) next.S = aux_unit(phi, r) + theta.matmul(run.phi.jacobian(x, u)).matmul(S);
+    return next;
+}
+
+/// The 36 templates of CORA's priv_identifyNested: g1(z1) alone, then op(g1(z1), g2(z2)) with op in
+/// {+, *}, g in {z, 1/z, sin z, cos z}, in CORA's order.
+constexpr int kNestedTemplates = 4 + 2 * 4 * 4;
+Expr aux_nested(int t, const Expr &z1, const Expr &z2) {
+    const auto g = [](int i, const Expr &z) -> Expr {
+        switch (i) {
+        case 0:
+            return z;
+        case 1:
+            return Expr(1.0) / z;
+        case 2:
+            return sin(z);
+        default:
+            return cos(z);
+        }
+    };
+    if (t < 4) return g(t, z1);
+    const int s = t - 4, op = s / 16, j = (s % 16) / 4, k = s % 4;
+    return op == 0 ? g(j, z1) + g(k, z2) : g(j, z1) * g(k, z2);
+}
+
+/// a' v of the coefficients a and the variables v.
+Expr aux_linear_form(const std::vector<Expr> &a, const std::vector<Expr> &v) {
+    Expr z = a[0] * v[0];
+    for (std::size_t i = 1; i < v.size(); ++i) z = z + a[i] * v[i];
+    return z;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// The Templates ---------------------------------------------------------------------------------
+
+Templates::Templates(InputDynamics generator, int64_t n, int64_t m)
+    : generator_(std::move(generator)), n_(n), m_(m) {
+    // phi on the symbolic states and inputs, and its derivatives by the states
+    std::vector<Expr> x, u;
+    for (int64_t i = 0; i < n; ++i) x.push_back(Expr::var(int(i)));
+    for (int64_t j = 0; j < m; ++j) u.push_back(Expr::var(int(n + j)));
+    phi_ = generator_(x, u);
+    if (phi_.empty()) CORA_FAIL(Error::wrong_value, "identify: the templates phi are empty");
+    for (const Expr &e : phi_)
+        for (int64_t j = 0; j < n; ++j) jacobian_.push_back(e.diff(int(j)));
+}
+
+// the values and the derivatives at batches of points
+Tensor Templates::operator()(const Tensor &x, const std::optional<Tensor> &u) const {
+    return aux_stack(phi_, aux_variables(x, m_ > 0 ? u : std::nullopt));
+}
+
+Tensor Templates::jacobian(const Tensor &x, const std::optional<Tensor> &u) const {
+    const Tensor J = aux_stack(jacobian_, aux_variables(x, m_ > 0 ? u : std::nullopt));
+    std::vector<int64_t> shape(J.shape().begin(), J.shape().end() - 1);
+    shape.insert(shape.end(), {size(), n_});
+    return J.reshape(Shape(shape));
+}
+
+InputDynamics Templates::dynamics(const Tensor &theta) const {
+    const int64_t r = theta.shape()[0], q = size();
+    const std::vector<double> values = theta.data();
+    const InputDynamics generator = generator_;
+    return [generator, values, r, q](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+        const std::vector<Expr> phi = generator(x, u);
+        std::vector<Expr> f;
+        for (int64_t i = 0; i < r; ++i) {
+            // the sum of the templates with a coefficient other than zero
+            Expr sum(0.0);
+            bool first = true;
+            for (int64_t j = 0; j < q; ++j) {
+                const double c = values[std::size_t(i * q + j)];
+                if (c == 0) continue;
+                const Expr term = Expr(c) * phi[std::size_t(j)];
+                sum = first ? term : sum + term;
+                first = false;
+            }
+            f.push_back(sum);
+        }
+        return f;
+    };
+}
+
+Templates priv_templates(const IdentifyBasis &basis, int64_t n, int64_t m) {
+    // the templates of the user, or those of the kind
+    if (basis.phi) return Templates(*basis.phi, n, m);
+    const std::string kind = basis.kind;
+    if (kind != "quad" && kind != "cubic" && kind != "trig" && kind != "all")
+        CORA_FAIL(Error::wrong_value,
+                  "identify: basis must be 'quad', 'cubic', 'trig' or 'all', got '" + kind + "'");
+    const bool affine = basis.input_affine;
+    InputDynamics generator = [kind, affine](const std::vector<Expr> &x,
+                                             const std::vector<Expr> &u) {
+        // the factors: the states, their cosines and sines, the inputs if they may multiply
+        std::vector<Expr> base = x;
+        if (kind == "trig" || kind == "all") {
+            for (const Expr &e : x) base.push_back(cos(e));
+            for (const Expr &e : x) base.push_back(sin(e));
+        }
+        if (!affine) base.insert(base.end(), u.begin(), u.end());
+        std::vector<Expr> phi = base;
+        const std::size_t L = base.size();
+        for (std::size_t i = 0; i < L; ++i)
+            for (std::size_t j = i; j < L; ++j) phi.push_back(base[i] * base[j]);
+        if (kind == "cubic" || kind == "all")
+            for (std::size_t i = 0; i < L; ++i)
+                for (std::size_t j = i; j < L; ++j)
+                    for (std::size_t k = j; k < L; ++k) phi.push_back(base[i] * base[j] * base[k]);
+        // the constant, then the inputs as linear terms
+        phi.emplace_back(1.0);
+        if (affine) phi.insert(phi.end(), u.begin(), u.end());
+        return phi;
+    };
+    return Templates(generator, n, m);
+}
+
+// The Data ----------------------------------------------------------------------------------------
+
+PrivData priv_data(const Trajectory &T, bool outputs) {
+    const std::optional<Tensor> &s = outputs && T.y() ? T.y() : T.x();
+    if (!s || s->shape()[2] != T.num_steps() || T.num_steps() < 2)
+        CORA_FAIL(Error::wrong_value,
+                  "identify: needs the measured states (or outputs) at two or more time points");
+    PrivData d{s->slice(1, 0, 1).squeeze(1), std::nullopt};
+    if (T.u() && T.u()->shape()[2] > 0) d.u = *T.u();
+    return d;
+}
+
+std::vector<Tensor> priv_finite_rows(const std::vector<Tensor> &parts) {
+    // a row is kept if every entry of every part is finite
+    Tensor finite = parts[0].isfinite().all(1);
+    for (std::size_t i = 1; i < parts.size(); ++i)
+        if (parts[i].defined() && parts[i].shape().back() > 0)
+            finite = finite.multiply(parts[i].isfinite().all(1));
+    std::vector<int64_t> keep;
+    const std::vector<double> flags = finite.data();
+    for (std::size_t i = 0; i < flags.size(); ++i)
+        if (flags[i] != 0) keep.push_back(int64_t(i));
+    if (keep.empty()) CORA_FAIL(Error::wrong_value, "identify: no data point is finite");
+    std::vector<Tensor> out;
+    out.reserve(parts.size());
+    for (const Tensor &p : parts)
+        out.push_back(p.defined() && p.shape().back() > 0 ? p.take(keep, 0) : p);
+    return out;
+}
+
+// The Errors of the Runs --------------------------------------------------------------------------
+
+std::vector<double> priv_run_errors(const Tensor &thetas, const PrivRun &run,
+                                    const PrivData &data) {
+    const Tensor &X = data.x; // (M, K, r)
+    const int64_t R = thetas.shape()[0], M = X.shape()[0], r = X.shape()[2];
+    const int64_t K = aux_points(run, data);
+    const auto measured = [&](int64_t k) { return X.slice(1, k, k + 1).squeeze(1); };
+    // the inputs of all candidates alike: (R, M, .)
+    const auto spread = [&](const std::optional<Tensor> &u) -> std::optional<Tensor> {
+        if (!u) return std::nullopt;
+        return u->expand_dims(0).broadcast_to(Shape{R, M, u->shape()[1]});
+    };
+    const Tensor theta = thetas.expand_dims(1); // (R, 1, r, q)
+    Tensor error = X.zeros_like(Shape{R});
+    if (run.model == PrivModel::arx) {
+        const int64_t p = run.order;
+        // the window of the p past outputs, oldest first (R, M, p r)
+        Tensor window = X.slice(1, 0, p)
+                            .reshape(Shape{M, p * r})
+                            .expand_dims(0)
+                            .broadcast_to(Shape{R, M, p * r});
+        for (int64_t k = p; k < K; ++k) {
+            const Tensor y =
+                aux_step(run, theta, window, Tensor(), spread(aux_window(data, k, p))).x;
+            error = error + aux_residual(y, measured(k)).square().sum(2).sum(1);
+            window = Tensor::concat({window.slice(2, r, p * r), y}, 2);
+        }
+    } else {
+        Tensor x = measured(0).expand_dims(0).broadcast_to(Shape{R, M, r});
+        for (int64_t k = 1; k < K; ++k) {
+            x = aux_step(run, theta, x, Tensor(), spread(aux_input(data, k - 1))).x;
+            error = error + aux_residual(x, measured(k)).square().sum(2).sum(1);
+        }
+    }
+    // the mean over the time points; a run that diverges is never the best
+    std::vector<double> errors = (error / double(K)).data();
+    for (double &e : errors)
+        if (!std::isfinite(e)) e = std::numeric_limits<double>::infinity();
+    return errors;
+}
+
+int64_t priv_best(const std::vector<double> &errors) {
+    int64_t best = 0;
+    for (std::size_t i = 1; i < errors.size(); ++i)
+        if (errors[i] < errors[std::size_t(best)]) best = int64_t(i);
+    return best;
+}
+
+// The Fit through the Runs -----------------------------------------------------------------------
+
+Tensor priv_run_fit(const Tensor &theta0, const PrivRun &run, const PrivData &data,
+                    int max_iterations) {
+    const Tensor &X = data.x;
+    const int64_t M = X.shape()[0], r = X.shape()[2], q = theta0.shape()[1], P = r * q;
+    const int64_t K = aux_points(run, data);
+    const auto measured = [&](int64_t k) { return X.slice(1, k, k + 1).squeeze(1); };
+    // the residuals of all predictions and their Jacobian by the entries of Theta
+    const auto evaluate = [&](const Tensor &theta, Tensor *jacobian) {
+        std::vector<Tensor> residuals, rows;
+        const auto record = [&](const Tensor &prediction, const Tensor &S, int64_t k) {
+            const Tensor y = measured(k);
+            const Tensor nan = y.isnan();
+            residuals.push_back(aux_residual(prediction, y).reshape(Shape{M * r}));
+            if (jacobian)
+                rows.push_back(
+                    Tensor::where(nan.expand_dims(2), S.zeros_like(), S).reshape(Shape{M * r, P}));
+        };
+        // the window of an ARX model and its sensitivity move by one output per step
+        if (run.model == PrivModel::arx) {
+            const int64_t p = run.order;
+            Tensor window = X.slice(1, 0, p).reshape(Shape{M, p * r});
+            Tensor S = X.zeros_like(Shape{M, p * r, P});
+            for (int64_t k = p; k < K; ++k) {
+                const Stage y = aux_step(run, theta, window, S, aux_window(data, k, p));
+                record(y.x, y.S, k);
+                window = Tensor::concat({window.slice(1, r, p * r), y.x}, 1);
+                S = Tensor::concat({S.slice(1, r, p * r), y.S}, 1);
+            }
+        } else {
+            // the state of a system and its sensitivity, from the first measured state
+            Stage s{measured(0), X.zeros_like(Shape{M, r, P})};
+            for (int64_t k = 1; k < K; ++k) {
+                s = aux_step(run, theta, s.x, s.S, aux_input(data, k - 1));
+                record(s.x, s.S, k);
+            }
+        }
+        if (jacobian) *jacobian = Tensor::concat(rows, 0);
+        return Tensor::concat(residuals, 0);
+    };
+    return priv_levenberg_marquardt(theta0, max_iterations, evaluate);
+}
+
+// Sparse Regression -------------------------------------------------------------------------------
+
+Tensor priv_sparse_candidates(const Tensor &phi, const Tensor &target, double threshold,
+                              int iterations) {
+    const int64_t q = phi.shape()[1], r = target.shape()[1];
+    const Tensor unit = phi.eye_like(q);
+    // the least-squares coefficients of the columns of target on the given columns of phi (1, q)
+    const auto refit = [&](const std::vector<int64_t> &cols, int64_t i) {
+        if (cols.empty()) return phi.zeros_like(Shape{1, q});
+        const Tensor sub = phi.take(cols, 1);
+        const Tensor coef = sub.pinv().matmul(target.slice(1, i, i + 1)); // (|cols|, 1)
+        return coef.matrix_transpose().matmul(unit.take(cols, 0));
+    };
+    std::vector<std::vector<int64_t>> support(static_cast<std::size_t>(r));
+    for (int64_t i = 0; i < r; ++i)
+        for (int64_t j = 0; j < q; ++j) support[std::size_t(i)].push_back(j);
+    std::vector<Tensor> rows;
+    rows.reserve(std::size_t(r));
+    for (int64_t i = 0; i < r; ++i) rows.push_back(refit(support[std::size_t(i)], i));
+    for (int it = 0; it < iterations; ++it) {
+        // the coefficients below the threshold leave the support; the rest are fit again
+        bool changed = false;
+        for (int64_t i = 0; i < r; ++i) {
+            const std::vector<double> c = rows[std::size_t(i)].data();
+            std::vector<int64_t> keep;
+            for (int64_t j : support[std::size_t(i)])
+                if (std::abs(c[std::size_t(j)]) >= threshold) keep.push_back(j);
+            if (keep.size() == support[std::size_t(i)].size()) continue;
+            support[std::size_t(i)] = keep;
+            rows[std::size_t(i)] = refit(keep, i);
+            changed = true;
+        }
+        if (!changed) break;
+    }
+    // CORA's refinement: the decomposition of every rank on the support of each row
+    std::vector<Tensor> per_row;
+    int64_t ranks = 1;
+    for (int64_t i = 0; i < r; ++i) {
+        const std::vector<int64_t> &cols = support[std::size_t(i)];
+        if (cols.empty()) {
+            per_row.push_back(phi.zeros_like(Shape{1, 1, q}));
+            continue;
+        }
+        const Tensor c = priv_dmd_candidates_of(phi.take(cols, 1), target.slice(1, i, i + 1));
+        per_row.push_back(c.matmul(unit.take(cols, 0)));
+        ranks = std::max(ranks, c.shape()[0]);
+    }
+    // rank k of every row, the highest rank of a row where it has fewer
+    std::vector<Tensor> blocks;
+    for (const Tensor &c : per_row) {
+        std::vector<int64_t> idx;
+        idx.reserve(std::size_t(ranks));
+        for (int64_t k = 0; k < ranks; ++k) idx.push_back(std::min(k, c.shape()[0] - 1));
+        blocks.push_back(c.take(idx, 0));
+    }
+    return Tensor::concat(blocks, 1);
+}
+
+// Nested Templates --------------------------------------------------------------------------------
+
+InputDynamics priv_identify_nested(const Tensor &v, const Tensor &target, int max_iterations) {
+    const int64_t N = v.shape()[0], d = v.shape()[1];
+    // the data as variables 0..d-1, the coefficients a1, a2 as variables d..3d-1
+    std::vector<Expr> data, a1, a2;
+    for (int64_t c = 0; c < d; ++c) data.push_back(Expr::var(int(c)));
+    for (int64_t c = 0; c < d; ++c) a1.push_back(Expr::var(int(d + c)));
+    for (int64_t c = 0; c < d; ++c) a2.push_back(Expr::var(int(2 * d + c)));
+    const Expr z1 = aux_linear_form(a1, data), z2 = aux_linear_form(a2, data);
+    std::vector<Tensor> columns;
+    columns.reserve(std::size_t(d));
+    for (int64_t c = 0; c < d; ++c) columns.push_back(v.slice(1, c, c + 1).squeeze(1));
+    std::vector<std::vector<double>> chosen;
+    for (int64_t i = 0; i < target.shape()[1]; ++i) {
+        const Tensor y = target.slice(1, i, i + 1).squeeze(1);
+        double best = std::numeric_limits<double>::infinity();
+        std::vector<double> best_a;
+        int best_t = 0;
+        for (int t = 0; t < kNestedTemplates; ++t) {
+            // the template and its derivatives by the coefficients it reads (a1 alone for t < 4)
+            const int64_t P = t < 4 ? d : 2 * d;
+            std::vector<Expr> exprs{aux_nested(t, z1, z2)};
+            for (int64_t c = 0; c < P; ++c) exprs.push_back(exprs[0].diff(int(d + c)));
+            // the residuals at the points; a point where a value is not finite is left out
+            const auto evaluate = [&](const Tensor &a, Tensor *jacobian) {
+                std::vector<Tensor> vars = columns;
+                const Tensor flat = a.reshape(Shape{P});
+                for (int64_t c = 0; c < 2 * d; ++c)
+                    vars.push_back(c < P ? flat.slice(0, c, c + 1).broadcast_to(Shape{N})
+                                         : columns[0].zeros_like());
+                const Tensor values = aux_stack(exprs, vars); // (N, 1 + P)
+                const Tensor finite = values.isfinite().all(1, true);
+                const Tensor safe = Tensor::where(finite, values, values.zeros_like());
+                if (jacobian) *jacobian = safe.slice(1, 1, 1 + P).negative();
+                return safe.slice(1, 0, 1).squeeze(1).negative() +
+                       Tensor::where(finite.squeeze(1), y, y.zeros_like());
+            };
+            const Tensor a =
+                priv_levenberg_marquardt(v.ones_like(Shape{P}), max_iterations, evaluate);
+            // the cost at the fit; a fit that leaves out a point (or is not finite) is not taken
+            Tensor unused;
+            double cost = evaluate(a, &unused).square().sum().item();
+            // the template must be finite at every data point
+            std::vector<Tensor> vars = columns;
+            const std::vector<double> coef = a.data();
+            bool finite = true;
+            for (const double c : coef) finite = finite && std::isfinite(c);
+            if (finite) {
+                for (int64_t c = 0; c < 2 * d; ++c)
+                    vars.push_back(
+                        columns[0].full_like(Shape{N}, c < P ? coef[std::size_t(c)] : 0));
+                finite = Expr::eval_tensor({exprs[0]}, vars)[0].isfinite().all(0).item() != 0;
+            }
+            if (!finite || !std::isfinite(cost)) cost = std::numeric_limits<double>::infinity();
+            // the first template of the least cost is kept
+            if (cost < best) {
+                best = cost;
+                best_a = coef;
+                best_a.resize(std::size_t(2 * d), 0.0);
+                best_t = t;
+            }
+        }
+        if (best_a.empty())
+            CORA_FAIL(Error::wrong_value, "identify: no nested template fits the data");
+        best_a.push_back(double(best_t));
+        chosen.push_back(best_a);
+    }
+    return [chosen, d](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+        // v = [x; u; 1] with the coefficients of the chosen template of every state
+        std::vector<Expr> vars = x;
+        vars.insert(vars.end(), u.begin(), u.end());
+        vars.emplace_back(1.0);
+        std::vector<Expr> f;
+        for (const std::vector<double> &a : chosen) {
+            std::vector<Expr> c1, c2;
+            for (int64_t c = 0; c < d; ++c) c1.emplace_back(a[std::size_t(c)]);
+            for (int64_t c = 0; c < d; ++c) c2.emplace_back(a[std::size_t(d + c)]);
+            f.push_back(
+                aux_nested(int(a.back()), aux_linear_form(c1, vars), aux_linear_form(c2, vars)));
+        }
+        return f;
+    };
+}
+
+
+// The Algorithms ----------------------------------------------------------------------------------
+
+InputDynamics priv_identify(const alg::NonlinearIdentify &alg, const IdentifyBasis &basis,
+                            const Tensor &x, const Tensor &u, const Tensor &target, PrivModel model,
+                            double dt, int64_t order, const PrivData &data) {
+    const bool inputs = u.defined() && u.shape().back() > 0;
+    if (const auto *nested = std::get_if<alg::Nested>(&alg)) {
+        // v = [x, u, 1] against the target
+        std::vector<Tensor> parts{x};
+        if (inputs) parts.push_back(u);
+        parts.push_back(x.ones_like(Shape{x.shape()[0], 1}));
+        const std::vector<Tensor> rows = priv_finite_rows({Tensor::concat(parts, 1), target});
+        return priv_identify_nested(rows[0], rows[1], nested->max_iterations);
+    }
+    const Templates phi = priv_templates(basis, x.shape()[1], inputs ? u.shape()[1] : 0);
+    const std::vector<Tensor> rows = priv_finite_rows({x, target, inputs ? u : Tensor()});
+    const Tensor Z = phi(rows[0], inputs ? std::optional<Tensor>(rows[2]) : std::nullopt);
+    // the candidates of the decomposition or of sparse regression, the best run, its refinement
+    const auto *sparse = std::get_if<alg::Sparse>(&alg);
+    const Tensor candidates =
+        sparse ? priv_sparse_candidates(Z, rows[1], sparse->threshold, sparse->iterations)
+               : priv_dmd_candidates_of(Z, rows[1]);
+    const PrivRun run{model, phi, dt, order};
+    const int64_t best = priv_best(priv_run_errors(candidates, run, data));
+    Tensor theta = candidates.slice(0, best, best + 1).squeeze(0);
+    if (const auto *fit = std::get_if<alg::SimulationFit>(&alg))
+        theta = priv_run_fit(theta, run, data, fit->max_iterations);
+    return phi.dynamics(theta);
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

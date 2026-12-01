@@ -17,9 +17,7 @@
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys_dt/matlab_reference_conform.h"
-#include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
-#include "testing.h"
+#include "cont_dynamics/linear_sys_dt/conform_testing.h"
 
 #include <cmath>
 #include <string>
@@ -32,16 +30,6 @@ using test::check;
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-/// CORA's pedestrian model (loadDynamics): the input is [u; v], D adds the noise v to the output.
-LinearSysDT aux_pedestrian() {
-    const double p1 = 1, p2 = 0.01, p3 = 5e-5, p4 = 0.01;
-    return LinearSysDT(Tensor({{p1, 0, p2, 0}, {0, p1, 0, p2}, {0, 0, p1, 0}, {0, 0, 0, p1}}),
-                       Tensor({{p3, 0, 0, 0}, {0, p3, 0, 0}, {p4, 0, 0, 0}, {0, p4, 0, 0}}),
-                       std::nullopt, Tensor({{1.0, 0, 0, 0}, {0, 1.0, 0, 0}}),
-                       Tensor({{0, 0, 1.0, 0}, {0, 0, 0, 1.0}}), std::nullopt, std::nullopt,
-                       std::nullopt, 0.01);
-}
 
 /// A test suite of M test cases with S realizations of K points, from random points of R0 and U.
 Trajectory aux_suite(const LinearSysDT &sys, const Zonotope &R0, const Zonotope &U, int64_t M,
@@ -63,26 +51,14 @@ Trajectory aux_suite(const LinearSysDT &sys, const Zonotope &R0, const Zonotope 
                       sys.time_step());
 }
 
-/// The sets of the estimate: unit generators and a diagonal one (CORA's tests).
-DiscreteProblem aux_estimate(int64_t n, int64_t m) {
-    DiscreteProblem P;
-    const auto shape = [](int64_t d) {
-        return Zonotope(Tensor::zeros({d}),
-                        Tensor::concat({Tensor::eye(d), Tensor::ones({1, d})}, 0));
-    };
-    P.initial_set = shape(n);
-    P.input_set = shape(m);
-    return P;
-}
-
 /// The sets hold the data.
 void the_sets_hold_the_data(const std::string &b) {
-    const LinearSysDT sys = aux_pedestrian();
+    const LinearSysDT sys = test::conform::pedestrian();
     Rng rng(3);
     const Zonotope R0(Tensor::zeros({4}), Tensor::eye(4) * 0.01);
     const Zonotope U(test::vec({0.1, 0.1, -0.05, -0.05}), Tensor::eye(4) * 0.2);
     const Trajectory suite = aux_suite(sys, R0, U, 2, 3, 4, rng);
-    const DiscreteProblem estimate = aux_estimate(4, 4);
+    const DiscreteProblem estimate = test::conform::estimate(4, 4);
     double costs[2];
     int i = 0;
     for (const std::string constraints : {"gen", "half"}) {
@@ -134,11 +110,9 @@ void the_sets_hold_the_data(const std::string &b) {
 void matches_matlab_cora(const std::string &b) {
     // CORA's pedestrian suite of the reference, conform with the estimates of CORA's tests
     namespace ref = matlab_reference_conform;
-    const LinearSysDT sys = aux_pedestrian();
-    const Trajectory suite(Tensor::from_data(ref::u, {ref::M, ref::K, 2}),
-                           Tensor::from_data(ref::x0, {ref::M, 1, 1, 4}),
-                           Tensor::from_data(ref::y, {ref::M, ref::S, ref::K, 2}), {}, 0.01);
-    const DiscreteProblem estimate = aux_estimate(4, 4);
+    const LinearSysDT sys = test::conform::pedestrian();
+    const Trajectory suite = test::conform::pedestrian_suite();
+    const DiscreteProblem estimate = test::conform::estimate(4, 4);
     for (const auto &[constraints, fval] :
          {std::pair{"gen", ref::fval_gen}, std::pair{"half", ref::fval_half}}) {
         const ConformResult r =
@@ -158,12 +132,12 @@ void matches_matlab_cora(const std::string &b) {
 
 /// Wrong problems are refused.
 void wrong_problems_are_refused(const std::string &b) {
-    const LinearSysDT sys = aux_pedestrian();
+    const LinearSysDT sys = test::conform::pedestrian();
     Rng rng(4);
     const Zonotope R0(Tensor::zeros({4}), Tensor::eye(4) * 0.01);
     const Zonotope U(Tensor::zeros({4}), Tensor::eye(4) * 0.1);
     const Trajectory suite = aux_suite(sys, R0, U, 2, 2, 3, rng);
-    DiscreteProblem P = aux_estimate(4, 4);
+    DiscreteProblem P = test::conform::estimate(4, 4);
     check(test::raises([&] { sys.conform(suite, P, alg::ConformWhite{.constraints = "box"}); },
                        Error::wrong_value),
           b + ": unknown constraints");
@@ -174,9 +148,9 @@ void wrong_problems_are_refused(const std::string &b) {
     check(test::raises([&] { sys.conform(suite, P); }, Error::dimension_mismatch),
           b + ": R0 of the wrong dimension");
     // the same result with the checks off
-    const ConformResult on = sys.conform(suite, aux_estimate(4, 4));
+    const ConformResult on = sys.conform(suite, test::conform::estimate(4, 4));
     ChecksScope off(false);
-    check(test::close(sys.conform(suite, aux_estimate(4, 4)).scaling, on.scaling, 0),
+    check(test::close(sys.conform(suite, test::conform::estimate(4, 4)).scaling, on.scaling, 0),
           b + ": the checks off");
 }
 

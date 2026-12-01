@@ -1,0 +1,85 @@
+// identify - a linear ARX model fit to trajectories, as CORA's linearARX.identify
+//
+// The outputs of the trajectories (their states if they have no outputs) are resampled at the
+// sampling time; every time point k >= p gives a data point, the window of the p past outputs and
+// the p + 1 latest inputs against y(k). "dmd" (alg::Dmd) takes the candidate of every rank of their
+// dynamic mode decomposition whose simulation from the first p outputs fits best [1]; "opt"
+// (alg::SimulationFit) refines it by Levenberg-Marquardt through the simulation, where CORA's
+// fmincon starts at zero (docs/cora-differences.md).
+//
+// Syntax:   sys = LinearARX::identify(T, alg::Dmd{}, 2);
+// Inputs:   trajectories - inputs u and outputs y (or states x), alg - the algorithm
+//           order - p, time_step - default: the mean step of the data
+// Outputs:  sys - the model of order p
+// See also: LinearSysDT::identify, NonlinearARX::identify
+// References:
+//    [1] J. L. Proctor, S. L. Brunton, J. N. Kutz. "Dynamic mode decomposition with control", SIAM
+//        Journal on Applied Dynamical Systems 15(1), 2016, pp. 142-161.
+//
+// CORA: contDynamics/@linearARX/identify.m
+// CORA: contDynamics/@linearARX/private/priv_identifyDMD.m
+// CORA: contDynamics/@linearARX/private/priv_identifyOpt.m
+// CORA authors: Niklas Kochdumper, Laura Luetzow
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#include "cont_dynamics/linear_arx/private/priv.h"
+#include "cont_dynamics/linear_sys_dt/private/priv.h"
+#include "cont_dynamics/nonlinear_sys_dt/private/priv_identify.h"
+#include "cora/cont_dynamics/linear_arx/linear_arx.h"
+#include "cora/global/error.h"
+
+#include <cmath>
+#include <variant>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+LinearARX LinearARX::identify(const Trajectory &trajectories, const alg::LinearIdentify &alg,
+                              int64_t order, std::optional<double> time_step) {
+    detail::Entry entry;
+    if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);
+    CORA_CHECK(order >= 1, Error::wrong_value,
+               [] { return std::string("identify: the order p must be >= 1"); });
+    CORA_CHECK(!time_step || (*time_step > 0 && std::isfinite(*time_step)), Error::wrong_value,
+               [] { return std::string("identify: time_step must be positive"); });
+    CORA_CHECK(trajectories.u() && trajectories.u()->shape()[2] > 0, Error::wrong_value,
+               [] { return std::string("identify: a linear ARX model needs inputs"); });
+    const Trajectory T = trajectories.uniform_time_step(time_step);
+    const PrivData data = priv_data(T, true);
+    const int64_t p = order, q = data.x.shape()[2], m = data.u->shape()[2];
+    // the data points: the windows of outputs and inputs against the output that follows
+    const ArxPoints points = priv_arx_points(data.x, data.u, p);
+    const std::vector<Tensor> rows = priv_finite_rows({points.windows, points.inputs, points.next});
+    // the identity templates [window; inputs]: the coefficients are the matrices of the lags
+    const Templates phi(
+        [](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+            std::vector<Expr> z = x;
+            z.insert(z.end(), u.begin(), u.end());
+            return z;
+        },
+        p * q, (p + 1) * m);
+    const Tensor candidates =
+        priv_dmd_candidates_of(Tensor::concat({rows[0], rows[1]}, 1), rows[2]);
+    const PrivRun run{PrivModel::arx, phi, 0, p};
+    const int64_t best = priv_best(priv_run_errors(candidates, run, data));
+    Tensor theta = candidates.slice(0, best, best + 1).squeeze(0);
+    if (const auto *fit = std::get_if<alg::SimulationFit>(&alg))
+        theta = priv_run_fit(theta, run, data, fit->max_iterations);
+    // the blocks of the window (oldest first) are A_p .. A_1, those of the inputs B_p .. B_0
+    const Tensor A = theta.slice(1, 0, p * q).reshape(Shape{q, p, q}).permute_dims({1, 0, 2});
+    const Tensor B = theta.slice(1, p * q, p * q + (p + 1) * m)
+                         .reshape(Shape{q, p + 1, m})
+                         .permute_dims({1, 0, 2});
+    return LinearARX(A.flip(0), B.flip(0), T.time_step());
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

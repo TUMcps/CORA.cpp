@@ -9,6 +9,9 @@
 // comes from the sensitivity recursion S(k+1) = dM z(k) + A_d S(k) of x(k+1) = M z(k), and the
 // parameters map to M by `discretize` (the identity in discrete time, an exponential in continuous
 // time). Every step is a batched tensor operation, so it runs on the device of the data.
+// The ranks end at the numerical rank of X1 (CORA: every singular value above zero): a singular
+// value below it is rounding, and dividing by it gives a candidate of noise that may simulate best
+// by chance, differently on every backend.
 //
 // Syntax:   Tensor C = priv_dmd_candidates(x, next, u);
 //           Tensor e = priv_simulation_error(C, trajectories);
@@ -25,13 +28,14 @@
 // CORA authors: Niklas Kochdumper
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tolerance.h"
 
+#include <algorithm>
 #include <cmath>
 #include <vector>
 
@@ -74,12 +78,19 @@ Tensor aux_states(const Trajectory &T) {
 
 Tensor priv_dmd_candidates(const Tensor &x, const Tensor &next, const Tensor &u) {
     const std::optional<Tensor> inputs = u.defined() ? std::optional<Tensor>(u) : std::nullopt;
-    const Tensor X1 = aux_regressors(x, inputs).matrix_transpose(); // (q, N)
-    const auto [V, S, W] = X1.svd();                                // V (q, r), W (N, r)
-    // the rank of CORA: the singular values above zero
+    return priv_dmd_candidates_of(aux_regressors(x, inputs), next);
+}
+
+Tensor priv_dmd_candidates_of(const Tensor &z, const Tensor &next) {
+    const Tensor X1 = z.matrix_transpose(); // (q, N)
+    const auto [V, S, W] = X1.svd();        // V (q, r), W (N, r)
+    // the numerical rank: the singular values above max(q, N) eps max(s), the bound of pinv
     const std::vector<double> s = S.data();
+    const double bound =
+        s.empty() ? 0.0
+                  : s[0] * machine_eps(X1.dtype()) * double(std::max(X1.shape()[0], X1.shape()[1]));
     int64_t rank = 0;
-    for (const double v : s) rank += v > 0 ? 1 : 0;
+    for (const double v : s) rank += v > bound ? 1 : 0;
     if (rank == 0) CORA_FAIL(Error::wrong_value, "identify: the data points are all zero");
     const Tensor Vr = V.slice(1, 0, rank), Wr = W.slice(1, 0, rank);
     const Tensor Sr = S.reshape(Shape{int64_t(s.size())}).slice(0, 0, rank);
@@ -142,7 +153,14 @@ Tensor priv_simulation_fit(const Tensor &M0, const Trajectory &trajectories, int
         if (jacobian) *jacobian = Tensor::concat(rows, 0);
         return Tensor::concat(residuals, 0);
     };
-    Tensor theta = M0, J;
+    return priv_levenberg_marquardt(M0, max_iterations, evaluate);
+}
+
+Tensor priv_levenberg_marquardt(const Tensor &theta0, int max_iterations,
+                                const std::function<Tensor(const Tensor &, Tensor *)> &evaluate) {
+    const Shape shape = theta0.shape();
+    const int64_t P = theta0.numel();
+    Tensor theta = theta0, J;
     Tensor r = evaluate(theta, &J);
     double cost = r.square().sum().item();
     double damping = numerics::kLevenbergStart;
@@ -153,7 +171,7 @@ Tensor priv_simulation_fit(const Tensor &M0, const Trajectory &trajectories, int
         const Tensor diag =
             JtJ.diagonal().add(JtJ.diagonal().full_like(JtJ.diagonal().shape(), numerics::kTiny));
         const Tensor step = (JtJ + diag.multiply(diag.eye_like(P)) * damping).solve(g.negative());
-        const Tensor trial = theta + step.reshape(Shape{n, q});
+        const Tensor trial = theta + step.reshape(shape);
         Tensor J_trial;
         // the step is kept if it lowers the cost, else the damping grows
         const Tensor r_trial = evaluate(trial, &J_trial);
