@@ -192,10 +192,10 @@ class Dimensions(unittest.TestCase):
         R.plot_over_time(1, ax=ax, set="tp")  # the time points as lines: a method
         self.assertEqual(len(paths(ax)), 2)
 
-    def test_simulations_over_time_need_their_time_step(self):
+    def test_trajectories_over_time(self):
         _, ax = plt.subplots()
         x = self.sys.simulate(self.X0.rand_point(3, cora.Rng(1)), time_step=0.1, t_final=1.0)
-        cora.plot_over_time(x, 0, ax=ax, time_step=0.1)
+        cora.plot_over_time(x, 0, ax=ax)
         self.assertEqual(len(ax.lines), 3)
         self.assertAlmostEqual(float(ax.lines[0].get_xdata()[-1]), 1.0, places=6)
 

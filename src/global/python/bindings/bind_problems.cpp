@@ -15,35 +15,78 @@
 
 // NOLINTBEGIN(backend,clones): numpy and torch arrays are converted to Tensor; .def rows repeat
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The sets of a list as Python objects of their own classes (a Set is any of the set types).
+template <class S>
+py::object sets_of(const std::vector<S> &sets) {
+    if constexpr (std::is_same_v<S, Set>) {
+        py::list out;
+        for (const Set &s : sets) out.append(object_of(s));
+        return out;
+    } else {
+        return py::cast(sets);
+    }
+}
+
+/// ReachSet<S> as the Python class `name`: the same fields as in C++, for every set type S.
+template <class S>
+void bind_reach_set(py::module_ &m, const char *name, const char *doc) {
+    py::class_<ReachSet<S>> c(m, name, doc);
+    // only the sets that Python can build are constructed from Python
+    if constexpr (!std::is_same_v<S, Set>)
+        c.def(py::init([](std::vector<S> time_interval, std::vector<S> time_point, double time_step,
+                          std::vector<double> time) {
+                  // the reachable sets and their step
+                  return ReachSet<S>{std::move(time_interval), std::move(time_point), time_step,
+                                     std::move(time)};
+              }),
+              py::arg("time_interval") = std::vector<S>(), py::arg("time_point") = std::vector<S>(),
+              py::arg("time_step") = 0.0, py::arg("time") = std::vector<double>());
+    // the sets over the steps and at their ends
+    c.def_property_readonly(
+         "time_interval", [](const ReachSet<S> &R) { return sets_of(R.time_interval); },
+         "time_interval[k] over [k*time_step, (k+1)*time_step]; empty in discrete time")
+        .def_property_readonly(
+            "time_point", [](const ReachSet<S> &R) { return sets_of(R.time_point); },
+            "time_point[k] at k*time_step")
+        .def_readonly("time_step", &ReachSet<S>::time_step,
+                      "the step between the sets; 0 if unknown")
+        .def_readonly("time", &ReachSet<S>::time,
+                      "the step times t_0, ..., t_K of an adaptive step size; empty otherwise")
+        // what only some systems say
+        .def_readonly("error", &ReachSet<S>::error,
+                      "the linearization error of each time point (NonlinearSysDT); else empty")
+        .def_readonly("algebraic", &ReachSet<S>::algebraic,
+                      "the algebraic variables over each step (NonlinDASys); else empty")
+        .def_readonly("completed", &ReachSet<S>::completed,
+                      "whether the horizon was reached (closed loop)")
+        .def_readonly("violated", &ReachSet<S>::violated,
+                      "whether a set violated the specification (closed loop)")
+        .def_readonly("exploded", &ReachSet<S>::exploded,
+                      "whether the sets grew without bound (closed loop)")
+        // one visit of a location of a hybrid automaton
+        .def_readonly("location", &ReachSet<S>::location, "The location, 0-based (hybrid)")
+        .def_readonly("parent", &ReachSet<S>::parent, "The branch that jumped here, -1 none")
+        .def_readonly("time_point_times", &ReachSet<S>::time_point_times,
+                      "The times [lower, upper] of the time-point sets (hybrid)")
+        .def_readonly("time_interval_times", &ReachSet<S>::time_interval_times,
+                      "The times [lower, upper] of the time-interval sets (hybrid)");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 void bind_problems(py::module_ &m) {
-    // the reachable sets of every system, with the times of an adaptive step size
-    py::class_<ReachSet<>>(m, "ReachSet", "The reachable sets: lists of zonotopes.")
-        .def(py::init([](std::vector<Zonotope> time_interval, std::vector<Zonotope> time_point,
-                         double time_step, std::vector<double> time) {
-                 // the reachable sets and their step
-                 return ReachSet<>{std::move(time_interval), std::move(time_point), time_step,
-                                   std::move(time)};
-             }),
-             py::arg("time_interval") = std::vector<Zonotope>(),
-             py::arg("time_point") = std::vector<Zonotope>(), py::arg("time_step") = 0.0,
-             py::arg("time") = std::vector<double>())
-        .def_readonly("time_step", &ReachSet<>::time_step,
-                      "the step between the sets; 0 if unknown")
-        .def_readonly("time", &ReachSet<>::time,
-                      "the step times t_0, ..., t_K of an adaptive step size; empty otherwise")
-        // the sets over the steps and at their ends
-        .def_readonly(
-            "time_interval", &ReachSet<>::time_interval,
-            "time_interval[k] over [k*time_step, (k+1)*time_step]; empty in discrete time")
-        .def_readonly("time_point", &ReachSet<>::time_point, "time_point[k] at k*time_step")
-        // what only some systems say
-        .def_readonly("error", &ReachSet<>::error,
-                      "the linearization error of each time point (NonlinearSysDT); else empty")
-        .def_readonly("algebraic", &ReachSet<>::algebraic,
-                      "the algebraic variables over each step (NonlinDASys); else empty");
+    // the reachable sets of every system, per set type: ReachSet, ReachSetPolyZonotope, ReachSetSet
+    bind_reach_set<Zonotope>(m, "ReachSet", "The reachable sets: lists of zonotopes.");
+    bind_reach_set<PolyZonotope>(m, "ReachSetPolyZonotope",
+                                 "The reachable sets: lists of polynomial zonotopes.");
+    bind_reach_set<Set>(m, "ReachSetSet", "The reachable sets of one visit of a location.");
 
     // the problem of reach and conform
     py::class_<ReachProblem<>>(m, "ReachProblem",

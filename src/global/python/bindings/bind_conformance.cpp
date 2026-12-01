@@ -74,6 +74,46 @@ void bind_conformance(py::module_ &m) {
         .def(
             "initial_state", [](const Trajectory &T) { return values(T.initial_state()); },
             "The initial states (M, n)")
+        // the points of every time point, and the locations of a hybrid run
+        .def(
+            "points_at",
+            [](const Trajectory &T, int64_t k, bool outputs) {
+                return values(T.points_at(k, outputs));
+            },
+            py::arg("k"), py::arg("outputs") = false,
+            "The states (the outputs) of the first realization at time point k, one row per "
+            "trajectory (M, n)")
+        .def(
+            "points",
+            [](const Trajectory &T, bool outputs) {
+                py::list out;
+                for (const Tensor &x : T.points(outputs)) out.append(values(x));
+                return out;
+            },
+            py::arg("outputs") = false, "points_at(0), ..., points_at(K - 1) as a list")
+        // the locations of a hybrid run, and building trajectories from points
+        .def_property_readonly(
+            "locations", [](const Trajectory &T) { return optional_values(T.locations()); },
+            "The locations of the points (M, K) of a hybrid run, -1 after it stops; or None")
+        .def(
+            "with_locations",
+            [](const Trajectory &T, const py::object &locations) {
+                return T.with_locations(tensor_of(locations, "locations"));
+            },
+            py::arg("locations"), "The same runs with the locations of their points")
+        .def_static(
+            "from_points",
+            [](const std::vector<py::object> &x, std::vector<double> t,
+               std::optional<double> time_step, const std::vector<py::object> &y) {
+                // the points per time point, as the rows of C++'s from_points
+                std::vector<Tensor> xs, ys;
+                for (const py::object &a : x) xs.push_back(point_of(a, "x"));
+                for (const py::object &a : y) ys.push_back(point_of(a, "y"));
+                return Trajectory::from_points(xs, std::move(t), time_step, ys);
+            },
+            py::arg("x"), py::arg("t") = std::vector<double>(), py::arg("time_step") = py::none(),
+            py::arg("y") = std::vector<py::object>(),
+            "Trajectories from the points of each time point (leading dimensions are flattened)")
         .def_static("concat", &Trajectory::concat, py::arg("parts"),
                     "All trajectories as one object, the shorter ones padded with NaN")
         .def("uniform_time_step", &Trajectory::uniform_time_step, py::arg("time_step") = py::none(),

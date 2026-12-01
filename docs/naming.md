@@ -326,6 +326,10 @@ changed, and the reasons are listed below.
     `fals` is `falsification`, for the same reason.
   - `Reach` is `ReachSet`, as CORA's `reachSet`: one template `ReachSet<S>` for every system and
     set class, and `Trajectory` for every `simulate` (see CONTRIBUTING.md, Design principles).
+    Python names a template instance by its set type: `ReachSet` is the `Zonotope` default,
+    `ReachSetPolyZonotope` is `ReachSet<PolyZonotope>` and `ReachSetSet` is `ReachSet<Set>`
+    (a hybrid branch). `ReachProblem` is `ReachProblem<Zonotope>`. A new instance follows the
+    scheme: the class name followed by the set type.
   - `R0`/`x0`/`U`/`u` are `initial_set`/`initial_state`/`input_set`/`input` as keywords. They stay
     as local variable names in the code, as the formulas write them.
 - **Kept against the rule:**

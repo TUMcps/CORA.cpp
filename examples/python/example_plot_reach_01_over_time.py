@@ -73,7 +73,7 @@ plt.legend()
 # The first state over time: boxes over the time intervals, and the simulations.
 plt.figure()
 R.plot_over_time(0, label="reachable set")
-plot_over_time(x, 0, time_step=time_step, label="simulations")
+plot_over_time(x, 0, label="simulations")
 plt.legend()
 
 if args.save:

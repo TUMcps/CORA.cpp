@@ -158,11 +158,11 @@ void bind_linear_sys(py::module_ &m) {
                 return run_with_kwargs<SimulationProblem, alg::LinearSimulate>(
                     self, "simulate", args, kwargs, {},
                     [&](const SimulationProblem &p, const alg::LinearSimulate &a) {
-                        return stack_time(sys.simulate(p, a), p.initial_state);
+                        return py::cast(sys.simulate(p, a));
                     });
             },
             "simulate(initial_state=x0 (..., N, n), t_final=T, time_step=dt, input=u (N, m) or "
-            "(m,)): the states (steps + 1, ..., N, n), time first; exact")
+            "(m,)): a Trajectory; exact")
         // random trajectories from points of the sets
         .def(
             "simulate_random",
@@ -175,7 +175,7 @@ void bind_linear_sys(py::module_ &m) {
                 return run_with_kwargs<RandomSimulationProblem, alg::LinearSimulate>(
                     self, "simulate_random", args, kwargs, {"points", "rng"},
                     [&](const RandomSimulationProblem &p, const alg::LinearSimulate &a) {
-                        return stack_time(sys.simulate_random(p, a, points, rng));
+                        return py::cast(sys.simulate_random(p, a, points, rng));
                     });
             },
             "simulate_random(initial_set=X0, t_final=T, time_step=dt, points=N, rng=rng, "

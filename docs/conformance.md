@@ -212,7 +212,8 @@ simulation error or the ARX model of a state-space system pass gradients to the 
 exponential of `[A B c; 0 0 0]` over each step, a nonlinear one by classical Runge-Kutta steps; the
 time a run leaves its invariant is found by bisection of the step (60 halvings), and the first
 guard that holds the state there fires its reset. A run that leaves its invariant where no guard
-holds it stops (NaN after, location `-1`). All runs share one grid of the time step.
+holds it stops (NaN after, location `-1`). All runs share one grid of the time step. Python and
+C++ return the same `Trajectory`, with `locations`.
 `best_initial_location` is CORA's `bestInitialMode`: of the locations whose invariant holds the
 first state, the one whose flow follows the run best.
 

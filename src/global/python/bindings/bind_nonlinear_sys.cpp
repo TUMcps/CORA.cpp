@@ -189,11 +189,12 @@ void bind_nonlinear_sys(py::module_ &m) {
                 return run_with_kwargs<SimulationProblem, alg::NonlinearSimulate>(
                     self, "simulate", args, kwargs, {},
                     [&](const SimulationProblem &p, const alg::NonlinearSimulate &a) {
-                        return stack_time(sys.simulate(p, a));
+                        return py::cast(sys.simulate(p, a));
                     });
             },
-            "simulate(initial_state=x0 (N, n), t_final=T, time_step=dt, max_step=1e-3): the "
-            "states (steps + 1, n, N), time first; classical Runge-Kutta")
+            "simulate(initial_state=x0 (N, n), t_final=T, time_step=dt, max_step=1e-3): a "
+            "Trajectory; "
+            "classical Runge-Kutta")
         .def(
             "simulate_random",
             [](const py::object &self, const py::args &args, const py::kwargs &kwargs) {
@@ -205,7 +206,7 @@ void bind_nonlinear_sys(py::module_ &m) {
                 return run_with_kwargs<RandomSimulationProblem, alg::NonlinearSimulate>(
                     self, "simulate_random", args, kwargs, {"points", "rng"},
                     [&](const RandomSimulationProblem &p, const alg::NonlinearSimulate &a) {
-                        return stack_time(sys.simulate_random(p, a, points, rng));
+                        return py::cast(sys.simulate_random(p, a, points, rng));
                     });
             },
             "simulate_random(initial_set=X0, t_final=T, time_step=dt, points=N, rng=rng)");

@@ -186,40 +186,6 @@ inline Tensor generators_from_python(const py::object &G, const Tensor &c, const
     return G.is_none() ? c.zeros_like({0, c.shape().back()}) : tensor_of(G, what);
 }
 
-/// The time points of a simulation as one array, the time first: (steps + 1, ..., n, N).
-inline py::object stack_time(const std::vector<Tensor> &points) {
-    if (points.empty()) CORA_FAIL(Error::report_to_dev, "cora: a simulation without time points");
-#ifdef CORACPP_PYTHON_TORCH
-    if (is_torch(points[0])) {
-        std::vector<torch::Tensor> all;
-        all.reserve(points.size());
-        for (const Tensor &x : points) all.push_back(to_torch(x));
-        return py::cast(torch::stack(torch::broadcast_tensors(all), 0));
-    }
-#endif
-    py::list all;
-    for (const Tensor &x : points) all.append(matrix(x));
-    return py::module_::import("numpy").attr("stack")(all);
-}
-
-/// The points of the trajectories of simulate (K, N, n) as one array (the shape of `start` is that
-/// of the start points, whose leading dimensions simulate flattened).
-inline py::object stack_time(const Trajectory &T, const Tensor &start) {
-    std::vector<Tensor> points;
-    points.reserve(std::size_t(T.num_steps()));
-    for (int64_t k = 0; k < T.num_steps(); ++k)
-        points.push_back(T.points_at(k).reshape(Shape(start.shape())));
-    return stack_time(points);
-}
-
-/// The same for the points of simulate_random, rows (N, n).
-inline py::object stack_time(const Trajectory &T) {
-    std::vector<Tensor> points;
-    points.reserve(std::size_t(T.num_steps()));
-    for (int64_t k = 0; k < T.num_steps(); ++k) points.push_back(T.points_at(k));
-    return stack_time(points);
-}
-
 /// The algorithm name kwargs give (popped from it), else `fallback`.
 inline std::string pop_alg(py::dict &kwargs, const std::string &fallback) {
     if (!kwargs.contains("alg")) return fallback;
@@ -336,21 +302,6 @@ inline ReachProblem<> reach_problem(const std::optional<Zonotope> &initial_set,
                                     const py::object &input, double t_final) {
     return ReachProblem<>{initial_set,     input_set, t_final,
                           disturbance_set, noise_set, optional_array(input, "input")};
-}
-
-/// The time points of a simulation (steps, N, n) from torch or numpy as one Tensor (N, n) each.
-inline std::vector<Tensor> trajectories(const py::object &o) {
-    std::vector<Tensor> x;
-#ifdef CORACPP_PYTHON_TORCH
-    py::detail::make_caster<torch::Tensor> torch_caster;
-    if (torch_caster.load(o, /*convert=*/false)) {
-        for (const torch::Tensor &t : py::cast<torch::Tensor>(o).unbind(0))
-            x.push_back(from_torch(t));
-        return x;
-    }
-#endif
-    for (const py::handle &step : o) x.push_back(host_tensor(step, false));
-    return x;
 }
 
 // The binders: each one registers one class or module of the package.

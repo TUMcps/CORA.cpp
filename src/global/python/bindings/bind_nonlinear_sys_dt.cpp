@@ -120,8 +120,7 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
         .def(
             "simulate",
             [](const NonlinearSysDT &sys, const py::object &initial_state, double t_final,
-               const py::object &input, const py::object &input_signal,
-               bool with_output) -> std::map<std::string, py::object> {
+               const py::object &input, const py::object &input_signal, bool with_output) {
                 SimulationProblem p{.initial_state = point_of(initial_state, "initial_state"),
                                     .t_final = t_final,
                                     .with_output = with_output};
@@ -133,22 +132,12 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
                         signal.push_back(point_of(u, "input_signal"));
                     p.input_signal = std::move(signal);
                 }
-                // the points per time point, as arrays (K, N, n)
-                const Trajectory T = sys.simulate(p);
-                std::map<std::string, py::object> out;
-                std::vector<Tensor> xs, ys;
-                for (int64_t k = 0; k < T.num_steps(); ++k) {
-                    xs.push_back(T.points_at(k));
-                    if (with_output) ys.push_back(T.points_at(k, true));
-                }
-                out["x"] = stack_time(xs);
-                if (with_output) out["y"] = stack_time(ys);
-                return out;
+                return sys.simulate(p);
             },
             py::arg("initial_state"), py::arg("t_final"), py::arg("input") = py::none(),
             py::arg("input_signal") = py::none(), py::arg("with_output") = false,
             "simulate(initial_state (N, n), t_final, input=u or (N, m), input_signal=[u_0, ...], "
-            "with_output=False): {'x': states (steps + 1, N, n), time first, 'y': the outputs}");
+            "with_output=False): a Trajectory with the states x (and the outputs y)");
 }
 
 // NOLINTEND(backend,clones)

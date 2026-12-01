@@ -66,8 +66,8 @@ class Reach(unittest.TestCase):
             T = sys.simulate(x0, 0.5, input=u, with_output=True)
             # the hull of each set bounds the trajectory at its time
             for k in range(len(R.time_point)):
-                for sets, data in ((R.time_point, np.asarray(T["x"])),
-                                   (Y.time_point, np.asarray(T["y"]))):
+                for sets, data in ((R.time_point, np.asarray(T.points())),
+                                   (Y.time_point, np.asarray(T.points(outputs=True)))):
                     box = sets[k].interval()
                     self.assertTrue(np.all(data[k] >= np.asarray(box.inf).ravel() - 1e-9))
                     self.assertTrue(np.all(data[k] <= np.asarray(box.sup).ravel() + 1e-9))
@@ -98,7 +98,7 @@ class Simulate(unittest.TestCase):
         sys = cora.NonlinearSysDT(lambda x, u: [x[0] + u[0], x[1] + u[0] * cora.cos(x[0])], 2,
                                   inputs=1, time_step=0.25)
         T = sys.simulate(np.array([[0.0, 0.0]]), 0.5, input=np.array([0.5]))
-        x = np.asarray(T["x"])
+        x = np.asarray(T.points())
         self.assertEqual(x.shape, (3, 1, 2))
         np.testing.assert_allclose(x[1].ravel(), [0.5, 0.5], atol=1e-12)
         np.testing.assert_allclose(x[2].ravel(), [1.0, 0.5 + 0.5 * np.cos(0.5)], atol=1e-12)

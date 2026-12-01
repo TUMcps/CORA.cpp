@@ -74,7 +74,7 @@ xs, us = [], []
 for m in range(M):
     u = np.full((K, 1), outside[m])
     start = (0 if x0[m, 0] < 21 else 1) + (0 if x0[m, 1] < 21 else 2)
-    runs, _ = truth.simulate(x0[m], horizon, start_location=start, input=u, time_step=dt)
+    runs = truth.simulate(x0[m], horizon, start_location=start, input=u, time_step=dt)
     xs.append(np.asarray(runs.x)[0, 0])
     us.append(u)
 x, u = np.stack(xs), np.stack(us)
@@ -98,7 +98,7 @@ for L in HA.locations:
 distances, replays = [], []
 for m in range(M):
     loc = HA.best_initial_location(x[m], dt, u=u[m])
-    runs, _ = HA.simulate(x[m, 0], horizon, start_location=loc, input=u[m], time_step=dt)
+    runs = HA.simulate(x[m, 0], horizon, start_location=loc, input=u[m], time_step=dt)
     replay = np.asarray(runs.x)[0, 0]
     replays.append(replay)
     distances.append(np.linalg.norm(replay - x[m], axis=1))

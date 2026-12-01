@@ -60,14 +60,6 @@ alg::GuardIntersect hybrid_guard_method(const std::string &name,
                                       name + "'");
 }
 
-/// Sets as a list of their Python classes.
-py::list hybrid_sets(const std::vector<Set> &sets) {
-    // each set as an object of its own class
-    py::list out;
-    for (const Set &S : sets) out.append(object_of(S));
-    return out;
-}
-
 } // namespace
 
 
@@ -151,20 +143,6 @@ void bind_hybrid(py::module_ &m) {
         .def_property_readonly(
             "c", [](const Location &L) { return values(L.c()); }, "The offset c of a linear flow")
         .def_property_readonly("dim", &Location::dim, "The number of states");
-    // the results: one branch per visit of a location
-    py::class_<ReachSet<Set>>(m, "LocationReachSet", "The sets of one visit of a location.")
-        .def_readonly("location", &ReachSet<Set>::location, "The location, 0-based")
-        .def_readonly("parent", &ReachSet<Set>::parent, "The branch that jumped here, -1 none")
-        .def_property_readonly(
-            "time_point", [](const ReachSet<Set> &R) { return hybrid_sets(R.time_point); },
-            "The sets at the step times")
-        .def_property_readonly(
-            "time_interval", [](const ReachSet<Set> &R) { return hybrid_sets(R.time_interval); },
-            "The sets over the steps")
-        .def_readonly("time_point_times", &ReachSet<Set>::time_point_times,
-                      "The times [lower, upper] of the time-point sets")
-        .def_readonly("time_interval_times", &ReachSet<Set>::time_interval_times,
-                      "The times [lower, upper] of the time-interval sets");
     py::class_<HybridReachSet>(m, "HybridReachSet", "The branches of reach and its verdict.")
         .def_readonly("branches", &HybridReachSet::branches, "One per visit of a location")
         .def_readonly("verified", &HybridReachSet::verified, "Whether every specification held");
@@ -240,13 +218,13 @@ void bind_hybrid(py::module_ &m) {
                     p.start_location = py::cast<int64_t>(start_location);
                 else
                     p.start_locations = py::cast<std::vector<int64_t>>(start_location);
-                const Trajectory r = HA.simulate(p);
-                return py::make_tuple(r, values(*r.locations()));
+                return HA.simulate(p);
             },
             py::arg("initial_state"), py::arg("t_final"), py::arg("start_location") = 0,
             py::arg("t_start") = 0.0, py::arg("input") = py::none(), py::arg("time_step") = 0.01,
-            "Runs from initial_state (n) or (M, n): (Trajectory, locations (M, K + 1), -1 after "
-            "a run stops)")
+            "Runs from initial_state (n) or (M, n): a Trajectory with its locations (-1 after a "
+            "run "
+            "stops)")
         // the location a run starts in, and identification
         .def(
             "best_initial_location",

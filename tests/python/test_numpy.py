@@ -46,7 +46,7 @@ class NumpyOnly(unittest.TestCase):
         sys = cora.LinearSys(np.array([[-0.5, 1.0], [-1.0, -0.5]]))
         X0 = cora.Zonotope(np.array([1.0, 0.0]), 0.1 * np.eye(2))
         R = sys.reach(X0, time_step=0.1, t_final=1.0)
-        x = sys.simulate(np.array([[1.0, 0.0]]), time_step=0.1, t_final=1.0)
+        x = np.asarray(sys.simulate(np.array([[1.0, 0.0]]), time_step=0.1, t_final=1.0).points())
         # the reachable sets contain the simulations
         self.assertEqual(x.shape, (11, 1, 2))
         for k, Z in enumerate(R.time_point):
@@ -58,7 +58,7 @@ class NumpyOnly(unittest.TestCase):
         sys = cora.NonlinearSys(lambda x: [x[1], -x[0]], 2)
         X0 = cora.Zonotope(np.array([1.0, 0.0]), 0.05 * np.eye(2))
         self.assertEqual(len(sys.reach(X0, time_step=0.05, t_final=0.5).time_interval), 10)
-        self.assertEqual(sys.simulate(np.array([[1.0, 0.0]]), time_step=0.05, t_final=0.5).shape, (11, 1, 2))
+        self.assertEqual(sys.simulate(np.array([[1.0, 0.0]]), time_step=0.05, t_final=0.5).num_steps, 11)
 
     def test_neural_network_and_specification(self):
         W, b = np.array([[1.0, -1.0], [0.5, 2.0]]), np.array([0.1, -0.2])

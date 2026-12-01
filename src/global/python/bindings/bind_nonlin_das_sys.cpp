@@ -83,17 +83,13 @@ void bind_nonlin_das_sys(py::module_ &m) {
             [](const NonlinDASys &sys, const py::object &x0, const py::object &y_guess,
                double t_final, double time_step, const py::object &u, double max_step) {
                 // the Runge-Kutta samples of x and y
-                const Trajectory T = sys.simulate(
-                    point_of(x0, "x0"), point_of(y_guess, "y_guess"), point_of(u, "u"), t_final,
-                    alg::RungeKutta4{.time_step = time_step, .max_step = max_step});
-                const auto flat = [&](const Tensor &a) {
-                    return matrix(a.reshape(Shape{a.shape()[2], a.shape()[3]}));
-                };
-                return py::make_tuple(flat(*T.x()), flat(*T.y()));
+                return sys.simulate(point_of(x0, "x0"), point_of(y_guess, "y_guess"),
+                                    point_of(u, "u"), t_final,
+                                    alg::RungeKutta4{.time_step = time_step, .max_step = max_step});
             },
             py::arg("x0"), py::arg("y_guess"), py::arg("t_final"), py::arg("time_step"),
             py::arg("u") = py::list(), py::arg("max_step") = 1e-3,
-            "The states (steps + 1, n) and the algebraic variables (steps + 1, p) of a trajectory");
+            "A Trajectory with the states x and the algebraic variables y");
 }
 
 // NOLINTEND(backend,clones)

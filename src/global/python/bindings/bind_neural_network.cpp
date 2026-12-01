@@ -146,45 +146,6 @@ std::optional<TimedSpecification> timed_specification(const py::kwargs &kwargs) 
     return out;
 }
 
-/// The specifications of keyword arguments: specs, a list of Specification or of (Specification,
-/// (t0, t1)) pairs that must all hold (CORA's add(spec1, spec2)), or the one of spec.
-TimedSpecifications timed_specifications(const py::kwargs &kwargs) {
-    TimedSpecifications out;
-    if (kwargs.contains("specs") && !kwargs["specs"].is_none()) {
-        for (const py::handle item : kwargs["specs"]) {
-            // a pair (specification, (t0, t1)) or a specification for all times
-            if (py::isinstance<py::tuple>(item)) {
-                const py::tuple pair = item.cast<py::tuple>();
-                TimedSpecification one{py::cast<Specification>(pair[0])};
-                if (pair.size() > 1 && !pair[1].is_none()) {
-                    const auto t = py::cast<std::array<double, 2>>(pair[1]);
-                    one.time = std::make_pair(t[0], t[1]);
-                }
-                out.push_back(one);
-            } else {
-                out.push_back(TimedSpecification{py::cast<Specification>(item)});
-            }
-        }
-    } else if (const auto one = timed_specification(kwargs)) {
-        out.push_back(*one);
-    }
-    return out;
-}
-
-/// The sets of a closed-loop reach as a dict.
-template <class S>
-py::dict closed_loop_dict(const ReachSet<S> &R) {
-    // the sets and times as lists, the state of the run as flags
-    py::dict out;
-    out["time_interval"] = py::cast(R.time_interval);
-    out["time_point"] = py::cast(R.time_point);
-    out["time"] = py::cast(R.time);
-    out["completed"] = R.completed;
-    out["violated"] = R.violated;
-    out["exploded"] = R.exploded;
-    return out;
-}
-
 NeuralNetwork::Layer aux_nn_map(const py::object &layer);
 
 /// The linear map of a layer: a pair (W, b), or a dict of a conv2d, a gather or a matrix ('W').
@@ -810,29 +771,27 @@ void bind_neural_network(py::module_ &m) {
                 const ClosedLoopOptions options = closed_loop_options(kwargs);
                 const std::optional<TimedSpecification> spec = timed_specification(kwargs);
                 if (py::isinstance<PolyZonotope>(X0))
-                    return closed_loop_dict(
+                    return py::cast(
                         sys.reach(py::cast<PolyZonotope>(X0), U, t_final, options, spec));
-                return closed_loop_dict(
-                    sys.reach(py::cast<Zonotope>(X0), U, t_final, options, spec));
+                return py::cast(sys.reach(py::cast<Zonotope>(X0), U, t_final, options, spec));
             },
             py::arg("initial_set"), py::arg("t_final"),
-            // the keywords and the dict that comes back
+            // the keywords and the result
             "reach(X0, t_final, time_step=dt, input_set=U, spec=Specification, spec_time=(t0, t1), "
-            "taylor_terms=4, zonotope_order=50, tensor_order=2, ...): a dict of the sets over and "
-            "at the steps (time_interval, time_point, time) and completed, violated, exploded")
+            "taylor_terms=4, zonotope_order=50, tensor_order=2, ...): a ReachSet (a "
+            "ReachSetPolyZonotope from a PolyZonotope) with completed, violated, exploded")
         // runs with the output held over a control period
         .def(
             "simulate",
             [](const NeurNetContrSys &sys, const py::object &x0, double t_final, double time_step,
                const py::object &u) {
-                const Trajectory T = sys.simulate(
-                    point_of(x0, "x0"),
-                    u.is_none() ? std::nullopt : std::optional<Tensor>(point_of(u, "u")), t_final,
-                    time_step);
-                return py::make_tuple(py::cast(T.t()), stack_time(T));
+                return sys.simulate(point_of(x0, "x0"),
+                                    u.is_none() ? std::nullopt
+                                                : std::optional<Tensor>(point_of(u, "u")),
+                                    t_final, time_step);
             },
             py::arg("x0"), py::arg("t_final"), py::arg("time_step"), py::arg("u") = py::none(),
-            "The times and the states (steps + 1, N, n) of the runs from the rows x0 (N, n)")
+            "A Trajectory of the runs from the rows x0 (N, n)")
         // CORA's verify: random runs, then the reach, and the verdict as a string
         .def(
             "verify",

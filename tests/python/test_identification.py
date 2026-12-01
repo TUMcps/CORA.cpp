@@ -48,8 +48,8 @@ class NonlinearIdentify(unittest.TestCase):
         sys = cora.NonlinearSys.identify(T, "opt", basis="quad")
         self.assertEqual((sys.dim, sys.input_dim), (2, 1))
         x0 = np.array([[0.3, -0.2]])
-        a = np.asarray(sys.simulate(initial_state=x0, input=[0.1], t_final=0.2, time_step=0.01))
-        b = np.asarray(truth.simulate(initial_state=x0, input=[0.1], t_final=0.2, time_step=0.01))
+        a = np.asarray(sys.simulate(initial_state=x0, input=[0.1], t_final=0.2, time_step=0.01).points())
+        b = np.asarray(truth.simulate(initial_state=x0, input=[0.1], t_final=0.2, time_step=0.01).points())
         np.testing.assert_allclose(a, b, atol=1e-5)
 
 
@@ -67,7 +67,7 @@ def discrete_runs(sys, rng, M=5, K=20):
     """Runs of a discrete-time system from random states under random inputs."""
     x0 = rng.uniform(-1, 1, (M, 2))
     u = rng.uniform(-1, 1, (M, K - 1, 1))
-    x = np.asarray(sys.simulate(x0, (K - 1) * 0.1, input_signal=list(u.transpose(1, 0, 2)))["x"])
+    x = np.asarray(sys.simulate(x0, (K - 1) * 0.1, input_signal=list(u.transpose(1, 0, 2))).points())
     return cora.Trajectory(u=u, x=x.transpose(1, 0, 2)[:, None], time_step=0.1)
 
 

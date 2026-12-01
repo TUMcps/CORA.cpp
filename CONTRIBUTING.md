@@ -261,6 +261,14 @@ Any system, any algorithm, any set representation, without changing the code aro
   type, constrained to the operations it uses. A class without such an operation is rejected
   with an error naming it, and the user converts explicitly if they want an
   over-approximation.
+- **The Python API mirrors the C++ API.** Same classes, same return types, same results. It
+  differs only where Python's conventions require it: snake_case, properties instead of
+  getters, keyword arguments, numpy and torch arrays in and out, and a tuple where C++ returns a
+  `std::pair`. A template instance is named by its set type: `ReachSet` (the default),
+  `ReachSetPolyZonotope`, `ReachSetSet`.
+- **No backward compatibility before the first release.** CORA.cpp is not released: change the
+  API where it is wrong, and change the call sites, tests, examples and docs with it. No
+  aliases, shims or old return types are kept.
 - **No wrapper structs for plain pairs.** Two results are returned as a `std::pair` and read
   with structured bindings. A struct is for results with meaning beyond its parts.
 

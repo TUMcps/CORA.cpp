@@ -68,7 +68,7 @@ for _ in range(S):
     us = u + box([0.02], M * K).reshape(M, K, 1)
     run = sys.simulate(xs, (K - 1) * dt, input_signal=[us[:, k] for k in range(K)],
                        with_output=True)
-    ys.append(np.asarray(run["y"]).transpose(1, 0, 2))
+    ys.append(np.asarray(run.points(outputs=True)).transpose(1, 0, 2))
 y = np.stack(ys, 1)
 outliers = [3, 11]
 y[outliers] += [0.4, -0.3]  # test cases 3 and 11 corrupted: an offset on every measurement
