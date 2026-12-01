@@ -64,6 +64,7 @@ std::optional<Tensor> aux_join(const std::vector<Trajectory> &parts,
     }
     if (all_initial) length = 1;
     std::vector<Tensor> padded;
+    padded.reserve(parts.size());
     for (const Trajectory &T : parts) padded.push_back(aux_pad(*(T.*get)(), axis, length));
     return Tensor::concat(padded, 0);
 }

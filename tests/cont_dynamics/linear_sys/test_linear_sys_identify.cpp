@@ -48,7 +48,7 @@ void opt_recovers_the_system(const std::string &b) {
         Zonotope(Tensor::zeros({1}), Tensor::eye(1)).rand_point(M * K, rng).reshape(Shape{M, K, 1});
     const Trajectory run = sampled.simulate(x0, double(K - 1) * 0.1, u);
     // the states at their times, as measured
-    const Trajectory T(u, *run.x(), std::nullopt, run.t());
+    const Trajectory T(u, run.x(), std::nullopt, run.t());
     const LinearFit fit = LinearSys::identify(T, alg::SimulationFit{});
     check(test::close(fit.sys.A(), truth.A(), 1e-6) &&
               test::close(*fit.sys.B(), *truth.B(), 1e-6) && test::close(fit.c, {0.0, 0.0}, 1e-6),
