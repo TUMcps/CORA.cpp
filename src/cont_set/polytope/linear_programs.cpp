@@ -118,6 +118,7 @@ Polytope::LinearPrograms Polytope::linear_programs(std::vector<double> lb,
     return {*this, std::move(lb), std::move(ub)};
 }
 
+
 // Emptiness ---------------------------------------------------------------------------------------
 
 bool Polytope::LinearPrograms::is_empty() const {
@@ -127,6 +128,7 @@ bool Polytope::LinearPrograms::is_empty() const {
     return aux_solve(lp_, std::vector<double>(std::size_t(lp_.n), 0.0)).status !=
            LinProgResult::Status::optimal;
 }
+
 
 // Ranges and maxima -------------------------------------------------------------------------------
 
@@ -175,6 +177,7 @@ std::pair<std::vector<double>, std::vector<double>> Polytope::LinearPrograms::bo
     }
     return {lo, hi};
 }
+
 
 // The Chebyshev center ----------------------------------------------------------------------------
 

@@ -48,6 +48,7 @@ namespace {
 constexpr int kDirections = 10000;
 constexpr double kPi = 3.14159265358979323846;
 
+
 // Directions --------------------------------------------------------------------------------------
 
 /// The directions of CORA's randEqdistDirections(n, sections) as columns (n, sections^(n-1)):
@@ -89,6 +90,7 @@ Tensor aux_exact(const Tensor &G) {
     const Tensor norm = L.matmul(G).abs_sum();           // |l' G|_1
     return (box_norm - norm).abs().max(-2, true);
 }
+
 
 // Bounds from the generators ----------------------------------------------------------------------
 

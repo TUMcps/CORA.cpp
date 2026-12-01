@@ -42,6 +42,7 @@ using cora::bench::kInf;
 using cora::bench::loop_options;
 using cora::bench::make_verify;
 
+
 // The instances ----------------------------------------------------------------------------------
 
 std::vector<AinncsInstance> aux_instances() {

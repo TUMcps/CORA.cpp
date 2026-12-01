@@ -24,19 +24,21 @@ from cora import eye, LinearSys, Rng, Tensor, Zonotope
 
 # Parameters --------------------------------------------------------------------------------
 
-
 t_final = 1.0
 R0 = Zonotope(Tensor([1.0, 0.0]), 0.1 * eye(2))
 rng = Rng(1)  # a seed makes the points repeatable
+
 
 # System Dynamics ---------------------------------------------------------------------------
 
 sys = LinearSys(Tensor([[-0.1, 1.0], [-1.0, -0.1]]))
 
+
 # Reachability Analysis ---------------------------------------------------------------------
 
 time_step = 0.1
 R = sys.reach(R0, time_step=time_step, t_final=t_final, taylor_terms=8)
+
 
 # Simulation --------------------------------------------------------------------------------
 
@@ -46,6 +48,7 @@ traj = sys.simulate_random(R0, points=20, time_step=time_step / 2, t_final=t_fin
 # The corners of the generator cube as start points, and their trajectories.
 corners = R0.rand_point(20, rng, type="extreme")  # as the rows of the simulation
 traj_extreme = sys.simulate(corners, time_step=time_step / 2, t_final=t_final)
+
 
 # Verification ------------------------------------------------------------------------------
 

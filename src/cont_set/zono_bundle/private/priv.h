@@ -21,7 +21,6 @@
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 
 namespace cora {
-
 // Refusals ----------------------------------------------------------------------------------------
 
 /// Why the list is no bundle, if it is none: it is empty, or the zonotopes differ in dimension or
@@ -37,6 +36,7 @@ detail::Refusal priv_operand_refusal(const ZonoBundle &bundle, int64_t n, const 
 /// Why a linear program per set cannot run on a set whose tensors are like `like` (a batch), if it
 /// cannot: Error::not_supported.
 detail::Refusal priv_batch_refusal(const Tensor &like, const char *who);
+
 
 // Linear programs ---------------------------------------------------------------------------------
 

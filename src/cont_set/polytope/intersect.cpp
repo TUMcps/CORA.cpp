@@ -34,7 +34,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Shapes and refusals -----------------------------------------------------------------------------
 
 /// The tensor that holds the data of the polytope: its halfspaces' matrix or its vertices.

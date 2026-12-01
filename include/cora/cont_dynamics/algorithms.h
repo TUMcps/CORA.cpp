@@ -97,6 +97,7 @@ inline void validate_partition(const std::vector<std::array<int64_t, 2>> &partit
     }
 }
 
+
 // Reachability of linear systems ----------------------------------------------------------------
 
 /// CORA's linAlg "standard": the sets of every step are enclosed and propagated.
@@ -209,6 +210,7 @@ struct Krylov {
     }
 };
 
+
 // Reachability of linear parametric systems ----------------------------------------------------
 
 /// CORA's reach of linParamSys: the exponential of the matrix set to intermediate_terms as a
@@ -237,6 +239,7 @@ struct LinParamStandard {
     }
 };
 
+
 // Verification of linear systems ----------------------------------------------------------------
 
 /// CORA's verifyAlg "reachavoid:supportFunc": the support function of the affine solution along
@@ -254,6 +257,7 @@ struct ReachAvoidZonotope {
     static constexpr auto fields() { return std::tuple<>(); }
     void validate() const {}
 };
+
 
 // Verification with Krylov subspaces --------------------------------------------------------------
 
@@ -293,6 +297,7 @@ struct ReachAvoidKrylov {
     }
 };
 
+
 // Simulation ---------------------------------------------------------------------------------
 
 /// The exact solution of a linear system, sampled every time_step.
@@ -321,6 +326,7 @@ struct RungeKutta4 {
         validate_time_step(max_step, "RungeKutta4");
     }
 };
+
 
 // Reachability of nonlinear systems -------------------------------------------------------------
 
@@ -546,6 +552,7 @@ struct DaeLinearization {
     }
 };
 
+
 // Reachability of hybrid automata --------------------------------------------------------------
 
 /// How a guard intersection is enclosed (CORA's options.enclose): in the axes ("box"), in the
@@ -683,6 +690,7 @@ struct HybridStandard {
     }
 };
 
+
 // Reachability of sampled nonlinear systems -------------------------------------------------------
 
 /// CORA's alg "lin" for the discrete-time nonlinear system x(k+1) = f(x(k), u(k)): each step
@@ -733,6 +741,7 @@ struct DiscreteStandard {
         validate_order(zonotope_order, 1, "zonotope_order", "DiscreteStandard");
     }
 };
+
 
 // Conformance and identification ----------------------------------------------------------------
 
@@ -881,6 +890,7 @@ using PolyNonlinearReach = std::variant<Polynomialization, Linearization>;
 using LinParamReach = std::variant<LinParamStandard>;
 using NonlinearSimulate = std::variant<RungeKutta4>;
 using DiscreteReach = std::variant<DiscreteLinearization>;
+
 
 // Identification of hybrid automata ---------------------------------------------------------------
 

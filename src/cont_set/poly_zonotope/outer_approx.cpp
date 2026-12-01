@@ -68,7 +68,10 @@ PolyZonotope PolyZonotope::outer_approx(double tol, const std::vector<int64_t> &
     CORA_CHECK(tol >= 0.0 && !std::isnan(tol), Error::wrong_value,
                [] { return std::string("outer_approx: tol must be nonnegative"); });
     const int64_t n = dim(), h = num_dependent(), q = GI_.shape()[0];
+
+
     // The candidates ---------------------------------------------------------------------------
+
     // the candidates: dependent generators with a factor outside ids, then the independent ones
     std::vector<bool> kept(id_.size(), false);
     for (const int64_t id : ids) {
@@ -92,7 +95,10 @@ PolyZonotope PolyZonotope::outer_approx(double tol, const std::vector<int64_t> &
     const auto nd = int64_t(dependent.size());
     const Tensor G = priv_rows(G_, dependent).multiply(Tensor::like(G_, halve, {nd, 1}));
     const Tensor GGI = Tensor::concat({G, GI_}, -2);
+
+
     // The scan ---------------------------------------------------------------------------------
+
     // the candidates by the sum of their magnitudes, shortest first, the order of equals kept
     const int64_t total = nd + q;
     const std::vector<double> size = aux_row_sums(GGI.abs()).data();
@@ -122,7 +128,10 @@ PolyZonotope PolyZonotope::outer_approx(double tol, const std::vector<int64_t> &
         for (int64_t k = 0; k < n; ++k)
             running[std::size_t(k)] = abs_all[std::size_t(j * n + k)] + running[std::size_t(k)];
     }
+
+
     // The result -------------------------------------------------------------------------------
+
     // the taken generators: dependent ones leave, all of them go into the box
     std::vector<bool> removed(std::size_t(h), false), taken(std::size_t(q), false);
     for (int64_t r = 0; r < count; ++r) {

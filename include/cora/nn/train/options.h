@@ -46,7 +46,6 @@
 #include <vector>
 
 namespace cora {
-
 // The objective -----------------------------------------------------------------------------------
 
 /// A loss of the targets t, the centers c (B, out) and the generators G (B, q, out) of the output
@@ -63,6 +62,7 @@ struct Objective {
     static Objective cross_entropy() { return {Kind::cross_entropy, nullptr}; }
     static Objective function(CustomLoss f) { return {Kind::custom, std::move(f)}; }
 };
+
 
 // The perturbation and the attack -----------------------------------------------------------------
 
@@ -81,6 +81,7 @@ struct Pgd {
     double decay = 1.0;
     std::vector<int64_t> decay_at = {};
 };
+
 
 // The methods -------------------------------------------------------------------------------------
 
@@ -174,6 +175,7 @@ Objective objective_of(const std::string &name);
 
 /// Raises CORA's error (CORA:wrongFieldValue, notSupported) for a value out of its range.
 void validate(const MethodOptions &options);
+
 
 // The optimizer and the trainer -------------------------------------------------------------------
 

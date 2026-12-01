@@ -140,6 +140,7 @@ Interval Interval::power(const Tensor &exponent) const {
     return with(lo, hi);
 }
 
+
 // Boxes as exponents ------------------------------------------------------------------------------
 
 Interval Interval::power(const Tensor &base, const Interval &exponent) {

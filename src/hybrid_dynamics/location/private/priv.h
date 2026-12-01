@@ -25,7 +25,6 @@
 #include <vector>
 
 namespace cora {
-
 // The reach of a location -------------------------------------------------------------------------
 
 /// A jump out of a location: the set after the reset, the target, and the time of the jump.
@@ -67,6 +66,7 @@ LocationResult priv_location_reach(const Location &loc, int64_t index, const Set
                                    const alg::HybridStandard &alg,
                                    const std::vector<Specification> &specs,
                                    const std::vector<int64_t> &final_locations);
+
 
 // The guards --------------------------------------------------------------------------------------
 

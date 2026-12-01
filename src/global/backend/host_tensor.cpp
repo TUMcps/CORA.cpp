@@ -56,6 +56,7 @@ std::string aux_text(const Shape &s) {
     return text + ")";
 }
 
+
 // Elementwise -------------------------------------------------------------------------------------
 
 /// The larger of a and b, NaN if either is: torch.maximum.
@@ -285,6 +286,7 @@ void aux_gather(const T *src, int64_t offset, const Shape &strides, const Shape 
     aux_walk<2>(out, st, [&](int64_t is, int64_t io) { dst[io] = src[offset + is]; });
 }
 
+
 // Reductions --------------------------------------------------------------------------------------
 
 /// The extents of a reduction along `axis`: the axes before, the axis, the axes after.
@@ -338,6 +340,7 @@ void aux_select(const T *x, const Extents &e, T *value, T *index, B better) {
             if (index) index[o * e.inner + i] = T(at);
         }
 }
+
 
 // Linear Algebra ----------------------------------------------------------------------------------
 
@@ -448,6 +451,7 @@ BatchPairs batch_pairs(const Shape &a, const Shape &b, const char *op) {
     return {batch, aux_broadcast_strides(ba, batch), aux_broadcast_strides(bb, batch)};
 }
 
+
 // Construction ------------------------------------------------------------------------------------
 
 template <class T>
@@ -529,6 +533,7 @@ Tensor::Ptr HostTensor<T>::arange(int64_t n) const {
     for (int64_t i = 0; i < n; ++i) r->p[i] = T(i);
     return r;
 }
+
 
 // Elementwise -------------------------------------------------------------------------------------
 
@@ -620,6 +625,7 @@ bool HostTensor<T>::unary_inplace(Unary op) {
     return true;
 }
 
+
 // Reductions --------------------------------------------------------------------------------------
 
 // Sums and products nest to the right from 0 and 1; max, min and their indices take the first.
@@ -676,6 +682,7 @@ Tensor::Ptr HostTensor<T>::cumsum(int axis) const {
         }
     return r;
 }
+
 
 // Shape and Selection -----------------------------------------------------------------------------
 
@@ -764,6 +771,7 @@ Tensor::Ptr HostTensor<T>::take(const Tensor::Impl &idx, int axis) const {
                         r->p + (o * k + j) * e.inner);
     return r;
 }
+
 
 // Gathers ----------------------------------------------------------------------------------------
 
@@ -857,6 +865,7 @@ Tensor::Ptr HostTensor<T>::argsort(int axis, bool descending) const {
         }
     return r;
 }
+
 
 // Linear Algebra ----------------------------------------------------------------------------------
 
@@ -990,6 +999,7 @@ Tensor::Ptr HostTensor<T>::diag() const {
         for (int64_t i = 0; i < n; ++i) r->p[z * n * n + i * n + i] = p[z * n + i];
     return r;
 }
+
 
 // Derived and Fused ------------------------------------------------------------------------------
 

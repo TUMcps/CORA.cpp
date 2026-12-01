@@ -90,6 +90,7 @@ class PolyZonotope : public ContSet {
   public:
     static constexpr ClassId kClassId = ClassId::poly_zonotope;
 
+
     // Constructors --------------------------------------------------------------------------------
 
     /// The polynomial zonotope of another set class: CORA defines them by vertices or Taylor
@@ -135,11 +136,13 @@ class PolyZonotope : public ContSet {
     int64_t num_dependent() const noexcept { return int64_t(E_.size()); }
     int64_t num_factors() const noexcept { return int64_t(id_.size()); }
 
+
     // Conversions ---------------------------------------------------------------------------------
 
     /// A zonotope that contains the set (CORA's zonotope): a generator with only even exponents
     /// is a half-length generator and moves half of itself to the center.
     Zonotope zonotope() const;
+
 
     // Operations ----------------------------------------------------------------------------------
 
@@ -205,6 +208,7 @@ class PolyZonotope : public ContSet {
     /// The dependent generators of equal exponents added into the one of the least index, the sum
     /// from the last column to the first (CORALean's compactGens); no zero generator is dropped.
     PolyZonotope compact_gens() const;
+
 
     // The identifiers and the factors -------------------------------------------------------------
 
@@ -281,6 +285,7 @@ class PolyZonotope : public ContSet {
     /// the converted set is not returned. The vertex test of "polytope", "conZonotope" and
     /// "zonoBundle" for a set that is no zonotope is Error::not_supported.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
+
 
     // The maps ------------------------------------------------------------------------------------
 

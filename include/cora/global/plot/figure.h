@@ -32,7 +32,6 @@
 #include <vector>
 
 namespace cora {
-
 // One Axes ----------------------------------------------------------------------------------------
 
 class Figure {
@@ -141,6 +140,7 @@ class Figure {
     std::vector<Layer> layers_;
     int colors_given_ = 0;
 };
+
 
 // Several Axes ------------------------------------------------------------------------------------
 

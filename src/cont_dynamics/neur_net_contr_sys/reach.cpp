@@ -47,7 +47,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The time grid -----------------------------------------------------------------------------------
 
 /// The times t0, t0 + h, ..., t1 with a shorter last step if h does not divide t1 - t0 (the
@@ -68,6 +67,7 @@ double aux_step(const std::vector<double> &t, std::size_t i, double h) {
     const double rest = t[i + 1] - t[i];
     return std::abs(rest - h) <= numerics::kStepCount * h ? h : rest;
 }
+
 
 // The sets of the extended system -----------------------------------------------------------------
 
@@ -94,6 +94,7 @@ PolyZonotope aux_joint(const NeuralNetwork &nn, const PolyZonotope &X, const NnO
 /// The enclosing zonotope of a set, for the checks.
 Zonotope aux_zonotope(const Zonotope &Z) { return Z; }
 Zonotope aux_zonotope(const PolyZonotope &P) { return P.zonotope(); }
+
 
 // The steps of the extended system ----------------------------------------------------------------
 
@@ -131,6 +132,7 @@ PolyNonlinearStep aux_next(const NonlinearSys &sys, const PolyNonlinearStep &ste
                            const std::optional<Zonotope> &U, const alg::Linearization &alg) {
     return sys.post(step, U, alg);
 }
+
 
 // The loop ----------------------------------------------------------------------------------------
 
@@ -234,6 +236,7 @@ NeurNetContrSys::reach(const PolyZonotope &X0, const std::optional<Zonotope> &U,
     return reach(X0, U, t_final, options,
                  spec ? TimedSpecifications{*spec} : TimedSpecifications{});
 }
+
 
 // The lists of specifications ---------------------------------------------------------------------
 

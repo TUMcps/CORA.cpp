@@ -102,6 +102,7 @@ Polytope Polytope::plus(const Polytope &S) const {
 
 Polytope Polytope::plus(const Interval &I) const { return plus(Polytope(I)); }
 
+
 // Points ------------------------------------------------------------------------------------------
 
 // A point shifts the offsets of the rows and the vertices, whatever forms are held.

@@ -20,13 +20,17 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // Construction ------------------------------------------------------------------------------------
+
 CORA_TENSOR_OP(like, core, not_differentiable, exact, 0, "host values as a tensor of the backend, device and dtype of another")
 CORA_TENSOR_OP(full, core, not_differentiable, exact, 0, "a tensor of one value, like another")
 CORA_TENSOR_OP(arange, core, not_differentiable, exact, 0, "0, 1, ..., n-1 as a 1-D tensor, like another")
 CORA_TENSOR_OP(eye, derived, not_differentiable, exact, 0, "the identity (..., n, n), like another")
 CORA_TENSOR_OP(to, core, differentiable, exact, 0, "the values on another device or in another dtype")
 CORA_TENSOR_OP(data, core, not_differentiable, exact, 0, "the values on the host, row-major")
+
+
 // Elementwise -------------------------------------------------------------------------------------
+
 CORA_TENSOR_OP(add, core, differentiable, exact, 0, "a + b, broadcast")
 CORA_TENSOR_OP(subtract, core, differentiable, exact, 0, "a - b, broadcast")
 CORA_TENSOR_OP(multiply, core, differentiable, exact, 0, "a * b elementwise, broadcast")
@@ -70,7 +74,10 @@ CORA_TENSOR_OP(where, core, piecewise, exact, 0, "a where the condition is nonze
 CORA_TENSOR_OP(square, derived, differentiable, exact, 0, "x * x")
 CORA_TENSOR_OP(sigmoid, derived, differentiable, ulp, 4, "1 / (1 + e^-x)")
 CORA_TENSOR_OP(clip, derived, piecewise, exact, 0, "x limited to [low, high]")
+
+
 // Reductions --------------------------------------------------------------------------------------
+
 CORA_TENSOR_OP(sum, core, differentiable, sum, 1, "the sum along an axis (lean: nested to the right from zero)")
 CORA_TENSOR_OP(prod, core, differentiable, sum, 1, "the product along an axis")
 CORA_TENSOR_OP(max, core, piecewise, exact, 0, "the largest entry along an axis")
@@ -83,7 +90,10 @@ CORA_TENSOR_OP(any, derived, not_differentiable, exact, 0, "1 if some entry alon
 CORA_TENSOR_OP(all, derived, not_differentiable, exact, 0, "1 if every entry along an axis is nonzero")
 CORA_TENSOR_OP(count_nonzero, derived, not_differentiable, exact, 0, "the number of nonzero entries along an axis")
 CORA_TENSOR_OP(softmax, derived, differentiable, ulp, 8, "e^x / sum(e^x) along an axis, shifted by the max")
+
+
 // Shape and Selection -----------------------------------------------------------------------------
+
 CORA_TENSOR_OP(reshape, core, differentiable, exact, 0, "the same values in another shape (row-major)")
 CORA_TENSOR_OP(permute_dims, core, differentiable, exact, 0, "the axes in another order")
 CORA_TENSOR_OP(broadcast_to, core, differentiable, exact, 0, "repeated along axes of size 1 or new leading axes (torch expand)")
@@ -102,12 +112,18 @@ CORA_TENSOR_OP(diagonal, derived, differentiable, exact, 0, "the diagonal of (..
 CORA_TENSOR_OP(tril, derived, differentiable, exact, 0, "the entries on and below a diagonal, the rest zero")
 CORA_TENSOR_OP(triu, derived, differentiable, exact, 0, "the entries on and above a diagonal, the rest zero")
 CORA_TENSOR_OP(block_diag, derived, differentiable, exact, 0, "matrices along the diagonal of one, zeros elsewhere (MATLAB blkdiag)")
+
+
 // Sorting -----------------------------------------------------------------------------------------
+
 CORA_TENSOR_OP(argsort, core, not_differentiable, exact, 0, "the indices that sort along an axis, stable")
 CORA_TENSOR_OP(sort, derived, piecewise, exact, 0, "the values sorted along an axis")
 CORA_TENSOR_OP(topk, derived, piecewise, exact, 0, "the k largest (or smallest) along an axis and their indices, stable")
 CORA_TENSOR_OP(nonzero, derived, not_differentiable, exact, 0, "the flat indices of the nonzero entries, on the host (MATLAB find)")
+
+
 // Linear Algebra ----------------------------------------------------------------------------------
+
 CORA_TENSOR_OP(matmul, core, differentiable, sum, 2, "the matrix product, batched and broadcast (lean: sums nested to the right)")
 CORA_TENSOR_OP(solve, core, differentiable, norm, 64, "x with A x = B, batched")
 CORA_TENSOR_OP(cholesky, core, differentiable, norm, 64, "the lower factor L of A = L L^T")
@@ -125,7 +141,10 @@ CORA_TENSOR_OP(conv2d, derived, differentiable, norm, 64, "the 2-D convolution o
 CORA_TENSOR_OP(conv_transpose2d, derived, differentiable, norm, 64, "the transpose (adjoint) of conv2d: (N, O, Ho, Wo) back to the convolution's input (N, C, H, W)")
 CORA_TENSOR_OP(matrix_norm, derived, piecewise, sum, 2, "the 1, 2, inf or Frobenius norm of (..., n, m), (..., 1, 1)")
 CORA_TENSOR_OP(vector_norm, derived, piecewise, sum, 2, "the 1, 2 or inf norm along an axis")
+
+
 // Fused Primitives --------------------------------------------------------------------------------
+
 CORA_TENSOR_OP(zonotope_linear_map, fused, differentiable, sum, 2, "c M' and G M' of a zonotope (center (..., n), generators (..., m, n)) in one call")
 CORA_TENSOR_OP(zonotope_interval_map, fused, piecewise, sum, 2, "c T' and the rows [G T'; diag(R (|c| + sum|G|))] for the interval matrix [inf, sup], T its stored center and R the larger of |inf - T| and |sup - T| (CORALean's mtimesIntervalMat)")
 CORA_TENSOR_OP(zonotope_linear_combination, fused, differentiable, exact, 0, "(c1 + c2)/2 and the rows [(G1 + G2)/2; (G1 - G2)/2; (c1 - c2)/2] (CORA's linComb)")

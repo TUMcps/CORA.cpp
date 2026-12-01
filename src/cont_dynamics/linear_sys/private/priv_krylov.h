@@ -43,7 +43,6 @@
 #include <vector>
 
 namespace cora {
-
 // The products with the matrix --------------------------------------------------------------------
 
 /// What Krylov.lyapunovCertificateFloat accepts of a weight P of A: with `ok`, |e^{tA}| is at most
@@ -95,6 +94,7 @@ inline constexpr int kKrylovSquarings = 10;
 /// The most passes of Arnoldi that one restart window of a trajectory may take.
 inline constexpr int64_t kKrylovMaxOrder = 400;
 
+
 // The float Arnoldi iteration and its error bound -------------------------------------------------
 
 /// The Arnoldi data of the start vector c: v(1), ..., v(k+1) in V, column j of H, the residuals.
@@ -145,6 +145,7 @@ double priv_krylov_error_bound(const ArnoldiFloat &state, double mu_A, int64_t k
 bool priv_krylov_order_ok(const ArnoldiFloat &state, double mu_A, int64_t k, double t, double tol,
                           int q);
 
+
 // The order of a subspace -------------------------------------------------------------------------
 
 /// What the order search of Krylov.subspaceFloat found: the Arnoldi data, the bound, whether ok.
@@ -179,6 +180,7 @@ KrylovSubspace priv_krylov_subspace(const HostMatVec &A, const std::vector<doubl
 
 /// Fails with not_converged if the subspace does not meet the tolerance.
 void priv_krylov_require_ok(const KrylovSubspace &S, double krylov_error, const char *caller);
+
 
 // The Lyapunov weight of the carried error --------------------------------------------------------
 
@@ -225,6 +227,7 @@ class RestartedBound {
     LyapunovCertificate c_;
     double root_ = 0, scale_ = 0, beta_ = 0;
 };
+
 
 // Restart windows ---------------------------------------------------------------------------------
 
@@ -276,6 +279,7 @@ class KrylovWindows {
     int step_;
     Tensor like_;
 };
+
 
 // The inputs and the sets -------------------------------------------------------------------------
 

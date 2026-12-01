@@ -89,6 +89,7 @@ Piece priv_clip(const Piece &c, Point a, double b) {
     return out;
 }
 
+
 // Differences and areas --------------------------------------------------------------------------
 
 std::vector<Piece> priv_minus_piece(const Piece &r, const Piece &q) {

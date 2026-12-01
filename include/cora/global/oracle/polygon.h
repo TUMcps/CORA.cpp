@@ -47,6 +47,7 @@ class Polygon {
     /// The pieces as a cora::Polygon; throws if an error box is not empty or a value no double.
     cora::Polygon nominal() const;
 
+
     // Operations ---------------------------------------------------------------------------------
 
     /// The maps and sums of CORALean's Polygon: M pgon, diag(factor) pgon, the pairwise sums, the
@@ -76,6 +77,7 @@ class Polygon {
     bool is_full_dim() const;
     bool is_bounded() const;
     bool represents_empty_set() const;
+
 
     // Wire ---------------------------------------------------------------------------------------
 

@@ -25,7 +25,6 @@
 #include <optional>
 
 namespace cora {
-
 // The error of a step -----------------------------------------------------------------------------
 
 /// The linearization error of a step (CORA's trueError and VerrorDyn): the bound per state (n, 1)
@@ -34,6 +33,7 @@ struct AbstractionError {
     Tensor bound;
     Zonotope set;
 };
+
 
 // The affine step ---------------------------------------------------------------------------------
 
@@ -57,6 +57,7 @@ std::optional<Zonotope> priv_centered_inputs(const Tensor &like, int64_t m,
 
 /// The failure of a linearization error beyond 1e100: the reachable set explodes.
 void priv_check_exploded(const Tensor &error);
+
 
 // The errors and the steps ------------------------------------------------------------------------
 
@@ -86,6 +87,7 @@ struct PolyStaticError {
     Zonotope Zdelta;
     PolyZonotope error;
 };
+
 
 // The steps ---------------------------------------------------------------------------------------
 

@@ -101,6 +101,7 @@ bool priv_may_meet(const Polytope::Constraints &C, const Set &S) {
     return true;
 }
 
+
 // The pairs ---------------------------------------------------------------------------------------
 
 GuardHits priv_pot_int(const Location &loc, const LocationReachSet &R,

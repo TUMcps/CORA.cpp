@@ -36,14 +36,17 @@ int main() {
     const double t_final = 2.4;
     const Zonotope R0(Tensor({1.0, 0.5}), Tensor({{0.15, -0.05}, {0.05, 0.1}}));
 
+
     // Reachability Settings -------------------------------------------------------------------
 
     const double time_step = 0.3;
     const int taylor_terms = 8;
 
+
     // System Dynamics -------------------------------------------------------------------------
 
     const LinearSys sys(Tensor({{-0.1, 3.0}, {-3.0, -0.1}}));
+
 
     // Reachability Analysis -------------------------------------------------------------------
 
@@ -53,6 +56,7 @@ int main() {
     const ReachSet RwrappingFree =
         sys.reach({.initial_set = R0, .t_final = t_final},
                   alg::WrappingFree{.time_step = time_step, .taylor_terms = taylor_terms});
+
 
     // Evaluation ------------------------------------------------------------------------------
 

@@ -37,7 +37,6 @@
 #include <vector>
 
 namespace cora::lean {
-
 // The results -------------------------------------------------------------------------------------
 
 /// The run of reach_adaptive: the step sizes, the tensor order of every step, the time reached, the
@@ -49,6 +48,7 @@ struct AdaptiveRun {
     Zonotope time_point;
     std::vector<Zonotope> time_interval;
 };
+
 
 // The state of a step -----------------------------------------------------------------------------
 
@@ -116,6 +116,7 @@ struct PolyAdaptivePassResult {
     cora::Tensor A, xs, true_error, abstrerr;
     std::vector<bool> g_zero;
 };
+
 
 // The class ---------------------------------------------------------------------------------------
 

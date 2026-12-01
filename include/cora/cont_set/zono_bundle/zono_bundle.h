@@ -77,6 +77,7 @@ class ZonoBundle : public ContSet {
     /// The origin {0} in n >= 1 dimensions: one member without generators (CORA's origin).
     static ZonoBundle origin(int64_t n);
 
+
     // Conversions ---------------------------------------------------------------------------------
 
     /// A zonotope or a box as a bundle of one member (CORA's zonotope.zonoBundle,
@@ -94,6 +95,7 @@ class ZonoBundle : public ContSet {
     /// The same set as a constrained zonotope: the first member intersected exactly with the others
     /// in order (CORA's conZonotope(bundle)).
     ConZonotope con_zonotope() const;
+
 
     // Queries -------------------------------------------------------------------------------------
 
@@ -132,6 +134,7 @@ class ZonoBundle : public ContSet {
     /// other. Not a batch; tol: the repository one.
     bool isequal(const ZonoBundle &S, Tol tol = std::nullopt) const;
 
+
     // Combining with other sets -------------------------------------------------------------------
 
     /// The intersection with a bundle, a zonotope or a box (CORA's and_): exact, the members of
@@ -162,6 +165,7 @@ class ZonoBundle : public ContSet {
     /// The bundle in N dimensions whose state dims[i] is state i (a permutation of all N states):
     /// every member lifted (CORA's lift_).
     ZonoBundle lift(int64_t N, const std::vector<int64_t> &dims) const;
+
 
     // Maps and sums -------------------------------------------------------------------------------
 

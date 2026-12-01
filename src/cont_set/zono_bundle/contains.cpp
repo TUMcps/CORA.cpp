@@ -41,7 +41,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Why the call is refused, if it is: a batch, a method that is unknown, needs Polytope, or is
@@ -69,6 +68,7 @@ detail::Refusal aux_points_refusal(const ZonoBundle &bundle, const Tensor &p) {
                      "contains: the points must be (..., " + std::to_string(bundle.dim()) +
                          "), one per row, got the shape " + shape_text(p.shape())};
 }
+
 
 // Members -----------------------------------------------------------------------------------------
 
@@ -101,6 +101,7 @@ bool ZonoBundle::contains(const Tensor &p, const std::string &method, Tol tol_ar
     if (method == "exact:polytope") return polytope().contains(p, "exact", tol);
     return con_zonotope().contains(p, "exact", tol);
 }
+
 
 // Sets --------------------------------------------------------------------------------------------
 

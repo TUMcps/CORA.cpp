@@ -54,6 +54,7 @@ class ConPolyZono : public ContSet {
   public:
     static constexpr ClassId kClassId = ClassId::con_poly_zono;
 
+
     // Constructors --------------------------------------------------------------------------------
 
     /// The set of the center c (n), the dependent generator rows G (h, n) with the exponents E,
@@ -91,6 +92,7 @@ class ConPolyZono : public ContSet {
     const Tensor &b() const noexcept { return cons_.b(); }
     const Exponents &constraint_exponents() const noexcept { return cons_.exponents(); }
 
+
     // Conversions ---------------------------------------------------------------------------------
 
     /// The set without its constraint (CORALean's polyZonotope, a superset).
@@ -99,6 +101,7 @@ class ConPolyZono : public ContSet {
     /// A zonotope that holds the set: the dependent and the independent generators side by side,
     /// the constraint dropped (CORALean's zonotope).
     Zonotope zonotope() const;
+
 
     // Operations ----------------------------------------------------------------------------------
 

@@ -30,7 +30,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Helpers -----------------------------------------------------------------------------------------
 
 template <class T>
@@ -256,6 +255,7 @@ Tensor::Ptr matmul(const HostTensor<T> &a, const HostTensor<T> &b) {
     return r;
 }
 
+
 // Sums --------------------------------------------------------------------------------------------
 
 // All rows of all matrices at once: one Eigen row sum.
@@ -308,6 +308,7 @@ Tensor::Ptr expm(const HostTensor<T> &a) {
     }
     return r;
 }
+
 
 // Fused Kernels -----------------------------------------------------------------------------------
 
@@ -532,6 +533,7 @@ template Tensor::Ptr abs_sum_rows(const HostTensor<float> &);
 
 } // namespace host::eigen
 
+
 // Conversion --------------------------------------------------------------------------------------
 
 std::shared_ptr<const Tensor::Backend> eigen_backend() { return std::make_shared<EigenBackend>(); }
@@ -550,6 +552,7 @@ Eigen::MatrixXd to_eigen(const Tensor &t) {
 }
 
 bool is_eigen(const Tensor &t) { return t.impl().backend == backend_id::eigen; }
+
 
 // Host Memory -------------------------------------------------------------------------------------
 

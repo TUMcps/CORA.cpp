@@ -104,6 +104,7 @@ bool Specification::check(const ContSet &R, const TimeSpan &time) const {
     return check_in(R, time, resolve_tol(entry, std::nullopt, "check"));
 }
 
+
 // Checking points and reachable sets --------------------------------------------------------------
 
 bool Specification::check_points(const Tensor &points, const std::vector<double> &times) const {

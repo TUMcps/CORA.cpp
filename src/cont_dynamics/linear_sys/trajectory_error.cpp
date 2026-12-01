@@ -49,6 +49,7 @@ Zonotope aux_scale(const Zonotope &Z, double mid, double rad) {
     return {c * mid, Tensor::concat({G * mid, (c * rad).expand_dims(-2), G * rad}, -2)};
 }
 
+
 // Time powers -------------------------------------------------------------------------------------
 
 /// The time powers t_min^i and t_max^i as midpoint and radius, for i = 1..order.

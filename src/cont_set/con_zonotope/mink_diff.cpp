@@ -46,7 +46,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Types -------------------------------------------------------------------------------------------
 
 /// The columns of V (n, K) once each, in order, as (n, 1) tensors.
@@ -102,6 +101,7 @@ ConZonotope aux_inner_vinod(const ConZonotope &cz, const Zonotope &S) {
             (cz.generators().matrix_transpose().multiply(D)).matrix_transpose(),
             cz.factor_polytope().scale_cols(D.reshape({N}))};
 }
+
 
 // The dispatch ------------------------------------------------------------------------------------
 

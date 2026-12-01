@@ -46,7 +46,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Boxes and cuts ----------------------------------------------------------------------------------
 
 /// The box around Z as a zonotope with a generator for every coordinate, even a flat one.
@@ -117,6 +116,7 @@ std::pair<Zonotope, Zonotope> Zonotope::split(int64_t N, int max_order) const {
     });
     return priv_split_generator(reduced, N);
 }
+
 
 // By a plane --------------------------------------------------------------------------------------
 

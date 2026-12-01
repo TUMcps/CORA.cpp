@@ -47,10 +47,12 @@ int main() {
 
     const Zonotope R0(Tensor({1.0, 0.0}, device), Tensor({{0.1, 0.0}, {0.0, 0.1}}, device));
 
+
     // System Dynamics -------------------------------------------------------------------------
 
     const Tensor A({{-0.1, 1.0}, {-1.0, -0.1}}, device);
     const LinearSys sys(A);
+
 
     // Reachability Analysis -------------------------------------------------------------------
 
@@ -61,6 +63,7 @@ int main() {
         std::chrono::steady_clock::now() - timer_val;
 
     std::cout << "computation time of reachable set: " << computation_time.count() << " s\n";
+
 
     // Evaluation ------------------------------------------------------------------------------
 

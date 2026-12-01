@@ -42,7 +42,6 @@ using Layer = NeuralNetwork::Layer;
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The networks ------------------------------------------------------------------------------------
 
 /// A dense chain of the sizes (in, then each layer's outputs) and the activations, one per layer.
@@ -127,6 +126,7 @@ void aux_check_chains(const std::string &op, oracle::Random &rnd) {
 int main() {
     if (!oracle::available()) return 0;
 
+
     // The forms -----------------------------------------------------------------------------------
 
     oracle::run("nnLayer.mergeBuckets", [&](oracle::Random &) {
@@ -199,6 +199,7 @@ int main() {
             }
         }
     });
+
 
     // The passes ----------------------------------------------------------------------------------
 

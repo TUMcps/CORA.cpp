@@ -37,15 +37,18 @@ int main() {
     const Zonotope R0(Tensor({1.0, 0.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
     cora::Rng rng(1); // a seed makes the points repeatable
 
+
     // System Dynamics -------------------------------------------------------------------------
 
     const LinearSys sys(Tensor({{-0.1, 1.0}, {-1.0, -0.1}}));
+
 
     // Reachability Analysis -------------------------------------------------------------------
 
     const double time_step = 0.1;
     const ReachSet R = sys.reach({.initial_set = R0, .t_final = t_final},
                                  alg::Standard{.time_step = time_step, .taylor_terms = 8});
+
 
     // Simulation ------------------------------------------------------------------------------
 
@@ -57,6 +60,7 @@ int main() {
     const Tensor corners = R0.rand_point(20, rng, "extreme"); // rows (N, n)
     const std::vector<Tensor> traj_extreme = sys.simulate(
         {.initial_state = corners, .t_final = t_final}, alg::Exact{.time_step = time_step / 2});
+
 
     // Verification ----------------------------------------------------------------------------
 

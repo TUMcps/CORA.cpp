@@ -45,6 +45,7 @@ using cora::bench::make_verify;
 
 using Vars = std::vector<Expr>;
 
+
 // The plant ------------------------------------------------------------------------------------
 
 /// The cart pole: x1' = x2, x2' = 2 u, x3' = x4, x4' = (0.08 0.41 (9.8 sin x3 - 2 u cos x3) -
@@ -58,6 +59,7 @@ NonlinearSys aux_cart_pole() {
             },
             4, 1};
 }
+
 
 // The instances ----------------------------------------------------------------------------------
 

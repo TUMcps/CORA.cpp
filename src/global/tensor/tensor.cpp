@@ -86,6 +86,7 @@ BackendScope::BackendScope(const std::string &spec) : previous_(priv_scoped) {
 
 BackendScope::~BackendScope() { priv_scoped = previous_; }
 
+
 // Constructors ------------------------------------------------------------------------------------
 
 // A column from a list of numbers.
@@ -109,6 +110,7 @@ Tensor::Tensor(std::initializer_list<std::initializer_list<double>> rows,
         data, {static_cast<int64_t>(rows.size()), static_cast<int64_t>(rows.begin()->size())},
         device);
 }
+
 
 // Named constructors ------------------------------------------------------------------------------
 

@@ -53,7 +53,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Helpers -----------------------------------------------------------------------------------------
 
 /// The first column of an interval matrix.
@@ -90,6 +89,7 @@ KrylovConstantInput priv_krylov_constant_input(const HostMatVec &A, const std::v
     const Zonotope correction = aux_first_column(G).linear_map(V_state).zonotope().linear_map(C);
     return {C.matmul(V_state), S.H, correction, S.bound};
 }
+
 
 // The input solution ------------------------------------------------------------------------------
 

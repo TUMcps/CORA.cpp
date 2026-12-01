@@ -61,6 +61,7 @@ truth = HybridAutomaton("roomHeating", [
              np.array(c, float))
     for name, inv, b, switches, c in spec])
 
+
 # Data --------------------------------------------------------------------------------------
 
 M, horizon, dt = (20, 10.0, 0.01) if args.long else (8, 6.0, 0.01)
@@ -78,6 +79,7 @@ for m in range(M):
     us.append(u)
 x, u = np.stack(xs), np.stack(us)
 
+
 # Identification ----------------------------------------------------------------------------
 
 start = time.perf_counter()
@@ -88,6 +90,7 @@ for L in HA.locations:
     a, c = np.asarray(L.flow.A).ravel(), np.asarray(L.c)
     print(f"  {L.name}: A = [{a[0]:.6g} {a[1]:.6g}; {a[2]:.6g} {a[3]:.6g}], "
           f"c = [{c[0]:.6g} {c[1]:.6g}], {len(L.transitions)} transitions")
+
 
 # Evaluation --------------------------------------------------------------------------------
 
@@ -102,6 +105,7 @@ for m in range(M):
 stopped = sum(bool(np.isnan(d[-1])) for d in distances)
 print(f"mean distance of the identified runs to the data: "
       f"{np.nanmean(np.concatenate(distances)):.6g} degrees; runs that stop: {stopped} of {M}")
+
 
 # Visualization -----------------------------------------------------------------------------
 

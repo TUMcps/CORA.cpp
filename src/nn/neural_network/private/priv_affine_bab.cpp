@@ -49,6 +49,7 @@ constexpr double kInf = std::numeric_limits<double>::infinity();
 /// A side no factor of the box reaches by more than this is empty (the forms' rounding is below).
 constexpr double kEmptySide = numerics::kEmptySide;
 
+
 // The affine rows ---------------------------------------------------------------------------------
 
 /// The pass's bytes per row: Lambda and its lines on every layer, about.
@@ -88,6 +89,7 @@ std::pair<Tensor, Tensor> aux_forms(const AffineTable &t, const ZonoPropagation 
     if (lines) *lines = got;
     return {A, value.squeeze(0) + A.abs().sum(-1)};
 }
+
 
 // The line search ---------------------------------------------------------------------------------
 
@@ -133,6 +135,7 @@ Step aux_line_search(const Tensor &r, const Tensor &d, const Tensor &c, const Te
     s.unbounded = grows.multiply(open).multiply(1.0 - limited);
     return s;
 }
+
 
 // The problem of one row --------------------------------------------------------------------------
 
@@ -237,6 +240,7 @@ Problem aux_problem(const AffineTable &t, const Tensor &d, double c0, int64_t ch
     p.hot = Tensor::like(d, hot, {p.S});
     return p;
 }
+
 
 // The node bound ----------------------------------------------------------------------------------
 
@@ -470,6 +474,7 @@ Tensor priv_affine_node_bounds(const AffineTable &t, const ZonoPropagation &out,
     Tensor p = sides.zeros_like(), q = sides.zeros_like();
     return aux_bound(P, nullptr, sides, p, q, Ascent{steps, 8, polyak, 0.0, true});
 }
+
 
 // The branch and bound ----------------------------------------------------------------------------
 

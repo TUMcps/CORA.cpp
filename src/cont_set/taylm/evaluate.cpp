@@ -38,7 +38,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The walk over the tree --------------------------------------------------------------------------
 
 using Memo = std::unordered_map<const void *, Taylm>;

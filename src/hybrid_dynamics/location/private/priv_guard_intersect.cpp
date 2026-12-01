@@ -57,7 +57,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The enclosure -----------------------------------------------------------------------------------
 
 /// CORA's checkFlow in its try: the sets whose flow may point into the guard, all if it fails.
@@ -137,6 +136,7 @@ std::vector<GuardGroup> priv_guard_groups(const GuardHits &hits) {
     }
     return groups;
 }
+
 
 // The enclosures ----------------------------------------------------------------------------------
 

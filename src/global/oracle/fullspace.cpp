@@ -82,6 +82,7 @@ bool Fullspace::isequal(const Fullspace &F2, double tol) const {
     return aux_bool("fullspace.isequal", {{"n", n_}, {"S", F2}, {"tol", number(tol)}});
 }
 
+
 // Maps and support -------------------------------------------------------------------------------
 
 // The image under a matrix is the whole space of its rows, whatever the rank.

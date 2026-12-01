@@ -46,7 +46,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The layers --------------------------------------------------------------------------------------
 
 /// The order of each neuron of layer k (CORA's layer.order): none is 1, one value is every
@@ -72,6 +71,7 @@ std::vector<Taylm> aux_affine(const NeuralNetwork::Layer &L, const std::vector<T
     }
     return y;
 }
+
 
 // The neurons -------------------------------------------------------------------------------------
 

@@ -44,6 +44,7 @@ int main() {
         return required && *required && std::string(required) != "0" ? 1 : 0;
     }
 
+
     // Parameters ------------------------------------------------------------------------------
 
     // every value is a dyadic number, so it is exact in binary64 and in binary32
@@ -59,6 +60,7 @@ int main() {
     const Interval last = ref.time_point.back().interval();
     std::cout << "CORA.cpp:  x1 in [" << last.inf().data()[0] << ", " << last.sup().data()[0]
               << "]\n";
+
 
     // The Oracle ------------------------------------------------------------------------------
 
@@ -89,6 +91,7 @@ int main() {
         std::cout << "  encloses the CORA.cpp sets at all " << R.time_point.size()
                   << " time points: " << (encloses ? "yes" : "NO") << "\n";
     }
+
 
     // Rounding --------------------------------------------------------------------------------
 

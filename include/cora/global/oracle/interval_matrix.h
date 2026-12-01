@@ -48,6 +48,7 @@ class IntervalMatrix {
 
     const Interval &interval() const noexcept { return bounds_; }
 
+
     // Matrices of the set ----------------------------------------------------------------------
 
     /// The entrywise largest absolute value, the lower bound matrix, the upper bound matrix and
@@ -100,6 +101,7 @@ class IntervalMatrix {
     /// [-W, W] with W >= e^|A| - sum_{i <= max_order} |A|^i / i! (CORA's exponentialRemainder),
     /// e^|A| by scaling and squaring; none where no halving count below 128 exists.
     std::optional<Interval> exponential_remainder(int64_t max_order) const;
+
 
     // Norms --------------------------------------------------------------------------------------
 

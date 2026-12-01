@@ -84,6 +84,7 @@ void the_rows_are_the_gradients(const std::string &b) {
           b + ": the rows of the Jacobian are backprop's gradients of the unit outputs");
 }
 
+
 // The checks --------------------------------------------------------------------------------------
 
 /// A point of another dimension is refused, and the Jacobian is the same with the checks off.

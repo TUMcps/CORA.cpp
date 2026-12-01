@@ -29,6 +29,7 @@ namespace cora {
 /// A piece on the host: its vertices in stored order.
 using Piece = std::vector<Point>;
 
+
 // Crossing ----------------------------------------------------------------------------------------
 
 /// The vertices of a piece, and a piece of the vertices made like `like` ((0, 2)).

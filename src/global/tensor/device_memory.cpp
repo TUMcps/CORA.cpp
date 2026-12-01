@@ -58,6 +58,7 @@ DeviceMemory device_memory([[maybe_unused]] Device device) {
     return m;
 }
 
+
 // The cache ---------------------------------------------------------------------------------------
 
 void free_device_cache([[maybe_unused]] Device device) {

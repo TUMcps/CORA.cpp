@@ -35,7 +35,6 @@
 #include <vector>
 
 namespace cora {
-
 // Ranges ------------------------------------------------------------------------------------------
 
 /// The interval [lo, hi] of every element of two tensors of one shape.
@@ -58,6 +57,7 @@ Range operator*(const Range &a, double s);
 
 /// The square of a range: one that contains 0 squares to [0, ...], not to [-..., ...].
 Range square(const Range &a);
+
 
 // Expressions -------------------------------------------------------------------------------------
 

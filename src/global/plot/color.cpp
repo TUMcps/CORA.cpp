@@ -98,6 +98,7 @@ Color aux_named(const std::string &name, const std::string &identifier, int num_
 Color::Color(const char *identifier) : Color(cora_color(identifier)) {}
 Color::Color(const std::string &identifier) : Color(cora_color(identifier)) {}
 
+
 // Output ------------------------------------------------------------------------------------------
 
 // Each component as two hex digits.

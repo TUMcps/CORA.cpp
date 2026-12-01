@@ -61,6 +61,7 @@ struct Standard {
     std::vector<char> flipped; // the row was multiplied by -1 (its right-hand side was negative)
 };
 
+
 // Simplex -----------------------------------------------------------------------------------------
 
 /// Pivots the tableau T (rows of width W) on entry (row, col). The tableaus are sparse (slacks,
@@ -147,6 +148,7 @@ int aux_simplex(std::vector<double> &T, std::vector<int> &basis, int m, int W,
     return 2;
 }
 
+
 // Standard form -----------------------------------------------------------------------------------
 
 /// The standard form of lp and the map of each original variable.
@@ -224,7 +226,6 @@ Standard aux_standard_form(const LinProg &lp, std::vector<VarMap> &map) {
 
 
 namespace {
-
 // The phases --------------------------------------------------------------------------------------
 
 // The program up to the end of phase 1: it does not depend on the cost.

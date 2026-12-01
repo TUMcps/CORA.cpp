@@ -52,7 +52,6 @@ import matplotlib.pyplot as plt
 
 # Parameters --------------------------------------------------------------------------------
 
-
 eps_train = 0.05       # half-width of the input boxes during set-based training
 # tau and epochs are tuned (paper Fig. 7: tau = 0.1, 200 epochs); tau >= 0.3 gives a constant class
 tau = 0.05            # weight of the output-set size against the loss of the center
@@ -61,6 +60,7 @@ batch_size = 10
 learning_rate = 0.01
 epsilons = [0.02, 0.05]
 dtype = torch.float64
+
 
 # Data --------------------------------------------------------------------------------------
 
@@ -72,6 +72,7 @@ points = torch.tensor([
     [0.1272, 0.4699], [0.6506, 0.7315], [0.5207, 0.1229], [0.3271, 0.4574], [0.6858, 0.0616]],
     dtype=dtype)
 labels = torch.tensor([1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0])
+
 
 # Models and Training -----------------------------------------------------------------------
 
@@ -96,7 +97,6 @@ def certified(net, eps):
 
 # Training ----------------------------------------------------------------------------------
 
-
 def train(set_based):
     options = dict(loss="softmax+log", optim=OptimizerOptions.adam(learning_rate), max_epoch=epochs,
                    mini_batch_size=batch_size, seed=args.seed)
@@ -108,6 +108,7 @@ def train(set_based):
 
 models = {"standard": train(False), "set-based": train(True)}
 
+
 # Evaluation --------------------------------------------------------------------------------
 
 print(f"{'method':<10} {'accuracy':>8} " + " ".join(f"{'eps=' + str(e):>9}" for e in epsilons)
@@ -116,6 +117,7 @@ for name, model in models.items():
     accuracy = (model.evaluate(points).argmax(dim=1) == labels).double().mean().item()
     cert = [certified(model, e).double().mean().item() for e in epsilons]
     print(f"{name:<10} {accuracy:8.3f} " + " ".join(f"{c:9.3f}" for c in cert))
+
 
 # Visualization -----------------------------------------------------------------------------
 

@@ -80,6 +80,7 @@ int main(int argc, char **argv) {
     const BackendScope backend_scope("torch");
     torch::manual_seed(1);
 
+
     // Parameters ----------------------------------------------------------------------------------
 
     // the Python example trains 1500 epochs; 300 already show the effect and take seconds
@@ -87,6 +88,7 @@ int main(int argc, char **argv) {
     const bool custom = argc > 2 && std::string(argv[2]) == "custom"; // CORA's backward pass
     const double eps_train = 0.05; // half-width of the input boxes during set-based training
     const double tau = 0.05;       // weight of the output-set size against the loss of the center
+
 
     // Data ----------------------------------------------------------------------------------------
 
@@ -101,6 +103,7 @@ int main(int argc, char **argv) {
         torch::tensor({1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0}, torch::kLong);
     const torch::Tensor targets = torch::one_hot(labels, 2).to(torch::kDouble);
 
+
     // Training ------------------------------------------------------------------------------------
 
     // the standard method is the point loss, the set-based one the loss of the output sets
@@ -114,6 +117,7 @@ int main(int argc, char **argv) {
     options.max_epoch = epochs;
     options.mini_batch_size = 10;
     const NeuralNetwork initial = new_network();
+
 
     // Evaluation ----------------------------------------------------------------------------------
 

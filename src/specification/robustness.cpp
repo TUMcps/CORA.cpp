@@ -45,7 +45,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The halfspaces and the distance to them ---------------------------------------------------------
 
 /// The halfspaces C x <= d of the set with unit rows; an equality is two of them.
@@ -153,6 +152,7 @@ double aux_distance(const Halfspaces &H, const std::vector<double> &p) {
     }
     return aux_distance_one_norm(H, p);
 }
+
 
 // The points and their window ---------------------------------------------------------------------
 

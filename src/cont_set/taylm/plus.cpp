@@ -65,6 +65,7 @@ Taylm Taylm::plus(const Taylm &S) const {
     return out;
 }
 
+
 // A number joins the constant term ---------------------------------------------------------------
 
 Taylm Taylm::plus(double s) const {

@@ -41,8 +41,8 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The Shapes --------------------------------------------------------------------------------------
+
 /// The array brought to `rank` axes by leading axes of size 1; a higher rank is refused.
 Tensor aux_batched(const Tensor &a, int64_t rank, const char *what) {
     if (a.ndim() < 1 || a.ndim() > rank)

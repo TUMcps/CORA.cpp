@@ -93,6 +93,7 @@ std::optional<std::pair<Tensor, double>> aux_oriented_by_row(const Location &loc
     return std::nullopt;
 }
 
+
 // The flow over a set -----------------------------------------------------------------------------
 
 /// An upper bound of a' f(z) over z in R x box(U): the second-order Taylor form at the center,
@@ -131,6 +132,7 @@ double aux_nonlinear_flow_bound(const NonlinearSys &sys, const Tensor &a, const 
                              std::max(std::abs(h->lo.item()), std::abs(h->hi.item()));
     return bound;
 }
+
 
 // The test of a set -------------------------------------------------------------------------------
 
@@ -175,6 +177,7 @@ bool aux_flow_along(const Location &loc, const Tensor &a, double d, const Set &S
     }
     return true;
 }
+
 
 // The flow along a level set ----------------------------------------------------------------------
 

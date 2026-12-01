@@ -34,6 +34,7 @@ using namespace cora;
 int main() {
     const BackendScope backend_scope("torch");
 
+
     // Parameters ------------------------------------------------------------------------------
 
     const double t_final = 3.0;
@@ -47,20 +48,24 @@ int main() {
         singles.emplace_back(centers[b], Tensor::eye(2) * scales[b]);
     const Zonotope batch_r0 = Zonotope::stack(singles);
 
+
     // Reachability Settings -------------------------------------------------------------------
 
     const double time_step = 0.1;
     const int taylor_terms = 8;
 
+
     // System Dynamics -------------------------------------------------------------------------
 
     const LinearSys sys(Tensor({{-0.1, 1.0}, {-1.0, -0.1}})); // one system for all sets
+
 
     // Reachability Analysis -------------------------------------------------------------------
 
     const ReachSet R =
         sys.reach({.initial_set = batch_r0, .t_final = t_final},
                   alg::Standard{.time_step = time_step, .taylor_terms = taylor_terms});
+
 
     // Evaluation ------------------------------------------------------------------------------
 
@@ -69,6 +74,7 @@ int main() {
     std::cout << "sets: " << singles.size() << ", last centers " << last.sizes() << "\n"
               << "distance from the origin at t = 3, by set:\n"
               << last.squeeze(-1).norm(2, {-1}) << "\n";
+
 
     // Verification ----------------------------------------------------------------------------
 

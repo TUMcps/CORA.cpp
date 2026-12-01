@@ -44,7 +44,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The boxes ---------------------------------------------------------------------------------------
 
 /// A box's bound (n) as the column (n, 1) the ranges and the remainder are written on.
@@ -125,6 +124,7 @@ std::vector<Tensor> priv_column_entries(const Tensor &column) {
     return out;
 }
 
+
 // The remainders ----------------------------------------------------------------------------------
 
 /// tensorOrder 2: 1/2 dz' max|H_i| dz per component over the nonzero entries of the Hessian.
@@ -167,6 +167,7 @@ std::optional<Interval> priv_third_order_box(const NonlinearSys &sys, const Inte
                                              const std::optional<Interval> &IHu0,
                                              const Tensor &x_star, const Tensor &u_star) {
     // The Hessian region --------------------------------------------------------------------------
+
     // the boxes joined with the linearization point (CORALean's Hessian-region repair)
     const Interval IHx = priv_with_origin(IHx0);
     std::optional<Interval> IHu;

@@ -48,6 +48,7 @@ namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
+
 // Comparisons of vertices -------------------------------------------------------------------------
 
 /// Whether the columns of M1 and M2 (n x k each) agree up to order: each column of M1 takes the
@@ -166,6 +167,7 @@ bool Polytope::isequal(const Polytope &S, Tol tol_arg) const {
     if (full) return aux_equal_rows(*this, S, tol);
     return contains(S, "exact", tol) && S.contains(*this, "exact", tol);
 }
+
 
 // Points and other sets ---------------------------------------------------------------------------
 

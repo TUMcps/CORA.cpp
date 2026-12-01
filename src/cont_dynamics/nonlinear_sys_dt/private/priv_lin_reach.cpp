@@ -132,6 +132,7 @@ Zonotope priv_lin_error(const NonlinearSys &f, const Zonotope &Rdelta,
     return error.reduce(alg.zonotope_order);
 }
 
+
 // The step ----------------------------------------------------------------------------------------
 
 DiscreteStep priv_lin_reach(const NonlinearSysDT &sys, const Zonotope &R,

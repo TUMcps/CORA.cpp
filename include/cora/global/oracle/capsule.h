@@ -55,6 +55,7 @@ class Capsule {
     /// nominal() when the error box is empty, else it throws.
     cora::Capsule gather() const;
 
+
     // Operations -------------------------------------------------------------------------------
 
     /// The stored center (`capsule.center`) and the box that encloses the capsule (`interval`).

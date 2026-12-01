@@ -47,7 +47,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The remainder of one system ---------------------------------------------------------------------
 
 /// The second-order remainders of f and g, each as the midpoint set and the radius box: half of
@@ -159,6 +158,7 @@ Zonotope aux_combine(const Remainder &r, const Tensor &CF_inv) {
             .matrix_transpose());
     return mid + aux_box(r.x_rad) + aux_box(r.y_rad).linear_map(-CF_inv);
 }
+
 
 // The error of the whole system and of the parts --------------------------------------------------
 

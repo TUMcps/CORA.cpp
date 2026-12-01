@@ -109,6 +109,7 @@ Taylm Taylm::times(double s) const {
     return out;
 }
 
+
 // The bound of the polynomial part ----------------------------------------------------------------
 
 std::array<double, 2> Taylm::polynomial_bounds() const {

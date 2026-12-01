@@ -41,7 +41,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The three methods -------------------------------------------------------------------------------
 
 /// The sets enclosed pairwise, level by level, until one is left (CORA's aux_unionIterative).
@@ -157,6 +156,7 @@ Zonotope Zonotope::unite(const std::vector<Zonotope> &Zs, const std::string &met
                          std::optional<int> order) const {
     return aux_sets(*this, Zs, method, order);
 }
+
 
 // The union with one set --------------------------------------------------------------------------
 

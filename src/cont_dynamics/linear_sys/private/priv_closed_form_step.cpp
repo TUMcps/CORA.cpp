@@ -37,7 +37,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The matrices of the series ----------------------------------------------------------------------
 
 using Mat = std::vector<double>;
@@ -197,6 +196,7 @@ EntrywiseCorrections aux_corrections(const Tensor &A, double r, int order, const
         box(aux_input_correction(n, r, order, powers, aux_scaled(W, r), coeff))};
 }
 
+
 // The sets ----------------------------------------------------------------------------------------
 
 /// The input solution of V: the orders 0 to eta, one box each, then the remainder, added in turn.
@@ -279,6 +279,7 @@ std::optional<EntrywiseCorrections> priv_squaring_corrections(const Tensor &A, d
                            priv_float_corr_coeff_low_tight);
 }
 
+
 // The remainder alone --------------------------------------------------------------------------
 
 std::optional<Tensor> priv_squaring_remainder(const Tensor &A, double time_step, int taylor_terms) {
@@ -328,6 +329,7 @@ std::optional<EntrywiseCorrections> priv_taylor_corrections(const Tensor &A, dou
     if (recent.size() > 8) recent.pop_front();
     return r;
 }
+
 
 // The matrices ------------------------------------------------------------------------------------
 
@@ -385,6 +387,7 @@ const Interval &ClosedFormStepper::G() const { return m_->G; }
 Zonotope ClosedFormStepper::input_solution(const Zonotope &V) const {
     return aux_input_solution(m_->terms, m_->remainder, V);
 }
+
 
 // The step ----------------------------------------------------------------------------------------
 

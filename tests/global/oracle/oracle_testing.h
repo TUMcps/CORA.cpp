@@ -246,6 +246,7 @@ class Random {
     std::normal_distribution<double> normal_;
 };
 
+
 // Reading results ---------------------------------------------------------------------------
 
 namespace detail {
@@ -277,6 +278,7 @@ inline std::string describe(const std::vector<int64_t> &s) {
 }
 
 } // namespace detail
+
 
 // Comparisons ------------------------------------------------------------------------------
 
@@ -547,6 +549,7 @@ inline void check_inside(const cora::Interval &mine, const lean::Interval &their
     }
     test::check(ok, op_name() + ": inside the oracle's box");
 }
+
 
 // The checks a test calls --------------------------------------------------------------------
 

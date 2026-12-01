@@ -37,6 +37,7 @@ if args.save:
     matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+
 # System Dynamics ---------------------------------------------------------------------------
 
 # two masses on springs, the position of the first one measured, sampled every 0.1
@@ -46,6 +47,7 @@ sys = LinearSysDT(A, 0.1, B=[[0.0], [0.1], [0.0], [0.0]], C=[[1.0, 0.0, 0.0, 0.0
 equivalent = sys.linear_arx()
 print(f"equivalent ARX model: order {equivalent.order}, inputs {equivalent.input_dim} ([u; w; v])")
 
+
 # Data ---------------------------------------------------------------------------------------
 
 rng = np.random.default_rng(0)
@@ -53,6 +55,7 @@ M, K = (200, 80) if args.long else (20, 30)
 u = rng.uniform(-1, 1, (M, K, 1))
 y = np.asarray(sys.simulate(rng.uniform(-1, 1, (M, 4)), (K - 1) * 0.1, u=u).y)
 data = Trajectory(u=u, y=y + 1e-4 * rng.normal(size=y.shape), time_step=0.1)
+
 
 # Identification -----------------------------------------------------------------------------
 
@@ -62,6 +65,7 @@ for alg in ("dmd", "opt"):
     run = np.asarray(fit.simulate(y[:, 0, :p], (K - 1) * 0.1, u).y)
     print(f"{alg}: largest output error {np.abs(run - y).max():.3g}")
 
+
 # Reachability -------------------------------------------------------------------------------
 
 # the first p outputs of the first run known to 0.01, inputs in [-1, 1]
@@ -69,6 +73,7 @@ Y0 = Zonotope(Tensor(y[0, 0, :p, 0]), 0.01 * eye(p))
 R = fit.reach(Y0, (K - 1) * 0.1, input_set=Zonotope(Tensor([0.0]), eye(1)))
 inside = sum(bool(np.all(R.outputs[k].contains(y[0, 0, k][None], tol=1e-6))) for k in range(K))
 print(f"measured outputs in their sets: {inside} of {K}")
+
 
 # Visualization ------------------------------------------------------------------------------
 

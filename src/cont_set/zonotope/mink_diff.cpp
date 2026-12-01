@@ -64,6 +64,7 @@ bool aux_are_aligned(const Tensor &Gmin, const Tensor &Gsub) {
     return (Gmin / norm_min - Gsub / norm_sub).abs().max().item() <= machine_eps(Gmin.dtype());
 }
 
+
 // The programs ------------------------------------------------------------------------------------
 
 /// A matrix on the host, row-major.
@@ -145,6 +146,7 @@ Tensor aux_scalings(const std::string &method, const Zonotope &minuend, const Zo
     aux_empty("the outer approximation has no solution");
 }
 
+
 // The algorithms ----------------------------------------------------------------------------------
 
 /// CORA's aux_minkDiffZono: the generators of the minuend scaled so that the difference fits
@@ -174,6 +176,7 @@ Zonotope aux_mink_diff_zono(const Zonotope &minuend, const Zonotope &subtrahend,
     return Zonotope((cm - cs).squeeze(-1),
                     (priv_select_generators(scaled, kept.nonzero(), -1)).matrix_transpose());
 }
+
 
 // The options -------------------------------------------------------------------------------------
 

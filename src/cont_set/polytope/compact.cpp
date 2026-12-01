@@ -118,6 +118,7 @@ Polytope Polytope::compact(const std::optional<std::string> &method_arg, Tol tol
     return out;
 }
 
+
 // The interface of the set ------------------------------------------------------------------------
 
 std::optional<std::vector<std::string>> Polytope::compact_methods_impl() const {

@@ -88,6 +88,7 @@ int main() {
     const BackendScope backend_scope("torch");
     torch::manual_seed(1);
 
+
     // Data ----------------------------------------------------------------------------------------
 
     const auto [x, t] = problem(300);
@@ -96,6 +97,8 @@ int main() {
     GowalOptions gowal;
     gowal.objective = Objective::cross_entropy();
     gowal.perturbation.noise = 0.03;
+
+
     // Training ------------------------------------------------------------------------------------
 
     // the training of both runs: the same optimizer and batches
@@ -112,6 +115,8 @@ int main() {
                   << ": final loss " << runs.back().loss.train.back() << ", certified "
                   << certified(runs.back().network, x, t, 0.03) << "\n";
     }
+
+
     // Evaluation ----------------------------------------------------------------------------------
 
     double gap = 0.0;

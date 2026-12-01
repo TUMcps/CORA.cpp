@@ -44,6 +44,7 @@ using cora::bench::make_verify;
 
 using Vars = std::vector<Expr>;
 
+
 // The plant ------------------------------------------------------------------------------------
 
 /// f(x, u) = (x3 cos x4, x3 sin x4, u1, u2) of the navigation task.
@@ -54,6 +55,7 @@ NonlinearSys aux_nav() {
             },
             4, 2};
 }
+
 
 // The instances ----------------------------------------------------------------------------------
 

@@ -63,6 +63,7 @@ detail::Refusal priv_pair_refusal(const char *operation, const ConZonotope &a, c
     return std::nullopt;
 }
 
+
 // Compacting --------------------------------------------------------------------------------------
 
 std::vector<int64_t> priv_nonzero_rows(const Tensor &A, const Tensor &b) {
@@ -85,6 +86,7 @@ ConZonotope priv_compact(const ConZonotope &cz) {
     return {cz.c(), (select_columns(cz.generators().matrix_transpose(), cols)).matrix_transpose(),
             cz.factor_polytope().select_cols(cols).select_rows({}, rows)};
 }
+
 
 // Set maps ----------------------------------------------------------------------------------------
 

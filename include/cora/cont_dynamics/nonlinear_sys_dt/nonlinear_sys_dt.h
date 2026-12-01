@@ -38,7 +38,6 @@
 #include <vector>
 
 namespace cora {
-
 // The results -------------------------------------------------------------------------------------
 
 /// One step of reach: the set of the states after the step, and the set of the linearization error
@@ -70,6 +69,7 @@ struct DiscreteSimulationProblem {
 struct DiscreteTrajectory {
     std::vector<Tensor> x, y;
 };
+
 
 // The System --------------------------------------------------------------------------------------
 

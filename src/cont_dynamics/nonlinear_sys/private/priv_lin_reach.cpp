@@ -64,6 +64,7 @@ namespace {
 /// CORALean's: reachFloatInput (coralean) or CORA's oneStep in closed form (closed_form).
 using LinearStepFn = std::function<FloatStep(const Zonotope &V)>;
 
+
 // The linear step ---------------------------------------------------------------------------------
 
 /// The linear step of the affine system at x* from R under the input set V (oneStepFloat):
@@ -100,6 +101,7 @@ class LeanStepper {
     std::optional<FloatStepper> lean_;
     std::optional<ClosedFormStepper> closed_;
 };
+
 
 // The region step ---------------------------------------------------------------------------------
 
@@ -236,6 +238,7 @@ bool priv_exploded(const Tensor &error) {
         if (v > 1e100) return true;
     return false;
 }
+
 
 // The loop and the step ---------------------------------------------------------------------------
 

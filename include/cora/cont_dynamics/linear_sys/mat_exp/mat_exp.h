@@ -38,7 +38,6 @@
 #include <vector>
 
 namespace cora::mat_exp {
-
 // Interval matrices -------------------------------------------------------------------------------
 
 /// The result of expm: the enclosure of the series, the powers of A that were multiplied
@@ -115,6 +114,7 @@ std::optional<Interval> expm_different_algorithms(const Interval &A, int64_t max
 /// (expmNormInf), and its matrix bound (expmAbsoluteBound) for square A.
 Tensor expm_norm_infinity(const Interval &A, double t);
 Tensor expm_absolute_bound(const Interval &A, double t);
+
 
 // Matrix zonotopes -------------------------------------------------------------------------------
 

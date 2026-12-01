@@ -45,7 +45,6 @@
 #include <vector>
 
 namespace cora::lean {
-
 // The operands ------------------------------------------------------------------------------------
 
 /// A request operand in wire form, built implicitly from the types an op takes.
@@ -91,6 +90,7 @@ struct Operand {
     const char *key;
     Wire wire;
 };
+
 
 // The replies -------------------------------------------------------------------------------------
 

@@ -77,6 +77,7 @@ cora::Polytope Polytope::gather() const {
     return nominal();
 }
 
+
 // Operations ---------------------------------------------------------------------------------
 
 Polytope Polytope::inf(int64_t n) { return aux_set(ask("polytope.Inf", {{"n", n}})); }
@@ -203,6 +204,7 @@ Polytope Polytope::project(const std::vector<int64_t> &dims) const {
 double Polytope::support_function(const Tensor &dir) const {
     return ask("polytope.supportFunc", {{"P", *this}, {"dir", dir}}).get<double>("value");
 }
+
 
 // Conversions -------------------------------------------------------------------------------------
 

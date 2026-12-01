@@ -49,6 +49,7 @@ struct Options {
     bool degenerate = false, bounded = true;
 };
 
+
 // The random numbers ------------------------------------------------------------------------------
 
 /// A uniform integer in [lo, hi] (MATLAB's randi) and a uniform number in [0, 1).
@@ -78,6 +79,7 @@ Row aux_unit(Rng &rng, int64_t n) {
     for (double &x : v) x /= norm;
     return v;
 }
+
 
 // The options -------------------------------------------------------------------------------------
 
@@ -136,6 +138,7 @@ Options aux_options(Rng &rng, std::optional<int64_t> n, std::optional<int64_t> r
     }
     return o;
 }
+
 
 // The rows ----------------------------------------------------------------------------------------
 

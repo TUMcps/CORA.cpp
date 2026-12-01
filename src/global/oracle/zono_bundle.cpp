@@ -64,6 +64,7 @@ ZonoBundle ZonoBundle::from_json(const std::string &dtype, const Json &j) {
     return ZonoBundle(std::move(members));
 }
 
+
 // Operations ---------------------------------------------------------------------------------
 
 ZonoBundle ZonoBundle::intersect(const ZonoBundle &other) const {

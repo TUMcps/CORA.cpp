@@ -45,7 +45,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Determinants ------------------------------------------------------------------------------------
 
 /// CORALean's detCandidate of the k x k row-major matrix A: the expansion along the first row left,
@@ -86,6 +85,7 @@ std::vector<double> aux_cross(const std::vector<double> &Q, int64_t n) {
     }
     return v;
 }
+
 
 // Lengths -----------------------------------------------------------------------------------------
 

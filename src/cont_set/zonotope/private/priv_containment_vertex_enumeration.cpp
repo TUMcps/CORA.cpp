@@ -42,7 +42,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The nodes ---------------------------------------------------------------------------------------
 
 /// A node of the search: the factors assigned so far (0: free) and the outer norm it reaches.
@@ -90,7 +89,10 @@ bool priv_containment_vertex_enumeration(const HostZonotope &inner, const HostZo
         // the generators in the order of their length
         for (int64_t i = 0; i < n; ++i) sorted[i * k + j] = G[i * k + order[j]];
     }
+
+
     // The search ----------------------------------------------------------------------------------
+
     // what a node can still add: the lengths of the generators that are not at +-1 yet
     const auto heuristic = [&](const Node &node) {
         double h = node.value;

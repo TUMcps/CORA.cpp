@@ -46,7 +46,6 @@
 #include <vector>
 
 namespace cora {
-
 // The problem and the results ---------------------------------------------------------------------
 
 /// A specification that holds on a time window (CORA's specification(S, type, time)); without a
@@ -113,6 +112,7 @@ struct VerifySplit {
     int max_threads = 8; ///< the pieces run on at most this many threads
     Rule rule = Rule::sensitivity;
 };
+
 
 // The system --------------------------------------------------------------------------------------
 

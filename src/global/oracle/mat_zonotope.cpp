@@ -63,6 +63,7 @@ MatZonotope MatZonotope::from_zonotope(const Zonotope &Z) {
     return aux_set("zonotope.matZonotope", {{"Z", Z}});
 }
 
+
 // Operations ---------------------------------------------------------------------------------
 
 Tensor MatZonotope::center_value() const {
@@ -116,6 +117,7 @@ bool MatZonotope::contains(const std::vector<Tensor> &M) const {
 Zonotope MatZonotope::zonotope() const {
     return ask("matZonotope.zonotope", {{"mZ", *this}}).get<Zonotope>("Z");
 }
+
 
 // Crossing -----------------------------------------------------------------------------------
 

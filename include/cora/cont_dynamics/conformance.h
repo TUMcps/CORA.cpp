@@ -29,7 +29,6 @@
 #include <vector>
 
 namespace cora {
-
 // Problems and Results ----------------------------------------------------------------------------
 
 /// The uncertain sets of a discrete-time linear system (CORA's params), the nominal input of reach

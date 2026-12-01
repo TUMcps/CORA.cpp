@@ -47,6 +47,7 @@ constexpr double kGuardTol = numerics::kGuardSlack;
 constexpr int kBisections = 60;   ///< the halvings of the step that find that point
 constexpr int kJumpsPerStep = 20; ///< the most jumps in one step (a Zeno run stops)
 
+
 // The Step ----------------------------------------------------------------------------------------
 
 /// One step of a run of length h from x in location loc under u: the state after it and the
@@ -88,6 +89,7 @@ bool aux_step(const HybridAutomaton &HA, Tensor &x, int64_t &loc, const std::opt
     }
     return false;
 }
+
 
 // The Inputs --------------------------------------------------------------------------------------
 

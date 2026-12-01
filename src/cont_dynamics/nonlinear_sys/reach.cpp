@@ -125,6 +125,7 @@ void NonlinearSys::validate_sets(const char *op, const Zonotope &R,
     validate_inputs(op, U);
 }
 
+
 // The steps ---------------------------------------------------------------------------------------
 
 NonlinearStep NonlinearSys::init_reach(const Zonotope &R0, const std::optional<Zonotope> &U,
@@ -159,6 +160,7 @@ NonlinearStep NonlinearSys::post(const NonlinearStep &step, const std::optional<
     return next;
 }
 
+
 // The reachable sets ------------------------------------------------------------------------------
 
 ReachSet NonlinearSys::reach(const ReachProblem &problem, const alg::NonlinearReach &alg) const {
@@ -184,8 +186,8 @@ ReachSet NonlinearSys::reach(const ReachProblem &problem, const alg::NonlinearRe
         [&](const NonlinearStep &step) { return post(step, problem.input_set, alg); });
 }
 
-// The reachable sets of polynomial zonotopes ------------------------------------------------------
 
+// The reachable sets of polynomial zonotopes ------------------------------------------------------
 
 void NonlinearSys::validate_poly_sets(const char *op, const PolyZonotope &R,
                                       const std::optional<Zonotope> &U) const {

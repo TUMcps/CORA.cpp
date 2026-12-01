@@ -93,6 +93,7 @@ class Zonotope : public ContSet {
                                     std::optional<int64_t> nr_generators = std::nullopt,
                                     const std::string &distribution = "uniform");
 
+
     // Construction --------------------------------------------------------------------------------
 
     /// The center c (batch..., elem...) and the generators G (batch..., h, elem...).
@@ -111,6 +112,7 @@ class Zonotope : public ContSet {
     /// N random points c + G b, rows (..., N, n): b ~ U[-1, 1]^m for type "standard", b from
     /// the corners {-1, 1}^m (points on the boundary) for "extreme".
     Tensor rand_point(int64_t N, Rng &rng, const std::string &type) const;
+
 
     // Linear and set operations -------------------------------------------------------------------
 
@@ -166,6 +168,7 @@ class Zonotope : public ContSet {
     /// parallel ones, "aligned" leaves the set as it is (as CORA). "all" is not for a batch.
     Zonotope compact(const std::optional<std::string> &method = std::nullopt,
                      Tol tol = std::nullopt) const;
+
 
     // Combining with other sets -------------------------------------------------------------------
 
@@ -257,6 +260,7 @@ class Zonotope : public ContSet {
     /// The same set as a matrix zonotope of n x 1 matrices (CORA's zonotope.matZonotope).
     Zonotope mat_zonotope() const;
 
+
     // Matrix zonotopes ----------------------------------------------------------------------------
 
     /// The vector zonotope of a matrix zonotope's matrices stacked column by column (CORA's
@@ -344,6 +348,7 @@ class Zonotope : public ContSet {
     Zonotope mink_diff(const Interval &subtrahend, const std::string &method = "approx") const;
     Zonotope mink_diff(const Tensor &p, const std::string &method = "approx") const;
 
+
     // Embedding maps and cutting ------------------------------------------------------------------
 
     /// The origin {0} in n dimensions (no generators), n >= 1.
@@ -424,6 +429,7 @@ class Zonotope : public ContSet {
                    std::optional<int> order = std::nullopt) const;
     Zonotope unite(const Tensor &p, const std::string &method = "linprog",
                    std::optional<int> order = std::nullopt) const;
+
 
     // Tensor images and measures -----------------------------------------------------------------
 

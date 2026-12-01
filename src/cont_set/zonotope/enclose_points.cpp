@@ -48,7 +48,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Compression -------------------------------------------------------------------------------------
 
 /// The box around the columns of X (n, N): its center and radius as columns (n, 1), as
@@ -86,6 +85,7 @@ Zonotope aux_cloud_to_zonotope(Tensor X, double ratio) {
     generators.push_back(r.diag());
     return Zonotope((c + mid).squeeze(-1), Tensor::concat(generators, -1).matrix_transpose());
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

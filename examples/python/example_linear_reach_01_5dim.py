@@ -37,20 +37,22 @@ import matplotlib.pyplot as plt
 
 # Parameters --------------------------------------------------------------------------------
 
-
 t_final = 5
 R0 = Zonotope(ones(5), 0.1 * eye(5))
+
 
 # Reachability Settings ---------------------------------------------------------------------
 
 time_step = 0.02
 taylor_terms = 4
 
+
 # System Dynamics ---------------------------------------------------------------------------
 
 A = Tensor([[-1, -4, 0, 0, 0], [4, -1, 0, 0, 0], [0, 0, -3, 1, 0], [0, 0, -1, -3, 0],
                   [0, 0, 0, 0, -2]])
 five_dim_sys = LinearSys(A)
+
 
 # Reachability Analysis ---------------------------------------------------------------------
 
@@ -60,10 +62,12 @@ computation_time = time.perf_counter() - timer_val
 
 print(f"computation time of reachable set: {computation_time:.3f} s")
 
+
 # Simulation --------------------------------------------------------------------------------
 
 rng = Rng(0)
 traj = five_dim_sys.simulate_random(R0, points=25, time_step=time_step, t_final=t_final, rng=rng)
+
 
 # Visualization -----------------------------------------------------------------------------
 

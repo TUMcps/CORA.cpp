@@ -96,6 +96,7 @@ double priv_pow(double x, int k) {
     return power;
 }
 
+
 // The step ----------------------------------------------------------------------------------------
 
 bool priv_within_tol(double a, double b, double tol) {
@@ -146,6 +147,7 @@ double priv_zeta_p(const Tensor &A, double time_step) {
     for (int64_t i = 0; i < n; ++i) diag[std::size_t(i)] = a[std::size_t(i * n + i)] * time_step;
     return std::exp(priv_sum_up(diag));
 }
+
 
 // The gain ----------------------------------------------------------------------------------------
 
@@ -199,6 +201,7 @@ double priv_varphi_est(double horizon, double deltat, const Vec &abstrerr_h, con
     return low;
 }
 
+
 // The step size -----------------------------------------------------------------------------------
 
 double priv_optimal_delta_t(double mu, double red_factor, double r_radius, double rerr1,
@@ -240,6 +243,7 @@ double priv_optimal_delta_t(double mu, double red_factor, double r_radius, doubl
     }
     return deltats(best);
 }
+
 
 // The orders --------------------------------------------------------------------------------------
 

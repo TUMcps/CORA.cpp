@@ -109,6 +109,7 @@ ZonotopeBatch NeuralNetwork::backprop_zonotope_batch(const Tensor &c, const Tens
     return aux_backprop_zono(*this, c, G, grad_c, grad_gen, grad_dr, options, exact, nullptr);
 }
 
+
 // The gradients of the sets and of the weights ---------------------------------------------------
 
 ZonotopeBatch NeuralNetwork::backprop_zonotope_batch(const Tensor &c, const Tensor &G,

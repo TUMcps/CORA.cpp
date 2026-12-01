@@ -53,6 +53,7 @@ namespace {
 /// CORA caps the generators of "pca" at the 500 longest.
 constexpr int64_t kMaxPcaGenerators = 500;
 
+
 // The generators ----------------------------------------------------------------------------------
 
 /// A vector of doubles that is the column of a matrix.
@@ -126,6 +127,7 @@ Tensor aux_onto_hyperplane(const Polytope &guard, const Tensor &M) {
     return M - a.matmul(a.matrix_transpose().matmul(M));
 }
 
+
 // The eigenvectors --------------------------------------------------------------------------------
 
 /// The columns of W: the generators by coordinate.
@@ -195,6 +197,7 @@ Tensor aux_pca(const std::vector<Column> &G, int64_t n, const Tensor &like) {
         for (std::size_t k = 0; k < m; ++k) data[r * m + k] = V[order[k]][r];
     return Tensor::like(like, data, {n, n});
 }
+
 
 // The flow direction ------------------------------------------------------------------------------
 

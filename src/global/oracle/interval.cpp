@@ -106,6 +106,7 @@ Interval Interval::interval_matrix(const Tensor &c, const Tensor &r) {
     return aux_box("interval.intervalMatrix", {{"c", c}, {"r", r}});
 }
 
+
 // Elementwise --------------------------------------------------------------------------------
 
 Interval Interval::abs() const { return aux_box("interval.abs", {{"I", *this}}); }
@@ -170,6 +171,7 @@ Interval Interval::mrdivide(double d) const {
     return aux_box("interval.mrdivide", {{"I", *this}, {"d", d}});
 }
 
+
 // Arithmetic and set operations --------------------------------------------------------------
 
 Interval Interval::plus(const Interval &I2) const { return aux_pair("interval.plus", *this, I2); }
@@ -209,6 +211,7 @@ Interval Interval::quad_map_cora(const std::vector<Tensor> &Q) const {
     return aux_box("interval.quadMapCora", {{"I", *this}, {"Q", Q}});
 }
 
+
 // Predicates ---------------------------------------------------------------------------------
 
 bool Interval::le(const Interval &I2, double tol) const {
@@ -245,6 +248,7 @@ Certified Interval::is_intersecting(const Zonotope &Z, double tol) const {
     return aux_disjoint("interval.isIntersecting", {{"I", *this}, {"Z", Z}, {"tol", number(tol)}});
 }
 
+
 // Numbers ------------------------------------------------------------------------------------
 
 Tensor Interval::center() const {
@@ -277,6 +281,7 @@ double Interval::support_function(const Tensor &dir, const std::string &type) co
 double Interval::support_function_cora(const Tensor &dir) const {
     return ask("interval.supportFuncCora", {{"I", *this}, {"dir", dir}}).get<double>("value");
 }
+
 
 // Selection and reshaping --------------------------------------------------------------------
 
@@ -311,6 +316,7 @@ Interval Interval::project_on_hyperplane(const Tensor &c, double d) const {
     return aux_box("interval.projectOnHyperplane", {{"I", *this}, {"c", c}, {"d", d}});
 }
 
+
 // Matrices -----------------------------------------------------------------------------------
 
 // Matrix operations: transpose, product, diagonal and the block constructions.
@@ -341,6 +347,7 @@ Interval Interval::tril(int64_t K) const {
 Interval Interval::triu(int64_t K) const {
     return aux_box("interval.triu", {{"I", *this}, {"K", K}});
 }
+
 
 // Other classes ------------------------------------------------------------------------------
 

@@ -49,6 +49,7 @@ using TimeSpan = std::pair<double, double>;
 class Specification {
   public:
     // Construction --------------------------------------------------------------------------------
+
     /// The reachable sets must lie in the set S (CORA's specification(S, 'safeSet')).
     static Specification safe_set(const Set &S);
 
@@ -66,7 +67,9 @@ class Specification {
     /// It has no set and no check on sets; the formula's own operations decide it.
     static Specification logic(const Stl &formula);
 
+
     // Queries -------------------------------------------------------------------------------------
+
     SpecType type() const { return type_; }
 
     /// The formula of a logic specification; Error::wrong_value for another type.
@@ -84,7 +87,9 @@ class Specification {
     /// The locations in which it is active; empty: everywhere.
     const std::vector<int64_t> &locations() const { return locations_; }
 
+
     // Checking ------------------------------------------------------------------------------------
+
     /// The set of a safe or unsafe specification; Error::wrong_value for a custom one.
     const Set &set() const;
 
@@ -141,6 +146,7 @@ class Specification {
     std::function<bool(const ContSet &)> custom_;
     std::optional<Stl> formula_;
 };
+
 
 // Lists of specifications -------------------------------------------------------------------------
 

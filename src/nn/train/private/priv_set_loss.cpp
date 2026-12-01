@@ -44,7 +44,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The size of the set -----------------------------------------------------------------------------
 
 /// The F-radius sqrt(sum of squares) of each set (B): its gradient is 0 for the zero set.

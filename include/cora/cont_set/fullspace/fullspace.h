@@ -47,6 +47,7 @@ class Fullspace : public detail::DimensionSet {
   public:
     static constexpr ClassId kClassId = ClassId::fullspace;
 
+
     // Construction ------------------------------------------------------------------------------
 
     /// The whole space of n >= 0 dimensions.
@@ -61,6 +62,7 @@ class Fullspace : public detail::DimensionSet {
     /// The whole space of dimension n, or of a random dimension in 1..10 (CORA's randi(10)) from
     /// rng if dimension is not given (CORA's generateRandom).
     static Fullspace generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt);
+
 
     // Combining with other sets -----------------------------------------------------------------
 
@@ -96,6 +98,7 @@ class Fullspace : public detail::DimensionSet {
     /// as contains.
     bool isequal(const ContSet &S, Tol tol = std::nullopt) const;
 
+
     // Properties --------------------------------------------------------------------------------
 
     /// Whether the set is bounded: only in R^0.
@@ -113,6 +116,7 @@ class Fullspace : public detail::DimensionSet {
     /// Whether the set is also a set of CORA's type (CORA's representsa_): true for "interval",
     /// "convexSet" and "fullspace", false for the others; tol is checked.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
+
 
     // Maps and embeddings -----------------------------------------------------------------------
 

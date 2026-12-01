@@ -57,6 +57,7 @@ namespace {
 
 constexpr double kInfinity = std::numeric_limits<double>::infinity();
 
+
 // The Data ----------------------------------------------------------------------------------------
 
 /// The median of the values (0 for none).
@@ -88,6 +89,7 @@ Tensor aux_regressors(const HybridData &d) {
     if (d.m > 0) parts.push_back(d.u);
     return Tensor::concat(parts, 2);
 }
+
 
 // The Local Models --------------------------------------------------------------------------------
 
@@ -148,6 +150,7 @@ Tensor aux_standardized(const Tensor &F) {
     const Tensor keep = sd.greater_equal(sd.full_like(sd.shape(), floor));
     return (F - mean).divide(safe).multiply(keep);
 }
+
 
 // The Clusters ------------------------------------------------------------------------------------
 
@@ -317,6 +320,7 @@ double aux_error(const HybridData &d, const Tensor &models, const std::vector<in
     return count > 0 ? total / double(count) : 0.0;
 }
 
+
 // The Surfaces ------------------------------------------------------------------------------------
 
 /// One observed switch or jump between two locations: its crossing points, the states before and
@@ -473,6 +477,7 @@ HybridData priv_hybrid_data(const Trajectory &trajectories, double jump_factor) 
     return d;
 }
 
+
 // The Clusters ------------------------------------------------------------------------------------
 
 HybridClusters priv_hybrid_clusters(const HybridData &d, const alg::HybridIdentify &alg) {
@@ -513,6 +518,7 @@ HybridClusters priv_hybrid_clusters(const HybridData &d, const alg::HybridIdenti
     }
     return best;
 }
+
 
 // The Automaton -----------------------------------------------------------------------------------
 

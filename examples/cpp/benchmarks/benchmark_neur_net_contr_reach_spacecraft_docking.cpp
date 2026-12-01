@@ -47,6 +47,7 @@ using cora::bench::loop_options;
 
 using Vars = std::vector<Expr>;
 
+
 // The plant ------------------------------------------------------------------------------------
 
 /// The Clohessy-Wiltshire equations of the docking: f(x, u) = A x + B u.
@@ -58,6 +59,7 @@ NonlinearSys aux_docking() {
             },
             4, 2};
 }
+
 
 // The docking check -------------------------------------------------------------------------------
 
@@ -181,6 +183,7 @@ ClosedLoopVerdict aux_docking_run(Rng &rng, bool polygon) {
     if (!R.completed) out.verdict = Verdict::unknown;
     return out;
 }
+
 
 // The instances ----------------------------------------------------------------------------------
 

@@ -38,7 +38,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Shapes and checks -------------------------------------------------------------------------------
 
 /// [c G]': the center as the first row, then the generator rows.
@@ -48,6 +47,7 @@ Tensor aux_full_rows(const Zonotope &Z) {
 
 /// Whether any entry of the matrix is nonzero (CORA's any(Q{i}(:))).
 bool aux_nonempty(const Tensor &Q) { return Q.abs().sum().item() != 0; }
+
 
 // The rows of the outputs -------------------------------------------------------------------------
 

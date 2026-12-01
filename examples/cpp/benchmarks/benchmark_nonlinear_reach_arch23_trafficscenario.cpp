@@ -98,6 +98,7 @@ NonlinearSys aux_controlled_car(const std::vector<double> &K, const std::array<d
         10, 7);
 }
 
+
 // The occupancy sets ------------------------------------------------------------------------------
 
 /// The map (x, y, phi, z) -> the point z of the car's body in the plane, and its derivatives.
@@ -169,6 +170,7 @@ std::vector<Outline> aux_occupancy(const Body &body, const Zonotope &S, const Zo
                              .plus(Interval(vec(rlo), vec(rhi)));
     return res.vertices();
 }
+
 
 // The instance ------------------------------------------------------------------------------------
 

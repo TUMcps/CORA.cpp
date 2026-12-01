@@ -87,7 +87,6 @@ struct NeuralNetwork::LinearPlan {
 };
 
 namespace {
-
 // Patches and gathers ----------------------------------------------------------------------------
 
 /// The rows (N, k) of the leading axes of x (..., k), and back.
@@ -296,6 +295,7 @@ NeuralNetwork::Layer NeuralNetwork::Layer::conv_transpose2d(const Tensor &kernel
     return layer;
 }
 
+
 // The windows -------------------------------------------------------------------------------------
 
 int64_t NeuralNetwork::Layer::conv_channels(bool out) const {
@@ -414,6 +414,7 @@ NeuralNetwork::Layer NeuralNetwork::Layer::gather_windows(const std::vector<int6
     return layer;
 }
 
+
 // The products ------------------------------------------------------------------------------------
 
 int64_t NeuralNetwork::Layer::inputs() const { return plan ? plan->in : W.shape()[1]; }
@@ -480,6 +481,7 @@ Tensor NeuralNetwork::Layer::aux_product(const Tensor &x, bool absolute, bool tr
     }
     return aux_unflat(Y, x, to);
 }
+
 
 // The products of the windows ---------------------------------------------------------------------
 

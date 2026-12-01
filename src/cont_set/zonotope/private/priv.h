@@ -23,11 +23,11 @@
 #include <utility>
 
 namespace cora {
-
 // Refusals ----------------------------------------------------------------------------------------
 
 /// Why an input is refused, if it is: the identifier and the text, for CORA_CHECK in the entry.
 using Refusal = std::optional<std::pair<Error::Id, std::string>>;
+
 
 // Helpers -----------------------------------------------------------------------------------------
 

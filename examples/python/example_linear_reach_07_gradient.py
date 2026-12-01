@@ -24,7 +24,6 @@ from cora import eye, LinearSys, Tensor, Zonotope
 
 # Parameters --------------------------------------------------------------------------------
 
-
 R0 = Zonotope(Tensor([1.0, 0.0]), 0.1 * eye(2))
 
 def total_width(A, custom_backward):
@@ -32,15 +31,18 @@ def total_width(A, custom_backward):
     R = LinearSys(A, custom_backward=custom_backward).reach(R0, time_step=0.1, t_final=1.0, taylor_terms=8)
     return sum(Z.generators.abs().sum() for Z in R.time_interval)
 
+
 # System Dynamics ---------------------------------------------------------------------------
 
 A = Tensor([[-0.1, 1.0], [-1.0, -0.1]], requires_grad=True)
+
 
 # Gradient ----------------------------------------------------------------------------------
 
 width = total_width(A, custom_backward=False)
 width.backward()
 print("width", width.item(), " d width / dA:\n", A.grad)
+
 
 # Custom Backward ---------------------------------------------------------------------------
 

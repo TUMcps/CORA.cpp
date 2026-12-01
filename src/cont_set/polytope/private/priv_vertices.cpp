@@ -44,6 +44,7 @@ namespace {
 constexpr double kInf = std::numeric_limits<double>::infinity();
 constexpr double kMaxCombinations = 2e6; // subsets of rows or points tried one by one
 
+
 // Small helpers -----------------------------------------------------------------------------------
 
 /// The number of ways to pick k of m (as a double, for the size check).
@@ -142,6 +143,7 @@ bool aux_listed(const Rows &vertices, const Row &x) {
     }
     return false;
 }
+
 
 // Halfspaces of points ----------------------------------------------------------------------------
 
@@ -312,6 +314,7 @@ Row priv_vertices_1d(const HostH &H, bool &empty) {
     return v;
 }
 
+
 // Several dimensions ------------------------------------------------------------------------------
 
 Rows priv_vertices(const HostH &H) {
@@ -358,6 +361,7 @@ Rows priv_vertices(const HostH &H) {
     } while (!flat.empty());
     return vertices;
 }
+
 
 // Halfspaces of points ----------------------------------------------------------------------------
 

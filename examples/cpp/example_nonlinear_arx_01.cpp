@@ -38,6 +38,7 @@ int main(int argc, char **argv) {
     const int64_t M = long_run ? 50 : 10, K = 30, samples = long_run ? 2000 : 200;
     Rng rng(0);
 
+
     // System Dynamics -------------------------------------------------------------------------
 
     // y(k) = 0.6 y(k-1) - 0.2 y(k-2) + 0.1 y(k-1)^2 + 0.5 u(k) + 0.1 u(k-1) y(k-2)
@@ -47,6 +48,7 @@ int main(int argc, char **argv) {
                                      0.1 * u[1] * y[0]};
         },
         1, 1, 2, 0.1);
+
 
     // Data ------------------------------------------------------------------------------------
 
@@ -59,6 +61,7 @@ int main(int argc, char **argv) {
                              .reshape(Shape{M, 1, K, 1});
     const Trajectory data(u, std::nullopt, y + noise, {}, 0.1);
 
+
     // Identification --------------------------------------------------------------------------
 
     const IdentifyBasis quad{.kind = "quad", .input_affine = false};
@@ -69,6 +72,7 @@ int main(int argc, char **argv) {
     for (const auto &[name, fit] : {std::pair{"dmd", &dmd}, std::pair{"opt", &opt}})
         std::cout << name << ": largest error of f "
                   << (fit->next_output(w, v) - truth.next_output(w, v)).abs().max().item() << "\n";
+
 
     // Reachability ----------------------------------------------------------------------------
 

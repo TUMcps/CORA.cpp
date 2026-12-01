@@ -38,7 +38,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Shapes and indices ------------------------------------------------------------------------------
 
 /// The shape of the batch of `like` followed by `tail`.
@@ -89,6 +88,7 @@ std::vector<int> aux_axes(int64_t batch, std::array<int, 3> order) {
     for (int k = 0; k < 3; ++k) axes[batch + k] = int(batch) + order[k];
     return axes;
 }
+
 
 // The Two Maps -----------------------------------------------------------------------------------
 

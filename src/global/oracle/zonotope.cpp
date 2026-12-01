@@ -101,6 +101,7 @@ Zonotope Zonotope::round_to(const std::string &dtype, const std::string &mode) c
     return from_json(dtype, call(request).at("Z"));
 }
 
+
 // Linear and Minkowski operations ------------------------------------------------------------
 
 Zonotope Zonotope::linear_map(const Tensor &M) const {
@@ -142,6 +143,7 @@ Zonotope Zonotope::reduce_adaptive(double diag_percent) const {
         "zonotope.reduce",
         {{"Z", *this}, {"method", "adaptive"}, {"diagpercent", diag_percent}, {"p", 53}});
 }
+
 
 // Set operations -----------------------------------------------------------------------------
 
@@ -265,6 +267,7 @@ std::vector<Zonotope::VertexPair> Zonotope::underapproximate(const std::vector<T
     return pairs;
 }
 
+
 // Selection and reshaping --------------------------------------------------------------------
 
 Zonotope Zonotope::project(const std::vector<int64_t> &dims) const {
@@ -291,6 +294,7 @@ std::pair<Zonotope, Zonotope> Zonotope::split_longest_gen() const {
     // the oracle returns the two halves of the split along the longest generator
     return aux_halves("zonotope.splitLongestGen", {{"Z", *this}});
 }
+
 
 // Predicates ---------------------------------------------------------------------------------
 
@@ -329,6 +333,7 @@ bool Zonotope::is_intersecting_approx(const Interval &I, double tol) const {
     return ask("zonotope.isIntersectingApprox", {{"Z", *this}, {"I", I}, {"tol", tol}})
         .get<bool>("value");
 }
+
 
 // Numbers ------------------------------------------------------------------------------------
 
@@ -384,6 +389,7 @@ Interval Zonotope::interval() const {
 std::pair<cora::Zonotope, cora::Interval> Zonotope::gather() const {
     return {aux_from_columns(c_.gather(), G_.gather()), E_.gather_box()};
 }
+
 
 // Crossing -----------------------------------------------------------------------------------
 

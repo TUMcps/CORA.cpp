@@ -39,7 +39,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Sets --------------------------------------------------------------------------------------------
 
 /// Why the set is refused, if it is: another dimension, or a zonotope with too many corners.
@@ -54,6 +53,7 @@ detail::Refusal aux_zonotope_refusal(const Capsule &C, const Zonotope &Z) {
                                      "test one by one")};
     return std::nullopt;
 }
+
 
 // Points ------------------------------------------------------------------------------------------
 

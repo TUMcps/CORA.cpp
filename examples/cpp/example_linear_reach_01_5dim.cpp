@@ -41,10 +41,12 @@ int main() {
                                                        {0, 0, 0, 0.1, 0},
                                                        {0, 0, 0, 0, 0.1}}));
 
+
     // Reachability Settings -------------------------------------------------------------------
 
     const double time_step = 0.02;
     const int taylor_terms = 4;
+
 
     // System Dynamics -------------------------------------------------------------------------
 
@@ -53,6 +55,7 @@ int main() {
                                          {0, 0, -3, 1, 0},
                                          {0, 0, -1, -3, 0},
                                          {0, 0, 0, 0, -2}}));
+
 
     // Reachability Analysis -------------------------------------------------------------------
 
@@ -65,11 +68,13 @@ int main() {
 
     std::cout << "computation time of reachable set: " << computation_time.count() << " s\n";
 
+
     // Simulation ------------------------------------------------------------------------------
 
     cora::Rng rng(0);
     const std::vector<Tensor> traj = five_dim_sys.simulate_random(
         {.initial_set = R0, .t_final = t_final}, alg::Exact{.time_step = time_step}, 25, rng);
+
 
     // Evaluation ------------------------------------------------------------------------------
 
@@ -78,6 +83,7 @@ int main() {
               << "\n"
               << "the last enclosure lies in the box\n  lower " << box.inf() << "\n  upper "
               << box.sup() << "\n";
+
 
     // Visualization ---------------------------------------------------------------------------
 

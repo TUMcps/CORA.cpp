@@ -56,7 +56,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The linear step ---------------------------------------------------------------------------------
 
 /// CORALean's polyOneStepFloat at the closed-form linear step of the affine system at x*: both
@@ -100,6 +99,7 @@ class PolyStepper {
     Tensor xs_;
     PolyZonotope X_;
 };
+
 
 // The step ----------------------------------------------------------------------------------------
 

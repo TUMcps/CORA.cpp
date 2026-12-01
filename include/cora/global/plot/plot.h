@@ -35,7 +35,6 @@
 #include <vector>
 
 namespace cora {
-
 // Options -----------------------------------------------------------------------------------------
 
 /// The dimensions to plot (0-based): `{0, 1}`, `{2}`, or a vector. Unlike a plain vector it is not
@@ -109,6 +108,7 @@ struct PlotOptions {
 /// (the next color of CORA's order, filled) or "CORA:contDynamics".
 void use_cora_colors(const std::string &scheme);
 
+
 // Plots -------------------------------------------------------------------------------------------
 
 /// The set S projected onto the dimensions `dims` (0-based), into the figure `fig`: one dimension
@@ -148,6 +148,7 @@ void plot(Figure &fig, const std::vector<Tensor> &x, const PlotDims &dims = {0, 
 void plot(Figure &fig, const Tensor &points, const PlotDims &dims = {0, 1},
           const PlotOptions &options = {});
 
+
 // Without Dimensions ------------------------------------------------------------------------------
 
 // Each plot on the first two dimensions: plot(fig, S, {.label = "S"}), as CORA's plot(S).
@@ -166,6 +167,7 @@ inline void plot(Figure &fig, const std::vector<Tensor> &x, const PlotOptions &o
 inline void plot(Figure &fig, const Tensor &points, const PlotOptions &options) {
     plot(fig, points, {0, 1}, options);
 }
+
 
 // The Current Figure ------------------------------------------------------------------------------
 

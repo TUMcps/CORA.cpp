@@ -34,7 +34,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The color scheme ----------------------------------------------------------------------------
 
 enum class Scheme { standard, cont_dynamics };
@@ -72,6 +71,7 @@ Color aux_reach_color(Figure &fig, const PlotOptions &options) {
         return cora_color("CORA:reachSet", options.num_colors, options.cidx);
     return fig.next_color();
 }
+
 
 // Arguments ---------------------------------------------------------------------------------------
 
@@ -178,6 +178,7 @@ std::vector<PlotRow> aux_rows(const Polytope &P, const PlotDims &dims) {
     return rows;
 }
 
+
 // Reachable sets ----------------------------------------------------------------------------------
 
 // Which sets of R are drawn: "ti" or "tp", every step-th; without time-interval sets, points.
@@ -232,6 +233,7 @@ void use_cora_colors(const std::string &scheme) {
         CORA_FAIL(Error::wrong_value, "use_cora_colors: unknown color scheme '" + scheme +
                                           "'; use \"CORA:default\" or \"CORA:contDynamics\"");
 }
+
 
 // Sets and Reachable Sets -------------------------------------------------------------------------
 
@@ -354,6 +356,7 @@ void plot_rand_point(Figure &fig, const ContSet &S, const PlotDims &dims, int64_
                      const PlotOptions &options) {
     plot(fig, S.rand_point(N, rng), dims, options);
 }
+
 
 // Specifications and Data -------------------------------------------------------------------------
 

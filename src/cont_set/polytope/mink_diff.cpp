@@ -46,7 +46,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // By the support function -------------------------------------------------------------------------
 
 /// The difference by the support function of S along the rows (CORA's priv_minkDiff).
@@ -71,6 +70,7 @@ Polytope aux_exact(const Polytope &P, const ContSet &S) {
     const Polytope::Constraints R = priv_tensors_h(C.A, H);
     return {R.A, R.b, R.Ae, R.be};
 }
+
 
 // By shifts ---------------------------------------------------------------------------------------
 

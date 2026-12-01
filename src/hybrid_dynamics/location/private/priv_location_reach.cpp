@@ -53,7 +53,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The flow ----------------------------------------------------------------------------------------
 
 /// The steps of the location, one stepper per zonotope of the initial set (a bundle propagates
@@ -210,6 +209,7 @@ class BundleSteps {
     std::vector<LinParamStep> param_;
 };
 
+
 // The sets of the location ------------------------------------------------------------------------
 
 /// Whether every specification holds for the set.
@@ -218,6 +218,7 @@ bool aux_specs_hold(const std::vector<Specification> &specs, const Set &S) {
         if (!spec.check(S)) return false;
     return true;
 }
+
 
 // The continuous part -----------------------------------------------------------------------------
 
@@ -252,6 +253,7 @@ aux_flow(const Location &loc, int64_t index, const Set &R0, double t0, double t_
     }
     return {R, true};
 }
+
 
 // The specifications ------------------------------------------------------------------------------
 
@@ -302,6 +304,7 @@ Zonotope priv_state_input(const Location &loc, const std::optional<Zonotope> &U)
     // B U, then the constant input c, as CORALean's inputSetFloat
     return U->linear_map(B) + loc.c();
 }
+
 
 // The reach ---------------------------------------------------------------------------------------
 

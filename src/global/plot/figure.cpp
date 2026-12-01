@@ -93,6 +93,7 @@ Figure::Layer &Figure::add_surface(std::vector<std::vector<Point3>> faces, Color
     return layers_.back();
 }
 
+
 // Lines Points and Regions ------------------------------------------------------------------------
 
 // A polyline is a layer with one polygon that is not closed.
@@ -158,6 +159,7 @@ Figure &figure() {
     return current;
 }
 
+
 // Limits and View ---------------------------------------------------------------------------------
 
 // The data limits with a margin; with equal axes, widened so that one unit is as long on both.
@@ -202,6 +204,7 @@ Point Figure::view(const Point3 &p, double *depth) const {
     return {-p[0] * std::sin(a) + p[1] * std::cos(a),
             -(p[0] * std::cos(a) + p[1] * std::sin(a)) * std::sin(e) + p[2] * std::cos(e)};
 }
+
 
 // The Grid ----------------------------------------------------------------------------------------
 

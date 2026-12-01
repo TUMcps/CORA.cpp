@@ -43,7 +43,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The bounds --------------------------------------------------------------------------------------
 
 /// MATLAB's max(a, b) of two numbers, either of which may be NaN: NaN only if both are.

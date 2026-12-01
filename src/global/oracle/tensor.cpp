@@ -143,6 +143,7 @@ Tensor Tensor::from(const cora::Tensor &x) {
     return T;
 }
 
+
 // Crossing -----------------------------------------------------------------------------------
 
 // fixedpoint values are decimals

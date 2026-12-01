@@ -68,6 +68,7 @@ class Interval {
     Json to_json() const;
     static Interval from_json(const std::string &dtype, const Json &j);
 
+
     // Construction -----------------------------------------------------------------------------
 
     /// The empty set, the origin and the unbounded box (CORA's Inf) in n dimensions.
@@ -78,6 +79,7 @@ class Interval {
     /// The box enclosing the columns of `points`; the interval matrix [c - r, c + r].
     static Interval enclose_points(const Tensor &points);
     static Interval interval_matrix(const Tensor &c, const Tensor &r);
+
 
     // Elementwise ------------------------------------------------------------------------------
 
@@ -114,6 +116,7 @@ class Interval {
     Interval power(int64_t exponent) const;
     Interval rdivide(const Interval &I2) const;
     Interval mrdivide(double d) const;
+
 
     // Arithmetic and set operations ------------------------------------------------------------
 
@@ -158,6 +161,7 @@ class Interval {
     Certified is_intersecting(const Interval &I2, double tol = 0) const;
     Certified is_intersecting(const Zonotope &Z, double tol = 0) const;
 
+
     // Numbers ----------------------------------------------------------------------------------
 
     Tensor center() const;
@@ -174,6 +178,7 @@ class Interval {
     /// CORA's upper support function d'c + |d|'r (`interval.supportFuncCora`).
     double support_function_cora(const Tensor &dir) const;
 
+
     // Selection and reshaping ------------------------------------------------------------------
 
     Interval project(const std::vector<int64_t> &dims) const;
@@ -189,6 +194,7 @@ class Interval {
     /// The box of the projection onto the hyperplane {x | c'x = d} for a unit normal c.
     Interval project_on_hyperplane(const Tensor &c, double d) const;
 
+
     // Matrices ---------------------------------------------------------------------------------
 
     Interval transpose() const;
@@ -203,6 +209,7 @@ class Interval {
     Interval mpower(int64_t exponent) const;
     Interval tril(int64_t K = 0) const;
     Interval triu(int64_t K = 0) const;
+
 
     // Other classes ----------------------------------------------------------------------------
 

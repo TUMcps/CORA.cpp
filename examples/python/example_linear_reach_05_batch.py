@@ -25,7 +25,6 @@ from cora import eye, LinearSys, Tensor, Zonotope
 
 # Parameters --------------------------------------------------------------------------------
 
-
 t_final = 3.0
 
 # Four initial sets: different centers, and boxes of different size.
@@ -34,18 +33,22 @@ scales = [0.05, 0.1, 0.2, 0.4]
 singles = [Zonotope(Tensor(c), s * eye(2)) for c, s in zip(centers, scales)]
 batch_r0 = Zonotope.stack(singles)
 
+
 # Reachability Settings ---------------------------------------------------------------------
 
 time_step = 0.1
 taylor_terms = 8
 
+
 # System Dynamics ---------------------------------------------------------------------------
 
 sys = LinearSys(Tensor([[-0.1, 1.0], [-1.0, -0.1]]))  # one system for all
 
+
 # Reachability Analysis ---------------------------------------------------------------------
 
 R = sys.reach(batch_r0, time_step=time_step, t_final=t_final, taylor_terms=taylor_terms)
+
 
 # Evaluation --------------------------------------------------------------------------------
 
@@ -53,6 +56,7 @@ R = sys.reach(batch_r0, time_step=time_step, t_final=t_final, taylor_terms=taylo
 last = R.time_interval[-1].center
 print("sets:", len(singles), " last centers:", tuple(last.shape))
 print("distance from the origin at t = 3, by set:", last.norm(dim=-1).tolist())
+
 
 # Verification ------------------------------------------------------------------------------
 

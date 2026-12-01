@@ -99,6 +99,7 @@ ConZonotope ConZonotope::enclose(const ConZonotope &cz2) const {
     return aux_enclosure(*this, cz2);
 }
 
+
 // Linear image ------------------------------------------------------------------------------------
 
 ConZonotope ConZonotope::enclose(const Tensor &M, const ConZonotope &S) const {

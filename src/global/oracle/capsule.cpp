@@ -71,6 +71,7 @@ Json Capsule::to_json() const { return json_; }
 
 Capsule Capsule::from_json(const std::string &dtype, const Json &j) { return {dtype, j}; }
 
+
 // Operations ---------------------------------------------------------------------------------
 
 Tensor Capsule::center() const {

@@ -43,7 +43,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Scalars and sparse rows -------------------------------------------------------------------------
 
 using Row = std::vector<std::pair<int64_t, double>>;
@@ -92,6 +91,7 @@ std::vector<std::vector<int64_t>> aux_columns(const EnergyRows &M) {
     return cols;
 }
 
+
 // The scales --------------------------------------------------------------------------------------
 
 /// MatExp.step_energyScaleFloat 64 p 1: the power of two s with s^2 p in [1/2, 2).
@@ -108,6 +108,7 @@ double aux_scale(double p) {
     }
     return s;
 }
+
 
 // The factor and its check ------------------------------------------------------------------------
 
@@ -187,6 +188,7 @@ bool aux_energy_psd(int64_t h, const EnergyRows &X) {
             if ((int64_t(i) < h) == (e.first < h)) Q[i].push_back(e);
     return aux_psd_check(X, aux_chol(Q));
 }
+
 
 // Products and bounds -----------------------------------------------------------------------------
 
@@ -321,6 +323,7 @@ std::optional<EnergyWeight> priv_verify_energy_weight(const std::vector<double> 
         w.P[std::size_t(i)].emplace_back(i, i < 2 * h ? d[std::size_t(i - h)] : beta);
     return w;
 }
+
 
 // The growth --------------------------------------------------------------------------------------
 

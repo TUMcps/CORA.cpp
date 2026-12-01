@@ -22,7 +22,10 @@ namespace {
 /// The operators with numbers and arrays, as CORA writes them: s * S, M * S and M @ S (the linear
 /// map), S + v, S - v, -S. What an operator does not understand it hands back to Python
 /// (NotImplemented), which raises the TypeError.
+
+
 // ConZonotope -------------------------------------------------------------------------------------
+
 /// A constrained zonotope from Python: a ConZonotope, or a zonotope or a box as one.
 ConZonotope con_zonotope_of(const py::handle &o) {
     if (py::isinstance<ConZonotope>(o)) return py::cast<ConZonotope>(o);

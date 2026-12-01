@@ -150,6 +150,7 @@ int64_t priv_power_ind_size(int64_t h, int64_t q, int order) {
     return aux_layout(h, q, order).ind.back().end;
 }
 
+
 // The exponents -----------------------------------------------------------------------------------
 
 Exponents priv_power_exponents(const Exponents &E, int order) {
@@ -167,6 +168,7 @@ Exponents priv_power_exponents(const Exponents &E, int order) {
     }
     return out;
 }
+
 
 // The polynomial ----------------------------------------------------------------------------------
 

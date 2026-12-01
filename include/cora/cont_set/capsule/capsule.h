@@ -108,6 +108,7 @@ class Capsule : public ContSet {
     /// axis plus a point of the ball; "extreme" the point of the boundary in a random direction.
     Tensor rand_point(int64_t N, Rng &rng, const std::string &type) const;
 
+
     // Queries -------------------------------------------------------------------------------------
 
     /// Always false: a capsule holds numbers (CORA's isnan).
@@ -168,6 +169,7 @@ class Capsule : public ContSet {
         return is_intersecting(S, tol);
     }
 
+
     // Combining with other sets -------------------------------------------------------------------
 
     /// A capsule that encloses this one and S (CORA's convHull_ of two capsules): the axis runs
@@ -180,6 +182,7 @@ class Capsule : public ContSet {
     /// documented; with (M, Cplus) it is Error::not_supported until plus is ported.
     Capsule enclose(const Capsule &S) const;
     Capsule enclose(const Tensor &M, const Capsule &Cplus) const;
+
 
     // Sums and conversions ------------------------------------------------------------------------
 

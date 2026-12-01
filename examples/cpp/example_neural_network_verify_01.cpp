@@ -47,14 +47,17 @@ int main() {
         {Tensor({{1.0, -1.0, 0.5, 0.3}, {0.5, 0.5, -0.4, 0.8}}), Tensor({0.0, 0.2})},
     });
 
+
     // Input Set -------------------------------------------------------------------------------
 
     const Zonotope X(Tensor({0.4, -0.2}), Tensor({{0.3, 0.0}, {0.1, 0.25}}));
+
 
     // Propagation -----------------------------------------------------------------------------
 
     const Zonotope Y = nn.evaluate(X);
     std::cout << "output set:\n" << Y;
+
 
     // Evaluation ------------------------------------------------------------------------------
 
@@ -76,6 +79,7 @@ int main() {
     const double largest = Y.support_function(Tensor::from_data({1.0, 0.0}, {2})).data()[0];
     std::cout << "largest first output: " << largest
               << (largest < 2.0 ? " (verified < 2)" : " (not verified)") << "\n";
+
 
     // Visualization ---------------------------------------------------------------------------
 

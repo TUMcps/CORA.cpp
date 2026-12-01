@@ -36,7 +36,6 @@
 #include <vector>
 
 namespace cora {
-
 // Reachability ------------------------------------------------------------------------------------
 
 /// What reach of a hybrid automaton is asked (CORA's params).
@@ -90,6 +89,7 @@ struct HybridReachSet {
     bool verified = true;
 };
 
+
 // Simulation --------------------------------------------------------------------------------------
 
 /// What simulate is asked: runs from initial_state (n) or (M, n) in start_location (or one per
@@ -109,6 +109,7 @@ struct HybridSimulation {
     Trajectory runs;
     Tensor locations;
 };
+
 
 // The Automaton -----------------------------------------------------------------------------------
 

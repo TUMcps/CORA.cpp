@@ -37,7 +37,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Shapes and refusals -----------------------------------------------------------------------------
 
 /// The tensor that holds the data of the polytope: its halfspaces' matrix or its vertices.
@@ -69,6 +68,7 @@ detail::Refusal aux_point_refusal(const Tensor &p) {
                 shape_text(p.shape())};
     return std::nullopt;
 }
+
 
 // The product -------------------------------------------------------------------------------------
 
@@ -120,6 +120,7 @@ Polytope Polytope::cart_prod(const Interval &I) const {
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
     return aux_product(*this, P2);
 }
+
 
 // With a point ------------------------------------------------------------------------------------
 

@@ -41,6 +41,7 @@ namespace {
 
 using Vec = std::vector<double>;
 
+
 // Floats and rows ---------------------------------------------------------------------------------
 
 /// The rows a x <= r on the h factors, row-major.
@@ -66,6 +67,7 @@ Rows aux_rows(const ConZonotope::Cut &cut) {
     for (const double x : b) rows.r.push_back(-x + 0.0);
     return rows;
 }
+
 
 // One pass ----------------------------------------------------------------------------------------
 

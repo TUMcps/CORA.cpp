@@ -52,6 +52,7 @@ namespace {
 
 using Layer = NeuralNetwork::Layer;
 
+
 // The shapes --------------------------------------------------------------------------------------
 
 /// The product of the shape's entries.

@@ -114,6 +114,7 @@ int main() {
     if (!oracle::available()) return 0;
     const Activation id = Activation::identity, relu = Activation::relu;
 
+
     // The networks --------------------------------------------------------------------------------
 
     // ReLU and identity chains on zonotopes of fewer, as many and more generators than inputs
@@ -136,6 +137,7 @@ int main() {
             }
         }
     });
+
 
     // The layers ----------------------------------------------------------------------------------
 

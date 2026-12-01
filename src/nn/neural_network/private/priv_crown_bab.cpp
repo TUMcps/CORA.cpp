@@ -47,6 +47,7 @@ namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
+
 // The crossing neurons ----------------------------------------------------------------------------
 
 /// The root's crossing ReLU neurons: per layer their positions and each neuron's index among the
@@ -135,6 +136,7 @@ Tensor aux_onehot(const Tensor &idx, int64_t n) {
     return idx.expand_dims(-1).equal(idx.arange_like(n).expand_dims(0)) + 0.0;
 }
 
+
 // The nodes ---------------------------------------------------------------------------------------
 
 /// A batch of nodes: signs (N, U), slopes and multipliers (N, K, U), the neuron each branches on
@@ -163,6 +165,7 @@ struct Pass {
     Tensor x, rad, rows, offsets;
     std::shared_ptr<ZonoLineCache> lines = std::make_shared<ZonoLineCache>(); ///< of its passes
 };
+
 
 // The search --------------------------------------------------------------------------------------
 
@@ -248,6 +251,7 @@ class CrownBab {
     mutable bool tuned_ = false;
     mutable int64_t exact_chunk_ = int64_t(1) << 40; ///< nodes of one pass on the record
 };
+
 
 // The node bound ----------------------------------------------------------------------------------
 
@@ -408,6 +412,7 @@ Bounded CrownBab::bound(const Tensor &S, const Tensor &alpha, const Tensor &beta
     return r;
 }
 
+
 // The branching -----------------------------------------------------------------------------------
 
 Tensor CrownBab::choose(const Tensor &S, const Bounded &b) const {
@@ -486,6 +491,7 @@ int64_t CrownBab::per_node_bytes(const ZonoNet &net, int64_t item) const {
     for (const NeuralNetwork::Layer &layer : net.maps) width += layer.work();
     return item * K_ * (16 * width + 12 * space_.U);
 }
+
 
 // The branch and bound ----------------------------------------------------------------------------
 
@@ -629,6 +635,7 @@ std::vector<Tensor> priv_crown_bab_slopes(const ZonoPropagation &out, const Zono
     const CrownBab bab(out, net, bounds, x, rad, rows, offsets, all, stats, search);
     return bab.line_slopes(root);
 }
+
 
 // The search dtype --------------------------------------------------------------------------------
 

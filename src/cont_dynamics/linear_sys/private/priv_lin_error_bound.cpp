@@ -174,6 +174,7 @@ void LinErrorBound::full_errors(int k, double &RcontError, double &RcontTpError)
     RcontTpError = cum_acc[k] + cum_red[k];
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 bool LinErrorBound::check_errors(const std::vector<double> &RoutError,
@@ -252,6 +253,7 @@ bool LinErrorBound::check_errors(const std::vector<double> &RoutError,
     return res;
 }
 
+
 // Reduction error ---------------------------------------------------------------------------------
 
 void LinErrorBound::compute_error_bound_reduction(const Tensor &A, const Tensor &GU) {
@@ -310,6 +312,7 @@ void LinErrorBound::compute_error_bound_reduction(const Tensor &A, const Tensor 
     bound_red_max = emax * ((min_idx - 1) * d);
 }
 
+
 // Approximation functions -------------------------------------------------------------------------
 
 void LinErrorBound::update_coefficients_approx_fun(int k, int kIter, bool fullcomp) {
@@ -353,6 +356,7 @@ void LinErrorBound::update_coefficients_approx_fun(int k, int kIter, bool fullco
                      coeff_g_b);
     }
 }
+
 
 // Bisection ---------------------------------------------------------------------------------------
 
@@ -415,6 +419,7 @@ void LinErrorBound::update_bisection(int k, int kIter, bool is_u, double time_st
         bisect_lb_nonacc_perc = nonacc_perc;
     }
 }
+
 
 // Step size prediction ----------------------------------------------------------------------------
 

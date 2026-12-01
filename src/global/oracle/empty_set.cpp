@@ -81,6 +81,7 @@ bool EmptySet::isequal(const cora::ContSet &S, double tol) const {
     return aux_bool("emptySet.isequal", {{"n", n_}, {"S", aux_other(S)}, {"tol", number(tol)}});
 }
 
+
 // Maps and support -------------------------------------------------------------------------------
 
 // The image under a matrix has the dimension of its rows; no point, so no support.

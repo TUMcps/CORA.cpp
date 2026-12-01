@@ -132,6 +132,7 @@ Tensor aux_mat(const std::vector<double> &data, int64_t rows, int64_t cols) {
     return Tensor::from_data(data, {rows, cols});
 }
 
+
 // The networks ------------------------------------------------------------------------------------
 
 /// relu(W1 x + b1), relu(W2 y + b2 + x), then W3 z + b3 (2-3-2-1).

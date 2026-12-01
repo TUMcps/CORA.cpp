@@ -50,6 +50,7 @@ namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
+
 // The Runs ----------------------------------------------------------------------------------------
 
 /// The run of every test case, those of `dropped` left out of the constraints.
@@ -60,6 +61,7 @@ ConformRun aux_run(const ConformData &d, const std::vector<int64_t> &dropped) {
     for (const int64_t m : dropped) run.constrained[std::size_t(m)] = 0;
     return run;
 }
+
 
 // Outliers ----------------------------------------------------------------------------------------
 
@@ -122,6 +124,7 @@ std::vector<int64_t> aux_search(const ConformData &d, const alg::ConformWhite &a
     }
     return best;
 }
+
 
 // The Recursion -----------------------------------------------------------------------------------
 

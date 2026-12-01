@@ -34,7 +34,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The until operator ------------------------------------------------------------------------------
 
 using Bools = std::vector<char>;
@@ -70,6 +69,7 @@ Bools aux_not(Bools v) {
     for (char &c : v) c = !c;
     return v;
 }
+
 
 // The recursion over the formula ------------------------------------------------------------------
 

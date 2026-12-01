@@ -133,6 +133,7 @@ PolyZonotope priv_poly_enclose_shared(const PolyZonotope &A, const PolyZonotope 
         {(A.center() + B.center()) * 0.5, G, GI, std::move(E), std::move(id), detail::Verbatim{}});
 }
 
+
 // The reduction ----------------------------------------------------------------------------------
 
 PolyZonotope priv_poly_reduce_cora(const PolyZonotope &Z, int order) {

@@ -48,7 +48,6 @@
 #include <vector>
 
 namespace cora {
-
 // Taylor models -----------------------------------------------------------------------------------
 
 class Taylm {
@@ -84,6 +83,7 @@ class Taylm {
     /// its range over the variables' box, where the dependency stays as far as f is polynomial.
     static Taylm evaluate(const Expr &f, const std::vector<Taylm> &x);
 
+
     // The data of a model -------------------------------------------------------------------------
 
     int64_t num_vars() const noexcept { return vars_; }
@@ -97,6 +97,7 @@ class Taylm {
     std::array<double, 2> bounds() const;
     /// The same as a box of one dimension.
     Interval interval() const;
+
 
     // Arithmetic ----------------------------------------------------------------------------------
 

@@ -97,6 +97,7 @@ PrivLine priv_product_line(const Tensor &c, const Tensor &G, const Tensor &dr);
 PrivLine priv_line(Activation activation, const Tensor &l, const Tensor &u,
                    const NnOptions &options);
 
+
 // The lines of the activations --------------------------------------------------------------------
 
 /// The line of x^2 over [l, u]: the secant slope l + u, half way between the chord and the parallel
@@ -145,6 +146,7 @@ PrivLine priv_monotone_line(Activation activation, const Tensor &l, const Tensor
 Tensor priv_regression_slope(const Tensor &l, const Tensor &u,
                              const std::function<Tensor(const Tensor &)> &middle);
 
+
 // The group sort ----------------------------------------------------------------------------------
 
 /// The rows x (..., n) with each group of g consecutive neurons sorted ascending (the last group
@@ -154,6 +156,7 @@ Tensor priv_group_sort(const Tensor &x, int64_t group);
 /// The gradient (..., n) at the input of a group sort of the pre-activations x (..., n) from the
 /// gradient grad at its output: the entry of each sorted position goes back to where it came from.
 Tensor priv_group_sort_t(const Tensor &x, const Tensor &grad, int64_t group);
+
 
 // The bounds beyond the float range ---------------------------------------------------------------
 

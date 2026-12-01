@@ -61,6 +61,7 @@ void aux_simplify(const std::vector<Point> &pts, const std::vector<std::size_t> 
     }
 }
 
+
 // The faces of a convex hull ---------------------------------------------------------------------
 
 struct Triangle {
@@ -172,6 +173,7 @@ Outline thin_polygon(const Outline &polygon, Point resolution, bool closed) {
     return closed && out.size() < 3 ? polygon : out;
 }
 
+
 // Hull --------------------------------------------------------------------------------------------
 
 std::vector<std::vector<Point3>> hull_faces(const std::vector<Point3> &p) {
@@ -244,6 +246,7 @@ std::vector<std::vector<Point3>> hull_faces(const std::vector<Point3> &p) {
     }
     return faces;
 }
+
 
 // Legend ------------------------------------------------------------------------------------------
 

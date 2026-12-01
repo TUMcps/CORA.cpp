@@ -36,7 +36,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Faces -------------------------------------------------------------------------------------------
 
 // Corners of the face with outer normal d: generators not parallel to it add with sign g'd.
@@ -70,6 +69,7 @@ void aux_face_corners(const Point3 &c, const std::vector<Point3> &g, const Point
         out.push_back(v);
     }
 }
+
 
 // Corners -----------------------------------------------------------------------------------------
 

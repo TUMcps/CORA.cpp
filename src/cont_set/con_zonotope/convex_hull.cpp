@@ -38,7 +38,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Hulls of two sets -------------------------------------------------------------------------------
 
 /// The center and the generators of a set as CORA's columns, (n, 1) and (n, m): the hulls stack
@@ -111,6 +110,7 @@ ConZonotope aux_kochdumper(const ConZonotope &cz1, const ConZonotope &cz2) {
             F.select_rows({}, priv_nonzero_rows(F.Ae(), F.be().expand_dims(-1)))};
 }
 
+
 // Hull of many sets -------------------------------------------------------------------------------
 
 /// The hull of several sets: the weights of all sets add to one.
@@ -151,6 +151,8 @@ ConZonotope aux_many(const std::vector<ConZonotope> &sets) {
 }
 
 /// Why the hull is refused, if it is: the sets must have one dimension, and the method must be one.
+
+
 // Refusals and dispatch ---------------------------------------------------------------------------
 
 detail::Refusal aux_refusal(const ConZonotope &cz, int64_t other_dim, const std::string &method) {

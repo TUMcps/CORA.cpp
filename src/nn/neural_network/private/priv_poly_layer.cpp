@@ -40,6 +40,7 @@ struct Host {
     int64_t last_id = 0;
 };
 
+
 // The host rows -----------------------------------------------------------------------------------
 
 /// The columns of an (n, k) tensor.
@@ -91,6 +92,7 @@ void aux_store(PrivRows &r, const Host &h) {
     r.even = priv_even_mask(r.c, r.E);
 }
 
+
 // The factors -------------------------------------------------------------------------------------
 
 /// n new factors: a row of every exponent, and n columns with a one in the new rows' place.
@@ -126,6 +128,7 @@ void aux_add_diagonal(Host &h, const Column &d, bool keep_zero) {
         h.gi_src.push_back(-1);
     }
 }
+
 
 // The reduction -----------------------------------------------------------------------------------
 

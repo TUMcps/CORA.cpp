@@ -44,6 +44,7 @@ using cora::bench::make_verify;
 
 using Vars = std::vector<Expr>;
 
+
 // The plant ------------------------------------------------------------------------------------
 
 /// A 3x3 matrix of expressions times a vector.
@@ -92,6 +93,7 @@ NonlinearSys aux_airplane() {
         },
         12, 6};
 }
+
 
 // The instances ----------------------------------------------------------------------------------
 
