@@ -152,12 +152,13 @@ def read_declarations(index, header, flags, text=None):
     out = []
 
     # walk the declarations of this header: namespaces are entered, other files and private members skipped
-    def walk(cursor, scope):
+    def walk(cursor, scope, ns=""):
         for child in cursor.get_children():
             if child.location.file is None or os.path.realpath(child.location.file.name) != path:
                 continue
             if child.kind in (K.NAMESPACE, K.LINKAGE_SPEC):
-                walk(child, scope)
+                # the classes of the oracle (namespace lean) share their names with those of the sets
+                walk(child, scope, "lean::" if child.spelling == "lean" else "")
                 continue
             if child.kind not in kinds or not child.spelling:
                 continue
@@ -168,12 +169,13 @@ def read_declarations(index, header, flags, text=None):
             # the comment clang attaches, and whether it ends right above the declaration
             comment = child.raw_comment
             first = child.extent.start.line
-            out.append({"kind": child.kind.name, "name": scope + child.spelling, "line": child.location.line,
+            qualified = (ns if child.kind.name in CONTAINERS else "") + scope + child.spelling
+            out.append({"kind": child.kind.name, "name": qualified, "line": child.location.line,
                         "start": first,
                         "comment": comment, "adjacent": adjacent(comment, lines, first, child.location.line),
                         "params": parameter_types(child)})
             if child.kind.name in CONTAINERS:
-                walk(child, scope + child.spelling + "::")
+                walk(child, (ns if not scope else "") + scope + child.spelling + "::")
 
     walk(tu.cursor, "")
     return out

@@ -410,8 +410,8 @@ declaration.
    first declaration under it has its own comment, so a divider never becomes the hover text.
 4. **Python `help()`:** the docstring of a bound class, constructor and method is the comment of its
    header, written by `python scripts/gen_docstrings.py` into `src/global/python/docstrings.h` (one
-   constant `docs::<Class>__<name>` per use; the second overload of a name ends in `_2`) and used by the
-   bindings as `.def("plus", &Zonotope::plus, docs::Zonotope__plus)`. Never write the text a second time
+   constant `docs::<Class>_<name>` per use; the second overload of a name ends in `_2`) and used by the
+   bindings as `.def("plus", &Zonotope::plus, docs::Zonotope_plus)`. Never write the text a second time
    in a binding: `gen_docstrings.py --bind` replaces the string of a `.def` whose name has a comment in
    a header (re-run it after a binding is added; the names that stay are Python-only: operators such as
    `__add__`, helpers without a header declaration). `help(cora.X)`, the stubs and Pylance then show the

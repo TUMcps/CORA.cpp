@@ -2,7 +2,7 @@
 
 The `help()` of a bound class or function is the comment above its declaration in include/, never a second
 text in the bindings. This script reads the headers with libclang (scripts/ci/hover_comments.py), writes
-src/global/python/docstrings.h (one `docs::<Class>__<name>` constant per documented declaration that a
+src/global/python/docstrings.h (one `docs::<Class>_<name>` constant per documented declaration that a
 binding uses; the second overload of a name ends in `_2`, ...), and rewrites the documentation argument of
 each `.def`, `py::class_` and `m.def` of src/global/python/bindings/*.cpp to the constant of the declaration
 with the same name. A bound name without a declaration in a header keeps its text in the binding.
@@ -80,8 +80,8 @@ SCOPES = ("CLASS_DECL", "STRUCT_DECL", "ENUM_DECL", "UNION_DECL", "CLASS_TEMPLAT
 
 
 def key_of(name, k):
-    """The identifier of the k-th (0-based) declaration of a qualified name: Zonotope__plus, Zonotope__plus_2."""
-    base = name.replace("::", "__")
+    """The identifier of the k-th (0-based) declaration of a qualified name: Zonotope_plus, Zonotope_plus_2."""
+    base = name.replace("::", "_")
     return base if k == 0 else f"{base}_{k + 1}"
 
 
@@ -185,7 +185,7 @@ def header_text(table):
     rows = []
     for key in sorted(table["used"]):
         text = table["used"][key]
-        rows.append(f'// {key.replace("__", "::")}\ninline constexpr const char *{key} =\n{literal(text)};')
+        rows.append(f'// {key}\ninline constexpr const char *{key} =\n{literal(text)};')
     body = "\n\n".join(rows)
     text = (HEADER + body + "\n\n} // namespace cora::docs\n\n"
             "// ---------------------------------------  END OF CODE  ---------------------------------------- //\n")
@@ -200,7 +200,7 @@ HEADER = "\n".join([
     "// docstrings - the Python docstrings of the bindings, the comments of the headers (generated)",
     "//",
     "// Written by scripts/gen_docstrings.py from the comments above the declarations in include/: edit the",
-    "// comment there and run the script, never this file. The constants are named <Class>__<name>; the second",
+    "// comment there and run the script, never this file. The constants are named <Class>_<name>; the second",
     "// overload of a name ends in _2, and a constructor is named as the class.",
     "//",
     "// See also: scripts/gen_docstrings.py, src/global/python/bindings/bindings.h",

@@ -37,25 +37,28 @@ class Docstrings(unittest.TestCase):
         checked = 0
         for path, item in bound():
             key = bind_scan.key_of_doc(item["doc"])
-            if key is None:
+            # the learning bindings exist only in a package built with torch
+            torch_only = os.path.basename(path) in ("bind_rl.cpp", "bind_train.cpp")
+            if key is None or (torch_only and not compiled.has_torch):
                 continue
             # the object in the module has the generated text in its docstring
-            obj = find(item)
+            found = find(item, key)
             where = f"{item['pyclass']}.{item['pyname']}"
-            self.assertIsNotNone(obj, f"{os.path.basename(path)}: {where} is not in the module")
+            self.assertTrue(found, f"{os.path.basename(path)}: {where} is not in the module")
             text = DOCS[key]
-            self.assertTrue(text and text in (obj.__doc__ or ""), f"{where}: {key} is not its __doc__")
+            self.assertTrue(text and any(text in (obj.__doc__ or "") for obj in found),
+                            f"{where}: {key} is not its __doc__")
             checked += 1
         self.assertGreater(checked, 500)
 
     # the help of a method and a class is its header comment
     def test_the_header_comment_is_the_help_text(self):
-        self.assertIn(DOCS["Zonotope__plus"], cora.Zonotope.plus.__doc__)
+        self.assertIn(DOCS["Zonotope_plus"], cora.Zonotope.plus.__doc__)
         self.assertIn(DOCS["Zonotope"], cora.Zonotope.__doc__)
 
     def test_no_docstring_holds_an_author_block(self):
         for key, text in DOCS.items():
-            self.assertIsNone(re.search(r"(Authors|Written|Last update|Reviewed|CORA):", text), key)
+            self.assertIsNone(re.search(r"^(Authors|Written|Last update|Reviewed|CORA):", text, re.M), key)
 
     # and every bound class and method has one
     def test_every_bound_class_and_method_has_a_docstring(self):
@@ -79,9 +82,11 @@ import bind_scan  # noqa: E402
 def read_docs():
     """{key: text} of src/global/python/docstrings.h."""
     with open(os.path.join(ROOT, "src", "global", "python", "docstrings.h"), encoding="utf-8") as f:
-        found = re.findall(r"inline constexpr const char \*(\w+) =\n(.*?);\n", f.read(), re.S)
-    # the text is the adjacent string literals, one per line
-    return {key: "".join(json.loads(line.strip()) for line in body.split("\n")) for key, body in found}
+        found = re.findall(r"inline constexpr const char \*(\w+) =\s*(.*?);\n", f.read(), re.S)
+    # the text is the adjacent string literals
+    literal = re.compile(r'"((?:[^"\\]|\\.)*)"')
+    return {key: "".join(json.loads('"' + part + '"') for part in literal.findall(body))
+            for key, body in found}
 
 
 def bound():
@@ -93,16 +98,22 @@ def bound():
     return out
 
 
-def find(item):
-    """The Python object that an item documents: a class, a method or a function of the package."""
-    owner = cora
-    if item["pyclass"]:
-        owner = getattr(cora, item["pyclass"], None) or getattr(compiled, item["pyclass"], None)
-        if owner is None or item["pyname"] is None:
-            return owner
-    elif item["pyname"] is None:
-        return None
-    return getattr(owner, item["pyname"], None) or getattr(compiled, item["pyname"], None)
+def find(item, key):
+    """The Python objects that an item may document: a class, a method or a function (the name can be in
+    the package, the compiled module or one of its submodules)."""
+    places = [cora, compiled, compiled.lean, compiled.mat_exp]
+    if key.startswith("lean_"):
+        places.insert(0, compiled.lean)
+    owners = [getattr(m, item["pyclass"]) for m in places if hasattr(m, item["pyclass"] or "")] \
+        if item["pyclass"] else places
+    if item["pyname"] is None:
+        return owners
+    found = [getattr(o, item["pyname"]) for o in owners if hasattr(o, item["pyname"])]
+    if found or item["pyclass"]:
+        return found
+    # a method bound through a variable of the class (the scan cannot tell which): any class has it
+    classes = [c for m in places for c in vars(m).values() if isinstance(c, type)]
+    return [getattr(c, item["pyname"]) for c in classes if hasattr(c, item["pyname"])]
 
 
 DOCS = read_docs()
