@@ -565,9 +565,9 @@ def render(body):
         put(u.lines(), u.access)
     if data:
         put([], data[0].access, "Data")
-        for u in data:
+        for k, u in enumerate(data):
             split_members(u)
-            put(u.lines(), u.access, tight=True)
+            put(u.lines(), u.access, tight=k > 0)
         state["tight"] = False
     for u in front:
         put(u.lines(), u.access)
@@ -584,7 +584,11 @@ def render(body):
         put([], "protected", f"Implementation of {body.base}" if body.base else "Protected")
         for u in protected:
             put(u.lines(), "protected")
+    # the private members, friends and helpers stand under their own section line
+    private = next((u for u in tail if u.access == "private"), None)
     for u in tail:
+        if u is private:
+            put([], "private", "Private")
         put(u.lines(), u.access)
     return out
 
@@ -611,10 +615,24 @@ def sort_header(path, text, defs=None):
 
 # --------------------------------------------------------------------------------------- checking
 
+# a free operator function, at the start of a line
+FREE_OPERATOR = re.compile(r"^(?:inline\s+)?[\w:<>&*][\w:<>&* ]*\s+operator\W")
+OPERATORS_LINE = re.compile(r"^// Operators -{10,}$")
+
+
+def check_free_operators(lines):
+    """The free operator functions after the classes stand under a divider `// Operators ---` at the margin."""
+    first = next((i for i, line in enumerate(lines) if FREE_OPERATOR.match(line)), None)
+    if first is not None and not any(OPERATORS_LINE.match(line) for line in lines[:first]):
+        return [f"line {first + 1}: the operator functions after the class stand under a divider at the margin: "
+                "'// Operators ' and dashes to column 100"]
+    return []
+
+
 def check_header(path, lines, defs=None):
     """The problems of a header: the sections in order, data first with a comment each, every declaration
     under the section its source file implies, the sorted sections sorted."""
-    issues = []
+    issues = check_free_operators(lines)
 
     # one class after the other: the section lines, then every unit in the order of the header
     for body in prepare(lines, path, defs):
@@ -624,7 +642,7 @@ def check_header(path, lines, defs=None):
         names = body.name + ": "
         last = -1
         for marker, line, _ in body.markers:
-            known = marker in sections or marker.startswith("Implementation of ") or marker == "Protected"
+            known = marker in sections or marker.startswith("Implementation of ") or marker in ("Protected", "Private")
             if not known:
                 issues.append(f"line {line + 1}: {names}the section '{marker}' is none of "
                               f"{', '.join(sections[:1] + sections[1:])}: use these sections (CONTRIBUTING.md)")
@@ -635,7 +653,7 @@ def check_header(path, lines, defs=None):
                 last = max(last, sections.index(marker))
 
         # the data members must come before the first function; the sorted sections follow their file names
-        seen_function, last_stem = False, {}
+        seen_function, seen_private, last_stem = False, False, {}
         for unit in body.units:
             at = unit.chunks[0].at + 1
             if unit.section == "Data":
@@ -654,9 +672,14 @@ def check_header(path, lines, defs=None):
 
             # types and the tail carry no section line; the rest stands under its own and is sorted
             if unit.section in (TYPES, TAIL):
-                if unit.section == TAIL and unit.marker is not None:
+                if unit.section == TAIL and unit.marker not in (None, "Private"):
                     issues.append(f"line {at}: {names}a private member or a friend under the section "
                                   f"'{unit.marker}': they stand last, after the overrides")
+                elif unit.section == TAIL and unit.access == "private" and not seen_private:
+                    if unit.marker != "Private":
+                        issues.append(f"line {at}: {names}the private members stand under the section line "
+                                      "'// Private ---'")
+                    seen_private = True
                 continue
             seen_function = True
 

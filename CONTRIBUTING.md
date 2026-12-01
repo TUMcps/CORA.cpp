@@ -165,7 +165,7 @@ operation where the folder listing of its class puts it. The rule covers the set
 | `Operators` | the operators of the class | `operators.cpp` |
 | `Operations` | every other operation, **alphabetical by the name of its source file** | one file each |
 | `Implementation of <Base>` (protected) | the `_impl` overrides of the base class, in the order of the base | none |
-| (private tail) | private constructors, friends, helpers; no marker | none |
+| `Private` | the private constructors, friends and helpers, last | none |
 
 The dynamics classes have no `Conversions`; their operations are split by use, each section
 alphabetical by file name: `Operations` (what no other section holds), `Simulation` (`simulate*`),
@@ -178,8 +178,9 @@ alphabetical by file name: `Operations` (what no other section holds), `Simulati
 - A declaration stands under the section its definition implies: a function defined in `basic.cpp`
   under `Basic`, one in `plus.cpp` under `Operations`, whatever its theme. There are no thematic
   sections (`Arithmetic`, `Measures`): they are what made two sections overlap.
-- A doc comment stands on its declaration, with no empty line between them; overloads that follow
-  one another without an empty line share the doc comment.
+- A doc comment stands on its declaration, with no empty line between them; every overload has a
+  comment of its own (an editor shows the comment of the declaration under the cursor, and shows
+  nothing for an overload that has none).
 - `scripts/ci/layout.py` checks all this for every header of a covered class
   (`scripts/ci/header_sections.py`): the data first with a comment each, the sections in this order,
   each declaration under the section of its file, `Operations` and the sections of the dynamics
@@ -372,6 +373,59 @@ then checks the problem and calls it (see `src/global/python/cora/extend.py`).
 **A backend:** implement `Tensor::Impl` and `Tensor::Backend` (`src/global/backend/eigen.cpp` is
 the model) and register it in `aux_make_backend` (`src/global/tensor/backend.cpp`). Only the backend and tensor
 folders may know it.
+
+## Hover and help
+
+Hovering a name in an editor and `help()` in Python show the description of a class or function, never
+its author block (#384). Everything below is checked, not only written down. The rules follow what
+clangd and libclang attach as the comment of a declaration; VS Code's C/C++ extension (IntelliSense) could not be
+run when the rules were written, so its differences are not recorded.
+
+How clang picks the text (measured with libclang on `-fparse-all-comments`):
+
+| Before a declaration | Attached (hover) |
+|---|---|
+| `///` or `//` directly above | the comment |
+| comment, empty line, declaration | the comment |
+| docstring, empty line, author block, declaration | only the author block |
+| banner and author block, empty line, comment, declaration (`basic.cpp`) | only the comment |
+| `class C` with no comment directly above | nothing |
+| divider `// Name ----`, empty line, own `///`, declaration | the own comment |
+| divider directly above the own comment | divider and comment, merged |
+| divider above a declaration without a comment of its own | the divider |
+
+An empty line splits comment blocks, and only the block nearest the declaration is attached. The file
+docstring is never attached: `BEGIN CODE`, the includes and `namespace` stand between it and the first
+declaration.
+
+1. **Headers:** every class, struct, enum and every public declaration (member functions, constructors,
+   data members, enumerators, aliases, free functions) in `include/` has a comment directly above it,
+   with no empty line between. Each overload has its own, which says what differs. The first sentence
+   works as a summary on its own, and the comment of a class says what the object is; the details stay in
+   the file docstring. Private and protected members need none.
+2. **No author block:** no attached comment contains `Authors:`, `Written:`, `Last update:`, `Reviewed:`,
+   `CORA:` or a divider line. In `basic.cpp` and `operators.cpp` every function has its own comment
+   between its author block and its code.
+3. **Dividers:** the `// Name ----` lines of a class stay. Each has an empty line below it, and the
+   first declaration under it has its own comment, so a divider never becomes the hover text.
+4. **Python `help()`:** the docstring of a bound class, constructor and method is the comment of its
+   header, written by `python scripts/gen_docstrings.py` into `src/global/python/docstrings.h` (one
+   constant `docs::<Class>__<name>` per use; the second overload of a name ends in `_2`) and used by the
+   bindings as `.def("plus", &Zonotope::plus, docs::Zonotope__plus)`. Never write the text a second time
+   in a binding: `gen_docstrings.py --bind` replaces the string of a `.def` whose name has a comment in
+   a header (re-run it after a binding is added; the names that stay are Python-only: operators such as
+   `__add__`, helpers without a header declaration). `help(cora.X)`, the stubs and Pylance then show the
+   header comment. The Python API mirrors the C++ API, so a name has the same comment in both.
+5. **Python modules:** the author block stands after the module docstring as `#` comments, never inside
+   it, so `help(module)` and the `argparse` descriptions show only the description.
+
+The checks: `python scripts/ci/hover_comments.py --build <build dir>` parses every header with libclang
+(the pip package `libclang`, pinned in `scripts/requirements-quality.txt`) and reports a missing, merged
+or detached comment; `python scripts/gen_docstrings.py --check --build <build dir>` fails when
+`docstrings.h` is out of date or a binding keeps a text of its own where a header has a comment. Both
+run in the CI job `tidy`, which has the compile database; `tests/global/test_layout.py` tests the rules
+on small fake headers, `layout.py` checks the dividers and the functions of `basic.cpp`, and
+`tests/python/test_docstrings.py` checks that the docstrings reach `help()`.
 
 ## Python stubs
 
