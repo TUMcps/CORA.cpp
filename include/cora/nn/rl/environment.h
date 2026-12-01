@@ -56,7 +56,6 @@
 #include <vector>
 
 namespace cora {
-
 // The environments --------------------------------------------------------------------------------
 
 /// What one step of N environments returns: the observations (N, n), the rewards (N), and the

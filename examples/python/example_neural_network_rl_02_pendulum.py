@@ -79,8 +79,8 @@ env = CtrlEnvironment(plant, reward, collision, [-math.pi, 0.0], [math.pi, 0.0],
                       time_step=0.05, max_step=0.01, max_steps=30, device=args.device, set_reward=set_reward,
                       set_collision=set_collision)
 
-# Agents -------------------------------------------------------------------------------------------
 
+# Agents -------------------------------------------------------------------------------------------
 
 def glorot_network(sizes, activations, seed):
     """Dense layers with CORA's glorot initialization (zero biases), as the C++ example's."""
@@ -98,6 +98,7 @@ agents = {"PA-PC": Td3Agent(actor, critic1, critic2, **options),
           "SA-SC": Td3Agent(actor, critic1, critic2, actor_method="set", critic_method="set", actor_omega=0.5,
                             exact_backprop=False, **options)}
 
+
 # Training -----------------------------------------------------------------------------------------
 
 histories = {}
@@ -105,6 +106,7 @@ for name, agent in agents.items():
     histories[name] = agent.train(env, episodes=episodes)
     print(f"{name:<6} {episodes} episodes in {histories[name]['train_time']:5.1f}s, return of the last 10 "
           f"episodes {sum(histories[name]['reward'][-10:]) / 10:8.2f}")
+
 
 # Evaluation ---------------------------------------------------------------------------------------
 
@@ -116,6 +118,7 @@ for k, name in enumerate(agents):
         bound = "failed" if table["failed"][k][e] else f"{table['reward'][k][e]:.2f}"
         print(f"{name:<6} {epsilon:7.2f} {bound:>12} {table['reward_adv_naive'][k][e]:12.2f} "
               f"{table['reward_adv_grad'][k][e]:12.2f}")
+
 
 # Visualization ------------------------------------------------------------------------------------
 

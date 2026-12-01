@@ -67,6 +67,7 @@ double tail_mean(const std::vector<double> &x, std::size_t count) {
 int main(int argc, char **argv) {
     const BackendScope backend_scope("torch");
 
+
     // Parameters ----------------------------------------------------------------------------------
 
     bool paper = false;
@@ -80,6 +81,7 @@ int main(int argc, char **argv) {
         device = "cpu";
     }
     const int64_t episodes = paper ? 300 : 60;
+
 
     // Environment ---------------------------------------------------------------------------------
 
@@ -121,6 +123,7 @@ int main(int argc, char **argv) {
             return to_torch(R.time_point.front().center()).norm().item<double>() < 0.05;
         });
 
+
     // Agents --------------------------------------------------------------------------------------
 
     const int64_t w1 = paper ? 64 : 32, w2 = paper ? 32 : 16;
@@ -141,6 +144,7 @@ int main(int argc, char **argv) {
     torch::manual_seed(1);
     DdpgAgent point_agent(actor, critic, point), set_agent(actor, critic, set);
 
+
     // Training ------------------------------------------------------------------------------------
 
     RlTrainOptions run;
@@ -151,6 +155,7 @@ int main(int argc, char **argv) {
                     agent_label(*agent).c_str(), static_cast<long long>(episodes), h.train_time,
                     tail_mean(h.reward, 10));
     }
+
 
     // Evaluation ----------------------------------------------------------------------------------
 

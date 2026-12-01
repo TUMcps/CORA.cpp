@@ -52,6 +52,7 @@ episodes = 300 if args.paper else 100
 depth = 9 if args.paper else 4
 width = 64 if args.paper else 32
 
+
 # Environment --------------------------------------------------------------------------------------
 
 plant = NonlinearSys(lambda x, u: [x[2] * cos(x[3]), x[2] * sin(x[3]), u[0], u[1]], 4, 2)
@@ -79,8 +80,8 @@ env = CtrlEnvironment(plant, reward, collision, [2.9, 2.9, 0.0, 0.0], [3.1, 3.1,
                       dt=0.2, time_step=0.1, max_step=0.1, max_steps=30, num_envs=8, seed=args.seed,
                       device=args.device)
 
-# Agents -------------------------------------------------------------------------------------------
 
+# Agents -------------------------------------------------------------------------------------------
 
 def glorot_network(sizes, activations, seed):
     """Dense layers with Glorot-uniform weights and zero biases (the default of MATLAB's networks)."""
@@ -98,8 +99,8 @@ agents = {"PA-PC": DdpgAgent(actor, critic, **options),
           "SA-SC": DdpgAgent(actor, critic, actor_method="set", critic_method="set", actor_omega=0.5,
                           actor_eta=0.003, critic_eta=0.0003, exact_backprop=False, **options)}
 
-# Verification -------------------------------------------------------------------------------------
 
+# Verification -------------------------------------------------------------------------------------
 
 def box(lo, hi):
     """The zonotope of the box [lo, hi]."""

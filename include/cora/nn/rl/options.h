@@ -43,7 +43,6 @@
 #include <variant>
 
 namespace cora {
-
 // The set propagation -----------------------------------------------------------------------------
 
 /// How a network is propagated as a set (CORA's options.nn): lines, errors, backward pass (autograd
@@ -116,6 +115,7 @@ struct CriticOptions {
         OptimizerOptions::adam(1e-3, 0.9, 0.999, 1e-8, 1e-2); // NOLINT(tolerance): Adam's epsilon
     CriticMethod method = PointCritic{};
 };
+
 
 // The agent ---------------------------------------------------------------------------------------
 

@@ -75,6 +75,7 @@ else:
     pendulum = gymnasium.make("Pendulum-v1", max_episode_steps=steps)
     env = GymEnvironment(pendulum, seed=0, normalize_observation=True, device=args.device)
 
+
     # Agents ---------------------------------------------------------------------------------------
 
     actor = glorot_network([3, 64, 64, 1], ["relu", "relu", "tanh"], 1)
@@ -88,12 +89,14 @@ else:
               "SA-PC": Td3Agent(actor, critic1, critic2, actor_method="set", actor_omega=0.5,
                                 exact_backprop=False, **options)}
 
+
     # Training -------------------------------------------------------------------------------------
 
     for name, agent in agents.items():
         history = agent.train(env, episodes=episodes)
         print(f"{name}: {episodes} episodes in {history['train_time']:.1f}s, return of the last 5 episodes "
               f"{sum(history['reward'][-5:]) / 5:.0f}")
+
 
     # Evaluation -----------------------------------------------------------------------------------
 

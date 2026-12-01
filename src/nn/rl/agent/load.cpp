@@ -43,7 +43,6 @@ using torch::serialize::InputArchive;
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The entries -------------------------------------------------------------------------------------
 
 /// A scalar of the archive: a number, a flag or a text.
@@ -69,6 +68,7 @@ torch::Tensor aux_tensor(InputArchive &archive, const std::string &key) {
         CORA_FAIL(Error::wrong_value, "Agent::load: the file has no tensor '" + key + "'");
     return t;
 }
+
 
 // The options -------------------------------------------------------------------------------------
 
@@ -149,6 +149,7 @@ void aux_load_options(InputArchive &a, AgentOptions &o) {
     o.threads = static_cast<int>(aux_get<int64_t>(a, "threads"));
     o.ramp_episodes = static_cast<int>(aux_get<int64_t>(a, "ramp_episodes"));
 }
+
 
 // The networks ------------------------------------------------------------------------------------
 
