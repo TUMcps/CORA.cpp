@@ -29,10 +29,12 @@
 // CORA: nn/rl/agents/@agentRL/train.m
 // CORA: nn/rl/agents/agentDDPG.m
 // CORA: nn/rl/agents/agentTD3.m
+// CORA: nn/rl/agents/agentDDPG.m:saveobj
+// CORA: nn/rl/agents/agentTD3.m:saveobj
 // CORA authors: Manuel Wendl
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   01-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -44,6 +46,7 @@
 
 #include <memory>
 #include <ostream>
+#include <string>
 #include <vector>
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -117,6 +120,14 @@ class Agent {
     torch::Tensor next_exploration(const torch::Tensor &previous);
     /// The seeded generator of the agent (exploration, attacks, target smoothing).
     torch::Generator &generator() { return generator_; }
+
+    /// Saves the agent to one file (torch's archive format): the networks, their targets and
+    /// optimizers, the options, the generators and the count of updates; the replay buffer's
+    /// rows only with `with_buffer` (train() starts from an empty buffer anyway).
+    void save(const std::string &path, bool with_buffer = false) const;
+    /// The agent of a file of save, a DdpgAgent or a Td3Agent, on `device` (empty: the saved one):
+    /// it acts as the saved one did and trains on from where it stopped.
+    static std::unique_ptr<Agent> load(const std::string &path, const std::string &device = "");
 
   protected:
     Agent(const AgentOptions &options, const NeuralNetwork &actor,

@@ -14,10 +14,12 @@
 // References: none (conversion only, see cora/nn/rl/options.h for the papers)
 //
 // CORA: nn/rl/agents/@agentRL/agentRL.m
+// CORA: nn/rl/agents/agentDDPG.m:saveobj
+// CORA: nn/rl/agents/agentTD3.m:saveobj
 // CORA authors: Manuel Wendl
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   01-December-2026
 // Reviewed:      ---
 
 #include "convert.h"
@@ -533,7 +535,24 @@ void bind_rl(py::module_ &m) {
             py::arg("env"), py::arg("perturbation"), py::arg("initial") = "inf",
             "CORA's benchmark: the set-based lower bound of the return, and the returns under the "
             "naive and the gradient attack")
-        .def_property_readonly("label", [](const Agent &a) { return agent_label(a); });
+        .def_property_readonly("label", [](const Agent &a) { return agent_label(a); })
+        // saving and loading (CORA's saveobj)
+        .def(
+            "save",
+            [](const Agent &a, const py::object &path, bool buffer) {
+                a.save(py::str(py::module_::import("os").attr("fspath")(path)), buffer);
+            },
+            py::arg("path"), py::arg("buffer") = false,
+            "Saves the agent to a file (torch's archive): networks, targets, optimizers, options, "
+            "generators; the replay buffer's rows only with buffer=True")
+        .def_static(
+            "load",
+            [](const py::object &path, const std::string &device) {
+                return std::shared_ptr<Agent>(
+                    Agent::load(py::str(py::module_::import("os").attr("fspath")(path)), device));
+            },
+            py::arg("path"), py::arg("device") = "",
+            "The DdpgAgent or Td3Agent of a file of save, on `device` (empty: the saved one)");
 
     // the two agents: DDPG, then TD3
     py::class_<DdpgAgent, Agent, std::shared_ptr<DdpgAgent>>(m, "DdpgAgent", "CORA's agentDDPG")

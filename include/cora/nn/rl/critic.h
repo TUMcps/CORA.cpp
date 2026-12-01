@@ -17,9 +17,9 @@
 // CORA: nn/rl/@critic/train.m
 // CORA: nn/rl/@critic/getPolicyGradient.m
 // CORA authors: Manuel Wendl
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   01-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -47,6 +47,9 @@ class Critic {
     void update_target(double tau);
     NeuralNetworkModule &module() { return module_; }
     const NeuralNetworkModule &module() const { return module_; }
+    /// The target network's module (soft updates follow the network).
+    NeuralNetworkModule &target() { return target_; }
+    const NeuralNetworkModule &target() const { return target_; }
     const CriticOptions &options() const { return options_; }
     /// A factor on the weight eta of the size of the value set (a ramp over the training; 1: none).
     void set_weight_scale(double scale) { weight_scale_ = scale; }

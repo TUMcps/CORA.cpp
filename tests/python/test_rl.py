@@ -1,9 +1,9 @@
 """test_rl - set-based reinforcement learning in Python: agents, environments, buffer, evaluation.
 
 CORA authors: Manuel Wendl
-Authors:       Claude Sonnet 5.5
+Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 Written:       30-November-2026
-Last update:   ---
+Last update:   01-December-2026
 Reviewed:      ---
 """
 # CORA: nn/rl/agents/@agentRL/agentRL.m
@@ -12,6 +12,8 @@ Reviewed:      ---
 # CORA: nn/rl/agents/@agentRL/computeAdversarialAttack.m
 # CORA: nn/rl/agents/agentDDPG.m
 # CORA: nn/rl/agents/agentTD3.m
+# CORA: nn/rl/agents/agentDDPG.m:saveobj
+# CORA: nn/rl/agents/agentTD3.m:saveobj
 # CORA: nn/rl/@actor/actor.m
 # CORA: nn/rl/@actor/train.m
 # CORA: nn/rl/@critic/critic.m
@@ -27,6 +29,8 @@ Reviewed:      ---
 # CORA: nn/rl/functions/compareAgents.m
 # CORA: nn/rl/functions/evaluateAgentsStatistically.m
 
+import pathlib
+import tempfile
 import unittest
 
 
@@ -345,6 +349,48 @@ class Buffer(unittest.TestCase):
         self.assertEqual(buffer.visual_data[0].shape[0], 5)
         buffer.reset()
         self.assertEqual(len(buffer), 0)
+
+
+class SaveLoad(unittest.TestCase):
+    # a saved agent loads to one that acts, evaluates and trains on as the saved one
+    def test_a_loaded_agent_acts_and_trains_on_as_the_saved_one(self):
+        actor, critic = agents("cpu")
+        made = (
+            lambda: cora.DdpgAgent(actor, critic, actor_method="set", critic_method="set", **OPTIONS),
+            lambda: cora.Td3Agent(actor, critic, critic, policy_delay=2, target_noise_on="action", **OPTIONS),
+        )
+        for make in made:
+            agent = make()
+            agent.train(LineEnv("cpu", 1, 5), episodes=4)
+            with self.subTest(agent=type(agent).__name__), tempfile.TemporaryDirectory() as folder:
+                path = pathlib.Path(folder) / "agent.pt"
+                agent.save(path, buffer=True)
+                loaded = cora.Agent.load(path)
+                self.assertIs(type(loaded), type(agent))
+                self.assertEqual(len(loaded.buffer), len(agent.buffer))
+                # the same actions and the same return
+                obs = torch.rand(32, 1, generator=torch.Generator().manual_seed(4)) * 2 - 1
+                self.assertTrue(torch.equal(agent.act(obs), loaded.act(obs)))
+                self.assertEqual(evaluate_return(agent, "cpu"), evaluate_return(loaded, "cpu"))
+                # the same updates on the saved buffer, then the same training
+                for _ in range(3):
+                    self.assertEqual(agent.update(), loaded.update())
+                first = agent.train(LineEnv("cpu", 1, 7), episodes=2)
+                second = loaded.train(LineEnv("cpu", 1, 7), episodes=2)
+                self.assertEqual(first["reward"], second["reward"])
+                self.assertTrue(torch.equal(agent.act(obs), loaded.act(obs)))
+                # without the buffer, on the device asked for
+                agent.save(str(path))
+                bare = cora.Agent.load(str(path), device="cpu")
+                self.assertEqual(len(bare.buffer), 0)
+                self.assertTrue(torch.equal(agent.act(obs), bare.act(obs)))
+
+    def test_a_file_that_is_not_an_agent_is_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / "junk.pt"
+            path.write_text("not an agent")
+            with self.assertRaises(cora.errors.WrongValue):
+                cora.Agent.load(path)
 
 
 if __name__ == "__main__":

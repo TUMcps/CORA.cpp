@@ -111,6 +111,20 @@ torch's global generator is neither read nor reseeded. Networks, buffer, optimiz
 stay on `AgentOptions::device` (empty: the actor's); the host transfers of the loop are the flags of finished
 episodes, and the losses once per episode.
 
+## Saving and loading
+
+`agent.save(path)` (CORA's `saveobj`) writes one file in torch's archive format (`torch::save`, the format of
+`NeuralNetworkModule`'s state): the weights of the actor, the critics and their target networks with their
+activations, the state of the optimizers (Adam's moments and step count, SGD's momentum), the options (TD3's as
+well), the states of the agent's and the buffer's generators, and the count of updates (TD3's policy delay).
+The replay buffer's rows are written only with `save(path, true)` (Python: `buffer=True`): `train()` starts from
+an empty buffer, so they matter only to a loop of one's own that calls `update()`.
+`Agent::load(path, device)` (Python: `cora.Agent.load(path, device="")`) returns a `DdpgAgent` or a
+`Td3Agent` on the saved device or the one asked for. It acts, evaluates and trains on as the saved agent would
+have: on the CPU the actions, the benchmark and further updates and episodes are bit-identical
+(`tests/nn/rl/test_rl_save_torch.cpp`). Networks with activations that carry parameters (softplus, group sort)
+are refused.
+
 ## Cost of an update
 
 A set-based update is limited by the number of small tensor operations, not by arithmetic. For DDPG with a 2-32-16-1

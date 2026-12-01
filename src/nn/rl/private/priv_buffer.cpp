@@ -13,9 +13,9 @@
 // CORA: nn/rl/@buffer/getRandomBatch.m
 // CORA: nn/rl/@buffer/storeVisualData.m
 // CORA authors: Manuel Wendl
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   01-December-2026
 // Reviewed:      ---
 
 #include "cora/nn/rl/replay_buffer.h"
@@ -105,6 +105,54 @@ void ReplayBuffer::reset() {
     size_ = position_ = 0;
     visual_episode_.clear();
     visual_data_.clear();
+}
+
+// Saving and loading ------------------------------------------------------------------------------
+
+void ReplayBuffer::save(torch::serialize::OutputArchive &archive, bool contents) const {
+    archive.write("generator", generator_.get_state());
+    archive.write("size", c10::IValue(contents ? size_ : int64_t(0)));
+    archive.write("position", c10::IValue(contents ? position_ : int64_t(0)));
+    if (!contents) return;
+    // the stored rows: the first size rows of the ring
+    archive.write("state", state_.slice(0, 0, size_));
+    archive.write("next_state", next_state_.slice(0, 0, size_));
+    archive.write("action", action_.slice(0, 0, size_));
+    archive.write("reward", reward_.slice(0, 0, size_));
+    archive.write("terminated", terminated_.slice(0, 0, size_));
+    if (gens_.defined()) archive.write("gens", gens_.slice(0, 0, size_));
+}
+
+void ReplayBuffer::load(torch::serialize::InputArchive &archive) {
+    torch::Tensor generator_state;
+    c10::IValue count, ring_at;
+    archive.read("generator", generator_state);
+    archive.read("size", count);
+    archive.read("position", ring_at);
+    generator_.set_state(generator_state.cpu());
+    const int64_t n = count.toInt();
+    if (!(n >= 0 && n <= capacity_))
+        CORA_FAIL(Error::wrong_value, "ReplayBuffer::load: " + std::to_string(n) +
+                                          " rows do not fit a buffer of " +
+                                          std::to_string(capacity_));
+    reset();
+    // the rows into the first n rows of the ring
+    const auto get = [&](const char *key, torch::Tensor &to) {
+        torch::Tensor from;
+        archive.read(key, from);
+        torch::NoGradGuard no_grad;
+        to.slice(0, 0, n).copy_(from);
+    };
+    if (n > 0) {
+        get("state", state_);
+        get("next_state", next_state_);
+        get("action", action_);
+        get("reward", reward_);
+        get("terminated", terminated_);
+        if (gens_.defined()) get("gens", gens_);
+    }
+    size_ = n;
+    position_ = ring_at.toInt();
 }
 
 // The visual data ---------------------------------------------------------------------------------

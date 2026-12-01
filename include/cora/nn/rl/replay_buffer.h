@@ -23,9 +23,9 @@
 // CORA: nn/rl/@buffer/getRandomBatch.m
 // CORA: nn/rl/@buffer/storeVisualData.m
 // CORA authors: Manuel Wendl
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   01-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -67,6 +67,11 @@ class ReplayBuffer {
     void store_visual(const torch::Tensor &trajectory, int64_t episode);
     const std::vector<int64_t> &visual_episodes() const { return visual_episode_; }
     const std::vector<torch::Tensor> &visual_data() const { return visual_data_; }
+
+    /// Writes the state of the generator and, with `contents`, the stored rows (an agent's save).
+    void save(torch::serialize::OutputArchive &archive, bool contents) const;
+    /// Reads what save wrote: the generator, and the rows if there are (else empty).
+    void load(torch::serialize::InputArchive &archive);
 
   private:
     int64_t capacity_, size_ = 0, position_ = 0;
