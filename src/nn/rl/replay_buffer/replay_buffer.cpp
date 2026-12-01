@@ -1,0 +1,75 @@
+// replay_buffer - the constructor of ReplayBuffer
+//
+// The rows are preallocated on the device: capacity rows of states, actions (and their
+// generators for set-based critics), rewards, next states and flags; the generator of the
+// samples is a seeded CPU generator of its own, so the buffer never touches torch's global one.
+//
+// Syntax:
+//           ReplayBuffer buffer(capacity, n, m, gens, options, seed);
+//
+// Inputs:
+//           capacity - transitions kept
+//           n, m - the sizes of a state and an action
+//           gens - rows of an action's generators (0: points)
+//           options - dtype and device
+//           seed - the seed of the samples
+//
+// Outputs:
+//           buffer - an empty buffer
+//
+// See also: cora/nn/rl/replay_buffer.h
+//
+// References: none (the plumbing of reinforcement learning, see cora/nn/rl/options.h)
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   01-December-2026
+// Reviewed:      ---
+
+// CORA authors: Manuel Wendl
+// CORA: nn/rl/@buffer/buffer.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/nn/rl/replay_buffer.h"
+
+#include "cora/global/error.h"
+
+#include <initializer_list>
+#include <vector>
+
+namespace cora {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The shape (rows, tail...) of a tensor.
+std::vector<int64_t> aux_shape(int64_t rows, std::initializer_list<int64_t> tail) {
+    std::vector<int64_t> shape{rows};
+    shape.insert(shape.end(), tail.begin(), tail.end());
+    return shape;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+ReplayBuffer::ReplayBuffer(int64_t capacity, int64_t observation_dim, int64_t action_dim,
+                           int64_t gens, const torch::TensorOptions &options, uint64_t seed)
+    : capacity_(capacity), generator_(torch::make_generator<torch::CPUGeneratorImpl>(seed)) {
+    if (!(capacity > 0 && observation_dim > 0 && action_dim > 0 && gens >= 0))
+        CORA_FAIL(Error::wrong_value, std::string("ReplayBuffer: sizes must be positive"));
+    state_ = torch::empty(aux_shape(capacity, {observation_dim}), options);
+    next_state_ = torch::empty(aux_shape(capacity, {observation_dim}), options);
+    action_ = torch::empty(aux_shape(capacity, {action_dim}), options);
+    if (gens > 0) gens_ = torch::empty(aux_shape(capacity, {gens, action_dim}), options);
+    // the scalars of a transition
+    reward_ = torch::empty({capacity}, options);
+    terminated_ = torch::empty({capacity}, options);
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

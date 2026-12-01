@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   01-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -116,6 +116,8 @@ struct SetOptions {
     /// CORA's backpropZonotopeBatch as the backward pass (a custom autograd function with the
     /// weights' gradients) instead of autograd's, with CORA's exact_backprop.
     bool custom_backward = false;
+    /// CORA's exact_backprop, in either backward pass: through the activations' lines (default,
+    /// the best with the F-radius size), or false: the lines held (detached for autograd).
     bool exact_backprop = true;
     uint64_t seed = 1; ///< the random generators
 };

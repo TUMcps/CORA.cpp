@@ -1,0 +1,26 @@
+// basic - the small functions of Actor: accessors and shape queries
+//
+// See also: actor
+
+// CORA.cpp only: the small members of the class
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/nn/rl/actor.h"
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+// ======================================  update_target  ===================================== //
+// Authors:       Claude Sonnet 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+void Actor::update_target(double tau) { soft_update(target_, module_, tau); }
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

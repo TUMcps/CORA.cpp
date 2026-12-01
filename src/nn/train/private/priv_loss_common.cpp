@@ -11,7 +11,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   30-November-2026
+// Last update:   01-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -108,10 +108,12 @@ std::pair<torch::Tensor, torch::Tensor> priv_interval(const NeuralNetwork &net, 
 
 SetOutput priv_zonotope(const NeuralNetwork &net, bool custom, bool exact, const torch::Tensor &c,
                         const torch::Tensor &G, const ZonotopeBatchOptions &options) {
-    // the custom pass or the plain one
+    // the custom pass or autograd's, which holds the lines (detached) without exact
+    ZonotopeBatchOptions held = options;
+    held.hold_lines = !exact;
     const ZonotopeBatch Y =
         custom ? evaluate_zonotope_batch_custom(net, from_torch(c), from_torch(G), options, exact)
-               : net.evaluate_zonotope_batch(from_torch(c), from_torch(G), options);
+               : net.evaluate_zonotope_batch(from_torch(c), from_torch(G), held);
     return {to_torch(Y.c), to_torch(Y.G), Y.dr.defined() ? to_torch(Y.dr) : torch::Tensor()};
 }
 

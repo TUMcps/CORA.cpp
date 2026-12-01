@@ -1,0 +1,47 @@
+// rl_train_options_validate - the checks of the options of a training
+//
+// The episodes and the print frequency at least 1, the visualization rate and the early stop
+// not negative.
+//
+// Syntax:
+//           rl_train_options_validate() - RlTrainOptions::validate, e.g.
+//           options.validate();
+//
+// Inputs:
+//           options - RlTrainOptions
+//
+// Outputs:
+//           (none) - raises for options out of their range
+//
+// See also: agent_options_validate, cora/nn/rl/options.h
+//
+// References: none (the plumbing of reinforcement learning, see cora/nn/rl/options.h)
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   01-December-2026
+// Reviewed:      ---
+
+// CORA.cpp only: CORA checks its options in validateRLoptions, here the typed options validate
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/nn/rl/options.h"
+
+#include "cora/global/error.h"
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+void RlTrainOptions::validate() const {
+    if (!(episodes >= 1 && print_freq >= 1 && vis_rate >= 0 && early_stop >= 0))
+        CORA_FAIL(Error::out_of_domain,
+                  "RlTrainOptions: episodes >= 1, print_freq >= 1, vis_rate >= 0 "
+                  "and early_stop >= 0");
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

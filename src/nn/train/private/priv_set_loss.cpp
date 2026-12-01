@@ -7,8 +7,9 @@
 // neurons' bounds with an error generator each. The loss is (1 - tau) the objective of the center +
 // tau the size of the generators (sum of absolute values, or the F-radius, divided by the batch,
 // the output dimension and the noise). The backward pass is autograd's through the propagation (the
-// lines move with the bounds), or CORA's backpropZonotopeBatch with its exact_backprop
-// (custom_backward). The F-radius of a zero set has the gradient 0.
+// lines move with the bounds; with exact_backprop false they are detached, held), or CORA's
+// backpropZonotopeBatch with its exact_backprop (custom_backward). The F-radius of a zero set has
+// the gradient 0.
 //
 // Syntax:
 //           auto loss = priv_set_loss(SetOptions{});   LossValue v = (*loss)(net, x, t);
@@ -21,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   01-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller

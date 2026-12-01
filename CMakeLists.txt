@@ -76,6 +76,8 @@ if(CORACPP_HAS_TORCH)
 else()
   # the training's optimizer, losses and methods are written on libtorch's autograd
   list(FILTER lib_sources EXCLUDE REGEX "/src/nn/train/private/priv_(train|optimizer|module|trainer|loss|custom_backward|point_loss|set_loss|madry_loss|gowal_loss|trades_loss|sabr_loss|loss_common)\\.cpp$")
+  # reinforcement learning is written on the same autograd
+  list(FILTER lib_sources EXCLUDE REGEX "/src/nn/rl/")
 endif()
 
 include(scripts/cmake/library.cmake)
@@ -252,6 +254,12 @@ foreach(source IN LISTS example_sources)
     continue()
   endif()
   cora_executable(${name} "${source}" "examples/cpp")
+  # an example on the data of the benchmarks reads it as the benchmark programs do
+  if(example_text MATCHES "benchmark_(data|run|neur_net)\\.h")
+    target_include_directories(${name} PRIVATE "${CMAKE_SOURCE_DIR}/examples/cpp/benchmarks")
+    target_compile_definitions(${name} PRIVATE
+      "CORACPP_BENCHMARK_DATA=\"${CMAKE_SOURCE_DIR}/examples/benchmarks/data\"")
+  endif()
   if(MSVC)
     target_compile_options(${name} PRIVATE /FI cora/global/banner.h)
   else()

@@ -116,6 +116,10 @@ As in CORA's `@class` folders, a file of a class (every folder of `src/`, `src/g
   `bindings/bindings.h` holds what they share. The Python package (`src/global/python/cora`) holds at
   most one public class per module; the modules that hold a family are listed in `PY_MULTI_CLASS`
   with the reason, and `__init__.py` keeps every public `cora.X` name.
+- Reinforcement learning stands one level deeper, as CORA's `nn/rl/@class`: a class folder is
+  `src/nn/rl/<class>/` (`NESTED_GROUPS` in the convention check), its tests `tests/nn/rl/<class>/`; the
+  free functions of a header (`losses.h`, `evaluate.h`, the `validate` of `options.h`) have a folder of
+  the header's name with one file per function (`src/nn/rl/losses/td_target.cpp`).
 - `scripts/ci/split_class_files.py` and `scripts/ci/split_bindings.py` do the split; both are
   idempotent and are re-run after a rebase.
 

@@ -3,7 +3,7 @@
 
 # Authors:       Claude Sonnet 5.5
 # Written:       30-November-2026
-# Last update:   ---
+# Last update:   01-December-2026
 # Reviewed:      ---
 
 # CORA authors: Lukas Koller
@@ -168,6 +168,69 @@ class CustomBackward(unittest.TestCase):
                         fd = (loss(up, True) - loss(down, True)) / 2e-6
                         self.assertAlmostEqual(fd.item(), grads[1][k][i].item(), places=5)
 
+    def test_the_passes_are_finite_at_an_almost_point_set_in_float32(self):
+        # a ReLU crossing 0 on a width of 2e-26 (2e-39: subnormal): both passes are finite
+        for device, (c0, r0) in [(d, w) for d in DEVICES for w in ((5e-27, 1e-26), (5e-40, 1e-39))]:
+            grads = []
+            for custom in (False, True):
+                o = dict(dtype=torch.float32, device=device)
+                params = [torch.tensor([[1.0], [2.0]], **o), torch.zeros(2, **o),
+                          torch.tensor([[1.0, -1.0]], **o), torch.zeros(1, **o)]
+                params = [p.requires_grad_() for p in params]
+                n = cora.NeuralNetwork([(params[0], params[1]), (params[2], params[3])], ["relu", "identity"])
+                c = torch.full((1, 1), c0, **o, requires_grad=True)
+                G = torch.full((1, 1, 1), r0, **o, requires_grad=True)
+                y, Gy, _ = (cora.evaluate_zonotope_batch_custom(n, c, G, exact=True) if custom
+                            else n.evaluate_zonotope_batch(c, G))
+                (y.sum() + Gy.sum()).backward()
+                grads.append([t.grad for t in [*params, c, G]])
+            with self.subTest(device=device, width=2 * r0):
+                for a, b in zip(*grads, strict=True):
+                    self.assertTrue(torch.isfinite(a).all() and torch.isfinite(b).all())
+                    if r0 > 1e-38:
+                        self.assertTrue(torch.allclose(a, b, atol=1e-6))
+
+    def test_autograd_with_held_lines_is_the_custom_held_pass(self):
+        # exact_backprop false: autograd through detached lines gives the custom pass's gradient
+        torch.manual_seed(5)
+        x = torch.rand(4, 3, dtype=DTYPE) - 0.5
+        G = 0.3 * torch.randn(4, 3, 3, dtype=DTYPE)
+        wc, wg = torch.randn(4, 2, dtype=DTYPE), torch.randn(4, 6 + 5 + 3, 2, dtype=DTYPE)
+        for act in ("relu", "tanh", "sigmoid"):
+            layers = [(torch.randn(6, 3, dtype=DTYPE), 0.1 * torch.randn(6, dtype=DTYPE)),
+                      (torch.randn(5, 6, dtype=DTYPE), 0.1 * torch.randn(5, dtype=DTYPE)),
+                      (torch.randn(2, 5, dtype=DTYPE), 0.1 * torch.randn(2, dtype=DTYPE))]
+            for exact in (False, True):
+                grads, outs = [], []
+                for custom in (False, True):
+                    params = [p.clone().requires_grad_() for layer in layers for p in layer]
+                    n = network_of(params, [act, act, "identity"])
+                    c, Gy, _ = (cora.evaluate_zonotope_batch_custom(n, x, G, exact=exact) if custom
+                                else n.evaluate_zonotope_batch(x, G, hold_lines=not exact))
+                    ((c * wc).sum() + (Gy * wg).sum()).backward()
+                    grads.append([p.grad for p in params])
+                    outs.append((c.detach(), Gy.detach()))
+                # the values with the other setting of the lines are the same
+                c2, G2, _ = network_of([p for layer in layers for p in layer], [act, act, "identity"]
+                                       ).evaluate_zonotope_batch(x, G, hold_lines=exact)
+                with self.subTest(activation=act, exact=exact):
+                    scale = max(g.abs().max().item() for g in grads[1])
+                    for a, b in zip(*grads, strict=True):
+                        self.assertLessEqual((a - b).abs().max().item(), 1e-10 * scale)
+                    self.assertTrue(torch.equal(c2, outs[0][0]) and torch.equal(G2, outs[0][1]))
+        # the set loss with exact_backprop false: autograd's weights' gradients are the custom pass's
+        net, xs, ts = problem("cpu")
+        grads = []
+        for custom in (False, True):
+            params = [p.clone().requires_grad_() for p in flat(net)]
+            loss = cora.make_loss("set", loss="softmax+log", noise=0.03, tau=0.3,
+                                  exact_backprop=False, custom_backward=custom)
+            loss(network_of(params), xs[:8], ts[:8])[0].backward()
+            grads.append([p.grad for p in params])
+        scale = max(g.abs().max().item() for g in grads[1])
+        for a, b in zip(*grads, strict=True):
+            self.assertLessEqual((a - b).abs().max().item(), 1e-10 * scale)
+
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
@@ -195,9 +258,9 @@ def problem(device):
     return net, x, torch.nn.functional.one_hot(label.long(), 2).to(DTYPE)
 
 
-def network_of(params):
+def network_of(params, activations=("relu", "relu", "identity")):
     return cora.NeuralNetwork([(params[2 * k], params[2 * k + 1]) for k in range(len(params) // 2)],
-                              ["relu", "relu", "identity"])
+                              list(activations))
 
 
 def interval_by_autograd(net, lo, hi):

@@ -1,0 +1,47 @@
+// td3_options_validate - the checks of the options of a TD3 agent
+//
+// Those of AgentOptions, then the smoothing of the target and the policy delay.
+//
+// Syntax:
+//           td3_options_validate() - Td3Options::validate, e.g.
+//           options.validate();
+//
+// Inputs:
+//           options - Td3Options
+//
+// Outputs:
+//           (none) - raises for options out of their range
+//
+// See also: agent_options_validate, cora/nn/rl/options.h
+//
+// References: none (the plumbing of reinforcement learning, see cora/nn/rl/options.h)
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   01-December-2026
+// Reviewed:      ---
+
+// CORA.cpp only: CORA checks its options in validateRLoptions, here the typed options validate
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/nn/rl/options.h"
+
+#include "cora/global/error.h"
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+// TD3's own options
+void Td3Options::validate() const {
+    AgentOptions::validate();
+    if (!(target_noise >= 0 && target_clip >= 0 && policy_delay >= 1))
+        CORA_FAIL(Error::out_of_domain,
+                  "Td3Options: target_noise, target_clip >= 0 and policy_delay >= 1");
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

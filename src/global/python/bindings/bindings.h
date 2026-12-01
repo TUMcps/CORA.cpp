@@ -370,6 +370,9 @@ void bind_lin_param_sys(py::module_ &m);
 void bind_neural_network(py::module_ &m);
 // ... and the next ones, in the order of the module.
 void bind_train(py::module_ &m);
+#ifdef CORACPP_PYTHON_TORCH // NOLINT(backend): reinforcement learning needs torch tensors
+void bind_rl(py::module_ &m);
+#endif
 void bind_verify(py::module_ &m);
 void bind_plot(py::module_ &m);
 void bind_specification(py::module_ &m);

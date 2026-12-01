@@ -1,0 +1,56 @@
+// next_exploration - the next exploration noise
+//
+// CORA's aux_getExplorationNoise: Gaussian noise of the scale, or the Ornstein-Uhlenbeck process
+// (theta 0.15, step 0.01) advanced one step from the previous noise; the normal values come from
+// the agent's seeded generator.
+//
+// Syntax:
+//           e = agent.next_exploration(previous);
+//
+// Inputs:
+//           previous - the noise of the last step (N, m)
+//
+// Outputs:
+//           e - the noise of this step (N, m)
+//
+// See also: explore, train, cora/nn/rl/agent.h
+//
+// References: none (the plumbing of reinforcement learning, see cora/nn/rl/options.h)
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   01-December-2026
+// Reviewed:      ---
+
+// CORA authors: Manuel Wendl
+// CORA: nn/rl/agents/@agentRL/train.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/nn/rl/agent.h"
+#include "nn/rl/agent/private/priv_randn.h"
+
+#include "cora/global/error.h"
+
+#include <cmath>
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+torch::Tensor Agent::next_exploration(const torch::Tensor &previous) {
+    detail::Entry entry;
+    CORA_CHECK(previous.dim() == 2 && previous.size(1) == actor_->network().output_dim(),
+               Error::dimension_mismatch,
+               [] { return std::string("Agent::next_exploration: the previous noise is (N, m)"); });
+    const Exploration &e = options_.exploration;
+    const torch::Tensor w = priv_randn(previous.sizes(), generator_, tensor_options_);
+    if (e.type == Exploration::Type::gaussian) return w * e.scale;
+    // CORA's Ornstein-Uhlenbeck: theta 0.15, step 0.01
+    return previous - 0.15 * previous * 0.01 + e.scale * std::sqrt(0.01) * w;
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //
