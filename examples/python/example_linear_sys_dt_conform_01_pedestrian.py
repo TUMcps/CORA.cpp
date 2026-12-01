@@ -81,8 +81,9 @@ print(f"every measurement in its reachable set: {check.conform}")
 
 # the reachable outputs of test case 0 from its initial state under its nominal input
 R = sys.reach(sets.initial_set + x0[0], (K - 1) * dt, input_set=sets.input_set, input=u[0])
-low = np.array([np.asarray(Y.interval().inf).ravel() for Y in R.outputs])
-high = np.array([np.asarray(Y.interval().sup).ravel() for Y in R.outputs])
+Y = sys.output_set(R, input_set=sets.input_set, input=u[0])
+low = np.array([np.asarray(S.interval().inf).ravel() for S in Y.time_point])
+high = np.array([np.asarray(S.interval().sup).ravel() for S in Y.time_point])
 t = dt * np.arange(K)
 fig, axes = plt.subplots(1, 2, figsize=(11, 4))
 for i, ax in enumerate(axes):

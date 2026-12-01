@@ -26,20 +26,20 @@ import numpy as np
 class Simulate(unittest.TestCase):
     # the ball is exact over its bounces
     def test_the_ball(self):
-        runs, locations = ball().simulate(np.array([1.0, 0.0]), 2.0, time_step=0.01)
+        runs = ball().simulate(np.array([1.0, 0.0]), 2.0, time_step=0.01)
         x = np.asarray(runs.x)[0, 0]
         np.testing.assert_allclose(x, ball_run(1.0, 0.0, 0.01, 201), atol=1e-7)
-        self.assertTrue(np.all(np.asarray(locations) == 0))
+        self.assertTrue(np.all(np.asarray(runs.locations) == 0))
 
     # a run without a guard stops
     def test_a_run_stops(self):
         fall = cora.Location("fall", cora.Polytope(np.array([[-1.0, 0.0]]), np.array([0.0])), [],
                              cora.LinearSys(np.array([[0.0, 1.0], [0.0, 0.0]]), np.zeros((2, 1))),
                              np.array([0.0, -G]))
-        runs, locations = cora.HybridAutomaton("drop", [fall]).simulate(
+        runs = cora.HybridAutomaton("drop", [fall]).simulate(
             np.array([1.0, 0.0]), 1.0, time_step=0.1)
         self.assertTrue(np.isnan(np.asarray(runs.x)[0, 0, -1]).all())
-        self.assertEqual(np.asarray(locations)[0, -1], -1)
+        self.assertEqual(np.asarray(runs.locations)[0, -1], -1)
 
 
 class Identify(unittest.TestCase):

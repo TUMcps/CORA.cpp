@@ -55,27 +55,24 @@ DaeLinearized NonlinDASys::linearize(const Tensor &x0, const Tensor &y0,
     // the blocks of the Jacobian and the residuals there
     const Tensor f0_dyn = dynamics_columns(x_star, y_star, u_col);
     const Tensor g0 = constraints_columns(x_star, y_star, u_col);
-    const DaeJacobians J = jacobian_columns(x_star, y_star, u_col);
+    const auto [Jf, Jg] = jacobian_columns(x_star, y_star, u_col);
     // eliminating y: A_lin = A - C F^-1 D, B_lin = B - C F^-1 E, f0 = f - C F^-1 g
-    const Tensor F_inv = J.F.pinv();
-    const Tensor CF_inv = J.C.matmul(F_inv);
+    const Tensor F_inv = Jg.y.pinv();
+    const Tensor CF_inv = Jf.y.matmul(F_inv);
     const Tensor f0 = f0_dyn - CF_inv.matmul(g0);
-    const Tensor A_lin = J.A - CF_inv.matmul(J.D);
-    const Tensor B_lin = J.B - CF_inv.matmul(J.E);
+    const Tensor A_lin = Jf.x - CF_inv.matmul(Jg.x);
+    const Tensor B_lin = Jf.u - CF_inv.matmul(Jg.u);
     // the input of the affine system: B_lin (U - center), the constant part in u_const
     Zonotope BU = Zonotope(x0.zeros_like({n_}), x0.zeros_like({0, n_}));
     if (m_ > 0 && U) BU = (*U - u_center).linear_map(B_lin);
-    return {x_star.squeeze(-1),
+    return {Linearized{x_star.squeeze(-1), u_star, f0_dyn.squeeze(-1), LinearSys(A_lin), BU,
+                       f0.squeeze(-1)},
             y_star.squeeze(-1),
-            u_star,
             g0.squeeze(-1),
-            J.D,
-            J.E,
+            Jg.x,
+            Jg.u,
             F_inv,
-            CF_inv,
-            LinearSys(A_lin),
-            BU,
-            f0.squeeze(-1)};
+            CF_inv};
 }
 
 } // namespace cora

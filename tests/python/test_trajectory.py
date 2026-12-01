@@ -35,6 +35,19 @@ class Trajectories(unittest.TestCase):
         x = np.asarray(cora.Trajectory.concat([A, B]).x)
         self.assertTrue(np.isnan(x[1, 0, 2, 0]))
 
+    def test_points_per_time_point(self):
+        # from_points takes the points of every time point; points_at and points give them back
+        x = [np.array([[0.0, 1.0], [2.0, 3.0]]) + k for k in range(3)]
+        T = cora.Trajectory.from_points(x, time_step=0.5)
+        self.assertEqual((T.num_trajectories, T.num_steps), (2, 3))
+        np.testing.assert_allclose(np.asarray(T.points_at(1)), x[1])
+        np.testing.assert_allclose(np.asarray(T.points()), np.asarray(x))
+        self.assertIsNone(T.locations)
+        L = T.with_locations(np.zeros((2, 3)))
+        np.testing.assert_array_equal(np.asarray(L.locations), np.zeros((2, 3)))
+        y = cora.Trajectory.from_points(x, time_step=0.5, y=[v[:, :1] for v in x])
+        np.testing.assert_allclose(np.asarray(y.points_at(2, outputs=True)), x[2][:, :1])
+
     def test_wrong_formats_raise(self):
         with self.assertRaises(cora.CORAError):
             cora.Trajectory(u=[[1.0], [2.0], [3.0], [4.0]], x=[[0.0], [1.0]])

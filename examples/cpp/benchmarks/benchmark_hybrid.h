@@ -68,7 +68,7 @@ struct HybridInstance {
 /// Every time-interval set of every branch (CORA's query(R, 'reachSet')).
 inline std::vector<Set> all_sets(const HybridReachSet &R) {
     std::vector<Set> sets;
-    for (const LocationReachSet &b : R.branches)
+    for (const ReachSet<Set> &b : R.branches)
         sets.insert(sets.end(), b.time_interval.begin(), b.time_interval.end());
     return sets;
 }
@@ -83,12 +83,12 @@ inline bool run_hybrid(const HybridInstance &inst) {
     const std::chrono::duration<double> wall = std::chrono::steady_clock::now() - start;
     print_line(inst.benchmark, inst.label, verified, wall.count());
     std::size_t sets = 0;
-    for (const LocationReachSet &b : R.branches) sets += b.time_interval.size();
+    for (const ReachSet<Set> &b : R.branches) sets += b.time_interval.size();
     std::cerr << "  " << R.branches.size() << " branches, " << sets
               << " time-interval sets  (MATLAB CORA: " << inst.expected << ")" << '\n';
     // with CORACPP_BENCHMARK_VERBOSE, each branch: its location, parent, sets and times
     if (cora::bench::env_flag("CORACPP_BENCHMARK_VERBOSE"))
-        for (const LocationReachSet &b : R.branches)
+        for (const ReachSet<Set> &b : R.branches)
             std::cerr << "    location " << b.location << " (parent " << b.parent
                       << "): " << b.time_interval.size() << " sets from "
                       << b.time_point_times.front()[0] << " to " << b.time_point_times.back()[1]

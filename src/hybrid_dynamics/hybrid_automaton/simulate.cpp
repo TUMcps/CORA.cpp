@@ -8,7 +8,7 @@
 // constant (m), or one per step (K, m) or (M, K, m).
 //
 // Syntax:
-//           HybridSimulation s = HA.simulate({.initial_state = x0, .t_final = 3});
+//           Trajectory s = HA.simulate({.initial_state = x0, .t_final = 3});
 //
 // Inputs:
 //           problem - initial_state (n) or (M, n), start location(s), times, input and time_step
@@ -106,7 +106,7 @@ std::optional<Tensor> aux_input(const std::optional<Tensor> &u, int64_t r, int64
 
 // ===========================================  MAIN  =========================================== //
 
-HybridSimulation HybridAutomaton::simulate(const HybridSimulationProblem &problem) const {
+Trajectory HybridAutomaton::simulate(const HybridSimulationProblem &problem) const {
     detail::Entry entry;
     const Tensor &x0 = problem.initial_state;
     const int64_t n = dim(), L = int64_t(locations_.size());
@@ -162,9 +162,8 @@ HybridSimulation HybridAutomaton::simulate(const HybridSimulationProblem &proble
     std::vector<double> t;
     for (int64_t k = 0; k <= K; ++k)
         t.push_back(std::min(problem.t_final, problem.t_start + double(k) * problem.time_step));
-    HybridSimulation out{Trajectory(U, Tensor::stack(runs, 0).expand_dims(1), std::nullopt, t),
-                         Tensor::like(X0, locations, {M, K + 1})};
-    return out;
+    return Trajectory(U, Tensor::stack(runs, 0).expand_dims(1), std::nullopt, t)
+        .with_locations(Tensor::like(X0, locations, {M, K + 1}));
 }
 
 } // namespace cora

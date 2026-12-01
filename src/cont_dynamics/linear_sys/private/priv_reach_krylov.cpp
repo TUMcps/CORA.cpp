@@ -232,10 +232,10 @@ Tensor aux_at_time(const std::vector<std::optional<Projected>> &spaces, double t
 
 // ===========================================  MAIN  =========================================== //
 
-ReachSet priv_reach_krylov(const LinearSys &sys, const Zonotope &R0,
-                           const std::optional<Zonotope> &input_set, const alg::Krylov &alg,
-                           double t_final,
-                           const std::function<void(const Zonotope &)> &on_time_interval) {
+ReachSet<> priv_reach_krylov(const LinearSys &sys, const Zonotope &R0,
+                             const std::optional<Zonotope> &input_set, const alg::Krylov &alg,
+                             double t_final,
+                             const std::function<void(const Zonotope &)> &on_time_interval) {
     const int64_t n = sys.dim();
     const Tensor &like = R0.center(); // the backend and the dtype
     const Tensor C = sys.C() ? *sys.C() : like.eye_like(n);
@@ -260,7 +260,7 @@ ReachSet priv_reach_krylov(const LinearSys &sys, const Zonotope &R0,
     const Projected u_space{constant.proj, constant.H};
     const Tensor error_rv = rows * bound_rv, error_trans = rows * constant.bound;
 
-    ReachSet R;
+    ReachSet<> R;
     Zonotope previous = R0.linear_map(C);
     if (!on_time_interval) R.time_point.push_back(previous);
     std::optional<Interval> U0;

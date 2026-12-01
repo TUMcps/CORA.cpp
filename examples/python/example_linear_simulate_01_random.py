@@ -42,7 +42,7 @@ R = sys.reach(R0, time_step=time_step, t_final=t_final, taylor_terms=8)
 
 # Simulation --------------------------------------------------------------------------------
 
-# traj[k] holds the 20 points at time k * time_step / 2: (time points, points, n).
+# traj.points_at(k) holds the 20 points at time k * time_step / 2.
 traj = sys.simulate_random(R0, points=20, time_step=time_step / 2, t_final=t_final, rng=rng)
 
 # The corners of the generator cube as start points, and their trajectories.
@@ -55,10 +55,10 @@ traj_extreme = sys.simulate(corners, time_step=time_step / 2, t_final=t_final)
 # A point is in the reachable set of its step if d'x is at most the support function there.
 d = Tensor([-1.0, 0.5])
 inside = True
-for j in range(traj_extreme.shape[0]):
+for j in range(traj_extreme.num_steps):
     step = min(j // 2, len(R.time_interval) - 1)  # two points per step
-    inside &= bool((traj_extreme[j] @ d).max() <= R.time_interval[step].support_function(d) + 1e-9)
-print("simulation:", tuple(traj.shape), "(time points, points, n)")
+    inside &= bool((traj_extreme.points_at(j) @ d).max() <= R.time_interval[step].support_function(d) + 1e-9)
+print("simulation:", traj.num_steps, "time points,", traj.num_trajectories, "trajectories")
 print("trajectories from the corners stay in the reachable set:", inside)
 
 # example completed

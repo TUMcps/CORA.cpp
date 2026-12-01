@@ -9,7 +9,7 @@
 //           u - a Tensor
 //
 // Outputs:
-//           res - a DaeJacobians
+//           res - the Jacobians of f and of g (a pair)
 //
 // See also: nonlin_das_sys
 
@@ -32,7 +32,8 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-DaeJacobians NonlinDASys::jacobian(const Tensor &x, const Tensor &y, const Tensor &u) const {
+std::pair<Jacobians, Jacobians> NonlinDASys::jacobian(const Tensor &x, const Tensor &y,
+                                                      const Tensor &u) const {
     return jacobian_columns(x.expand_dims(-1), y.expand_dims(-1), u.expand_dims(-1));
 }
 

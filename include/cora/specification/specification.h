@@ -107,7 +107,8 @@ class Specification {
     /// Whether the reachable sets satisfy it, as CORA's check on a reachSet: each step's
     /// time_interval set (the time_point sets where the window is one instant), against the window;
     /// no step in the window violates it. Tolerance of the time comparisons: tol.
-    bool check(const ReachSet &R, Tol tol = std::nullopt) const;
+    template <class S>
+    bool check(const ReachSet<S> &R, Tol tol = std::nullopt) const;
 
     /// Whether every set of a sequence (such as ReachSet::time_interval) does.
     template <class S>

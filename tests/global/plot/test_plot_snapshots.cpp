@@ -24,7 +24,7 @@ namespace {
 
 Zonotope initial_set() { return Zonotope(test::vec({1, 0}), Tensor({{0.1, 0}, {0, 0.1}})); }
 
-ReachSet oscillator() {
+ReachSet<> oscillator() {
     return LinearSys(Tensor({{-0.1, 1}, {-1, -0.1}}))
         .reach({.initial_set = initial_set(), .t_final = 1.0},
                alg::Standard{.time_step = 0.2, .taylor_terms = 6});
@@ -59,7 +59,7 @@ FigureGrid group_figure() {
     use_cora_colors("CORA:contDynamics");
     FigureGrid grid(2, 2);
     grid.share_x = true;
-    const ReachSet R = oscillator();
+    const ReachSet<> R = oscillator();
     Figure &phase = grid.at(0, 0);
     plot(phase, Specification::unsafe_set(test::halfspace(test::column({-1, 0}), -1.1)), {0, 1},
          {.label = "unsafe"});
@@ -77,8 +77,10 @@ FigureGrid group_figure() {
     grid.at(1, 0).xlabel = "$t$";
     grid.at(1, 0).ylabel = "$x_2$";
     const LinearSys sys(Tensor({{-0.1, 1}, {-1, -0.1}}));
-    const std::vector<Tensor> x = sys.simulate(
-        {.initial_state = Tensor({{1.0, 0.0}}), .t_final = 1.0}, alg::Exact{.time_step = 0.2});
+    const std::vector<Tensor> x =
+        sys.simulate({.initial_state = Tensor({{1.0, 0.0}}), .t_final = 1.0},
+                     alg::Exact{.time_step = 0.2})
+            .points();
     plot_over_time(grid.at(1, 1), x, 0, 0.2, {.label = "simulation"});
     grid.at(1, 1).xlabel = "$t$";
     grid.at(1, 1).ylabel = "$x_1$";

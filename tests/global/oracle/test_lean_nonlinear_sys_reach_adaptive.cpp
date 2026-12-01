@@ -68,7 +68,7 @@ void aux_cora_step() {
     const NonlinearSys sys = van_der_pol();
     alg::LinearizationAdaptive alg;
     alg.linear_step = alg::LinearStep::cora;
-    const ReachSet mine = sys.reach(ReachProblem{start(), input(), kFinal}, alg);
+    const ReachSet<> mine = sys.reach(ReachProblem<>{start(), input(), kFinal}, alg);
     const lean::AdaptiveRun theirs = lean::NonlinearSys(sys).reach_adaptive(
         lean::Zonotope(start()), lean::Zonotope(input()), kFinal, alg, kCoraSteps);
     const auto K = static_cast<std::size_t>(kCoraSteps);
@@ -89,7 +89,7 @@ void aux_cora_step() {
 void aux_closed_form() {
     const NonlinearSys sys = van_der_pol();
     const alg::LinearizationAdaptive alg;
-    const ReachSet mine = sys.reach(ReachProblem{start(), input(), kFinal}, alg);
+    const ReachSet<> mine = sys.reach(ReachProblem<>{start(), input(), kFinal}, alg);
     const lean::AdaptiveRun theirs = lean::NonlinearSys(sys).reach_adaptive(
         lean::Zonotope(start()), lean::Zonotope(input()), kFinal, alg, kClosedSteps);
     const auto K = static_cast<std::size_t>(kClosedSteps);

@@ -50,7 +50,7 @@ ArxPoints priv_arx_points(const Tensor &y, const std::optional<Tensor> &u, int64
 /// The suite of an ARX model of order p, q outputs and m inputs in conformance: the initial state
 /// is the window of the first p measured outputs (of the first sample); the noise V has q
 /// components, a disturbance W is refused (as CORA's augment_u_with_w).
-ConformSuite priv_arx_conform_suite(const Trajectory &suite, const DiscreteProblem &problem,
+ConformSuite priv_arx_conform_suite(const Trajectory &suite, const ReachProblem<> &problem,
                                     int64_t p, int64_t q, int64_t m, double time_step,
                                     const Tensor &like, const char *op);
 

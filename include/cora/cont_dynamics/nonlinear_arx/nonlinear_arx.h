@@ -9,7 +9,7 @@
 // Syntax:
 //           NonlinearARX sys(f, q, m, p, dt);
 //           Trajectory T = sys.simulate(y0, t_final, u);
-//           ReachSetDT R = sys.reach({.initial_set = Y0, .input_set = U, .t_final = 1}, alg);
+//           ReachSet<> R = sys.reach({.initial_set = Y0, .input_set = U, .t_final = 1}, alg);
 //
 // Operations:
 //           the constructor (nonlinear_arx.cpp), simulate, compute_go, reach, nonlinear_sys_dt,
@@ -65,13 +65,13 @@ class NonlinearARX {
 
     /// The reachable outputs (CORA's reach): the window of the first p outputs problem.initial_set
     /// (p q) under u_nom + U, by the reach of the state-space form [window; u(k-p..k-1)] with the
-    /// input u(k), linearized at every step (NonlinearSysDT::post): R.outputs.
-    ReachSetDT reach(const DiscreteProblem &problem, const alg::DiscreteLinearization &alg) const;
+    /// input u(k), linearized at every step (NonlinearSysDT::post): the outputs, in time_point.
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::DiscreteLinearization &alg) const;
 
     /// Reachset conformance synthesis (CORA's conform, white box): R0 (the window) and U (V
     /// entering with the output) scaled so that the measured outputs lie in the reachable outputs
     /// of the model linearized along every test case; the centers stay (CORA).
-    ConformResult conform(const Trajectory &test_suite, const DiscreteProblem &problem,
+    ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Conform &alg = alg::ConformWhite{}) const;
 
     /// The model as a NonlinearSysDT (CORA's nonlinearSysDT): the state is the window, the input

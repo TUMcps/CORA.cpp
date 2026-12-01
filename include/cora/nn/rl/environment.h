@@ -87,8 +87,8 @@ using CollisionFn = std::function<torch::Tensor(const torch::Tensor &x)>;
 /// The reward of the reachable set of a control step (the states and the action: n + m
 /// dimensions), and whether the set of the states (n dimensions) collides. The sets are on the
 /// environment's device: a direction or a bound made in the function belongs there too.
-using SetRewardFn = std::function<double(const ReachSet &R)>;
-using SetCollisionFn = std::function<bool(const ReachSet &R)>;
+using SetRewardFn = std::function<double(const ReachSet<> &R)>;
+using SetCollisionFn = std::function<bool(const ReachSet<> &R)>;
 
 /// CORA's options.rl.env: the initial states, the time scales, the task's length, and the
 /// algorithm of the set-valued steps.
@@ -121,7 +121,7 @@ struct SetStep {
     Zonotope state;
     double reward = 0.0;
     bool done = false;
-    ReachSet reach;
+    ReachSet<> reach;
     bool failed = false;
 };
 

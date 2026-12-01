@@ -327,11 +327,11 @@ void bind_rl(py::module_ &m) {
                                                              aux_collision(collision), o);
                 if (set_reward && set_collision)
                     env->set_set_functions(
-                        [f = *set_reward](const ReachSet &R) {
+                        [f = *set_reward](const ReachSet<> &R) {
                             const py::gil_scoped_acquire gil;
                             return f(R).cast<double>();
                         },
-                        [f = *set_collision](const ReachSet &R) {
+                        [f = *set_collision](const ReachSet<> &R) {
                             // the Python function needs the GIL
                             const py::gil_scoped_acquire gil;
                             return f(R).cast<bool>();

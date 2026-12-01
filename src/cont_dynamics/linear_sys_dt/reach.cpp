@@ -41,9 +41,11 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-ReachSetDT LinearSysDT::reach(const DiscreteProblem &problem,
+ReachSet<> LinearSysDT::reach(const ReachProblem<> &problem,
                               const alg::LinearDiscreteReach &alg) const {
     detail::Entry entry;
+    if (entry.check())
+        reject_unused("reach", problem, Uses::disturbance_set | Uses::noise_set | Uses::input);
     CORA_CHECK(problem.initial_set && problem.initial_set->dim() == dim(),
                Error::dimension_mismatch,
                [] { return std::string("reach: the initial set of the states is required"); });
@@ -76,12 +78,11 @@ ReachSetDT LinearSysDT::reach(const DiscreteProblem &problem,
         if (problem.input_set) return (*problem.input_set + u).linear_map(*B_);
         return std::nullopt;
     };
-    ReachSetDT R;
+    ReachSet<> R;
     R.time_step = time_step_;
     Zonotope X = *problem.initial_set;
     for (int64_t k = 0; k < steps; ++k) {
-        R.states.push_back(X);
-        R.outputs.push_back(output_set(X, problem, k));
+        R.time_point.push_back(X);
         X = X.linear_map(A_);
         if (const std::optional<Zonotope> U = input_of(k))
             X = X + *U;
@@ -96,8 +97,7 @@ ReachSetDT LinearSysDT::reach(const DiscreteProblem &problem,
         if (problem.disturbance_set) X = X + problem.disturbance_set->linear_map(*E_);
         X = X.reduce(order);
     }
-    R.states.push_back(X);
-    R.outputs.push_back(output_set(X, problem, steps));
+    R.time_point.push_back(X);
     return R;
 }
 

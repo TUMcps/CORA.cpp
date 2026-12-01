@@ -115,7 +115,7 @@ std::array<double, 2> aux_exact(double x, double t) {
 
 /// Whether some set of R whose time range holds t contains the point (up to tol).
 bool aux_covered(const HybridReachSet &R, double t, const Tensor &p) {
-    for (const LocationReachSet &b : R.branches)
+    for (const ReachSet<Set> &b : R.branches)
         for (std::size_t k = 0; k < b.time_interval.size(); ++k) {
             const TimeRange &range = b.time_interval_times[k];
             if (t < range[0] || t > range[1]) continue;
@@ -133,7 +133,7 @@ bool aux_covered(const HybridReachSet &R, double t, const Tensor &p) {
 void ball(const std::string &name, alg::GuardIntersect method, BallFlow kind = BallFlow::linear) {
     const HybridReachSet R = aux_ball(kind).reach(aux_drop(), aux_alg(std::move(method)));
     check(R.verified && R.branches.size() >= 3, name + ": the ball bounces twice by 1.5 s");
-    const LocationReachSet &second = R.branches[1];
+    const ReachSet<Set> &second = R.branches[1];
     const double t_lo = std::sqrt(2 * 1.0 / kG), t_hi = std::sqrt(2 * 1.2 / kG);
     check(second.parent == 0 && second.time_point_times[0][0] <= t_lo &&
               second.time_point_times[0][1] >= t_hi && second.time_point_times[0][0] > t_lo - 0.05,
@@ -181,7 +181,7 @@ void ball_poly() {
         const double t = 1.45 * u[1];
         const std::array<double, 2> exact = aux_exact(1.0 + 0.2 * u[0], t);
         bool covered = false;
-        for (const LocationReachSet &b : R.branches)
+        for (const ReachSet<Set> &b : R.branches)
             for (std::size_t j = 0; j < b.time_interval.size() && !covered; ++j) {
                 const Interval box = b.time_interval[j]->interval();
                 const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
@@ -247,7 +247,7 @@ void specifications() {
     const Specification count = Specification::custom([&](const ContSet &) { return ++asked > 0; });
     const HybridReachSet all = HA.reach(aux_drop(), a, {{count, {}}});
     std::size_t sets = 0;
-    for (const LocationReachSet &b : all.branches) sets += b.time_interval.size();
+    for (const ReachSet<Set> &b : all.branches) sets += b.time_interval.size();
     check(all.verified && std::size_t(asked) == sets, "specs: a custom check on every set");
 }
 

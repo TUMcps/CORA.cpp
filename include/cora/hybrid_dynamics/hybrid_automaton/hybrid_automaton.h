@@ -70,22 +70,10 @@ struct HybridSpecification {
     std::vector<int64_t> locations = {}; ///< where it is active, 0-based; empty: everywhere
 };
 
-/// The time [lower, upper] of a set; a jump makes the times uncertain.
-using TimeRange = std::array<double, 2>;
-
-/// The reachable sets of one visit of a location (CORA's reachSet with loc and parent): the sets
-/// at the step times and over the steps, each a zonotope or a zonotope bundle, with their times.
-struct LocationReachSet {
-    int64_t location = 0; ///< the location, 0-based
-    int64_t parent = -1;  ///< the branch whose jump started this one; -1 for the first
-    std::vector<Set> time_point, time_interval;
-    std::vector<TimeRange> time_point_times, time_interval_times;
-};
-
 /// What reach returns (CORA's R and res): the branches in the order they were computed, and
 /// whether every specification held; reach stops at the first violation.
 struct HybridReachSet {
-    std::vector<LocationReachSet> branches;
+    std::vector<ReachSet<Set>> branches;
     bool verified = true;
 };
 
@@ -101,13 +89,6 @@ struct HybridSimulationProblem {
     double t_start = 0, t_final = 0;
     std::optional<Tensor> input = std::nullopt; ///< CORA's u
     double time_step = 0.01; ///< the points of the runs and the steps of the inputs
-};
-
-/// The runs: a Trajectory of the inputs and the states (M, 1, K + 1, n) at the multiples of the
-/// time step, and the location of every point (M, K + 1; -1 after a run stops).
-struct HybridSimulation {
-    Trajectory runs;
-    Tensor locations;
 };
 
 
@@ -132,7 +113,7 @@ class HybridAutomaton {
 
     /// Runs of the automaton (CORA's simulate): the flows recorded at the multiples of the time
     /// step, the jumps where a run leaves its invariant through a guard.
-    HybridSimulation simulate(const HybridSimulationProblem &problem) const;
+    Trajectory simulate(const HybridSimulationProblem &problem) const;
 
     /// The location to simulate the run x (K, n) from (CORA's bestInitialMode): of those whose
     /// invariant holds x(0), the one whose flow follows the run best.

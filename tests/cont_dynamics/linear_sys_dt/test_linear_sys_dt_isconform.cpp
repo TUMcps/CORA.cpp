@@ -38,8 +38,8 @@ LinearSysDT aux_system() {
 }
 
 /// The true sets: R0, U, W and V.
-DiscreteProblem aux_sets() {
-    DiscreteProblem P;
+ReachProblem<> aux_sets() {
+    ReachProblem<> P;
     P.initial_set = Zonotope(test::vec({0.0, 0.0}), Tensor({{0.05, 0.0}, {0.0, 0.05}}));
     P.input_set = Zonotope(test::vec({0.0}), Tensor({{0.2}}));
     P.disturbance_set = Zonotope(test::vec({0.0}), Tensor({{0.02}}));
@@ -50,7 +50,7 @@ DiscreteProblem aux_sets() {
 /// M test cases of S realizations of K points, with the measured states.
 Trajectory aux_suite(Rng &rng, int64_t M, int64_t S, int64_t K) {
     const LinearSysDT sys = aux_system();
-    const DiscreteProblem P = aux_sets();
+    const ReachProblem<> P = aux_sets();
     const Tensor u =
         Zonotope(test::vec({0.0}), Tensor({{1.0}})).rand_point(M * K, rng).reshape(Shape{M, K, 1});
     const Tensor x0 = Zonotope(test::vec({0.0, 0.0}), Tensor::eye(2)).rand_point(M, rng);
@@ -86,7 +86,7 @@ void known_sets_conform(const std::string &b) {
     check(!m.conform && flags[std::size_t((1 * 4 + 2) * 6 + 3)] == 0 && flags[0] == 1,
           b + ": the moved measurement");
     // without U the inputs leave the sets
-    DiscreteProblem no_input = aux_sets();
+    ReachProblem<> no_input = aux_sets();
     no_input.input_set = std::nullopt;
     check(!sys.isconform(suite, no_input, 1e-9).conform, b + ": U is part of the check");
 }
@@ -95,7 +95,7 @@ void known_sets_conform(const std::string &b) {
 void the_infinite_horizon(const std::string &b) {
     // the measured states of every time point: x(1) - (A x(0) + B u(0) + c) lies in E W
     const LinearSysDT sys = aux_system();
-    const DiscreteProblem P = aux_sets();
+    const ReachProblem<> P = aux_sets();
     Rng rng(13);
     const int64_t M = 5;
     const Tensor x0 = Zonotope(test::vec({0.0, 0.0}), Tensor::eye(2)).rand_point(M, rng);
@@ -104,7 +104,7 @@ void the_infinite_horizon(const std::string &b) {
     const Trajectory T =
         sys.simulate(x0, 0.1, u, P.disturbance_set->rand_point(M, rng).reshape(Shape{M, 1, 1}),
                      P.noise_set->rand_point(M * 2, rng).reshape(Shape{M, 2, 1}));
-    DiscreteProblem forever = P;
+    ReachProblem<> forever = P;
     forever.t_final = std::numeric_limits<double>::infinity();
     check(sys.isconform(T, forever, 1e-9).conform, b + ": conform for every horizon");
     forever.disturbance_set = Zonotope(test::vec({0.0}), Tensor({{0.001}}));
@@ -116,11 +116,11 @@ void wrong_problems_are_refused(const std::string &b) {
     const LinearSysDT sys = aux_system();
     Rng rng(14);
     const Trajectory suite = aux_suite(rng, 2, 2, 3);
-    DiscreteProblem P = aux_sets();
+    ReachProblem<> P = aux_sets();
     P.initial_set = Zonotope(test::vec({0.0}), Tensor({{1.0}}));
     check(test::raises([&] { sys.isconform(suite, P); }, Error::dimension_mismatch),
           b + ": R0 of the wrong dimension");
-    DiscreteProblem forever = aux_sets();
+    ReachProblem<> forever = aux_sets();
     forever.t_final = std::numeric_limits<double>::infinity();
     check(test::raises([&] { sys.isconform(suite, forever); }, Error::wrong_value),
           b + ": the infinite horizon needs the states");

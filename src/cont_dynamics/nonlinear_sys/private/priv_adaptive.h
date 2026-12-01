@@ -239,8 +239,8 @@ AdaptiveState priv_lin_reach_adaptive(const NonlinearSys &sys, const std::option
                                       const AdaptiveState &st);
 
 /// reach for alg "lin-adaptive".
-ReachSet priv_reach_adaptive(const NonlinearSys &sys, const ReachProblem &problem,
-                             const alg::LinearizationAdaptive &alg);
+ReachSet<> priv_reach_adaptive(const NonlinearSys &sys, const ReachProblem<> &problem,
+                               const alg::LinearizationAdaptive &alg);
 
 } // namespace cora
 

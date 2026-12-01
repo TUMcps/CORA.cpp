@@ -9,7 +9,7 @@
 //           u - a Range
 //
 // Outputs:
-//           res - a DaeHessians
+//           res - the Hessians of f and of g (a pair)
 //
 // See also: nonlin_das_sys
 
@@ -35,7 +35,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 // The symmetric second derivatives of the rows of f then g, each pair of variables derived once.
-DaeHessians NonlinDASys::hessian_enclosure(const Range &x, const Range &y, const Range &u) const {
+std::pair<Hessians, Hessians> NonlinDASys::hessian_enclosure(const Range &x, const Range &y,
+                                                             const Range &u) const {
     detail::Entry entry;
     if (entry.check()) priv_validate_points("hessian_enclosure", x.lo, y.lo, u.lo, n_, p_, m_, 1);
     const int64_t d = n_ + p_ + m_, rows = n_ + p_;
@@ -53,12 +54,10 @@ DaeHessians NonlinDASys::hessian_enclosure(const Range &x, const Range &y, const
                 }
             }
     });
-    const std::vector<std::optional<Range>> all =
-        Expr::enclose_nonzero(second_->H, variables(x, y, u));
+    const Hessians all = Expr::enclose_nonzero(second_->H, variables(x, y, u));
     // the first n rows are those of f, the rest those of g
     const auto split = all.begin() + std::ptrdiff_t(n_ * d * d);
-    return {std::vector<std::optional<Range>>(all.begin(), split),
-            std::vector<std::optional<Range>>(split, all.end())};
+    return {Hessians(all.begin(), split), Hessians(split, all.end())};
 }
 
 } // namespace cora

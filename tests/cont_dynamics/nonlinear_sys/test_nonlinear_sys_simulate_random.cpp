@@ -30,10 +30,15 @@ void the_start_points_lie_in_the_set_and_repeat(const std::string &b) {
     const Zonotope X0(Tensor({1.0, 2.0}), Tensor({{0.1, 0.0}, {0.0, 0.2}}));
     cora::Rng first(3), second(3);
     // the same seed gives the same points, which lie in the set
-    const std::vector<Tensor> a = decay().simulate_random(
-        {.initial_set = X0, .t_final = 0.5}, alg::RungeKutta4{.time_step = 0.1}, 6, first);
-    const std::vector<Tensor> c = decay().simulate_random(
-        {.initial_set = X0, .t_final = 0.5}, alg::RungeKutta4{.time_step = 0.1}, 6, second);
+    const std::vector<Tensor> a = decay()
+                                      .simulate_random({.initial_set = X0, .t_final = 0.5},
+                                                       alg::RungeKutta4{.time_step = 0.1}, 6, first)
+                                      .points();
+    const std::vector<Tensor> c =
+        decay()
+            .simulate_random({.initial_set = X0, .t_final = 0.5},
+                             alg::RungeKutta4{.time_step = 0.1}, 6, second)
+            .points();
     check(a.size() == 6 && a[0].shape() == std::vector<int64_t>({6, 2}), b + ": six rows");
     check(test::close(a.back(), c.back(), 0.0), b + ": the same seed gives the same points");
     const std::vector<double> start = a[0].data();
@@ -62,12 +67,13 @@ void checks_and_their_switch() {
               Error::wrong_value),
           "simulate_random: no points");
     const Tensor on =
-        sys.simulate_random(problem, alg::RungeKutta4{.time_step = 0.1}, 2, rng).back();
+        sys.simulate_random(problem, alg::RungeKutta4{.time_step = 0.1}, 2, rng).points().back();
     ChecksScope off(false);
     // the same with the checks off
-    check(test::close(
-              sys.simulate_random(problem, alg::RungeKutta4{.time_step = 0.1}, 2, again).back(), on,
-              0),
+    check(test::close(sys.simulate_random(problem, alg::RungeKutta4{.time_step = 0.1}, 2, again)
+                          .points()
+                          .back(),
+                      on, 0),
           "simulate_random: the same with the checks off");
 }
 

@@ -141,8 +141,7 @@ std::vector<GuardGroup> priv_guard_groups(const GuardHits &hits) {
 // The enclosures ----------------------------------------------------------------------------------
 
 std::vector<GuardIntersection> priv_guard_intersect(const Location &loc, const GuardHits &hits,
-                                                    const LocationReachSet &R,
-                                                    const Zonotope &U_state,
+                                                    const ReachSet<Set> &R, const Zonotope &U_state,
                                                     const alg::GuardIntersect &method,
                                                     bool check_flow, bool dense, bool certified) {
     std::vector<GuardIntersection> out;

@@ -73,14 +73,14 @@ void gradients_of_reach_and_simulate(const torch::TensorOptions &o, const std::s
     // the sum over the time points of the radii of the boxes of the output sets
     const auto size = [&](const torch::Tensor &A, const torch::Tensor &B) {
         const LinearARX sys(from_torch(A), from_torch(B), 0.1);
-        const DiscreteProblem P{
+        const ReachProblem<> P{
             .initial_set = Zonotope(from_torch(e.y0), from_torch(0.1 * torch::eye(4, o))),
             .input_set =
                 Zonotope(from_torch(torch::zeros({1}, o)), from_torch(torch::ones({1, 1}, o))),
-            .input = from_torch(e.u),
-            .t_final = 0.9};
+            .t_final = 0.9,
+            .input = from_torch(e.u)};
         torch::Tensor total = torch::zeros({}, o);
-        for (const Zonotope &Y : sys.reach(P).outputs)
+        for (const Zonotope &Y : sys.reach(P).time_point)
             total = total + to_torch(Y.generators()).abs().sum();
         return total;
     };

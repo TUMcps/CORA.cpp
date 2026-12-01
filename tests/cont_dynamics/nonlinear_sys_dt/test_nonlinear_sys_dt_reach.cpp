@@ -78,20 +78,22 @@ void a_linear_system_has_no_error(const std::string &b) {
         },
         1, 1, 0.25);
     const Zonotope X0(test::vec({1.0}), Tensor({{0.2}})), U(test::vec({0.0}), Tensor({{0.1}}));
-    const ReachSetDT R = sys.reach({.initial_set = X0, .input_set = U, .t_final = 0.5},
-                                   alg::DiscreteLinearization{.zonotope_order = 5});
-    check(R.states.size() == 3 && R.outputs.size() == 3 && R.time_step == 0.25,
+    const ReachProblem<> problem{.initial_set = X0, .input_set = U, .t_final = 0.5};
+    const alg::DiscreteLinearization alg{.zonotope_order = 5};
+    const ReachSet<> R = sys.reach(problem, alg);
+    const ReachSet<> Y = sys.output_set(R, problem, alg);
+    check(R.time_point.size() == 3 && Y.time_point.size() == 3 && R.time_step == 0.25,
           b + ": three time points");
-    const Interval I1 = R.states[1].interval();
+    const Interval I1 = R.time_point[1].interval();
     check(test::close(I1.inf(), {0.3}, 1e-12) && test::close(I1.sup(), {0.7}, 1e-12),
           b + ": the first step");
     // the second step: 0.5 [0.3, 0.7] + [-0.1, 0.1] = [0.05, 0.45]
-    const Interval I2 = R.states[2].interval();
+    const Interval I2 = R.time_point[2].interval();
     check(test::close(I2.inf(), {0.05}, 1e-12) && test::close(I2.sup(), {0.45}, 1e-12),
           b + ": the second step");
     // y = x: the outputs are the states, and there is no error
-    check(test::close(R.outputs[1].center(), R.states[1].center(), 0) &&
-              test::close(R.error_states[1].interval().sup(), {0.0}, 1e-15),
+    check(test::close(Y.time_point[1].center(), R.time_point[1].center(), 0) &&
+              test::close(R.error[1].interval().sup(), {0.0}, 1e-15),
           b + ": the output set is the state set, the error is 0");
 }
 
@@ -101,10 +103,11 @@ void trajectories_lie_in_the_sets(const std::string &b) {
     const Zonotope X0 = aux_start(0.05), U(test::vec({0.0}), Tensor({{0.01}}));
     for (int order : {2, 3})
         for (int order_out : {2, 3}) {
-            const ReachSetDT R =
-                sys.reach({.initial_set = X0, .input_set = U, .t_final = 0.5},
-                          alg::DiscreteLinearization{.tensor_order = order,
-                                                     .tensor_order_output = order_out});
+            const ReachProblem<> problem{.initial_set = X0, .input_set = U, .t_final = 0.5};
+            const alg::DiscreteLinearization alg{.tensor_order = order,
+                                                 .tensor_order_output = order_out};
+            const ReachSet<> R = sys.reach(problem, alg);
+            const ReachSet<> Y = sys.output_set(R, problem, alg);
             Rng rng(7);
             bool inside = true;
             for (int s = 0; s < 40; ++s) {
@@ -112,9 +115,9 @@ void trajectories_lie_in_the_sets(const std::string &b) {
                 Tensor x =
                     test::vec({1.0 + 0.05 * aux_uniform(rng), 0.5 + 0.05 * aux_uniform(rng)});
                 const Tensor u = test::vec({0.01 * aux_uniform(rng)});
-                for (std::size_t k = 0; k < R.states.size(); ++k) {
-                    inside = inside && aux_in_hull(R.states[k], x) &&
-                             aux_in_hull(R.outputs[k], sys.output(x, u));
+                for (std::size_t k = 0; k < R.time_point.size(); ++k) {
+                    inside = inside && aux_in_hull(R.time_point[k], x) &&
+                             aux_in_hull(Y.time_point[k], sys.output(x, u));
                     x = sys.next_state(x, u);
                 }
             }
@@ -129,14 +132,16 @@ void post_and_the_output_option(const std::string &b) {
     const Zonotope X0 = aux_start(0.05), U(test::vec({0.0}), Tensor({{0.01}}));
     // the first set of reach after the start is the step of post
     const alg::DiscreteLinearization alg{};
-    const ReachSetDT R = sys.reach({.initial_set = X0, .input_set = U, .t_final = 0.1}, alg);
-    const DiscreteStep s = sys.post(X0, U, alg);
-    check(test::close(s.set.center(), R.states[1].center(), 0) &&
-              test::close(s.set.generators(), R.states[1].generators(), 0),
+    const ReachSet<> R = sys.reach({.initial_set = X0, .input_set = U, .t_final = 0.1}, alg);
+    const auto [post_set, post_error] = sys.post(X0, U, alg);
+    check(test::close(post_set.center(), R.time_point[1].center(), 0) &&
+              test::close(post_set.generators(), R.time_point[1].generators(), 0),
           b + ": post is the first step of reach");
-    const ReachSetDT S = sys.reach({.initial_set = X0, .input_set = U, .t_final = 0.1},
-                                   alg::DiscreteLinearization{.compute_output_set = false});
-    check(test::close(S.outputs[1].center(), S.states[1].center(), 0),
+    const ReachProblem<> problem{.initial_set = X0, .input_set = U, .t_final = 0.1};
+    const alg::DiscreteLinearization skipped{.compute_output_set = false};
+    const ReachSet<> S = sys.reach(problem, skipped);
+    check(test::close(sys.output_set(S, problem, skipped).time_point[1].center(),
+                      S.time_point[1].center(), 0),
           b + ": no output set: the states");
     // the output equation has one component and is not linear
     check(sys.output_dim() == 1 && !sys.output_is_linear(), b + ": the output equation");
@@ -178,12 +183,12 @@ void wrong_arguments_are_described(const std::string &b) {
 void checks_and_their_switch() {
     const NonlinearSysDT sys = aux_pendulum();
     const Zonotope X0 = aux_start(0.05);
-    const ReachSetDT on =
+    const ReachSet<> on =
         sys.reach({.initial_set = X0, .t_final = 0.2}, alg::DiscreteLinearization{});
     ChecksScope off(false);
-    const ReachSetDT no =
+    const ReachSet<> no =
         sys.reach({.initial_set = X0, .t_final = 0.2}, alg::DiscreteLinearization{});
-    check(test::close(no.states.back().center(), on.states.back().center(), 0),
+    check(test::close(no.time_point.back().center(), on.time_point.back().center(), 0),
           "reach: the same with the checks off");
 }
 

@@ -71,7 +71,7 @@ int main() {
     // the shapes of the sets: unit generators and a diagonal one
     const Zonotope shape(Tensor::zeros({4}),
                          Tensor::concat({Tensor::eye(4), Tensor::ones({1, 4})}, 0));
-    DiscreteProblem estimate;
+    ReachProblem<> estimate;
     estimate.initial_set = shape;
     estimate.input_set = shape;
 

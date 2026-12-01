@@ -36,6 +36,7 @@
 
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/sparse_matrix.h"
 #include "cora/specification/specification.h"
@@ -130,7 +131,6 @@ struct ReachStep {
 
 class NonlinearSys;
 class LinearSysDT;
-class Trajectory;
 struct LinearFit;
 
 
@@ -160,32 +160,30 @@ class LinearSys {
 
     /// The reachable sets from problem.initial_set over ceil(t_final / time_step) steps, for every
     /// u(t) in problem.input_set (needs B) if there is one.
-    ReachSet reach(const ReachProblem &problem, const alg::LinearReach &alg) const;
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::LinearReach &alg) const;
 
     /// The output sets y = C x (the states without C) by CORA's Krylov subspace algorithm, which
     /// never forms a set of the state space; output_set must not be applied to them again.
-    ReachSet reach(const ReachProblem &problem, const alg::Krylov &alg) const;
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::Krylov &alg) const;
 
     /// As reach with alg::Krylov, but each step's time-interval set is passed to on_time_interval
     /// and nothing is stored (HEAT04's 1387 outputs over 8000 steps would take 250 GB); the
     /// returned ReachSet has no sets.
-    ReachSet reach(const ReachProblem &problem, const alg::Krylov &alg,
-                   const std::function<void(const Zonotope &)> &on_time_interval) const;
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::Krylov &alg,
+                     const std::function<void(const Zonotope &)> &on_time_interval) const;
 
     /// The output sets y = C x of every set of R (R itself without C), as CORA's outputSet.
-    ReachSet output_set(const ReachSet &R) const;
+    ReachSet<> output_set(const ReachSet<> &R) const;
 
-    /// Trajectories from the points initial_state (..., N, n) at the times k*time_step,
-    /// k = 0..steps, each (..., N, n): exact for a linear system, with the constant inputs (needs
-    /// B) as rows (N, m) or one vector (m) if given.
-    std::vector<Tensor> simulate(const SimulationProblem &problem,
-                                 const alg::LinearSimulate &alg) const;
+    /// Trajectories from the points initial_state (..., N, n) at the times k*time_step, k =
+    /// 0..steps: exact, with the constant inputs (needs B) as rows (N, m) or one vector (m) if
+    /// given. One trajectory per start point (leading dimensions flattened, row-major).
+    Trajectory simulate(const SimulationProblem &problem, const alg::LinearSimulate &alg) const;
 
     /// simulate from `points` random points of initial_set (any set), with as many random
     /// constant inputs of input_set if given; rng makes the points repeatable.
-    std::vector<Tensor> simulate_random(const RandomSimulationProblem &problem,
-                                        const alg::LinearSimulate &alg, int64_t points,
-                                        Rng &rng) const;
+    Trajectory simulate_random(const RandomSimulationProblem &problem,
+                               const alg::LinearSimulate &alg, int64_t points, Rng &rng) const;
 
 
     // The building blocks of reach ----------------------------------------------------------------
@@ -304,14 +302,18 @@ class LinearSys {
 
     /// Checks a problem against the system, as reach does: the initial set, the input set and
     /// t_final. Algorithms registered from Python get the same checks.
-    void validate(const ReachProblem &problem) const;
+    void validate(const ReachProblem<> &problem) const;
 
     /// Whether every specification holds for the outputs y = C x (+ B u reached from the initial
     /// set and the input set) up to t_final. `specs` are over the output space.
-    VerifyResult verify(const ReachProblem &problem, const std::vector<Specification> &specs,
+    VerifyResult verify(const ReachProblem<> &problem, const std::vector<Specification> &specs,
                         const alg::LinearVerify &alg) const;
 
   private:
+    /// The points of simulate per time point, each (..., N, n).
+    std::vector<Tensor> simulate_points(const SimulationProblem &problem,
+                                        const alg::LinearSimulate &alg) const;
+
     /// The dense A of a sparse system, formed once and shared by the copies of the system.
     struct DenseA {
         std::once_flag once;

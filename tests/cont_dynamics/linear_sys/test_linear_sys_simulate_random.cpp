@@ -31,11 +31,14 @@ void simulate_random_is_seeded(const std::string &b) {
     const LinearSys sys(tensor_of(oscillator3()));
     cora::Rng first(5), second(5), other(6);
     const std::vector<Tensor> a = sys.simulate_random({.initial_set = X0, .t_final = 1.0},
-                                                      alg::Exact{.time_step = 0.1}, 8, first);
+                                                      alg::Exact{.time_step = 0.1}, 8, first)
+                                      .points();
     const std::vector<Tensor> c = sys.simulate_random({.initial_set = X0, .t_final = 1.0},
-                                                      alg::Exact{.time_step = 0.1}, 8, second);
+                                                      alg::Exact{.time_step = 0.1}, 8, second)
+                                      .points();
     const std::vector<Tensor> d = sys.simulate_random({.initial_set = X0, .t_final = 1.0},
-                                                      alg::Exact{.time_step = 0.1}, 8, other);
+                                                      alg::Exact{.time_step = 0.1}, 8, other)
+                                      .points();
     check(a.size() == 11 && a[0].shape() == std::vector<int64_t>({8, 3}), b + ": shapes");
     check(close(a.back(), c.back()), b + ": the same seed gives the same trajectories");
     check(!close(a.back(), d.back()), b + ": another seed gives others");
@@ -44,6 +47,7 @@ void simulate_random_is_seeded(const std::string &b) {
     cora::Rng rng(1);
     check(sys.simulate_random({.initial_set = box, .t_final = 0.5}, alg::Exact{.time_step = 0.1}, 5,
                               rng)
+                  .points()
                   .size() == 6,
           b + ": simulate_random from an interval");
 }
@@ -58,10 +62,12 @@ void checks_and_their_switch() {
     check(test::raises([&] { sys.simulate_random(problem, alg::Exact{.time_step = 0.1}, 0, rng); },
                        Error::wrong_value),
           "simulate_random: no points");
-    const Tensor on = sys.simulate_random(problem, alg::Exact{.time_step = 0.1}, 3, rng).back();
+    const Tensor on =
+        sys.simulate_random(problem, alg::Exact{.time_step = 0.1}, 3, rng).points().back();
     ChecksScope off(false);
-    check(test::close(sys.simulate_random(problem, alg::Exact{.time_step = 0.1}, 3, again).back(),
-                      on, 0),
+    check(test::close(
+              sys.simulate_random(problem, alg::Exact{.time_step = 0.1}, 3, again).points().back(),
+              on, 0),
           "simulate_random: the same with the checks off");
 }
 

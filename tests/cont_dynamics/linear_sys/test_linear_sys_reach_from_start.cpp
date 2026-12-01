@@ -48,8 +48,8 @@ bool same_box(const Zonotope &a, const Zonotope &b, double tol) {
 /// Without an input the time points are e^{A k dt} X0, as for every algorithm.
 void the_time_points_are_exact(const std::string &b) {
     const LinearSys sys(oscillator());
-    const ReachProblem problem{.initial_set = separate_set(), .t_final = 1.0};
-    const ReachSet R = sys.reach(problem, alg::FromStart{.time_step = 0.1, .taylor_terms = 8});
+    const ReachProblem<> problem{.initial_set = separate_set(), .t_final = 1.0};
+    const ReachSet<> R = sys.reach(problem, alg::FromStart{.time_step = 0.1, .taylor_terms = 8});
     check(R.time_point.size() == 11 && R.time_interval.size() == 10, b + ": the number of sets");
     for (std::size_t k = 0; k < R.time_point.size(); ++k) {
         const Tensor flow_k = (oscillator() * (0.1 * double(k))).expm();
@@ -57,7 +57,7 @@ void the_time_points_are_exact(const std::string &b) {
               b + ": time point " + std::to_string(k));
     }
     // the time points do not depend on how the state is split, without coupling
-    const ReachSet D = sys.reach(
+    const ReachSet<> D = sys.reach(
         problem, alg::Decomposition{.time_step = 0.1, .taylor_terms = 8, .partition = kBlocks});
     for (std::size_t k = 0; k < R.time_point.size(); ++k) {
         check(same_box(D.time_point[k], R.time_point[k], 1e-12),
@@ -72,9 +72,9 @@ void the_time_points_are_exact(const std::string &b) {
 /// old.
 void the_partition_loses_the_coupling(const std::string &b) {
     const LinearSys sys(oscillator());
-    const ReachProblem problem{.initial_set = coupled_set(), .t_final = 1.0};
-    const ReachSet R = sys.reach(problem, alg::FromStart{.time_step = 0.1, .taylor_terms = 8});
-    const ReachSet D = sys.reach(
+    const ReachProblem<> problem{.initial_set = coupled_set(), .t_final = 1.0};
+    const ReachSet<> R = sys.reach(problem, alg::FromStart{.time_step = 0.1, .taylor_terms = 8});
+    const ReachSet<> D = sys.reach(
         problem, alg::Decomposition{.time_step = 0.1, .taylor_terms = 8, .partition = kBlocks});
     // the product of the blocks holds the coupled set: a larger support in every direction
     const std::vector<std::vector<double>> directions{{1, 0, 0}, {0, 1, 1}, {1, 0, 1}, {-1, 2, 1}};
@@ -97,17 +97,18 @@ void simulations_stay_inside(const std::string &b) {
     const Zonotope X0 = coupled_set();
     const Zonotope U(test::vec({1.0, 2.0, 0.5}), Tensor({{0.1, 0.0, 0.1}, {0.0, 0.2, 0.1}}));
     const double dt = 0.5;
-    const ReachProblem problem{.initial_set = X0, .input_set = U, .t_final = 3.0};
+    const ReachProblem<> problem{.initial_set = X0, .input_set = U, .t_final = 3.0};
     for (const alg::LinearReach &a :
          {alg::LinearReach(alg::FromStart{.time_step = dt, .taylor_terms = 8}),
           alg::LinearReach(
               alg::Decomposition{.time_step = dt, .taylor_terms = 8, .partition = kBlocks})}) {
-        const ReachSet R = sys.reach(problem, a);
+        const ReachSet<> R = sys.reach(problem, a);
         cora::Rng rng(11);
         // samples every dt / 2: the even ones are time points, the odd ones lie inside a step
         const std::vector<Tensor> x =
             sys.simulate_random({.initial_set = Set(X0), .input_set = Set(U), .t_final = 3.0},
-                                alg::Exact{.time_step = dt / 2}, 40, rng);
+                                alg::Exact{.time_step = dt / 2}, 40, rng)
+                .points();
         for (std::size_t k = 0; k < x.size(); ++k) {
             if (k % 2 == 0)
                 check(R.time_point[k / 2].contains(x[k]).all(),
@@ -123,12 +124,13 @@ void simulations_stay_inside(const std::string &b) {
 /// CORA's fromStart adds it once (docs/cora-differences.md).
 void a_constant_input_accumulates(const std::string &b) {
     const LinearSys sys(Tensor({{-1.0}}), Tensor({{1.0}}));
-    const ReachProblem problem{.initial_set = origin(1), .input_set = point({1.0}), .t_final = 5.0};
+    const ReachProblem<> problem{
+        .initial_set = origin(1), .input_set = point({1.0}), .t_final = 5.0};
     for (const alg::LinearReach &a :
          {alg::LinearReach(alg::FromStart{.time_step = 0.5, .taylor_terms = 8}),
           alg::LinearReach(
               alg::Decomposition{.time_step = 0.5, .taylor_terms = 8, .partition = {{0, 0}}})}) {
-        const ReachSet R = sys.reach(problem, a);
+        const ReachSet<> R = sys.reach(problem, a);
         check(R.time_point.back().contains(test::vec({1.0 - std::exp(-5.0)})).all(),
               b + ": the state at 5 is 1 - e^-5");
     }
@@ -138,7 +140,7 @@ void a_constant_input_accumulates(const std::string &b) {
 /// sets.
 void checks_and_their_switch(const std::string &b) {
     const LinearSys sys(oscillator());
-    const ReachProblem problem{.initial_set = separate_set(), .t_final = 0.5};
+    const ReachProblem<> problem{.initial_set = separate_set(), .t_final = 0.5};
     const auto run = [&](const std::vector<std::array<int64_t, 2>> &partition) {
         sys.reach(problem, alg::Decomposition{.time_step = 0.1, .partition = partition});
     };

@@ -5,7 +5,7 @@
 // CORA calls ode15s on the mass-matrix form; this is the fixed-step method of NonlinearSys.
 //
 // Syntax:
-//           DaeTrajectory T = sys.simulate(x0, y_guess, u, t_final, alg);
+//           Trajectory T = sys.simulate(x0, y_guess, u, t_final, alg);
 //
 // Inputs:
 //           x0 - the start state (n), y_guess - a guess of y at it (p), u - the constant input
@@ -36,8 +36,8 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-DaeTrajectory NonlinDASys::simulate(const Tensor &x0, const Tensor &y_guess, const Tensor &u,
-                                    double t_final, const alg::NonlinearSimulate &alg) const {
+Trajectory NonlinDASys::simulate(const Tensor &x0, const Tensor &y_guess, const Tensor &u,
+                                 double t_final, const alg::NonlinearSimulate &alg) const {
     detail::Entry entry;
     CORA_CHECK(m_ == 0 || (u.defined() && u.shape() == std::vector<int64_t>({m_})),
                Error::dimension_mismatch,
@@ -76,7 +76,10 @@ DaeTrajectory NonlinDASys::simulate(const Tensor &x0, const Tensor &y_guess, con
         xs.push_back(x);
         ys.push_back(y);
     }
-    return {Tensor::concat(xs, -1).matrix_transpose(), Tensor::concat(ys, -1).matrix_transpose()};
+    // one run: x and the algebraic variables y as rows (1, n) and (1, p) per sample time
+    for (Tensor &v : xs) v = v.matrix_transpose();
+    for (Tensor &v : ys) v = v.matrix_transpose();
+    return Trajectory::from_points(xs, {}, options.time_step, ys);
 }
 
 } // namespace cora

@@ -58,8 +58,9 @@ void NonlinearSysDT::validate_sets(const char *op, const Zonotope &R,
                });
 }
 
-DiscreteStep NonlinearSysDT::post(const Zonotope &R, const std::optional<Zonotope> &U,
-                                  const alg::DiscreteLinearization &alg) const {
+std::pair<Zonotope, Zonotope> NonlinearSysDT::post(const Zonotope &R,
+                                                   const std::optional<Zonotope> &U,
+                                                   const alg::DiscreteLinearization &alg) const {
     // the checks, then the step of linReach
     detail::Entry entry;
     if (entry.check()) {
@@ -69,9 +70,11 @@ DiscreteStep NonlinearSysDT::post(const Zonotope &R, const std::optional<Zonotop
     return priv_lin_reach(*this, R, U, alg);
 }
 
-ReachSetDT NonlinearSysDT::reach(const ReachProblem &problem,
+ReachSet<> NonlinearSysDT::reach(const ReachProblem<> &problem,
                                  const alg::DiscreteLinearization &alg) const {
     detail::Entry entry;
+    // the fields the system uses, and the start set
+    if (entry.check()) reject_unused("reach", problem, Uses::nothing);
     CORA_CHECK(problem.initial_set.has_value(), Error::wrong_value,
                [] { return std::string("reach: the initial set is required"); });
     const Zonotope &X0 = *problem.initial_set;
@@ -89,23 +92,16 @@ ReachSetDT NonlinearSysDT::reach(const ReachProblem &problem,
     const auto zero = [&](int64_t d) {
         return Zonotope(X0.center().zeros_like({d}), X0.center().zeros_like({0, d}));
     };
-    ReachSetDT R;
+    ReachSet<> R;
     R.time_step = time_step_;
-    // the output set of a state set, or the states themselves
-    const auto record = [&](const Zonotope &X, const Zonotope &error_x, bool first) {
-        R.states.push_back(X);
-        R.error_states.push_back(first ? zero(dim()) : error_x);
-        DiscreteStep Y{X, zero(dim())};
-        if (alg.compute_output_set) Y = output_set(X, U, alg);
-        R.outputs.push_back(Y.set);
-        R.error_outputs.push_back(Y.error);
-    };
-    record(X0, X0, true);
+    R.time_point.push_back(X0);
+    R.error.push_back(zero(dim()));
     Zonotope X = X0;
     for (int k = 0; k < steps; ++k) {
-        const DiscreteStep next = priv_lin_reach(*this, X, U, alg);
-        X = next.set;
-        record(X, next.error, false);
+        auto [next, error] = priv_lin_reach(*this, X, U, alg);
+        X = std::move(next);
+        R.time_point.push_back(X);
+        R.error.push_back(std::move(error));
     }
     return R;
 }

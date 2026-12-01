@@ -2,16 +2,19 @@
 //
 // Y = C R + D (U + u(k)) + k + F V, every term only where the system and the problem have it;
 // without C, D, k and V the output is R itself. The input of step k is that of problem.input
-// (one vector, or one row per time point; past the last row, the last).
+// (one vector, or one row per time point; past the last row, the last). Given the reachable sets
+// of the states, the outputs come at every time point.
 //
 // Syntax:
-//           Y = sys.output_set(R, problem, k);
+//           Y = sys.output_set(R, problem, k);   Y = sys.output_set(reach_set, problem);
 //
 // Inputs:
-//           R - the states (n), problem - U, V and the nominal input, step - the time point k
+//           R - the states (n), or the reachable sets of the states
+//           problem - U, V and the nominal input
+//           step - the time point k
 //
 // Outputs:
-//           Y - the output set (p)
+//           Y - the output set (p), or the output sets at every time point
 //
 // See also: reach
 
@@ -35,7 +38,16 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-Zonotope LinearSysDT::output_set(const Zonotope &R, const DiscreteProblem &problem,
+ReachSet<> LinearSysDT::output_set(const ReachSet<> &R, const ReachProblem<> &problem) const {
+    detail::Entry entry;
+    ReachSet<> Y;
+    Y.time_step = R.time_step;
+    for (std::size_t k = 0; k < R.time_point.size(); ++k)
+        Y.time_point.push_back(output_set(R.time_point[k], problem, static_cast<int64_t>(k)));
+    return Y;
+}
+
+Zonotope LinearSysDT::output_set(const Zonotope &R, const ReachProblem<> &problem,
                                  int64_t step) const {
     detail::Entry entry;
     CORA_CHECK(R.dim() == dim(), Error::dimension_mismatch,

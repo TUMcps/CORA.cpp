@@ -75,7 +75,7 @@ class OtherSystems(unittest.TestCase):
             xs = x0 + 0.05 * rng.uniform(-1, 1, x0.shape)
             signal = [u[:, k] + 0.02 * rng.uniform(-1, 1, (3, 1)) for k in range(5)]
             run = sys.simulate(xs, 0.4, input_signal=signal, with_output=True)
-            ys.append(np.asarray(run["y"]).transpose(1, 0, 2))
+            ys.append(np.asarray(run.points(outputs=True)).transpose(1, 0, 2))
 # the suite and conform with the unit boxes
         suite = cora.Trajectory(u=u, x=x0[:, None, None], y=np.stack(ys, 1), time_step=0.1)
         R0 = cora.Zonotope(np.zeros(2), np.eye(2))

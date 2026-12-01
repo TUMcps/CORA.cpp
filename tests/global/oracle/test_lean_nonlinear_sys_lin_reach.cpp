@@ -188,7 +188,8 @@ void aux_chain(const std::string &name, const NonlinearSys &sys, const Zonotope 
         if (k + 1 < steps) step = sys.post(step, U, alg);
     }
     // and the whole run of reach: the same windows, step by step
-    const ReachSet run = sys.reach({.initial_set = R, .input_set = U, .t_final = dt * steps}, alg);
+    const ReachSet<> run =
+        sys.reach({.initial_set = R, .input_set = U, .t_final = dt * steps}, alg);
     test::check(int(run.time_interval.size()) == steps, name + ": the steps of reach");
     for (int k = 0; k < steps && k < int(run.time_interval.size()); ++k)
         oracle::check(name + " reach window " + std::to_string(k),

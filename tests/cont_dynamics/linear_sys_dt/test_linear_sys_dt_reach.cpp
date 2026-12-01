@@ -37,8 +37,8 @@ LinearSysDT aux_system() {
 }
 
 /// The sets of the runs: R0, U, W, V, and a nominal input of 6 time points.
-DiscreteProblem aux_problem() {
-    DiscreteProblem P;
+ReachProblem<> aux_problem() {
+    ReachProblem<> P;
     P.initial_set =
         Zonotope(test::vec({1.0, 0.0, 0.5}), Tensor({{0.1, 0.0, 0.0}, {0.0, 0.1, 0.05}}));
     P.input_set = Zonotope(test::vec({0.0, 0.1}), Tensor({{0.2, 0.0}, {0.1, 0.1}}));
@@ -52,7 +52,7 @@ DiscreteProblem aux_problem() {
 /// Runs lie in the sets.
 void runs_lie_in_the_sets(const std::string &b) {
     const LinearSysDT sys = aux_system();
-    const DiscreteProblem P = aux_problem();
+    const ReachProblem<> P = aux_problem();
     Rng rng(11);
     const int64_t N = 40, K = 6;
     const Tensor x0 = P.initial_set->rand_point(N, rng);
@@ -63,14 +63,16 @@ void runs_lie_in_the_sets(const std::string &b) {
     const Tensor v = P.noise_set->rand_point(N * K, rng).reshape(Shape{N, K, 2});
     const Trajectory T = sys.simulate(x0, P.t_final, u, w, v);
     for (const int order : {50, 2}) {
-        const ReachSetDT R = sys.reach(P, alg::DiscreteStandard{.zonotope_order = order});
-        check(R.states.size() == 6 && R.outputs.size() == 6, b + ": six time points");
+        const ReachSet<> R = sys.reach(P, alg::DiscreteStandard{.zonotope_order = order});
+        const ReachSet<> Y = sys.output_set(R, P);
+        check(R.time_point.size() == 6 && Y.time_point.size() == 6 && R.time_interval.empty(),
+              b + ": six time points");
         for (int64_t k = 0; k < K; ++k) {
             const Tensor xk = T.x()->slice(2, k, k + 1).reshape(Shape{N, 3});
             const Tensor yk = T.y()->slice(2, k, k + 1).reshape(Shape{N, 2});
-            check(R.states[std::size_t(k)].contains(xk, "exact", 1e-9).all(),
+            check(R.time_point[std::size_t(k)].contains(xk, "exact", 1e-9).all(),
                   b + ": the states at " + std::to_string(k));
-            check(R.outputs[std::size_t(k)].contains(yk, "exact", 1e-9).all(),
+            check(Y.time_point[std::size_t(k)].contains(yk, "exact", 1e-9).all(),
                   b + ": the outputs at " + std::to_string(k));
         }
     }
@@ -79,7 +81,7 @@ void runs_lie_in_the_sets(const std::string &b) {
 /// Wrong sets are refused.
 void wrong_sets_are_refused(const std::string &b) {
     const LinearSysDT sys = aux_system();
-    DiscreteProblem P = aux_problem();
+    ReachProblem<> P = aux_problem();
     P.initial_set = Zonotope(test::vec({0.0}), Tensor({{1.0}}));
     check(test::raises([&] { sys.reach(P, alg::DiscreteStandard{}); }, Error::dimension_mismatch),
           b + ": R0 of the wrong dimension");
@@ -87,10 +89,11 @@ void wrong_sets_are_refused(const std::string &b) {
         test::raises([&] { sys.reach(aux_problem(), alg::DiscreteStandard{.zonotope_order = 0}); },
                      Error::wrong_value),
         b + ": zonotope_order 0");
-    const ReachSetDT on = sys.reach(aux_problem(), alg::DiscreteStandard{});
+    const ReachSet<> on = sys.reach(aux_problem(), alg::DiscreteStandard{});
     ChecksScope off(false);
-    const ReachSetDT R = sys.reach(aux_problem(), alg::DiscreteStandard{});
-    check(test::close(R.outputs.back().center(), on.outputs.back().center(), 0),
+    const ReachSet<> R = sys.reach(aux_problem(), alg::DiscreteStandard{});
+    check(test::close(sys.output_set(R, aux_problem()).time_point.back().center(),
+                      sys.output_set(on, aux_problem()).time_point.back().center(), 0),
           b + ": the checks off");
 }
 

@@ -40,8 +40,8 @@ void checks_and_their_switch() {
           "custom: no predicate");
     const Specification yes = Specification::custom([](const ContSet &) { return true; });
     const LinearSys sys(Tensor({{-1.0}}), Tensor({{1.0}}));
-    const ReachProblem p{Zonotope(Tensor({1.0}), Tensor({{0.1}})),
-                         Zonotope(Tensor({0.0}), Tensor({{0.0}})), 1.0};
+    const ReachProblem<> p{Zonotope(Tensor({1.0}), Tensor({{0.1}})),
+                           Zonotope(Tensor({0.0}), Tensor({{0.0}})), 1.0};
     check(test::raises([&] { sys.verify(p, {yes}, alg::ReachAvoidZonotope{}); },
                        Error::not_supported),
           "verify: custom specifications are not decided");

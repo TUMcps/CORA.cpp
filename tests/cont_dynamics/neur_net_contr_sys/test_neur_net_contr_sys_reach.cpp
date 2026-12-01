@@ -32,14 +32,14 @@ namespace {
 
 /// How many simulated points lie outside the box of the set at their time and over their step.
 template <class S>
-int outside(const ClosedLoopReach<S> &R, const ClosedLoopTrajectories &traj) {
+int outside(const ReachSet<S> &R, const Trajectory &traj) {
     int count = 0;
-    for (std::size_t k = 1; k < traj.x.size(); ++k) {
+    for (std::size_t k = 1; k < std::size_t(traj.num_steps()); ++k) {
         // the k-th sample is at the end of the step k - 1
         const Interval at = R.time_point[k].interval(), over = R.time_interval[k - 1].interval();
         for (const Interval *box : {&at, &over}) {
             const std::vector<double> lo = box->inf().data(), hi = box->sup().data(),
-                                      p = traj.x[k].data(); // rows (N, n)
+                                      p = traj.points_at(int64_t(k)).data(); // rows (N, n)
             const std::size_t N = p.size() / lo.size();
             for (std::size_t j = 0; j < N; ++j)
                 for (std::size_t i = 0; i < lo.size(); ++i)
@@ -54,13 +54,13 @@ int outside(const ClosedLoopReach<S> &R, const ClosedLoopTrajectories &traj) {
 void the_sets_hold_every_run(const std::string &b) {
     const NeurNetContrSys sys(plant(), network(), 0.05);
     cora::Rng rng(1);
-    const ClosedLoopTrajectories traj = sys.simulate_random(X0(), U(), 0.5, 0.025, 30, 0.5, rng);
+    const Trajectory traj = sys.simulate_random(X0(), U(), 0.5, 0.025, 30, 0.5, rng);
     // the zonotope reach
-    const ClosedLoopReach<Zonotope> Z = sys.reach(X0(), U(), 0.5, options());
+    const ReachSet<Zonotope> Z = sys.reach(X0(), U(), 0.5, options());
     check(Z.completed && Z.time_interval.size() == 20, b + ": the zonotope reach completes");
     check(outside(Z, traj) == 0, b + ": " + std::to_string(outside(Z, traj)) + " points left Z");
     // the polynomial zonotope reach
-    const ClosedLoopReach<PolyZonotope> P = sys.reach(PolyZonotope(X0()), U(), 0.5, options());
+    const ReachSet<PolyZonotope> P = sys.reach(PolyZonotope(X0()), U(), 0.5, options());
     check(P.completed && P.time_interval.size() == 20, b + ": the polynomial reach completes");
     check(outside(P, traj) == 0, b + ": " + std::to_string(outside(P, traj)) + " points left P");
 }
@@ -70,15 +70,15 @@ void the_specification_stops_the_run(const std::string &b) {
     const NeurNetContrSys sys(plant(), network(), 0.05);
     const Polytope tight(Tensor({{1.0, 0.0}}), Tensor::from_data({1.0}, {1}));
     const Polytope loose(Tensor({{1.0, 0.0}}), Tensor::from_data({10.0}, {1}));
-    const ClosedLoopReach<Zonotope> stopped =
+    const ReachSet<Zonotope> stopped =
         sys.reach(X0(), U(), 0.5, options(), TimedSpecification{Specification::safe_set(tight)});
     check(stopped.violated && !stopped.completed && stopped.time.back() < 0.1,
           b + ": the run stops at the first step");
-    const ClosedLoopReach<Zonotope> fine =
+    const ReachSet<Zonotope> fine =
         sys.reach(X0(), U(), 0.5, options(), TimedSpecification{Specification::safe_set(loose)});
     check(fine.completed && !fine.violated, b + ": a loose specification does not stop it");
     // a window after the horizon never applies
-    const ClosedLoopReach<Zonotope> later =
+    const ReachSet<Zonotope> later =
         sys.reach(X0(), U(), 0.5, options(),
                   TimedSpecification{Specification::safe_set(tight), std::make_pair(2.0, 3.0)});
     check(later.completed, b + ": a window after the horizon does not apply");
@@ -108,9 +108,9 @@ void wrong_arguments_are_described() {
 /// The same sets with the checks off.
 void checks_and_their_switch() {
     const NeurNetContrSys sys(plant(), network(), 0.05);
-    const ClosedLoopReach<Zonotope> on = sys.reach(X0(), U(), 0.2, options());
+    const ReachSet<Zonotope> on = sys.reach(X0(), U(), 0.2, options());
     ChecksScope off(false);
-    const ClosedLoopReach<Zonotope> without = sys.reach(X0(), U(), 0.2, options());
+    const ReachSet<Zonotope> without = sys.reach(X0(), U(), 0.2, options());
     check(test::close(on.time_point.back().center(), without.time_point.back().center(), 0),
           "reach: the same with the checks off");
 }
@@ -128,16 +128,16 @@ void a_pole_and_several_specifications(const std::string &b) {
     ClosedLoopOptions o;
     o.plant = {.time_step = 0.05, .taylor_terms = 4, .zonotope_order = 20};
     const Zonotope across(Tensor({1.5}), Tensor({{0.2}}));
-    const ClosedLoopReach<Zonotope> R = sys.reach(across, std::nullopt, 0.2, o);
+    const ReachSet<Zonotope> R = sys.reach(across, std::nullopt, 0.2, o);
     check(R.exploded && !R.completed, b + ": a pole ends the run as an explosion");
     // two specifications: the run stops at the first that a step violates
     const NeurNetContrSys loop(plant(), network(), 0.05);
     const Polytope loose(Tensor({{1.0, 0.0}}), Tensor::from_data({10.0}, {1})),
         never(Tensor({{1.0, 0.0}}), Tensor::from_data({1.0}, {1}));
-    const ClosedLoopReach<Zonotope> ok = loop.reach(
+    const ReachSet<Zonotope> ok = loop.reach(
         X0(), U(), 0.2, options(),
         TimedSpecifications{{Specification::safe_set(loose)}, {Specification::safe_set(loose)}});
-    const ClosedLoopReach<Zonotope> bad = loop.reach(
+    const ReachSet<Zonotope> bad = loop.reach(
         X0(), U(), 0.2, options(),
         TimedSpecifications{{Specification::safe_set(loose)}, {Specification::safe_set(never)}});
     check(ok.completed && bad.violated && !bad.completed,

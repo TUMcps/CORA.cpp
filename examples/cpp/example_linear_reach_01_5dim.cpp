@@ -60,7 +60,7 @@ int main() {
     // Reachability Analysis -------------------------------------------------------------------
 
     const auto timer_val = std::chrono::steady_clock::now();
-    const ReachSet R =
+    const ReachSet<> R =
         five_dim_sys.reach({.initial_set = R0, .t_final = t_final},
                            alg::Standard{.time_step = time_step, .taylor_terms = taylor_terms});
     const std::chrono::duration<double> computation_time =
@@ -72,8 +72,11 @@ int main() {
     // Simulation ------------------------------------------------------------------------------
 
     cora::Rng rng(0);
-    const std::vector<Tensor> traj = five_dim_sys.simulate_random(
-        {.initial_set = R0, .t_final = t_final}, alg::Exact{.time_step = time_step}, 25, rng);
+    const std::vector<Tensor> traj =
+        five_dim_sys
+            .simulate_random({.initial_set = R0, .t_final = t_final},
+                             alg::Exact{.time_step = time_step}, 25, rng)
+            .points();
 
 
     // Evaluation ------------------------------------------------------------------------------

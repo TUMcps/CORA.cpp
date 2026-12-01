@@ -170,7 +170,7 @@ int main() {
         const lean::NonlinearSys oracle(c.sys);
         const std::string b = c.name;
         const alg::PolynomializationAdaptive &one = alg;
-        const PolyReachSet mine = c.sys.reach(
+        const ReachSet<PolyZonotope> mine = c.sys.reach(
             {.initial_set = PolyZonotope(c.R), .input_set = c.U, .t_final = 0.001}, one);
         const lean::PolyAdaptiveRun theirs =
             oracle.reach_poly_adaptive(c.R, c.U, 0.001, 1, one, c.empty);

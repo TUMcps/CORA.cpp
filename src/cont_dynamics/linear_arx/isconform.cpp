@@ -42,7 +42,7 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-ConformCheck LinearARX::isconform(const Trajectory &test_suite, const DiscreteProblem &problem,
+ConformCheck LinearARX::isconform(const Trajectory &test_suite, const ReachProblem<> &problem,
                                   Tol tol) const {
     detail::Entry entry;
     CORA_CHECK(!std::isinf(problem.t_final), Error::not_supported, [] {

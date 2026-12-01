@@ -70,7 +70,7 @@ pendulum = NonlinearSys(lambda x: [x[1], -sin(x[0]) - 0.2 * x[1]], 2)
 def measure(count, seed):
     """Noisy trajectories from `count` random points of X0: (steps + 1, count, 2)."""
     x0 = X0.rand_point(count, Rng(seed))  # the points as rows
-    truth = pendulum.simulate(x0, time_step=time_step, t_final=t_final)
+    truth = torch.stack(pendulum.simulate(x0, time_step=time_step, t_final=t_final).points())
     generator = torch.Generator().manual_seed(seed)
     return truth + noise * torch.randn(truth.shape, generator=generator, dtype=truth.dtype)
 
@@ -86,7 +86,8 @@ A = torch.nn.Parameter(0.1 * torch.randn(2, 2, dtype=train.dtype))
 optimizer = torch.optim.Adam([A], lr=0.02)
 for step in range(400):
     optimizer.zero_grad()
-    loss = ((LinearSys(A).simulate(train[0], time_step=time_step, t_final=t_final) - train) ** 2).mean()
+    run = torch.stack(LinearSys(A).simulate(train[0], time_step=time_step, t_final=t_final).points())
+    loss = ((run - train) ** 2).mean()
     loss.backward()
     optimizer.step()
 print(f"learned A: {A.detach().numpy().round(2).tolist()}, fit error {loss.item():.5f}")

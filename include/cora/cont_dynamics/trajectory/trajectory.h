@@ -10,10 +10,12 @@
 // Syntax:
 //           Trajectory T(u, x, y, t);   Trajectory T(u, x, y, {}, dt, "name");
 //           Trajectory S = Trajectory::concat({T1, T2});
+//           Trajectory R = Trajectory::from_points(x, {}, dt);   Tensor X = R.points_at(k);
 //
 // Operations:
 //           the constructor (trajectory.cpp), concat (concat.cpp), uniform_time_step
-//           (uniform_time_step.cpp), data_points (data_points.cpp)
+//           (uniform_time_step.cpp), data_points (data_points.cpp), from_points
+//           (from_points.cpp), points_at and points (points_at.cpp)
 //
 // See also: cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h
 
@@ -33,6 +35,7 @@
 
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cora {
@@ -68,6 +71,31 @@ class Trajectory {
     /// The initial states (M, n): x at the first time point of the first realization.
     Tensor initial_state() const;
 
+    /// What `simulate` returns: the runs from the points x[k] (..., N, n) at time point k, one
+    /// trajectory per start point (leading dimensions flattened, row-major). The times are t, or
+    /// k * time_step; y[k] (..., N, p) are the outputs, if any.
+    static Trajectory from_points(const std::vector<Tensor> &x, std::vector<double> t = {},
+                                  std::optional<double> time_step = std::nullopt,
+                                  const std::vector<Tensor> &y = {});
+
+    /// The states of the first realization at time point k, one row per trajectory (M, n); the
+    /// inverse of from_points for the states (and the outputs, if outputs).
+    Tensor points_at(int64_t k, bool outputs = false) const;
+
+    /// The points of every time point, points_at(0), ..., points_at(K - 1) (the outputs if
+    /// `outputs`): what `simulate` of a flow returned before.
+    std::vector<Tensor> points(bool outputs = false) const;
+
+    /// The location of every point (M, K; -1 after a run stops) of a hybrid automaton's runs, if
+    /// they were simulated (CORA's loc).
+    const std::optional<Tensor> &locations() const noexcept { return locations_; }
+    /// The same runs with the locations of their points.
+    Trajectory with_locations(Tensor locations) const {
+        Trajectory T = *this;
+        T.locations_ = std::move(locations);
+        return T;
+    }
+
     /// The trajectories of all `parts` as one object, the shorter ones padded with NaN; the parts
     /// share the sampling time and the dimensions.
     static Trajectory concat(const std::vector<Trajectory> &parts);
@@ -82,7 +110,7 @@ class Trajectory {
     DataPoints data_points(bool derivatives = true) const;
 
   private:
-    std::optional<Tensor> u_, x_, y_;
+    std::optional<Tensor> u_, x_, y_, locations_;
     std::vector<double> t_;
     double time_step_ = 0;
     std::string name_;

@@ -78,7 +78,7 @@ int main() {
 
     // Conformance Synthesis -------------------------------------------------------------------
 
-    DiscreteProblem estimate;
+    ReachProblem<> estimate;
     estimate.initial_set =
         Zonotope(from_torch(torch::zeros({4}, gpu)),
                  from_torch(torch::cat({torch::eye(4, gpu), torch::ones({1, 4}, gpu)})));

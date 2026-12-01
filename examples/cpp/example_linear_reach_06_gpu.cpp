@@ -57,8 +57,8 @@ int main() {
     // Reachability Analysis -------------------------------------------------------------------
 
     const auto timer_val = std::chrono::steady_clock::now();
-    const ReachSet R = sys.reach({.initial_set = R0, .t_final = 1.0},
-                                 alg::Standard{.time_step = 0.1, .taylor_terms = 8});
+    const ReachSet<> R = sys.reach({.initial_set = R0, .t_final = 1.0},
+                                   alg::Standard{.time_step = 0.1, .taylor_terms = 8});
     const std::chrono::duration<double> computation_time =
         std::chrono::steady_clock::now() - timer_val;
 

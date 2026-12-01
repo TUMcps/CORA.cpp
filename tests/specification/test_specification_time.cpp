@@ -12,6 +12,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/specification/specification.h"
@@ -94,7 +95,7 @@ void points(const std::string &b) {
 
 /// A reach set: the windows against the steps [k, k+1] and the time points.
 void reach_set(const std::string &b) {
-    ReachSet R;
+    ReachSet<> R;
     R.time_step = 1.0;
     for (const double x : {0.5, 1.5, 2.5}) R.time_interval.push_back(around(x, 0.5, 0.1));
     for (const double x : {0.0, 1.0, 2.0, 3.0}) R.time_point.push_back(around(x, 0.5, 0.0));
@@ -112,18 +113,32 @@ void reach_set(const std::string &b) {
           b + ": an instant checks the time point");
     check(Specification::unsafe_set(at_one).with_time(1.5, 1.5).check(R),
           b + ": an instant inside a step checks the step set");
-    ReachSet unknown = R;
+    ReachSet<> unknown = R;
     unknown.time_step = 0.0;
     check(test::raises([&] { Specification::unsafe_set(band).with_time(1.0, 2.0).check(unknown); },
                        Error::special_error),
           b + ": unknown times");
     // an adaptive step size
-    ReachSet adaptive = R;
+    ReachSet<> adaptive = R;
     adaptive.time = {0.0, 0.5, 2.0, 3.0};
     check(Specification::unsafe_set(band).with_time(0.1, 0.4).check(adaptive),
           b + ": adaptive steps: the first step is clear");
     check(!Specification::unsafe_set(band).with_time(1.0, 1.1).check(adaptive),
           b + ": adaptive steps: the second step touches");
+    // the same sets in another representation: a Set (a hybrid branch) and a PolyZonotope
+    ReachSet<Set> generic;
+    generic.time_step = 1.0;
+    for (const Zonotope &Z : R.time_interval) generic.time_interval.emplace_back(Z);
+    for (const Zonotope &Z : R.time_point) generic.time_point.emplace_back(Z);
+    check(!Specification::unsafe_set(band).with_time(1.2, 1.3).check(generic),
+          b + ": a ReachSet<Set>: window on step 1");
+    check(Specification::unsafe_set(band).with_time(2.5, 2.6).check(generic),
+          b + ": a ReachSet<Set>: window on step 2");
+    ReachSet<PolyZonotope> poly;
+    poly.time_step = 1.0;
+    for (const Zonotope &Z : R.time_interval) poly.time_interval.emplace_back(Z);
+    const Specification dim2 = Specification::custom([](const ContSet &S) { return S.dim() == 2; });
+    check(dim2.check(poly), b + ": a ReachSet<PolyZonotope>");
 }
 
 } // namespace

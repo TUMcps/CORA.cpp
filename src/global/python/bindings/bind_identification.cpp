@@ -68,8 +68,8 @@ void def_conform(py::class_<S> &c, const char *doc) {
            const py::kwargs &kwargs) {
             return s.conform(
                 test_suite,
-                discrete_problem(initial_set, input_set, disturbance_set, noise_set, py::none(),
-                                 t_final),
+                reach_problem(initial_set, input_set, disturbance_set, noise_set, py::none(),
+                              t_final),
                 step_algorithm<alg::Conform>(alg, algorithm_options(kwargs), "conform"));
         },
         py::arg("test_suite"), py::arg("initial_set"), py::arg("input_set") = py::none(),
@@ -155,8 +155,8 @@ void bind_identification(py::module_ &m) {
             [](const LinearARX &s, const Zonotope &initial_set, double t_final,
                const std::optional<Zonotope> &input_set, const std::optional<Zonotope> &noise_set,
                const py::object &input) {
-                return s.reach(discrete_problem(initial_set, input_set, std::nullopt, noise_set,
-                                                input, t_final));
+                return s.reach(
+                    reach_problem(initial_set, input_set, std::nullopt, noise_set, input, t_final));
             },
             py::arg("initial_set"), py::arg("t_final"), py::arg("input_set") = py::none(),
             py::arg("noise_set") = py::none(), py::arg("input") = py::none(),
@@ -227,8 +227,8 @@ void bind_identification(py::module_ &m) {
                const std::optional<Zonotope> &input_set, const py::object &input,
                const py::kwargs &kwargs) {
                 return s.reach(
-                    discrete_problem(initial_set, input_set, std::nullopt, std::nullopt, input,
-                                     t_final),
+                    reach_problem(initial_set, input_set, std::nullopt, std::nullopt, input,
+                                  t_final),
                     std::get<alg::DiscreteLinearization>(step_algorithm<alg::DiscreteReach>(
                         "linearization", algorithm_options(kwargs), "reach")));
             },
@@ -264,10 +264,10 @@ void bind_identification(py::module_ &m) {
         [](const LinearARX &s, const Trajectory &test_suite, const Zonotope &initial_set,
            const std::optional<Zonotope> &input_set, const std::optional<Zonotope> &noise_set,
            double t_final, Tol tol) {
-            return s.isconform(test_suite,
-                               discrete_problem(initial_set, input_set, std::nullopt, noise_set,
-                                                py::none(), t_final),
-                               tol);
+            return s.isconform(
+                test_suite,
+                reach_problem(initial_set, input_set, std::nullopt, noise_set, py::none(), t_final),
+                tol);
         },
         py::arg("test_suite"), py::arg("initial_set"), py::arg("input_set") = py::none(),
         py::arg("noise_set") = py::none(), py::arg("t_final") = 0.0, py::arg("tol") = py::none(),

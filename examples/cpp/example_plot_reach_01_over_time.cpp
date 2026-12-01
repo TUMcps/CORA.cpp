@@ -41,11 +41,12 @@ int main() {
 
     // Reachability Analysis -------------------------------------------------------------------
 
-    const ReachSet R = sys.reach({.initial_set = X0, .t_final = t_final},
-                                 alg::Standard{.time_step = time_step, .taylor_terms = 6});
+    const ReachSet<> R = sys.reach({.initial_set = X0, .t_final = t_final},
+                                   alg::Standard{.time_step = time_step, .taylor_terms = 6});
     cora::Rng rng(0);
     const std::vector<Tensor> x = sys.simulate_random({.initial_set = X0, .t_final = t_final},
-                                                      alg::Exact{.time_step = time_step}, 10, rng);
+                                                      alg::Exact{.time_step = time_step}, 10, rng)
+                                      .points();
 
 
     // Visualization ---------------------------------------------------------------------------

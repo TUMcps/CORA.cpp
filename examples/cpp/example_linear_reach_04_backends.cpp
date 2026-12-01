@@ -32,7 +32,7 @@ using namespace cora;
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 /// The reachable set of a damped oscillator, on whichever backend is current.
-ReachSet reach_oscillator() {
+ReachSet<> reach_oscillator() {
     // Parameters --------------------------------------------------------------------------
 
     const Zonotope R0(Tensor({1.0, 0.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
@@ -66,7 +66,7 @@ int main() {
     std::vector<std::vector<double>> centers;
     for (const std::string &spec : backends) {
         const BackendScope scope(spec);
-        const ReachSet R = reach_oscillator();
+        const ReachSet<> R = reach_oscillator();
         centers.push_back(R.time_interval.back().center().data());
         std::cout << spec << ": the last center is (" << centers.back()[0] << ", "
                   << centers.back()[1] << ")\n";

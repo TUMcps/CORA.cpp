@@ -63,7 +63,7 @@ bool in_box(const Zonotope &Z, const std::vector<double> &points, int64_t j, dou
 }
 
 /// The times are 0 = t_0 < ... < t_K, t_K >= t_final, one set per step and one more at the points.
-void check_times(const ReachSet &R, double t_final, const std::string &b) {
+void check_times(const ReachSet<> &R, double t_final, const std::string &b) {
     check(R.time.size() == R.time_point.size() && R.time_point.size() == R.time_interval.size() + 1,
           b + ": a time and a point set per step boundary");
     check(R.time.front() == 0.0 && R.time.back() >= t_final, b + ": from 0 to t_final or beyond");
@@ -80,14 +80,15 @@ void simulations_stay_in_the_enclosures(const std::string &b) {
     const Zonotope X0(Tensor({1.4, 2.3}), Tensor({{0.05, 0.0}, {0.0, 0.05}}));
     const Zonotope U(Tensor({0.0}), Tensor({{0.1}}));
     const double T = 1.0, h = 1e-3;
-    const ReachSet R =
+    const ReachSet<> R =
         sys.reach({.initial_set = X0, .input_set = U, .t_final = T}, alg::LinearizationAdaptive{});
     check_times(R, T, b);
     // trajectories from random points of the start set, with constant random inputs
     cora::Rng rng(3);
     const std::vector<Tensor> x =
         sys.simulate_random({.initial_set = Set(X0), .input_set = Set(U), .t_final = T},
-                            alg::RungeKutta4{.time_step = h}, 20, rng);
+                            alg::RungeKutta4{.time_step = h}, 20, rng)
+            .points();
     // each sample lies in the set over the step that contains its time
     int outside = 0;
     std::size_t k = 0;
@@ -111,13 +112,14 @@ void a_weak_nonlinearity_and_a_linear_system(const std::string &b) {
         2);
     const Zonotope X0(Tensor({1.0, 0.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
     const double T = 2.0;
-    const ReachSet R = sys.reach({.initial_set = X0, .t_final = T}, alg::LinearizationAdaptive{});
+    const ReachSet<> R = sys.reach({.initial_set = X0, .t_final = T}, alg::LinearizationAdaptive{});
     check_times(R, T, b);
     // the corners of the start set, simulated to the end
     cora::Rng rng(5);
     const Tensor x0 = X0.rand_point(40, rng, "extreme"); // rows (N, n)
     const std::vector<Tensor> x =
-        sys.simulate({.initial_state = x0, .t_final = T}, alg::RungeKutta4{.time_step = 1e-3});
+        sys.simulate({.initial_state = x0, .t_final = T}, alg::RungeKutta4{.time_step = 1e-3})
+            .points();
     int outside = 0;
     for (int j = 0; j < 40; ++j)
         outside += !in_box(R.time_interval.back(), x.back().data(), j, 1e-9);
@@ -143,8 +145,8 @@ void robertson_sums_stay_conserved(const std::string &b) {
     const NonlinearSys sys = robertson();
     const Zonotope X0(Tensor({1.0, 0.0, 0.0}), Tensor::zeros({0, 3}));
     const Zonotope U(Tensor({0.0}), Tensor::zeros({0, 1}));
-    const ReachSet R = sys.reach({.initial_set = X0, .input_set = U, .t_final = 1.0},
-                                 alg::LinearizationAdaptive{.zeta_z = 0.001});
+    const ReachSet<> R = sys.reach({.initial_set = X0, .input_set = U, .t_final = 1.0},
+                                   alg::LinearizationAdaptive{.zeta_z = 0.001});
     check_times(R, 1.0, b);
     const Interval last = R.time_interval.back().interval();
     double lo = 0, hi = 0;
@@ -153,9 +155,11 @@ void robertson_sums_stay_conserved(const std::string &b) {
     check(lo < 1 + 1e-9 && hi > 1 - 1e-9, b + ": the sum 1 is inside");
     check(hi - lo < 1e-3, b + ": the width of the sum is " + std::to_string(hi - lo));
     // the trajectory of (1, 0, 0), sampled every 1e-3
-    const std::vector<Tensor> x = sys.simulate(
-        {.initial_state = Tensor({{1.0, 0.0, 0.0}}), .input = test::vec({0.0}), .t_final = 1.0},
-        alg::RungeKutta4{.time_step = 1e-5});
+    const std::vector<Tensor> x = sys.simulate({.initial_state = Tensor({{1.0, 0.0, 0.0}}),
+                                                .input = test::vec({0.0}),
+                                                .t_final = 1.0},
+                                               alg::RungeKutta4{.time_step = 1e-5})
+                                      .points();
     int outside = 0;
     std::size_t k = 0;
     for (std::size_t s = 0; s < x.size(); s += 100) {

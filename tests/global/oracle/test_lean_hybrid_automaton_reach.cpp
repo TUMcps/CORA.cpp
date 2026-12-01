@@ -122,7 +122,7 @@ std::pair<std::size_t, std::size_t> aux_compare(const HybridAutomaton &HA,
     test::oracle::check("branches", int64_t(mine.branches.size()), int64_t(theirs.size()));
     std::size_t sets = 0;
     for (std::size_t b = 0; b < theirs.size() && b < mine.branches.size(); ++b) {
-        const LocationReachSet &m = mine.branches[b];
+        const ReachSet<Set> &m = mine.branches[b];
         const lean::HybridBranch &t = theirs[b];
         const std::string name = "branch " + std::to_string(b);
         test::oracle::check(name + ".location", m.location, t.location);

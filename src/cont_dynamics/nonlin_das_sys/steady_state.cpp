@@ -42,9 +42,9 @@ std::pair<Tensor, Tensor> NonlinDASys::steady_state(const Tensor &x0, const Tens
     for (int i = 0; i < 100; ++i) {
         // the residual (f, g) and the matrix [A C; D F] of the stacked system
         const Tensor k = dynamics_columns(x, y, u), l = constraints_columns(x, y, u);
-        const DaeJacobians J = jacobian_columns(x, y, u);
-        const Tensor M =
-            Tensor::concat({Tensor::concat({J.A, J.C}, -1), Tensor::concat({J.D, J.F}, -1)}, -2);
+        const auto [Jf, Jg] = jacobian_columns(x, y, u);
+        const Tensor M = Tensor::concat(
+            {Tensor::concat({Jf.x, Jf.y}, -1), Tensor::concat({Jg.x, Jg.y}, -1)}, -2);
         const Tensor delta_z = M.solve(-Tensor::concat({k, l}, -2));
         x = x + delta_z.slice(-2, 0, n_);
         y = y + delta_z.slice(-2, n_, n_ + p_);

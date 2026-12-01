@@ -59,7 +59,7 @@ void the_sets_hold_the_data(const std::string &b) {
     const Zonotope R0(Tensor::zeros({4}), Tensor::eye(4) * 0.01);
     const Zonotope U(test::vec({0.1, 0.1, -0.05, -0.05}), Tensor::eye(4) * 0.2);
     const Trajectory suite = aux_suite(sys, R0, U, 2, 3, 4, rng);
-    const DiscreteProblem estimate = test::conform::estimate(4, 4);
+    const ReachProblem<> estimate = test::conform::estimate(4, 4);
     double costs[2];
     int i = 0;
     for (const std::string constraints : {"gen", "half"}) {
@@ -71,14 +71,15 @@ void the_sets_hold_the_data(const std::string &b) {
         check(sys.isconform(suite, r.sets, 1e-7).conform, what + ": isconform on the sets");
         // reach of every test case from its initial state holds its measurements
         for (int64_t m = 0; m < 2; ++m) {
-            DiscreteProblem P = r.sets;
+            ReachProblem<> P = r.sets;
             P.initial_set =
                 *r.sets.initial_set + suite.initial_state().slice(0, m, m + 1).squeeze(0);
             P.input = suite.u()->slice(0, m, m + 1).squeeze(0);
             P.t_final = 3 * sys.time_step();
-            const ReachSetDT R = sys.reach(P, alg::DiscreteStandard{.zonotope_order = 1000});
+            const ReachSet<> Y =
+                sys.output_set(sys.reach(P, alg::DiscreteStandard{.zonotope_order = 1000}), P);
             for (int64_t k = 0; k < 4; ++k)
-                check(R.outputs[std::size_t(k)]
+                check(Y.time_point[std::size_t(k)]
                           .contains(
                               suite.y()->slice(0, m, m + 1).slice(2, k, k + 1).reshape(Shape{3, 2}),
                               "exact", 1e-7)
@@ -86,7 +87,7 @@ void the_sets_hold_the_data(const std::string &b) {
                       what + ": reach of test case " + std::to_string(m));
         }
         // shrunk by one percent, some measurement is outside: the cost is least
-        DiscreteProblem small = r.sets;
+        ReachProblem<> small = r.sets;
         small.initial_set =
             Zonotope(r.sets.initial_set->center(), r.sets.initial_set->generators() * 0.99);
         small.input_set =
@@ -113,7 +114,7 @@ void matches_matlab_cora(const std::string &b) {
     namespace ref = matlab_reference_conform;
     const LinearSysDT sys = test::conform::pedestrian();
     const Trajectory suite = test::conform::pedestrian_suite();
-    const DiscreteProblem estimate = test::conform::estimate(4, 4);
+    const ReachProblem<> estimate = test::conform::estimate(4, 4);
     for (const auto &[constraints, fval] :
          {std::pair{"gen", ref::fval_gen}, std::pair{"half", ref::fval_half}}) {
         const ConformResult r =
@@ -123,7 +124,7 @@ void matches_matlab_cora(const std::string &b) {
                   std::to_string(r.cost.item()) + " vs " + std::to_string(fval));
     }
     // the sets of the reference (R0 a point, U x V) make the suite conformant
-    DiscreteProblem truth;
+    ReachProblem<> truth;
     truth.initial_set = Zonotope(Tensor::zeros({4}), Tensor::zeros({1, 4}));
     truth.input_set = Zonotope(
         test::vec({0.1, 0.1, -0.05, -0.05}),
@@ -138,7 +139,7 @@ void wrong_problems_are_refused(const std::string &b) {
     const Zonotope R0(Tensor::zeros({4}), Tensor::eye(4) * 0.01);
     const Zonotope U(Tensor::zeros({4}), Tensor::eye(4) * 0.1);
     const Trajectory suite = aux_suite(sys, R0, U, 2, 2, 3, rng);
-    DiscreteProblem P = test::conform::estimate(4, 4);
+    ReachProblem<> P = test::conform::estimate(4, 4);
     check(test::raises([&] { sys.conform(suite, P, alg::ConformWhite{.constraints = "box"}); },
                        Error::wrong_value),
           b + ": unknown constraints");

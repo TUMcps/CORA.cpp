@@ -38,8 +38,9 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-ReachSet LinParamSys::reach(const ReachProblem &problem, const alg::LinParamReach &alg) const {
+ReachSet<> LinParamSys::reach(const ReachProblem<> &problem, const alg::LinParamReach &alg) const {
     detail::Entry entry;
+    if (entry.check()) reject_unused("reach", problem, Uses::nothing);
     const auto &a = std::get<alg::LinParamStandard>(alg);
     if (entry.check()) a.validate();
     // an initial set, a positive horizon of at least one step, an input set of B's columns
@@ -72,7 +73,7 @@ ReachSet LinParamSys::reach(const ReachProblem &problem, const alg::LinParamReac
     // the steps of 0:dt:t_final
     const auto steps =
         static_cast<int>(std::floor(problem.t_final / a.time_step + numerics::kStepCount));
-    ReachSet out;
+    ReachSet<> out;
     out.time_step = a.time_step;
     if (a.comp_time_point) out.time_point.push_back(R0);
     LinParamStep R = init_reach(R0, U, u_trans, a);

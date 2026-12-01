@@ -169,7 +169,7 @@ inline cora::CtrlEnvironment quad_env(bool with_sets = true) {
     if (!with_sets) return env;
     // the reward and the collision of the set-valued steps
     env.set_set_functions(
-        [](const cora::ReachSet &R) {
+        [](const cora::ReachSet<> &R) {
             // the worst case of w x over the last set, w = (1, 0.01, 0)
             const cora::Zonotope &Z = R.time_point.back();
             const torch::TensorOptions on = cora::to_torch(Z.center()).options();
@@ -179,7 +179,7 @@ inline cora::CtrlEnvironment quad_env(bool with_sets = true) {
                 -Z.support_function(cora::from_torch(torch::tensor({-1.0, -0.01, 0.0}, on))).item();
             return -std::max(std::abs(lower), std::abs(upper));
         },
-        [](const cora::ReachSet &R) {
+        [](const cora::ReachSet<> &R) {
             return cora::to_torch(R.time_point.front().center()).norm().item<double>() < 0.05;
         });
     return env;

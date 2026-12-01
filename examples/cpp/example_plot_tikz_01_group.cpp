@@ -34,8 +34,8 @@ int main() {
 
     const Zonotope X0(Tensor({1, 0}), Tensor({{0.1, 0}, {0, 0.1}}));
     const LinearSys sys(Tensor({{-0.1, 1}, {-1, -0.1}}));
-    const ReachSet R = sys.reach({.initial_set = X0, .t_final = 3.0},
-                                 alg::Standard{.time_step = 0.1, .taylor_terms = 6});
+    const ReachSet<> R = sys.reach({.initial_set = X0, .t_final = 3.0},
+                                   alg::Standard{.time_step = 0.1, .taylor_terms = 6});
 
 
     // Figures ---------------------------------------------------------------------------------

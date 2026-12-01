@@ -50,9 +50,9 @@ truth = NonlinearSysDT(lambda x: [0.99 * x[0] + 0.2 * x[1],
 
 rng = np.random.default_rng(0)
 M, K = (400, 6) if args.long else (100, 4)
-x = np.asarray(truth.simulate(rng.uniform(-3, 3, (M, 2)), K - 1)["x"]).transpose(1, 0, 2)
+x = np.asarray(truth.simulate(rng.uniform(-3, 3, (M, 2)), K - 1).points()).transpose(1, 0, 2)
 data = Trajectory(x=(x + 1e-4 * rng.normal(size=x.shape))[:, None], time_step=1.0)
-fresh = np.asarray(truth.simulate(rng.uniform(-3, 3, (20, 2)), K - 1)["x"]).reshape(-1, 2)
+fresh = np.asarray(truth.simulate(rng.uniform(-3, 3, (20, 2)), K - 1).points()).reshape(-1, 2)
 
 
 # Identification -----------------------------------------------------------------------------
@@ -66,12 +66,12 @@ for alg, options in (("dmd", {}), ("opt", {}), ("sparse", {"threshold": 1e-3}), 
 # the van der Pol oscillator, sampled every 0.05, with the templates of its terms
 vdp = NonlinearSys(lambda x: [x[1], (1.0 - x[0] * x[0]) * x[1] - x[0]], 2)
 xs = np.asarray(vdp.simulate(initial_state=rng.uniform(-2, 2, (10, 2)), t_final=2.0,
-                             time_step=0.05, max_step=0.005))
+                             time_step=0.05, max_step=0.005).points())
 xs = xs.transpose(1, 0, 2)  # (runs, time, states)
 fit = NonlinearSys.identify(Trajectory(x=xs[:, None], time_step=0.05), "opt",
                             phi=lambda x, u: [x[0], x[1], x[0] * x[0] * x[1], 1.0])
 run = np.asarray(fit.simulate(initial_state=xs[:, 0], t_final=2.0, time_step=0.05,
-                             max_step=0.005)).transpose(1, 0, 2)
+                              max_step=0.005).points()).transpose(1, 0, 2)
 print("van der Pol, opt: largest error of the runs", np.abs(run - xs).max())
 
 

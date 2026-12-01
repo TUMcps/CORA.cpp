@@ -52,6 +52,7 @@ class HybridAutomaton(unittest.TestCase):
             R = HA.reach(DROP, t_final=1.5, time_step=0.01, taylor_terms=6, zonotope_order=20,
                          guard_intersect=method, enclose=enclose, guard_order=order)
             self.assertTrue(R.verified)
+            self.assertIsInstance(R.branches[0], cora.ReachSetSet)
             self.assertGreaterEqual(len(R.branches), 3, method)
             lo, hi = R.branches[1].time_point_times[0]
             self.assertLessEqual(lo, math.sqrt(2 / G))

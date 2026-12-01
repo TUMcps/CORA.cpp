@@ -74,27 +74,55 @@ void bind_conformance(py::module_ &m) {
         .def(
             "initial_state", [](const Trajectory &T) { return values(T.initial_state()); },
             "The initial states (M, n)")
+        // the points of every time point, and the locations of a hybrid run
+        .def(
+            "points_at",
+            [](const Trajectory &T, int64_t k, bool outputs) {
+                return values(T.points_at(k, outputs));
+            },
+            py::arg("k"), py::arg("outputs") = false,
+            "The states (the outputs) of the first realization at time point k, one row per "
+            "trajectory (M, n)")
+        .def(
+            "points",
+            [](const Trajectory &T, bool outputs) {
+                py::list out;
+                for (const Tensor &x : T.points(outputs)) out.append(values(x));
+                return out;
+            },
+            py::arg("outputs") = false, "points_at(0), ..., points_at(K - 1) as a list")
+        // the locations of a hybrid run, and building trajectories from points
+        .def_property_readonly(
+            "locations", [](const Trajectory &T) { return optional_values(T.locations()); },
+            "The locations of the points (M, K) of a hybrid run, -1 after it stops; or None")
+        .def(
+            "with_locations",
+            [](const Trajectory &T, const py::object &locations) {
+                return T.with_locations(tensor_of(locations, "locations"));
+            },
+            py::arg("locations"), "The same runs with the locations of their points")
+        .def_static(
+            "from_points",
+            [](const std::vector<py::object> &x, std::vector<double> t,
+               std::optional<double> time_step, const std::vector<py::object> &y) {
+                // the points per time point, as the rows of C++'s from_points
+                std::vector<Tensor> xs, ys;
+                for (const py::object &a : x) xs.push_back(point_of(a, "x"));
+                for (const py::object &a : y) ys.push_back(point_of(a, "y"));
+                return Trajectory::from_points(xs, std::move(t), time_step, ys);
+            },
+            py::arg("x"), py::arg("t") = std::vector<double>(), py::arg("time_step") = py::none(),
+            py::arg("y") = std::vector<py::object>(),
+            "Trajectories from the points of each time point (leading dimensions are flattened)")
         .def_static("concat", &Trajectory::concat, py::arg("parts"),
                     "All trajectories as one object, the shorter ones padded with NaN")
         .def("uniform_time_step", &Trajectory::uniform_time_step, py::arg("time_step") = py::none(),
              "The trajectories resampled at the multiples of time_step by linear interpolation")
         .def("data_points", &Trajectory::data_points, py::arg("derivatives") = true,
              "The pairs of successive states with their inputs (and derivatives)");
-    // the problems and the results of conformance
-    py::class_<DiscreteProblem>(m, "DiscreteProblem",
-                                "The uncertain sets of a discrete-time linear system.")
-        .def(py::init(&discrete_problem), py::arg("initial_set") = py::none(),
-             py::arg("input_set") = py::none(), py::arg("disturbance_set") = py::none(),
-             py::arg("noise_set") = py::none(), py::arg("input") = py::none(),
-             py::arg("t_final") = 0.0, "R0, U, W, V, the nominal input of reach and the horizon")
-        .def_readonly("initial_set", &DiscreteProblem::initial_set, "R0")
-        .def_readonly("input_set", &DiscreteProblem::input_set, "U, or None")
-        .def_readonly("disturbance_set", &DiscreteProblem::disturbance_set, "W, or None")
-        .def_readonly("noise_set", &DiscreteProblem::noise_set, "V, or None")
-        .def_readonly("t_final", &DiscreteProblem::t_final, "the horizon");
     // the conformant sets and the cost with its gradient
     py::class_<ConformResult>(m, "ConformResult", "What conform returns.")
-        .def_readonly("sets", &ConformResult::sets, "the conformant sets (a DiscreteProblem)")
+        .def_readonly("sets", &ConformResult::sets, "the conformant sets (a ReachProblem)")
         .def_property_readonly(
             "cost", [](const ConformResult &r) { return values(r.cost); },
             "the optimal cost; on torch with the gradient of the optimal value")
@@ -175,14 +203,25 @@ void bind_conformance(py::module_ &m) {
                const std::optional<Zonotope> &disturbance_set,
                const std::optional<Zonotope> &noise_set, const py::object &input,
                int zonotope_order) {
-                return s.reach(discrete_problem(initial_set, input_set, disturbance_set, noise_set,
-                                                input, t_final),
+                return s.reach(reach_problem(initial_set, input_set, disturbance_set, noise_set,
+                                             input, t_final),
                                alg::DiscreteStandard{.zonotope_order = zonotope_order});
             },
             py::arg("initial_set"), py::arg("t_final"), py::arg("input_set") = py::none(),
             py::arg("disturbance_set") = py::none(), py::arg("noise_set") = py::none(),
             py::arg("input") = py::none(), py::arg("zonotope_order") = 50,
-            "The reachable states and outputs at the multiples of the sampling time")
+            "The reachable states at the multiples of the sampling time (time_point)")
+        // the outputs of those states
+        .def(
+            "output_set",
+            [](const LinearSysDT &s, const ReachSet<> &R, const std::optional<Zonotope> &input_set,
+               const std::optional<Zonotope> &noise_set, const py::object &input) {
+                return s.output_set(
+                    R, reach_problem(std::nullopt, input_set, std::nullopt, noise_set, input, 0.0));
+            },
+            py::arg("R"), py::arg("input_set") = py::none(), py::arg("noise_set") = py::none(),
+            py::arg("input") = py::none(),
+            "The output sets of the reachable states R (time_point), as reach was asked")
         // the GO model as a dict
         .def(
             "compute_go",
@@ -229,8 +268,8 @@ void bind_conformance(py::module_ &m) {
                 py::dict options;
                 for (const auto &item : kwargs) options[item.first] = item.second;
                 return s.conform(test_suite,
-                                 discrete_problem(initial_set, input_set, disturbance_set,
-                                                  noise_set, py::none(), t_final),
+                                 reach_problem(initial_set, input_set, disturbance_set, noise_set,
+                                               py::none(), t_final),
                                  step_algorithm<alg::Conform>(alg, options, "conform"));
             },
             py::arg("test_suite"), py::arg("initial_set"), py::arg("input_set") = py::none(),
@@ -246,8 +285,8 @@ void bind_conformance(py::module_ &m) {
                const std::optional<Zonotope> &disturbance_set,
                const std::optional<Zonotope> &noise_set, double t_final, Tol tol) {
                 return s.isconform(test_suite,
-                                   discrete_problem(initial_set, input_set, disturbance_set,
-                                                    noise_set, py::none(), t_final),
+                                   reach_problem(initial_set, input_set, disturbance_set, noise_set,
+                                                 py::none(), t_final),
                                    tol);
             },
             py::arg("test_suite"), py::arg("initial_set"), py::arg("input_set") = py::none(),

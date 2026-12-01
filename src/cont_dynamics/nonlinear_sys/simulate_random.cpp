@@ -31,9 +31,9 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-std::vector<Tensor> NonlinearSys::simulate_random(const RandomSimulationProblem &problem,
-                                                  const alg::NonlinearSimulate &alg, int64_t points,
-                                                  Rng &rng) const {
+Trajectory NonlinearSys::simulate_random(const RandomSimulationProblem &problem,
+                                         const alg::NonlinearSimulate &alg, int64_t points,
+                                         Rng &rng) const {
     detail::Entry entry;
     CORA_CHECK(problem.initial_set.has_value(), Error::wrong_value,
                [] { return std::string("simulate_random: the problem needs an initial_set"); });

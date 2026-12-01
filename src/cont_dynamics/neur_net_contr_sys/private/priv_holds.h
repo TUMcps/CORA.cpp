@@ -44,8 +44,7 @@ inline bool priv_holds(const TimedSpecification &spec, const Zonotope &S, double
 /// Whether the reachable sets satisfy the specification (CORA's check(spec, reachSet)); a window
 /// that no step meets is violated, as the behavior there is undefined.
 template <class S, class Enclose>
-bool priv_holds_reach(const TimedSpecification &spec, const ClosedLoopReach<S> &R,
-                      Enclose to_zonotope) {
+bool priv_holds_reach(const TimedSpecification &spec, const ReachSet<S> &R, Enclose to_zonotope) {
     constexpr double tol = numerics::kTimeStepMatch;
     bool covered = !spec.time;
     for (std::size_t j = 0; j < R.time_interval.size(); ++j) {
@@ -71,8 +70,7 @@ bool priv_holds_reach(const TimedSpecification &spec, const ClosedLoopReach<S> &
 
 /// Whether the reachable sets satisfy every one of the specifications.
 template <class S, class Enclose>
-bool priv_holds_reach(const TimedSpecifications &specs, const ClosedLoopReach<S> &R,
-                      Enclose to_zonotope) {
+bool priv_holds_reach(const TimedSpecifications &specs, const ReachSet<S> &R, Enclose to_zonotope) {
     for (const TimedSpecification &spec : specs)
         if (!priv_holds_reach(spec, R, to_zonotope)) return false;
     return true;

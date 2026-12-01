@@ -45,9 +45,7 @@ from ._cora import (
     ConPolyZono,
     ContSet,
     ConZonotope,
-    DaeReachSet,
     DataPoints,
-    DiscreteProblem,
     Ellipsoid,
     EmptySet,
     Expr,
@@ -63,7 +61,6 @@ from ._cora import (
     LinearSysDT,
     LinParamSys,
     Location,
-    LocationReachSet,
     NeuralNetwork,
     NeurNetContrSys,
     NnVerifyOptions,
@@ -78,6 +75,8 @@ from ._cora import (
     PolyZonotope,
     ReachProblem,
     ReachSet,
+    ReachSetPolyZonotope,
+    ReachSetSet,
     Rng,
     Specification,
     Stl,
@@ -176,18 +175,20 @@ try:
 except ImportError:  # a build without libtorch
     _TORCH_ONLY = []
 
+
 # An example prints its CORA START block here and its CORA END block on exit.
 banner.install(current_backend)
 
 __all__ = [
-    "CORAError", "CORAWarning", "Capsule", "ConPolyZono", "ConZonotope", "ContSet", "DaeReachSet",
+    "CORAError", "CORAWarning", "Capsule", "ConPolyZono", "ConZonotope", "ContSet",
     "Ellipsoid", "EmptySet", "Expr",
     "Falsification", "Figure", "Fullspace", "HybridAutomaton", "HybridReachSet", "Interval",
     "LevelSet", "LinParamSys", "LinearReset", "LinearSys", "Location",
-    "LocationReachSet",
+    "ReachSetPolyZonotope",
+    "ReachSetSet",
     "NeuralNetwork", "NeurNetContrSys", "NnVerifyOptions", "NonlinDASys", "OptimizerOptions",
     "NonlinearSys",
-    "NonlinearSysDT", "ConformCheck", "ConformResult", "DataPoints", "DiscreteProblem",
+    "NonlinearSysDT", "ConformCheck", "ConformResult", "DataPoints",
     "LinearARX", "LinearSysDT", "NonlinearARX", "Trajectory",
     "PolyLevelSet", "PolyZonotope", "Polygon", "Polytope",
     "ReachProblem",

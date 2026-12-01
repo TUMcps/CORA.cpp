@@ -203,7 +203,7 @@ AdaptiveLinearization priv_linearize_adaptive(const NonlinearSys &sys,
                                m > 0 ? std::optional<Tensor>(priv_column(like, us).squeeze(-1))
                                      : std::nullopt);
     Zonotope Vbase = priv_box_zonotope(like, priv_enclosure(sys, like, Box{xs, xs}, point_u(us)));
-    if (m > 0) Vbase = Vbase + (*U - U->center()).linear_map(J.B);
+    if (m > 0) Vbase = Vbase + (*U - U->center()).linear_map(J.u);
     return {xs, std::move(xs_t), std::move(J), std::move(Vbase)};
 }
 

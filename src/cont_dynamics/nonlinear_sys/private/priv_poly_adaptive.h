@@ -10,7 +10,7 @@
 // state the steps carry and the functions that update it.
 //
 // Syntax:
-//           PolyReachSet R = priv_reach_poly_adaptive(sys, problem, alg);
+//           ReachSet<PolyZonotope> R = priv_reach_poly_adaptive(sys, problem, alg);
 //
 // Inputs:
 //           see the declarations below
@@ -218,8 +218,9 @@ PolyAdaptiveState priv_lin_reach_poly_adaptive(const NonlinearSys &sys,
                                                const PolyAdaptiveState &st);
 
 /// reach for alg "poly-adaptive".
-PolyReachSet priv_reach_poly_adaptive(const NonlinearSys &sys, const PolyReachProblem &problem,
-                                      const alg::PolynomializationAdaptive &alg);
+ReachSet<PolyZonotope> priv_reach_poly_adaptive(const NonlinearSys &sys,
+                                                const ReachProblem<PolyZonotope> &problem,
+                                                const alg::PolynomializationAdaptive &alg);
 
 } // namespace cora
 

@@ -89,13 +89,12 @@ int main(int argc, char **argv) {
     for (int64_t m = 0; m < M; ++m) {
         const double a = x0[std::size_t(2 * m)], b = x0[std::size_t(2 * m + 1)];
         const Tensor u = Tensor::ones({K, 1}) * out[std::size_t(m)];
-        const HybridSimulation s =
-            truth.simulate({.initial_state = Tensor({a, b}),
-                            .start_location = (a < 21 ? 0 : 1) + (b < 21 ? 0 : 2),
-                            .t_final = horizon,
-                            .input = u,
-                            .time_step = dt});
-        xs.push_back(s.runs.x()->reshape(Shape{K + 1, 2}));
+        const Trajectory s = truth.simulate({.initial_state = Tensor({a, b}),
+                                             .start_location = (a < 21 ? 0 : 1) + (b < 21 ? 0 : 2),
+                                             .t_final = horizon,
+                                             .input = u,
+                                             .time_step = dt});
+        xs.push_back(s.x()->reshape(Shape{K + 1, 2}));
         us.push_back(u);
     }
     const Tensor x = Tensor::stack(xs, 0), u = Tensor::stack(us, 0);
@@ -125,15 +124,14 @@ int main(int argc, char **argv) {
     int64_t points = 0, stopped = 0;
     for (int64_t m = 0; m < M; ++m) {
         const Tensor run = x.slice(0, m, m + 1).squeeze(0), um = u.slice(0, m, m + 1).squeeze(0);
-        const HybridSimulation s =
-            HA.simulate({.initial_state = run.slice(0, 0, 1).squeeze(0),
-                         .start_location = HA.best_initial_location(run, dt, um),
-                         .t_final = horizon,
-                         .input = um,
-                         .time_step = dt});
+        const Trajectory s = HA.simulate({.initial_state = run.slice(0, 0, 1).squeeze(0),
+                                          .start_location = HA.best_initial_location(run, dt, um),
+                                          .t_final = horizon,
+                                          .input = um,
+                                          .time_step = dt});
         // the distance at every point the run reaches
         const std::vector<double> dist =
-            (s.runs.x()->reshape(Shape{K + 1, 2}) - run).square().sum(1).sqrt().data();
+            (s.x()->reshape(Shape{K + 1, 2}) - run).square().sum(1).sqrt().data();
         for (const double e : dist)
             if (!std::isnan(e)) {
                 total += e;

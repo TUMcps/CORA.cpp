@@ -68,7 +68,7 @@ int main() {
                 transitions.emplace_back(guards.back(), LinearReset(rnd.matrix(n, n)), target);
             }
             const Location loc("l", Polytope::inf(n), transitions, LinearSys(rnd.matrix(n, n)));
-            LocationReachSet R;
+            ReachSet<Set> R;
             R.time_interval = reach;
             R.time_point = reach;
             const GuardHits hits = priv_pot_int(loc, R, {2});

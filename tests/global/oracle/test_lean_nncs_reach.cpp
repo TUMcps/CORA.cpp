@@ -105,7 +105,7 @@ void aux_compare(const std::string &name, const NonlinearSys &plant, const Net &
     options.nn.poly_method = regression ? PolyMethod::regression : PolyMethod::singh;
     options.nn.regression_error = RegressionError::bracket;
     const NeurNetContrSys sys(plant, net.network(), dt);
-    const ClosedLoopReach<Zonotope> mine = sys.reach(X0, U, t_final, options);
+    const ReachSet<Zonotope> mine = sys.reach(X0, U, t_final, options);
     const std::optional<std::vector<lean::Zonotope>> theirs =
         lean::NeurNetContrSys(plant, net.lean_layers, controls, dt)
             .reach(X0, U, t_final, options.plant, regression ? "regression" : "singh");

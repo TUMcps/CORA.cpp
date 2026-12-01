@@ -8,7 +8,7 @@
 // The result is reduced to zonotope_order.
 //
 // Syntax:
-//           DiscreteStep s = priv_lin_reach(sys, R, U, alg);
+//           auto [X, error] = priv_lin_reach(sys, R, U, alg);
 //
 // Inputs:
 //           R - the states at step k, U - the input set (none: the input 0), alg - the options
@@ -135,9 +135,9 @@ Zonotope priv_lin_error(const NonlinearSys &f, const Zonotope &Rdelta,
 
 // The step ----------------------------------------------------------------------------------------
 
-DiscreteStep priv_lin_reach(const NonlinearSysDT &sys, const Zonotope &R,
-                            const std::optional<Zonotope> &U,
-                            const alg::DiscreteLinearization &alg) {
+std::pair<Zonotope, Zonotope> priv_lin_reach(const NonlinearSysDT &sys, const Zonotope &R,
+                                             const std::optional<Zonotope> &U,
+                                             const alg::DiscreteLinearization &alg) {
     const NonlinearSys &f = sys.state_equation();
     const int64_t n = sys.dim(), m = sys.input_dim();
     // the linearization point: the center of the states and of the inputs
@@ -152,10 +152,10 @@ DiscreteStep priv_lin_reach(const NonlinearSysDT &sys, const Zonotope &R,
     Zonotope Udelta = Zonotope(f0.zeros_like({n}), f0.zeros_like({0, n}));
     if (Uset) {
         U0 = *Uset - p_u;
-        Udelta = U0->linear_map(J.B);
+        Udelta = U0->linear_map(J.u);
     }
     const Zonotope Rdelta = R - p_x;
-    const Zonotope Rtp = Rdelta.linear_map(J.A) + (Udelta + f0);
+    const Zonotope Rtp = Rdelta.linear_map(J.x) + (Udelta + f0);
     // the error of the step, added and reduced
     const Zonotope error = priv_lin_error(f, Rdelta, U0, p_x, p_u, alg);
     return {(Rtp + error).reduce(alg.zonotope_order), error};

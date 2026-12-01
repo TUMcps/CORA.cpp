@@ -14,7 +14,7 @@
 //           problem - Y0 (the window of the first p outputs), U, V, u_nom ((m) or (K, m)), t_final
 //
 // Outputs:
-//           R - the output sets of the time points 0, dt, .., t_final (R.outputs)
+//           R - the output sets of the time points 0, dt, .., t_final (R.time_point)
 //
 // See also: compute_go, simulate
 //
@@ -41,8 +41,9 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-ReachSetDT LinearARX::reach(const DiscreteProblem &problem) const {
+ReachSet<> LinearARX::reach(const ReachProblem<> &problem) const {
     detail::Entry entry;
+    if (entry.check()) reject_unused("reach", problem, Uses::noise_set | Uses::input);
     const int64_t p = order(), q = output_dim(), m = input_dim();
     CORA_CHECK(problem.initial_set && problem.initial_set->dim() == p * q,
                Error::dimension_mismatch, [&] {
@@ -95,7 +96,7 @@ ReachSetDT LinearARX::reach(const DiscreteProblem &problem) const {
                           .matmul(G.D.matrix_transpose())
                           .reshape( // (K, K gu, q)
                               Shape{K, K * gu, q});
-    ReachSetDT R;
+    ReachSet<> R;
     R.time_step = time_step_;
     for (int64_t k = 0; k < K; ++k) {
         // the inputs of the time points j <= k, none before the first computed output
@@ -103,7 +104,7 @@ ReachSetDT LinearARX::reach(const DiscreteProblem &problem) const {
         const Tensor gens = Tensor::concat({GY.slice(0, k, k + 1).squeeze(0),
                                             GU.slice(0, k, k + 1).squeeze(0).slice(0, 0, inputs)},
                                            0);
-        R.outputs.emplace_back(center.slice(0, k, k + 1).squeeze(0), gens);
+        R.time_point.emplace_back(center.slice(0, k, k + 1).squeeze(0), gens);
     }
     return R;
 }

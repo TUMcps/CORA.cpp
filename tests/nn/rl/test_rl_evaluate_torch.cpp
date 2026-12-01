@@ -59,7 +59,7 @@ CtrlEnvironment aux_env(const std::string &device) {
         },
         [](const torch::Tensor &x) { return (x.slice(2, 0, 2).abs() < 0.05).all(2).all(1); }, o);
     env.set_set_functions(
-        [](const ReachSet &R) {
+        [](const ReachSet<> &R) {
             // CORA's worst case of w x over the last set, w = (1, 0.01, 0), on the sets' device
             const torch::TensorOptions on = to_torch(R.time_point.back().center()).options();
             const Tensor w = from_torch(torch::tensor({1.0, 0.01, 0.0}, on));
@@ -68,7 +68,7 @@ CtrlEnvironment aux_env(const std::string &device) {
             const double lower = -R.time_point.back().support_function(w_neg).item();
             return -std::max(std::abs(lower), std::abs(upper));
         },
-        [](const ReachSet &R) {
+        [](const ReachSet<> &R) {
             // CORA's norm of the center of the first set
             return to_torch(R.time_point.front().center()).norm().item<double>() < 0.05;
         });

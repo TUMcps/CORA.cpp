@@ -11,7 +11,7 @@
 //           problem - initial_state (N, n), input or input_signal, t_final (a multiple of dt)
 //
 // Outputs:
-//           T - x[k] (N, n) at time k*dt, and y[k] (N, r) if asked
+//           T - the Trajectory: x (N, 1, K, n) at time k*dt, and y (N, 1, K, r) if asked
 //
 // See also: reach
 
@@ -35,7 +35,7 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-DiscreteTrajectory NonlinearSysDT::simulate(const DiscreteSimulationProblem &problem) const {
+Trajectory NonlinearSysDT::simulate(const SimulationProblem &problem) const {
     detail::Entry entry;
     const Tensor &x0 = problem.initial_state;
     const int64_t m = input_dim();
@@ -74,16 +74,16 @@ DiscreteTrajectory NonlinearSysDT::simulate(const DiscreteSimulationProblem &pro
         if (problem.input) return problem.input;
         return x0.zeros_like({m});
     };
-    DiscreteTrajectory T;
+    std::vector<Tensor> xs, ys;
     Tensor x = x0;
-    T.x.push_back(x);
-    if (problem.with_output) T.y.push_back(output(x, input_at(0)));
+    xs.push_back(x);
+    if (problem.with_output) ys.push_back(output(x, input_at(0)));
     for (int k = 0; k < steps; ++k) {
         x = next_state(x, input_at(k));
-        T.x.push_back(x);
-        if (problem.with_output) T.y.push_back(output(x, input_at(k + 1)));
+        xs.push_back(x);
+        if (problem.with_output) ys.push_back(output(x, input_at(k + 1)));
     }
-    return T;
+    return Trajectory::from_points(xs, {}, time_step_, ys);
 }
 
 } // namespace cora

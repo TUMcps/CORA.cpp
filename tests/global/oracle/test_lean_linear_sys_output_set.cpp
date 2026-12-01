@@ -28,7 +28,7 @@ int main() {
             const Tensor A = rnd.matrix(n, n), C = rnd.matrix(p, n);
             const Zonotope R = rnd.zonotope(n, m);
             const LinearSys sys(A, Tensor::zeros({n, 0}), C);
-            ReachSet set;
+            ReachSet<> set;
             set.time_interval.push_back(R);
             test::oracle::check(sys.output_set(set).time_interval[0],
                                 lean::LinearSys(A, std::nullopt, C).output_set(R));

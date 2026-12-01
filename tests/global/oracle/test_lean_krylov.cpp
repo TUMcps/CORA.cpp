@@ -286,7 +286,7 @@ int main() {
             e1[0] = 1.0;
             const LinearSys small(Tensor::from_data(T, {k, k}));
             const Zonotope X0(Tensor::from_data(e1, {k}), Tensor::zeros({0, k}));
-            const ReachSet R = small.reach(
+            const ReachSet<> R = small.reach(
                 {.initial_set = X0, .t_final = tf},
                 alg::Standard{.time_step = dt, .taylor_terms = 16, .zonotope_order = 4});
             test::check(R.time_interval.size() == r.time_interval->size(),

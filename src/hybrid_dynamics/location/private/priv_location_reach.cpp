@@ -224,11 +224,12 @@ bool aux_specs_hold(const std::vector<Specification> &specs, const Set &S) {
 
 /// The continuous part: the sets from t0 until they leave the invariant or reach t_final; false
 /// in the second member if a specification is violated (the sets end with the violating one).
-std::pair<LocationReachSet, bool>
-aux_flow(const Location &loc, int64_t index, const Set &R0, double t0, double t_final,
-         const std::optional<Zonotope> &U, const Zonotope &U_state, double dt,
-         const alg::HybridStandard &alg, const std::vector<Specification> &specs) {
-    LocationReachSet R;
+std::pair<ReachSet<Set>, bool> aux_flow(const Location &loc, int64_t index, const Set &R0,
+                                        double t0, double t_final, const std::optional<Zonotope> &U,
+                                        const Zonotope &U_state, double dt,
+                                        const alg::HybridStandard &alg,
+                                        const std::vector<Specification> &specs) {
+    ReachSet<Set> R;
     R.location = index;
     R.time_point.push_back(R0);
     R.time_point_times.push_back({t0, t0});

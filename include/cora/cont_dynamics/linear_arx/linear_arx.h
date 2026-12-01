@@ -66,19 +66,19 @@ class LinearARX {
     GOModel compute_go(int64_t steps, const std::optional<Tensor> &y0 = std::nullopt,
                        const std::optional<Tensor> &u = std::nullopt) const;
 
-    /// The reachable outputs at the multiples of the sampling time (CORA's reach): from the window
-    /// problem.initial_set of the first p outputs (p q) under u_nom + U, the noise V entering as an
-    /// input with B_0 = I (CORA's augment_u_with_v). Exact: the outputs of R.outputs.
-    ReachSetDT reach(const DiscreteProblem &problem) const;
+    /// The reachable outputs at the multiples of the sampling time (CORA's reach), in time_point:
+    /// from the window problem.initial_set of the first p outputs (p q) under u_nom + U, the noise
+    /// V entering as an input with B_0 = I (CORA's augment_u_with_v). Exact.
+    ReachSet<> reach(const ReachProblem<> &problem) const;
 
     /// Reachset conformance synthesis (CORA's conform, white box): R0 (the window, p q) and U (V,
     /// entering as B_0 = I) scaled and moved so that the measured outputs of the test suite lie in
     /// the reachable outputs from its first p outputs; the options as LinearSysDT::conform.
-    ConformResult conform(const Trajectory &test_suite, const DiscreteProblem &problem,
+    ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Conform &alg = alg::ConformWhite{}) const;
 
     /// Reachset conformance checking: whether every measured output lies in its reachable set.
-    ConformCheck isconform(const Trajectory &test_suite, const DiscreteProblem &problem,
+    ConformCheck isconform(const Trajectory &test_suite, const ReachProblem<> &problem,
                            Tol tol = std::nullopt) const;
 
     /// The model of order p fit to the outputs (else the states) of trajectories, resampled at

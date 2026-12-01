@@ -14,8 +14,8 @@ Syntax:
           cora.plot(R)                a reachable set: the ReachSet of LinearSys/NonlinearSys.reach
           cora.plot(Z)                a Zonotope or an Interval, filled, in the next CORA color
           cora.plot(Z, dims=(0, 1, 2))   the faces of a 3-D set (axes of projection="3d")
-          cora.plot_over_time(R, dim)    a dimension of a ReachSet over time (or of simulations)
-          cora.plot(simulation)       trajectories from simulate, (time points, N, n)
+          cora.plot_over_time(R, dim)    a dimension of a ReachSet or a Trajectory over time
+          cora.plot(trajectory)       a Trajectory from simulate
           cora.plot(points)           points from rand_point, (N, n)
           cora.plot(spec)             a Specification: the region it forbids
           cora.use_cora_colors("CORA:contDynamics")   sets as initial sets, reachable sets in blue
@@ -28,7 +28,7 @@ Syntax:
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
-from ._cora import ContSet, Figure, ReachSet, Rng, Specification
+from ._cora import ContSet, Figure, ReachSet, Rng, Specification, Trajectory
 
 
 def core_figure(ax):
@@ -58,7 +58,7 @@ def _show(ax, figure, style):
 
 
 def plot(obj, dims=(0, 1), ax=None, label=None, **style):
-    """CORA's `plot`: draws a ReachSet, a Zonotope, an Interval, simulations `(time points, N, n)`,
+    """CORA's `plot`: draws a ReachSet, a Zonotope, an Interval, a Trajectory,
     points `(N, n)`, or a Specification, by what it is, on one, two or (for sets, with the keyword
     `ax` on axes of projection="3d") three dimensions `dims`; returns what it drew."""
     ax = _axes(ax, len(dims) == 3)
@@ -69,18 +69,13 @@ def plot(obj, dims=(0, 1), ax=None, label=None, **style):
     return _show(ax, figure, style)
 
 
-def plot_over_time(obj, dim=0, ax=None, label=None, time_step=None, **style):
-    """CORA's `plotOverTime`: dimension `dim` of a ReachSet (boxes over its time intervals), or of
-    simulations `(time points, N, n)` with their `time_step`, over time."""
+def plot_over_time(obj, dim=0, ax=None, label=None, **style):
+    """CORA's `plotOverTime`: dimension `dim` of a ReachSet (boxes over its time intervals) or of
+    a Trajectory, over time."""
     ax = _axes(ax, False)
     options = _core_options(label, style)
     figure = core_figure(ax)
-    if isinstance(obj, ReachSet):
-        figure.plot_over_time(obj, int(dim), **options)
-    else:
-        if time_step is None:
-            raise TypeError("plot_over_time of simulations needs their time_step=...")
-        figure.plot_over_time(_data(obj), int(dim), float(time_step), **options)
+    figure.plot_over_time(_data(obj), int(dim), **options)
     return _show(ax, figure, style)
 
 
@@ -154,20 +149,19 @@ def _core_options(label, style):
 
 
 def _data(obj):
-    """What the core plots: a set, a reachable set, a specification or an array (torch or numpy)
-    of points (N, n) or of a simulation (time points, N, n)."""
-    if isinstance(obj, (ContSet, ReachSet, Specification)):
+    """What the core plots: a set, a reachable set, a trajectory, a specification or an array
+    (torch or numpy) of points (N, n)."""
+    if isinstance(obj, (ContSet, ReachSet, Trajectory, Specification)):
         return obj
     try:
         import numpy as np
         array = obj if hasattr(obj, "detach") else np.asarray(obj, dtype=float)
     except (TypeError, ValueError):
         array = None
-    if array is not None and getattr(array, "ndim", 0) in (2, 3):
+    if array is not None and getattr(array, "ndim", 0) == 2:
         return array
     raise TypeError(f"cora.plot does not know how to draw a {type(obj).__name__}; it draws a "
-                    "ReachSet, Zonotope, Interval, Specification, simulations (time points, N, n) "
-                    "or points (N, n)")
+                    "ReachSet, Zonotope, Interval, Trajectory, Specification or points (N, n)")
 
 
 def _draw_polygons(ax, layer, style):
