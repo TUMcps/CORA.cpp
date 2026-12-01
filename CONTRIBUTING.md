@@ -246,6 +246,24 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
 CMake compiles every C++ example with `-include cora/global/banner.h`, which prints the
 `CORA START` block before `main` and a `CORA END` block after it; an example does not include or call it.
 
+## Design principles
+
+Any system, any algorithm, any set representation, without changing the code around it.
+
+- **One result type.** Every system's `reach` returns `ReachSet<S>`, and every `simulate`
+  returns `Trajectory`. Results that are specific to a system or algorithm (linearization
+  errors, algebraic sets, flags) are extra fields, not a new result type. `plot`,
+  `Specification::check` and Python work on every result.
+- **One problem type.** `ReachProblem` and `SimulationProblem` serve every system. A field is
+  added there when a system needs it, rather than a new problem type.
+- **No silent conversion of the set.** An algorithm propagates the set in the representation it
+  is given: a `PolyZonotope` stays a `PolyZonotope`. The algorithm is a template over the set
+  type, constrained to the operations it uses. A class without such an operation is rejected
+  with an error naming it, and the user converts explicitly if they want an
+  over-approximation.
+- **No wrapper structs for plain pairs.** Two results are returned as a `std::pair` and read
+  with structured bindings. A struct is for results with meaning beyond its parts.
+
 ## Adding things
 
 **An operation** of a set class (say `Zonotope::volume`):
@@ -284,6 +302,8 @@ adds a pair at run time.
 3. Write the algorithm in `src/cont_dynamics/linear_sys/private/` and dispatch to it in `reach.cpp`
    with `std::visit`.
 4. Python gets it by name with its fields as keywords, with no binding code.
+5. Return `ReachSet<S>`, take the shared problem type (`ReachProblem`), and be a template over
+   the set type.
 
 To prototype in Python first, decorate a function with
 `@cora.register_algorithm(cora.LinearSys, "my_alg")`. `sys.reach(X0, t_final=..., alg="my_alg")`
