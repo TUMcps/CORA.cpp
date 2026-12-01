@@ -39,6 +39,75 @@ namespace cora {
 
 namespace {
 
+// The steps ---------------------------------------------------------------------------------------
+
+/// The squared lengths of the dependent and independent generators, an even dependent generator at
+/// half its length.
+std::vector<double> aux_lengths(const PolyZonotope &S) {
+    const int64_t n = S.dim(), h = S.num_dependent(), m = h + S.independent_generators().shape()[0];
+    const std::vector<double> g =
+        Tensor::concat({S.generators(), S.independent_generators()}, -2).data(); // (m, n)
+    std::vector<double> len(static_cast<std::size_t>(m), 0.0);
+    for (int64_t j = 0; j < m; ++j) {
+        const double w = (j < h && priv_is_even(S.exponents()[std::size_t(j)])) ? 0.25 : 1.0;
+        for (int64_t i = 0; i < n; ++i)
+            len[std::size_t(j)] += w * g[std::size_t(j * n + i)] * g[std::size_t(j * n + i)];
+    }
+    return len;
+}
+
+/// The generators that are boxed and those that stay, dependent and independent ones apart.
+struct Split {
+    std::vector<int64_t> boxed_dep, boxed_ind, kept_dep, kept_ind;
+};
+
+/// The order * n - n longest generators stay (a stable sort, as MATLAB's), the others are boxed.
+Split aux_split(const std::vector<double> &len, int64_t h, int64_t q, std::size_t keep) {
+    const auto m = int64_t(len.size());
+    std::vector<int64_t> by_length(static_cast<std::size_t>(m));
+    std::iota(by_length.begin(), by_length.end(), 0);
+    std::stable_sort(by_length.begin(), by_length.end(), [&](int64_t a, int64_t b) {
+        return len[std::size_t(a)] > len[std::size_t(b)];
+    });
+    Split sp;
+    std::vector<char> boxed(static_cast<std::size_t>(m), 0);
+    // the generators after the first order * n - n by length are boxed
+    for (std::size_t k = keep; k < by_length.size(); ++k) {
+        boxed[std::size_t(by_length[k])] = 1;
+        if (by_length[k] < h)
+            sp.boxed_dep.push_back(by_length[k]);
+        else
+            sp.boxed_ind.push_back(by_length[k] - h);
+    }
+    for (int64_t j = 0; j < h; ++j)
+        if (!boxed[std::size_t(j)]) sp.kept_dep.push_back(j);
+    for (int64_t j = 0; j < q; ++j)
+        if (!boxed[std::size_t(h + j)]) sp.kept_ind.push_back(j);
+    return sp;
+}
+
+/// The exponents of the columns.
+Exponents aux_exponents_of(const Exponents &E, const std::vector<int64_t> &columns) {
+    Exponents out;
+    for (const int64_t j : columns) out.push_back(E[std::size_t(j)]);
+    return out;
+}
+
+/// The set with too many generators: the shortest ones enclosed by a zonotope of order 1, whose
+/// center and generators join.
+PolyZonotope aux_box_shortest(const PolyZonotope &S, int order) {
+    const int64_t n = S.dim(), h = S.num_dependent(), q = S.independent_generators().shape()[0];
+    const Tensor &G = S.generators(), &GI = S.independent_generators();
+    const Split sp = aux_split(aux_lengths(S), h, q, std::size_t(n * order - n));
+    const PolyZonotope rest(S.center().zeros_like(), priv_rows(G, sp.boxed_dep),
+                            priv_rows(GI, sp.boxed_ind),
+                            aux_exponents_of(S.exponents(), sp.boxed_dep), S.ids());
+    const Zonotope box = rest.zonotope().reduce(1);
+    return PolyZonotope(S.center() + box.center(), priv_rows(G, sp.kept_dep),
+                        Tensor::concat({priv_rows(GI, sp.kept_ind), box.generators()}, -2),
+                        aux_exponents_of(S.exponents(), sp.kept_dep), S.ids());
+}
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::reduce are wrong.
@@ -58,52 +127,11 @@ PolyZonotope PolyZonotope::reduce(int order) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(order);
 
-    const int64_t n = dim(), h = num_dependent(), q = GI_.shape()[0], m = h + q;
-    PolyZonotope out = *this;
-    // too many generators: the shortest ones are enclosed by a zonotope
-    if (m > n * order) {
-        // the squared lengths, an even dependent generator at half its length
-        const std::vector<double> g = Tensor::concat({G_, GI_}, -2).data(); // (m, n)
-        std::vector<double> len(static_cast<std::size_t>(m), 0.0);
-        for (int64_t j = 0; j < m; ++j) {
-            const double w = (j < h && priv_is_even(E_[std::size_t(j)])) ? 0.25 : 1.0;
-            for (int64_t i = 0; i < n; ++i)
-                len[std::size_t(j)] += w * g[std::size_t(j * n + i)] * g[std::size_t(j * n + i)];
-        }
-        // the order * n - n longest stay (a stable sort, as MATLAB's), the others are boxed
-        std::vector<int64_t> by_length(static_cast<std::size_t>(m));
-        std::iota(by_length.begin(), by_length.end(), 0);
-        std::stable_sort(by_length.begin(), by_length.end(), [&](int64_t a, int64_t b) {
-            return len[std::size_t(a)] > len[std::size_t(b)];
-        });
-        std::vector<char> boxed(static_cast<std::size_t>(m), 0);
-        std::vector<int64_t> boxed_dep, boxed_ind, kept_dep, kept_ind;
-        // the generators after the first order * n - n by length are boxed
-        for (std::size_t k = std::size_t(n * order - n); k < by_length.size(); ++k) {
-            boxed[std::size_t(by_length[k])] = 1;
-            if (by_length[k] < h)
-                boxed_dep.push_back(by_length[k]);
-            else
-                boxed_ind.push_back(by_length[k] - h);
-        }
-        for (int64_t j = 0; j < h; ++j)
-            if (!boxed[std::size_t(j)]) kept_dep.push_back(j);
-        for (int64_t j = 0; j < q; ++j)
-            if (!boxed[std::size_t(h + j)]) kept_ind.push_back(j);
-        const auto exponents_of = [&](const std::vector<int64_t> &columns) {
-            Exponents E;
-            for (const int64_t j : columns) E.push_back(E_[std::size_t(j)]);
-            return E;
-        };
-        // the boxed generators as a zonotope of order 1: its center and generators join
-        const PolyZonotope rest(c_.zeros_like(), priv_rows(G_, boxed_dep),
-                                priv_rows(GI_, boxed_ind), exponents_of(boxed_dep), id_);
-        const Zonotope box = rest.zonotope().reduce(1);
-        out = PolyZonotope(c_ + box.center(), priv_rows(G_, kept_dep),
-                           Tensor::concat({priv_rows(GI_, kept_ind), box.generators()}, -2),
-                           exponents_of(kept_dep), id_);
-    }
-    // the factors that no generator uses go
+    // 1. too many generators: the shortest ones are enclosed by a zonotope
+    const int64_t m = num_dependent() + GI_.shape()[0];
+    const PolyZonotope out = m > dim() * order ? aux_box_shortest(*this, order) : *this;
+
+    // 2. the factors that no generator uses go
     Exponents E = out.exponents();
     std::vector<int64_t> id = out.ids();
     priv_drop_unused_ids(E, id);

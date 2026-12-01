@@ -41,6 +41,80 @@ namespace cora {
 
 namespace {
 
+// The steps ---------------------------------------------------------------------------------------
+
+using Pattern = std::vector<int>;
+
+/// The factors of the identifiers that are grouped.
+std::vector<bool> aux_chosen(const std::vector<int64_t> &id, const std::vector<int64_t> &ids) {
+    std::vector<bool> chosen(id.size(), false);
+    for (const int64_t one : ids) chosen[std::size_t(priv_find_id(id, one))] = true;
+    return chosen;
+}
+
+/// The pattern of every generator in the chosen factors: its exponents there, 0 elsewhere.
+std::vector<Pattern> aux_patterns(const Exponents &E, const std::vector<bool> &chosen, int64_t h) {
+    const std::size_t p = chosen.size();
+    std::vector<Pattern> pattern(std::size_t(h), Pattern(p, 0));
+    for (int64_t j = 0; j < h; ++j)
+        for (std::size_t k = 0; k < p; ++k)
+            if (chosen[k]) pattern[std::size_t(j)][k] = E[std::size_t(j)][k];
+    return pattern;
+}
+
+/// The distinct patterns, each at the place of its last occurrence.
+std::vector<Pattern> aux_groups(const std::vector<Pattern> &pattern) {
+    std::vector<Pattern> groups;
+    for (const Pattern &one : pattern) {
+        const auto it = std::find(groups.begin(), groups.end(), one);
+        if (it != groups.end()) groups.erase(it);
+        groups.push_back(one);
+    }
+    return groups;
+}
+
+/// The exponents of the two blocks of generators, and per generator whether it is halved (the
+/// factor of the pattern is even and not all zero) and shifted.
+struct Blocks {
+    Exponents E;
+    std::vector<double> halve, shifted;
+};
+
+/// The exponent columns of the two blocks: the first has the new factor of the pattern, the second
+/// keeps the old factors only; the generators that are halved are also shifted.
+Blocks aux_blocks(const Exponents &E_, const std::vector<Pattern> &pattern,
+                  const std::vector<Pattern> &groups, const std::vector<bool> &chosen, int64_t n) {
+    const std::size_t p = chosen.size(), g = groups.size(), h = pattern.size();
+    Blocks b;
+    b.halve.assign(h, 1.0);
+    b.shifted.assign(h * std::size_t(n), 0.0);
+    Exponents first_block, second_block;
+    for (std::size_t j = 0; j < h; ++j) {
+        const Pattern &pat = pattern[j];
+        const bool zero = std::all_of(pat.begin(), pat.end(), [](int e) { return e == 0; });
+        const bool even = std::all_of(pat.begin(), pat.end(), [](int e) { return e % 2 == 0; });
+        b.halve[j] = even && !zero ? 0.5 : 1.0;
+        if (even && !zero) std::fill_n(b.shifted.begin() + int64_t(j) * n, n, 1.0);
+        Pattern e = E_[j];
+        for (std::size_t k = 0; k < p; ++k)
+            if (chosen[k]) e[k] = 0;
+        // the first block's column: the new factor of the pattern
+        Pattern col = e;
+        col.resize(p + g, 0);
+        if (!zero) {
+            const auto at = std::find(groups.begin(), groups.end(), pat);
+            col[p + std::size_t(at - groups.begin())] = 1;
+        }
+        // the second block's column keeps the old factors only
+        first_block.push_back(std::move(col));
+        e.resize(p + g, 0);
+        second_block.push_back(std::move(e));
+    }
+    b.E = std::move(first_block);
+    b.E.insert(b.E.end(), second_block.begin(), second_block.end());
+    return b;
+}
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if an identifier is not in the set.
@@ -61,62 +135,26 @@ PolyZonotope PolyZonotope::part_zonotope(const std::vector<int64_t> &ids) const 
     InputChecks checks;
     if (checks.on()) aux_check_inputs(id_, ids);
 
-    // the factors that are grouped
-    const std::size_t p = id_.size();
-    std::vector<bool> chosen(p, false);
-    for (const int64_t id : ids) chosen[std::size_t(priv_find_id(id_, id))] = true;
-
-    // the pattern of every generator in the chosen factors
+    // 1. the factors that are grouped, and the pattern of every generator in them
     const int64_t h = num_dependent();
-    std::vector<std::vector<int>> pattern(std::size_t(h), std::vector<int>(p, 0));
-    for (int64_t j = 0; j < h; ++j)
-        for (std::size_t k = 0; k < p; ++k)
-            if (chosen[k]) pattern[std::size_t(j)][k] = E_[std::size_t(j)][k];
-    // the distinct patterns, each at the place of its last occurrence
-    std::vector<std::vector<int>> groups;
-    for (int64_t j = 0; j < h; ++j) {
-        const auto it = std::find(groups.begin(), groups.end(), pattern[std::size_t(j)]);
-        if (it != groups.end()) groups.erase(it);
-        groups.push_back(pattern[std::size_t(j)]);
-    }
-    const std::size_t g = groups.size();
-    std::vector<int64_t> id = priv_append_fresh_ids(id_, int64_t(g));
-    // which generators are halved: only even exponents and not all zero
-    std::vector<double> halve(std::size_t(h), 1.0),
-        shifted(std::size_t(h) * std::size_t(dim()), 0.0);
-    // the exponent columns of the two blocks, the new factor in the first
-    Exponents first_block, second_block;
-    // per generator: halved or not, the exponent columns of both blocks
-    for (int64_t j = 0; j < h; ++j) {
-        const std::vector<int> &pat = pattern[std::size_t(j)];
-        const bool zero = std::all_of(pat.begin(), pat.end(), [](int e) { return e == 0; });
-        const bool even = std::all_of(pat.begin(), pat.end(), [](int e) { return e % 2 == 0; });
-        halve[std::size_t(j)] = even && !zero ? 0.5 : 1.0;
-        if (even && !zero) std::fill_n(shifted.begin() + j * dim(), dim(), 1.0);
-        std::vector<int> e = E_[std::size_t(j)];
-        for (std::size_t k = 0; k < p; ++k)
-            if (chosen[k]) e[k] = 0;
-        // the first block's column: the new factor of the pattern
-        std::vector<int> col = e;
-        col.resize(p + g, 0);
-        if (!zero) {
-            const auto at = std::find(groups.begin(), groups.end(), pat);
-            col[p + std::size_t(at - groups.begin())] = 1;
-        }
-        // the second block's column keeps the old factors only
-        first_block.push_back(std::move(col));
-        e.resize(p + g, 0);
-        second_block.push_back(std::move(e));
-    }
-    Exponents E = std::move(first_block);
-    E.insert(E.end(), second_block.begin(), second_block.end());
-    // the halves, then a copy where the generator is shifted, +0 elsewhere
-    const Tensor w = Tensor::like(G_, halve, {h, 1}), mask = Tensor::like(G_, shifted, {h, dim()});
+    const std::vector<bool> chosen = aux_chosen(id_, ids);
+    const std::vector<Pattern> pattern = aux_patterns(E_, chosen, h);
+
+    // 2. the distinct patterns, each at the place of its last occurrence, get a new factor each
+    const std::vector<Pattern> groups = aux_groups(pattern);
+    std::vector<int64_t> id = priv_append_fresh_ids(id_, int64_t(groups.size()));
+
+    // 3. per generator: halved or not, the exponent columns of both blocks
+    Blocks b = aux_blocks(E_, pattern, groups, chosen, dim());
+
+    // 4. the halves, then a copy where the generator is shifted, +0 elsewhere
+    const Tensor w = Tensor::like(G_, b.halve, {h, 1}),
+                 mask = Tensor::like(G_, b.shifted, {h, dim()});
     const Tensor halves = G_.multiply(w);
     return {c_,
             Tensor::concat({halves, Tensor::where(mask, halves, G_.zeros_like())}, -2),
             GI_,
-            std::move(E),
+            std::move(b.E),
             std::move(id),
             detail::Verbatim{}};
 }

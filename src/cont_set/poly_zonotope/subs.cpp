@@ -67,6 +67,100 @@ Poly aux_multiply(const Poly &a, const Poly &b) {
             std::move(E)};
 }
 
+// The steps ---------------------------------------------------------------------------------------
+
+/// The factors that stay, the factors of inner that are new, and the union of both.
+struct Factors {
+    std::vector<int64_t> idr, id;
+};
+
+/// The factors of the result: those of the set that are not substituted, then the new ones of
+/// inner.
+Factors aux_factors(const std::vector<int64_t> &id_, const std::vector<int64_t> &idu,
+                    const PolyZonotope &inner) {
+    Factors f;
+    std::vector<int64_t> idp;
+    for (const int64_t v : id_)
+        if (std::find(idu.begin(), idu.end(), v) == idu.end()) f.idr.push_back(v);
+    for (const int64_t v : inner.ids())
+        if (priv_find_id(f.idr, v) < 0) idp.push_back(v);
+    f.id = f.idr;
+    f.id.insert(f.id.end(), idp.begin(), idp.end());
+    return f;
+}
+
+/// The powers of the polynomial of each substituted factor (constant term, then the terms of
+/// inner), up to the largest exponent of a substituted factor in E.
+std::vector<std::vector<Poly>> aux_powers(const Exponents &E, const std::vector<int64_t> &id_,
+                                          const std::vector<int64_t> &idu,
+                                          const PolyZonotope &inner) {
+    const std::size_t pin = inner.ids().size();
+    const int64_t nu = inner.dim();
+    std::vector<std::vector<Poly>> powers(static_cast<std::size_t>(nu));
+    int d = 0;
+    for (const int64_t u : idu) {
+        const std::size_t at = std::size_t(priv_find_id(id_, u));
+        for (const std::vector<int> &col : E) d = std::max(d, col[at]);
+    }
+    // the polynomial of the factor k, and its powers
+    for (int64_t k = 0; k < nu; ++k) {
+        const Tensor row = inner.generators().slice(-1, k, k + 1);
+        Exponents Ek = {std::vector<int>(pin, 0)};
+        Ek.insert(Ek.end(), inner.exponents().begin(), inner.exponents().end());
+        const Poly p{Tensor::concat({inner.center().slice(-1, k, k + 1).reshape({1, 1}), row}, -2),
+                     std::move(Ek)};
+        powers[std::size_t(k)].push_back({row.ones_like({1, 1}), {std::vector<int>(pin, 0)}});
+        powers[std::size_t(k)].push_back(p);
+        for (int e = 2; e <= d; ++e)
+            powers[std::size_t(k)].push_back(aux_multiply(p, powers[std::size_t(k)].back()));
+    }
+    return powers;
+}
+
+/// The generators of the substituted set, per term, and the exponents of the terms.
+struct Terms {
+    std::vector<Tensor> parts;
+    Exponents E;
+};
+
+/// Each generator: the product of the powers, scaled by the generator, and its exponents over the
+/// remaining factors and those of the inner set.
+Terms aux_terms(const PolyZonotope &self, const std::vector<int64_t> &id_,
+                const std::vector<int64_t> &idu, const Factors &f, const PolyZonotope &inner,
+                const std::vector<std::vector<Poly>> &powers) {
+    const Exponents &E_ = self.exponents();
+    const std::size_t pin = inner.ids().size();
+    Terms t;
+    for (std::size_t j = 0; j < E_.size(); ++j) {
+        Poly product = powers[0][std::size_t(E_[j][std::size_t(priv_find_id(id_, idu[0]))])];
+        for (std::size_t k = 1; k < idu.size(); ++k)
+            product = aux_multiply(
+                product, powers[k][std::size_t(E_[j][std::size_t(priv_find_id(id_, idu[k]))])]);
+        t.parts.push_back(
+            product.coef.multiply(self.generators().slice(-2, int64_t(j), int64_t(j) + 1)));
+        // the exponents of each term over the remaining factors and those of the inner set
+        for (const std::vector<int> &term : product.E) {
+            std::vector<int> col(f.id.size(), 0);
+            for (std::size_t i = 0; i < f.idr.size(); ++i)
+                col[i] = E_[j][std::size_t(priv_find_id(id_, f.idr[i]))];
+            for (std::size_t i = 0; i < pin; ++i)
+                col[std::size_t(priv_find_id(f.id, inner.ids()[i]))] += term[i];
+            t.E.push_back(std::move(col));
+        }
+    }
+    return t;
+}
+
+/// Equal exponents merge, the constants join the center.
+PolyZonotope aux_merge_and_fold(const PolyZonotope &self, Terms t, std::vector<int64_t> id) {
+    MergedColumns merged = priv_merge_columns(Tensor::concat(t.parts, -2), t.E);
+    const PolyZonotope folded = priv_fold_constants(
+        PolyZonotope(self.center(), std::move(merged.G), self.independent_generators(),
+                     std::move(merged.E), id, detail::Verbatim{}));
+    return {folded.center(),    folded.generators(), self.independent_generators(),
+            folded.exponents(), std::move(id),       detail::Verbatim{}};
+}
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::subs are wrong.
@@ -93,65 +187,22 @@ PolyZonotope PolyZonotope::subs(const PolyZonotope &inner,
     // check inputs
     InputChecks checks;
 
+    // 1. the factors that are substituted, and nothing to do without dependent generators
     const std::vector<int64_t> idu = ids ? *ids : id_;
-    const int64_t nu = inner.dim();
-
-    if (checks.on()) aux_check_inputs(idu, nu, id_, inner);
-
+    if (checks.on()) aux_check_inputs(idu, inner.dim(), id_, inner);
     if (num_dependent() == 0) return *this;
-    // the factors that stay and the factors of inner that are new, then the union of both
-    std::vector<int64_t> idr, idp;
-    for (const int64_t v : id_)
-        if (std::find(idu.begin(), idu.end(), v) == idu.end()) idr.push_back(v);
-    for (const int64_t v : inner.ids())
-        if (priv_find_id(idr, v) < 0) idp.push_back(v);
-    std::vector<int64_t> id = idr;
-    id.insert(id.end(), idp.begin(), idp.end());
-    // the polynomial of each substituted factor: constant term, then the terms of inner
-    const std::size_t pin = inner.ids().size();
-    const std::size_t count = std::size_t(nu);
-    std::vector<std::vector<Poly>> powers(count);
-    int d = 0;
-    for (const int64_t u : idu) {
-        const std::size_t at = std::size_t(priv_find_id(id_, u));
-        for (const std::vector<int> &col : E_) d = std::max(d, col[at]);
-    }
-    for (int64_t k = 0; k < nu; ++k) {
-        const Tensor row = inner.generators().slice(-1, k, k + 1);
-        Exponents E = {std::vector<int>(pin, 0)};
-        E.insert(E.end(), inner.exponents().begin(), inner.exponents().end());
-        const Poly p{Tensor::concat({inner.center().slice(-1, k, k + 1).reshape({1, 1}), row}, -2),
-                     std::move(E)};
-        powers[std::size_t(k)].push_back({row.ones_like({1, 1}), {std::vector<int>(pin, 0)}});
-        powers[std::size_t(k)].push_back(p);
-        for (int e = 2; e <= d; ++e)
-            powers[std::size_t(k)].push_back(aux_multiply(p, powers[std::size_t(k)].back()));
-    }
-    // each generator: the product of the powers, scaled by the generator, and its exponents
-    std::vector<Tensor> parts;
-    Exponents E_all;
-    for (std::size_t j = 0; j < E_.size(); ++j) {
-        Poly product = powers[0][std::size_t(E_[j][std::size_t(priv_find_id(id_, idu[0]))])];
-        for (std::size_t k = 1; k < idu.size(); ++k)
-            product = aux_multiply(
-                product, powers[k][std::size_t(E_[j][std::size_t(priv_find_id(id_, idu[k]))])]);
-        parts.push_back(product.coef.multiply(G_.slice(-2, int64_t(j), int64_t(j) + 1)));
-        // the exponents of each term over the remaining factors and those of the inner set
-        for (const std::vector<int> &term : product.E) {
-            std::vector<int> col(id.size(), 0);
-            for (std::size_t i = 0; i < idr.size(); ++i)
-                col[i] = E_[j][std::size_t(priv_find_id(id_, idr[i]))];
-            for (std::size_t i = 0; i < pin; ++i)
-                col[std::size_t(priv_find_id(id, inner.ids()[i]))] += term[i];
-            E_all.push_back(std::move(col));
-        }
-    }
-    // equal exponents merge, the constants join the center
-    MergedColumns merged = priv_merge_columns(Tensor::concat(parts, -2), E_all);
-    const PolyZonotope folded = priv_fold_constants(
-        PolyZonotope(c_, std::move(merged.G), GI_, std::move(merged.E), id, detail::Verbatim{}));
-    return {folded.center(),    folded.generators(), GI_,
-            folded.exponents(), std::move(id),       detail::Verbatim{}};
+
+    // 2. the factors that stay and those of inner that are new, then the union of both
+    const Factors f = aux_factors(id_, idu, inner);
+
+    // 3. the polynomial of each substituted factor: constant term, then the terms of inner
+    const std::vector<std::vector<Poly>> powers = aux_powers(E_, id_, idu, inner);
+
+    // 4. each generator: the product of the powers, scaled by the generator, and its exponents
+    Terms terms = aux_terms(*this, id_, idu, f, inner, powers);
+
+    // 5. equal exponents merge, the constants join the center
+    return aux_merge_and_fold(*this, std::move(terms), f.id);
 }
 
 } // namespace cora
