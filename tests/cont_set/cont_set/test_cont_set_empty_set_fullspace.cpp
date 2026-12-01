@@ -1,11 +1,14 @@
 // test_cont_set_empty_set_fullspace - the registry pairs of the empty set and the whole space
-//
-// CORA: contSet/@contSet/reorder.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@contSet/reorder.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "cora/cont_set/fullspace/fullspace.h"
@@ -15,8 +18,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

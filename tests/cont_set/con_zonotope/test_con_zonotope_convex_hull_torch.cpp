@@ -1,18 +1,18 @@
 // test_con_zonotope_convex_hull_torch - ConZonotope convex_hull: gradients through torch
 //
 // The hull (Raghuraman) is built of sums and concatenations: differentiable in both operands.
-//
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "con_zonotope_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

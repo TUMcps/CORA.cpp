@@ -4,23 +4,30 @@
 // center. The hull with an empty capsule is the other one (CORA stops with an unassigned output
 // there).
 //
-// Syntax:   Cres = C.convex_hull(S);
-// Inputs:   S - capsule of the dimension of C
-// Outputs:  Cres - the axis between the two centers, c_ = (c + S.c)/2 and g_ = (c - S.c)/2
-// See also: enclose, Interval::convex_hull
+// Syntax:
+//           Cres = C.convex_hull(S);
 //
-// CORA: contSet/@capsule/convHull_.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           S - capsule of the dimension of C
+//
+// Outputs:
+//           Cres - the axis between the two centers, c_ = (c + S.c)/2 and g_ = (c - S.c)/2
+//
+// See also: enclose, Interval::convex_hull
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@capsule/convHull_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

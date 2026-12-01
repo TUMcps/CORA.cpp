@@ -7,18 +7,21 @@
 // sets conformant, and the seed fixes them; "greedy" and "search" drop the two outliers and reach a
 // cost no higher than "rmse"; the sets of the result hold every measurement but the outliers; the
 // classification sets hold a point of the true class of every label; wrong options are refused.
-//
+
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Laura Luetzow, Matthias Althoff
 // CORA: contDynamics/@contDynamics/private/priv_conform_white.m
 // CORA: contDynamics/@contDynamics/private/priv_conform_whiteCon.m
 // CORA: contDynamics/@contDynamics/private/priv_conform_iterOD.m
 // PROPERTY: contDynamics/@contDynamics/private/priv_conform_white.m
 // PROPERTY: contDynamics/@contDynamics/private/priv_conform_whiteCon.m
 // PROPERTY: contDynamics/@contDynamics/private/priv_conform_iterOD.m
-// CORA authors: Laura Luetzow, Matthias Althoff
-// Authors:       Claude Opus 5.5
-// Written:       30-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/conform_testing.h"
 #include "cont_dynamics/linear_sys_dt/matlab_reference_conform_options.h"
@@ -30,8 +33,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

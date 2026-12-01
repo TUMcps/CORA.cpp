@@ -1,15 +1,17 @@
 // test_polytope_ellipsoid - Polytope::ellipsoid: an ellipsoid around a bounded polytope
 //
-// CORA: contSet/@polytope/ellipsoid.m
-// PROPERTY: contSet/@polytope/ellipsoid.m
-//
 // Property: the ellipsoid contains the vertices
-//
-// CORA authors: Victor Gassmann, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann, Mark Wetzlinger
+// CORA: contSet/@polytope/ellipsoid.m
+// PROPERTY: contSet/@polytope/ellipsoid.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -17,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,26 +1,32 @@
 // priv_combinations - the n-subsets of {0, ..., total - 1}, and the matrices they pick from G
 //
-// Syntax:   Combinations subsets(total, n);   flat = subsets.next(count);
+// Syntax:
+//           Combinations subsets(total, n);   flat = subsets.next(count);
 //           Tensor P = priv_column_subsets(G, members);   Tensor d = priv_abs_det(P);
-// Inputs:   total, n - the subsets of size n of total indices
+//
+// Inputs:
+//           total, n - the subsets of size n of total indices
 //           count - how many to produce;
 //           G - (..., r, m) columns;  members - (B, n) column indices, one subset per row
-// Outputs:  next - up to `count` subsets in lexicographic order as one flat list (empty when done)
+//
+// Outputs:
+//           next - up to `count` subsets in lexicographic order as one flat list (empty when done)
 //           P - (..., B, r, n), the columns G(:, members(b, :))
 //           d - |det| of the matrices (..., n, n), as (..., 1, 1)
+//
 // See also: dominant_directions, volume
-//
-// CORA.cpp only: CORA's batchCombinator and its determinants, shared by volume and
-//                dominant_directions
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/zonotope/private/priv.h"
+// CORA.cpp only: CORA's batchCombinator and its determinants, shared by volume and
+//                dominant_directions
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zonotope/private/priv.h"
 
 namespace cora {
 

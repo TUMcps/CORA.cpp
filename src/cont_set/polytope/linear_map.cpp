@@ -9,25 +9,32 @@
 // (wide and tall) need full rank; this covers any rank. Not a batch except for vertices and
 // invertible square matrices.
 //
-// Syntax:   Pres = P.linear_map(M);   Pres = M * P;
-// Inputs:   M - a matrix (..., m, n)
-// Outputs:  Pres - {M x | x in P}
-// See also: Polytope::plus, Polytope::project
+// Syntax:
+//           Pres = P.linear_map(M);   Pres = M * P;
 //
-// CORA: contSet/@polytope/mtimes.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// Inputs:
+//           M - a matrix (..., m, n)
+//
+// Outputs:
+//           Pres - {M x | x in P}
+//
+// See also: Polytope::plus, Polytope::project
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/mtimes.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
 #include "global/blocks.h"
 #include "global/format.h"
 
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

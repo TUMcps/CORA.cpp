@@ -1,12 +1,15 @@
 // test_zonotope_dominant_directions - zonotope dominant_directions: a tight parallelotope
-//
-// CORA: contSet/@zonotope/dominantDirections.m
-// PROPERTY: contSet/@zonotope/dominantDirections.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/dominantDirections.m
+// PROPERTY: contSet/@zonotope/dominantDirections.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -19,8 +22,6 @@ using test::check;
 using test::close;
 using test::column;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

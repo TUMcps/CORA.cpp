@@ -1,21 +1,28 @@
 // stack - a batch of intervals as one interval
 //
-// Syntax:   I = Interval::stack({I1, I2, ...});
-// Inputs:   Is - intervals of one dimension and one batch shape
-// Outputs:  I - one interval whose leading batch dimension indexes Is, in order
-// See also: contSet/zonotope/stack
+// Syntax:
+//           I = Interval::stack({I1, I2, ...});
 //
-// CORA.cpp only: batching, MATLAB CORA has no batch of sets
+// Inputs:
+//           Is - intervals of one dimension and one batch shape
+//
+// Outputs:
+//           I - one interval whose leading batch dimension indexes Is, in order
+//
+// See also: contSet/zonotope/stack
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: batching, MATLAB CORA has no batch of sets
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/error.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

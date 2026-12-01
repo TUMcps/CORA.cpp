@@ -2,12 +2,15 @@
 //
 // Two test cases of three and two time points become one object, the shorter one padded with NaN,
 // as CORA pads its arrays of trajectory objects; no parts are refused.
-//
-// CORA.cpp only: CORA's arrays of trajectory objects are one batched object here
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: CORA's arrays of trajectory objects are one batched object here
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "testing.h"
@@ -16,8 +19,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -4,24 +4,31 @@
 // gives [-Inf, Inf] for s = 0, [-Inf, 0] if 0 is the lower end (s = 1) and [0, Inf] if it is the
 // upper end (s = -1); n >= 2 gives [-Inf, Inf].
 //
-// Syntax:   Interval R = I.dirac();   Interval R = I.dirac(n);
-// Inputs:   n - order of the derivative, n >= 0 (default 0)
-// Outputs:  R - elementwise [0, 0] where 0 is not in the box
-// See also: abs
+// Syntax:
+//           Interval R = I.dirac();   Interval R = I.dirac(n);
 //
-// CORA: contSet/@interval/dirac.m
-// CORA authors: Mark Wetzlinger, Adrian Kulmburg
+// Inputs:
+//           n - order of the derivative, n >= 0 (default 0)
+//
+// Outputs:
+//           R - elementwise [0, 0] where 0 is not in the box
+//
+// See also: abs
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger, Adrian Kulmburg
+// CORA: contSet/@interval/dirac.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

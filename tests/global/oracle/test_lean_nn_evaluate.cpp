@@ -1,5 +1,21 @@
 // test_lean_nn_evaluate - NeuralNetwork::evaluate on a zonotope against the CORALean oracle
 //
+// The oracle's nnLayer.evaluateZonotope and neuralNetwork.evaluate at poly_method "singh" (order
+// 1): a layer is the exact map by the slope and the box of the offset and the error added as a
+// zonotope. Hand-made networks of every activation kind (CORA.cpp's lines of exp, 1 / max(x, 1),
+// x^3, 1 / x, softplus, root and inv_sqrt_root in their domains, a softmax as evaluate lowers it),
+// then the AINNCS networks ACC, TORA and Docking on their initial sets, the wide ones by their
+// first layers. The same at poly_method "regression" with CORALean's errors, "bracket" and
+// "extremum": hand-made layers on narrow, wide and one-point ranges, and the networks of QUAD,
+// NAV, CartPole and Docking. The polynomial zonotope in the GI form (add_approx_error_to_GI) is
+// checked on the same networks. The extremum is also checked on narrow boxes around 0 and on
+// boxes whose end lies at the stationary point, a few ulps inside and outside.
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       12-November-2026
+// Last update:   24-November-2026
+// Reviewed:      ---
+
 // ORACLE: nn/@neuralNetwork/evaluate.m
 // ORACLE: nn/@neuralNetwork/evaluate_.m
 // ORACLE: nn/layers/nonlinear/nnReLULayer.m
@@ -14,22 +30,8 @@
 // ORACLE: nn/layers/nonlinear/nnInvSqrtRootLayer.m
 // ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotope.m
 // ORACLE: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
-//
-// The oracle's nnLayer.evaluateZonotope and neuralNetwork.evaluate at poly_method "singh" (order
-// 1): a layer is the exact map by the slope and the box of the offset and the error added as a
-// zonotope. Hand-made networks of every activation kind (CORA.cpp's lines of exp, 1 / max(x, 1),
-// x^3, 1 / x, softplus, root and inv_sqrt_root in their domains, a softmax as evaluate lowers it),
-// then the AINNCS networks ACC, TORA and Docking on their initial sets, the wide ones by their
-// first layers. The same at poly_method "regression" with CORALean's errors, "bracket" and
-// "extremum": hand-made layers on narrow, wide and one-point ranges, and the networks of QUAD,
-// NAV, CartPole and Docking. The polynomial zonotope in the GI form (add_approx_error_to_GI) is
-// checked on the same networks. The extremum is also checked on narrow boxes around 0 and on
-// boxes whose end lies at the stationary point, a few ulps inside and outside.
-//
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       12-November-2026
-// Last update:   24-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/neural_network.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -51,8 +53,6 @@
 using namespace cora;
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -13,20 +13,30 @@
 // Not ported: the branch for an equation solved symbolically for one state (the solved forms of
 // CORA's levelSet), the '<=' and '<' constraints, several constraints.
 //
-// Syntax:   std::optional<PolyZonotope> R = ls.intersect(pZ);
-// Inputs:   pZ - a polynomial zonotope of the dimension of the level set
-// Outputs:  R - a polynomial zonotope that holds the intersection, none if it is empty
+// Syntax:
+//           std::optional<PolyZonotope> R = ls.intersect(pZ);
+//
+// Inputs:
+//           pZ - a polynomial zonotope of the dimension of the level set
+//
+// Outputs:
+//           R - a polynomial zonotope that holds the intersection, none if it is empty
+//
 // See also: tighten_domain, PolyZonotope
+//
 // References:
 //    [1] N. Kochdumper, M. Althoff. "Reachability analysis for hybrid systems with nonlinear guard
 //        sets", HSCC 2020.
-//
-// CORA: contSet/@levelSet/and_.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@levelSet/and_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/level_set/level_set.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
@@ -36,8 +46,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

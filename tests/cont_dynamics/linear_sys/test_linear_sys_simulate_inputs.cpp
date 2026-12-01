@@ -1,13 +1,16 @@
 // test_linear_sys_simulate_inputs - linear_sys simulate and simulate_random with constant inputs:
 //
 // exact against the closed form, one input per trajectory, and the errors
-//
-// CORA: contDynamics/@linearSys/simulate.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@linearSys/simulate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_testing.h"
 #include "cora/global/rng.h"
@@ -20,8 +23,6 @@ using test::check;
 using test::close;
 using test::throws;
 using namespace test::lin;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

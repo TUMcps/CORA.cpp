@@ -1,20 +1,21 @@
 // test_capsule_contains - Capsule contains: points, capsules, zonotopes and boxes
-//
-// CORA: contSet/@capsule/contains_.m
-// PROPERTY: contSet/@capsule/contains_.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@capsule/contains_.m
+// PROPERTY: contSet/@capsule/contains_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "capsule_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

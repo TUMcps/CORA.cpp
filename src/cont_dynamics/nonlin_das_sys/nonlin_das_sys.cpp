@@ -6,20 +6,21 @@
 // expressions on tensors, or over boxes, all entries of a derivative in one pass.
 //
 // See also: cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h, reach.cpp
-//
-// CORA: contDynamics/@nonlinDASys/nonlinDASys.m
-// CORA: contDynamics/@contDynamics/derivatives.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@nonlinDASys/nonlinDASys.m
+// CORA: contDynamics/@contDynamics/derivatives.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 
 #include <mutex>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

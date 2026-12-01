@@ -5,9 +5,12 @@
 // ended by + 0, maximum and minimum as CORALean's, no fused multiply-add); the clipping part is
 // CORA.cpp's exact geometry of convex pieces, counter-clockwise.
 //
-// Syntax:   Piece v = priv_host(P);   bool b = priv_piece_holds(v, x);   Piece c = priv_clip(v, a,
-// b); See also: polygon.h, priv_lean.cpp, priv_clip.cpp, priv_split.cpp
+// Syntax:
+//           Piece v = priv_host(P);   bool b = priv_piece_holds(v, x);   Piece c = priv_clip(v, a,
+//           b);
 //
+// See also: polygon.h, priv_lean.cpp, priv_clip.cpp, priv_split.cpp
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
@@ -15,11 +18,11 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/polygon/polygon.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

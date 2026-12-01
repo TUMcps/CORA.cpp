@@ -1,12 +1,15 @@
 // test_con_zonotope_cart_prod - ConZonotope::cart_prod: the product with a set or a point
-//
-// CORA: contSet/@conZonotope/cartProd_.m
-// PROPERTY: contSet/@conZonotope/cartProd_.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/cartProd_.m
+// PROPERTY: contSet/@conZonotope/cartProd_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 #include "cora/cont_set/registry.h"
@@ -15,8 +18,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

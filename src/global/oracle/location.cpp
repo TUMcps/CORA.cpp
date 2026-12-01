@@ -3,20 +3,27 @@
 // Each method sends the op of the same name with the flow's fields at the top level of the request
 // (A, B, c, U) and reads the answer of the oracle (README, "location. and transition.").
 //
-// Syntax:   auto hits = lean::Location::pot_int(guards, targets, final_loc, R);
-// Inputs:   see location.h
-// Outputs:  see location.h
-// See also: request.h
+// Syntax:
+//           auto hits = lean::Location::pot_int(guards, targets, final_loc, R);
 //
-// CORA.cpp only: the wrapper of the oracle, CORA has no such class
+// Inputs:
+//           see location.h
+//
+// Outputs:
+//           see location.h
+//
+// See also: request.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/global/oracle/location.h"
+// CORA.cpp only: the wrapper of the oracle, CORA has no such class
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/oracle/location.h"
 
 namespace cora::lean {
 

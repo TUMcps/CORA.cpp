@@ -3,17 +3,26 @@
 // The ball of radius r plus the cylinder over the (n-1)-ball of length 2 |g|; 0 for the empty
 // capsule.
 //
-// Syntax:   vol = C.volume();
-// Inputs:   -
-// Outputs:  vol - the volume, (...)
-// See also: radius
+// Syntax:
+//           vol = C.volume();
 //
-// CORA: contSet/@capsule/volume_.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           -
+//
+// Outputs:
+//           vol - the volume, (...)
+//
+// See also: radius
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@capsule/volume_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
@@ -21,8 +30,6 @@
 
 #include <cmath>
 #include <numbers>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -7,21 +7,22 @@
 // dtype nearest they are CORA's, bit for bit. The oracle's plain `interval.sign` and
 // `interval.supportFunc` are other definitions (the first is 0 below a positive box, the second a
 // maximum per coordinate), and are not compared here.
-//
-// ORACLE: contSet/@interval/sign.m
-// ORACLE: contSet/@interval/supportFunc_.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       21-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@interval/sign.m
+// ORACLE: contSet/@interval/supportFunc_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -4,26 +4,33 @@
 // runs with that output held constant (and the external input of the run); the solver is the
 // plant's fixed-step Runge-Kutta, sampled every time_step, the last step of a period shortened.
 //
-// Syntax:   x = sys.simulate(x0, u, t_final, time_step);
-// Inputs:   x0 - the start points, rows (N, n)
+// Syntax:
+//           x = sys.simulate(x0, u, t_final, time_step);
+//
+// Inputs:
+//           x0 - the start points, rows (N, n)
 //           u - the external input per run, (N, n_ext) or a vector (n_ext); none without any
 //           t_final - the horizon
 //           time_step - the sampling
-// Outputs:  x - x[k] holds the N states (N, n) at time[k]
-// See also: simulate_random, reach
 //
-// CORA: contDynamics/@neurNetContrSys/simulate.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+// Outputs:
+//           x - x[k] holds the N states (N, n) at time[k]
+//
+// See also: simulate_random, reach
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   21-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contDynamics/@neurNetContrSys/simulate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

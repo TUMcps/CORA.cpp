@@ -1,21 +1,27 @@
 """check_format - the whitespace rules of the tracked text files, and that the workflows parse.
 
-Syntax:   python scripts/ci/check_format.py
-Checks:   no trailing whitespace, no carriage returns, no tabs in YAML, a final newline, and every
-          .github/workflows/*.yml is valid YAML (when PyYAML is installed).
-Exit code: 0 if all hold, else 1, with file:line and what is wrong.
+Syntax:
+          python scripts/ci/check_format.py
 
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
+Checks:
+          no trailing whitespace, no carriage returns, no tabs in YAML, a final newline, and every
+          .github/workflows/*.yml is valid YAML (when PyYAML is installed).
+
+Exit code:
+          0 if all hold, else 1, with file:line and what is wrong.
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import os
 import subprocess
 import sys
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main():
     found = []

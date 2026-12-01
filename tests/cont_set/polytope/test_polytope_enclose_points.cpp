@@ -1,23 +1,23 @@
 // test_polytope_enclose_points - Polytope::enclose_points: the hull of a cloud of points
 //
-// CORA: contSet/@polytope/enclosePoints.m
-// PROPERTY: contSet/@polytope/enclosePoints.m
-//
 // Property: the vertices are the extreme points of the cloud, and every point is inside
-//
-// CORA authors: Niklas Kochdumper, Victor Gassmann
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Victor Gassmann
+// CORA: contSet/@polytope/enclosePoints.m
+// PROPERTY: contSet/@polytope/enclosePoints.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

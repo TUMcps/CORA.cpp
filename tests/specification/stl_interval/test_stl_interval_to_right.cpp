@@ -1,11 +1,14 @@
 // test_stl_interval_to_right - the times after the interval
-//
-// CORA: specification/@stlInterval/toRight.m
-// CORA authors: Florian Lercher
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Florian Lercher
+// CORA: specification/@stlInterval/toRight.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/settings.h"
 #include "cora/specification/stl_interval.h"
@@ -14,8 +17,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

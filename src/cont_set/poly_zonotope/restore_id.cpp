@@ -4,24 +4,31 @@
 // set does not change. CORA adds an identifier that is repeated in ids once per repetition, here
 // repeated identifiers are refused.
 //
-// Syntax:   S = pZ.restore_id(ids);
-// Inputs:   ids - the identifiers that the result must have, distinct
-// Outputs:  S - the same set over the identifiers of pZ followed by the missing ones
-// See also: rm_id, replace_id
+// Syntax:
+//           S = pZ.restore_id(ids);
 //
-// CORA: contSet/@polyZonotope/restoreId.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           ids - the identifiers that the result must have, distinct
+//
+// Outputs:
+//           S - the same set over the identifiers of pZ followed by the missing ones
+//
+// See also: rm_id, replace_id
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/restoreId.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
 #include <set>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

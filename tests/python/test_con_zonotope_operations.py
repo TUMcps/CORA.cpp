@@ -1,11 +1,12 @@
 """test_con_zonotope_operations - ConZonotope in Python: support function, vertices, sampling and conversions.
-
-CORA authors: Dmitry Grebenyuk, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-Written:       06-November-2026
-Last update:   19-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Written:       06-November-2026
+# Last update:   19-November-2026
+# Reviewed:      ---
+
+# CORA authors: Dmitry Grebenyuk, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
 # CORA: contSet/@conZonotope/dim.m
 # CORA: contSet/@conZonotope/generateRandom.m
 # CORA: contSet/@conZonotope/generators.m
@@ -16,13 +17,13 @@ Reviewed:      ---
 # CORA: contSet/@conZonotope/zonoBundle.m
 # CORA: contSet/@conZonotope/zonotope.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class ConZonotopeOperations(unittest.TestCase):
     def setUp(self):

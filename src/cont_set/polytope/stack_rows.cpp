@@ -4,23 +4,30 @@
 // row dropped or merged (intersect returns P itself when P2 is R^n). A polytope in vertex form is
 // converted by constraints first (not a batch). Empty where either set is flagged empty.
 //
-// Syntax:   Pres = P.stack_rows(P2);
-// Inputs:   P, P2 - polytopes of one dimension and batch shape
-// Outputs:  Pres - the intersection of P and P2, in halfspace form
-// See also: intersect, pad_left, pad_right
+// Syntax:
+//           Pres = P.stack_rows(P2);
 //
-// CORA.cpp only: CORALean's HPolytope.stackRows, the factor rows of a constrained zonotope
+// Inputs:
+//           P, P2 - polytopes of one dimension and batch shape
+//
+// Outputs:
+//           Pres - the intersection of P and P2, in halfspace form
+//
+// See also: intersect, pad_left, pad_right
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORALean's HPolytope.stackRows, the factor rows of a constrained zonotope
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/polytope/private/priv.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

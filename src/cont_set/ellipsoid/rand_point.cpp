@@ -3,26 +3,33 @@
 // On the range of Q: q + G u for the factor G (n, r) and u uniform in the r-ball ("standard",
 // "uniform") or on its sphere ("extreme"). A point repeats its center. Not a batch.
 //
-// Syntax:   p = E.rand_point(N, rng);   p = E.rand_point(N, rng, type);
-// Inputs:   N - the number of points
+// Syntax:
+//           p = E.rand_point(N, rng);   p = E.rand_point(N, rng, type);
+//
+// Inputs:
+//           N - the number of points
 //           rng - the generator of the random numbers
 //           type - "standard" (default), "uniform" or "extreme"
-// Outputs:  p - the points as rows (N, n)
-// See also: Zonotope::rand_point
 //
-// CORA: contSet/@ellipsoid/randPoint_.m
-// CORA authors: Victor Gassmann
+// Outputs:
+//           p - the points as rows (N, n)
+//
+// See also: Zonotope::rand_point
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/randPoint_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "cora/global/rng.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

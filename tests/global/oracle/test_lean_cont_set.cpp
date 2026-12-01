@@ -6,7 +6,12 @@
 // give the same numbers as the class's own. The oracle has no `zonotope.minkDiff`: the property
 // tests of tests/cont_set/cont_set cover it. `zonotope.enlarge`, `zonotope.minus` and the two
 // `projectOnHyperplane` come with the oracles of batch 5; an older oracle skips them.
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Written:       03-November-2026
+// Last update:   19-November-2026
+// Reviewed:      ---
+
 // ORACLE: contSet/@contSet/center.m
 // ORACLE: contSet/@zonotope/center.m
 // ORACLE: contSet/@interval/contains_.m
@@ -32,10 +37,8 @@
 // ORACLE: contSet/@contSet/uminus.m
 // ORACLE: contSet/@contSet/uplus.m
 // ORACLE: contSet/@contSet/times.m
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-// Written:       03-November-2026
-// Last update:   19-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/interval/interval.h"
@@ -50,8 +53,6 @@ using namespace cora;
 
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

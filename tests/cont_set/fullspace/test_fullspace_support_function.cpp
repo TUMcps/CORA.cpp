@@ -1,12 +1,15 @@
 // test_fullspace_support_function - fullspace support_function: Inf along every nonzero direction
-//
-// CORA: contSet/@fullspace/supportFunc_.m
-// PROPERTY: contSet/@fullspace/supportFunc_.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   04-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@fullspace/supportFunc_.m
+// PROPERTY: contSet/@fullspace/supportFunc_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/fullspace/fullspace.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -16,8 +19,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

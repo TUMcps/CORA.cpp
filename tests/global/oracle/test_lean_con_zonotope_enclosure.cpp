@@ -9,7 +9,13 @@
 // oracle's. cubMap sums all N^3 terms in closed form: its hull lies inside the oracle's up to a
 // relative 1e-10. None of these is bit-exact, so there is no ORACLE tag; intersectStrip at a given
 // gain, reduce and split at CORA.cpp's box are, in test_lean_con_zonotope_rescale_split.
-//
+
+// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Written:       04-November-2026
+// Last update:   25-November-2026
+// Reviewed:      ---
+
+// CORA authors: Dmitry Grebenyuk, Matthias Althoff, Mark Wetzlinger, Niklas Kochdumper
 // CORA: contSet/@conZonotope/convHull_.m
 // CORA: contSet/@conZonotope/enclose.m
 // CORA: contSet/@conZonotope/intersectStrip.m
@@ -18,11 +24,8 @@
 // CORA: contSet/@conZonotope/reduce.m
 // CORA: contSet/@conZonotope/quadMap.m
 // CORA: contSet/@conZonotope/split.m
-// CORA authors: Dmitry Grebenyuk, Matthias Althoff, Mark Wetzlinger, Niklas Kochdumper
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
-// Written:       04-November-2026
-// Last update:   25-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/global/oracle/con_zonotope.h"
@@ -34,8 +37,6 @@ using namespace cora;
 
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

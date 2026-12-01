@@ -3,12 +3,15 @@
 // A box [2^-100, 1] misses 0: its dirac is exactly 0. The oracles before batch 5 compare with a
 // margin that rounds away at nearest and answer the other way, so with them the exact mode leaves
 // it out.
-//
-// ORACLE: contSet/@interval/dirac.m
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ORACLE: contSet/@interval/dirac.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
@@ -17,8 +20,6 @@
 #include <cmath>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

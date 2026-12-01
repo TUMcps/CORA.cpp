@@ -1,12 +1,15 @@
 // test_ellipsoid_intersect_strip - Ellipsoid::intersect_strip: an ellipsoid around E and a strip
-//
-// CORA: contSet/@ellipsoid/intersectStrip.m
-// PROPERTY: contSet/@ellipsoid/intersectStrip.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@ellipsoid/intersectStrip.m
+// PROPERTY: contSet/@ellipsoid/intersectStrip.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "ellipsoid_testing.h"
 
@@ -14,8 +17,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -6,12 +6,15 @@
 // of sampled points, the exact F-radius gradient (the reverse pass) is the finite differences',
 // and verify's verdicts agree with a grid. The constructor refuses a source that is not earlier,
 // sizes that do not fit and an output that no layer reads.
-//
-// CORA.cpp only: graph networks (CORA's verify takes a chain of layers).
+
 // Authors:       Claude Opus 5.5
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: graph networks (CORA's verify takes a chain of layers).
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
@@ -22,8 +25,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,18 +1,19 @@
 // test_zono_bundle_generate_random - ZonoBundle::generate_random: a random bundle
-//
-// CORA: contSet/@zonoBundle/generateRandom.m
-// CORA authors: Mark Wetzlinger, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@zonoBundle/generateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "zono_bundle_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

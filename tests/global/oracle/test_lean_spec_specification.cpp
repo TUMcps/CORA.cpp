@@ -5,15 +5,18 @@
 // interval.project and zonotope.project; isequal of two box specifications is the oracle's
 // interval.isequal of the sets where the types and windows agree, and of two logic specifications
 // the oracle's stl.isequal (eq and ne are isequal).
-//
-// ORACLE: specification/@specification/eq.m
-// ORACLE: specification/@specification/isequal.m
-// ORACLE: specification/@specification/ne.m
-// ORACLE: specification/@specification/project.m
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: specification/@specification/eq.m
+// ORACLE: specification/@specification/isequal.m
+// ORACLE: specification/@specification/ne.m
+// ORACLE: specification/@specification/project.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -25,8 +28,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

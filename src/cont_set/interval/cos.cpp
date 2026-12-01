@@ -4,23 +4,31 @@
 // if the shifted upper bound is positive and else the larger cosine of the two bounds. The
 // multiples of 2 pi are computed in floating point and nothing rounds outward, as in CORA.
 //
-// Syntax:   Interval R = I.cos();
-// Inputs:   -
-// Outputs:  R - [-maxcos(I - pi), maxcos(I)]
+// Syntax:
+//           Interval R = I.cos();
+//
+// Inputs:
+//           -
+//
+// Outputs:
+//           R - [-maxcos(I - pi), maxcos(I)]
+//
 // See also: cosh, exp
+//
 // References:
 //    [1] M. Althoff, D. Grebenyuk. "Implementation of interval arithmetic in CORA 2016", ARCH16.
-//
-// CORA: contSet/@interval/cos.m
-// CORA authors: Matthias Althoff, Dmitry Grebenyuk, Adrian Kulmburg
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
+// CORA authors: Matthias Althoff, Dmitry Grebenyuk, Adrian Kulmburg
+// CORA: contSet/@interval/cos.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
 
 namespace cora {
 

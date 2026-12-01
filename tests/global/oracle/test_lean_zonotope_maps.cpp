@@ -2,21 +2,23 @@
 //
 // Zonotope against the CORALean oracle
 //
+// The oracle splits along a generator of Z (CORA.cpp: split(N, max_order) with no reduction) and
+// returns the halves c - g/2 first; CORA's splitLongestGen lists c + g/2 first, so its halves
+// are compared swapped.
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Written:       03-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
 // ORACLE: contSet/@zonotope/origin.m
 // ORACLE: contSet/@zonotope/projectHighDim_.m
 // ORACLE: contSet/@zonotope/representsa_.m
 // ORACLE: contSet/@zonotope/split.m
 // ORACLE: contSet/@zonotope/splitFirstGen.m
 // ORACLE: contSet/@zonotope/splitLongestGen.m
-//
-// The oracle splits along a generator of Z (CORA.cpp: split(N, max_order) with no reduction) and
-// returns the halves c - g/2 first; CORA's splitLongestGen lists c + g/2 first, so its halves
-// are compared swapped.
-//
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-// Written:       03-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
@@ -28,8 +30,6 @@ using namespace cora;
 
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

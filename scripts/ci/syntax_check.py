@@ -1,21 +1,31 @@
 """syntax_check - parse every translation unit of tests/ in a configured build, without compiling it.
 
-Syntax:   python scripts/ci/syntax_check.py <build-dir> [-j N] [--under tests/]
+Syntax:
+          python scripts/ci/syntax_check.py <build-dir> [-j N] [--under tests/]
           python scripts/ci/syntax_check.py <build-dir> --make-pch     precompile libtorch's header, print its path
-Method:   the compile commands of <build-dir>/compile_commands.json for the files under the folder, with
+
+Method:
+          the compile commands of <build-dir>/compile_commands.json for the files under the folder, with
           the output and the dependency files dropped and -fsyntax-only added, run N at a time. A libtorch
           build includes libtorch's headers in every translation unit, so a name that is ambiguous only
           there (detail::) shows up here, in a fraction of the time of a build.
-Pch:      parsing libtorch's headers takes most of the time of a translation unit. --make-pch precompiles
+
+Pch:
+          parsing libtorch's headers takes most of the time of a translation unit. --make-pch precompiles
           <torch/torch.h> with the flags of one test; configuring again with -include <that header> in
           CMAKE_CXX_FLAGS makes every later compile (this check and the build) read the precompiled one.
-Exit code: 0 if all parse, else 1, with the compiler's messages of the first failures.
 
-Authors:       Claude Sonnet 5.5
-Written:       17-November-2026
-Last update:   ---
-Reviewed:      ---
+Exit code:
+          0 if all parse, else 1, with the compiler's messages of the first failures.
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       17-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import concurrent.futures
 import json
@@ -25,8 +35,6 @@ import subprocess
 import sys
 import time
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])

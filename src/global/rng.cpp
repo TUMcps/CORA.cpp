@@ -1,24 +1,31 @@
 // rng - the random numbers: xoshiro256++ streams per chunk, Box-Muller for the normals
 //
-// Syntax:   rng.uniform(out, n, lo, hi);   rng.normal(out, n, scale);
-// Inputs:   out - n doubles to fill
+// Syntax:
+//           rng.uniform(out, n, lo, hi);   rng.normal(out, n, scale);
+//
+// Inputs:
+//           out - n doubles to fill
 //           lo, hi - the range
 //           scale - the standard deviation
-// Outputs:  -
-// See also: rng.h
 //
-// CORA.cpp only: MATLAB supplies rand and randn; the generator is part of the library.
+// Outputs:
+//           -
+//
+// See also: rng.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: MATLAB supplies rand and randn; the generator is part of the library.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/rng.h"
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

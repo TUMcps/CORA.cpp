@@ -5,26 +5,34 @@
 // (CDC 2011, Prop. 2). CORA adds the box of S to every member, which is coarser
 // (docs/cora-differences.md). A box is its zonotope; the empty box makes the sum empty.
 //
-// Syntax:   R = bundle.plus(S);   R = bundle.plus(v);
-// Inputs:   S - a bundle, a zonotope or a box of the dimension of the bundle
+// Syntax:
+//           R = bundle.plus(S);   R = bundle.plus(v);
+//
+// Inputs:
+//           S - a bundle, a zonotope or a box of the dimension of the bundle
 //           v - a point (..., n)
-// Outputs:  R - an enclosure of the sum: the intersection of the pairwise sums
+//
+// Outputs:
+//           R - an enclosure of the sum: the intersection of the pairwise sums
+//
 // See also: linear_map, Zonotope::plus
+//
 // References:
 //    [1] M. Althoff, B. H. Krogh. "Zonotope bundles for the efficient computation of reachable
 //        sets", CDC 2011.
-//
-// CORA: contSet/@zonoBundle/plus.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zono_bundle/private/priv.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/plus.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zono_bundle/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

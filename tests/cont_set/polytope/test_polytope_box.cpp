@@ -1,15 +1,17 @@
 // test_polytope_box - Polytope::box: the polytope of the tightest box
 //
-// CORA: contSet/@polytope/box.m
-// PROPERTY: contSet/@polytope/box.m
-//
 // Property: the result is the polytope of the box of the set, and contains the set
-//
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/box.m
+// PROPERTY: contSet/@polytope/box.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -17,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

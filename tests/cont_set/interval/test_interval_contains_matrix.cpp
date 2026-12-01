@@ -1,19 +1,20 @@
 // test_interval_contains_matrix - Interval contains: whether a matrix is in the set
-//
-// CORA: matrixSet/@intervalMatrix/contains.m
-// PROPERTY: matrixSet/@intervalMatrix/contains.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: matrixSet/@intervalMatrix/contains.m
+// PROPERTY: matrixSet/@intervalMatrix/contains.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/interval_matrix_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

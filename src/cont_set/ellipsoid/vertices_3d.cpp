@@ -3,24 +3,31 @@
 // The image of 200 Fibonacci points of the unit sphere under q + G; their convex hull is the
 // ellipsoid up to the spacing. CORA plots an enclosing zonotope of 100 generators.
 //
-// Syntax:   V = E.vertices_3d();
-// Inputs:   -
-// Outputs:  V - the points, one list per batch member
-// See also: vertices
+// Syntax:
+//           V = E.vertices_3d();
 //
-// CORA: contSet/@ellipsoid/plot3D.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           -
+//
+// Outputs:
+//           V - the points, one list per batch member
+//
+// See also: vertices
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/plot3D.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "global/format.h"
 #include "global/sphere.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

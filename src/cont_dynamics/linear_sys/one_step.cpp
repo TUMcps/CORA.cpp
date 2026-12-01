@@ -5,26 +5,33 @@
 // the time-varying input solution and the two curvatures. A building block of every reach
 // algorithm.
 //
-// Syntax:   OneStep s = sys.one_step(X, U, u, time_step, taylor_terms);
-// Inputs:   X - initial set of the step (zonotope of the dimension of A)
+// Syntax:
+//           OneStep s = sys.one_step(X, U, u, time_step, taylor_terms);
+//
+// Inputs:
+//           X - initial set of the step (zonotope of the dimension of A)
 //           U - input set in the state space, centered (zonotope; the origin for none)
 //           u - constant input in the state space (n)
 //           time_step - step size, positive
 //           taylor_terms - order of the series, at least 1
-// Outputs:  s - time_point (Rtp), time_interval (Rti) and the parts they are made of
-// See also: homogeneous_solution, particular_solution_time_varying, particular_solution_constant
 //
-// CORA: contDynamics/@linearSys/oneStep.m
-// CORA authors: Mark Wetzlinger
+// Outputs:
+//           s - time_point (Rtp), time_interval (Rti) and the parts they are made of
+//
+// See also: homogeneous_solution, particular_solution_time_varying, particular_solution_constant
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv_steps.h"
-#include "global/format.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/oneStep.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv_steps.h"
+#include "global/format.h"
 
 namespace cora {
 

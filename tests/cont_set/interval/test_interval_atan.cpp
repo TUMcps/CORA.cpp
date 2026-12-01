@@ -1,12 +1,15 @@
 // test_interval_atan - interval atan: the arctangent of a box
-//
-// CORA: contSet/@interval/atan.m
-// PROPERTY: contSet/@interval/atan.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/atan.m
+// PROPERTY: contSet/@interval/atan.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/rng.h"
@@ -19,8 +22,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

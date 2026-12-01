@@ -7,22 +7,32 @@
 // without constraints is Error::special_error and an empty one Error::empty_set, as in CORA.
 // CORA's cache of the ranges is not kept. Not a batch.
 //
-// Syntax:   cZres = cz.rescale();   cZres = cz.rescale("iter");
-// Inputs:   method - "exact" (default) or "iter"
-// Outputs:  cZres - the same set with factors in [-1, 1] that take every value of it
+// Syntax:
+//           cZres = cz.rescale();   cZres = cz.rescale("iter");
+//
+// Inputs:
+//           method - "exact" (default) or "iter"
+//
+// Outputs:
+//           cZres - the same set with factors in [-1, 1] that take every value of it
+//
 // See also: quad_map, compact
+//
 // References:
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
-//
-// CORA: contSet/@conZonotope/rescale.m
-// CORA: contSet/@conZonotope/private/priv_ksi_optimizer.m
-// CORA: contSet/@conZonotope/private/priv_ksi_iterative.m
-// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
+
+// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+// CORA: contSet/@conZonotope/rescale.m
+// CORA: contSet/@conZonotope/private/priv_ksi_optimizer.m
+// CORA: contSet/@conZonotope/private/priv_ksi_iterative.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
@@ -31,8 +41,6 @@
 #include <cmath>
 #include <limits>
 #include <tuple>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

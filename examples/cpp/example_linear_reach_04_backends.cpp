@@ -3,14 +3,20 @@
 // The backend is chosen once, with a BackendScope (or CORACPP_BACKEND from outside); every tensor
 // is made on it and everything built from a tensor stays there. Nothing else in the code changes.
 //
-// Syntax:   build/examples/cpp/example_linear_reach_04_backends
-// Outputs:  the last enclosure's box on each backend, and how much the two differ
-// See also: example_linear_reach_06_gpu
+// Syntax:
+//           build/examples/cpp/example_linear_reach_04_backends
 //
+// Outputs:
+//           the last enclosure's box on each backend, and how much the two differ
+//
+// See also: example_linear_reach_06_gpu
+
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 
@@ -22,8 +28,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

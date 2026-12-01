@@ -5,19 +5,28 @@
 // operations on monomials (merge, substitution) run on lhs, the rows as a polynomial zonotope,
 // and the point test is LevelSet::contains of the rows.
 //
-// Syntax:   PolyLevelSet P(A, b, R, p);   Q = P.cart_prod(P2);   Q = P.get_subset(k, cen, rad);
-// Inputs:   A - (m, q) coefficients
+// Syntax:
+//           PolyLevelSet P(A, b, R, p);   Q = P.cart_prod(P2);   Q = P.get_subset(k, cen, rad);
+//
+// Inputs:
+//           A - (m, q) coefficients
 //           b - (m) right-hand side
 //           R - exponents
 //           p - the factors
-// Outputs:  the constraint system
-// See also: poly_level_set.h, con_poly_zono.h
 //
-// CORA.cpp only: CORALean's PolyLevelSet and its operations (Float/Operations of PolyLevelSet)
+// Outputs:
+//           the constraint system
+//
+// See also: poly_level_set.h, con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: CORALean's PolyLevelSet and its operations (Float/Operations of PolyLevelSet)
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/poly_level_set/poly_level_set.h"
 #include "cont_set/poly_zonotope/private/priv.h"
@@ -27,8 +36,6 @@
 #include <cstdint>
 #include <string>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

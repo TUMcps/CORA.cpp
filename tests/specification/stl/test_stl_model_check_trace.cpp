@@ -1,11 +1,14 @@
 // test_stl_model_check_trace - whether a sampled trace satisfies a formula
-//
-// CORA: specification/@stl/modelCheckTrace.m
-// CORA authors: Niklas Kochdumper, Benedikt Seidl
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Benedikt Seidl
+// CORA: specification/@stl/modelCheckTrace.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/settings.h"
 #include "cora/specification/stl.h"
@@ -16,8 +19,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

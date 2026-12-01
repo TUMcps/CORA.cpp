@@ -3,22 +3,27 @@
 Operators as in NumPy: A @ Z maps the zonotope, and print(Z) shows it. A plain plot(Z) takes the
 next color of CORA's order, so every copy has its own (blue, red, yellow, ...).
 
-Syntax:   PYTHONPATH=build python examples/python/example_zonotope_01.py [--save FILE]
-Outputs:  the matrix and the zonotope as text, and the figure
-See also: example_zonotope_01 of the C++ examples, example_linear_reach_01_5dim
+Syntax:
+          PYTHONPATH=build python examples/python/example_zonotope_01.py [--save FILE]
 
-Authors:       Claude Sonnet 5.5
-Written:       29-September-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the matrix and the zonotope as text, and the figure
+
+See also: example_zonotope_01 of the C++ examples, example_linear_reach_01_5dim
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       29-September-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 
 import matplotlib.pyplot as plt
 from cora import Tensor, Zonotope, plot, set_default_backend
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--save", metavar="FILE", help="write the figure instead of showing it")

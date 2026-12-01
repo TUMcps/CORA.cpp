@@ -1,20 +1,23 @@
 // error - the identifiers of cora::Error, its one raise, and the warning hook
 //
-// Syntax:   detail::raise(Error::wrong_value, "...");   warn("CORA:deprecated", "...");
-// See also: cora/global/error.h
+// Syntax:
+//           detail::raise(Error::wrong_value, "...");   warn("CORA:deprecated", "...");
 //
-// CORA.cpp only: MATLAB's error and warning identifiers are raised through this hook.
+// See also: cora/global/error.h
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   06-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: MATLAB's error and warning identifiers are raised through this hook.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/error.h"
 
 #include <iostream>
 #include <mutex>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

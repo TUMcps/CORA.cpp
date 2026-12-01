@@ -3,22 +3,29 @@
 // The first level set holds the '==' constraints, the second the others, each in its order.
 // A part without constraints is none (CORA: []).
 //
-// Syntax:   auto [eq, ineq] = ls.split_equality();
-// Inputs:   -
-// Outputs:  eq, ineq - the two parts
-// See also: complement
+// Syntax:
+//           auto [eq, ineq] = ls.split_equality();
 //
-// CORA: contSet/@levelSet/splitEquality.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           eq, ineq - the two parts
+//
+// See also: complement
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/level_set/level_set.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@levelSet/splitEquality.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/level_set/level_set.h"
+#include "global/format.h"
 
 namespace cora {
 

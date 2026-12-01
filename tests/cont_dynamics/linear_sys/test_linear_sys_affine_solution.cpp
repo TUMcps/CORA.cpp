@@ -1,21 +1,22 @@
 // test_linear_sys_affine_solution - the homogeneous solution plus a constant input
 //
 // The end of the step adds the input, and the enclosure holds the trajectories.
-//
-// CORA: contDynamics/@linearSys/affineSolution.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/affineSolution.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_steps_testing.h"
 
 using namespace cora;
 using namespace test::steps;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

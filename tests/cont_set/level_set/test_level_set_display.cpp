@@ -1,18 +1,19 @@
 // test_level_set_display - LevelSet display: the text of a level set
-//
-// CORA: contSet/@levelSet/display.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@levelSet/display.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "level_set_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

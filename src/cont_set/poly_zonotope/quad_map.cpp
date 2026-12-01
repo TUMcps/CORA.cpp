@@ -5,25 +5,32 @@
 // one goes to the center. The independent part IR is enclosed by the quadratic maps of the
 // zonotopes R = (0, GI) and D = zonotope of the dependent part: map(R) + map(D, R) + map(R, D).
 //
-// Syntax:   S = pZ.quad_map(Q);
-// Inputs:   Q - the n_out matrices Q_i (n, n)
-// Outputs:  S - the image, of the dimension n_out
-// See also: zonotope
+// Syntax:
+//           S = pZ.quad_map(Q);
 //
-// CORA: contSet/@polyZonotope/quadMap.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           Q - the n_out matrices Q_i (n, n)
+//
+// Outputs:
+//           S - the image, of the dimension n_out
+//
+// See also: zonotope
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/quadMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "cora/global/rng.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

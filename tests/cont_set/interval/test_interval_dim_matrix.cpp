@@ -1,19 +1,20 @@
 // test_interval_dim_matrix - Interval dim(rc): the number of rows and columns of an interval matrix
-//
-// CORA: matrixSet/@intervalMatrix/dim.m
-// PROPERTY: matrixSet/@intervalMatrix/dim.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: matrixSet/@intervalMatrix/dim.m
+// PROPERTY: matrixSet/@intervalMatrix/dim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/interval_matrix_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

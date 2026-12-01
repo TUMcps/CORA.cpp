@@ -1,10 +1,13 @@
 """test_run_instance - the verify options of a VNN-COMP instance run (scripts/vnncomp/run_instance.py)
-
-Authors:       Claude Opus 5.5
-Written:       23-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       23-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import importlib.util
 import os
 import unittest
@@ -12,8 +15,6 @@ from unittest import mock
 
 import cora
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 # run_instance imports cora.nn_verify, which needs torch
 try:

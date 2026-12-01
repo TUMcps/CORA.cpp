@@ -7,26 +7,35 @@
 // Immutable: every operation returns a new set. The empty members are flagged in empty_mask(), as
 // for every set; empty(n) is such a set.
 //
-// Syntax:     Capsule C(c, g, r);   Capsule C(c);   Capsule C(I);   Capsule C(Z);
-//             Capsule::empty(n);   Capsule::origin(n);   Capsule::stack({C1, C2});
-// Operators:  M * C (linear_map)
-// Operations: constructors (capsule.cpp), empty, origin, stack, enclose_points, center, interval,
-//             is_bounded, is_full_dim (the ContSet entries), isequal, contains, is_intersecting,
-//             convex_hull, enclose, linear_map, lift, plus, ball_radius, volume, representsa,
-//             zonotope, ellipsoid, polytope, generate_random, isnan, support_function, rand_point,
-//             project, vertices, vertices_3d, reduce, display (one file each). dim is ContSet's.
-// See also:   cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
+// Syntax:
+//           Capsule C(c, g, r);   Capsule C(c);   Capsule C(I);   Capsule C(Z);
+//           Capsule::empty(n);   Capsule::origin(n);   Capsule::stack({C1, C2});
 //
-// CORA: contSet/@capsule/capsule.m
-// CORA: contSet/@capsule/dim.m
-// CORA: contSet/@capsule/isnan.m
-// CORA authors: Matthias Althoff
+// Operators:
+//           M * C (linear_map)
+//
+// Operations:
+//           constructors (capsule.cpp), empty, origin, stack, enclose_points, center, interval,
+//           is_bounded, is_full_dim (the ContSet entries), isequal, contains, is_intersecting,
+//           convex_hull, enclose, linear_map, lift, plus, ball_radius, volume, representsa,
+//           zonotope, ellipsoid, polytope, generate_random, isnan, support_function, rand_point,
+//           project, vertices, vertices_3d, reduce, display (one file each). dim is ContSet's.
+//
+// See also: cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@capsule/capsule.m
+// CORA: contSet/@capsule/dim.m
+// CORA: contSet/@capsule/isnan.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
@@ -36,8 +45,6 @@
 #include <optional>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

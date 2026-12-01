@@ -6,29 +6,37 @@
 // (..., N, n). Immutable. center() is CORA's center (a point inside the set), c() the stored
 // offset; empty if the constraints have no solution in the box.
 //
-// Syntax:     ConZonotope cz(c, G, A, b);   ConZonotope cz(Z);   ConZonotope::empty(n);
-// Operations: constructors (con_zonotope.cpp), empty, center, interval, is_bounded, is_full_dim,
-//             compact, cart_prod, intersect, con_intersect, enclose, convex_hull, cubic_map,
-//             intersect_strip, contains, approximate_bounds, display, origin, plus, linear_map,
-//             lift, reduce, quad_map, rescale, representsa, isequal, is_intersecting, split, unite,
-//             mink_diff, project, support_function, vertices, rand_point, zonotope,
-//             zono_bundle, polytope, generate_random, cut, interval_tight, interval_cert (one file
-//             each).
-// See also:   cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
+// Syntax:
+//           ConZonotope cz(c, G, A, b);   ConZonotope cz(Z);   ConZonotope::empty(n);
+//
+// Operations:
+//           constructors (con_zonotope.cpp), empty, center, interval, is_bounded, is_full_dim,
+//           compact, cart_prod, intersect, con_intersect, enclose, convex_hull, cubic_map,
+//           intersect_strip, contains, approximate_bounds, display, origin, plus, linear_map,
+//           lift, reduce, quad_map, rescale, representsa, isequal, is_intersecting, split, unite,
+//           mink_diff, project, support_function, vertices, rand_point, zonotope,
+//           zono_bundle, polytope, generate_random, cut, interval_tight, interval_cert (one file
+//           each).
+//
+// See also: cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
+//
 // References:
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
-//
-// CORA: contSet/@conZonotope/conZonotope.m
-// CORA: contSet/@conZonotope/dim.m
-// CORA: contSet/@conZonotope/generators.m
-// CORA authors: Dmitry Grebenyuk, Mark Wetzlinger, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
 
+// CORA authors: Dmitry Grebenyuk, Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@conZonotope/conZonotope.m
+// CORA: contSet/@conZonotope/dim.m
+// CORA: contSet/@conZonotope/generators.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
@@ -40,8 +48,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

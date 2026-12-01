@@ -4,23 +4,30 @@
 // centroid of the polyshape). Without area, the mean of the vertices; NaN for no vertex.
 // CORALean has no float centroid.
 //
-// Syntax:   Tensor c = pgon.center();
-// Inputs:   -
-// Outputs:  c - the centroid (2)
-// See also: volume, interval
+// Syntax:
+//           Tensor c = pgon.center();
 //
-// CORA: contSet/@polygon/center.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           c - the centroid (2)
+//
+// See also: volume, interval
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polygon/center.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/polygon/private/priv.h"
 #include "cora/cont_set/polygon/polygon.h"
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

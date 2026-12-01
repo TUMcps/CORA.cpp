@@ -1,16 +1,19 @@
 // test_specification_lists - add, is_empty, project, isequal of specifications
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       24-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
 // CORA: specification/@specification/add.m
 // CORA: specification/@specification/isempty.m
 // CORA: specification/@specification/project.m
 // CORA: specification/@specification/isequal.m
 // CORA: specification/@specification/eq.m
 // CORA: specification/@specification/ne.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
-// Authors:       Claude Sonnet 5.5
-// Written:       24-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/polytope/polytope.h"
@@ -21,8 +24,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

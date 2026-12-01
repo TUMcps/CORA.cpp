@@ -1,11 +1,14 @@
 // test_interval_less_equal - interval less_equal: whether a box lies in another (CORA's le)
-//
-// CORA: contSet/@interval/le.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/le.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "testing.h"
@@ -13,8 +16,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

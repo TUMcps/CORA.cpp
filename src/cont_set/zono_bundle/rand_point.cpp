@@ -3,25 +3,32 @@
 // Random points of the constrained zonotope of the bundle: "standard" mixes its vertices, "extreme"
 // takes support points of random directions. Not a batch.
 //
-// Syntax:   P = bundle.rand_point(N, rng);   P = bundle.rand_point(N, rng, "extreme");
-// Inputs:   N - number of points
+// Syntax:
+//           P = bundle.rand_point(N, rng);   P = bundle.rand_point(N, rng, "extreme");
+//
+// Inputs:
+//           N - number of points
 //           rng - random numbers
 //           type - "standard" or "extreme"
-// Outputs:  P - points as rows (N, n)
-// See also: con_zonotope, ConZonotope::rand_point
 //
-// CORA: contSet/@zonoBundle/randPoint_.m
-// CORA authors: Matthias Althoff
+// Outputs:
+//           P - points as rows (N, n)
+//
+// See also: con_zonotope, ConZonotope::rand_point
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/randPoint_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/cont_set/private/priv_rand_point.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

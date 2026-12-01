@@ -3,22 +3,29 @@
 // The box is one axis-aligned generator per coordinate that bounds the rest. A batch reduces member
 // by member.
 //
-// Syntax:   Tensor Gred = priv_girard_generators(G, keep);
-// Inputs:   G - generators (..., m, r), one per row
-//           keep - how many stay, 0 <= keep <= m
-// Outputs:  Gred - the keep generators of the largest Girard score ||g||_1 - ||g||_inf, then a box
-// See also: Zonotope::reduce, ConZonotope::reduce
+// Syntax:
+//           Tensor Gred = priv_girard_generators(G, keep);
 //
-// CORA: contSet/@zonotope/private/priv_reduceGirard.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           G - generators (..., m, r), one per row
+//           keep - how many stay, 0 <= keep <= m
+//
+// Outputs:
+//           Gred - the keep generators of the largest Girard score ||g||_1 - ||g||_inf, then a box
+//
+// See also: Zonotope::reduce, ConZonotope::reduce
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zonotope/private/priv.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/private/priv_reduceGirard.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zonotope/private/priv.h"
 
 namespace cora {
 

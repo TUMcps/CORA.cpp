@@ -5,23 +5,27 @@
 // options.kappa over the noise's ramp-up. The backward pass is autograd's through the midpoint and
 // the radius (the sign of W), or CORA's backpropIntervalBatch (custom_backward).
 //
-// Syntax:   auto loss = priv_gowal_loss(GowalOptions{});   LossValue v = (*loss)(net, x, t);
+// Syntax:
+//           auto loss = priv_gowal_loss(GowalOptions{});   LossValue v = (*loss)(net, x, t);
+//
 // See also: cora/nn/train/loss.h, priv_loss_common.h
+//
 // References:
 //    [1] S. Gowal et al. "Scalable verified training for provably robust image classification",
 //        ICCV 2019.
-//
-// CORA: nn/@neuralNetwork/train.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "nn/train/private/priv_loss_common.h"
-#include "nn/train/private/priv_losses.h"
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/train.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "nn/train/private/priv_loss_common.h"
+#include "nn/train/private/priv_losses.h"
 
 namespace cora {
 

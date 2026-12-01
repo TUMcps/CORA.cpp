@@ -7,25 +7,32 @@
 // center. The halves cover the set; they are CORA's splitDepFactor with the default polyOrd (the
 // highest exponent of the factor), whose extra factor does not occur then.
 //
-// Syntax:   [S1, S2] = S.split_dep_factor(id);
-// Inputs:   id - the identifier of the factor, one of ids()
-// Outputs:  S1, S2 - the halves, with the identifiers of S
-// See also: split_longest_gen
+// Syntax:
+//           [S1, S2] = S.split_dep_factor(id);
 //
-// CORA: contSet/@polyZonotope/splitDepFactor.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           id - the identifier of the factor, one of ids()
+//
+// Outputs:
+//           S1, S2 - the halves, with the identifiers of S
+//
+// See also: split_longest_gen
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/splitDepFactor.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,20 +1,21 @@
 // test_zonotope_transpose - matrix zonotope transpose: the transposed matrices
-//
-// CORA: matrixSet/@matZonotope/transpose.m
-// PROPERTY: matrixSet/@matZonotope/transpose.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: matrixSet/@matZonotope/transpose.m
+// PROPERTY: matrixSet/@matZonotope/transpose.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/matrix_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

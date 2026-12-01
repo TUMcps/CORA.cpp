@@ -4,14 +4,17 @@
 // the outputs of a nearby run differ from the nominal ones by C dx0 + sum D du to second order
 // (random perturbations, fixed seed, the error falls by four when they halve); a linear system
 // written as a nonlinearSysDT has the GO model of linearSysDT; wrong arguments are refused.
-//
-// CORA: contDynamics/@nonlinearSysDT/computeGO.m
-// PROPERTY: contDynamics/@nonlinearSysDT/computeGO.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@nonlinearSysDT/computeGO.m
+// PROPERTY: contDynamics/@nonlinearSysDT/computeGO.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys_dt/conform_testing.h"
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
@@ -22,8 +25,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

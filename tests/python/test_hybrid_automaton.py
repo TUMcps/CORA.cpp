@@ -1,11 +1,12 @@
 """test_hybrid_automaton - the hybrid automaton classes in Python: a bouncing ball through the bindings.
-
-CORA authors: Mark Wetzlinger, Matthias Althoff, Niklas Kochdumper, Stefan Liu, Viktor Kotsev
-Authors:       Claude Opus 5.5
-Written:       09-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       09-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Mark Wetzlinger, Matthias Althoff, Niklas Kochdumper, Stefan Liu, Viktor Kotsev
 # CORA: hybridDynamics/@linearReset/linearReset.m
 # CORA: hybridDynamics/@linearReset/evaluate.m
 # CORA: hybridDynamics/@transition/transition.m
@@ -22,14 +23,14 @@ Reviewed:      ---
 # CORA: hybridDynamics/@location/checkFlow.m
 # CORA: contSet/@polytope/and_.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import math
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class HybridAutomaton(unittest.TestCase):
     def setUp(self):

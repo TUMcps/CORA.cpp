@@ -5,29 +5,37 @@
 // never with a copy of them. Immutable: every operation returns a new set. A bundle has at least
 // one member.
 //
-// Syntax:     ZonoBundle bundle({Z1, Z2});   ZonoBundle E = ZonoBundle::empty(n);   ConZonotope cz
-// = bundle.con_zonotope(); Operations: constructor (zono_bundle.cpp), empty, con_zonotope, center,
-// interval, is_bounded,
-//             is_full_dim, intersect, cart_prod, enclose, contains, is_intersecting, isequal, lift,
-//             enlarge (ContSet), display, origin, from, zonotope, polytope, linear_map, plus,
-//             quad_map, reduce, replace, representsa, split, unite, support_function, vertices,
-//             rand_point, project, generate_random (one file each)
-// Not ported: conPolyZono (needs ConPolyZono), convHull_, volume_, encloseTight, shrink and
-//             reduceCombined (not yet: through Polytope's vertices and volume, and "methC")
-// See also:   cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
+// Syntax:
+//           ZonoBundle bundle({Z1, Z2});   ZonoBundle E = ZonoBundle::empty(n);   ConZonotope cz
+//           = bundle.con_zonotope(); Operations: constructor (zono_bundle.cpp), empty, con_zonotope, center,
+//           interval, is_bounded,
+//           is_full_dim, intersect, cart_prod, enclose, contains, is_intersecting, isequal, lift,
+//           enlarge (ContSet), display, origin, from, zonotope, polytope, linear_map, plus,
+//           quad_map, reduce, replace, representsa, split, unite, support_function, vertices,
+//           rand_point, project, generate_random (one file each)
+//
+// Not ported:
+//           conPolyZono (needs ConPolyZono), convHull_, volume_, encloseTight, shrink and
+//           reduceCombined (not yet: through Polytope's vertices and volume, and "methC")
+//
+// See also: cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
+//
 // References:
 //    [1] M. Althoff, B. H. Krogh. "Zonotope bundles for the efficient computation of reachable
 //        sets", CDC 2011.
-//
-// CORA: contSet/@zonoBundle/zonoBundle.m
-// CORA: contSet/@zonoBundle/dim.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/zonoBundle.m
+// CORA: contSet/@zonoBundle/dim.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
@@ -38,8 +46,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

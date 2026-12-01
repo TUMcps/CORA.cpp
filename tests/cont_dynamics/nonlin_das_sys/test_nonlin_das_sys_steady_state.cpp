@@ -1,21 +1,22 @@
 // test_nonlin_das_sys_steady_state - nonlinDASys steadyState: Newton on the stacked system (f, g)
 //
 // x' = -x + y, 0 = y - x/2 - u at u = 0.5 has the steady state (1, 1): f = 0 and g = 0 there.
-//
-// CORA: contDynamics/@nonlinDASys/steadyState.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@nonlinDASys/steadyState.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

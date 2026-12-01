@@ -3,22 +3,29 @@
 // CORA's constructor intervalMatrix(C, D) takes the center and the delta, not the bounds; an
 // Interval of matrix bounds is the interval matrix itself (CORA's intervalMatrix of an interval).
 //
-// Syntax:   Interval A = Interval::from_center_delta(C, D);
-// Inputs:   C, D - center and delta, matrices (..., rows, cols) of one shape
-// Outputs:  A - the interval matrix [C - |D|, C + |D|]
-// See also: interval_matrix
+// Syntax:
+//           Interval A = Interval::from_center_delta(C, D);
 //
-// CORA: matrixSet/@intervalMatrix/intervalMatrix.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+// Inputs:
+//           C, D - center and delta, matrices (..., rows, cols) of one shape
+//
+// Outputs:
+//           A - the interval matrix [C - |D|, C + |D|]
+//
+// See also: interval_matrix
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: matrixSet/@intervalMatrix/intervalMatrix.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
+#include "global/format.h"
 
 namespace cora {
 

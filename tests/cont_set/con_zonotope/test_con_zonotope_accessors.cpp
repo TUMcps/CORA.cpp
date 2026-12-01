@@ -1,20 +1,21 @@
 // test_con_zonotope_accessors - ConZonotope: the dimension and the generators
-//
-// CORA: contSet/@conZonotope/dim.m
-// CORA: contSet/@conZonotope/generators.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@conZonotope/dim.m
+// CORA: contSet/@conZonotope/generators.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

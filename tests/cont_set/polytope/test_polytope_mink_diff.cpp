@@ -1,16 +1,18 @@
 // test_polytope_mink_diff - Polytope::mink_diff: with a set or a point
 //
-// CORA: contSet/@polytope/minkDiff.m
-// CORA: contSet/@polytope/private/priv_minkDiff.m
-// PROPERTY: contSet/@polytope/minkDiff.m
-//
 // Property: the difference plus S lies in P, and every point that does so is in the difference
-//
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/minkDiff.m
+// CORA: contSet/@polytope/private/priv_minkDiff.m
+// PROPERTY: contSet/@polytope/minkDiff.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -18,8 +20,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

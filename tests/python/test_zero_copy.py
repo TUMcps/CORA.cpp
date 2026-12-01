@@ -4,20 +4,21 @@ A C-contiguous float64 (or float32) array becomes an Eigen tensor over its own m
 goes back as a numpy array over the tensor's memory: a set built from G hands G's memory back. Only
 an array that is not C-contiguous, or of another dtype, is copied. The benchmark times the round
 trip of a 1000 x 1000 array against one copy of it.
-
-Authors:       Tobias Ladner
-Written:       03-November-2026
-Last update:   18-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner
+# Written:       03-November-2026
+# Last update:   18-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import time
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 try:
     import torch

@@ -2,12 +2,15 @@
 //
 // The oracle's `zonoBundle.quadMapCora` maps each member by the quadratic map of CORA (the one
 // that Zonotope::quad_map is compared with); the result is the bundle of the mapped members.
-//
-// ORACLE: contSet/@zonoBundle/quadMap.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       21-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@zonoBundle/quadMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/global/oracle/zono_bundle.h"
@@ -15,8 +18,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

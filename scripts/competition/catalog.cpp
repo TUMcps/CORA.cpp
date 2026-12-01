@@ -1,15 +1,15 @@
 // catalog - the parameters of one catalog instance, read from its JSON
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "catalog.h"
 
 #include "json.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::comp {
 

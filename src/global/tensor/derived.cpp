@@ -6,12 +6,15 @@
 // the signs of factors) are taken on detached values, so gradients flow through the values only.
 //
 // See also: derived.h, tensor.cpp, fused.cpp, docs/tensor.md
-//
-// CORA.cpp only: Tensor replaces MATLAB's matrices.
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: Tensor replaces MATLAB's matrices.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/tensor/derived.h"
 #include "cora/global/error.h"
@@ -21,8 +24,6 @@
 #include <cmath>
 #include <limits>
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

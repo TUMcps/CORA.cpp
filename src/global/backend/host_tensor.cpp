@@ -6,12 +6,15 @@
 // svd, eigh, cholesky) have no CORALean counterpart: they are Eigen's, matrix by matrix.
 //
 // See also: host_tensor.h, eigen.cpp, lean.cpp
-//
-// CORA.cpp only: the backends of Tensor replace MATLAB's matrices.
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: the backends of Tensor replace MATLAB's matrices.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/backend/host_tensor.h"
 
@@ -23,8 +26,6 @@
 #include <vector>
 
 #include <Eigen/Dense>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::host {
 

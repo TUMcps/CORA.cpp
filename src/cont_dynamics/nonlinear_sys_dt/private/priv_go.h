@@ -3,22 +3,25 @@
 // compute_go and conform share it: conform adds the disturbance w to the next state and the noise
 // v to the output, which enter the linearization as the identity.
 //
-// Syntax:   GOModel G = priv_go_linearized(sys, x0, u, K, r, s);
-// See also: nonlinear_sys_dt/compute_go.cpp, nonlinear_sys_dt/conform.cpp
+// Syntax:
+//           GOModel G = priv_go_linearized(sys, x0, u, K, r, s);
 //
-// CORA.cpp only: the declaration of the run behind CORA's computeGO.
+// See also: nonlinear_sys_dt/compute_go.cpp, nonlinear_sys_dt/conform.cpp
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the declaration of the run behind CORA's computeGO.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 
 #include <optional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

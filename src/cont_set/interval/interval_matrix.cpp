@@ -3,21 +3,28 @@
 // Equal to I up to rounding (an Interval of matrix bounds is CORA's intervalMatrix); a box gives
 // the interval matrix of one column.
 //
-// Syntax:   Interval M = I.interval_matrix();
-// Inputs:   -
-// Outputs:  M - [c - r, c + r] with the center c and the radius r of I
-// See also: center, half_width
+// Syntax:
+//           Interval M = I.interval_matrix();
 //
-// CORA: contSet/@interval/intervalMatrix.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           -
+//
+// Outputs:
+//           M - [c - r, c + r] with the center c and the radius r of I
+//
+// See also: center, half_width
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@interval/intervalMatrix.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
 
 namespace cora {
 

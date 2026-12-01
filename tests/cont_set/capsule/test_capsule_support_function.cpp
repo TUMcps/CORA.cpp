@@ -1,12 +1,15 @@
 // test_capsule_support_function - Capsule support_function: d'c + |d'g| + r |d|
-//
-// CORA: contSet/@capsule/supportFunc_.m
-// PROPERTY: contSet/@capsule/supportFunc_.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@capsule/supportFunc_.m
+// PROPERTY: contSet/@capsule/supportFunc_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "capsule_testing.h"
 
@@ -17,8 +20,6 @@ using test::check;
 using test::close;
 using test::column;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

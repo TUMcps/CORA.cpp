@@ -1,19 +1,20 @@
 // test_con_zonotope_rand_point - ConZonotope::rand_point: random points of a constrained zonotope
-//
-// CORA: contSet/@conZonotope/randPoint_.m
-// PROPERTY: contSet/@conZonotope/randPoint_.m
-// CORA authors: Niklas Kochdumper, Severin Prenitzer, Adrian Kulmburg
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Severin Prenitzer, Adrian Kulmburg
+// CORA: contSet/@conZonotope/randPoint_.m
+// PROPERTY: contSet/@conZonotope/randPoint_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "con_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

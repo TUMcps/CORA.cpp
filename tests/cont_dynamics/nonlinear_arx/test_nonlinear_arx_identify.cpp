@@ -5,22 +5,23 @@
 // "opt" and "sparse" recover its equation (equal at random windows and inputs); on noisy runs
 // (fixed seed) "opt" simulates with no larger error than "dmd" and a second call gives the same
 // model; wrong calls are refused, and the checks off do not change the fit.
-//
-// CORA: contDynamics/@nonlinearARX/identify.m
-// PROPERTY: contDynamics/@nonlinearARX/identify.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@nonlinearARX/identify.m
+// PROPERTY: contDynamics/@nonlinearARX/identify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

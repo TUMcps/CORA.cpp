@@ -1,13 +1,17 @@
 // zonotope_gradients - what the torch tests of the zonotope operations share: a gradient check
 //
-// Syntax:   gradcheck("abs", [](const Inputs &x) { return Outputs{Zonotope(x[0], x[1]).abs()...};
-// },
+// Syntax:
+//           gradcheck("abs", [](const Inputs &x) { return Outputs{Zonotope(x[0], x[1]).abs()...};
+//           },
 //                     {center, generators});
-// Checks:   the gradient that autograd gives through the torch backend, of a fixed random weighting
+//
+// Checks:
+//           the gradient that autograd gives through the torch backend, of a fixed random weighting
 //           of all outputs, equals central differences (step 1e-6, float64); the inputs are chosen
 //           away from the kinks of the piecewise operations
-// See also: tests/global/tensor/test_tensor_gradcheck_torch.cpp
 //
+// See also: tests/global/tensor/test_tensor_gradcheck_torch.cpp
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
@@ -15,13 +19,13 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/backend/torch.h"
 #include "testing.h"
 
 #include <functional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

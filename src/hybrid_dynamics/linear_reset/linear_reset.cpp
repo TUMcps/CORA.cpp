@@ -1,23 +1,30 @@
 // linear_reset - the constructor of a linear reset, as CORA's linearReset(A, B, c)
 //
-// Syntax:   LinearReset reset(A);   LinearReset reset(A, B, c);
-// Inputs:   A - the state map (n+, n)
+// Syntax:
+//           LinearReset reset(A);   LinearReset reset(A, B, c);
+//
+// Inputs:
+//           A - the state map (n+, n)
 //           B - the input map (n+, m), optional
 //           c - the offset (n+, 1), optional
-// Outputs:  reset - x+ = A x + B u + c
-// See also: evaluate
 //
-// CORA: hybridDynamics/@linearReset/linearReset.m
-// CORA authors: Mark Wetzlinger
+// Outputs:
+//           reset - x+ = A x + B u + c
+//
+// See also: evaluate
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/hybrid_dynamics/linear_reset/linear_reset.h"
-#include "global/format.h"
+// CORA authors: Mark Wetzlinger
+// CORA: hybridDynamics/@linearReset/linearReset.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/hybrid_dynamics/linear_reset/linear_reset.h"
+#include "global/format.h"
 
 namespace cora {
 

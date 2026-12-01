@@ -6,17 +6,21 @@
 // 0 * Inf, is 0), and the boxes are formed where the bounds differ. [e^{A dt}] is the exception:
 // its squarings multiply true intervals (the remainder box), as interval matrix products.
 //
-// See also: priv_closed_form_step.h
-//
-// CORA: contDynamics/@linearSys/oneStep.m
-// CORA: contDynamics/@linearSys/taylorMatrices.m
 // CORA evaluates oneStep with expm and A^-1; this is its closed form in CORALean's float
 // definition (LinearSys.oneStepClosedFormFloat).
-// CORA authors: Mark Wetzlinger
+//
+// See also: priv_closed_form_step.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/oneStep.m
+// CORA: contDynamics/@linearSys/taylorMatrices.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_closed_form_step.h"
 #include "cont_dynamics/linear_sys/private/priv_float_scalars.h"
@@ -27,8 +31,6 @@
 #include <deque>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

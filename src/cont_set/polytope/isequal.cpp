@@ -7,19 +7,28 @@
 // equal to a set that is that point. CORA's own tolerance is 1e-6; here the default is the
 // repository's. Not a batch.
 //
-// Syntax:   res = P.isequal(S);   res = P.isequal(S, tol);   res = P.isequal(p, tol);
-// Inputs:   S - a polytope, or a box, zonotope, constrained zonotope, bundle, empty set, R^n
+// Syntax:
+//           res = P.isequal(S);   res = P.isequal(S, tol);   res = P.isequal(p, tol);
+//
+// Inputs:
+//           S - a polytope, or a box, zonotope, constrained zonotope, bundle, empty set, R^n
 //           p - a point (n)
 //           tol - what counts as equal (as within_tol); default: the repository tolerance
-// Outputs:  res - whether both describe the same set
-// See also: Polytope::contains, Polytope::compact
 //
-// CORA: contSet/@polytope/isequal.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger, Adrian Kulmburg
+// Outputs:
+//           res - whether both describe the same set
+//
+// See also: Polytope::contains, Polytope::compact
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger, Adrian Kulmburg
+// CORA: contSet/@polytope/isequal.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
 #include "cora/cont_set/empty_set/empty_set.h"
@@ -30,8 +39,6 @@
 
 #include <algorithm>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

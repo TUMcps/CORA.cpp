@@ -5,26 +5,33 @@
 // NaN rows. CORA reads a region inside another as a hole; CORA.cpp refuses nested boundaries
 // (not ported). A halfspace piece is held by its vertices (its outline).
 //
-// Syntax:   Polygon pgon({P1, P2});   Polygon pgon(V);
-// Inputs:   pieces - polytopes of two dimensions, bounded, not a batch
-//           V - the boundary (p, 2), one vertex per row, NaN rows between regions
-// Outputs:  pgon - the polygon
-// See also: empty, from, priv_convex_split
+// Syntax:
+//           Polygon pgon({P1, P2});   Polygon pgon(V);
 //
-// CORA: contSet/@polygon/polygon.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+// Inputs:
+//           pieces - polytopes of two dimensions, bounded, not a batch
+//           V - the boundary (p, 2), one vertex per row, NaN rows between regions
+//
+// Outputs:
+//           pgon - the polygon
+//
+// See also: empty, from, priv_convex_split
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@polygon/polygon.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polygon/polygon.h"
 #include "cont_set/polygon/private/priv.h"
 
 #include <cmath>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

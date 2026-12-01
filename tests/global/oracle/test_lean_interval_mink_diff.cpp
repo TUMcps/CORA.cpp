@@ -1,20 +1,21 @@
 // test_lean_interval_mink_diff - Interval::mink_diff against the CORALean
 //
 // oracle (its `minkDiff`), bit for bit at nearest
-//
-// ORACLE: contSet/@interval/minkDiff.m
+
 // Authors:       Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@interval/minkDiff.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

@@ -8,25 +8,32 @@
 // factors. CORA takes a shortcut when each coordinate of inner is a single monomial and merges the
 // terms of every product; the set is the same, the rounding differs (docs/cora-differences.md).
 //
-// Syntax:   S = pZ.subs(inner);   S = pZ.subs(inner, ids);
-// Inputs:   inner - a polynomial zonotope without independent generators, one coordinate per factor
-//           ids - the identifiers of pZ that are replaced (default: all of them, in order)
-// Outputs:  S - over the remaining factors of pZ followed by the factors of inner it did not have
-// See also: resolve, get_subset
+// Syntax:
+//           S = pZ.subs(inner);   S = pZ.subs(inner, ids);
 //
-// CORA: contSet/@polyZonotope/subs.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           inner - a polynomial zonotope without independent generators, one coordinate per factor
+//           ids - the identifiers of pZ that are replaced (default: all of them, in order)
+//
+// Outputs:
+//           S - over the remaining factors of pZ followed by the factors of inner it did not have
+//
+// See also: resolve, get_subset
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/subs.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -3,25 +3,32 @@
 // State j of the set becomes state dims[j] of the N states; the other states do not occur in the
 // constraints, so they are free. The expressions are rebuilt with the renamed variables.
 //
-// Syntax:   Set L = ls.lift(N, dims);
-// Inputs:   N - the new dimension
-//           dims - the new position of each state (0-based)
-// Outputs:  L - the level set of N states
-// See also: complement
+// Syntax:
+//           Set L = ls.lift(N, dims);
 //
-// CORA: contSet/@levelSet/lift_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           N - the new dimension
+//           dims - the new position of each state (0-based)
+//
+// Outputs:
+//           L - the level set of N states
+//
+// See also: complement
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@levelSet/lift_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/level_set/level_set.h"
 #include "global/format.h"
 
 #include <unordered_map>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

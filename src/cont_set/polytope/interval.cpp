@@ -4,21 +4,28 @@
 // vertices (also for a batch), a halfspace polytope solves two linear programs per dimension (not
 // a batch).
 //
-// Syntax:   Interval I = P.interval();
-// Inputs:   P - polytope
-// Outputs:  I - the least and the largest value of every coordinate, which may be infinite
-// See also: box, Polytope::center
+// Syntax:
+//           Interval I = P.interval();
 //
-// CORA: contSet/@polytope/interval.m
-// CORA authors: Matthias Althoff, Viktor Kotsev, Mark Wetzlinger
+// Inputs:
+//           P - polytope
+//
+// Outputs:
+//           I - the least and the largest value of every coordinate, which may be infinite
+//
+// See also: box, Polytope::center
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
+// CORA authors: Matthias Althoff, Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/interval.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
 
 namespace cora {
 

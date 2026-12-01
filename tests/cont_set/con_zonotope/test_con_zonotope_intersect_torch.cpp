@@ -2,18 +2,18 @@
 //
 // The agreement rows are matrix products: differentiable in both operands; the zero rows and
 // columns that compact drops are chosen on detached values.
-//
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "con_zonotope_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

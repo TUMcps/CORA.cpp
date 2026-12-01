@@ -3,14 +3,17 @@
 // From noise-free runs of a known system both algorithms recover [A c B]; on CORA's data the fit
 // of "dmd" is MATLAB CORA's; on noisy runs (fixed seed) "opt" simulates with no larger error than
 // "dmd"; the result does not depend on a second call; wrong calls are refused.
-//
-// CORA: contDynamics/@linearSysDT/identify.m
-// PROPERTY: contDynamics/@linearSysDT/identify.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contDynamics/@linearSysDT/identify.m
+// PROPERTY: contDynamics/@linearSysDT/identify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/matlab_reference_conform.h"
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
@@ -18,8 +21,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

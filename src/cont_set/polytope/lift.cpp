@@ -6,24 +6,31 @@
 // vertices are permuted. CORA moves the vertices of N = n to V(dims, :), the inverse permutation of
 // its rows (docs/cora-differences.md); a repeated position is refused.
 //
-// Syntax:   Pres = P.lift(N, dims);
-// Inputs:   N - the dimension of the space, N >= n
-//           dims - the position of each coordinate (0-based, n distinct entries below N)
-// Outputs:  Pres - the set in N dimensions
-// See also: Polytope::project_high_dim, Polytope::project
+// Syntax:
+//           Pres = P.lift(N, dims);
 //
-// CORA: contSet/@polytope/lift_.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// Inputs:
+//           N - the dimension of the space, N >= n
+//           dims - the position of each coordinate (0-based, n distinct entries below N)
+//
+// Outputs:
+//           Pres - the set in N dimensions
+//
+// See also: Polytope::project_high_dim, Polytope::project
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/lift_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/polytope/private/priv.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

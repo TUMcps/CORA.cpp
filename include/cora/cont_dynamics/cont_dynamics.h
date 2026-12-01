@@ -5,21 +5,26 @@
 // defaults and a field list, so C++ fills them with designated initializers and Python with
 // keyword arguments.
 //
-// Syntax:   ReachSet R = sys.reach({.initial_set = X0, .t_final = 2.0}, alg::Standard{.time_step =
-// 0.1});
+// Syntax:
+//           ReachSet R = sys.reach({.initial_set = X0, .t_final = 2.0}, alg::Standard{.time_step =
+//           0.1});
 //           auto x = sys.simulate({.initial_state = x0, .t_final = 2.0}, alg::Exact{.time_step =
 //           0.1});
-// See also: cont_dynamics/algorithms.h, cont_dynamics/linear_sys/linear_sys.h
 //
-// CORA: contDynamics/@contDynamics/contDynamics.m
-// CORA: global/classes/@reachSet/reachSet.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+// See also: cont_dynamics/algorithms.h, cont_dynamics/linear_sys/linear_sys.h
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contDynamics/@contDynamics/contDynamics.m
+// CORA: global/classes/@reachSet/reachSet.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/set.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -27,8 +32,6 @@
 
 #include <optional>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -5,21 +5,28 @@
 // and third derivatives that reach needs are those of the continuous class. A single system and a
 // single initial set: no batches. The sampling time is part of the system.
 //
-// Syntax:     NonlinearSysDT sys(f, n, m, dt);  NonlinearSysDT sys(f, n, m, dt, g, r);
-//             ReachSetDT R = sys.reach({.initial_set = X0, .input_set = U, .t_final = 1}, alg);
-// Operations: reach, post (reach.cpp), output_set (output_set.cpp), simulate (simulate.cpp),
-//             identify (identify.cpp); the constructors and the evaluation of f and g
-//             (nonlinear_sys_dt.cpp); the template functions of identify in private/
-// See also:   cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h
+// Syntax:
+//           NonlinearSysDT sys(f, n, m, dt);  NonlinearSysDT sys(f, n, m, dt, g, r);
+//           ReachSetDT R = sys.reach({.initial_set = X0, .input_set = U, .t_final = 1}, alg);
 //
-// CORA: contDynamics/@nonlinearSysDT/nonlinearSysDT.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Laura Luetzow
+// Operations:
+//           reach, post (reach.cpp), output_set (output_set.cpp), simulate (simulate.cpp),
+//           identify (identify.cpp); the constructors and the evaluation of f and g
+//           (nonlinear_sys_dt.cpp); the template functions of identify in private/
+//
+// See also: cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       24-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Laura Luetzow
+// CORA: contDynamics/@nonlinearSysDT/nonlinearSysDT.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/conformance.h"
@@ -29,8 +36,6 @@
 
 #include <optional>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

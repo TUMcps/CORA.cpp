@@ -2,13 +2,19 @@
 //
 // It raises Error::noops naming the operation and the class(es), as CORA does.
 //
-// Syntax:   priv_noops("reduce", S);   priv_noops("enclose", S1, &S2);
-// Inputs:   operation - the name of the operation
+// Syntax:
+//           priv_noops("reduce", S);   priv_noops("enclose", S1, &S2);
+//
+// Inputs:
+//           operation - the name of the operation
 //           S - the set of the class without it;
 //           other - the second operand of an operation on a pair of sets
-// Outputs:  -
-// See also: cora/cont_set/cont_set.h
 //
+// Outputs:
+//           -
+//
+// See also: cora/cont_set/cont_set.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
@@ -16,9 +22,9 @@
 
 #pragma once
 
-#include "cora/cont_set/cont_set.h"
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/cont_set.h"
 
 namespace cora {
 

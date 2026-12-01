@@ -4,21 +4,30 @@
 // and the first subset wins a tie; the columns come in the order of the length filter. Not for a
 // batch; fewer than n nonzero generators raise degenerate_set.
 //
-// Syntax:   S = Z.dominant_directions();   S = Z.dominant_directions(length1, length2);
-// Inputs:   filter_length1 - how many of the longest generators are considered (CORA: n + 5)
-//           filter_length2 - how many n-subsets of largest |det| are scored (CORA: n + 3)
-// Outputs:  S - (n, n): the columns of the subset P for which P box(P^-1 Z) has the least volume
-// See also: reduce, box
+// Syntax:
+//           S = Z.dominant_directions();   S = Z.dominant_directions(length1, length2);
 //
-// CORA: contSet/@zonotope/dominantDirections.m
-// CORA: contSet/@zonotope/private/priv_lengthFilter.m
-// CORA: contSet/@zonotope/private/priv_generatorVolumeFilter.m
-// CORA: contSet/@zonotope/private/priv_volumeFilter.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           filter_length1 - how many of the longest generators are considered (CORA: n + 5)
+//           filter_length2 - how many n-subsets of largest |det| are scored (CORA: n + 3)
+//
+// Outputs:
+//           S - (n, n): the columns of the subset P for which P box(P^-1 Z) has the least volume
+//
+// See also: reduce, box
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/dominantDirections.m
+// CORA: contSet/@zonotope/private/priv_lengthFilter.m
+// CORA: contSet/@zonotope/private/priv_generatorVolumeFilter.m
+// CORA: contSet/@zonotope/private/priv_volumeFilter.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -27,8 +36,6 @@
 
 #include <algorithm>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

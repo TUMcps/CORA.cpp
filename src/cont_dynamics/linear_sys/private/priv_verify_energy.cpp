@@ -7,28 +7,36 @@
 // signed zero that leaves a sum as it is, so skipping it changes no bit. The factor of
 // Ellipsoid.cholFactor is formed column by column over the rows that can be nonzero.
 //
-// Syntax:   auto w = priv_verify_energy_weight(a, n, r);
+// MatExp.energyGrowthFloat.
+//
+// Syntax:
+//           auto w = priv_verify_energy_weight(a, n, r);
 //           auto kappa = priv_verify_energy_growth(a, s, n, r);
-// Inputs:   a - (n, n) system matrix, row-major
+//
+// Inputs:
+//           a - (n, n) system matrix, row-major
 //           s - positive scales of the run
 //           r - positive rate
-// Outputs:  w - the number of positions and the proposed weight, empty if a has not the form
-//           kappa - the factor, empty if the weight is not accepted
-// See also: priv_verify_energy.h
 //
-// CORA.cpp only: the float definitions of CORALean's MatExp.energyWeightFloat and
-// MatExp.energyGrowthFloat.
+// Outputs:
+//           w - the number of positions and the proposed weight, empty if a has not the form
+//           kappa - the factor, empty if the weight is not accepted
+//
+// See also: priv_verify_energy.h
+
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the float definitions of CORALean's MatExp.energyWeightFloat and
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys/private/priv_verify_energy.h"
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

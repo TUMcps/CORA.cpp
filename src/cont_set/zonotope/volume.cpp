@@ -3,32 +3,40 @@
 // "exact": 2^n times the sum of |det G_S| over the n-subsets S of the generators, taken in
 // blocks; "alamo": 2^n sqrt(det(G G')), a lower bound; "reduce" is an order reduction by 'pca'.
 //
-// Syntax:   v = Z.volume();   v = Z.volume(method);   v = Z.volume("reduce", order);
-// Inputs:   method - "exact" (default) or "alamo"; "reduce" is not supported
+// Syntax:
+//           v = Z.volume();   v = Z.volume(method);   v = Z.volume("reduce", order);
+//
+// Inputs:
+//           method - "exact" (default) or "alamo"; "reduce" is not supported
 //           order - the order of "reduce"
-// Outputs:  v - (...); 0 if the generators do not span the space (rank below n)
+//
+// Outputs:
+//           v - (...); 0 if the generators do not span the space (rank below n)
+//
 // See also: is_full_dim, interval
+//
 // References:
 //    [1] E. Gover, N. Krikorian. "Determinants and the volumes of parallelotopes and zonotopes",
 //        Linear Algebra and its Applications 433(1), 2010, pp. 28-40.
 //    [2] J. M. Bravo, T. Alamo, E. F. Camacho. "Bounded error identification of systems with
 //        time-varying parameters", IEEE TAC 51(7), 2006, pp. 1144-1150.
-//
-// CORA: contSet/@zonotope/volume_.m
-// CORA: matrixSet/@matZonotope/volume.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/volume_.m
+// CORA: matrixSet/@matZonotope/volume.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

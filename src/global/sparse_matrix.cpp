@@ -4,17 +4,26 @@
 // summed in their given order); a sum of zero stays stored, where MATLAB drops it, which changes
 // no product. matvec runs row by row, each row's entries in column order.
 //
-// Syntax:   SparseMatrix A(rows, cols, i, j, v);   A.matvec(x, y);
-// Inputs:   rows, cols - the size
-//           i, j, v - the coordinates (0-based) and the values of the entries
-// Outputs:  A - the matrix
-// See also: LinearSys
+// Syntax:
+//           SparseMatrix A(rows, cols, i, j, v);   A.matvec(x, y);
 //
-// CORA.cpp only: MATLAB's sparse matrices, as compressed rows.
+// Inputs:
+//           rows, cols - the size
+//           i, j, v - the coordinates (0-based) and the values of the entries
+//
+// Outputs:
+//           A - the matrix
+//
+// See also: LinearSys
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: MATLAB's sparse matrices, as compressed rows.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/sparse_matrix.h"
 #include "cora/global/error.h"
@@ -23,8 +32,6 @@
 #include <algorithm>
 #include <numeric>
 #include <string>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

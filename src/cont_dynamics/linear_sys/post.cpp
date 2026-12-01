@@ -3,27 +3,35 @@
 // Maps the homogeneous sets of the state by e^{A dt} and adds the constant input; the input
 // solutions accumulate in par (summed and reduced, or as a box for the wrapping-free algorithm).
 //
-// Syntax:   ReachStep next = sys.post(step.state, alg::Standard{.time_step = 0.1});
-// Inputs:   state - the state of init_reach or of the previous post
+// Syntax:
+//           ReachStep next = sys.post(step.state, alg::Standard{.time_step = 0.1});
+//
+// Inputs:
+//           state - the state of init_reach or of the previous post
 //           alg - the algorithm and options of init_reach
-// Outputs:  next - time_interval and time_point of the step, and the state for the next
+//
+// Outputs:
+//           next - time_interval and time_point of the step, and the state for the next
+//
 // See also: init_reach, reach
+//
 // References:
 //    [1] A. Girard, C. Le Guernic, O. Maler. "Efficient computation of reachable sets of linear
 //        time-invariant systems with inputs", HSCC 2006, LNCS 3927, pp. 257-271.
 //    [2] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
-//
-// CORA: contDynamics/@linearSys/post.m
-// CORA authors: Mark Wetzlinger, Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv_steps.h"
+// CORA authors: Mark Wetzlinger, Matthias Althoff
+// CORA: contDynamics/@linearSys/post.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv_steps.h"
 
 namespace cora {
 

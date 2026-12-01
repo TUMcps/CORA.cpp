@@ -1,18 +1,26 @@
 // polytope - lean::Polytope, a polytope of exact values in either form, computed by CORALean
 //
-// Syntax:     lean::Polytope P(cora_polytope);   lean::Polytope R = P.intersect(P2); R.gather();
-// Operations: one method per `polytope.*` op of the oracle, named as CORA.cpp names CORA's (`and`
-//             is intersect, `cartProd` cart_prod, `convHull` convex_hull, `conZonotope`
-//             con_zonotope);
-//             halfspace form: Inf, empty, origin, and, cartProd, contains, isequal, representsa,
-//             minus, lift; vertex form: and, interval, center, convHull, enclosePoints,
-//             conZonotope, isBounded, isFullDim, mtimes, plus, or, project, supportFunc; both
-//             forms: projectHighDim, isIntersecting
-// Parts:      the halfspace form is {A x <= b, Ae x = be} widened by error boxes of the sound float
-//             operations, the vertex form {V}; at dtype nearest the errors are empty (exact())
-// Crossing:   gather() returns the nominal part as a cora::Polytope, exactly or throws
-// See also:   lean/con_zonotope.h, lean/request.h, cora/cont_set/polytope/polytope.h
+// Syntax:
+//           lean::Polytope P(cora_polytope);   lean::Polytope R = P.intersect(P2); R.gather();
 //
+// Operations:
+//           one method per `polytope.*` op of the oracle, named as CORA.cpp names CORA's (`and`
+//           is intersect, `cartProd` cart_prod, `convHull` convex_hull, `conZonotope`
+//           con_zonotope);
+//           halfspace form: Inf, empty, origin, and, cartProd, contains, isequal, representsa,
+//           minus, lift; vertex form: and, interval, center, convHull, enclosePoints,
+//           conZonotope, isBounded, isFullDim, mtimes, plus, or, project, supportFunc; both
+//           forms: projectHighDim, isIntersecting
+//
+// Parts:
+//           the halfspace form is {A x <= b, Ae x = be} widened by error boxes of the sound float
+//           operations, the vertex form {V}; at dtype nearest the errors are empty (exact())
+//
+// Crossing:
+//           gather() returns the nominal part as a cora::Polytope, exactly or throws
+//
+// See also: lean/con_zonotope.h, lean/request.h, cora/cont_set/polytope/polytope.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   21-November-2026
@@ -20,13 +28,13 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

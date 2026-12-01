@@ -3,11 +3,13 @@
 // env_flag reads a variable such as CORACPP_BENCHMARK_VERBOSE by its value: unset, empty and "0"
 // are off, anything else is on. (Read as "set", CORACPP_BENCHMARK_VERBOSE=0 turned the details of
 // Double Pendulum less-robust on and changed its time step.)
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       13-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_run.h"
 #include "testing.h"
@@ -15,8 +17,6 @@
 #include <cstdlib>
 
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

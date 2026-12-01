@@ -1,12 +1,15 @@
 // test_con_zonotope_plus - ConZonotope::plus: the Minkowski sum
-//
-// CORA: contSet/@conZonotope/plus.m
-// PROPERTY: contSet/@conZonotope/plus.m
-// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+// CORA: contSet/@conZonotope/plus.m
+// PROPERTY: contSet/@conZonotope/plus.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 
@@ -14,8 +17,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

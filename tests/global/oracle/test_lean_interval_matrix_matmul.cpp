@@ -2,19 +2,20 @@
 //
 // The product with an interval matrix is the oracle's mtimes; the product with a matrix of numbers
 // is the same with a point matrix.
-//
-// ORACLE: matrixSet/@intervalMatrix/mtimes.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ORACLE: matrixSet/@intervalMatrix/mtimes.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

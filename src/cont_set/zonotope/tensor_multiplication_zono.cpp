@@ -1,21 +1,28 @@
 // tensor_multiplication_zono - the image of a zonotope under a tensor zonotope, as a zonotope
 //
-// Syntax:   R = Z.tensor_multiplication_zono(M_center, M_generators, list);
-// Inputs:   M_center, M_generators - the tensor zonotope, each (n, n, n, n)
-//           list - as in tensor_multiplication
-// Outputs:  R - the Minkowski sum of tensor_multiplication for the center and for every generator
-// See also: tensor_multiplication
+// Syntax:
+//           R = Z.tensor_multiplication_zono(M_center, M_generators, list);
 //
-// CORA: contSet/@zonotope/tensorMultiplication_zono.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           M_center, M_generators - the tensor zonotope, each (n, n, n, n)
+//           list - as in tensor_multiplication
+//
+// Outputs:
+//           R - the Minkowski sum of tensor_multiplication for the center and for every generator
+//
+// See also: tensor_multiplication
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/zonotope/private/priv.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/tensorMultiplication_zono.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zonotope/private/priv.h"
 
 namespace cora {
 

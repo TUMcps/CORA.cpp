@@ -10,28 +10,35 @@
 // the empty set holds nothing but the empty set. In 1D a set is its two bounds. CORA's
 // certificate and scaling outputs are not returned. Not a batch.
 //
-// Syntax:   res = P.contains(p);   res = P.contains(S, "exact", tol);
-// Inputs:   p - points (..., n), one per row
+// Syntax:
+//           res = P.contains(p);   res = P.contains(S, "exact", tol);
+//
+// Inputs:
+//           p - points (..., n), one per row
 //           S - a set of the dimension of P: a box, a zonotope, a polytope, ...
 //           method - "exact" (default), "exact:venum" or "exact:polymax"
 //           tol - see the description; default: the repository tolerance
-// Outputs:  res - true if all points (the whole set) are in P
-// See also: Polytope::intersect, ConZonotope::contains
 //
-// CORA: contSet/@polytope/contains_.m
-// CORA authors: Niklas Kochdumper, Viktor Kotsev, Adrian Kulmburg, Mark Wetzlinger, Tobias Ladner
+// Outputs:
+//           res - true if all points (the whole set) are in P
+//
+// See also: Polytope::intersect, ConZonotope::contains
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Viktor Kotsev, Adrian Kulmburg, Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@polytope/contains_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

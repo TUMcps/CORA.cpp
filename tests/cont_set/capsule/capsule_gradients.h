@@ -1,10 +1,14 @@
 // capsule_gradients - what the torch tests of the capsule share
 //
-// Syntax:   gradcheck("lift", [](const Inputs &x) { return test::parts(set(x).lift(...)); },
+// Syntax:
+//           gradcheck("lift", [](const Inputs &x) { return test::parts(set(x).lift(...)); },
 //                     test::random_capsule_parts(3));
-// Sets:     three inputs (c, g, r) per capsule; parts are the three outputs of a result
-// See also: cont_set/zonotope/zonotope_gradients.h
 //
+// Sets:
+//           three inputs (c, g, r) per capsule; parts are the three outputs of a result
+//
+// See also: cont_set/zonotope/zonotope_gradients.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
@@ -12,10 +16,10 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/zonotope_gradients.h"
 #include "cora/cont_set/capsule/capsule.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

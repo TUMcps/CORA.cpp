@@ -3,8 +3,14 @@
 // A value outside CORA's range is the error CORA:wrongFieldValue (or wrongValue) naming it, a
 // method or loss of another name is refused, the defaults are CORA's, the optimizers print as
 // CORA's print, and train() on a tensor of a backend without autograd (or without libtorch) is
+
+// Authors:       Claude Sonnet 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Lukas Koller
 // CORA:notSupported. This test builds and runs with and without libtorch.
-//
 // CORA: nn/@neuralNetwork/train.m
 // CORA: nn/optim/nnOptimizer.m:nnOptimizer
 // CORA: nn/optim/nnSGDOptimizer.m:nnSGDOptimizer
@@ -12,11 +18,8 @@
 // CORA: nn/optim/nnOptimizer.m:print
 // CORA: nn/optim/nnSGDOptimizer.m:print
 // CORA: nn/optim/nnAdamOptimizer.m:print
-// CORA authors: Lukas Koller
-// Authors:       Claude Sonnet 5.5
-// Written:       30-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/train/train.h"
 #include "testing.h"
@@ -26,8 +29,6 @@
 using namespace cora;
 using test::check;
 using test::raises;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

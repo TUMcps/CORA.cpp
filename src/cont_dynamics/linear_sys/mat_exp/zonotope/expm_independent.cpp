@@ -3,24 +3,31 @@
 // The sum of A^i / i! for i = 0 to max_order (each power the product of the previous with A) plus
 // the remainder box of the interval matrix around A.
 //
-// Syntax:   Zonotope E = mat_exp::expm_independent(A, max_order);
-// Inputs:   max_order - the order of the series, nonnegative;  A is square
-// Outputs:  E - an enclosure of exp(M) for every matrix M of A, as a matrix zonotope
-// See also: expm, expm_mixed, mat_exp::exponential_remainder
+// Syntax:
+//           Zonotope E = mat_exp::expm_independent(A, max_order);
 //
-// CORA: matrixSet/@matZonotope/expmInd.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           max_order - the order of the series, nonnegative;  A is square
+//
+// Outputs:
+//           E - an enclosure of exp(M) for every matrix M of A, as a matrix zonotope
+//
+// See also: expm, expm_mixed, mat_exp::exponential_remainder
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@matZonotope/expmInd.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_factorial.h"
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_from_interval_matrix.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

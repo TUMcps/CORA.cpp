@@ -3,23 +3,30 @@
 // CORA's type 'upper'. CORA answers Inf along the zero direction too, where the supremum of 0'x
 // is 0; CORA.cpp follows CORALean (docs/cora-differences.md).
 //
-// Syntax:   rho = F.support_function(d);
-// Inputs:   d - direction (..., n)
-// Outputs:  rho - Inf along a nonzero direction and 0 along the zero one, shape (...)
-// See also: EmptySet::support_function, Interval::support_function
+// Syntax:
+//           rho = F.support_function(d);
 //
-// CORA: contSet/@fullspace/supportFunc_.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           d - direction (..., n)
+//
+// Outputs:
+//           rho - Inf along a nonzero direction and 0 along the zero one, shape (...)
+//
+// See also: EmptySet::support_function, Interval::support_function
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@fullspace/supportFunc_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/fullspace/fullspace.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,12 +1,15 @@
 // test_interval_display_matrix - Interval display: the text of a set
-//
-// CORA: matrixSet/@intervalMatrix/display.m
-// PROPERTY: matrixSet/@intervalMatrix/display.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
+// CORA: matrixSet/@intervalMatrix/display.m
+// PROPERTY: matrixSet/@intervalMatrix/display.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/interval_matrix_testing.h"
 
@@ -14,8 +17,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

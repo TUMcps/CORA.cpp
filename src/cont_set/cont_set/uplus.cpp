@@ -2,22 +2,29 @@
 //
 // It is the translation by -0, which changes no number (x + (-0) = x).
 //
-// Syntax:   R = S.uplus();
-// Inputs:   S - a set of dimension n
-// Outputs:  R - S, in the class of S, with every number as it was
-// See also: uminus, minus
+// Syntax:
+//           R = S.uplus();
 //
-// CORA: contSet/@contSet/uplus.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           S - a set of dimension n
+//
+// Outputs:
+//           R - S, in the class of S, with every number as it was
+//
+// See also: uminus, minus
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/cont_set.h"
-#include "cora/cont_set/set.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@contSet/uplus.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/set.h"
 
 namespace cora {
 

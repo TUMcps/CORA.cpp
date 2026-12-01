@@ -7,18 +7,24 @@
 // num_splits equal parts along the dimension of its input_split_heuristic: "largest-radius", or
 // "most-sensitive-input-radius" (the radius times the objective's gradient at the center).
 //
-// Syntax:   register_bounding("zonotope", ...)   (the built-in, by name)
+// Syntax:
+//           register_bounding("zonotope", ...)   (the built-in, by name)
+//
 // See also: priv_verify.h, priv_verify_zonotack.cpp (the bounding "conzonotope")
+//
 // References:
 //    [1] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
-//
-// CORA: nn/@neuralNetwork/verify.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
 // Last update:   22-November-2026
 // Reviewed:      ---
+
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/verify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
@@ -26,8 +32,6 @@
 #include "nn/neural_network/private/priv_verify.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

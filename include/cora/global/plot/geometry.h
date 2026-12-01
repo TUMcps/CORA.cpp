@@ -1,9 +1,11 @@
 // geometry - union of polygons, thinning of polygons, faces of a convex hull
 //
-// Syntax:   loops = union_polygons(polygons);   p = thin_polygon(p, {0.01, 0.01});
+// Syntax:
+//           loops = union_polygons(polygons);   p = thin_polygon(p, {0.01, 0.01});
 //           faces = hull_faces(points);
-// See also: cora/global/plot/figure.h, cora/global/plot/plot.h
 //
+// See also: cora/global/plot/figure.h, cora/global/plot/plot.h
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   03-November-2026
@@ -11,14 +13,14 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/cont_set.h"
 #include "cora/global/tensor/tolerance.h"
 
 
 #include <array>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

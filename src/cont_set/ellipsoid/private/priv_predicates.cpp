@@ -1,23 +1,30 @@
 // priv_predicates - whether an ellipsoid is empty or a point, and the refusal of a batch
 //
-// Syntax:   bool empty = priv_is_empty(E);   bool point = priv_is_point(E);
+// Syntax:
+//           bool empty = priv_is_empty(E);   bool point = priv_is_point(E);
 //           detail::Refusal r = priv_unbatched_refusal(E, "is_bigger");
-// Inputs:   E - an ellipsoid
-//           operation - the name for the message
-// Outputs:  r - the answer, or the identifier and text of the refusal
-// See also: priv.h, Ellipsoid::contains
 //
-// CORA: contSet/@ellipsoid/representsa_.m
-// CORA authors: Mark Wetzlinger, Victor Gassmann
+// Inputs:
+//           E - an ellipsoid
+//           operation - the name for the message
+//
+// Outputs:
+//           r - the answer, or the identifier and text of the refusal
+//
+// See also: priv.h, Ellipsoid::contains
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/ellipsoid/private/priv.h"
-#include "cora/global/within_tol.h"
+// CORA authors: Mark Wetzlinger, Victor Gassmann
+// CORA: contSet/@ellipsoid/representsa_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/ellipsoid/private/priv.h"
+#include "cora/global/within_tol.h"
 
 namespace cora {
 

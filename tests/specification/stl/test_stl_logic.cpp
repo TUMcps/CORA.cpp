@@ -1,5 +1,11 @@
 // test_stl_logic - comparisons and the logic operators of STL formulas
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       24-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Florian Lercher
 // CORA: specification/@stl/stl.m
 // CORA: specification/@stl/and.m
 // CORA: specification/@stl/or.m
@@ -10,11 +16,8 @@
 // CORA: specification/@stl/gt.m
 // CORA: specification/@stl/ge.m
 // CORA: specification/@stl/isequal.m
-// CORA authors: Florian Lercher
-// Authors:       Claude Sonnet 5.5
-// Written:       24-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/settings.h"
 #include "cora/specification/stl.h"
@@ -23,8 +26,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

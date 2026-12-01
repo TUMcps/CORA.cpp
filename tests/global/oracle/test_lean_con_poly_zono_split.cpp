@@ -6,15 +6,18 @@
 // (ConPolyZono.splitWith at that box); get_subset substitutes the factor in the generators and the
 // rows, every binomial term a column (ConPolyZono.getSubset); split_dep_factor and
 // split_longest_gen are get_subset at [-1, 0] and [0, 1] (the longest factor by longestFactor).
-//
-// ORACLE: contSet/@conPolyZono/split.m
-// ORACLE: contSet/@conPolyZono/getSubset.m
-// ORACLE: contSet/@conPolyZono/splitDepFactor.m
-// ORACLE: contSet/@conPolyZono/splitLongestGen.m
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@conPolyZono/split.m
+// ORACLE: contSet/@conPolyZono/getSubset.m
+// ORACLE: contSet/@conPolyZono/splitDepFactor.m
+// ORACLE: contSet/@conPolyZono/splitLongestGen.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_poly_zono_oracle_testing.h"
 #include "cora/global/oracle/con_poly_zono.h"
@@ -22,8 +25,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

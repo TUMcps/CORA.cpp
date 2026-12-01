@@ -5,21 +5,30 @@
 // the empty mask, with no vertices. In 1D only the least and the greatest vertex are kept (one if
 // they agree).
 //
-// Syntax:   Polytope P(A, b);   Polytope P(A, b, Ae, be);   Polytope P(V);   Polytope P(I);
+// Syntax:
+//           Polytope P(A, b);   Polytope P(A, b, Ae, be);   Polytope P(V);   Polytope P(I);
 //           Polytope F = Polytope::equalities(Ae, be);
-// Inputs:   A (..., m, n), b (..., m), Ae (..., k, n), be (..., k) - A x <= b, Ae x = be
+//
+// Inputs:
+//           A (..., m, n), b (..., m), Ae (..., k, n), be (..., k) - A x <= b, Ae x = be
 //           V (..., p, n) - the vertices, one per row, p = 0 for none, finite unless n = 1
 //           I - a box of the bounds (n)
-// Outputs:  P - the polytope; no rows is R^n
-// See also: empty, inf, constraints
 //
-// CORA: contSet/@polytope/polytope.m
-// CORA: contSet/@interval/polytope.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
+// Outputs:
+//           P - the polytope; no rows is R^n
+//
+// See also: empty, inf, constraints
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
+// CORA: contSet/@polytope/polytope.m
+// CORA: contSet/@interval/polytope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cont_set/polytope/private/priv.h"
@@ -32,8 +41,6 @@
 #include "global/format.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

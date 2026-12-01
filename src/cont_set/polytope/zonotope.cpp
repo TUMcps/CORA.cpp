@@ -7,21 +7,28 @@
 // inside) and "exact" are Error::not_supported, as "exact" is in CORA. R^n and unbounded sets are
 // Error::special_error; the empty set has no zonotope. Not a batch.
 //
-// Syntax:   Zonotope Z = P.zonotope();   Zonotope Z = P.zonotope("outer");
-// Inputs:   method - "outer" (default), "inner" or "exact"
-// Outputs:  Z - a zonotope that contains the set
-// See also: Polytope::zono_bundle, Polytope::ellipsoid, Polytope::interval
+// Syntax:
+//           Zonotope Z = P.zonotope();   Zonotope Z = P.zonotope("outer");
 //
-// CORA: contSet/@polytope/zonotope.m
-// CORA authors: Mark Wetzlinger, Niklas Kochdumper
+// Inputs:
+//           method - "outer" (default), "inner" or "exact"
+//
+// Outputs:
+//           Z - a zonotope that contains the set
+//
+// See also: Polytope::zono_bundle, Polytope::ellipsoid, Polytope::interval
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
+// CORA authors: Mark Wetzlinger, Niklas Kochdumper
+// CORA: contSet/@polytope/zonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
 
 namespace cora {
 

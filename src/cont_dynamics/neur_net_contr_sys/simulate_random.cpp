@@ -4,25 +4,32 @@
 // initial set, the others random points of it; every run gets one random constant external
 // input of the input set. The runs are those of simulate.
 //
-// Syntax:   x = sys.simulate_random(X0, U, t_final, time_step, points, fraction_vertices, rng);
-// Inputs:   X0 - the initial set, U - the external input set (none without external inputs),
-//           points - the number of runs, fraction_vertices - the share that starts at corners
-// Outputs:  x - as simulate
-// See also: simulate, verify
+// Syntax:
+//           x = sys.simulate_random(X0, U, t_final, time_step, points, fraction_vertices, rng);
 //
-// CORA: contDynamics/@contDynamics/simulateRandom.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+// Inputs:
+//           X0 - the initial set, U - the external input set (none without external inputs),
+//           points - the number of runs, fraction_vertices - the share that starts at corners
+//
+// Outputs:
+//           x - as simulate
+//
+// See also: simulate, verify
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@contDynamics/simulateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "global/format.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,11 +1,14 @@
 // test_zonotope_from_interval_matrix - an interval matrix as a matrix zonotope
-//
-// CORA: matrixSet/@intervalMatrix/matZonotope.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
+// CORA: matrixSet/@intervalMatrix/matZonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/interval_matrix_testing.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
@@ -13,8 +16,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

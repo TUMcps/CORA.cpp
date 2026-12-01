@@ -2,13 +2,16 @@
 //
 // The longest dependent generator is the one of the largest sum of squares; the set is halved along
 // the factor of its largest exponent, which split_dep_factor of that identifier gives as well.
-//
-// CORA: contSet/@polyZonotope/splitLongestGen.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/splitLongestGen.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
@@ -16,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

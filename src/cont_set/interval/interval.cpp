@@ -1,23 +1,30 @@
 // interval - the constructor of an interval, checked, as CORA's interval constructor
 //
-// Syntax:   Interval I(inf, sup);   Interval A = Interval::matrix(inf, sup);
-// Inputs:   inf, sup - the bounds of one shape: (..., n) for a box, (..., r, c) for a matrix
-// Outputs:  I - the interval {x | inf <= x <= sup}
-// See also: generate_random, Zonotope::Zonotope
+// Syntax:
+//           Interval I(inf, sup);   Interval A = Interval::matrix(inf, sup);
 //
-// CORA: contSet/@interval/interval.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           inf, sup - the bounds of one shape: (..., n) for a box, (..., r, c) for a matrix
+//
+// Outputs:
+//           I - the interval {x | inf <= x <= sup}
+//
+// See also: generate_random, Zonotope::Zonotope
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@interval/interval.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
 
 #include <cstdlib>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

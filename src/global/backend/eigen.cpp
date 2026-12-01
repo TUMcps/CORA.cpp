@@ -3,12 +3,15 @@
 // The tensors are HostTensors (host_tensor.h) of the eigen id; the products, the sums along the
 // last axis, the matrix exponential and the fused primitives are Eigen's kernels here, matrix by
 // matrix over the batch. Nothing else in the library includes Eigen for its own use.
-//
-// CORA.cpp only: the backends of Tensor replace MATLAB's matrices.
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: the backends of Tensor replace MATLAB's matrices.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/backend/eigen.h"
 #include "cora/global/backend/host.h"
@@ -21,8 +24,6 @@
 #include <optional>
 
 #include <unsupported/Eigen/MatrixFunctions>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

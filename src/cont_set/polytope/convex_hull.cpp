@@ -4,26 +4,33 @@
 // (a bounded set). The hull with the empty set is the other set (CORA returns the empty set,
 // docs/cora-differences.md), the hull with R^n is R^n. Not a batch.
 //
-// Syntax:   Pres = P.convex_hull(P2);   Pres = P.convex_hull(I);   Pres = P.convex_hull(p);
-// Inputs:   P2, I - a polytope or a box of the dimension of P (bounded unless in 1D)
-//           p - a point (n)
-// Outputs:  Pres - exact, a vertex polytope of the extreme vertices of both sets in their order
-// See also: enclose, Polytope::compact
+// Syntax:
+//           Pres = P.convex_hull(P2);   Pres = P.convex_hull(I);   Pres = P.convex_hull(p);
 //
-// CORA: contSet/@polytope/convHull_.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           P2, I - a polytope or a box of the dimension of P (bounded unless in 1D)
+//           p - a point (n)
+//
+// Outputs:
+//           Pres - exact, a vertex polytope of the extreme vertices of both sets in their order
+//
+// See also: enclose, Polytope::compact
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@polytope/convHull_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
 
 #include <cmath>
 #include <functional>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

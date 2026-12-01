@@ -1,12 +1,15 @@
 // test_zonotope_generator_length - zonotope generator_length: the 2-norm of every generator
-//
-// CORA: contSet/@zonotope/generatorLength.m
-// PROPERTY: contSet/@zonotope/generatorLength.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/generatorLength.m
+// PROPERTY: contSet/@zonotope/generatorLength.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -16,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,23 +1,30 @@
 // cat - intervals joined along a dimension, as CORA's cat for intervals
 //
-// Syntax:   Interval I = Interval::cat(dim, {I1, I2, ...});
-// Inputs:   dim - 1 (stack the rows) or 2 (join the columns)
-//           Is - the intervals, which agree in the other dimensions
-// Outputs:  I - the interval of the concatenated bounds; nothing rounds
-// See also: cart_prod
+// Syntax:
+//           Interval I = Interval::cat(dim, {I1, I2, ...});
 //
-// CORA: contSet/@interval/cat.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           dim - 1 (stack the rows) or 2 (join the columns)
+//           Is - the intervals, which agree in the other dimensions
+//
+// Outputs:
+//           I - the interval of the concatenated bounds; nothing rounds
+//
+// See also: cart_prod
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner
+// CORA: contSet/@interval/cat.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/private/priv_join.h"
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

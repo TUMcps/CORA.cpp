@@ -1,16 +1,18 @@
 // test_polytope_center - Polytope::center: the Chebyshev center or the mean of the vertices
 //
-// CORA: contSet/@polytope/center.m
-// PROPERTY: contSet/@polytope/center.m
-//
 // Property: the Chebyshev center is the center of the largest ball (its distance to every facet
 //           is the radius); 'avg' is the mean of the extreme vertices
-//
-// CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@polytope/center.m
+// PROPERTY: contSet/@polytope/center.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -20,8 +22,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

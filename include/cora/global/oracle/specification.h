@@ -1,12 +1,16 @@
 // specification - the oracle's check of a specification on a box or a zonotope (CORALean)
 //
-// Syntax:     bool proved = lean::check_specification("safeSet", A, b, I);
-// Meaning:    the specification {x | A x <= b} of kind "safeSet", "unsafeSet" or "invariant"
-//             against a box or a zonotope: true proves the set contained (safeSet, invariant) or
-//             disjoint from the specification's set (unsafeSet); false says only that no proof was
-//             found
-// See also:   lean/request.h, cora/specification/specification.h
+// Syntax:
+//           bool proved = lean::check_specification("safeSet", A, b, I);
 //
+// Meaning:
+//           the specification {x | A x <= b} of kind "safeSet", "unsafeSet" or "invariant"
+//           against a box or a zonotope: true proves the set contained (safeSet, invariant) or
+//           disjoint from the specification's set (unsafeSet); false says only that no proof was
+//           found
+//
+// See also: lean/request.h, cora/specification/specification.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   ---
@@ -14,11 +18,11 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/oracle/zonotope.h"
 
 #include <string>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

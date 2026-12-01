@@ -1,8 +1,10 @@
 // lean - the lean backend of Tensor: float64 tensors whose operations round and order as CORALean's
 //
-// Syntax:   BackendScope scope("lean");   Tensor t({{1, 2}, {3, 4}});   bool b = is_lean(t);
-// See also: tensor.h, eigen.h, lean/oracle.h
+// Syntax:
+//           BackendScope scope("lean");   Tensor t({{1, 2}, {3, 4}});   bool b = is_lean(t);
 //
+// See also: tensor.h, eigen.h, lean/oracle.h
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
@@ -10,9 +12,9 @@
 
 #pragma once
 
-#include "cora/global/tensor/tensor.h"
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/tensor/tensor.h"
 
 namespace cora {
 

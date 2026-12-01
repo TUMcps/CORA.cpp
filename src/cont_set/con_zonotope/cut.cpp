@@ -7,25 +7,32 @@
 // skipped for being redundant. The result is CORALean's `ConZonotope.intersectHPolytope`, bit for
 // bit; boxing it by interval_tight keeps the rows, as the linear programs of CORA do.
 //
-// Syntax:   ConZonotope::Cut K = cz.cut(P);   ConZonotope::Cut K2 = K.linear_map(M);
-// Inputs:   P - the polytope (halfspaces and equalities), M - a matrix (m, n)
-// Outputs:  K - the set and its rows C x <= d on the factors
-//           K2 - the image of K
-// See also: intersect, interval_tight
+// Syntax:
+//           ConZonotope::Cut K = cz.cut(P);   ConZonotope::Cut K2 = K.linear_map(M);
 //
-// CORA.cpp only: CORALean's float definition replaces CORA's slack factors
+// Inputs:
+//           P - the polytope (halfspaces and equalities), M - a matrix (m, n)
+//
+// Outputs:
+//           K - the set and its rows C x <= d on the factors
+//           K2 - the image of K
+//
+// See also: intersect, interval_tight
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: CORALean's float definition replaces CORA's slack factors
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/blocks.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

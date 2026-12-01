@@ -1,19 +1,20 @@
 // test_interval_representsa_matrix - Interval representsa: the types of the stacked entries
-//
-// CORA: matrixSet/@intervalMatrix/representsa.m
-// PROPERTY: matrixSet/@intervalMatrix/representsa.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner
+// CORA: matrixSet/@intervalMatrix/representsa.m
+// PROPERTY: matrixSet/@intervalMatrix/representsa.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/interval_matrix_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

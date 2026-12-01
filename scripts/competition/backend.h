@@ -8,7 +8,7 @@
 //
 // A backend only has to hand back a `Runner`: the instance's inputs, generated and bound,
 // and the one call the harness measures.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   ---
@@ -16,14 +16,14 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include <memory>
 #include <string>
 
 #include "catalog.h"
 #include "cora/global/rng.h"
 #include "sets/mask.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::comp {
 

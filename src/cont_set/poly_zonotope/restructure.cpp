@@ -9,23 +9,30 @@
 // instead builds a zonotope enclosure, reduced by a technique of the user's choice
 // (docs/cora-differences.md).
 //
-// Syntax:   S = pZ.restructure();
-// Inputs:   -
-// Outputs:  S - a polynomial zonotope that contains the set
-// See also: reduce, no_indep
+// Syntax:
+//           S = pZ.restructure();
 //
-// CORA: contSet/@polyZonotope/restructure.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           S - a polynomial zonotope that contains the set
+//
+// See also: reduce, no_indep
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/restructure.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/poly_zonotope/private/priv.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

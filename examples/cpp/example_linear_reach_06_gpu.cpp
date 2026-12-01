@@ -3,14 +3,20 @@
 // Tensors allocated on a CUDA device stay there: everything built from them runs on it. Prints a
 // note and returns if the machine has no CUDA device.
 //
-// Syntax:   build/examples/cpp/example_linear_reach_06_gpu
-// Outputs:  where the system and the result live, and the last center
-// See also: example_linear_reach_05_batch
+// Syntax:
+//           build/examples/cpp/example_linear_reach_06_gpu
 //
+// Outputs:
+//           where the system and the result live, and the last center
+//
+// See also: example_linear_reach_05_batch
+
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/global/backend/torch.h"
@@ -22,8 +28,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

@@ -5,23 +5,30 @@
 // bounds of the two pieces along it). All edges are among the differences, so convex pieces
 // that do not meet are always separated; touching pieces meet.
 //
-// Syntax:   bool b = pgon.is_intersecting(S);
-// Inputs:   S - a polygon
-//           tol - only 0 (default: unset)
-// Outputs:  b - whether the polygons share a point
-// See also: contains, intersect
+// Syntax:
+//           bool b = pgon.is_intersecting(S);
 //
-// CORA: contSet/@polygon/isIntersecting_.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+// Inputs:
+//           S - a polygon
+//           tol - only 0 (default: unset)
+//
+// Outputs:
+//           b - whether the polygons share a point
+//
+// See also: contains, intersect
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polygon/private/priv.h"
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@polygon/isIntersecting_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polygon/private/priv.h"
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

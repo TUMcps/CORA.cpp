@@ -1,7 +1,12 @@
 // test_lean_zonotope_measures - exact_plus, is_bounded, is_full_dim, isequal, norm, enclose_points,
 //
 // enclose_many, lift and the approx is_intersecting of Zonotope against the CORALean oracle
-//
+
+// Authors:       Tobias Ladner, Claude Opus 5.5
+// Written:       03-November-2026
+// Last update:   20-November-2026
+// Reviewed:      ---
+
 // ORACLE: contSet/@zonotope/exactPlus.m
 // ORACLE: contSet/@zonotope/isBounded.m
 // ORACLE: contSet/@zonotope/isFullDim.m
@@ -11,10 +16,8 @@
 // ORACLE: contSet/@zonotope/enclosePoints.m
 // ORACLE: contSet/@zonotope/encloseMany.m
 // ORACLE: contSet/@zonotope/lift_.m
-// Authors:       Tobias Ladner, Claude Opus 5.5
-// Written:       03-November-2026
-// Last update:   20-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
@@ -27,8 +30,6 @@ using namespace cora;
 
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

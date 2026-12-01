@@ -3,13 +3,16 @@
 // The enclosure of a batch holds sampled outputs through a softmax and a max pool, with the lines
 // of "bounds" and "singh" and with errors in the radius of the interval center; a linear layer is
 // exact.
-//
-// CORA: nn/@neuralNetwork/evaluateZonotopeBatch.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/@neuralNetwork/evaluateZonotopeBatch.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "testing.h"
@@ -18,8 +21,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

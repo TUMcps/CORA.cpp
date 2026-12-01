@@ -7,23 +7,30 @@
 // simulation, its reachable sets and its conformance cost run on any backend and device, and on
 // torch gradients flow from the measurements and the matrices to the result.
 //
-// Syntax:     LinearSysDT sys(A, dt);   LinearSysDT sys(A, B, c, C, D, k, E, F, dt);
-//             Trajectory T = sys.simulate(x0, t_final, u);
-//             ConformResult r = sys.conform(suite, {.initial_set = R0, .input_set = U});
-// Operations: the constructors (linear_sys_dt.cpp), simulate, reach, output_set, compute_go,
-//             identify, conform, isconform, linear_arx (one file each); the private algorithms of
-//             conform and identify in private/
-// See also:   cora/cont_dynamics/trajectory/trajectory.h,
-// cora/cont_dynamics/linear_sys/linear_sys.h
+// Syntax:
+//           LinearSysDT sys(A, dt);   LinearSysDT sys(A, B, c, C, D, k, E, F, dt);
+//           Trajectory T = sys.simulate(x0, t_final, u);
+//           ConformResult r = sys.conform(suite, {.initial_set = R0, .input_set = U});
 //
-// CORA: contDynamics/@linearSysDT/linearSysDT.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+// Operations:
+//           the constructors (linear_sys_dt.cpp), simulate, reach, output_set, compute_go,
+//           identify, conform, isconform, linear_arx (one file each); the private algorithms of
+//           conform and identify in private/
+//
+// See also: cora/cont_dynamics/trajectory/trajectory.h,
+//           cora/cont_dynamics/linear_sys/linear_sys.h
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@linearSysDT/linearSysDT.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/conformance.h"
@@ -34,8 +41,6 @@
 #include <optional>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

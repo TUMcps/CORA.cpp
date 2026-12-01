@@ -6,12 +6,15 @@
 // priv_verify_energy_growth must be at least 1 (e^{0 A} = I), and a matrix off the form has no
 // weight. The values against CORALean's float definitions are checked in the oracle test
 // test_lean_linear_sys_verify_support.
-//
-// CORA.cpp only: no CORA counterpart.
+
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: no CORA counterpart.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_verify_correction.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_energy.h"
@@ -23,8 +26,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

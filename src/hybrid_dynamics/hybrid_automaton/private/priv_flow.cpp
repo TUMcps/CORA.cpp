@@ -5,15 +5,20 @@
 // takes one Runge-Kutta-4 step of length tau. A region (an invariant or a guard) holds a point if
 // every inequality holds up to tol relative to its bound, and every equality up to tol.
 //
-// Syntax:   Tensor x1 = priv_flow_step(loc, x, u, tau);
+// Syntax:
+//           Tensor x1 = priv_flow_step(loc, x, u, tau);
 //           bool in = priv_region_contains(region, x, tol, "simulate");
-// See also: hybrid_automaton/simulate.cpp
 //
-// CORA.cpp only: the steps behind CORA's simulate of a location (ode45 there).
+// See also: hybrid_automaton/simulate.cpp
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: the steps behind CORA's simulate of a location (ode45 there).
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "hybrid_dynamics/hybrid_automaton/private/priv.h"
 
@@ -23,8 +28,6 @@
 #include <cmath>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

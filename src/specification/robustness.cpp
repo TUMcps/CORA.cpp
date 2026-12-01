@@ -8,20 +8,29 @@
 // (CORA ignores them: a point off the set of a lower dimension gets 0). A custom specification is
 // Error::not_supported. Values of a trajectory count only inside the window of the specification.
 //
-// Syntax:   values = robustness(spec, points);   val = robustness(spec, points, times);
-// Inputs:   spec - a specification (or a list: the least value)
+// Syntax:
+//           values = robustness(spec, points);   val = robustness(spec, points, times);
+//
+// Inputs:
+//           spec - a specification (or a list: the least value)
 //           points - (N, n), one point per row
 //           times - one time per point
-// Outputs:  values - one value per point
-//           val - the least value over the points in the window
-// See also: Specification::check_points
 //
-// CORA: specification/@specification/robustness.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Outputs:
+//           values - one value per point
+//           val - the least value over the points in the window
+//
+// See also: Specification::check_points
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: specification/@specification/robustness.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/linprog.h"
 #include "cora/global/within_tol.h"
@@ -30,8 +39,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

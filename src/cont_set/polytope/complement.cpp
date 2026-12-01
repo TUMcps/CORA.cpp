@@ -5,21 +5,28 @@
 // it. The complement of the empty set is R^n and of R^n the empty set. Anything else is
 // Error::not_supported. Not a batch.
 //
-// Syntax:   Pres = P.complement();
-// Inputs:   -
-// Outputs:  Pres - the complement, up to eps for a halfspace
-// See also: Polytope::empty, Polytope::inf, EmptySet::complement
+// Syntax:
+//           Pres = P.complement();
 //
-// CORA: contSet/@polytope/not.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// Inputs:
+//           -
+//
+// Outputs:
+//           Pres - the complement, up to eps for a halfspace
+//
+// See also: Polytope::empty, Polytope::inf, EmptySet::complement
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/not.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
 
 namespace cora {
 

@@ -10,18 +10,22 @@
 // them): the slopes and multipliers (N, K, U), the signs (N, U); a layer's (N, K, n) are gathers.
 // A child starts at its parent's slopes and multipliers (0 for its new split). A node branches on
 // the unsplit neuron of largest chord loss (BaBSR's intercept score) in its best row.
+//
 // References:
 //    [1] S. Wang, H. Zhang, K. Xu, X. Lin, S. Jana, C.-J. Hsieh, J. Z. Kolter. "Beta-CROWN:
 //        efficient bound propagation with per-neuron split constraints for neural network
 //        robustness verification", NeurIPS 2021.
 //    [2] R. Bunel, J. Lu, I. Turkaslan, P. H. S. Torr, P. Kohli, M. P. Kumar. "Branch and bound for
 //        piecewise linear neural network verification", JMLR 2020 (BaBSR).
-//
-// CORA.cpp only: CORA's verify splits on the zonotope
+
 // Authors:       Claude Opus 5.5
 // Written:       24-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: CORA's verify splits on the zonotope
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tolerance.h"
 #include "global/tensor/device_memory.h"
@@ -34,8 +38,6 @@
 #include <memory>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

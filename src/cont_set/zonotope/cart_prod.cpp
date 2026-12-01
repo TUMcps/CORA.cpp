@@ -3,23 +3,30 @@
 // The centers stack and the generators sit on the block diagonal; a point adds zero rows. As the
 // first operand the point p is (n1).
 //
-// Syntax:   Zres = Z.cart_prod(Z2);   Zres = Z.cart_prod(I);   Zres = Zonotope::cart_prod(p, Z);
-// Inputs:   Z2, I, p - a zonotope, a box or a point (n2), of any dimension
-// Outputs:  Zres - exact, of dimension n + n2 in the order of the operands
-// See also: plus, ContSet cart_prod
+// Syntax:
+//           Zres = Z.cart_prod(Z2);   Zres = Z.cart_prod(I);   Zres = Zonotope::cart_prod(p, Z);
 //
-// CORA: contSet/@zonotope/cartProd_.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           Z2, I, p - a zonotope, a box or a point (n2), of any dimension
+//
+// Outputs:
+//           Zres - exact, of dimension n + n2 in the order of the operands
+//
+// See also: plus, ContSet cart_prod
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/cartProd_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

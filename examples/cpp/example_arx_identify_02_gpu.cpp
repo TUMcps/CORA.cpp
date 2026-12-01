@@ -6,14 +6,21 @@
 // matrices of the model comes from autograd. Prints a note and returns without a CUDA device. With
 // --long there are many more runs.
 //
-// Syntax:   build/examples/cpp/example_arx_identify_02_gpu [--long]
-// Outputs:  where the data lives, the error of the fit, the size of the sets and its gradient,
-// times See also: example_linear_arx_01
+// Syntax:
+//           build/examples/cpp/example_arx_identify_02_gpu [--long]
 //
+// Outputs:
+//           where the data lives, the error of the fit, the size of the sets and its gradient,
+//           times
+//
+// See also: example_linear_arx_01
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
 #include "cora/global/backend/torch.h"
@@ -24,8 +31,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

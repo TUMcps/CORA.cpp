@@ -1,13 +1,18 @@
 // tolerance - the machine epsilon, the dtype's default and the scopes that override it
 //
-// Syntax:   resolve_tol(tol, dtype);   ToleranceScope loose(1e-10);   set_default_tolerance(t);
-// See also: cora/global/tensor/tolerance.h
+// Syntax:
+//           resolve_tol(tol, dtype);   ToleranceScope loose(1e-10);   set_default_tolerance(t);
 //
-// CORA.cpp only: CORA's tolerance is eps and withinTol; here a dtype default.
+// See also: cora/global/tensor/tolerance.h
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: CORA's tolerance is eps and withinTol; here a dtype default.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tolerance.h"
 
@@ -15,8 +20,6 @@
 #include <cmath>
 #include <limits>
 #include <string>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

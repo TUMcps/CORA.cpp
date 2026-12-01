@@ -3,24 +3,27 @@
 // Not for callers of the class: the block layouts of CORALean's ConPolyZono operations, shared by
 // the operation files. Exponents are one column per generator, as in PolyZonotope.
 //
-// Syntax:   ConPolyZono S = priv_set(c, G, GI, E, cons);   Tensor R = priv_block_rows(A, B);
-// See also: con_poly_zono.h
+// Syntax:
+//           ConPolyZono S = priv_set(c, G, GI, E, cons);   Tensor R = priv_block_rows(A, B);
 //
-// CORA.cpp only: the block layouts of CORALean's ConPolyZono (genBlockDiag, the identifiers 1..p)
+// See also: con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the block layouts of CORALean's ConPolyZono (genBlockDiag, the identifiers 1..p)
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "cora/cont_set/con_poly_zono/con_poly_zono.h"
 
 #include <cstdint>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

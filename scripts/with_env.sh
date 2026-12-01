@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
 # with_env - runs a command inside the coracpp conda environment
 #
-# Syntax:   scripts/with_env.sh <command> [arguments...]
-# Example:  scripts/with_env.sh scripts/build.sh && scripts/with_env.sh scripts/test.sh -j4
-#           scripts/with_env.sh scripts/build.sh python && scripts/with_env.sh python examples/python/example_linear_reach_01_5dim.py
-# It also puts the built `cora` package on PYTHONPATH.
-# The environment comes from scripts/setup_local.sh; CORACPP_ENV names another one, and
-# CORACPP_ENV=none runs in the current environment (CI, containers) with only the paths below set.
-#
 # The environment is entered by hand rather than with `conda activate`: its bin first on PATH, its
 # lib first on the library path (torch would otherwise load the system's older libstdc++ and
 # numpy could not), and its compiler as CXX.
 #
+# Syntax:
+#           scripts/with_env.sh <command> [arguments...]
+#
+# Example:
+#           scripts/with_env.sh scripts/build.sh && scripts/with_env.sh scripts/test.sh -j4
+#           scripts/with_env.sh scripts/build.sh python && scripts/with_env.sh python examples/python/example_linear_reach_01_5dim.py
+#           It also puts the built `cora` package on PYTHONPATH.
+#           The environment comes from scripts/setup_local.sh; CORACPP_ENV names another one, and
+#           CORACPP_ENV=none runs in the current environment (CI, containers) with only the paths below set.
+
 # Authors:       Claude Sonnet 5.5
 # Written:       29-September-2026
 # Last update:   ---

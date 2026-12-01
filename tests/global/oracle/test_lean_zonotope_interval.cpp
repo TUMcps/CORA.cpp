@@ -1,18 +1,19 @@
 // test_lean_zonotope_interval - Zonotope::interval against the CORALean oracle (its `box`)
-//
-// ORACLE: contSet/@zonotope/interval.m
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@zonotope/interval.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

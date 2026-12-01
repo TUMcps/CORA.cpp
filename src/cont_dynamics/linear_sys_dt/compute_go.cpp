@@ -9,29 +9,37 @@
 // The matrices: A (K, n, n) = A^(k+1), B (K, K, n, m) = A^(k-j) B for j <= k, C (K, p, n) = C A^k,
 // D (K, K, p, m) = C A^(k-1-j) B for j < k and D for j = k, zero for j > k.
 //
-// Syntax:   G = sys.compute_go(K);   G = sys.compute_go(K, x0, u);
-// Inputs:   steps - the number K of time points
+// Syntax:
+//           G = sys.compute_go(K);   G = sys.compute_go(K, x0, u);
+//
+// Inputs:
+//           steps - the number K of time points
 //           x0 - the nominal initial states (M, n)
 //           u - the nominal inputs (M, K_u, m), K_u >= K
-// Outputs:  G - A, B, C, D of the GO model and the nominal run x (M, K + 1, n), y (M, K, p)
+//
+// Outputs:
+//           G - A, B, C, D of the GO model and the nominal run x (M, K + 1, n), y (M, K, p)
+//
 // See also: simulate, conform
+//
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
 //        2026.
-//
-// CORA: contDynamics/@linearSysDT/computeGO.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@linearSysDT/computeGO.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cora/global/error.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,17 +1,20 @@
 // test_nonlinear_sys_reach_poly - nonlinearSys reach with alg "poly": exact on a linear system,
 //
 // and simulations of the van der Pol oscillator, forced by an input too, stay inside the enclosures
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       11-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
 // CORA: contDynamics/@contDynamics/linReach.m
 // CORA: contDynamics/@contDynamics/private/priv_abstrerr_poly.m
 // CORA: contDynamics/@contDynamics/private/priv_precompStatError.m
 // PROPERTY: contDynamics/@contDynamics/private/priv_abstrerr_poly.m
 // PROPERTY: contDynamics/@contDynamics/private/priv_precompStatError.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       11-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/rng.h"
@@ -21,8 +24,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

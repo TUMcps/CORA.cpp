@@ -3,24 +3,31 @@
 // Gauss-Jordan elimination with partial pivoting on the host; a pivot below size * eps * max|A|
 // counts as zero, which is the tolerance scale of MATLAB's rank.
 //
-// Syntax:   std::optional<Tensor> Ainv = priv_inverse(A);
-// Inputs:   A - matrix (n, n)
-// Outputs:  Ainv - the inverse, or empty if A is (numerically) singular
-// See also: priv_verify_ra_support_function, priv_reach_adaptive
+// Syntax:
+//           std::optional<Tensor> Ainv = priv_inverse(A);
 //
-// CORA.cpp only: MATLAB's inv and rank, which the linear verification calls.
+// Inputs:
+//           A - matrix (n, n)
+//
+// Outputs:
+//           Ainv - the inverse, or empty if A is (numerically) singular
+//
+// See also: priv_verify_ra_support_function, priv_reach_adaptive
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: MATLAB's inv and rank, which the linear verification calls.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_verify.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

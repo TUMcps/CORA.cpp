@@ -12,15 +12,21 @@
 // decision boundary of the standard network cuts the eps-boxes around the points, the set-based
 // not.
 //
-// Syntax:   build/examples/cpp/example_neural_network_train_01_set_based [epochs, default 300]
-// [custom] Outputs:  accuracy and certified share of the training points for both models See also:
-// the Python example of the same name, example_neural_network_verify_01
+// Syntax:
+//           build/examples/cpp/example_neural_network_train_01_set_based [epochs, default 300]
+//           [custom]
 //
+// Outputs:
+//           accuracy and certified share of the training points for both models See also:
+//           the Python example of the same name, example_neural_network_verify_01
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   23-November-2026
 //                30-November-2026 (Claude Sonnet 5.5: on cora's train)
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/backend/torch.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -32,8 +38,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

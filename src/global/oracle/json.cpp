@@ -1,20 +1,21 @@
 // json - a minimal JSON value with parse and dump, the wire format of the CORALean oracle
 //
 // See also: lean/oracle.h
-//
-// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/json.h"
 #include "cora/global/error.h"
 
 #include <cctype>
 #include <stdexcept>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

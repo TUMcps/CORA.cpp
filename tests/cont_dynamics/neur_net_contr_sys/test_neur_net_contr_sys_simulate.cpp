@@ -3,13 +3,16 @@
 // The network output is held over a control period: runs sampled at two rates agree at the common
 // times, a horizon that is no multiple of the sampling ends with a shorter period, and a missing
 // external input is refused.
-//
-// CORA: contDynamics/@neurNetContrSys/simulate.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contDynamics/@neurNetContrSys/simulate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "neur_net_contr_sys_fixture.h"
 #include "testing.h"
@@ -17,8 +20,6 @@
 using namespace cora;
 using namespace fixture;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

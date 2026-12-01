@@ -10,24 +10,32 @@
 // (CORA leaves a softmax out of f and drops the scale of an elementwise affine layer), and D is
 // exact for a last layer with an activation (CORA appends an identity).
 //
-// Syntax:   NetworkSystemDT sys = nn.nonlinear_sys_dt();   Tensor y = sys.output(x, u);
-// Inputs:   the network; x (in) and u (inputs) for the output
-// Outputs:  the system with output, output_jacobian_x (C) and output_jacobian_u (D)
-// See also: neural_network.h, sensitivity.cpp
-// References: none (CORA's conversion, no paper's algorithm)
+// Syntax:
+//           NetworkSystemDT sys = nn.nonlinear_sys_dt();   Tensor y = sys.output(x, u);
 //
-// CORA: nn/@neuralNetwork/nonlinearSysDT.m
-// CORA authors: Laura Luetzow
+// Inputs:
+//           the network; x (in) and u (inputs) for the output
+//
+// Outputs:
+//           the system with output, output_jacobian_x (C) and output_jacobian_u (D)
+//
+// See also: neural_network.h, sensitivity.cpp
+//
+// References: none (CORA's conversion, no paper's algorithm)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Laura Luetzow
+// CORA: nn/@neuralNetwork/nonlinearSysDT.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/error.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "nn/neural_network/private/priv_layers.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

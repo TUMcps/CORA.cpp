@@ -2,21 +2,22 @@
 //
 // One step solves a constraint that is linear in y; y^2 = x converges quadratically. The last step
 // is added (CORA's loop), the helper of priv_linearize stops before it. Wrong sizes are refused.
-//
-// CORA: contDynamics/@nonlinDASys/consistentInitialState.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@nonlinDASys/consistentInitialState.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

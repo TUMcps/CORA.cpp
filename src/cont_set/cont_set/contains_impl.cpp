@@ -1,21 +1,28 @@
 // contains_impl - whether a set contains another one with no check, as CORA's contSet.contains_
 //
-// Syntax:   res = detail::contains_impl(S1, S2, tol);
-// Inputs:   S1, S2 - sets of one dimension
-//           tol - as contains (not checked)
-// Outputs:  res - what the table has for the classes, as contains; Error::noops without a pair
-// See also: contains, registry
+// Syntax:
+//           res = detail::contains_impl(S1, S2, tol);
 //
-// CORA: contSet/@contSet/contains_.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           S1, S2 - sets of one dimension
+//           tol - as contains (not checked)
+//
+// Outputs:
+//           res - what the table has for the classes, as contains; Error::noops without a pair
+//
+// See also: contains, registry
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/registry.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@contSet/contains_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/registry.h"
 
 namespace cora {
 

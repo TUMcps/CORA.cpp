@@ -1,11 +1,15 @@
 // con_zonotope_gradients - what the torch tests of the constrained zonotope share
 //
-// Syntax:   gradcheck("cart_prod", [](const Inputs &x) { return test::parts(set(x,
-// 0).cart_prod(set(x, 4))); },
+// Syntax:
+//           gradcheck("cart_prod", [](const Inputs &x) { return test::parts(set(x,
+//           0).cart_prod(set(x, 4))); },
 //                     test::random_con_zonotope_parts(2, 3, 1));
-// Sets:     four inputs (c, G, A, b) per set; parts are the four outputs of a result
-// See also: cont_set/zonotope/zonotope_gradients.h
 //
+// Sets:
+//           four inputs (c, G, A, b) per set; parts are the four outputs of a result
+//
+// See also: cont_set/zonotope/zonotope_gradients.h
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   ---
@@ -13,10 +17,10 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/zonotope_gradients.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

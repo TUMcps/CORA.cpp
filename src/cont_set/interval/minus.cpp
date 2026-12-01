@@ -1,26 +1,33 @@
 // minus - the difference of a box and a box or a point, as CORA's interval.minus
 //
-// Syntax:   Interval R = I.minus(I2);   Interval R = I.minus(v);
+// Syntax:
+//           Interval R = I.minus(I2);   Interval R = I.minus(v);
 //           Interval R = Interval::minus(v, I);   I - I2;   I - v;   v - I;
-// Inputs:   I2 - interval of the shape of I
-//           v - a number, or an array of the shape of the bounds
-// Outputs:  R - [inf - sup2, sup - inf2]; [inf - v, sup - v]; [v - sup, v - inf]
-// See also: plus, mink_diff
 //
-// CORA: contSet/@interval/minus.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           I2 - interval of the shape of I
+//           v - a number, or an array of the shape of the bounds
+//
+// Outputs:
+//           R - [inf - sup2, sup - inf2]; [inf - v, sup - v]; [v - sup, v - inf]
+//
+// See also: plus, mink_diff
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/minus.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/private/priv_broadcastable.h"
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

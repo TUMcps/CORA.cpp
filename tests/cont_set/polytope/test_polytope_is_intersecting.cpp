@@ -1,15 +1,17 @@
 // test_polytope_is_intersecting - Polytope::is_intersecting: whether the set meets another
 //
-// CORA: contSet/@polytope/isIntersecting_.m
-// PROPERTY: contSet/@polytope/isIntersecting_.m
-//
 // Property: sets that share a sampled point meet; sets separated by a hyperplane do not
-//
-// CORA authors: Viktor Kotsev, Mark Wetzlinger, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger, Niklas Kochdumper
+// CORA: contSet/@polytope/isIntersecting_.m
+// PROPERTY: contSet/@polytope/isIntersecting_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/registry.h"
 #include "polytope_testing.h"
@@ -17,8 +19,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

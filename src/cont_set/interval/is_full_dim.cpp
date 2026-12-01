@@ -2,23 +2,30 @@
 //
 // The comparison is within_tol.
 //
-// Syntax:   bool b = I.is_full_dim();   bool b = I.is_full_dim(tol);
-// Inputs:   tol - how close to zero a radius may be; default: the repository tolerance
-// Outputs:  b - false for an empty interval, else true if no radius is within tol of zero (a mask)
-// See also: is_bounded, isequal
+// Syntax:
+//           bool b = I.is_full_dim();   bool b = I.is_full_dim(tol);
 //
-// CORA: contSet/@interval/isFullDim.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           tol - how close to zero a radius may be; default: the repository tolerance
+//
+// Outputs:
+//           b - false for an empty interval, else true if no radius is within tol of zero (a mask)
+//
+// See also: is_bounded, isequal
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@interval/isFullDim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/private/priv_present.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/within_tol.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

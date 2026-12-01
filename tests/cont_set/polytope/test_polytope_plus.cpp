@@ -1,16 +1,18 @@
 // test_polytope_plus - Polytope::plus: the Minkowski sum with a polytope, a box or a point
 //
-// CORA: contSet/@polytope/plus.m
-// CORA: contSet/@polytope/private/priv_plus_minus_vector.m
-// PROPERTY: contSet/@polytope/plus.m
-//
 // Property: the sum of sampled points of both sets lies in the sum, and the support functions add
-//
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/plus.m
+// CORA: contSet/@polytope/private/priv_plus_minus_vector.m
+// PROPERTY: contSet/@polytope/plus.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -18,8 +20,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -3,25 +3,33 @@
 // The set at the end of the step is e^{A dt} X plus the solution of the constant input u; the set
 // over the step encloses X and that set, with the curvatures of the state and of the input.
 //
-// Syntax:   AffineSolution S = sys.affine_solution(X, u, time_step, taylor_terms);
-// Inputs:   X - initial set of the step (zonotope of the dimension of A)
+// Syntax:
+//           AffineSolution S = sys.affine_solution(X, u, time_step, taylor_terms);
+//
+// Inputs:
+//           X - initial set of the step (zonotope of the dimension of A)
 //           u - constant input in the state space (n)
 //           time_step - step size, positive
 //           taylor_terms - order of the series, at least 1
-// Outputs:  S - time_point (Htp), constant (Pu), time_interval (Hti), state_curvature,
-// input_curvature See also: homogeneous_solution, particular_solution_constant, one_step
 //
-// CORA: contDynamics/@linearSys/affineSolution.m
-// CORA authors: Mark Wetzlinger
+// Outputs:
+//           S - time_point (Htp), constant (Pu), time_interval (Hti), state_curvature,
+//           input_curvature
+//
+// See also: homogeneous_solution, particular_solution_constant, one_step
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv_steps.h"
-#include "global/format.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/affineSolution.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv_steps.h"
+#include "global/format.h"
 
 namespace cora {
 

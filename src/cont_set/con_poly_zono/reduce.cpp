@@ -5,24 +5,31 @@
 // first stay (in the order of their block's ranking) and the rest becomes a box, n independent
 // generators of the summed |g| (CORALean's reduceGirard); the constraint stays.
 //
-// Syntax:   S = cPZ.reduce(order);
-// Inputs:   order - the order (>= 1)
-// Outputs:  S - a set that holds this one
-// See also: con_poly_zono.h
+// Syntax:
+//           S = cPZ.reduce(order);
 //
-// CORA: contSet/@conPolyZono/reduce.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           order - the order (>= 1)
+//
+// Outputs:
+//           S - a set that holds this one
+//
+// See also: con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/reduce.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_poly_zono/private/priv.h"
 #include "cora/global/error.h"
 #include <algorithm>
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

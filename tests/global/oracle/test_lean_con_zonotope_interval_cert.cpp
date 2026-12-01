@@ -5,12 +5,15 @@
 // (sent as `y`, for a constrained zonotope and for a cut with inequality rows), and at the
 // multipliers the oracle's own exact simplex returns. A set without points has no counterpart in
 // the oracle and is not compared.
-//
-// CORA.cpp only: tests interval_cert, CORALean's float checker of dual solutions
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: tests interval_cert, CORALean's float checker of dual solutions
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/polytope/polytope.h"
@@ -18,8 +21,6 @@
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

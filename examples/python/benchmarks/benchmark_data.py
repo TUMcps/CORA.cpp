@@ -5,14 +5,19 @@ benchmarks/matlab/exportBenchmarkData.m from the original CORA scripts; their fo
 in benchmarks/README.md. load_instance needs only numpy; run_instance verifies one instance with
 cora and prints the line 'benchmark,instance,result,time' of the original scripts.
 
-Syntax:   from benchmark_data import run_instance; run_instance("ISSF01_ISS01")
-See also: benchmarks/cpp/benchmark_data.h
+Syntax:
+          from benchmark_data import run_instance; run_instance("ISSF01_ISS01")
 
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
+See also: benchmarks/cpp/benchmark_data.h
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import json
 import os
 import sys
@@ -20,8 +25,6 @@ import time
 
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main(family):
     """The instances named on the command line, else all of the family."""

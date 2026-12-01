@@ -2,20 +2,21 @@
 //
 // The oracle covers a denominator that avoids 0 in every coordinate: here the coordinates
 // alternate between a positive and a negative box.
-//
-// ORACLE: contSet/@interval/rdivide.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ORACLE: contSet/@interval/rdivide.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -5,27 +5,34 @@
 // step maps the set over the previous step by M1 and M2 and adds the input solution; the set at
 // the end of a step is mapped the same way, if it is computed.
 //
-// Syntax:   LinParamMappings m = priv_mappings(sys, U, u_trans, alg);
+// Syntax:
+//           LinParamMappings m = priv_mappings(sys, U, u_trans, alg);
 //           LinParamStep R = priv_first_step(R0, F R0, m, alg);   R = priv_next_step(R, alg);
-// Inputs:   sys - the system
+//
+// Inputs:
+//           sys - the system
 //           U, u_trans - the centered input set and the constant input
 //           R0 - the initial set; F R0 - the curvature term
 //           alg - the algorithm
-// Outputs:  m - the mappings of the step size
-//           R - the step
-// See also: init_reach, post, priv_mapping_matrix, priv_input_solution
 //
-// CORA: contDynamics/@linParamSys/initReach.m
-// CORA: contDynamics/@linParamSys/post.m
-// CORA authors: Matthias Althoff
+// Outputs:
+//           m - the mappings of the step size
+//           R - the step
+//
+// See also: init_reach, post, priv_mapping_matrix, priv_input_solution
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_dynamics/lin_param_sys/private/priv.h"
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linParamSys/initReach.m
+// CORA: contDynamics/@linParamSys/post.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/lin_param_sys/private/priv.h"
 
 namespace cora {
 

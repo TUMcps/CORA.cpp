@@ -6,23 +6,28 @@ network on the device of the network it was given, so the example moves the netw
 first and the printed device is where training ran. Set-based training on CUDA is the same call as on the CPU.
 Without a GPU the example runs on the CPU and says so.
 
-Syntax:   PYTHONPATH=build python examples/python/example_neural_network_train_05_gpu.py [device]
-Outputs:  the device, the final loss and the time
-See also: example_neural_network_train_01_set_based, docs/nn_training.md
+Syntax:
+          PYTHONPATH=build python examples/python/example_neural_network_train_05_gpu.py [device]
 
-Authors:       Claude Sonnet 5.5
-Written:       30-November-2026
-Last update:   30-November-2026
-Reviewed:      ---
+Outputs:
+          the device, the final loss and the time
+
+See also: example_neural_network_train_01_set_based, docs/nn_training.md
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       30-November-2026
+# Last update:   30-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import sys
 import time
 
 from cora import NeuralNetwork, OptimizerOptions, Zonotope
 import torch
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 dtype = torch.float64
 

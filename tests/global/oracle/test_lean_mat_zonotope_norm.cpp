@@ -3,20 +3,21 @@
 // The norm is that of the enclosing interval matrix. The norms one and inf are sums and maxima of
 // the same entries. The Frobenius norm is a square root, which at dtype nearest the oracle takes
 // as the machine does, as CORA.cpp on the lean backend: all three agree bit for bit.
-//
-// ORACLE: matrixSet/@matZonotope/norm.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   21-November-2026
 // Reviewed:      ---
+
+// ORACLE: matrixSet/@matZonotope/norm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "cora/global/oracle/mat_zonotope.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

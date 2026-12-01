@@ -1,21 +1,22 @@
 // test_linear_sys_is_canonical_form - is_canonical_form: B and C are identity matrices
 //
 // Exactly the identity counts: a difference of 1e-15 does not, and a system without B never does.
-//
-// CORA: contDynamics/@linearSys/isCanonicalForm.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/isCanonicalForm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_steps_testing.h"
 
 using namespace cora;
 using namespace test::steps;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

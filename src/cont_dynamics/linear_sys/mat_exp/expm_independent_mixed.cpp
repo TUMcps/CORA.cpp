@@ -3,25 +3,33 @@
 // A is square. The rest has its remainder box as in expm_independent. The result also holds the
 // powers of both parts and the remainder (see mat_exp::ExpmMixedResult).
 //
-// Syntax:   mat_exp::ExpmMixedResult R = mat_exp::expm_independent_mixed(A, intermediate_order,
-// max_order); Inputs:   intermediate_order >= 1, max_order >= 0 - the orders of the two parts
-// Outputs:  R - enclosure: the sum of [A]^i / i! from the identity to intermediate_order
-//           enclosure_rest - the series continued from [A] [A]^intermediate_order, with a remainder
-// See also: expm_independent, expm_mixed, powers
+// Syntax:
+//           mat_exp::ExpmMixedResult R = mat_exp::expm_independent_mixed(A, intermediate_order,
+//           max_order);
 //
-// CORA: matrixSet/@intervalMatrix/expmIndMixed.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           intermediate_order >= 1, max_order >= 0 - the orders of the two parts
+//
+// Outputs:
+//           R - enclosure: the sum of [A]^i / i! from the identity to intermediate_order
+//           enclosure_rest - the series continued from [A] [A]^intermediate_order, with a remainder
+//
+// See also: expm_independent, expm_mixed, powers
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@intervalMatrix/expmIndMixed.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_expm_series.h"
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_factorial.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

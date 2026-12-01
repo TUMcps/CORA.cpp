@@ -7,18 +7,22 @@
 // decided. A new set class is plotted once it implements `vertices` (two dimensions),
 // `vertices_3d` (three) and `project`; one dimension uses `interval`.
 //
-// Syntax:   plot(X0, {0, 1});   plot(R, {0, 1}, {.label = "reachable set"});   plot(X0, {0, 1, 2});
+// Syntax:
+//           plot(X0, {0, 1});   plot(R, {0, 1}, {.label = "reachable set"});   plot(X0, {0, 1, 2});
 //           plot(spec, {0, 1});   plot(x, {0, 1});   plot_over_time(R, 0);
 //           figure().save("figure.svg");   figure().save_tikz("figure.tikz");
 //           use_cora_colors("CORA:contDynamics");   plot(fig, R, {0, 1}); into your own figure
-// See also: cora/global/plot/figure.h, cora/global/plot/color.h, cora/cont_set/cont_set.h
 //
+// See also: cora/global/plot/figure.h, cora/global/plot/color.h, cora/cont_set/cont_set.h
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/global/plot/figure.h"
@@ -29,8 +33,6 @@
 #include <optional>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -4,7 +4,7 @@
 // error.h turns the rows into the enum Error::Id, error.cpp into the table of names.
 //
 // the identifiers of CORA's error messages (global/functions/helper/.../CORAerror.m)
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---

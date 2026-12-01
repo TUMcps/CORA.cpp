@@ -6,14 +6,21 @@
 // u_trans + U (U centered at the origin, given by its generators), y = C x, and what the
 // verification loop hands from one run to the next.
 //
-// Syntax:   AdaptiveResult R = priv_reach_adaptive(taylor, params, spec_times, error, verify, sd);
-// Inputs:   see - the declaration below
-// Outputs:  R - the output sets per step with their errors, and the step sizes
+// Syntax:
+//           AdaptiveResult R = priv_reach_adaptive(taylor, params, spec_times, error, verify, sd);
+//
+// Inputs:
+//           see - the declaration below
+//
+// Outputs:
+//           R - the output sets per step with their errors, and the step sizes
+//
 // See also: priv_verify_ra_zonotope
+//
 // References:
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and
 //        outer-approximations of reachable sets", TAC, 2023.
-//
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
@@ -21,14 +28,14 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_time.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 
 #include <optional>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

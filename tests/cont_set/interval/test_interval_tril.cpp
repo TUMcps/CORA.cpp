@@ -1,11 +1,14 @@
 // test_interval_tril - interval tril: the lower triangular part of an interval matrix
-//
-// CORA: contSet/@interval/tril.m
-// CORA authors: Victor Gassmann
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann
+// CORA: contSet/@interval/tril.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "testing.h"
@@ -13,8 +16,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

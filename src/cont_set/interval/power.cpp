@@ -6,21 +6,30 @@
 // box exponent takes the hull of the four corners. Error::out_of_domain if a bound is NaN (a
 // negative base with a non-integer exponent).
 //
-// Syntax:   Interval R = I.power(e);   Interval R = I.power(E);   Interval R = I.power(E2);
+// Syntax:
+//           Interval R = I.power(e);   Interval R = I.power(E);   Interval R = I.power(E2);
 //           Interval R = Interval::power(b, E2);
-// Inputs:   e - a number
+//
+// Inputs:
+//           e - a number
 //           E - numbers of the shape of the bounds (or one box with a matrix of exponents)
 //           E2 - a box of exponents
 //           b - numbers, the base
-// Outputs:  R - the image of x^e
-// See also: rdivide, matrix_power
 //
-// CORA: contSet/@interval/power.m
-// CORA authors: Dmitry Grebenyuk
+// Outputs:
+//           R - the image of x^e
+//
+// See also: rdivide, matrix_power
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Dmitry Grebenyuk
+// CORA: contSet/@interval/power.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/private/priv_broadcastable.h"
 #include "cont_set/interval/private/priv_check_nan.h"
@@ -29,8 +38,6 @@
 #include "global/format.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

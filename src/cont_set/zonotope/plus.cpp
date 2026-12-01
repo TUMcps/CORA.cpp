@@ -1,26 +1,34 @@
 // plus - the Minkowski sum, as CORA's zonotope.plus
 //
-// Syntax:   Zres = Z.plus(Z2);
-// Inputs:   Z2 - zonotope of the same dimension
-// Outputs:  Zres - Z + Z2: center c + c2, the generators of both
+// Syntax:
+//           Zres = Z.plus(Z2);
+//
+// Inputs:
+//           Z2 - zonotope of the same dimension
+//
+// Outputs:
+//           Zres - Z + Z2: center c + c2, the generators of both
+//
 // See also: linear_map, linear_combination
+//
 // References:
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
-//
-// CORA: contSet/@zonotope/plus.m
-// CORA: matrixSet/@matZonotope/plus.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/plus.m
+// CORA: matrixSet/@matZonotope/plus.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

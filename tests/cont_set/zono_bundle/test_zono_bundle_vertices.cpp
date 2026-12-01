@@ -1,11 +1,14 @@
 // test_zono_bundle_vertices - ZonoBundle::vertices in two and three dimensions
-//
-// CORA: contSet/@zonoBundle/vertices_.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/vertices_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "zono_bundle_testing.h"
 
@@ -13,8 +16,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

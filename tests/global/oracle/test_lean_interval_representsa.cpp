@@ -6,12 +6,15 @@
 // oracles before batch 5: at dtype nearest they report the point [0.3, 0.3] as empty (their strict
 // comparison has a margin there). From batch 5 it is the machine's `sup < inf`, compared bit for
 // bit.
-//
-// ORACLE: contSet/@interval/representsa_.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ORACLE: contSet/@interval/representsa_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
@@ -20,8 +23,6 @@
 #include <string>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

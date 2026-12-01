@@ -7,31 +7,39 @@
 // the empty set if that exceeds 1; the inner ones take a zonotope or a box. A point translates
 // the set. Not a batch.
 //
-// Syntax:   cZres = cz.mink_diff(S);   cZres = cz.mink_diff(S, method);
+// Syntax:
+//           cZres = cz.mink_diff(S);   cZres = cz.mink_diff(S, method);
 //           cZres = cz.mink_diff(p);
-// Inputs:   S - a zonotope or a box, or a point p (n)
+//
+// Inputs:
+//           S - a zonotope or a box, or a point p (n)
 //           method - "exact" (default), "inner:vertices" or "inner:Vinod"
-// Outputs:  cZres - {x | x + S in cz}
+//
+// Outputs:
+//           cZres - {x | x + S in cz}
+//
 // See also: plus, intersect, Zonotope::mink_diff
+//
 // References:
 //    [1] M. Althoff. "On computing the Minkowski difference of zonotopes", arXiv:1512.02794, 2015.
 //    [2] A. P. Vinod, A. Weiss, S. Di Cairano. "Projection-free computation of robust controllable
 //        sets with constrained zonotopes", Automatica 175, 2025.
-//
-// CORA: contSet/@conZonotope/minkDiff.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@conZonotope/minkDiff.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "global/blocks.h"
 #include "global/format.h"
 
 #include <set>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

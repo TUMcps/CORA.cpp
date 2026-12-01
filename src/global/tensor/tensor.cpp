@@ -4,14 +4,19 @@
 // backend. An rvalue operand that alone owns its memory is reused in place (copy-on-write). The
 // derived operations are in derived.cpp, the fused ones in fused.cpp, the table in ops.cpp.
 //
-// Syntax:   BackendScope scope("torch");   Tensor t({{1, 2}, {3, 4}});   Tensor z = t.zeros_like();
-// See also: tensor.h, derived.cpp, eigen.cpp, torch.cpp
+// Syntax:
+//           BackendScope scope("torch");   Tensor t({{1, 2}, {3, 4}});   Tensor z = t.zeros_like();
 //
-// CORA.cpp only: Tensor replaces MATLAB's matrices.
+// See also: tensor.h, derived.cpp, eigen.cpp, torch.cpp
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: Tensor replaces MATLAB's matrices.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/error.h"
@@ -29,8 +34,6 @@
 #include <map>
 #include <mutex>
 #include <ostream>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

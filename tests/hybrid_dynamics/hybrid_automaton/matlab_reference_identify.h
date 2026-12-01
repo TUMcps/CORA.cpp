@@ -5,7 +5,7 @@
 // states x0 below, sampled every 0.01 up to 2: CORA's identify finds the number of locations below,
 // and the runs of its automaton (simulate from x0 in bestInitialMode) are, over the first second,
 // at the mean distance below from the data.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
@@ -13,9 +13,9 @@
 
 #pragma once
 
-#include <vector>
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include <vector>
 
 namespace matlab_reference_identify {
 

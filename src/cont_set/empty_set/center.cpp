@@ -1,24 +1,31 @@
 // center - the center of the empty set, as CORA's emptySet.center
 //
-// Syntax:   Tensor c = E.center();
-// Inputs:   -
-// Outputs:  c - NaN (n): no point is the center, as the empty box (CORA's is (n, 0))
-// See also: Interval::center, rand_point
+// Syntax:
+//           Tensor c = E.center();
 //
-// CORA: contSet/@emptySet/center.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           -
+//
+// Outputs:
+//           c - NaN (n): no point is the center, as the empty box (CORA's is (n, 0))
+//
+// See also: Interval::center, rand_point
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@emptySet/center.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/empty_set/empty_set.h"
 
 #include <cstddef>
 #include <limits>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,11 +1,13 @@
 // test_tensor_elementwise - Tensor::ones, the elementwise functions and the elementwise
 //
 // product, quotient, maximum and minimum, on every backend
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "testing.h"
 
@@ -13,8 +15,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

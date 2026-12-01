@@ -3,20 +3,21 @@
 // The box of c + G J with J the factor bounds after k Fourier-Motzkin passes on the constraint: the
 // same bits as CORALean's `ConZonotope.intervalTight`, for several k. CORA's interval solves linear
 // programs and is not what is compared.
-//
-// CORA.cpp only: tests interval_tight, CORALean's float replacement of the programs of interval
+
 // Authors:       Claude Sonnet 5.5
 // Written:       10-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: tests interval_tight, CORALean's float replacement of the programs of interval
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/global/oracle/con_zonotope.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

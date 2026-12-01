@@ -3,23 +3,30 @@
 // The hull of the pieces' boxes (CORALean's Polygon.interval): every piece's box by
 // Polytope::interval, joined by CORALean's minimum and maximum; no piece gives the empty box.
 //
-// Syntax:   Interval I = pgon.interval();
-// Inputs:   -
-// Outputs:  I - the smallest box (2)
-// See also: Polytope::interval, center
+// Syntax:
+//           Interval I = pgon.interval();
 //
-// CORA: contSet/@polygon/interval.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           I - the smallest box (2)
+//
+// See also: Polytope::interval, center
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polygon/interval.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 #include "cont_set/polygon/private/priv.h"
 #include "cora/cont_set/polygon/polygon.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

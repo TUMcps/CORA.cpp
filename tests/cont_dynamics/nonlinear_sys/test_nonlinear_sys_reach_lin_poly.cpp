@@ -3,14 +3,17 @@
 // The dependency on the start set stays through the linear part: the sets of a linear system are
 // those of linear_sys, the sets of the van der Pol oscillator (with an input, tensor order 3)
 // hold every simulated trajectory, and the sets stay polynomial zonotopes with factors.
-//
-// CORA: contDynamics/@contDynamics/linReach.m
-// PROPERTY: contDynamics/@contDynamics/linReach.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@contDynamics/linReach.m
+// PROPERTY: contDynamics/@contDynamics/linReach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/rng.h"
@@ -20,8 +23,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

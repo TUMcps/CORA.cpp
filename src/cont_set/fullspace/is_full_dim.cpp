@@ -1,20 +1,27 @@
 // is_full_dim - whether the whole space has a nonempty interior, as CORA's fullspace.isFullDim
 //
-// Syntax:   bool b = F.is_full_dim();   bool b = F.is_full_dim(tol);
-// Inputs:   tol - ignored
-// Outputs:  b - true
-// See also: Interval::is_full_dim
+// Syntax:
+//           bool b = F.is_full_dim();   bool b = F.is_full_dim(tol);
 //
-// CORA: contSet/@fullspace/isFullDim.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           tol - ignored
+//
+// Outputs:
+//           b - true
+//
+// See also: Interval::is_full_dim
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/fullspace/fullspace.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@fullspace/isFullDim.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/fullspace/fullspace.h"
 
 namespace cora {
 

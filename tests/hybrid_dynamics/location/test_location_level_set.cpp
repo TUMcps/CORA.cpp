@@ -4,17 +4,20 @@
 // the unit circle. The reach stops when the sets have left the disc, the circle is hit by the
 // sets that cross it, a set moving inward is dropped by the flow check, and a set that reaches the
 // guard is enclosed around the circle (guardIntersect_levelSet).
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       11-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
 // CORA: hybridDynamics/@location/potInt.m
 // CORA: hybridDynamics/@location/checkFlow.m
 // CORA: hybridDynamics/@location/reach.m
 // CORA: hybridDynamics/@location/guardIntersect.m
 // CORA: hybridDynamics/@location/guardIntersect_levelSet.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
-// Authors:       Claude Sonnet 5.5
-// Written:       11-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "hybrid_dynamics/location/private/priv.h"
@@ -24,8 +27,6 @@ using namespace cora;
 using test::check;
 using test::column;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

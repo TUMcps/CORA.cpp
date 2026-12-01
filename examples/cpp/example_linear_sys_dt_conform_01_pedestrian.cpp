@@ -5,14 +5,20 @@
 // with inputs and noise from unknown sets; conform finds the smallest sets of the shape of an
 // estimate whose reachable outputs hold every measurement, and isconform and reach confirm it.
 //
-// Syntax:   build/examples/cpp/example_linear_sys_dt_conform_01_pedestrian
-// Outputs:  the cost and the scaling factors, the conformance check, the computation time
-// See also: example_linear_sys_dt_identify_01, example_linear_sys_dt_conform_02_gpu
+// Syntax:
+//           build/examples/cpp/example_linear_sys_dt_conform_01_pedestrian
 //
+// Outputs:
+//           the cost and the scaling factors, the conformance check, the computation time
+//
+// See also: example_linear_sys_dt_identify_01, example_linear_sys_dt_conform_02_gpu
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/global/rng.h"
@@ -23,8 +29,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

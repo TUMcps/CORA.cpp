@@ -1,21 +1,28 @@
 // vertices_3d - the eight corners of a three-dimensional box, as CORA's interval.vertices
 //
-// Syntax:   V = I.vertices_3d();
-// Inputs:   -
-// Outputs:  V - one list of eight points per batch member
-// See also: vertices, Zonotope::vertices_3d
+// Syntax:
+//           V = I.vertices_3d();
 //
-// CORA: contSet/@interval/vertices_.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+// Inputs:
+//           -
+//
+// Outputs:
+//           V - one list of eight points per batch member
+//
+// See also: vertices, Zonotope::vertices_3d
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
-#include "cora/global/error.h"
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contSet/@interval/vertices_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/error.h"
 
 namespace cora {
 

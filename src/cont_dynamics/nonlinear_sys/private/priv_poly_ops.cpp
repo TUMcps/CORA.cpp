@@ -10,22 +10,32 @@
 // the first and a norm is the root of the sum of squares, as CORALean's sumUp and normUp at
 // nearest.
 //
-// Syntax:   PolyZonotope R = priv_reduce_adaptive_poly(Z, diagpercent);
-// Inputs:   Z - polynomial zonotope
-// Outputs:  the reduced set
+// Syntax:
+//           PolyZonotope R = priv_reduce_adaptive_poly(Z, diagpercent);
+//
+// Inputs:
+//           Z - polynomial zonotope
+//
+// Outputs:
+//           the reduced set
+//
 // See also: priv_poly_adaptive.h, priv_reach_poly_adaptive.cpp
+//
 // References:
 //    [1] M. Wetzlinger, A. Kulmburg, M. Althoff. "Adaptive parameter tuning for reachability
 //        analysis of nonlinear systems", HSCC 2021.
-//
-// CORA: contSet/@polyZonotope/reduce.m
-// CORA: contSet/@polyZonotope/private/priv_reduceAdaptive.m
-// CORA: contDynamics/@nonlinearSys/reach_adaptive.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@polyZonotope/reduce.m
+// CORA: contSet/@polyZonotope/private/priv_reduceAdaptive.m
+// CORA: contDynamics/@nonlinearSys/reach_adaptive.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
 #include "cont_set/poly_zonotope/private/priv.h"
@@ -34,8 +44,6 @@
 #include <algorithm>
 #include <cmath>
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

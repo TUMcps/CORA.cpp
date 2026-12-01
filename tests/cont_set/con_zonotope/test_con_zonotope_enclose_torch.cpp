@@ -1,18 +1,18 @@
 // test_con_zonotope_enclose_torch - ConZonotope enclose: gradients through torch
 //
 // The enclosure is built from the generators, differences and sums: differentiable.
-//
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "con_zonotope_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

@@ -1,23 +1,23 @@
 // test_polytope_rand_point - Polytope::rand_point: random points of a polytope
 //
-// CORA: contSet/@polytope/randPoint_.m
-// PROPERTY: contSet/@polytope/randPoint_.m
-//
 // Property: every point is in the set; the extreme points are vertices; hit and run covers the set
-//
-// CORA authors: Mark Wetzlinger, Adrian Kulmburg
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Adrian Kulmburg
+// CORA: contSet/@polytope/randPoint_.m
+// PROPERTY: contSet/@polytope/randPoint_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

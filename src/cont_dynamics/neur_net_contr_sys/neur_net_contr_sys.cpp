@@ -7,18 +7,19 @@
 // system is built from the plant's expressions without substituting anything.
 //
 // See also: neur_net_contr_sys.h, reach.cpp
-//
-// CORA: contDynamics/@neurNetContrSys/neurNetContrSys.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contDynamics/@neurNetContrSys/neurNetContrSys.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
+#include "global/format.h"
 
 namespace cora {
 

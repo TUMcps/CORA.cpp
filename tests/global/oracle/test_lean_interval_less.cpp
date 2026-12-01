@@ -3,20 +3,21 @@
 // The box against itself is checked in both modes where the oracle compares strictly by the
 // machine's order at nearest; the oracles before batch 5 add a margin there that rounds away, and
 // read equal bounds as strictly inside, so with them the exact mode leaves it out.
-//
-// ORACLE: contSet/@interval/lt.m
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   04-November-2026
 // Reviewed:      ---
+
+// ORACLE: contSet/@interval/lt.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

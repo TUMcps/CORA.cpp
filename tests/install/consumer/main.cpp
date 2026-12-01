@@ -1,17 +1,17 @@
 // main - a program against the installed CORA.cpp: a reachable set, an error identifier, a pair
 //
 // Built by the ctest install/consumer with find_package(CORA) from the install tree only.
-//
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cora.h"
 
 #include <iostream>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

@@ -5,17 +5,20 @@
 // lift permutes rows and enclose combines centers and generators linearly: differentiable. norm
 // is the norm of the box around the zonotope, made of abs and max: piecewise, checked away from
 // the ties.
-//
+
+// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Written:       03-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Mark Wetzlinger
 // CORA: contSet/@contSet/lift.m
 // CORA: contSet/@contSet/lift_.m
 // CORA: contSet/@contSet/norm.m
 // CORA: contSet/@contSet/norm_.m
 // CORA: contSet/@contSet/enclose.m
-// CORA authors: Tobias Ladner, Mark Wetzlinger
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
-// Written:       03-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/zonotope_gradients.h"
 
@@ -23,8 +26,6 @@
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

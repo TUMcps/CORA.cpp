@@ -7,25 +7,32 @@
 // one flag per point; of a batch of sets, every member.
 // CORA's second and third outputs (the certificate and the scaling) are not returned.
 //
-// Syntax:   mask = C.contains(p);   res = C.contains(S, tol);
-// Inputs:   p - points (..., N, n), or one point (n)
+// Syntax:
+//           mask = C.contains(p);   res = C.contains(S, tol);
+//
+// Inputs:
+//           p - points (..., N, n), or one point (n)
 //           S, Z, I - a capsule, a zonotope or a box of the dimension of C
 //           tol - how far a point may lie outside; default: the repository tolerance
-// Outputs:  mask - per point, whether it is within r of the axis
-// See also: is_intersecting, Zonotope::contains
 //
-// CORA: contSet/@capsule/contains_.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Outputs:
+//           mask - per point, whether it is within r of the axis
+//
+// See also: is_intersecting, Zonotope::contains
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@capsule/contains_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

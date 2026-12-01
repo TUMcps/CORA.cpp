@@ -4,26 +4,33 @@
 // over those factors; everything else, with the independent generators, the second, over all
 // factors. Their sum has the points of the set.
 //
-// Syntax:   [pZ_id, pZ_r] = pZ.only_id(ids);
-// Inputs:   ids - distinct identifiers of the set
-// Outputs:  pZ_id - the center and the generators of the factors ids alone
-//           pZ_r - the remaining generators (center 0), the independent ones included
-// See also: rm_id, no_indep
+// Syntax:
+//           [pZ_id, pZ_r] = pZ.only_id(ids);
 //
-// CORA: contSet/@polyZonotope/onlyId.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           ids - distinct identifiers of the set
+//
+// Outputs:
+//           pZ_id - the center and the generators of the factors ids alone
+//           pZ_r - the remaining generators (center 0), the independent ones included
+//
+// See also: rm_id, no_indep
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/onlyId.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
 #include <algorithm>
 #include <set>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

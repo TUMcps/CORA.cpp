@@ -1,22 +1,29 @@
 // plus - the sum of a time interval and another interval, an Interval or a number
 //
-// Syntax:   K = I.plus(J);   K = I.plus(c);   K = I.plus(Interval)
-// Inputs:   other - an interval, an Interval or a number
-// Outputs:  K - the sum
-// See also: stl_interval.h
+// Syntax:
+//           K = I.plus(J);   K = I.plus(c);   K = I.plus(Interval)
 //
-// CORA: specification/@stlInterval/plus.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           other - an interval, an Interval or a number
+//
+// Outputs:
+//           K - the sum
+//
+// See also: stl_interval.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Florian Lercher
+// CORA: specification/@stlInterval/plus.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/specification/stl_interval.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

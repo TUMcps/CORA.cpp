@@ -1,12 +1,15 @@
 // test_zonotope_contains - zonotope contains: a point, a zonotope or a box in a zonotope
-//
-// CORA: contSet/@zonotope/contains_.m
-// PROPERTY: contSet/@zonotope/contains_.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
+// CORA: contSet/@zonotope/contains_.m
+// PROPERTY: contSet/@zonotope/contains_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/registry.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -18,8 +21,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

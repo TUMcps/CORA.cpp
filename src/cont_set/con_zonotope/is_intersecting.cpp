@@ -4,27 +4,34 @@
 // points all of them must lie in the set (CORA's call to contains_ has a missing argument and
 // fails for a constrained zonotope too). A box without points intersects nothing. Not a batch.
 //
-// Syntax:   res = cz.is_intersecting(S);   res = cz.is_intersecting(S, "approx");
+// Syntax:
+//           res = cz.is_intersecting(S);   res = cz.is_intersecting(S, "approx");
 //           res = cz.is_intersecting(points, "exact", tol);
-// Inputs:   S - a constrained zonotope, a zonotope, a box, or points (..., n), one per row
+//
+// Inputs:
+//           S - a constrained zonotope, a zonotope, a box, or points (..., n), one per row
 //           method - "exact" (default) or "approx"
 //           tol - for points, the tolerance of contains; default: the repository tolerance
-// Outputs:  res - "exact": the intersection is not empty (a linear program); "approx": a bound
-// See also: intersect, contains
 //
-// CORA: contSet/@conZonotope/isIntersecting_.m
-// CORA authors: Niklas Kochdumper
+// Outputs:
+//           res - "exact": the intersection is not empty (a linear program); "approx": a bound
+//
+// See also: intersect, contains
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/isIntersecting_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

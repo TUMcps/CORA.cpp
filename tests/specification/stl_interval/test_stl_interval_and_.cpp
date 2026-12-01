@@ -1,12 +1,15 @@
 // test_stl_interval_and_ - the intersection of two time intervals
-//
-// CORA: specification/@stlInterval/and_.m
-// PROPERTY: specification/@stlInterval/and_.m
-// CORA authors: Florian Lercher
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Florian Lercher
+// CORA: specification/@stlInterval/and_.m
+// PROPERTY: specification/@stlInterval/and_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/settings.h"
 #include "cora/specification/stl_interval.h"
@@ -15,8 +18,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

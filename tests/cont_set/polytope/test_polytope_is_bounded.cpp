@@ -1,15 +1,17 @@
 // test_polytope_is_bounded - Polytope::is_bounded: whether the set is bounded
 //
-// CORA: contSet/@polytope/isBounded.m
-// PROPERTY: contSet/@polytope/isBounded.m
-//
 // Property: the random polytopes with the box |x| <= 3 are bounded, a halfspace is not
-//
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/isBounded.m
+// PROPERTY: contSet/@polytope/isBounded.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -19,8 +21,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

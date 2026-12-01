@@ -4,19 +4,24 @@ The backend is chosen in a `with cora.backend(...)` block (or CORACPP_BACKEND fr
 numpy arrays on Eigen and torch tensors on libtorch, and everything built from them stays there.
 Nothing else in the code changes, and the results come back as the array type of the backend.
 
-Syntax:   PYTHONPATH=build python examples/python/example_linear_reach_04_backends.py
-Outputs:  the last center on each backend, and how much the two differ
+Syntax:
+          PYTHONPATH=build python examples/python/example_linear_reach_04_backends.py
+
+Outputs:
+          the last center on each backend, and how much the two differ
+
 See also: example_linear_reach_06_gpu
-
-Authors:       Claude Sonnet 5.5
-Written:       29-September-2026
-Last update:   ---
-Reviewed:      ---
 """
-from cora import backend, eye, LinearSys, Tensor, Zonotope
 
+# Authors:       Claude Sonnet 5.5
+# Written:       29-September-2026
+# Last update:   ---
+# Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
+from cora import backend, eye, LinearSys, Tensor, Zonotope
+
 
 def reach_oscillator():
     """The reachable set of a damped oscillator, on whichever backend is current."""

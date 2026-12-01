@@ -5,22 +5,23 @@
 // pairs them is (1 + t)/2 x + (1 - t)/2 y for the points x, y of the sets at alpha, beta and
 // alpha', beta'.
 // Bit for bit against CORALean: tests/global/oracle/test_lean_poly_zonotope_maps.cpp.
-//
-// CORA: contSet/@polyZonotope/linComb.m
-// PROPERTY: contSet/@polyZonotope/linComb.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/linComb.m
+// PROPERTY: contSet/@polyZonotope/linComb.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

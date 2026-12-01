@@ -1,12 +1,15 @@
 // test_ellipsoid_lift - Ellipsoid lift: the permutation of the coordinates
-//
-// CORA: contSet/@ellipsoid/lift_.m
-// PROPERTY: contSet/@ellipsoid/lift_.m
-// CORA authors: Victor Gassmann
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/lift_.m
+// PROPERTY: contSet/@ellipsoid/lift_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "ellipsoid_testing.h"
 
@@ -14,8 +17,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

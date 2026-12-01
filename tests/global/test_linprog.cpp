@@ -1,9 +1,11 @@
 // test_linprog - the simplex linear program solver: known optima, statuses, random programs
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-September-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/linprog.h"
 #include "cora/global/rng.h"
@@ -14,8 +16,6 @@
 using namespace cora;
 using test::check;
 using Status = LinProgResult::Status;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -10,25 +10,32 @@
 //
 // The map is z_i = sum_k x_k (x' T[i][k] x).
 //
-// Syntax:   S = pZ.cubic_map(T);   S = pZ.cubic_map(T, ind);
-// Inputs:   T - T[i][k] is the (n, n) matrix of output i and column k
-//           ind - for every output i the k that enter it (default: all of them)
-// Outputs:  S - the image, of the dimension of the rows of T, without independent generators
-// See also: quad_map, zonotope cubic_map
+// Syntax:
+//           S = pZ.cubic_map(T);   S = pZ.cubic_map(T, ind);
 //
-// CORA: contSet/@polyZonotope/cubMap.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           T - T[i][k] is the (n, n) matrix of output i and column k
+//           ind - for every output i the k that enter it (default: all of them)
+//
+// Outputs:
+//           S - the image, of the dimension of the rows of T, without independent generators
+//
+// See also: quad_map, zonotope cubic_map
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/cubMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

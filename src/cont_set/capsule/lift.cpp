@@ -6,23 +6,30 @@
 // inverse permutation and the same only where dims is its own inverse; CORA.cpp follows the
 // meaning of lift.
 //
-// Syntax:   Cl = C.lift(N, dims);
-// Inputs:   N - the dimension of the new space, N = dim()
-//           dims - the position (0-based) of each coordinate of C, a permutation of 0..N-1
-// Outputs:  Cl - the capsule whose coordinate dims[i] is coordinate i of C
-// See also: Zonotope::lift
+// Syntax:
+//           Cl = C.lift(N, dims);
 //
-// CORA: contSet/@capsule/lift_.m
-// CORA: contSet/@contSet/lift.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           N - the dimension of the new space, N = dim()
+//           dims - the position (0-based) of each coordinate of C, a permutation of 0..N-1
+//
+// Outputs:
+//           Cl - the capsule whose coordinate dims[i] is coordinate i of C
+//
+// See also: Zonotope::lift
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/capsule/capsule.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@capsule/lift_.m
+// CORA: contSet/@contSet/lift.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/capsule/capsule.h"
 
 namespace cora {
 

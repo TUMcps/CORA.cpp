@@ -8,26 +8,33 @@
 // remainder of a linearization at the center of the stacked previous output sets, or runs
 // polynomial zonotopes ("exactAddition"); docs/cora-differences.md.
 //
-// Syntax:   R = sys.reach({.initial_set = Y0, .input_set = U, .t_final = 1}, alg);
-// Inputs:   problem - the window Y0 (p q), U, u_nom ((m) or (K, m)), t_final
-//           alg - the options of NonlinearSysDT::post
-// Outputs:  R - the output sets of the time points 0, dt, .., t_final (R.outputs)
-// See also: compute_go, simulate
+// Syntax:
+//           R = sys.reach({.initial_set = Y0, .input_set = U, .t_final = 1}, alg);
 //
-// CORA: contDynamics/@nonlinearARX/reach.m
-// CORA authors: Laura Luetzow
+// Inputs:
+//           problem - the window Y0 (p q), U, u_nom ((m) or (K, m)), t_final
+//           alg - the options of NonlinearSysDT::post
+//
+// Outputs:
+//           R - the output sets of the time points 0, dt, .., t_final (R.outputs)
+//
+// See also: compute_go, simulate
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@nonlinearARX/reach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/global/error.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,22 +1,23 @@
 """test_hybrid_level_set - a location with a level set invariant and guard through the bindings.
-
-CORA authors: Niklas Kochdumper, Mark Wetzlinger
-Authors:       Claude Sonnet 5.5
-Written:       11-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       11-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Niklas Kochdumper, Mark Wetzlinger
 # CORA: hybridDynamics/@location/location.m
 # CORA: hybridDynamics/@transition/transition.m
 # CORA: hybridDynamics/@location/reach.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class LevelSetLocation(unittest.TestCase):
     # the invariant and the guard are level sets

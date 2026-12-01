@@ -7,7 +7,12 @@
 // isIntersecting (a proof of disjointness). Not compared: zonotope (CORALean's enclosure is another
 // zonotope than the one around the covariance ellipsoid) and zonoBundle (one member in CORALean,
 // one per facet pair here).
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       06-November-2026
+// Last update:   19-November-2026
+// Reviewed:      ---
+
 // ORACLE: contSet/@polytope/origin.m
 // ORACLE: contSet/@polytope/isBounded.m
 // ORACLE: contSet/@polytope/isFullDim.m
@@ -22,10 +27,8 @@
 // ORACLE: contSet/@polytope/project.m
 // ORACLE: contSet/@polytope/supportFunc_.m
 // ORACLE: contSet/@polytope/isIntersecting_.m
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       06-November-2026
-// Last update:   19-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/oracle/polytope.h"
@@ -38,8 +41,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -3,25 +3,32 @@
 // The identifiers old_ids become new_ids; factors that end up with the same identifier are one
 // factor, whose exponents are the sums of the merged ones (in the order of first occurrence).
 //
-// Syntax:   S = pZ.replace_id(old_ids, new_ids);   S = pZ.replace_id(new_ids);
-// Inputs:   old_ids - identifiers of the set (default: all of them, in order)
-//           new_ids - the new identifiers, as many as old_ids
-// Outputs:  S - the renamed set; the same points when the identifiers stay distinct
-// See also: restore_id, rm_id
+// Syntax:
+//           S = pZ.replace_id(old_ids, new_ids);   S = pZ.replace_id(new_ids);
 //
-// CORA: contSet/@polyZonotope/replaceId.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           old_ids - identifiers of the set (default: all of them, in order)
+//           new_ids - the new identifiers, as many as old_ids
+//
+// Outputs:
+//           S - the renamed set; the same points when the identifiers stay distinct
+//
+// See also: restore_id, rm_id
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/replaceId.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

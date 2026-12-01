@@ -1,11 +1,13 @@
 // test_lean_capsule_bound - the Capsule operations that CORALean bounds, not equals
 //
 // volume (rational pi)
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   21-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/global/oracle/capsule.h"
@@ -17,8 +19,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

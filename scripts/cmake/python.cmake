@@ -1,7 +1,7 @@
 # python - the cora Python package: the compiled module and the Python files beside it
 #
 # Included by CMakeLists.txt; the variables and options are its.
-#
+
 # Authors:       Claude Sonnet 5.5
 # Written:       30-September-2026
 # Last update:   ---

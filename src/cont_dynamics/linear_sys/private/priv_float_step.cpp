@@ -1,13 +1,17 @@
 // priv_float_step - the linear step of the nonlinear algorithms, as CORALean's reachFloatInput
 //
-// See also: priv_float_step.h
-//
-// CORA.cpp only: CORA's oneStep puts the input curvature in the window; the step follows
 // CORALean's LinearSys.reachFloatInput and NonlinearSys.oneStepFloat.
+//
+// See also: priv_float_step.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: CORA's oneStep puts the input curvature in the window; the step follows
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_float_step.h"
 #include "cont_dynamics/linear_sys/private/priv_float_scalars.h"
@@ -15,8 +19,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

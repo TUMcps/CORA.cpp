@@ -4,14 +4,20 @@
 // "wrapping-free" encloses the first step once and maps it forward. A fast rotation with big
 // steps, from an initial set that is not aligned with the axes, shows how far apart they are.
 //
-// Syntax:   build/examples/cpp/example_linear_reach_02_algorithms
-// Outputs:  the extent of every enclosure along x1, for both algorithms
-// See also: example_linear_reach_01_5dim
+// Syntax:
+//           build/examples/cpp/example_linear_reach_02_algorithms
 //
+// Outputs:
+//           the extent of every enclosure along x1, for both algorithms
+//
+// See also: example_linear_reach_01_5dim
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 
@@ -20,8 +26,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

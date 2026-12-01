@@ -4,30 +4,37 @@
 // The partial derivatives are formed here, once (CORA forms them in the constructor as well).
 // fun_han evaluates the constraints at points (CORA's funHan) or over a box.
 //
-// Syntax:   LevelSet ls(eq, n, ops);   LevelSet ls(f, n, op);   ls.fun_han(points);
-// Inputs:   eq - the constraints f_i
+// Syntax:
+//           LevelSet ls(eq, n, ops);   LevelSet ls(f, n, op);   ls.fun_han(points);
+//
+// Inputs:
+//           eq - the constraints f_i
 //           n - the number of states
 //           ops - one comparison per f_i
-// Outputs:  ls - the level set
-// See also: contains, is_intersecting
 //
-// CORA: contSet/@levelSet/levelSet.m
-// CORA: contSet/@levelSet/dim.m
-// CORA: contSet/@levelSet/empty.m
-// CORA: contSet/@levelSet/Inf.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Outputs:
+//           ls - the level set
+//
+// See also: contains, is_intersecting
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@levelSet/levelSet.m
+// CORA: contSet/@levelSet/dim.m
+// CORA: contSet/@levelSet/empty.m
+// CORA: contSet/@levelSet/Inf.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/level_set/level_set.h"
 #include "global/format.h"
 
 #include <algorithm>
 #include <unordered_set>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

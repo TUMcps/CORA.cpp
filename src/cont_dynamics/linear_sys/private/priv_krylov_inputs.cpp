@@ -8,28 +8,38 @@
 // below eps of the box are 0, and krylov_error times the number of generators is added to it
 // when krylov_error > 2 eps.
 //
-// Syntax:   KrylovConstantInput u = priv_krylov_constant_input(A, u_trans, C, alg, t_final);
+// Syntax:
+//           KrylovConstantInput u = priv_krylov_constant_input(A, u_trans, C, alg, t_final);
 //           Zonotope RV = priv_krylov_input_solution(A, V, alg, t_final);
-// Inputs:   A - the products with the state matrix
+//
+// Inputs:
+//           A - the products with the state matrix
 //           u_trans - the constant input B u (host, n)
 //           C - the output matrix (p, n)
 //           V - the centered input set B U of the state space
 //           alg - the options
 //           t_final - the time of the error bound
-// Outputs:  u - the subspace, mapped by C, and the input curvature
+//
+// Outputs:
+//           u - the subspace, mapped by C, and the input curvature
 //           RV - the input solution of the first step (n)
+//
 // See also: priv_reach_krylov, priv_krylov_subspace
+//
 // References:
 //    [1] M. Althoff. "Reachability analysis of large linear systems with uncertain inputs in the
 //        Krylov subspace", IEEE TAC 65(2), 2020, pp. 477-492.
-//
-// CORA: contDynamics/@linearSys/private/priv_krylov_R_uTrans.m
-// CORA: contDynamics/@linearSys/private/priv_inputSolution_Krylov.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linearSys/private/priv_krylov_R_uTrans.m
+// CORA: contDynamics/@linearSys/private/priv_inputSolution_Krylov.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_factorial.h"
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
@@ -37,8 +47,6 @@
 #include "cora/global/within_tol.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

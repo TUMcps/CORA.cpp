@@ -7,21 +7,26 @@ differentiable in p (the gradient of the optimal value of the linear program, fr
 so p is fit by Adam through conform, where CORA runs fmincon or a genetic algorithm around the
 program (priv_conform_gray).
 
-Syntax:   PYTHONPATH=build python examples/python/example_linear_sys_dt_conform_02_gray_box.py
-Outputs:  the cost while fitting, the fitted and the true parameters
-See also: example_linear_sys_dt_conform_01_pedestrian, example_linear_learn_01_dynamics
+Syntax:
+          PYTHONPATH=build python examples/python/example_linear_sys_dt_conform_02_gray_box.py
 
-Authors:       Claude Opus 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the cost while fitting, the fitted and the true parameters
+
+See also: example_linear_sys_dt_conform_01_pedestrian, example_linear_learn_01_dynamics
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 from cora import backend, LinearSysDT, Trajectory, Zonotope
 import numpy as np
 import torch
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 dt = 0.01
 p_true = torch.tensor([1.0, 0.01, 5e-5, 0.01], dtype=torch.float64)

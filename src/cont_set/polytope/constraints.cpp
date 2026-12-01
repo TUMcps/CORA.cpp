@@ -6,22 +6,29 @@
 // facet once per triangle, here each is listed once, in the order of its first vertices. Not a
 // batch.
 //
-// Syntax:   Polytope::Constraints C = P.constraints();   C.A, C.b, C.Ae, C.be
-// Inputs:   P - polytope
-// Outputs:  C - the held halfspaces if there are any
-// See also: Polytope::box, Polytope::compact
+// Syntax:
+//           Polytope::Constraints C = P.constraints();   C.A, C.b, C.Ae, C.be
 //
-// CORA: contSet/@polytope/constraints.m
-// CORA authors: Viktor Kotsev
+// Inputs:
+//           P - polytope
+//
+// Outputs:
+//           C - the held halfspaces if there are any
+//
+// See also: Polytope::box, Polytope::compact
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
-#include "global/blocks.h"
+// CORA authors: Viktor Kotsev
+// CORA: contSet/@polytope/constraints.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
+#include "global/blocks.h"
 
 namespace cora {
 

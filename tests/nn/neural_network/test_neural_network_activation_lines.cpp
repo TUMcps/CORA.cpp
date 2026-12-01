@@ -5,15 +5,18 @@
 // for the regression slope. A point range has no radius, and the domains are checked. On boxes of
 // every scale the band's ends are the exact range of f(x) - slope x in long double, the closed-form
 // inner extremum included.
-//
-// CORA: nn/layers/nonlinear/nnSoftPlusLayer.m
-// CORA: nn/layers/nonlinear/nnRootLayer.m
-// CORA: nn/layers/nonlinear/nnInvSqrtRootLayer.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       23-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/layers/nonlinear/nnSoftPlusLayer.m
+// CORA: nn/layers/nonlinear/nnRootLayer.m
+// CORA: nn/layers/nonlinear/nnInvSqrtRootLayer.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "nn/neural_network/private/priv_layers.h"
@@ -27,8 +30,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

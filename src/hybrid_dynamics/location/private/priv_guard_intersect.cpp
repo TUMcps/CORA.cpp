@@ -7,15 +7,22 @@
 // method then encloses the intersection per basis of calcBasis; empty intersections are dropped. A
 // level set guard has one method of its own (priv_guard_intersect_level_set).
 //
-// Syntax:   std::vector<GuardIntersection> G = priv_guard_intersect(loc, hits, R, U, method);
+// Syntax:
+//           std::vector<GuardIntersection> G = priv_guard_intersect(loc, hits, R, U, method);
 //           std::vector<GuardGroup> groups = priv_guard_groups(hits);
-// Inputs:   loc - the location
+//
+// Inputs:
+//           loc - the location
 //           hits - which sets meet which guards (priv_pot_int)
 //           R - the reachable sets of the location
 //           U - the input set in the state space (B U + c)
 //           method - alg::ZonoGirard, alg::NondetGuard or alg::ConZonotopeGuard
-// Outputs:  G - per crossing the transition, the first and the last set index, and the set
+//
+// Outputs:
+//           G - per crossing the transition, the first and the last set index, and the set
+//
 // See also: priv_calc_basis, priv_check_flow, priv_guard_intersect_level_set
+//
 // References:
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Computing reachable sets of hybrid systems using a
 //        combination of zonotopes and polytopes", Nonlinear Analysis: Hybrid Systems 4(2), 2010.
@@ -29,20 +36,21 @@
 //        sets", HSCC 2020.
 //    [6] M. Althoff, B. H. Krogh. "Zonotope bundles for the efficient computation of reachable
 //        sets", CDC 2011.
-//
-// CORA: hybridDynamics/@location/guardIntersect.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   16-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: hybridDynamics/@location/guardIntersect.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/tensor/tolerance.h"
 #include "hybrid_dynamics/location/private/priv.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -4,23 +4,30 @@
 // its distinct rows in ascending lexicographic order (MATLAB's unique) and reads them as rows x
 // cols matrices.
 //
-// Syntax:   std::vector<Tensor> V = vertex_matrices(corners, rows, cols);
-// Inputs:   corners - (..., K, rows * cols)
-//           rows, cols - the shape of a matrix
-// Outputs:  V - one tensor (K', rows, cols) per batch member (the batch flattened)
-// See also: Interval::vertex_matrices, Zonotope::vertex_matrices
+// Syntax:
+//           std::vector<Tensor> V = vertex_matrices(corners, rows, cols);
 //
-// CORA.cpp only: CORA's vertices of the matrix sets share MATLAB's unique and vec2mat
+// Inputs:
+//           corners - (..., K, rows * cols)
+//           rows, cols - the shape of a matrix
+//
+// Outputs:
+//           V - one tensor (K', rows, cols) per batch member (the batch flattened)
+//
+// See also: Interval::vertex_matrices, Zonotope::vertex_matrices
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORA's vertices of the matrix sets share MATLAB's unique and vec2mat
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "global/vertex_matrices.h"
 #include <algorithm>
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

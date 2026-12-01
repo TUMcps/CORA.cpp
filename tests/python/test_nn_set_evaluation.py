@@ -1,11 +1,12 @@
 """test_nn_set_evaluation - the network on Taylor models and constrained zonotopes, and as a system.
-
-CORA authors: Niklas Kochdumper, Tobias Ladner, Laura Luetzow
-Authors:       Claude Sonnet 5.5
-Written:       23-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       23-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Niklas Kochdumper, Tobias Ladner, Laura Luetzow
 # CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateTaylm.m
 # CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateConZonotope.m
 # CORA: nn/@neuralNetwork/nonlinearSysDT.m
@@ -21,14 +22,14 @@ Reviewed:      ---
 # CORA: nn/@neuralNetwork/getOrderPattern.m
 # CORA: nn/@neuralNetwork/resetApproxOrder.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import copy
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def network(activation):
     """Two inputs, a layer of three, an output of two."""

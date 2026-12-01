@@ -1,8 +1,16 @@
 // stl - the nodes of signal temporal logic: expressions, comparisons and the logic operators
 //
-// Syntax:   StlExpr e = x[0] + 2.0 * x[1];   Stl phi = (e < 5.0) & ~(x[0] >= 1.0);
-// See also: stl.h
+// Syntax:
+//           StlExpr e = x[0] + 2.0 * x[1];   Stl phi = (e < 5.0) & ~(x[0] >= 1.0);
 //
+// See also: stl.h
+
+// Authors:       Claude Sonnet 5.5
+// Written:       24-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Florian Lercher
 // CORA: specification/@stl/stl.m
 // CORA: specification/@stl/and.m
 // CORA: specification/@stl/or.m
@@ -16,11 +24,8 @@
 // CORA: specification/@stl/minus.m
 // CORA: specification/@stl/times.m
 // CORA: specification/@stl/isequal.m
-// CORA authors: Florian Lercher
-// Authors:       Claude Sonnet 5.5
-// Written:       24-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/specification/stl.h"
 
@@ -30,8 +35,6 @@
 #include <cmath>
 #include <cstdio>
 #include <sstream>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -4,14 +4,20 @@
 // linearizes it step by step (CORA's algorithm "lin"). The reachable set follows the limit cycle
 // for one period; simulations from the initial set must stay inside it.
 //
-// Syntax:   build/examples/cpp/example_nonlinear_reach_01_vanDerPol
-// Outputs:  the run time, the widest enclosure, and the figure as an SVG file
-// See also: example_linear_reach_01_5dim, the Python example of the same name (which plots)
+// Syntax:
+//           build/examples/cpp/example_nonlinear_reach_01_vanDerPol
 //
+// Outputs:
+//           the run time, the widest enclosure, and the figure as an SVG file
+//
+// See also: example_linear_reach_01_5dim, the Python example of the same name (which plots)
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/plot/plot.h"
@@ -23,8 +29,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

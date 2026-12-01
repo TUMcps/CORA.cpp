@@ -1,21 +1,28 @@
 // contains - whether a set contains another one, as CORA's contSet.contains
 //
-// Syntax:   res = contains(S1, S2);   res = contains(S1, S2, tol);
-// Inputs:   S1, S2 - sets of one dimension
-//           tol - how far outside S2 may lie; default: the repository tolerance
-// Outputs:  res - true if S2 is a subset of S1 + tol * B_inf (B_inf the unit box)
-// See also: registry, is_intersecting, Interval::contains
+// Syntax:
+//           res = contains(S1, S2);   res = contains(S1, S2, tol);
 //
-// CORA: contSet/@contSet/contains.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           S1, S2 - sets of one dimension
+//           tol - how far outside S2 may lie; default: the repository tolerance
+//
+// Outputs:
+//           res - true if S2 is a subset of S1 + tol * B_inf (B_inf the unit box)
+//
+// See also: registry, is_intersecting, Interval::contains
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   03-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/registry.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@contSet/contains.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/registry.h"
 
 namespace cora {
 

@@ -11,17 +11,28 @@
 // have an order k (NnOptions::orders), raised by refine. For points and verify, a layer may be a
 // convolution or a gather (conv2d.cpp) and form a graph (a ResNet's residuals).
 //
-// Syntax:     NeuralNetwork nn({{W1, b1}, {W2, b2}});   Zonotope Y = nn.evaluate(X);
-//             PolyZonotope XY = nn.evaluate_with_input(PolyZonotope(X));
-// Operations: evaluate, evaluate_with_input, approx_errors (evaluate.cpp), refine (refine.cpp),
-//             sensitivity, verify, evaluate_zonotope_batch, backprop (one file each), layers
-// See also:   cora/cont_set/zonotope/zonotope.h, cora/cont_set/poly_zonotope/poly_zonotope.h
+// Syntax:
+//           NeuralNetwork nn({{W1, b1}, {W2, b2}});   Zonotope Y = nn.evaluate(X);
+//           PolyZonotope XY = nn.evaluate_with_input(PolyZonotope(X));
+//
+// Operations:
+//           evaluate, evaluate_with_input, approx_errors (evaluate.cpp), refine (refine.cpp),
+//           sensitivity, verify, evaluate_zonotope_batch, backprop (one file each), layers
+//
+// See also: cora/cont_set/zonotope/zonotope.h, cora/cont_set/poly_zonotope/poly_zonotope.h
+//
 // References:
 //    [1] T. Ladner, M. Althoff. "Automatic abstraction refinement in neural network verification
 //        using sensitivity analysis", HSCC 2023.
 //    [2] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
-//
+
+// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       02-November-2026
+// Last update:   23-November-2026
+// Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
 // CORA: nn/@neuralNetwork/neuralNetwork.m
 // CORA: nn/@neuralNetwork/refine.m
 // CORA: nn/@neuralNetwork/getRefinableLayers.m
@@ -46,13 +57,10 @@
 // CORA: nn/@neuralNetwork/getInputNeuronOrder.m
 // CORA: nn/@neuralNetwork/getNormalForm.m
 // CORA: nn/@neuralNetwork/verify.m
-// CORA authors: Tobias Ladner, Lukas Koller
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       02-November-2026
-// Last update:   23-November-2026
-// Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
@@ -66,8 +74,6 @@
 #include <optional>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

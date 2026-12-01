@@ -1,17 +1,18 @@
 // test_lean_interval_matrix_matrix_power - Interval::matrix_power against the CORALean oracle
-//
-// ORACLE: matrixSet/@intervalMatrix/mpower.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ORACLE: matrixSet/@intervalMatrix/mpower.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

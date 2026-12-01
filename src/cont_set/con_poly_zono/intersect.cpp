@@ -5,23 +5,30 @@
 // rows, with the rows of both constraints and the n agreement rows G1' a1 - G2' a2 = c2 - c1 that
 // pin the two points together (CORALean's intersectionDep; -G2 as 0 - G2, so a zero stays +0).
 //
-// Syntax:   S = cPZ.intersect(cPZ2);   T = cPZ.dependent();
-// Inputs:   cPZ2 - a constrained polynomial zonotope of the same dimension
-// Outputs:  S - the intersection
-//           T - the set without independent generators
-// See also: con_poly_zono.h
+// Syntax:
+//           S = cPZ.intersect(cPZ2);   T = cPZ.dependent();
 //
-// CORA: contSet/@conPolyZono/and_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           cPZ2 - a constrained polynomial zonotope of the same dimension
+//
+// Outputs:
+//           S - the intersection
+//           T - the set without independent generators
+//
+// See also: con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/con_poly_zono/private/priv.h"
-#include "cora/global/error.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/and_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_poly_zono/private/priv.h"
+#include "cora/global/error.h"
 
 namespace cora {
 

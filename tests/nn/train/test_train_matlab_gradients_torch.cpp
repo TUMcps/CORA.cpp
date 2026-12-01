@@ -9,14 +9,17 @@
 // the interval center ([cl, cu] gains [el, eu]), and the pass adds -el_l to gcl and eu_u to gcu
 // instead of gl el_l + gu eu_l and gl el_u + gu eu_u, and nothing for the generators (off by 3e-2,
 // docs/cora-differences.md). There the finite differences are the reference, not MATLAB.
-//
-// CORA: nn/@neuralNetwork/train.m
-// CORA: nn/layers/nonlinear/@nnActivationLayer/backpropZonotopeBatch.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/train.m
+// CORA: nn/layers/nonlinear/@nnActivationLayer/backpropZonotopeBatch.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/train/loss.h"
 #include "train_testing.h"
@@ -26,8 +29,6 @@
 using namespace cora;
 using test::check;
 namespace tt = train_test;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

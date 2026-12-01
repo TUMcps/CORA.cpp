@@ -6,18 +6,21 @@
 // the time-point sets. It is checked for one generator with constant parameters (CORA's
 // expmOneParam), two generators (expmMixed), varying parameters (expmIndMixed), and an input set
 // without the origin (the curvature of priv_inputTie).
-//
+
+// Authors:       Claude Opus 5.5
+// Written:       09-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
 // CORA: contDynamics/@contDynamics/reach.m
 // CORA: contDynamics/@linParamSys/initReach.m
 // CORA: contDynamics/@linParamSys/post.m
 // PROPERTY: contDynamics/@contDynamics/reach.m
 // PROPERTY: contDynamics/@linParamSys/initReach.m
 // PROPERTY: contDynamics/@linParamSys/post.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
-// Authors:       Claude Opus 5.5
-// Written:       09-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/global/rng.h"
@@ -31,8 +34,6 @@ using test::check;
 using test::close;
 using test::column;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

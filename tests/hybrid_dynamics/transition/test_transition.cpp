@@ -2,14 +2,17 @@
 //
 // A box guard becomes the polytope of its sides; a location holds its flow, invariant and jumps,
 // and c defaults to zero (a LinParamSys flow gives its own).
-//
-// CORA: hybridDynamics/@transition/transition.m
-// CORA: hybridDynamics/@location/location.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: hybridDynamics/@transition/transition.m
+// CORA: hybridDynamics/@location/location.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/hybrid_dynamics/location/location.h"
 #include "testing.h"
@@ -18,8 +21,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

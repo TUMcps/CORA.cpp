@@ -9,12 +9,14 @@ requirements installed), every case is also checked by the official code, which 
 robust check (RobustWitness): a deep witness passes unchanged, one on the threshold (with
 rounding) is repaired deeper, one at the network's maximum is rejected, and rows without rounding
 need no margin.
-
-Authors:       Claude Opus 5.5
-Written:       21-November-2026
-Last update:   29-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       21-November-2026
+# Last update:   29-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import contextlib
 import os
@@ -38,8 +40,6 @@ except ImportError:
 import cora.counterexample as ce
 from cora.vnnlib import parse_vnnlib, to_vnnlib2
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Check(unittest.TestCase):
     def setUp(self):

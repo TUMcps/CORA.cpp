@@ -6,16 +6,20 @@
 // mode (2). The instances differ by the abort times, the guard intersection and the specs. Shared
 // by the benchmark program and the test against the CORALean oracle.
 //
-// Syntax:   auto HA = cora::bench::rendezvous::automaton("SRA01", variant("SRA01"));
+// Syntax:
+//           auto HA = cora::bench::rendezvous::automaton("SRA01", variant("SRA01"));
 //           auto [problem, alg] = cora::bench::rendezvous::options("SRA01");
-// See also: benchmark_hybrid_reach_arch23_rendezvous.cpp, benchmark_hybrid.h
 //
+// See also: benchmark_hybrid_reach_arch23_rendezvous.cpp, benchmark_hybrid.h
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_hybrid.h"
 
@@ -25,8 +29,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::bench::rendezvous {
 

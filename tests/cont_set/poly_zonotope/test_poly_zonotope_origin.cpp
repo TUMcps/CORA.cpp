@@ -1,19 +1,20 @@
 // test_poly_zonotope_origin - PolyZonotope origin: the set {0}
-//
-// CORA: contSet/@polyZonotope/origin.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Opus 5.5
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polyZonotope/origin.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

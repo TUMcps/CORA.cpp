@@ -1,21 +1,28 @@
 // split_logic - the specifications of a list apart into those of sets and those of logic
 //
-// Syntax:   auto [non_logic, logic] = split_logic(specs);
-// Inputs:   specs - a list of specifications
-// Outputs:  non_logic - the specifications that are no temporal logic, in order
-//           logic - the temporal logic specifications, in order
-// See also: add, Specification::logic
+// Syntax:
+//           auto [non_logic, logic] = split_logic(specs);
 //
-// CORA: specification/@specification/splitLogic.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           specs - a list of specifications
+//
+// Outputs:
+//           non_logic - the specifications that are no temporal logic, in order
+//           logic - the temporal logic specifications, in order
+//
+// See also: add, Specification::logic
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/specification/specification.h"
+// CORA authors: Niklas Kochdumper
+// CORA: specification/@specification/splitLogic.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/specification.h"
 
 namespace cora {
 

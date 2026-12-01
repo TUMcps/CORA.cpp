@@ -1,10 +1,13 @@
 // test_interval_masks - the predicates of a batch of boxes answer one flag per member
-//
-// CORA.cpp only: the batch of sets is CORA.cpp's, CORA's predicates answer one logical.
+
 // Authors:       Claude Opus 5.5, Tobias Ladner
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: the batch of sets is CORA.cpp's, CORA's predicates answer one logical.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "testing.h"
@@ -12,8 +15,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

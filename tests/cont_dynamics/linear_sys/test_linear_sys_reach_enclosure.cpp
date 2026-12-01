@@ -1,13 +1,16 @@
 // test_linear_sys_reach_enclosure - linear_sys reach encloses: the true trajectories, both time
 //
 // points of a step, and a known 1-D flow tightly
-//
-// CORA: contDynamics/@linearSys/reach.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/reach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_testing.h"
 #include "cora/global/rng.h"
@@ -20,8 +23,6 @@ using namespace cora;
 using test::check;
 using namespace test::lin;
 using matlab_reference::System;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

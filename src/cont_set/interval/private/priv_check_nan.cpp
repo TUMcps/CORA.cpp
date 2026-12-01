@@ -1,18 +1,19 @@
 // priv_check_nan - raises CORA's out-of-domain error for a result with a NaN bound
 //
 // See also: priv_check_nan.h
-//
-// CORA.cpp only: CORA's out-of-domain check of an interval result.
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORA's out-of-domain check of an interval result.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/private/priv_check_nan.h"
 
 #include "cora/global/error.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

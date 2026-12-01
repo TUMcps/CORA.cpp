@@ -8,11 +8,13 @@
 // CORA.cpp sums the products with a matrix product, CORALean in the order of its permutations, so
 // the generators differ by a few ulp; the box they span agrees to a relative 1e-10 (as the cubic
 // map). No bit-exact test exists, so there is no ORACLE tag.
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "../../cont_set/zonotope/tensor_lists.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -23,8 +25,6 @@ using namespace cora;
 
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

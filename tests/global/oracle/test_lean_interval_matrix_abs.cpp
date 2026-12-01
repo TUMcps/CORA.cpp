@@ -1,17 +1,18 @@
 // test_lean_interval_matrix_abs - Interval::abs against the CORALean oracle
-//
-// ORACLE: matrixSet/@intervalMatrix/abs.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ORACLE: matrixSet/@intervalMatrix/abs.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

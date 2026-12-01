@@ -2,14 +2,19 @@
 //
 // The trees of expressions, their derivative, and their evaluation at tensors and over boxes.
 //
-// Syntax:   see expr.h
-// See also: cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h
+// Syntax:
+//           see expr.h
 //
-// CORA.cpp only: CORA derives the dynamics with the symbolic toolbox.
+// See also: cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: CORA derives the dynamics with the symbolic toolbox.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/expr.h"
 #include "cora/cont_set/interval/interval.h"
@@ -21,8 +26,6 @@
 #include <type_traits>
 #include <unordered_map>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

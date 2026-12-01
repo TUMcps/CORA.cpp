@@ -1,16 +1,17 @@
 """test_threads - cora.set_num_threads and cora.num_threads.
-
-Authors:       Tobias Ladner, Claude Sonnet 5.5
-Written:       03-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner, Claude Sonnet 5.5
+# Written:       03-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class ThreadsTest(unittest.TestCase):
     def tearDown(self):

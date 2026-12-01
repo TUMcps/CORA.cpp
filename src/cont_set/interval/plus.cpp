@@ -1,24 +1,31 @@
 // plus - the Minkowski sum of two intervals, as CORA's interval.plus
 //
-// Syntax:   Ires = I.plus(I2);   Ires = I + I2;
-// Inputs:   I2 - interval of the shape of I
-// Outputs:  Ires - the interval of the summed bounds
-// See also: linear_map, Zonotope::plus
+// Syntax:
+//           Ires = I.plus(I2);   Ires = I + I2;
 //
-// CORA: contSet/@interval/plus.m
-// CORA: matrixSet/@intervalMatrix/plus.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           I2 - interval of the shape of I
+//
+// Outputs:
+//           Ires - the interval of the summed bounds
+//
+// See also: linear_map, Zonotope::plus
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/plus.m
+// CORA: matrixSet/@intervalMatrix/plus.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

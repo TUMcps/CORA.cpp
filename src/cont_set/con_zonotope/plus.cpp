@@ -2,26 +2,34 @@
 //
 // The constraints sit on the block diagonal; a point moves the center. One batch shape.
 //
-// Syntax:   cZres = cz.plus(S);   cZres = cz.plus(v);   cZres = cz + S;
-// Inputs:   S - a constrained zonotope, a zonotope or a box of the dimension of cz
+// Syntax:
+//           cZres = cz.plus(S);   cZres = cz.plus(v);   cZres = cz + S;
+//
+// Inputs:
+//           S - a constrained zonotope, a zonotope or a box of the dimension of cz
 //           v - a point (..., n)
-// Outputs:  cZres - exact: the centers add, the generators of both join
+//
+// Outputs:
+//           cZres - exact: the centers add, the generators of both join
+//
 // See also: linear_map, Zonotope::plus
+//
 // References:
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
-//
-// CORA: contSet/@conZonotope/plus.m
-// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/con_zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+// CORA: contSet/@conZonotope/plus.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

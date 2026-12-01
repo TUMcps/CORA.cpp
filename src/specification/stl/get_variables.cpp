@@ -1,20 +1,27 @@
 // get_variables - the variables of a formula
 //
-// Syntax:   names = phi.get_variables();
-// Inputs:   none
-// Outputs:  names - the names of the variables occurring, shortest first, then alphabetically
-// See also: stl.h
+// Syntax:
+//           names = phi.get_variables();
 //
-// CORA: specification/@stl/getVariables.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           none
+//
+// Outputs:
+//           names - the names of the variables occurring, shortest first, then alphabetically
+//
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/specification/stl.h"
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/getVariables.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/stl.h"
 
 namespace cora {
 

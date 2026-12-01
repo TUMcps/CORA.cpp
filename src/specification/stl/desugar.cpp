@@ -1,20 +1,27 @@
 // desugar - the formula over until and the logic only
 //
-// Syntax:   res = phi.desugar();
-// Inputs:   none
-// Outputs:  res - until, &, |, ~ and the comparisons: release, finally, globally and next rewritten
-// See also: stl.h
+// Syntax:
+//           res = phi.desugar();
 //
-// CORA: specification/@stl/desugar.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           none
+//
+// Outputs:
+//           res - until, &, |, ~ and the comparisons: release, finally, globally and next rewritten
+//
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/specification/stl.h"
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/desugar.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/stl.h"
 
 namespace cora {
 

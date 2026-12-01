@@ -1,13 +1,17 @@
 // polytope_testing - what the tests of the polytope share: random polytopes and points
 //
-// Syntax:   Polytope P = test::random_polytope(rng, n, m);   Tensor X = test::sphere_points(rng, n,
-// k);
+// Syntax:
+//           Polytope P = test::random_polytope(rng, n, m);   Tensor X = test::sphere_points(rng, n,
+//           k);
 //           Tensor pts = test::sample_points(P, rng, N);   Tensor V = test::vertices_of(P);
-// Sets:     random_polytope: m random rows with positive offsets (the origin inside) and the box
+//
+// Sets:
+//           random_polytope: m random rows with positive offsets (the origin inside) and the box
 //           |x| <= 3, so bounded and nonempty; sphere_points: k points on a sphere, all extreme;
 //           sample_points: points of a halfspace polytope by rejection in its box
-// See also: testing.h
 //
+// See also: testing.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
@@ -15,11 +19,11 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/polytope/private/priv.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "testing.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

@@ -9,30 +9,38 @@
 // positions to the rest, so no fill), and then ||S^-1 e^{tA} S|| <= kappa e^{rt}. Bit for bit at
 // nearest on the lean backend; the matrices are kept sparse, which changes no sum.
 //
-// Syntax:   auto w = priv_verify_energy_weight(a, n, r);
+// MatExp.energyGrowthFloat.
+//
+// Syntax:
+//           auto w = priv_verify_energy_weight(a, n, r);
 //           auto kappa = priv_verify_energy_growth(a, s, n, r);
-// Inputs:   a - (n, n) system matrix, row-major
+//
+// Inputs:
+//           a - (n, n) system matrix, row-major
 //           s - positive scales of the run
 //           r - positive rate (1 / t_final)
-// Outputs:  w - the number of positions and the proposed weight, empty if a has not the form
-//           kappa - the factor, empty if the weight is not accepted
-// See also: priv_verify_exp_ball.h, priv_verify_ra_support_function.cpp
 //
-// CORA.cpp only: the float definitions of CORALean's MatExp.energyWeightFloat and
-// MatExp.energyGrowthFloat.
+// Outputs:
+//           w - the number of positions and the proposed weight, empty if a has not the form
+//           kappa - the factor, empty if the weight is not accepted
+//
+// See also: priv_verify_exp_ball.h, priv_verify_ra_support_function.cpp
+
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the float definitions of CORALean's MatExp.energyWeightFloat and
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include <cstdint>
 #include <optional>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

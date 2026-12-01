@@ -6,7 +6,12 @@
 // conversions of a zonotope, a polynomial zonotope and a constrained zonotope, the map, the sums,
 // the product, the intersection (the agreement rows), the linear combination and the hull, the
 // projections, compact, Girard's reduction, the box, the zonotope and the polynomial part.
-//
+
+// Authors:       Claude Opus 5.5
+// Written:       25-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
 // ORACLE: contSet/@conPolyZono/conPolyZono.m
 // ORACLE: contSet/@conPolyZono/origin.m
 // ORACLE: contSet/@conPolyZono/empty.m
@@ -28,18 +33,14 @@
 // ORACLE: contSet/@conPolyZono/polyZonotope.m
 // ORACLE: contSet/@conPolyZono/isequal.m
 // ORACLE: contSet/@conPolyZono/representsa_.m
-// Authors:       Claude Opus 5.5
-// Written:       25-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_poly_zono_oracle_testing.h"
 #include "cora/global/oracle/con_poly_zono.h"
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,11 +1,12 @@
 """test_capsule - the Capsule class in Python: constructors, queries and set operations.
-
-CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger, Tobias Ladner
-Authors:       Claude Sonnet 5.5
-Written:       04-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       04-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger, Tobias Ladner
 # CORA: contSet/@capsule/capsule.m
 # CORA: contSet/@capsule/center.m
 # CORA: contSet/@capsule/contains_.m
@@ -23,13 +24,13 @@ Reviewed:      ---
 # CORA: contSet/@capsule/mtimes.m
 # CORA: contSet/@capsule/origin.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Constructor(unittest.TestCase):
     def test_forms(self):

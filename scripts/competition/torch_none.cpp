@@ -2,17 +2,17 @@
 //
 // Built in its place, so the rest of the tool never asks whether it exists: the Eigen
 // backend still runs every `cpu` instance, and `gpu` instances report `unsupported`.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "backend.h"
 
 #include <stdexcept>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::comp::torch_backend {
 

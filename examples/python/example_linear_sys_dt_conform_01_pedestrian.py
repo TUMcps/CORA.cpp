@@ -6,23 +6,28 @@ inputs and noise from sets unknown to the synthesis; conform finds the smallest 
 an estimate whose reachable outputs hold every measurement. The figure shows, for one test case,
 the measured positions and the bounds of the reachable outputs of the conformant sets over time.
 
-Syntax:   PYTHONPATH=build python examples/python/example_linear_sys_dt_conform_01_pedestrian.py [--save FILE]
-Outputs:  the cost and scaling factors, the conformance check, and the figure
-See also: example_linear_sys_dt_conform_02_gray_box, example_linear_sys_dt_identify_01
+Syntax:
+          PYTHONPATH=build python examples/python/example_linear_sys_dt_conform_01_pedestrian.py [--save FILE]
 
-Authors:       Claude Opus 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the cost and scaling factors, the conformance check, and the figure
+
+See also: example_linear_sys_dt_conform_02_gray_box, example_linear_sys_dt_identify_01
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import time
 
 from cora import LinearSysDT, Trajectory, Zonotope
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--save", metavar="FILE", help="write the figure instead of showing it")

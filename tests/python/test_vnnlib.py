@@ -8,12 +8,14 @@ inputs; errors for unbounded and empty inputs and for an input constraint that i
 text with exponents reads too; the specifications as cora objects. Two networks (equal-to): their
 inputs and outputs stacked, the relations of inputs, a row of both outputs; products of variables
 and comparisons of inputs with outputs are not polytopes.
-
-Authors:       Claude Opus 5.5
-Written:       21-November-2026
-Last update:   25-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       21-November-2026
+# Last update:   25-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
@@ -26,8 +28,6 @@ except ImportError:
 
 from cora.vnnlib import parse_vnnlib, positional, to_vnnlib2
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Version1(unittest.TestCase):
     def test_box_and_conjunction(self):

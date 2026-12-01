@@ -5,22 +5,29 @@
 // diag(R s) with s = |center| + radius of the box of the set, as CORA's intervalMatrix mtimes
 // (Mc is CORA's 0.5 (sup + inf), not Interval::center: it keeps an infinite entry).
 //
-// Syntax:   S = pZ.linear_map(M);   S = pZ.linear_map(Mint);
-// Inputs:   M - a matrix (k, n), or an interval matrix with (k, n) bounds
-// Outputs:  S - the image (exact for a matrix, an enclosure for an interval matrix)
-// See also: enclose
+// Syntax:
+//           S = pZ.linear_map(M);   S = pZ.linear_map(Mint);
 //
-// CORA: contSet/@polyZonotope/mtimes.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           M - a matrix (k, n), or an interval matrix with (k, n) bounds
+//
+// Outputs:
+//           S - the image (exact for a matrix, an enclosure for an interval matrix)
+//
+// See also: enclose
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/poly_zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/mtimes.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

@@ -3,22 +3,29 @@
 // A generator whose exponents are all even only reaches [0, 1] of its length: half of it moves
 // to the center, the other half stays a generator. The independent generators stay as they are.
 //
-// Syntax:   Z = pZ.zonotope();
-// Inputs:   -
-// Outputs:  Z - the enclosing zonotope, with the center c + half the sum of the even generators
-// See also: interval, reduce
+// Syntax:
+//           Z = pZ.zonotope();
 //
-// CORA: contSet/@polyZonotope/zonotope.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           Z - the enclosing zonotope, with the center c + half the sum of the even generators
+//
+// See also: interval, reduce
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/poly_zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/zonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

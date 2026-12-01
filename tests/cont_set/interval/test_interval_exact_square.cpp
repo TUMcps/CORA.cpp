@@ -1,20 +1,21 @@
 // test_interval_exact_square - Interval exact_square: the range of M * M
-//
-// CORA: matrixSet/@intervalMatrix/exactSquare.m
-// PROPERTY: matrixSet/@intervalMatrix/exactSquare.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@intervalMatrix/exactSquare.m
+// PROPERTY: matrixSet/@intervalMatrix/exactSquare.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/interval_matrix_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

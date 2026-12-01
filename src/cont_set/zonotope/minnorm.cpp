@@ -3,28 +3,36 @@
 // val is the least offset of a facet from the center, 0 if the generators do not span the space;
 // x is the center then. Not a batch.
 //
-// Syntax:   [val, x] = Z.minnorm();
-// Inputs:   -
-// Outputs:  val - the radius () of the largest ball about the center in the zonotope
+// Syntax:
+//           [val, x] = Z.minnorm();
+//
+// Inputs:
+//           -
+//
+// Outputs:
+//           val - the radius () of the largest ball about the center in the zonotope
 //           x - the point (n) of the nearest facet closest to the center
+//
 // See also: norm, contains
+//
 // References:
 //    [1] S. Boyd, L. Vandenberghe. "Convex Optimization", Cambridge University Press, 2004.
-//
-// CORA: contSet/@zonotope/minnorm.m
-// CORA authors: Victor Gassmann
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann
+// CORA: contSet/@zonotope/minnorm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

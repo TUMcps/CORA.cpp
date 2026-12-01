@@ -1,15 +1,17 @@
 // test_polytope_vertices - Polytope::vertices: the corners of a polytope in the plane and in space
 //
-// CORA: contSet/@polytope/vertices_.m
-// PROPERTY: contSet/@polytope/vertices_.m
-//
 // Property: the corners are the extreme points, counter-clockwise in the plane
-//
-// CORA authors: Viktor Kotsev, Mark Wetzlinger, Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger, Matthias Althoff
+// CORA: contSet/@polytope/vertices_.m
+// PROPERTY: contSet/@polytope/vertices_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -17,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

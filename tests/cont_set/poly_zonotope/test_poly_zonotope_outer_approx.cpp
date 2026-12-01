@@ -4,14 +4,17 @@
 // sort) leave the set and their magnitudes are added to a diagonal box in the independent block;
 // the result contains the set.
 // Bit for bit against CORALean: tests/global/oracle/test_lean_poly_zonotope_maps.cpp.
-//
-// CORA: contSet/@polyZonotope/outerApprox.m
-// PROPERTY: contSet/@polyZonotope/outerApprox.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/outerApprox.m
+// PROPERTY: contSet/@polyZonotope/outerApprox.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
@@ -19,8 +22,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

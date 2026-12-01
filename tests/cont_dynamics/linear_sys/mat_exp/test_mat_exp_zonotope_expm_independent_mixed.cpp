@@ -1,20 +1,21 @@
 // test_mat_exp_zonotope_expm_independent_mixed - the two-part series, independent powers
-//
-// CORA: matrixSet/@matZonotope/expmIndMixed.m
-// PROPERTY: matrixSet/@matZonotope/expmIndMixed.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@matZonotope/expmIndMixed.m
+// PROPERTY: matrixSet/@matZonotope/expmIndMixed.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/matrix_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

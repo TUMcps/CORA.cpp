@@ -2,7 +2,7 @@
 //
 // CORA's linear example, the same model written as a nonlinear one (CORA's
 // test_nonlinearARX_computeGO), CORA's nonlinear example and the signals MATLAB ran them with.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
@@ -10,12 +10,12 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_arx/matlab_reference_arx.h"
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "testing.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test::arx {
 

@@ -1,12 +1,15 @@
 // test_capsule_plus - Capsule plus: the sum with a capsule, a vector, a box and a zonotope
-//
-// CORA: contSet/@capsule/plus.m
-// PROPERTY: contSet/@capsule/plus.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contSet/@capsule/plus.m
+// PROPERTY: contSet/@capsule/plus.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "capsule_testing.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -15,8 +18,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,10 +1,13 @@
 // test_ellipsoid_ball_radius - Ellipsoid ball_radius: the largest semi-axis
-//
-// CORA.cpp only: CORA's ellipsoid.radius is the semi-axes (test_ellipsoid_semi_axes).
+
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: CORA's ellipsoid.radius is the semi-axes (test_ellipsoid_semi_axes).
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "ellipsoid_testing.h"
@@ -13,8 +16,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

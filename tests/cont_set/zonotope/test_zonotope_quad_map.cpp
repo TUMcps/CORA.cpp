@@ -1,12 +1,15 @@
 // test_zonotope_quad_map - zonotope quad_map: an enclosure of {(x' Q_i x)_i | x in Z}
-//
-// CORA: contSet/@zonotope/quadMap.m
-// PROPERTY: contSet/@zonotope/quadMap.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contSet/@zonotope/quadMap.m
+// PROPERTY: contSet/@zonotope/quadMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -16,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

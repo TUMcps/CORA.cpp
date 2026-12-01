@@ -5,23 +5,27 @@
 // takes softmax(y) as a constant target (detached; the original TRADES lets the gradient flow
 // through it).
 //
-// Syntax:   auto loss = priv_trades_loss(TradesOptions{});   LossValue v = (*loss)(net, x, t);
+// Syntax:
+//           auto loss = priv_trades_loss(TradesOptions{});   LossValue v = (*loss)(net, x, t);
+//
 // See also: cora/nn/train/loss.h, priv_loss_common.h
+//
 // References:
 //    [1] H. Zhang, Y. Yu, J. Jiao, E. Xing, L. El Ghaoui, M. Jordan. "Theoretically principled
 //        trade-off between robustness and accuracy", ICML 2019.
-//
-// CORA: nn/@neuralNetwork/train.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "nn/train/private/priv_loss_common.h"
-#include "nn/train/private/priv_losses.h"
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/train.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "nn/train/private/priv_loss_common.h"
+#include "nn/train/private/priv_losses.h"
 
 namespace cora {
 

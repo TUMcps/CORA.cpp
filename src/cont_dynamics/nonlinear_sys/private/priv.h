@@ -3,23 +3,26 @@
 // Not for callers of the class: init_reach and post use them. A step linearizes the system,
 // solves the affine system, and enlarges the linearization error until it holds.
 //
-// Syntax:   NonlinearStep s = priv_lin_reach(sys, R, error, U, alg);
-// See also: nonlinear_sys.h, reach.cpp, linearize.cpp
+// Syntax:
+//           NonlinearStep s = priv_lin_reach(sys, R, error, U, alg);
 //
-// CORA.cpp only: the declarations of the private functions of nonlinear_sys.
+// See also: nonlinear_sys.h, reach.cpp, linearize.cpp
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the declarations of the private functions of nonlinear_sys.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_steps.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 
 #include <optional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,12 +1,15 @@
 """test_lean - cora.lean: the exact crossing and the dtype rules; the oracle when CORACPP_ORACLE is set
-
-CORA authors: Mark Wetzlinger
-Authors:       Claude Sonnet 5.5, Tobias Ladner
-Written:       30-September-2026
-Last update:   07-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Tobias Ladner
+# Written:       30-September-2026
+# Last update:   07-November-2026
+# Reviewed:      ---
+
+# CORA authors: Mark Wetzlinger
 # CORA: contDynamics/@linearSys/reach.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import os
 import unittest
@@ -14,8 +17,6 @@ import unittest
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Crossing(unittest.TestCase):
     def setUp(self):

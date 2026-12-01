@@ -3,22 +3,29 @@
 // The matrix has [0, 0] elsewhere; the k-th diagonal of a matrix is a column (an error if that
 // diagonal is empty). Nothing rounds.
 //
-// Syntax:   Interval R = I.diag();   Interval R = I.diag(k);
-// Inputs:   k - the diagonal, 0 the main one (default), k > 0 above it, k < 0 below it
-// Outputs:  R - the matrix with a vector on the k-th diagonal; for a matrix, its k-th diagonal
-// See also: ctranspose
+// Syntax:
+//           Interval R = I.diag();   Interval R = I.diag(k);
 //
-// CORA: contSet/@interval/diag.m
-// CORA authors: Matthias Althoff, Tobias Ladner
+// Inputs:
+//           k - the diagonal, 0 the main one (default), k > 0 above it, k < 0 below it
+//
+// Outputs:
+//           R - the matrix with a vector on the k-th diagonal; for a matrix, its k-th diagonal
+//
+// See also: ctranspose
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff, Tobias Ladner
+// CORA: contSet/@interval/diag.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
+#include "global/format.h"
 
 namespace cora {
 

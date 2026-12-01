@@ -3,22 +3,23 @@
 // A linear output equation has no error and its set is the linear image, written out by hand; for
 // the nonlinear one, sampled points of the states and the inputs map into the set of each tensor
 // order.
-//
-// CORA: contDynamics/@contDynamics/outputSet.m
-// PROPERTY: contDynamics/@contDynamics/outputSet.m
-// CORA authors: Mark Wetzlinger, Laura Luetzow
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Laura Luetzow
+// CORA: contDynamics/@contDynamics/outputSet.m
+// PROPERTY: contDynamics/@contDynamics/outputSet.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

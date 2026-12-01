@@ -8,32 +8,40 @@
 // gradient of the optimal cost on torch, so that the matrices of the system can be fit by
 // gradient descent through it (gray box, docs/conformance.md).
 //
-// Syntax:   r = sys.conform(suite, problem);
+// Syntax:
+//           r = sys.conform(suite, problem);
 //           r = sys.conform(suite, problem, alg::ConformWhite{.constraints = "gen"});
-// Inputs:   suite - the test cases (u, initial states x, outputs y)
+//
+// Inputs:
+//           suite - the test cases (u, initial states x, outputs y)
 //           problem - R0, U, W, V (their shapes) and t_final
 //           alg - alg::ConformWhite (constraints, cost, task, bounds, outliers, recursion)
-// Outputs:  r - the conformant sets, the cost, the scaling factors, the deviations, feasibility
+//
+// Outputs:
+//           r - the conformant sets, the cost, the scaling factors, the deviations, feasibility
+//
 // See also: isconform, compute_go
+//
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
 //        2026.
 //    [2] M. Althoff, J. M. Dolan. "Reachability computation of low-order models for the safety
 //        verification of high-order road vehicle models", ACC 2012, pp. 3559-3566.
-//
-// CORA: contDynamics/@contDynamics/conform.m
-// CORA authors: Matthias Althoff, Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Laura Luetzow
+// CORA: contDynamics/@contDynamics/conform.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cora/global/error.h"
 
 #include <variant>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

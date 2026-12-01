@@ -5,31 +5,38 @@
 // the boxes [i^(-i/(i-1)) - i^(-1/(i-1)), 0] (A r)^i / i! for i = 2..taylor_terms, plus the
 // remainder E.
 //
-// Syntax:   LinParamSeries s = priv_mapping_matrix(sys, r, taylor_terms, intermediate_terms);
+// Syntax:
+//           LinParamSeries s = priv_mapping_matrix(sys, r, taylor_terms, intermediate_terms);
 //           Interval F = priv_tie(s, taylor_terms);
-// Inputs:   sys - the system
+//
+// Inputs:
+//           sys - the system
 //           r - the step size
 //           taylor_terms - the order of the series
 //           intermediate_terms - the order of its matrix-zonotope part
-// Outputs:  s - the series
-//           F - the correction matrix
-// See also: priv_input_solution, init_reach
 //
-// CORA: contDynamics/@linParamSys/private/priv_mappingMatrix.m
-// CORA: contDynamics/@linParamSys/private/priv_tie.m
-// CORA authors: Matthias Althoff
+// Outputs:
+//           s - the series
+//           F - the correction matrix
+//
+// See also: priv_input_solution, init_reach
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linParamSys/private/priv_mappingMatrix.m
+// CORA: contDynamics/@linParamSys/private/priv_tie.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/lin_param_sys/private/priv.h"
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_factorial.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

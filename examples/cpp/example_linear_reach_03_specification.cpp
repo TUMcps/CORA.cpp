@@ -3,14 +3,20 @@
 // A safe set must contain the reachable set, an unsafe set must not touch it. Both are
 // sets, here polytopes {x | A x <= b}: one row per halfspace.
 //
-// Syntax:   build/examples/cpp/example_linear_reach_03_specification
-// Outputs:  whether each specification holds, and the step that first violates it
-// See also: example_linear_reach_01_5dim
+// Syntax:
+//           build/examples/cpp/example_linear_reach_03_specification
 //
+// Outputs:
+//           whether each specification holds, and the step that first violates it
+//
+// See also: example_linear_reach_01_5dim
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_set/polytope/polytope.h"
@@ -20,8 +26,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

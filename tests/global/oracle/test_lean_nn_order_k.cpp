@@ -1,8 +1,5 @@
 // test_lean_nn_order_k - the layers of order k against the CORALean oracle, bit for bit
 //
-// ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotopeNeuron.m
-// ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotope.m
-//
 // The powers of one neuron (priv_eval_poly, priv_power_exponents) against the oracle's
 // polyZonotope.evalPowers on random rows of orders 1 to 5, with and without independent
 // generators and with repeated exponents; then the layer of order k (priv_layer_poly, the errors
@@ -13,11 +10,16 @@
 // the errors of radius 0), CORA.cpp drops them: they are dropped from its answer before the
 // comparison, every other column is compared in its order.
 // Only the oracle's zero columns go (their exponents with them): a zero column of CORA.cpp fails.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       16-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotopeNeuron.m
+// ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/oracle/poly_zonotope.h"
@@ -31,8 +33,6 @@
 using namespace cora;
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

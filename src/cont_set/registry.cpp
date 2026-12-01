@@ -5,19 +5,28 @@
 // lookup is two array indexes. A commutative entry is registered once, the class of lower CORA
 // precedence on the left (checked at compile time), and found for either order of operands.
 //
-// Syntax:   Set S = detail::lookup(BinaryOp::plus, S1, S2);   binary_pairs();
+// Syntax:
+//           Set S = detail::lookup(BinaryOp::plus, S1, S2);   binary_pairs();
 //           register_binary(BinaryOp::plus, "Ball", "Zonotope", f);
-// Inputs:   op - the operation
-//           S1, S2 - the operands (checked by check_operands in the entry)
-// Outputs:  S - the result of the entry for (class of S1, class of S2)
-// See also: cora/cont_set/registry.h, plus, contains
 //
-// CORA: contSet/@contSet/reorder.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           op - the operation
+//           S1, S2 - the operands (checked by check_operands in the entry)
+//
+// Outputs:
+//           S - the result of the entry for (class of S1, class of S2)
+//
+// See also: cora/cont_set/registry.h, plus, contains
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@contSet/reorder.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/registry.h"
 #include "cora/cont_set/capsule/capsule.h"
@@ -36,8 +45,6 @@
 #include <map>
 #include <mutex>
 #include <tuple>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

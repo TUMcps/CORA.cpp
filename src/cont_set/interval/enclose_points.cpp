@@ -1,21 +1,28 @@
 // enclose_points - the smallest box around points, as CORA's interval.enclosePoints
 //
-// Syntax:   Interval I = Interval::enclose_points(points);
-// Inputs:   points - the points as columns, (..., n, N) with N >= 1
-// Outputs:  I - [min, max] over the columns, per row; nothing rounds
-// See also: convex_hull
+// Syntax:
+//           Interval I = Interval::enclose_points(points);
 //
-// CORA: contSet/@interval/enclosePoints.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           points - the points as columns, (..., n, N) with N >= 1
+//
+// Outputs:
+//           I - [min, max] over the columns, per row; nothing rounds
+//
+// See also: convex_hull
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@interval/enclosePoints.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
+#include "global/format.h"
 
 namespace cora {
 

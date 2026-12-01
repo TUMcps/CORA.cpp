@@ -6,17 +6,29 @@
 // on the identity monomials, a box goes through its zonotope (CORALean's Interval.zonotope, one
 // generator per side). Also: origin, empty, zonotope, isequal, representsa, display.
 //
-// Syntax:   ConPolyZono cPZ(c, G, E, A, b, EC, GI, id);   ConPolyZono cPZ(Z);
-// Inputs:   c - (n)
+// Syntax:
+//           ConPolyZono cPZ(c, G, E, A, b, EC, GI, id);   ConPolyZono cPZ(Z);
+//
+// Inputs:
+//           c - (n)
 //           G - (h, n)
 //           E, EC - exponents
 //           A - (m, q)
 //           b - (m)
 //           GI - (r, n)
 //           id - (p)
-// Outputs:  cPZ - the constrained polynomial zonotope
-// See also: con_poly_zono.h
 //
+// Outputs:
+//           cPZ - the constrained polynomial zonotope
+//
+// See also: con_poly_zono.h
+
+// Authors:       Claude Opus 5.5
+// Written:       25-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Tobias Ladner
 // CORA: contSet/@conPolyZono/conPolyZono.m
 // CORA: contSet/@conPolyZono/origin.m
 // CORA: contSet/@conPolyZono/empty.m
@@ -25,11 +37,8 @@
 // CORA: contSet/@conPolyZono/zonotope.m
 // CORA: contSet/@conPolyZono/polyZonotope.m
 // CORA: contSet/@conPolyZono/display.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Tobias Ladner
-// Authors:       Claude Opus 5.5
-// Written:       25-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_poly_zono/private/priv.h"
 #include "cora/global/error.h"
@@ -38,8 +47,6 @@
 #include <cmath>
 #include <sstream>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

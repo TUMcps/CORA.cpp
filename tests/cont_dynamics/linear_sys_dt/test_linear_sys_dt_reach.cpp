@@ -3,24 +3,25 @@
 // Random runs with initial states in R0, inputs in u_nom + U, disturbances in W and noise in V
 // (fixed seeds) lie in the reachable states and outputs, also when the sets are reduced; wrong
 // sets are refused.
-//
-// CORA: contDynamics/@linearSysDT/reach.m
-// CORA: contDynamics/@linearSysDT/outputSet.m
-// PROPERTY: contDynamics/@linearSysDT/reach.m
-// PROPERTY: contDynamics/@linearSysDT/outputSet.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@linearSysDT/reach.m
+// CORA: contDynamics/@linearSysDT/outputSet.m
+// PROPERTY: contDynamics/@linearSysDT/reach.m
+// PROPERTY: contDynamics/@linearSysDT/outputSet.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

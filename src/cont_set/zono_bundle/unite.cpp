@@ -3,22 +3,29 @@
 // The constrained zonotope of the bundle is united with the set (ConZonotope::unite) and the result
 // is converted back to a bundle. Not a batch.
 //
-// Syntax:   ZonoBundle R = bundle.unite(S);
-// Inputs:   S - a bundle, a zonotope or a box
-// Outputs:  R - a bundle that contains both sets
-// See also: con_zonotope, ConZonotope::unite, ConZonotope::zono_bundle
+// Syntax:
+//           ZonoBundle R = bundle.unite(S);
 //
-// CORA: contSet/@zonoBundle/or.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           S - a bundle, a zonotope or a box
+//
+// Outputs:
+//           R - a bundle that contains both sets
+//
+// See also: con_zonotope, ConZonotope::unite, ConZonotope::zono_bundle
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/con_zonotope/con_zonotope.h"
-#include "cora/cont_set/zono_bundle/zono_bundle.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonoBundle/or.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/zono_bundle/zono_bundle.h"
 
 namespace cora {
 

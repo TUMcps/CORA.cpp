@@ -2,11 +2,17 @@
 //
 // False for every other class (a Fullspace and a Zonotope are never empty here).
 //
-// Syntax:   bool e = priv_represents_empty(S);
-// Inputs:   S - a set of any class
-// Outputs:  e - true for an EmptySet and an empty interval (bounds without columns)
-// See also: plus, is_intersecting
+// Syntax:
+//           bool e = priv_represents_empty(S);
 //
+// Inputs:
+//           S - a set of any class
+//
+// Outputs:
+//           e - true for an EmptySet and an empty interval (bounds without columns)
+//
+// See also: plus, is_intersecting
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
@@ -14,9 +20,9 @@
 
 #pragma once
 
-#include "cora/cont_set/cont_set.h"
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/cont_set.h"
 
 namespace cora {
 

@@ -1,22 +1,23 @@
 """test_linear_sys_verify - the verify API in Python: keywords, the algorithm names, VerifyResult
 
 and Falsification (the algorithms themselves are tested in C++).
-
-CORA authors: Tobias Ladner
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Tobias Ladner
 # CORA: contDynamics/@linearSys/verify.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Verify(unittest.TestCase):
     def setUp(self):

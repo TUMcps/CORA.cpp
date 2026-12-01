@@ -10,22 +10,25 @@ neighbor at x = 1, where heat leaves, added last. `--check` shows that this repr
 HEAT01 (heat5) and HEAT02 (heat10), which MATLAB exported, bit for bit. HEAT03 is the script
 benchmark_linear_reach_ARCH23_heat3D_HEAT03.m: R0 from its aux_getInit, the output C at indMid.
 
-Syntax:   python examples/python/benchmarks/heat3d_data.py [--check] [folder]
-See also: examples/matlab/benchmarks/export_benchmark_data.m, benchmark_linear_reach_arch23_heat3d.cpp
+Syntax:
+          python examples/python/benchmarks/heat3d_data.py [--check] [folder]
 
-Authors:       Claude Opus 5.5
-Written:       09-November-2026
-Last update:   ---
-Reviewed:      ---
+See also: examples/matlab/benchmarks/export_benchmark_data.m, benchmark_linear_reach_arch23_heat3d.cpp
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       09-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import json
 import math
 import os
 import struct
 import sys
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main(argv):
     folder = next((a for a in argv if not a.startswith("--")), DATA)

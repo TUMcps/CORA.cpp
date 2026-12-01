@@ -3,12 +3,15 @@
 // The columns of the square and of equalities times the scales, the offsets as they were, and a
 // batch with its own scales. The stated property: y is in P.scale_cols(d) exactly if diag(d) y
 // is in P.
-//
-// CORA.cpp only: tests the scaling step of CORALean's HPolytope.rescaleCols
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: tests the scaling step of CORALean's HPolytope.rescaleCols
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -16,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

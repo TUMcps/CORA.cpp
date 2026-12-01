@@ -1,21 +1,28 @@
 // priv_rank - the rank of symmetric matrices by their singular values, as CORA's rank(E)
 //
-// Syntax:   Tensor r = priv_rank(Q, tol);
-// Inputs:   Q - symmetric matrices (..., n, n)
-//           tol - singular values below tol times the largest count as zero
-// Outputs:  r - the number of singular values above zero and tol times the largest, (..., 1, 1)
-// See also: priv.h, Ellipsoid::is_full_dim
+// Syntax:
+//           Tensor r = priv_rank(Q, tol);
 //
-// CORA: contSet/@ellipsoid/rank.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           Q - symmetric matrices (..., n, n)
+//           tol - singular values below tol times the largest count as zero
+//
+// Outputs:
+//           r - the number of singular values above zero and tol times the largest, (..., 1, 1)
+//
+// See also: priv.h, Ellipsoid::is_full_dim
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/ellipsoid/private/priv.h"
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/rank.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/ellipsoid/private/priv.h"
 
 namespace cora {
 

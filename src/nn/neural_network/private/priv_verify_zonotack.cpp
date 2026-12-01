@@ -14,16 +14,20 @@
 // Phase 2 adds to the check zonotope-alpha's slopes, CROWN's bound and the dual certificate.
 //
 // See also: priv_zono_batch.h, priv_verify.h, docs/nn_verification.md
+//
 // References:
 //    [1] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
-//
-// CORA: nn/@neuralNetwork/verify.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
+
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/verify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/error.h"
@@ -36,8 +40,6 @@
 #include <exception>
 #include <limits>
 #include <tuple>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

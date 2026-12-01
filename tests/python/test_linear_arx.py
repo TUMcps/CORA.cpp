@@ -3,13 +3,14 @@
 The bindings forward: LinearARX simulate, compute_go and reach on CORA's example (the run in its
 set), identify recovering the model, LinearSysDT.linear_arx running as the system, and, with
 torch, the gradient of the size of the reachable sets against differences.
-
-CORA authors: Laura Luetzow
-Authors:       Claude Opus 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Laura Luetzow
 # CORA: contDynamics/@linearARX/linearARX.m
 # CORA: contDynamics/@linearARX/simulate.m
 # CORA: contDynamics/@linearARX/computeGO.m
@@ -17,13 +18,13 @@ Reviewed:      ---
 # CORA: contDynamics/@linearARX/identify.m
 # CORA: contDynamics/@linearSysDT/linearARX.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class LinearArx(unittest.TestCase):
     # simulate, compute_go and reach on CORA's example

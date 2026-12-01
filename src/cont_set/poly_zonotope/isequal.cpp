@@ -6,26 +6,33 @@
 // denote one set; the converse need not hold. A zonotope or a box is compared as a polynomial
 // zonotope.
 //
-// Syntax:   res = pZ.isequal(S);   res = pZ.isequal(S, tol);
-// Inputs:   S - a polynomial zonotope, a zonotope or a box
-//           tol - the tolerance of the comparison; default: the repository tolerance
-// Outputs:  res - true if the data agree; a different dimension gives false
-// See also: compact, exact_plus
+// Syntax:
+//           res = pZ.isequal(S);   res = pZ.isequal(S, tol);
 //
-// CORA: contSet/@polyZonotope/isequal.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           S - a polynomial zonotope, a zonotope or a box
+//           tol - the tolerance of the comparison; default: the repository tolerance
+//
+// Outputs:
+//           res - true if the data agree; a different dimension gives false
+//
+// See also: compact, exact_plus
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/isequal.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

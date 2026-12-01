@@ -2,17 +2,20 @@
 
 algorithm run through the checked entries, the registry, plotting and reach like the built-in ones;
 errors, warnings and the scoped settings.
-
-CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
 # CORA: contSet/@contSet/contSet.m
 # CORA: contSet/@contSet/plus.m
 # CORA: contSet/@contSet/project.m
 # CORA: contSet/@contSet/vertices.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 import warnings
@@ -20,8 +23,6 @@ import warnings
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Subclass(unittest.TestCase):
     def setUp(self):

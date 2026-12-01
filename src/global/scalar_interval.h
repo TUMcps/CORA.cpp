@@ -6,23 +6,26 @@
 // takes IEEE products (0 * Inf is NaN), times_zero_inf takes a corner 0 * Inf as 0. A hull keeps
 // the first of equal corners and a NaN in the first corner, as std::min and std::max do.
 //
-// Syntax:   ScalarInterval a{lo, hi};   a + b;   a - b;   -a;   times(a, b);   times_zero_inf(a, b)
-// See also: cora/cont_set/interval/interval.h (the Interval of tensors)
+// Syntax:
+//           ScalarInterval a{lo, hi};   a + b;   a - b;   -a;   times(a, b);   times_zero_inf(a, b)
 //
-// CORA.cpp only: CORA computes these with its interval class; here a host type serves the callers
+// See also: cora/cont_set/interval/interval.h (the Interval of tensors)
+
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORA computes these with its interval class; here a host type serves the callers
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::detail {
 

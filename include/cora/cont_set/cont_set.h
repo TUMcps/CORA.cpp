@@ -7,16 +7,26 @@
 // immutable values: an operation returns a new set. They run on every Tensor backend and
 // batch wherever the backend does; a point is (..., n), N points are (..., N, n) (#163).
 //
-// Syntax:     Tensor v = S.support_function(d);   Interval I = S.interval();
-//             Set P = S.project(d);
-// Operations: support_function, interval, rand_point, project, vertices, vertices_3d, display,
-//             center, is_bounded, is_full_dim, reduce, linear_map, enlarge, minus,
-//             mink_diff, decompose, project_high_dim, project_on_hyperplane,
-//             uminus, uplus, times, compact, generate_random, lift, norm, enclose (one file each in
-//             src/cont_set/cont_set/, the checks; the classes implement the _impl forms, and a
-//             class that does not gets CORA's noops)
-// See also:   cont_set/set.h, cont_set/registry.h, cont_set/zonotope/zonotope.h
+// Syntax:
+//           Tensor v = S.support_function(d);   Interval I = S.interval();
+//           Set P = S.project(d);
 //
+// Operations:
+//           support_function, interval, rand_point, project, vertices, vertices_3d, display,
+//           center, is_bounded, is_full_dim, reduce, linear_map, enlarge, minus,
+//           mink_diff, decompose, project_high_dim, project_on_hyperplane,
+//           uminus, uplus, times, compact, generate_random, lift, norm, enclose (one file each in
+//           src/cont_set/cont_set/, the checks; the classes implement the _impl forms, and a
+//           class that does not gets CORA's noops)
+//
+// See also: cont_set/set.h, cont_set/registry.h, cont_set/zonotope/zonotope.h
+
+// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       02-November-2026
+// Last update:   19-November-2026
+// Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
 // CORA: contSet/@contSet/contSet.m
 // CORA: contSet/@contSet/dim.m
 // CORA: contSet/@contSet/lift.m
@@ -24,13 +34,10 @@
 // CORA: contSet/@contSet/norm.m
 // CORA: contSet/@contSet/norm_.m
 // CORA: contSet/@contSet/enclose.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       02-November-2026
-// Last update:   19-November-2026
-// Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/empty_mask.h"
 #include "cora/global/settings.h"
@@ -43,8 +50,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -3,22 +3,29 @@
 // The outline of the set (ContSet::vertices, counter-clockwise), cut into convex pieces if
 // it is not convex; a polygon is itself.
 //
-// Syntax:   Polygon pgon = Polygon::from(Z);
-// Inputs:   S - a set of two dimensions, bounded, not a batch
-// Outputs:  pgon - the polygon of its outline
-// See also: polygon, vertices
+// Syntax:
+//           Polygon pgon = Polygon::from(Z);
 //
-// CORA: contSet/@polygon/polygon.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+// Inputs:
+//           S - a set of two dimensions, bounded, not a batch
+//
+// Outputs:
+//           pgon - the polygon of its outline
+//
+// See also: polygon, vertices
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polygon/private/priv.h"
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@polygon/polygon.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polygon/private/priv.h"
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

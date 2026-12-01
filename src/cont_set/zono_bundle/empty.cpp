@@ -2,21 +2,28 @@
 //
 // CORA's is one zonotope whose center has no column, which a zonotope of CORA.cpp cannot be.
 //
-// Syntax:   ZonoBundle bundle = ZonoBundle::empty(n);
-// Inputs:   n - dimension, n >= 1
-// Outputs:  bundle - the two zonotopes {0} and {e_1}, which have no point in common
-// See also: ZonoBundle::ZonoBundle, ConZonotope::empty
+// Syntax:
+//           ZonoBundle bundle = ZonoBundle::empty(n);
 //
-// CORA: contSet/@zonoBundle/empty.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           n - dimension, n >= 1
+//
+// Outputs:
+//           bundle - the two zonotopes {0} and {e_1}, which have no point in common
+//
+// See also: ZonoBundle::ZonoBundle, ConZonotope::empty
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zono_bundle/private/priv.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@zonoBundle/empty.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zono_bundle/private/priv.h"
 
 namespace cora {
 

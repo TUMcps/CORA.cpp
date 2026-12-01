@@ -1,12 +1,15 @@
 // neural_network - the class of feed-forward networks: construction and its checks, the graph
 //
 // See also: neuralNetwork.h, evaluate.cpp
-//
-// CORA.cpp only: the class's construction and checks (the header names the CORA file).
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: the class's construction and checks (the header names the CORA file).
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "global/format.h"
@@ -14,8 +17,6 @@
 #include <memory>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

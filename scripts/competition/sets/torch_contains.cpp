@@ -8,11 +8,13 @@
 //
 // The LP runs on the host. It settles a handful of points at most, and only the points
 // the certificates leave open ever reach it.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "torch_sets.h"
 
@@ -26,8 +28,6 @@
 #include <mutex>
 #include <tuple>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::comp::tb {
 

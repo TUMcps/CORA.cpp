@@ -5,25 +5,32 @@
 // full row rank, as CORA. Error::not_supported in R^0; an Interval factor (CORA: an
 // intervalMatrix) is Error::noops.
 //
-// Syntax:   Set R = F.linear_map(M);
-// Inputs:   M - a matrix (m, n), or a 1 x 1 matrix (a scalar, whatever n)
-// Outputs:  R - for a scalar the origin {0} (an Interval) if 0, else F; for a matrix a box or F
-// See also: Interval::linear_map
+// Syntax:
+//           Set R = F.linear_map(M);
 //
-// CORA: contSet/@fullspace/mtimes.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           M - a matrix (m, n), or a 1 x 1 matrix (a scalar, whatever n)
+//
+// Outputs:
+//           R - for a scalar the origin {0} (an Interval) if 0, else F; for a matrix a box or F
+//
+// See also: Interval::linear_map
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@fullspace/mtimes.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/fullspace/fullspace.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

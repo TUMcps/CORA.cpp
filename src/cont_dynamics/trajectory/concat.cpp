@@ -5,16 +5,25 @@
 // padding happens once, when the suite is built. The parts share the sampling time, the number of
 // realizations and the dimensions.
 //
-// Syntax:   Trajectory S = Trajectory::concat({T1, T2});
-// Inputs:   parts - the trajectories, at least one
-// Outputs:  S - all trajectories, the time vector of the longest
-// See also: Trajectory
+// Syntax:
+//           Trajectory S = Trajectory::concat({T1, T2});
 //
-// CORA.cpp only: CORA's arrays of trajectory objects are one batched object here
+// Inputs:
+//           parts - the trajectories, at least one
+//
+// Outputs:
+//           S - all trajectories, the time vector of the longest
+//
+// See also: Trajectory
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: CORA's arrays of trajectory objects are one batched object here
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
@@ -24,8 +33,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

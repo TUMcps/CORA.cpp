@@ -4,21 +4,22 @@
 // MATLAB CORA the fit of "dmd" is MATLAB CORA's; on noisy runs (fixed seed) "opt" simulates with no
 // larger error than "dmd" and a second call gives the same model; wrong calls are refused,
 // and the checks off do not change the fit.
-//
-// CORA: contDynamics/@linearARX/identify.m
-// PROPERTY: contDynamics/@linearARX/identify.m
-// CORA authors: Niklas Kochdumper, Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Laura Luetzow
+// CORA: contDynamics/@linearARX/identify.m
+// PROPERTY: contDynamics/@linearARX/identify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_arx/arx_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

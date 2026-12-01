@@ -7,14 +7,17 @@
 // temperatures stay in the hysteresis band once they reach it; a run that leaves its invariant
 // where no guard holds it stops (NaN after); several runs at once, one input per step, and the
 // start location of each; wrong problems are refused, the checks off change nothing.
-//
-// CORA: hybridDynamics/@hybridAutomaton/simulate.m
-// PROPERTY: hybridDynamics/@hybridAutomaton/simulate.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: hybridDynamics/@hybridAutomaton/simulate.m
+// PROPERTY: hybridDynamics/@hybridAutomaton/simulate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "hybrid_dynamics/hybrid_automaton/hybrid_testing.h"
@@ -24,8 +27,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

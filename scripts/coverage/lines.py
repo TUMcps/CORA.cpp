@@ -1,25 +1,34 @@
 """lines - line coverage of the library by the unit and the oracle tests, from gcov
 
-Syntax:   python scripts/coverage/lines.py run --build-dir <dir> --suite unit|oracle --out <file>
-          python scripts/coverage/lines.py report <file>... [--summary]
-          python scripts/coverage/lines.py changed <file>... --base <ref> [--min 90]
-          python scripts/coverage/lines.py ratchet <file>... [--update]
-Inputs:   run - a build of the preset `coverage` with the test programs of the suite
-          report, changed, ratchet - the files that `run` wrote, one per suite
-Outputs:  the lines of src/ and include/ per file (run), a table per suite and combined (report)
-See also: scripts/coverage/benchmarks.py (files, not lines, per benchmark), CONTRIBUTING.md
-
 `changed` and `ratchet` exit with 1 below their limits. A suite is a ctest label: `run` clears the
 counters, runs the label, and reads them with `gcov --json-format`, also for the objects that no test
 program of the suite links (their lines count as not executed). The benchmarks and the examples are not
 measured. `changed` asks that the lines a branch adds under src/ and include/ are covered (executable
 lines only, by either suite); `ratchet` compares the totals with coverage/lines.json, which only rises.
 
-Authors:       Claude Sonnet 5.5
-Written:       16-November-2026
-Last update:   ---
-Reviewed:      ---
+Syntax:
+          python scripts/coverage/lines.py run --build-dir <dir> --suite unit|oracle --out <file>
+          python scripts/coverage/lines.py report <file>... [--summary]
+          python scripts/coverage/lines.py changed <file>... --base <ref> [--min 90]
+          python scripts/coverage/lines.py ratchet <file>... [--update]
+
+Inputs:
+          run - a build of the preset `coverage` with the test programs of the suite
+          report, changed, ratchet - the files that `run` wrote, one per suite
+
+Outputs:
+          the lines of src/ and include/ per file (run), a table per suite and combined (report)
+
+See also: scripts/coverage/benchmarks.py (files, not lines, per benchmark), CONTRIBUTING.md
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       16-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import json
 import re
@@ -27,8 +36,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])

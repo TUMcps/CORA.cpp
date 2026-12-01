@@ -4,12 +4,15 @@
 // equalities and a batch shift and scale alike. The bits are those of the factor rows of
 // ConZonotope::rescale, which the oracle tests compare. The stated property: y is in
 // P.rescale_cols(mid, rad) exactly if mid + diag(rad) y is in P.
-//
-// CORA.cpp only: tests CORALean's HPolytope.rescaleCols
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: tests CORALean's HPolytope.rescaleCols
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -17,8 +20,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

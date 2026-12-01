@@ -9,19 +9,28 @@
 // meets every set that is not empty. A halfspace and a halfspace meet unless they face each other
 // (CORA's test reads two fields that do not exist). In one dimension the boxes decide. Not a batch.
 //
-// Syntax:   res = P.is_intersecting(S);   res = P.is_intersecting(S, "approx", tol);
-// Inputs:   S - a polytope, a box, a zonotope, a constrained zonotope, a bundle, or points (..., n)
+// Syntax:
+//           res = P.is_intersecting(S);   res = P.is_intersecting(S, "approx", tol);
+//
+// Inputs:
+//           S - a polytope, a box, a zonotope, a constrained zonotope, a bundle, or points (..., n)
 //           method - "exact" (default) or "approx"
 //           tol - for points and halfspaces, as for contains; default: the repository tolerance
-// Outputs:  res - whether the sets have a common point (all points must be in P for points)
-// See also: Polytope::intersect, Polytope::contains
 //
-// CORA: contSet/@polytope/isIntersecting_.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger, Niklas Kochdumper
+// Outputs:
+//           res - whether the sets have a common point (all points must be in P for points)
+//
+// See also: Polytope::intersect, Polytope::contains
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger, Niklas Kochdumper
+// CORA: contSet/@polytope/isIntersecting_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/polytope/private/priv.h"
@@ -33,8 +42,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

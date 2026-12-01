@@ -8,18 +8,27 @@
 // random point. A degenerate set has two opposite rows. A one-dimensional degenerate set is a
 // point (CORA's other rows may exclude it; here they are offset from it).
 //
-// Syntax:   P = Polytope::generate_random(rng);   P = Polytope::generate_random(rng, 3, 8);
-// Inputs:   rng - the random numbers
-//           dimension, nr_constraints, is_degenerate, is_bounded - the options, each optional
-// Outputs:  P - a polytope of halfspaces, without equalities
-// See also: Zonotope::generate_random, Polytope::compact
+// Syntax:
+//           P = Polytope::generate_random(rng);   P = Polytope::generate_random(rng, 3, 8);
 //
-// CORA: contSet/@polytope/generateRandom.m
-// CORA authors: Mark Wetzlinger, Adrian Kulmburg
+// Inputs:
+//           rng - the random numbers
+//           dimension, nr_constraints, is_degenerate, is_bounded - the options, each optional
+//
+// Outputs:
+//           P - a polytope of halfspaces, without equalities
+//
+// See also: Zonotope::generate_random, Polytope::compact
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Adrian Kulmburg
+// CORA: contSet/@polytope/generateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/cont_set/private/priv_random_dimension.h"
 #include "cont_set/polytope/private/priv.h"
@@ -27,8 +36,6 @@
 #include <algorithm>
 #include <cmath>
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

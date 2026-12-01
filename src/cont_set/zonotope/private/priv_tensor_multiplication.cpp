@@ -4,24 +4,30 @@
 // sum_jkl M[i, j, k, l] g_a[j] g_b[k] g_c[l] to column map[p] of H, as CORA's loop over perm does,
 // here for all triples at once: one product of the generator triples and one matrix product.
 //
-// Syntax:   Zonotope R = priv_tensor_multiplication(Z, M, list);
-// Inputs:   Z - zonotope centered at the origin (batches allowed);  M - (n, n, n, n);
+// Syntax:
+//           Zonotope R = priv_tensor_multiplication(Z, M, list);
+//
+// Inputs:
+//           Z - zonotope centered at the origin (batches allowed);  M - (n, n, n, n);
 //           list - perm (P, 3), comb (C, 3) and map (P), as CORA's options.list
-// Outputs:  R - zonotope (0, H) with H (..., n, C)
+//
+// Outputs:
+//           R - zonotope (0, H) with H (..., n, C)
+//
 // See also: tensor_multiplication, tensor_multiplication_zono
-//
-// CORA.cpp only: CORA's loop over perm as one product, shared by tensor_multiplication and
-//                tensor_multiplication_zono
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zonotope/private/priv.h"
-#include "global/format.h"
+// CORA.cpp only: CORA's loop over perm as one product, shared by tensor_multiplication and
+//                tensor_multiplication_zono
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

@@ -1,16 +1,17 @@
 // krylov - lean::Krylov, the float Krylov subspaces computed by CORALean
 //
 // See also: lean/request.h
-//
-// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+
 // Authors:       Claude Sonnet 5.5
 // Written:       12-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/global/oracle/krylov.h"
+// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/oracle/krylov.h"
 
 namespace cora::lean {
 

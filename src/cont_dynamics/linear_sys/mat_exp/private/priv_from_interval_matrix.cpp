@@ -1,17 +1,18 @@
 // priv_from_interval_matrix - an interval matrix as a matrix zonotope
 //
 // See also: priv_from_interval_matrix.h
-//
-// CORA.cpp only: a helper of the matrix zonotope constructor from an interval matrix.
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/mat_exp/private/priv_from_interval_matrix.h"
-#include "cont_set/zonotope/private/priv_stacking.h"
+// CORA.cpp only: a helper of the matrix zonotope constructor from an interval matrix.
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/mat_exp/private/priv_from_interval_matrix.h"
+#include "cont_set/zonotope/private/priv_stacking.h"
 
 namespace cora {
 

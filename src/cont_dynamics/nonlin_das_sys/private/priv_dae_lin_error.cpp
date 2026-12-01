@@ -13,27 +13,34 @@
 // the parts are summed over the states and constraints they own, and -C F^-1 is that of the whole
 // system, not each subsystem's own block (CORALean's compLocalErrorCora counterexample).
 //
-// Syntax:   DaeError e = priv_dae_lin_error(sys, lin, R, V_y, U0, decomposition, alg);
-// Inputs:   sys, lin - the system and its linearization, R - the set relative to lin.x_star,
-//           V_y - the assumed error of g, U0 - the centered input set, decomposition - or none
-// Outputs:  e - the error set and its bounds, the algebraic variables over the step
-// See also: priv_dae_lin_reach, NonlinDASys::hessian_enclosure
+// Syntax:
+//           DaeError e = priv_dae_lin_error(sys, lin, R, V_y, U0, decomposition, alg);
 //
-// CORA: contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt.m
-// CORA: contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt_comp.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+// Inputs:
+//           sys, lin - the system and its linearization, R - the set relative to lin.x_star,
+//           V_y - the assumed error of g, U0 - the centered input set, decomposition - or none
+//
+// Outputs:
+//           e - the error set and its bounds, the algebraic variables over the step
+//
+// See also: priv_dae_lin_reach, NonlinDASys::hessian_enclosure
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt.m
+// CORA: contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt_comp.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlin_das_sys/private/priv.h"
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

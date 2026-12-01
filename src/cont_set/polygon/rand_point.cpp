@@ -3,24 +3,31 @@
 // Uniform in the region: a triangle of the disjoint parts' fans drawn by area, then a point
 // uniform in it (the reflected unit square). CORA samples the polyshape's triangulation alike.
 //
-// Syntax:   Tensor X = pgon.rand_point(N, rng);
-// Inputs:   N - the number of points
-//           rng - the generator
-// Outputs:  X - the points as rows (N, 2)
-// See also: contains, triangulation
+// Syntax:
+//           Tensor X = pgon.rand_point(N, rng);
 //
-// CORA: contSet/@polygon/randPoint_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           N - the number of points
+//           rng - the generator
+//
+// Outputs:
+//           X - the points as rows (N, 2)
+//
+// See also: contains, triangulation
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polygon/randPoint_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/polygon/private/priv.h"
 #include "cora/cont_set/polygon/polygon.h"
 #include "cora/global/rng.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

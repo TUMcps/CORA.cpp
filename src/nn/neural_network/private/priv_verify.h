@@ -6,26 +6,30 @@
 // clamped into its case's float32 box: those in the closed unsafe set, the least loss first and at
 // most max_candidates of them, go to the problem's confirm check.
 //
-// Syntax:   priv_register_builtins();   bool found = priv_confirm_rows(problem, x, loss, result);
+// Syntax:
+//           priv_register_builtins();   bool found = priv_confirm_rows(problem, x, loss, result);
+//
 // See also: cora/nn/neural_network/verify.h
+//
 // References:
 //    [1] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
-//
-// CORA: nn/@neuralNetwork/verify.m
-// CORA authors: Lukas Koller, Tobias Ladner
+
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Lukas Koller, Tobias Ladner
+// CORA: nn/@neuralNetwork/verify.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/verify.h"
 
 #include <string>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

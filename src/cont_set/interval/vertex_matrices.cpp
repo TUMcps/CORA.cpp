@@ -3,23 +3,29 @@
 // The batch is flattened row-major. V[b] holds the K distinct matrices with every entry at an end
 // of its interval, sorted by the entries stacked column by column (CORA's unique(V', 'rows')).
 //
-// Syntax:   std::vector<Tensor> V = A.vertex_matrices();
-// Inputs:   -   (at most 20 entries, 2^20 vertices, else Error::not_supported)
-// Outputs:  V - one tensor per batch member, V[b] of shape (K, rows, cols)
-// See also: representsa, vertices (the vertices of a box of columns)
+// Syntax:
+//           std::vector<Tensor> V = A.vertex_matrices();
 //
-// CORA: matrixSet/@intervalMatrix/vertices.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -   (at most 20 entries, 2^20 vertices, else Error::not_supported)
+//
+// Outputs:
+//           V - one tensor per batch member, V[b] of shape (K, rows, cols)
+//
+// See also: representsa, vertices (the vertices of a box of columns)
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "global/vertex_matrices.h"
-#include "cont_set/interval/private/priv_vec.h"
-
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@intervalMatrix/vertices.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "global/vertex_matrices.h"
+#include "cont_set/interval/private/priv_vec.h"
 
 namespace cora {
 

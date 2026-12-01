@@ -4,24 +4,31 @@
 // generator; generators that then have equal exponents are added. CORA ignores an identifier
 // that the set lacks, here it is refused.
 //
-// Syntax:   S = pZ.rm_id(ids);
-// Inputs:   ids - the identifiers to remove (of the set)
-// Outputs:  S - the set over the remaining identifiers
-// See also: restore_id, get_subset
+// Syntax:
+//           S = pZ.rm_id(ids);
 //
-// CORA: contSet/@polyZonotope/rmId.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           ids - the identifiers to remove (of the set)
+//
+// Outputs:
+//           S - the set over the remaining identifiers
+//
+// See also: restore_id, get_subset
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/rmId.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

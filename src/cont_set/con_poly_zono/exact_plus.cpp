@@ -4,22 +4,29 @@
 // join on the shared factors (CORALean's exactPlus, the constraint of the first set). CORA aligns
 // the identifiers first and refuses other constraints; here both are refused if they differ.
 //
-// Syntax:   S = cPZ.exact_plus(cPZ2);
-// Inputs:   cPZ2 - a set of the same dimension, identifiers and constraint
-// Outputs:  S - the sum
-// See also: con_poly_zono.h
+// Syntax:
+//           S = cPZ.exact_plus(cPZ2);
 //
-// CORA: contSet/@conPolyZono/exactPlus.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           cPZ2 - a set of the same dimension, identifiers and constraint
+//
+// Outputs:
+//           S - the sum
+//
+// See also: con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/con_poly_zono/private/priv.h"
-#include "cora/global/error.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/exactPlus.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_poly_zono/private/priv.h"
+#include "cora/global/error.h"
 
 namespace cora {
 

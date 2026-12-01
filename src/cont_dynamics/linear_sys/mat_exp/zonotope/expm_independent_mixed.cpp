@@ -5,25 +5,33 @@
 // the set, continued from the box of A times the power of the intermediate order, with its
 // remainder.
 //
-// Syntax:   auto R = mat_exp::expm_independent_mixed(A, intermediate_order, max_order);
-// Inputs:   intermediate_order - where the first part ends, at least 1
-//           max_order - the order of the series, nonnegative;  A is square
-// Outputs:  R - enclosure: the first part; enclosure_rest: the rest to max_order; powers and
-// powers2 as expm_mixed; remainder the box of the rest See also: expm_mixed,
-// mat_exp::expm_independent
+// Syntax:
+//           auto R = mat_exp::expm_independent_mixed(A, intermediate_order, max_order);
 //
-// CORA: matrixSet/@matZonotope/expmIndMixed.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           intermediate_order - where the first part ends, at least 1
+//           max_order - the order of the series, nonnegative;  A is square
+//
+// Outputs:
+//           R - enclosure: the first part; enclosure_rest: the rest to max_order; powers and
+//           powers2 as expm_mixed; remainder the box of the rest
+//
+// See also: expm_mixed,
+//           mat_exp::expm_independent
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@matZonotope/expmIndMixed.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_factorial.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

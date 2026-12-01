@@ -7,16 +7,19 @@
 // (ConZonotope.splitWith at that box); intersect_strip at a given gain builds G - L (C G) and
 // L diag(phi) (ConZonotope.intersectStrip); reduce is Girard's on [G; A] (ConZonotope.reduce).
 // The programs themselves (the ranges, the box) and the gains of the methods have no oracle op.
-//
+
+// Authors:       Claude Opus 5.5
+// Written:       25-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
 // ORACLE: contSet/@conZonotope/rescale.m
 // ORACLE: contSet/@conZonotope/split.m
 // ORACLE: contSet/@conZonotope/intersectStrip.m
 // ORACLE: contSet/@conZonotope/reduce.m
 // ORACLE: contSet/@conZonotope/dim.m
-// Authors:       Claude Opus 5.5
-// Written:       25-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/oracle/con_zonotope.h"
@@ -25,8 +28,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

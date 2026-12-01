@@ -8,30 +8,38 @@
 // MatExp.logNormUpFloat (the balanced logarithmic norm, ||S^-1 e^{tA} S|| <= e^{t mu}). Bit for bit
 // at nearest on the lean backend.
 //
-// Syntax:   auto ball = priv_verify_exp_ball(A, s, dt);
+// step_scaledNormUpFloat and logNormUpFloat.
+//
+// Syntax:
+//           auto ball = priv_verify_exp_ball(A, s, dt);
 //           double mu = priv_verify_log_norm_up(a, s, n);
-// Inputs:   A - (n, n) system matrix (a, row-major)
+//
+// Inputs:
+//           A - (n, n) system matrix (a, row-major)
 //           s - positive scales
 //           dt - step size
-// Outputs:  ball - the matrix D and the radius r, empty if no halving count or order is found
-// See also: priv_verify_ra_support_function.cpp, priv_verify_correction.h
 //
-// CORA.cpp only: the float definitions of CORALean's MatExp.expBallFloat,
-// step_scaledNormUpFloat and logNormUpFloat.
+// Outputs:
+//           ball - the matrix D and the radius r, empty if no halving count or order is found
+//
+// See also: priv_verify_ra_support_function.cpp, priv_verify_correction.h
+
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the float definitions of CORALean's MatExp.expBallFloat,
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
 #include <optional>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

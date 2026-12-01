@@ -3,22 +3,29 @@
 // The box of the enclosing zonotope (method "interval"); the bounds of the other methods
 // (split, bnb, bernstein) are not ported.
 //
-// Syntax:   I = pZ.interval();
-// Inputs:   -
-// Outputs:  I - the box (n, 1)
-// See also: zonotope
+// Syntax:
+//           I = pZ.interval();
 //
-// CORA: contSet/@polyZonotope/interval.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           I - the box (n, 1)
+//
+// See also: zonotope
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/poly_zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/interval.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

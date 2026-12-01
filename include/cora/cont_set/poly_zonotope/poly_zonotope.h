@@ -8,14 +8,25 @@
 // and the identifiers are integers on the host. As in CORA the constructor merges the dependent
 // generators that have the same exponents and drops those that are zero.
 //
-// Syntax:     PolyZonotope pZ(c, G, GI, E, id);   PolyZonotope pZ(Z);   PolyZonotope pZ(I);
-// Operations: one file each in src/cont_set/poly_zonotope/, named as CORA's @polyZonotope; the
-//             constructor checks its input (poly_zonotope.cpp)
-// See also:   cora/cont_set/zonotope/zonotope.h, cora/cont_set/cont_set.h
+// Syntax:
+//           PolyZonotope pZ(c, G, GI, E, id);   PolyZonotope pZ(Z);   PolyZonotope pZ(I);
+//
+// Operations:
+//           one file each in src/cont_set/poly_zonotope/, named as CORA's @polyZonotope; the
+//           constructor checks its input (poly_zonotope.cpp)
+//
+// See also: cora/cont_set/zonotope/zonotope.h, cora/cont_set/cont_set.h
+//
 // References:
 //    [1] N. Kochdumper, M. Althoff. "Sparse polynomial zonotopes: a novel set representation for
 //        reachability analysis", IEEE TAC, 2021.
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       11-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Tobias Ladner
 // CORA: contSet/@polyZonotope/polyZonotope.m
 // CORA: contSet/@polyZonotope/dim.m
 // CORA: contSet/@polyZonotope/getSubset.m
@@ -37,13 +48,10 @@
 // CORA: contSet/@polyZonotope/convHull_.m
 // CORA: contSet/@polyZonotope/outerApprox.m
 // CORA: contSet/@polyZonotope/jacobian.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       11-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
@@ -55,8 +63,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

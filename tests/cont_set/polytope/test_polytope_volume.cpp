@@ -1,15 +1,17 @@
 // test_polytope_volume - Polytope::volume: the volume of a bounded polytope
 //
-// CORA: contSet/@polytope/volume_.m
-// PROPERTY: contSet/@polytope/volume_.m
-//
 // Property: the volume of M [0, 1]^n is |det M|
-//
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/volume_.m
+// PROPERTY: contSet/@polytope/volume_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -17,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

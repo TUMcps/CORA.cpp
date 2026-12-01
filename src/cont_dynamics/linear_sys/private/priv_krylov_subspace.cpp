@@ -7,29 +7,39 @@
 // every matrix (priv_krylov_float.cpp; Krylov.subspaceFloat_error_le). Arnoldi is extended pass by
 // pass instead of rerun per order (the same passes), and stops at n columns.
 //
-// Syntax:   KrylovSubspace S = priv_krylov_subspace(A, v, order, error, step, t_final, like);
-// Inputs:   A - the products with the matrix
+// Syntax:
+//           KrylovSubspace S = priv_krylov_subspace(A, v, order, error, step, t_final, like);
+//
+// Inputs:
+//           A - the products with the matrix
 //           v - the start vector (host)
 //           order - the order of the first try (in), the order found (out)
 //           krylov_error - the tolerance of the bound
 //           step - how much the order grows per try
 //           t_final - the time of the bound
 //           like - backend, device and dtype of V and H
-// Outputs:  S - V (n, k), H (k, k), |v|, the order, the bound and whether it meets the tolerance
+//
+// Outputs:
+//           S - V (n, k), H (k, k), |v|, the order, the bound and whether it meets the tolerance
+//
 // See also: priv_reach_krylov, priv_krylov_float
+//
 // References:
 //    [1] T. Jawecki, W. Auzinger, O. Koch. "Computable upper error bounds for Krylov
 //        approximations to matrix exponentials and associated phi-functions", BIT Numerical
 //        Mathematics, 2020.
 //    [2] M. Althoff. "Reachability analysis of large linear systems with uncertain inputs in the
 //        Krylov subspace", IEEE TAC 65(2), 2020, pp. 477-492.
-//
-// CORA: contDynamics/@linearSys/private/priv_subspace_Krylov_individual_Jawecki.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       09-November-2026
 // Last update:   12-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linearSys/private/priv_subspace_Krylov_individual_Jawecki.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
 #include "cora/global/error.h"
@@ -37,8 +47,6 @@
 #include "cora/global/tensor/tolerance.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

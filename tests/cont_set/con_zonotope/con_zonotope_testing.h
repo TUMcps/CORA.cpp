@@ -1,12 +1,16 @@
 // con_zonotope_testing - what the tests of the constrained zonotope share: random sets and points
 //
-// Syntax:   ConZonotope cz = test::random_con_zonotope(rng, n, m, p);
+// Syntax:
+//           ConZonotope cz = test::random_con_zonotope(rng, n, m, p);
 //           Tensor points = test::sample_points(cz, rng, N);
-// Sets:     the constraints are [I B] x = b, the first p factors determined by the others, so that
+//
+// Sets:
+//           the constraints are [I B] x = b, the first p factors determined by the others, so that
 //           points of the set are drawn by rejection; b comes from a factor vector inside the box,
 //           so the set is nonempty
-// See also: testing.h
 //
+// See also: testing.h
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
@@ -14,10 +18,10 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "testing.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

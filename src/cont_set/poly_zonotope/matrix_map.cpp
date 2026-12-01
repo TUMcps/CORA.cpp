@@ -10,23 +10,30 @@
 // CORA orders the blocks differently and moves the constant to the center
 // (docs/cora-differences.md).
 //
-// Syntax:   S = pZ1.matrix_map(pZ2, n, k, m);
-// Inputs:   pZ2 - polynomial zonotope of the dimension k * m
-//           n, k, m - the sizes of the matrices: pZ1 has the dimension n * k
-// Outputs:  S - polynomial zonotope of the dimension n * m
-// See also: linear_map, quad_map
+// Syntax:
+//           S = pZ1.matrix_map(pZ2, n, k, m);
 //
-// CORA: contSet/@polyZonotope/matMap.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           pZ2 - polynomial zonotope of the dimension k * m
+//           n, k, m - the sizes of the matrices: pZ1 has the dimension n * k
+//
+// Outputs:
+//           S - polynomial zonotope of the dimension n * m
+//
+// See also: linear_map, quad_map
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
 
-#include "cont_set/poly_zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@polyZonotope/matMap.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

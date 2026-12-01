@@ -3,22 +3,23 @@
 // For random initial states and inputs (fixed seed) the nominal outputs of the GO model are those
 // of simulate, and C_k x0 + sum_j D_kj u(j) plus the part of the offsets gives every output; the
 // powers of A are those of A; wrong arguments are refused.
-//
-// CORA: contDynamics/@linearSysDT/computeGO.m
-// PROPERTY: contDynamics/@linearSysDT/computeGO.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@linearSysDT/computeGO.m
+// PROPERTY: contDynamics/@linearSysDT/computeGO.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

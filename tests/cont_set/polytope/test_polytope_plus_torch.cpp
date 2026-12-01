@@ -3,18 +3,18 @@
 // The sum of two vertex sets is all pairs of vertices and a point shifts the vertices or the
 // offsets: differentiable in the operands and the point. The sum of two halfspace sets is a
 // host program: no gradient (a gradient request fails).
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       07-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "polytope_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

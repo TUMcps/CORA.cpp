@@ -3,18 +3,27 @@
 // The factors are drawn uniformly in [-1, 1] (type "standard"): N points c + sum_j
 // prod_i a_i^E(i,j) G(:,j) + GI b.
 //
-// Syntax:   p = pZ.rand_point(N, rng);
-// Inputs:   N - the number of points
-//           rng - the generator
-// Outputs:  p - the points as rows (N, n)
-// See also: zonotope
+// Syntax:
+//           p = pZ.rand_point(N, rng);
 //
-// CORA: contSet/@polyZonotope/randPoint_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           N - the number of points
+//           rng - the generator
+//
+// Outputs:
+//           p - the points as rows (N, n)
+//
+// See also: zonotope
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/randPoint_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "cora/global/rng.h"
@@ -22,8 +31,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

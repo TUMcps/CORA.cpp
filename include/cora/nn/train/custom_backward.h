@@ -9,33 +9,41 @@
 // Autograd's gradients through the plain propagations are the default of training; these are the
 // option (TrainOptions::custom_backward) to reproduce CORA's.
 //
-// Syntax:   ZonotopeBatch Y = evaluate_zonotope_batch_custom(nn, c, G, options, exact);
+// Syntax:
+//           ZonotopeBatch Y = evaluate_zonotope_batch_custom(nn, c, G, options, exact);
 //           auto [yl, yu] = evaluate_interval_batch_custom(nn, l, u);
-// Inputs:   nn - a dense chain whose weights are torch tensors, c, G - (B, n), (B, q, n),
+//
+// Inputs:
+//           nn - a dense chain whose weights are torch tensors, c, G - (B, n), (B, q, n),
 //           l, u - (B, n), options - ZonotopeBatchOptions, exact - CORA's exact_backprop
-// Outputs:  Y - the output sets (B, m), (B, q + errors, m), radius dr; yl, yu - (B, m)
+//
+// Outputs:
+//           Y - the output sets (B, m), (B, q + errors, m), radius dr; yl, yu - (B, m)
+//
 // See also: cora/nn/train/options.h, cora/nn/neural_network/neural_network.h
+//
 // References:
 //    [1] L. Koller, T. Ladner, M. Althoff. "Set-based training for neural network verification",
 //        Transactions on Machine Learning Research, 2025.
 //    [2] S. Gowal et al. "Scalable verified training for provably robust image classification",
 //        ICCV 2019.
-//
-// CORA: nn/@neuralNetwork/backpropZonotopeBatch.m
-// CORA: nn/@neuralNetwork/backpropIntervalBatch.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/backpropZonotopeBatch.m
+// CORA: nn/@neuralNetwork/backpropIntervalBatch.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

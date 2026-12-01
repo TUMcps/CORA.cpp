@@ -4,12 +4,14 @@ A ReLU network of 2 inputs and an unsat property: with budgets of one byte (any 
 a GPU, with the process capped at a few MiB more than it holds (torch's memory fraction: a GPU
 without room for the verifier's sets), verify returns a sound answer, unsat or unknown, instead of
 raising an out of memory; the cap lifted, the same instance is unsat again.
-
-Authors:       Claude Opus 5.5
-Written:       25-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       25-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import os
 import tempfile
@@ -32,8 +34,6 @@ if not cora.has_torch:
 
 import cora.nn_verify as nn_verify
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class TooLittleMemory(unittest.TestCase):
     def setUp(self):

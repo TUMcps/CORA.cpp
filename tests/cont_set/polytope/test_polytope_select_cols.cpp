@@ -3,12 +3,15 @@
 // The columns of the square reordered and dropped, of equalities, none at all, and of a batch.
 // The stated property: y is in P.select_cols(cols) exactly if the point x with x_cols[l] = y_l
 // and zeros elsewhere is in P.
-//
-// CORA.cpp only: tests CORALean's HPolytope.selectCols
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: tests CORALean's HPolytope.selectCols
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -16,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

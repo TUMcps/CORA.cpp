@@ -5,17 +5,26 @@
 // is CORA's Gram-Schmidt, the identity for g = 0 where CORA divides by 0 (cora-differences.md). The
 // offsets are the support values a'c + |a'g| + r |a|, as CORALean's boundDotUp.
 //
-// Syntax:   P = C.polytope();   P = C.polytope(method);
-// Inputs:   method - "exact" (default), "outer" or "inner"
-// Outputs:  P - the polytope
-// See also: zonotope, ellipsoid
+// Syntax:
+//           P = C.polytope();   P = C.polytope(method);
 //
-// CORA: contSet/@capsule/polytope.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           method - "exact" (default), "outer" or "inner"
+//
+// Outputs:
+//           P - the polytope
+//
+// See also: zonotope, ellipsoid
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@capsule/polytope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cont_set/capsule/private/priv.h"
@@ -24,8 +33,6 @@
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

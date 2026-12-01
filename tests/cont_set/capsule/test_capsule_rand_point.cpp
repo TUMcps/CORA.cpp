@@ -1,12 +1,15 @@
 // test_capsule_rand_point - Capsule rand_point: points of the capsule, or of its boundary
-//
-// CORA: contSet/@capsule/randPoint_.m
-// PROPERTY: contSet/@capsule/randPoint_.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@capsule/randPoint_.m
+// PROPERTY: contSet/@capsule/randPoint_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "capsule_testing.h"
 
@@ -14,8 +17,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

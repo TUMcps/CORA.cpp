@@ -5,7 +5,12 @@
 // result (generators, exponents, identifiers) is compared in its order. matMap and cubMap sum
 // their dot products from the last term to the first, as CORALean's matMulDown and
 // cubContractDown, which the sizes k, n >= 3 of the sums make visible.
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       23-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
 // ORACLE: contSet/@polyZonotope/sum.m
 // ORACLE: contSet/@polyZonotope/restructure.m
 // ORACLE: contSet/@polyZonotope/jacobian.m
@@ -15,18 +20,14 @@
 // ORACLE: contSet/@polyZonotope/cubMap.m
 // ORACLE: contSet/@polyZonotope/partZonotope.m
 // ORACLE: contSet/@polyZonotope/outerApprox.m
-// Authors:       Claude Sonnet 5.5
-// Written:       23-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_oracle_testing.h"
 
 using namespace cora;
 namespace oracle = test::oracle;
 using oracle::PolyDims;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

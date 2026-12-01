@@ -1,12 +1,15 @@
 // test_zonotope_simplex - Zonotope::simplex: a simplex that contains a zonotope
-//
-// CORA: contSet/@zonotope/simplex.m
-// PROPERTY: contSet/@zonotope/simplex.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonotope/simplex.m
+// PROPERTY: contSet/@zonotope/simplex.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -18,8 +21,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

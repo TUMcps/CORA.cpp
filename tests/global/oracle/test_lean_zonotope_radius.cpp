@@ -3,12 +3,15 @@
 // The oracle's `zonotope.radiusCora` takes the smaller of the sum of the generator lengths and the
 // norm of the half-widths of the box, built as CORA builds it (`zonotope.radius` is another
 // definition and is not compared). The request carries an error box, all zeros.
-//
-// ORACLE: contSet/@zonotope/radius.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       21-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@zonotope/radius.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
@@ -16,8 +19,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

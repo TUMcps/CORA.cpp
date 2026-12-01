@@ -11,16 +11,21 @@
 // NonlinearSys, NeuralNetwork, Expr, ReachSet, Specification, VerifyResult, Rng, backend, checks,
 // plus and register_binary.
 //
-// Syntax:   X0 = cora.Zonotope(c, G);   c (..., n), G (..., n, m): one set or a batch
+// Syntax:
+//           X0 = cora.Zonotope(c, G);   c (..., n), G (..., n, m): one set or a batch
 //           sys = cora.LinearSys(A);   A (..., n, n): one system or a batch
 //           R = sys.reach(initial_set=X0, t_final=2.0, alg="standard", time_step=0.1);
-// See also: convert.h, the C++ headers, which document every method
 //
-// CORA.cpp only: the Python package has no CORA counterpart.
+// See also: convert.h, the C++ headers, which document every method
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: the Python package has no CORA counterpart.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/python/convert.h"
 
@@ -69,8 +74,6 @@ using namespace cora;
 using namespace cora::python;
 
 // NOLINTBEGIN(backend,clones): numpy and torch arrays are converted to Tensor; .def rows repeat
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

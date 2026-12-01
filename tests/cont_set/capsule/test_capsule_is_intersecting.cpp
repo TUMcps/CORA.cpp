@@ -1,20 +1,21 @@
 // test_capsule_is_intersecting - Capsule is_intersecting: whether two capsules meet
-//
-// CORA: contSet/@capsule/isIntersecting_.m
-// PROPERTY: contSet/@capsule/isIntersecting_.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@capsule/isIntersecting_.m
+// PROPERTY: contSet/@capsule/isIntersecting_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "capsule_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

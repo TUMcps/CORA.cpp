@@ -3,24 +3,31 @@
 // Which types and modes a class offers is its own (a box ignores the method). Error::noops for a
 // class without it.
 //
-// Syntax:   val = S.norm();   val = S.norm(type, method);
-// Inputs:   S - set
-//           type - one, two (default), inf or fro; method - "ub" (default), "exact" or "ub_convex"
-// Outputs:  val - the bound, (...); -Inf for the empty set
-// See also: Interval::norm, Zonotope::norm
+// Syntax:
+//           val = S.norm();   val = S.norm(type, method);
 //
-// CORA: contSet/@contSet/norm.m
-// CORA: contSet/@contSet/norm_.m
-// CORA authors: Mark Wetzlinger, Tobias Ladner
+// Inputs:
+//           S - set
+//           type - one, two (default), inf or fro; method - "ub" (default), "exact" or "ub_convex"
+//
+// Outputs:
+//           val - the bound, (...); -Inf for the empty set
+//
+// See also: Interval::norm, Zonotope::norm
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/cont_set/private/priv_noops.h"
-#include "cora/cont_set/cont_set.h"
+// CORA authors: Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@contSet/norm.m
+// CORA: contSet/@contSet/norm_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/cont_set/private/priv_noops.h"
+#include "cora/cont_set/cont_set.h"
 
 namespace cora {
 

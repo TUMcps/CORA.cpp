@@ -4,21 +4,22 @@
 // aux_removeGaps: CORA.cpp's priv_guard_groups and the oracle's `location.guardGroups` give the
 // same groups in the same order (a split-off part goes to the front). The hits are random pairs
 // in the order potInt returns them, guard by guard with ascending set indices.
-//
-// CORA: hybridDynamics/@location/guardIntersect.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       10-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: hybridDynamics/@location/guardIntersect.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/location.h"
 #include "hybrid_dynamics/location/private/priv.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

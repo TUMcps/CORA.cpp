@@ -6,18 +6,21 @@
 // outputs, against central differences; the gradient of the simulation error vanishes at the
 // fit of "opt" (its Jacobian is that of the runs); identify and the GO model on the device equal
 // those on the CPU.
-//
+
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Laura Luetzow, Niklas Kochdumper
 // CORA: contDynamics/@linearARX/reach.m
 // CORA: contDynamics/@linearARX/simulate.m
 // CORA: contDynamics/@linearARX/identify.m
 // CORA: contDynamics/@linearARX/computeGO.m
 // CORA: contDynamics/@linearSysDT/linearARX.m
 // CORA: contDynamics/@nonlinearARX/simulate.m
-// CORA authors: Laura Luetzow, Niklas Kochdumper
-// Authors:       Claude Opus 5.5
-// Written:       30-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
@@ -28,8 +31,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

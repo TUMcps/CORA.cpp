@@ -1,12 +1,15 @@
 // test_zonotope_enclose_points - zonotope enclose_points: a zonotope around a cloud of points
-//
-// CORA: contSet/@zonotope/enclosePoints.m
-// PROPERTY: contSet/@zonotope/enclosePoints.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonotope/enclosePoints.m
+// PROPERTY: contSet/@zonotope/enclosePoints.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -16,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::column;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -8,28 +8,35 @@
 // generators are formed, and the box generators that are 0 are left out of the sums (adding 0
 // leaves a sum as it is): the sum of |G| of each row as CORALean's sumUp, bit for bit.
 //
-// Syntax:   Vec r = priv_error_radius_float(A, dt, eta, V);
-// Inputs:   A - the matrix (n, n)
+// Syntax:
+//           Vec r = priv_error_radius_float(A, dt, eta, V);
+//
+// Inputs:
+//           A - the matrix (n, n)
 //           dt - the step size
 //           eta - the order
 //           V - the error set
-// Outputs:  r - the sum of the absolute generators of the solution, per coordinate
-// See also: priv_lin_reach_adaptive_pass.cpp, PolySeries::input_solution
 //
-// CORA: contDynamics/@linearSys/errorSolution_adaptive.m
-// CORA authors: Mark Wetzlinger
+// Outputs:
+//           r - the sum of the absolute generators of the solution, per coordinate
+//
+// See also: priv_lin_reach_adaptive_pass.cpp, PolySeries::input_solution
+
 // Authors:       Claude Opus 5.5
 // Written:       16-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/errorSolution_adaptive.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_float_scalars.h"
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

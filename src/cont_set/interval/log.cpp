@@ -2,24 +2,31 @@
 //
 // Error::out_of_domain if some bound is negative or NaN.
 //
-// Syntax:   Interval R = I.log();
-// Inputs:   -
-// Outputs:  R - [log(inf), log(sup)] (log increases), log(0) = -Inf
-// See also: exp, Tensor::log
+// Syntax:
+//           Interval R = I.log();
 //
-// CORA: contSet/@interval/log.m
-// CORA authors: Dmitry Grebenyuk
+// Inputs:
+//           -
+//
+// Outputs:
+//           R - [log(inf), log(sup)] (log increases), log(0) = -Inf
+//
+// See also: exp, Tensor::log
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Dmitry Grebenyuk
+// CORA: contSet/@interval/log.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/private/priv_check_domain.h"
 #include "cora/cont_set/interval/interval.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

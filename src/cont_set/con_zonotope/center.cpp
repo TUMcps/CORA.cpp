@@ -4,24 +4,31 @@
 // if the set is full-dimensional); an empty set gives NaN, as the empty box (CORA's has no
 // entries, (n, 0)). Not a batch if there are constraints.
 //
-// Syntax:   Tensor c = cz.center();
-// Inputs:   -
-// Outputs:  c - (..., n): c without constraints, else c + G x with x the Chebyshev center
-// See also: interval, is_full_dim
+// Syntax:
+//           Tensor c = cz.center();
 //
-// CORA: contSet/@conZonotope/center.m
-// CORA authors: Niklas Kochdumper, Adrian Kulmburg
+// Inputs:
+//           -
+//
+// Outputs:
+//           c - (..., n): c without constraints, else c + G x with x the Chebyshev center
+//
+// See also: interval, is_full_dim
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Adrian Kulmburg
+// CORA: contSet/@conZonotope/center.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_zonotope/private/priv.h"
 #include "global/blocks.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

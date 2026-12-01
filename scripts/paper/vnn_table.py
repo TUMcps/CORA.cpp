@@ -5,20 +5,34 @@ falsified and unknown instances, bold where (tied) best, then the sums and the o
 track; the summary sums each track and each group, the score above the counts. The table has a column
 per CORA++ machine (A100, laptop), the summary only the A100's, as CORA++.
 
-Syntax:   python scripts/paper/vnn_table.py [--check]
-Reads:    examples/vnncomp/results/final_results.csv (per benchmark and tool the official counts and
+Syntax:
+          python scripts/paper/vnn_table.py [--check]
+
+Reads:
+          examples/vnncomp/results/final_results.csv (per benchmark and tool the official counts and
           score) and examples/vnncomp/results/input_dims.csv (each benchmark's input dimensions, the n
           of the paper)
-Writes:   paper/generated/vnn-comp-table.tex and vnn-comp-summary.tex
-Checks:   --check renders the tables and compares them with the committed files, writes nothing
-Updates:  --input-dims DIR writes input_dims.csv from the vnnlib files of DIR/<benchmark>/1.0/ (else 2.0/)
-Exit code: 0 if the files are written or up to date, else 1 with what is wrong.
 
-Authors:       Claude Opus 5.5
-Written:       24-November-2026
-Last update:   30-November-2026
-Reviewed:      ---
+Writes:
+          paper/generated/vnn-comp-table.tex and vnn-comp-summary.tex
+
+Checks:
+          --check renders the tables and compares them with the committed files, writes nothing
+
+Updates:
+          --input-dims DIR writes input_dims.csv from the vnnlib files of DIR/<benchmark>/1.0/ (else 2.0/)
+
+Exit code:
+          0 if the files are written or up to date, else 1 with what is wrong.
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       24-November-2026
+# Last update:   30-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import csv
 import gzip
@@ -27,8 +41,6 @@ import re
 import sys
 from pathlib import Path
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])

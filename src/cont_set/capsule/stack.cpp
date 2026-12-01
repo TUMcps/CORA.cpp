@@ -2,22 +2,29 @@
 //
 // A member of the batch is empty where its capsule is.
 //
-// Syntax:   C = Capsule::stack({C1, C2, ...});
-// Inputs:   Cs - capsules of one dimension and one batch shape
-// Outputs:  C - one capsule whose leading batch dimension indexes Cs, in order
-// See also: Interval::stack, Zonotope::stack
+// Syntax:
+//           C = Capsule::stack({C1, C2, ...});
 //
-// CORA.cpp only: batching, MATLAB CORA has no batch of sets
+// Inputs:
+//           Cs - capsules of one dimension and one batch shape
+//
+// Outputs:
+//           C - one capsule whose leading batch dimension indexes Cs, in order
+//
+// See also: Interval::stack, Zonotope::stack
+
 // Authors:       Claude Opus 5.5, Tobias Ladner
 // Written:       20-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: batching, MATLAB CORA has no batch of sets
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/global/error.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

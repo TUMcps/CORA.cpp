@@ -8,16 +8,27 @@
 // nearest rounding; CORA's single stl class is split into StlExpr (the arithmetic, never a
 // formula) and Stl (the formula), so an operation on the wrong kind cannot be written.
 //
-// Syntax:     auto x = StlExpr::variables("x", 2);   (x1, x2: StlExpr)
-//             Stl phi = (x[0] < 5.0) & (x[0] - x[1] >= 0.0).finally(StlInterval(0, 2));
-//             Stl psi = phi.until(Stl(true), StlInterval(1, 3));
-// Operations: the node builders are in stl.cpp (and_, or_, not_, implies, lt, le, gt, ge, plus,
-//             minus, times, isequal); the others are one file each in src/specification/stl/
+// Syntax:
+//           auto x = StlExpr::variables("x", 2);   (x1, x2: StlExpr)
+//           Stl phi = (x[0] < 5.0) & (x[0] - x[1] >= 0.0).finally(StlInterval(0, 2));
+//           Stl psi = phi.until(Stl(true), StlInterval(1, 3));
+//
+// Operations:
+//           the node builders are in stl.cpp (and_, or_, not_, implies, lt, le, gt, ge, plus,
+//           minus, times, isequal); the others are one file each in src/specification/stl/
+//
 // See also: specification/stl_interval.h
+//
 // References:
 //    [1] S. Sankaranarayanan et al. "Falsification of temporal properties of hybrid systems using
 //        the cross-entropy method", HSCC 2012.
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       24-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Florian Lercher
 // CORA: specification/@stl/stl.m
 // CORA: specification/@stl/and.m
 // CORA: specification/@stl/or.m
@@ -33,13 +44,10 @@
 // CORA: specification/@stl/isequal.m
 // CORA: specification/@stl/modelCheckTrace.m
 // CORA: specification/@stl/robustness.m
-// CORA authors: Florian Lercher
-// Authors:       Claude Sonnet 5.5
-// Written:       24-November-2026
-// Last update:   ---
-// Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/specification/stl_interval.h"
@@ -50,8 +58,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

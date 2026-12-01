@@ -1,20 +1,27 @@
 // unbounded - the box of all vectors, as CORA's interval.Inf
 //
-// Syntax:   Interval I = Interval::unbounded(n);
-// Inputs:   n - dimension, n >= 0
-// Outputs:  I - (-Inf, Inf)^n, bounds (n)
-// See also: Interval::cart_prod
+// Syntax:
+//           Interval I = Interval::unbounded(n);
 //
-// CORA: contSet/@interval/Inf.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           n - dimension, n >= 0
+//
+// Outputs:
+//           I - (-Inf, Inf)^n, bounds (n)
+//
+// See also: Interval::cart_prod
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@interval/Inf.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
 
 namespace cora {
 

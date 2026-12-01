@@ -3,18 +3,22 @@
 // The instances of MATLAB CORA's benchmark_linear_verifyFast_ARCH23_heat3D_<instance>.m, read from
 // benchmarks/data and verified with LinearSys::verify.
 //
-// Syntax:   build/benchmarks/benchmark_linear_verifyFast_ARCH23_heat3D [instance ...]
-// Outputs:  one line 'benchmark,instance,result,time' per instance, as the MATLAB scripts
-// See also: benchmark_data.h, the Python script of the same name
+// Syntax:
+//           build/benchmarks/benchmark_linear_verifyFast_ARCH23_heat3D [instance ...]
 //
+// Outputs:
+//           one line 'benchmark,instance,result,time' per instance, as the MATLAB scripts
+//
+// See also: benchmark_data.h, the Python script of the same name
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   09-November-2026
 // Reviewed:      ---
 
-#include "benchmark_data.h"
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "benchmark_data.h"
 
 
 // ===========================================  MAIN  =========================================== //

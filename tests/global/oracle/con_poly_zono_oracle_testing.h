@@ -4,9 +4,11 @@
 // column repeated so that compact has a merge), q independent generators, and m rows over r
 // monomials; the values are normal draws, the identifiers 1..p.
 //
-// Syntax:   ConPolyZono S = test::oracle::con_poly_zono(rnd, {n, h, p, q, m, r});
-// See also: oracle_testing.h, poly_zonotope_oracle_testing.h
+// Syntax:
+//           ConPolyZono S = test::oracle::con_poly_zono(rnd, {n, h, p, q, m, r});
 //
+// See also: oracle_testing.h, poly_zonotope_oracle_testing.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
@@ -14,10 +16,10 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/con_poly_zono/con_poly_zono.h"
 #include "oracle_testing.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test::oracle {
 

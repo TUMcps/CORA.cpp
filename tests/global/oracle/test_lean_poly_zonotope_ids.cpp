@@ -8,7 +8,12 @@
 // isequal: the oracle's is structural and in order, a `true` is a proof, CORA.cpp's compacts the
 // sets and compares up to order. The test restricts to the sets where the two agree: a set with
 // itself (the same order) and with sets that differ in the center or in the columns.
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       23-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
 // ORACLE: contSet/@polyZonotope/replaceId.m
 // ORACLE: contSet/@polyZonotope/restoreId.m
 // ORACLE: contSet/@polyZonotope/rmId.m
@@ -21,18 +26,14 @@
 // ORACLE: contSet/@polyZonotope/isFullDim.m
 // ORACLE: contSet/@polyZonotope/isequal.m
 // ORACLE: contSet/@polyZonotope/representsa_.m
-// Authors:       Claude Sonnet 5.5
-// Written:       23-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_oracle_testing.h"
 
 using namespace cora;
 namespace oracle = test::oracle;
 using oracle::PolyDims;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

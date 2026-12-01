@@ -1,14 +1,17 @@
 // test_mat_exp_dependent_terms - Interval dependent_terms: r^2 M^2 and I + M r + (M
 //
 // r)^2 / 2
-//
-// CORA: matrixSet/@intervalMatrix/dependentTerms.m
-// PROPERTY: matrixSet/@intervalMatrix/dependentTerms.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@intervalMatrix/dependentTerms.m
+// PROPERTY: matrixSet/@intervalMatrix/dependentTerms.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/interval_matrix_testing.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
@@ -16,8 +19,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -4,14 +4,17 @@
 // factor 2 = 0.5 + 0.5 s t (a monomial case and a general one), shared factors included.
 //
 // Oracle debt: the request is in docs/oracle-requests.md (CORALean has the float definition).
-//
-// CORA: contSet/@polyZonotope/subs.m
-// PROPERTY: contSet/@polyZonotope/subs.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/subs.m
+// PROPERTY: contSet/@polyZonotope/subs.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
@@ -19,8 +22,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

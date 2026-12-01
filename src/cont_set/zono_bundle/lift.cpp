@@ -3,22 +3,29 @@
 // Every member is lifted by Zonotope::lift. CORA's lift_ projects onto dims instead, the inverse
 // permutation (docs/cora-differences.md).
 //
-// Syntax:   ZonoBundle zBl = bundle.lift(N, dims);
-// Inputs:   N - the dimension of the new space
-//           dims - the position (0-based) of each state; N positions, each used once
-// Outputs:  zBl - the bundle whose state dims[i] is state i of bundle
-// See also: Zonotope::lift
+// Syntax:
+//           ZonoBundle zBl = bundle.lift(N, dims);
 //
-// CORA: contSet/@zonoBundle/lift_.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           N - the dimension of the new space
+//           dims - the position (0-based) of each state; N positions, each used once
+//
+// Outputs:
+//           zBl - the bundle whose state dims[i] is state i of bundle
+//
+// See also: Zonotope::lift
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/zono_bundle/zono_bundle.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@zonoBundle/lift_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zono_bundle/zono_bundle.h"
 
 namespace cora {
 

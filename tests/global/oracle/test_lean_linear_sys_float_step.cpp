@@ -5,21 +5,22 @@
 // agree bit for bit at nearest, for a random system and for a stiff one that raises the Taylor
 // order. The step follows the interval-matrix exponential, the correction matrix and the input
 // solutions of CORALean's float layer.
-//
-// ORACLE: contSet/@zonotope/mtimes.m
-// CORA.cpp only: CORA's oneStep is a different step (the input curvature in the window)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@zonotope/mtimes.m
+// CORA.cpp only: CORA's oneStep is a different step (the input curvature in the window)
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_float_step.h"
 #include "cora/global/oracle/linear_sys.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

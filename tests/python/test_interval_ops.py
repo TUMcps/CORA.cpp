@@ -1,12 +1,13 @@
 """test_interval_ops - the comparisons, differences, quotients, norms and embeddings of an interval.
-
-CORA authors: Niklas Kochdumper, Mark Wetzlinger, Matthias Althoff, Victor Gassmann,
-              Tobias Ladner, Dmitry Grebenyuk
-Authors:       Tobias Ladner
-Written:       03-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner
+# Written:       03-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Niklas Kochdumper, Mark Wetzlinger, Matthias Althoff, Victor Gassmann,
+#               Tobias Ladner, Dmitry Grebenyuk
 # CORA: contSet/@interval/isFullDim.m
 # CORA: contSet/@interval/isIntersecting_.m
 # CORA: contSet/@interval/isequal.m
@@ -25,13 +26,13 @@ Reviewed:      ---
 # CORA: contSet/@interval/or.m
 # CORA: contSet/@interval/origin.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Predicates(unittest.TestCase):
     def setUp(self):

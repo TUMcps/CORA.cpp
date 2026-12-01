@@ -13,13 +13,16 @@
 // and the halfspaces the specification was built with, and its verdict agrees only if the
 // constructor stored the type and the set as built (CORALean has no wire format for the
 // constructor itself).
-//
-// ORACLE: specification/@specification/check.m
-// ORACLE: specification/@specification/specification.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ORACLE: specification/@specification/check.m
+// ORACLE: specification/@specification/specification.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/oracle/specification.h"
@@ -30,8 +33,6 @@ using namespace cora;
 
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

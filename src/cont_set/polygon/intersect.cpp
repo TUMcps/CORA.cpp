@@ -4,22 +4,29 @@
 // other, Sutherland-Hodgman); a part without area is dropped, as polyshape drops it. Exact up
 // to the rounding of the crossing points. CORALean intersects the pieces' boxes instead.
 //
-// Syntax:   Polygon R = pgon.intersect(S);   Set R = pgon & S;
-// Inputs:   S - a polygon
-// Outputs:  R - the intersection
-// See also: set_difference, unite, priv_clip
+// Syntax:
+//           Polygon R = pgon.intersect(S);   Set R = pgon & S;
 //
-// CORA: contSet/@polygon/and_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           S - a polygon
+//
+// Outputs:
+//           R - the intersection
+//
+// See also: set_difference, unite, priv_clip
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polygon/private/priv.h"
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polygon/and_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polygon/private/priv.h"
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

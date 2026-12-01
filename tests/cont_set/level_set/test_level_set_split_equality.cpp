@@ -1,18 +1,19 @@
 // test_level_set_split_equality - LevelSet split_equality: the equality and the inequality part
-//
-// CORA: contSet/@levelSet/splitEquality.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@levelSet/splitEquality.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "level_set_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

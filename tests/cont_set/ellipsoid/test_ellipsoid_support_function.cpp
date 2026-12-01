@@ -1,12 +1,15 @@
 // test_ellipsoid_support_function - Ellipsoid support_function: d'q + sqrt(d'Qd)
-//
-// CORA: contSet/@ellipsoid/supportFunc_.m
-// PROPERTY: contSet/@ellipsoid/supportFunc_.m
-// CORA authors: Victor Gassmann
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/supportFunc_.m
+// PROPERTY: contSet/@ellipsoid/supportFunc_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -21,8 +24,6 @@ using test::check;
 using test::close;
 using test::column;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

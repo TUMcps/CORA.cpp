@@ -1,15 +1,17 @@
 // test_polytope_intersect - Polytope::intersect: the intersection with a polytope, a box or a point
 //
-// CORA: contSet/@polytope/and_.m
-// PROPERTY: contSet/@polytope/and_.m
-//
 // Property: a point is in the intersection iff it is in both sets
-//
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/and_.m
+// PROPERTY: contSet/@polytope/and_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -17,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -5,22 +5,25 @@
 // that share an edge are merged while the merge stays convex (Hertel and Mehlhorn's greedy step),
 // as CORA's splitIntoConvexSets merges the triangles of the polyshape.
 //
-// Syntax:   std::vector<Piece> pieces = priv_convex_split(loop);
-// See also: priv.h, polygon.cpp
+// Syntax:
+//           std::vector<Piece> pieces = priv_convex_split(loop);
 //
-// CORA.cpp only: the split of a boundary that MATLAB's polyshape keeps as it is
+// See also: priv.h, polygon.cpp
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: the split of a boundary that MATLAB's polyshape keeps as it is
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polygon/private/priv.h"
 
 #include <algorithm>
 #include <cstddef>
 #include <optional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

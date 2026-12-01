@@ -9,8 +9,11 @@
 // the analysis. The guards that the sets meet are intersected and each intersection is mapped by
 // its reset. A start time [t0, t1] computes from t0 and widens the times of the sets by t1 - t0.
 //
-// Syntax:   res = priv_location_reach(loc, index, R0, t_start, t_final, U, dt, alg, specs, final);
-// Inputs:   loc, index - the location and its number
+// Syntax:
+//           res = priv_location_reach(loc, index, R0, t_start, t_final, U, dt, alg, specs, final);
+//
+// Inputs:
+//           loc, index - the location and its number
 //           R0 - the initial set (a zonotope or a bundle)
 //           t_start, t_final - the start times and the time horizon
 //           U - the input set of the flow's B, optional
@@ -18,15 +21,21 @@
 //           alg - the algorithm (taylor_terms, zonotope_order, the guard intersection)
 //           specs - the specifications active in the location
 //           final - locations that are not entered
-// Outputs:  res - the reachable sets, the jumps, and whether the specifications held
-// See also: priv_pot_int, priv_guard_intersect, HybridAutomaton::reach
 //
-// CORA: hybridDynamics/@location/reach.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// Outputs:
+//           res - the reachable sets, the jumps, and whether the specifications held
+//
+// See also: priv_pot_int, priv_guard_intersect, HybridAutomaton::reach
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: hybridDynamics/@location/reach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/lin_param_sys/private/priv.h"
 #include "cont_dynamics/linear_sys/private/priv.h"
@@ -38,8 +47,6 @@
 
 #include <cmath>
 #include <memory>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

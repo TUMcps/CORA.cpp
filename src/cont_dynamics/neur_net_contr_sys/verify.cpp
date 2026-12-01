@@ -12,19 +12,28 @@
 // piece that cannot be split further, which gives the same verdict, as the split of a piece
 // does not depend on the others.
 //
-// Syntax:   v = sys.verify(X0, U, t_final, options, spec, points, rng, {.depth = 10});
-// Inputs:   X0 - the initial set (Zonotope or PolyZonotope), U - the external input set (optional)
+// Syntax:
+//           v = sys.verify(X0, U, t_final, options, spec, points, rng, {.depth = 10});
+//
+// Inputs:
+//           X0 - the initial set (Zonotope or PolyZonotope), U - the external input set (optional)
 //           spec - a timed specification or a list of them, points - the number of random runs
 //           split - the depth of the splitting and the number of threads
-// Outputs:  v - the verdict, the start of a violating run, the number of runs and of pieces
-// See also: reach, simulate_random
 //
-// CORA: contDynamics/@neurNetContrSys/verify.m
-// CORA authors: Tobias Ladner
+// Outputs:
+//           v - the verdict, the start of a violating run, the number of runs and of pieces
+//
+// See also: reach, simulate_random
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contDynamics/@neurNetContrSys/verify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/neur_net_contr_sys/private/priv_holds.h"
 #include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
@@ -37,8 +46,6 @@
 #include <exception>
 #include <mutex>
 #include <thread>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

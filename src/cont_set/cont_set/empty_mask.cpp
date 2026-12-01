@@ -1,16 +1,25 @@
 // empty_mask - the flags of the empty members of a batch of sets (#163)
 //
-// Syntax:   const EmptyMask &m = S.empty_mask();   EmptyMask m(batch, flags);   m.flags(batch);
-// Inputs:   batch - the batch shape of the set
-//           flags - one flag per member, row major (nonzero: empty)
-// Outputs:  the mask, or the flags broadcast to a batch shape as numpy broadcasts
-// See also: ContSet::empty_mask, Interval::empty
+// Syntax:
+//           const EmptyMask &m = S.empty_mask();   EmptyMask m(batch, flags);   m.flags(batch);
 //
-// CORA.cpp only: CORA stores an empty set in its data (zeros(n, 0), an infeasible constraint).
+// Inputs:
+//           batch - the batch shape of the set
+//           flags - one flag per member, row major (nonzero: empty)
+//
+// Outputs:
+//           the mask, or the flags broadcast to a batch shape as numpy broadcasts
+//
+// See also: ContSet::empty_mask, Interval::empty
+
 // Authors:       Claude Opus 5.5, Tobias Ladner
 // Written:       19-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: CORA stores an empty set in its data (zeros(n, 0), an infeasible constraint).
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/empty_mask.h"
 #include "cora/global/error.h"
@@ -18,8 +27,6 @@
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -2,7 +2,13 @@
 //
 // Linear, identity, element-wise affine, batch norm (inference), average pooling and the Lipschitz
 // constrained layer map rows as their definitions say; the counts of neurons and parameters.
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       23-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
 // CORA: nn/layers/linear/nnLinearLayer.m
 // CORA: nn/layers/linear/nnIdentityLayer.m
 // CORA: nn/layers/linear/nnElementwiseAffineLayer.m
@@ -11,11 +17,8 @@
 // CORA: nn/layers/linear/nnLipConstrLinearLayer.m
 // CORA: nn/@neuralNetwork/getNumNeurons.m
 // CORA: nn/@neuralNetwork/getNumParams.m
-// CORA authors: Tobias Ladner, Lukas Koller
-// Authors:       Claude Sonnet 5.5
-// Written:       23-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "testing.h"
@@ -25,8 +28,6 @@
 using namespace cora;
 using test::check;
 using Layer = NeuralNetwork::Layer;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

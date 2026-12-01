@@ -1,10 +1,14 @@
 // unregistered_set - a set of a class that no binary operation knows, for the tests of the registry
 //
-// Syntax:   const UnregisteredSet U;   check(raises([&] { intersect(Z, U); }, Error::noops), ...);
-// Purpose:  a pair with it has no entry in the table, whatever classes the library implements
-//           later; tests of "no implementation" and of run-time registration use it
-// See also: cora/cont_set/registry.h
+// Syntax:
+//           const UnregisteredSet U;   check(raises([&] { intersect(Z, U); }, Error::noops), ...);
 //
+// Purpose:
+//           a pair with it has no entry in the table, whatever classes the library implements
+//           later; tests of "no implementation" and of run-time registration use it
+//
+// See also: cora/cont_set/registry.h
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
@@ -12,10 +16,10 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/set.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

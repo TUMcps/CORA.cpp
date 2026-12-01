@@ -8,31 +8,39 @@
 // (A + M C)^k = 0 symbolically. "cayley_hamilton" [1]: the coefficients a_i of the characteristic
 // polynomial (Faddeev-LeVerrier) give A_i = -a_i I and B_i = sum_j a_j C A^(i-j-1) B' (CORA).
 //
-// Syntax:   arx = sys.linear_arx();   arx = sys.linear_arx("cayley_hamilton");
-// Inputs:   method - "observer" or "cayley_hamilton"
-// Outputs:  arx - the model of the input [u; w; v]
+// Syntax:
+//           arx = sys.linear_arx();   arx = sys.linear_arx("cayley_hamilton");
+//
+// Inputs:
+//           method - "observer" or "cayley_hamilton"
+//
+// Outputs:
+//           arx - the model of the input [u; w; v]
+//
 // See also: LinearARX
+//
 // References:
 //    [1] M. Aoki, A. Havenner. "State space modeling of multiple time series", Econometric
 //        Reviews 10(1), 1991, pp. 1-59.
 //    [2] M. Phan, L. G. Horta, J.-N. Juang, R. W. Longman. "Linear system identification via an
 //        asymptotically stable observer", Journal of Optimization Theory and Applications 79(1),
 //        1993, pp. 59-86.
-//
-// CORA: contDynamics/@linearSysDT/linearARX.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@linearSysDT/linearARX.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
 #include "cora/global/error.h"
 
 #include <cmath>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

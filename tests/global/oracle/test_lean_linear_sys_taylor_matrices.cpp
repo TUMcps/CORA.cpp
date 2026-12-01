@@ -7,13 +7,16 @@
 // (1 included), a nilpotent, a zero and a stiff matrix (scales up to 1e6, |A| dt up to about 40).
 // Under CORACPP_TAYLOR=entrywise the matrices are the entrywise ones at the admissible order (the
 // oracle's FEntrywise, GEntrywise; null where no order admits the enclosure).
-//
-// ORACLE: contDynamics/@linearSys/taylorMatrices.m
-// ORACLE: contDynamics/@linearSys/private/priv_expmRemainder.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       13-November-2026
 // Last update:   16-November-2026
 // Reviewed:      ---
+
+// ORACLE: contDynamics/@linearSys/taylorMatrices.m
+// ORACLE: contDynamics/@linearSys/private/priv_expmRemainder.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_closed_form_step.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
@@ -27,8 +30,6 @@
 #include <vector>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

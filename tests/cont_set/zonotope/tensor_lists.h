@@ -1,25 +1,31 @@
 // tensor_lists - what the tests of tensor_multiplication share: CORA's lists and random tensors
 //
-// Syntax:   Zonotope::TensorLists list = test::triples(3);   Tensor M = test::random_tensor(rng,
-// n); Outputs:  list - the ordered triples of m generators (perm), the sorted ones (comb) and the
-//           column of the sorted triple of each (map);  M - a normal random tensor (n, n, n, n)
-// See also: test_zonotope_tensor_multiplication.cpp
+// Syntax:
+//           Zonotope::TensorLists list = test::triples(3);   Tensor M = test::random_tensor(rng,
+//           n);
 //
-// CORA.cpp only: CORA builds options.list outside the function
+// Outputs:
+//           list - the ordered triples of m generators (perm), the sorted ones (comb) and the
+//           column of the sorted triple of each (map);  M - a normal random tensor (n, n, n, n)
+//
+// See also: test_zonotope_tensor_multiplication.cpp
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORA builds options.list outside the function
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
 
 #include <algorithm>
 #include <array>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

@@ -4,26 +4,33 @@
 // from the box of A times the power of the intermediate order. The result also holds the powers
 // of both parts and the remainder box.
 //
-// Syntax:   auto R = mat_exp::expm_mixed(A, r, intermediate_order, max_order);
-// Inputs:   r - the step, positive
+// Syntax:
+//           auto R = mat_exp::expm_mixed(A, r, intermediate_order, max_order);
+//
+// Inputs:
+//           r - the step, positive
 //           intermediate_order - where the first part ends, at least 2;
 //           max_order - the order of the series, nonnegative;  A is square
-// Outputs:  R - enclosure: I + M + M^2 / 2 with dependent terms at step r, plus terms to order k
-//           enclosure_rest - the series from the next order to max_order with the remainder
-// See also: expm, dependent_terms, mat_exp::expm
 //
-// CORA: matrixSet/@matZonotope/expmMixed.m
-// CORA authors: Matthias Althoff
+// Outputs:
+//           R - enclosure: I + M + M^2 / 2 with dependent terms at step r, plus terms to order k
+//           enclosure_rest - the series from the next order to max_order with the remainder
+//
+// See also: expm, dependent_terms, mat_exp::expm
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@matZonotope/expmMixed.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_factorial.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

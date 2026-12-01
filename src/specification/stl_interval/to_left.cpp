@@ -1,20 +1,27 @@
 // to_left - the times from 0 up to the start of the interval
 //
-// Syntax:   K = I.to_left();
-// Inputs:   (none)
-// Outputs:  K - the times before the interval
-// See also: stl_interval.h
+// Syntax:
+//           K = I.to_left();
 //
-// CORA: specification/@stlInterval/toLeft.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           (none)
+//
+// Outputs:
+//           K - the times before the interval
+//
+// See also: stl_interval.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/specification/stl_interval.h"
+// CORA authors: Florian Lercher
+// CORA: specification/@stlInterval/toLeft.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/stl_interval.h"
 
 namespace cora {
 

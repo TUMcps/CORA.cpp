@@ -2,21 +2,28 @@
 //
 // The radius of the smallest ball about the center that holds the box.
 //
-// Syntax:   Tensor r = I.ball_radius();
-// Inputs:   -
-// Outputs:  r - the 2-norm of half_width(I) over all entries, (batch...)
-// See also: half_width, norm
+// Syntax:
+//           Tensor r = I.ball_radius();
 //
-// CORA: contSet/@interval/radius.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           r - the 2-norm of half_width(I) over all entries, (batch...)
+//
+// See also: half_width, norm
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/radius.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
 
 namespace cora {
 

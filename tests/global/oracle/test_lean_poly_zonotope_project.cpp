@@ -3,12 +3,15 @@
 // Selecting coordinates does no arithmetic: the center and both blocks of generators at the chosen
 // coordinates, the exponents and the identifiers kept. The sets are random, with and without
 // independent generators; dims repeat and reorder coordinates.
-//
-// ORACLE: contSet/@polyZonotope/project.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@polyZonotope/project.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/global/oracle/poly_zonotope.h"
@@ -16,8 +19,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,21 +1,28 @@
 // rand_point - random points of the empty set, as CORA's emptySet.randPoint_
 //
-// Syntax:   P = E.rand_point(N, rng);
-// Inputs:   N - number of points (ignored)
-//           rng - random numbers (not used)
-// Outputs:  P - no point, (0, n): the set has no point to draw
-// See also: center, Interval::rand_point
+// Syntax:
+//           P = E.rand_point(N, rng);
 //
-// CORA: contSet/@emptySet/randPoint_.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           N - number of points (ignored)
+//           rng - random numbers (not used)
+//
+// Outputs:
+//           P - no point, (0, n): the set has no point to draw
+//
+// See also: center, Interval::rand_point
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/empty_set/empty_set.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@emptySet/randPoint_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/empty_set/empty_set.h"
 
 namespace cora {
 

@@ -1,13 +1,16 @@
 // test_con_zonotope_class - the constructors of ConZonotope: forms, conversions and refusals
-//
-// CORA: contSet/@conZonotope/conZonotope.m
-// CORA: contSet/@interval/conZonotope.m
-// CORA: contSet/@zonotope/conZonotope.m
-// CORA authors: Dmitry Grebenyuk, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Dmitry Grebenyuk, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
+// CORA: contSet/@conZonotope/conZonotope.m
+// CORA: contSet/@interval/conZonotope.m
+// CORA: contSet/@zonotope/conZonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 
@@ -16,8 +19,6 @@ using test::check;
 using test::close;
 using test::column;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

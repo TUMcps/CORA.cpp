@@ -1,15 +1,23 @@
 // mat_zonotope - lean::MatZonotope, a matrix zonotope of exact values plus an error box (CORALean)
 //
-// Syntax:     lean::MatZonotope A(mZ);   A.matmul(B).plus(C).transpose();   A.gather();
-// Values:     the matrices C + sum_i b_i G_i of exact values (a list of generator matrices) and an
-//             interval matrix E that the sound float operations add; together they enclose the real
-//             result
-// Operations: one method per `matZonotope.*` op of the oracle, named as CORA.cpp names CORA's
-//             (mtimes is matmul, mpower is matrix_power, intervalMatrix is interval_matrix)
-// Crossing:   gather() returns the nominal part as a matrix cora::Zonotope and the error as an
-//             interval, exactly or throws
-// See also:   lean/zonotope.h, lean/interval_matrix.h, lean/request.h, zonotope/zonotope.h
+// Syntax:
+//           lean::MatZonotope A(mZ);   A.matmul(B).plus(C).transpose();   A.gather();
 //
+// Values:
+//           the matrices C + sum_i b_i G_i of exact values (a list of generator matrices) and an
+//           interval matrix E that the sound float operations add; together they enclose the real
+//           result
+//
+// Operations:
+//           one method per `matZonotope.*` op of the oracle, named as CORA.cpp names CORA's
+//           (mtimes is matmul, mpower is matrix_power, intervalMatrix is interval_matrix)
+//
+// Crossing:
+//           gather() returns the nominal part as a matrix cora::Zonotope and the error as an
+//           interval, exactly or throws
+//
+// See also: lean/zonotope.h, lean/interval_matrix.h, lean/request.h, zonotope/zonotope.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   20-November-2026
@@ -17,14 +25,14 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/interval_matrix.h"
 #include "cora/global/oracle/zonotope.h"
 
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

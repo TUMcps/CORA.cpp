@@ -1,11 +1,14 @@
 // test_con_zonotope_display - ConZonotope::display: the text that describes the set
-//
-// CORA: contSet/@conZonotope/display.m
-// CORA authors: Dmitry Grebenyuk, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Dmitry Grebenyuk, Mark Wetzlinger
+// CORA: contSet/@conZonotope/display.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 
@@ -14,8 +17,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

@@ -1,21 +1,28 @@
 // contains - whether the whole space contains a set, as CORA's fullspace.contains_
 //
-// Syntax:   bool b = F.contains(S);   bool b = F.contains(S, tol);
-// Inputs:   S - a set of the dimension of F (points p: the interval [p, p])
-//           tol - checked and otherwise unused; default: the repository tolerance
-// Outputs:  b - true; Error::not_supported in R^0, as CORA
-// See also: Interval::contains
+// Syntax:
+//           bool b = F.contains(S);   bool b = F.contains(S, tol);
 //
-// CORA: contSet/@fullspace/contains_.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           S - a set of the dimension of F (points p: the interval [p, p])
+//           tol - checked and otherwise unused; default: the repository tolerance
+//
+// Outputs:
+//           b - true; Error::not_supported in R^0, as CORA
+//
+// See also: Interval::contains
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/fullspace/fullspace.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@fullspace/contains_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/fullspace/fullspace.h"
 
 namespace cora {
 

@@ -4,20 +4,21 @@
 // map being CORA's own (`Zonotope.quadMapTri`), as CORA.cpp computes it. `interval.quadMap` goes
 // through a polynomial zonotope, a wider box, and is compared in
 // test_lean_interval_quad_map_enclosure.
-//
-// ORACLE: contSet/@interval/quadMap.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@interval/quadMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

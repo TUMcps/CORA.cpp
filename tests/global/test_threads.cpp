@@ -1,18 +1,19 @@
 // test_threads - the thread count: the cgroup quota parser, the default, and set_num_threads
-//
-// CORA.cpp only: the policy of the repository
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: the policy of the repository
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/threads.h"
 #include "testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,19 +1,19 @@
 // test_zono_bundle_con_zonotope_torch - ZonoBundle::con_zonotope: gradients through torch
 //
 // The constrained zonotope is built of concatenations and sums: differentiable in the members.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/con_zonotope_gradients.h"
 #include "zono_bundle_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

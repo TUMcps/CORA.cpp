@@ -3,24 +3,25 @@
 The bindings forward: the bouncing ball simulated exactly over its bounces, a run that leaves its
 invariant without a guard stopped, the ball identified from exact runs (one location, its flow and
 reset), the start location a run is best simulated from, and the options of identify refused.
-
-CORA authors: Niklas Kochdumper, Matthias Althoff
-Authors:       Claude Opus 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Niklas Kochdumper, Matthias Althoff
 # CORA: hybridDynamics/@hybridAutomaton/simulate.m
 # CORA: hybridDynamics/@hybridAutomaton/identify.m
 # CORA: hybridDynamics/@hybridAutomaton/bestInitialMode.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Simulate(unittest.TestCase):
     # the ball is exact over its bounces

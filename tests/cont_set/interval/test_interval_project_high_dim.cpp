@@ -1,12 +1,15 @@
 // test_interval_project_high_dim - interval project_high_dim: a box placed into a larger space
-//
-// CORA: contSet/@interval/projectHighDim_.m
-// CORA: contSet/@contSet/projectHighDim.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contSet/@interval/projectHighDim_.m
+// CORA: contSet/@contSet/projectHighDim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "testing.h"
@@ -14,8 +17,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

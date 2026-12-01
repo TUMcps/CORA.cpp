@@ -4,21 +4,28 @@
 // the center, rS of the radius and rAS of |center| + radius. It is CORA's formula, which is not
 // checked for a vanishing denominator.
 //
-// Syntax:   Tensor v = mat_exp::expm_norm_infinity(A, t);
-// Inputs:   t >= 0 - the time
-// Outputs:  v - (...): s2 + s1 with s2 = rS t / (1 - rAS t / 2)
-// See also: expm_absolute_bound, infinity_norm
+// Syntax:
+//           Tensor v = mat_exp::expm_norm_infinity(A, t);
 //
-// CORA: matrixSet/@intervalMatrix/expmNormInf.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           t >= 0 - the time
+//
+// Outputs:
+//           v - (...): s2 + s1 with s2 = rS t / (1 - rAS t / 2)
+//
+// See also: expm_absolute_bound, infinity_norm
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@intervalMatrix/expmNormInf.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 
 namespace cora {
 

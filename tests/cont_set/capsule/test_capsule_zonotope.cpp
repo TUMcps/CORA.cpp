@@ -1,12 +1,15 @@
 // test_capsule_zonotope - Capsule zonotope: the segment plus the box of the ball
-//
-// CORA: contSet/@capsule/zonotope.m
-// PROPERTY: contSet/@capsule/zonotope.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@capsule/zonotope.m
+// PROPERTY: contSet/@capsule/zonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "capsule_testing.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -15,8 +18,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

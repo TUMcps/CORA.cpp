@@ -5,24 +5,31 @@
 // A_i x from below, as supportFunc_ with type lower and method interval), or if an equality
 // c'x = d lies outside the range of c'x. Otherwise the answer is true; false is certain.
 //
-// Syntax:   res = pZ.is_intersecting(P, tol);
-// Inputs:   P - a polytope of the same dimension
-//           tol - added to the range for the equalities
-// Outputs:  res - false only if the sets do not intersect
-// See also: zonotope, Specification::check
+// Syntax:
+//           res = pZ.is_intersecting(P, tol);
 //
-// CORA: contSet/@polyZonotope/isIntersecting_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           P - a polytope of the same dimension
+//           tol - added to the range for the equalities
+//
+// Outputs:
+//           res - false only if the sets do not intersect
+//
+// See also: zonotope, Specification::check
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/isIntersecting_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

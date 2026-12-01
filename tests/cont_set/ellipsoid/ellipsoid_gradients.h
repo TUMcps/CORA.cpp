@@ -1,12 +1,16 @@
 // ellipsoid_gradients - what the torch tests of the ellipsoid share: inputs and outputs of a check
 //
-// Syntax:   gradcheck("interval", [](const Inputs &x) { return parts(ellipsoid_of(x).interval());
-// },
+// Syntax:
+//           gradcheck("interval", [](const Inputs &x) { return parts(ellipsoid_of(x).interval());
+//           },
 //                     random_ellipsoid_factors(3));
-// Sets:     two inputs (L, q) per set, with Q = L L' + I/2 symmetric by construction; parts are the
-//           outputs of a result
-// See also: cont_set/zonotope/zonotope_gradients.h
 //
+// Sets:
+//           two inputs (L, q) per set, with Q = L L' + I/2 symmetric by construction; parts are the
+//           outputs of a result
+//
+// See also: cont_set/zonotope/zonotope_gradients.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
@@ -14,10 +18,10 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/zonotope_gradients.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

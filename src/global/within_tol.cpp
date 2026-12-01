@@ -2,21 +2,28 @@
 //
 // The same infinity agrees with itself; NaN never agrees.
 //
-// Syntax:   Tensor same = within_tol(a, b, tol);
-// Inputs:   a, b - tensors of one dtype (broadcast)
-//           tol - nonnegative, default: tolerance.h
-// Outputs:  same - 1 where |a - b| <= tol, or |a - b| / min(|a|, |b|) <= tol, else 0
-// See also: cora/global/within_tol.h
+// Syntax:
+//           Tensor same = within_tol(a, b, tol);
 //
-// CORA.cpp only: the tensor form of withinTol, which MATLAB gets by vectorization
+// Inputs:
+//           a, b - tensors of one dtype (broadcast)
+//           tol - nonnegative, default: tolerance.h
+//
+// Outputs:
+//           same - 1 where |a - b| <= tol, or |a - b| / min(|a|, |b|) <= tol, else 0
+//
+// See also: cora/global/within_tol.h
+
 // Authors:       Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/global/within_tol.h"
+// CORA.cpp only: the tensor form of withinTol, which MATLAB gets by vectorization
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/within_tol.h"
 
 namespace cora {
 

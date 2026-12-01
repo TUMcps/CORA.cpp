@@ -1,19 +1,19 @@
 // test_polytope_dim - Polytope::dim: the dimension of either form
-//
-// CORA: contSet/@polytope/dim.m
-//
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/dim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "polytope_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

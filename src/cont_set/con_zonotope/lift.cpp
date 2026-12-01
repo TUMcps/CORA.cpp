@@ -4,23 +4,30 @@
 // zonotope represents. CORA's lift_ projects onto dims instead, which is the inverse permutation
 // and the same only where dims is its own inverse; CORA.cpp follows the meaning of lift.
 //
-// Syntax:   cZl = cz.lift(N, dims);
-// Inputs:   N - the dimension of the new space
-//           dims - the position (0-based) of each state of cz in it
-// Outputs:  cZl - the set whose state dims[i] is state i of cz, exact (a permutation)
-// See also: project, Zonotope::lift
+// Syntax:
+//           cZl = cz.lift(N, dims);
 //
-// CORA: contSet/@conZonotope/lift_.m
-// CORA: contSet/@contSet/lift.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           N - the dimension of the new space
+//           dims - the position (0-based) of each state of cz in it
+//
+// Outputs:
+//           cZl - the set whose state dims[i] is state i of cz, exact (a permutation)
+//
+// See also: project, Zonotope::lift
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/con_zonotope/private/priv.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@conZonotope/lift_.m
+// CORA: contSet/@contSet/lift.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_zonotope/private/priv.h"
 
 namespace cora {
 

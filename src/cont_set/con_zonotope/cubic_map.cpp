@@ -6,26 +6,33 @@
 // docs/cora-differences.md). CORA's first step, tightening the factors (rescale), is not ported
 // yet; it only makes the result smaller.
 //
-// Syntax:   cZres = cz.cubic_map(T);   cZres = cz.cubic_map(T, ind);
+// Syntax:
+//           cZres = cz.cubic_map(T);   cZres = cz.cubic_map(T, ind);
 //           cZres = cz.cubic_map(cz2, cz3, T);
-// Inputs:   T - cubic map: T[i][k] is an (n, n) matrix, output i is z_i = sum_k x_k (x' T[i][k] x)
+//
+// Inputs:
+//           T - cubic map: T[i][k] is an (n, n) matrix, output i is z_i = sum_k x_k (x' T[i][k] x)
 //           ind - for every output i the k that enter it (CORA's default: all columns of T)
 //           cz2, cz3 - the sets of the second and third factor of (x1' T x2) x3
-// Outputs:  cZres - the generators of the zonotope map; the linear monomials come first
-// See also: Zonotope::cubic_map, quad_map
 //
-// CORA: contSet/@conZonotope/cubMap.m
-// CORA authors: Niklas Kochdumper
+// Outputs:
+//           cZres - the generators of the zonotope map; the linear monomials come first
+//
+// See also: Zonotope::cubic_map, quad_map
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/cubMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/zonotope/private/priv.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

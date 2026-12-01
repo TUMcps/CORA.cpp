@@ -5,20 +5,21 @@
 // The flat box is checked where the oracle compares strictly by the machine's order at nearest.
 // The oracles before batch 5 add a margin there that rounds away and read a zero width as positive,
 // so with them only boxes of positive width are compared.
-//
-// ORACLE: contSet/@interval/isFullDim.m
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ORACLE: contSet/@interval/isFullDim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

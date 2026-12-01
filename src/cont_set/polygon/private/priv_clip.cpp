@@ -5,21 +5,24 @@
 // so the results are exact up to the rounding of the crossing points. A part with fewer than three
 // vertices has no area and is dropped, as polyshape drops it.
 //
-// Syntax:   Piece h = priv_hull(v);   Piece c = priv_clip(h, a, b);   double A = priv_area(h);
-// See also: priv.h, intersect.cpp, set_difference.cpp, volume.cpp
+// Syntax:
+//           Piece h = priv_hull(v);   Piece c = priv_clip(h, a, b);   double A = priv_area(h);
 //
-// CORA.cpp only: the clipping of convex polygons that stands for MATLAB's polyshape
+// See also: priv.h, intersect.cpp, set_difference.cpp, volume.cpp
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the clipping of convex polygons that stands for MATLAB's polyshape
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/polygon/private/priv.h"
 
 #include <algorithm>
 #include <cstddef>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

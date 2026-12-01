@@ -2,21 +2,29 @@
 //
 // Andrew's monotone chain: sorted points, a stack per chain, collinear points dropped.
 //
-// Syntax:   Outline hull = priv_hull_polygon(V);
-// Inputs:   V - points as columns (2, K), K >= 0
-// Outputs:  hull - the corners counter-clockwise; a point or a segment for a flat set; none for K =
-// 0 See also: priv_vertex_candidates, ConZonotope::vertices
+// Syntax:
+//           Outline hull = priv_hull_polygon(V);
 //
-// CORA.cpp only: the convex hull of plane points, which MATLAB's convhull supplies.
+// Inputs:
+//           V - points as columns (2, K), K >= 0
+//
+// Outputs:
+//           hull - the corners counter-clockwise; a point or a segment for a flat set; none for K =
+//           0
+//
+// See also: priv_vertex_candidates, ConZonotope::vertices
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/con_zonotope/private/priv.h"
-#include <algorithm>
+// CORA.cpp only: the convex hull of plane points, which MATLAB's convhull supplies.
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_zonotope/private/priv.h"
+#include <algorithm>
 
 namespace cora {
 

@@ -1,20 +1,21 @@
 // test_lean_interval_matrix_dependent_terms - Interval::dependent_terms against the CORALean
 //
 // oracle
-//
-// ORACLE: matrixSet/@intervalMatrix/dependentTerms.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: matrixSet/@intervalMatrix/dependentTerms.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "cora/cont_set/interval/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

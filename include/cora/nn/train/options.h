@@ -9,26 +9,32 @@
 // kappa, lambda, pgd_*); what CORA keeps in one struct for all methods is split by method here.
 // validate() raises the errors of CORA's validateNNoptions.
 //
-// Syntax:   SetOptions set;   set.perturbation.noise = 0.1;   set.tau = 0.1;   validate(set);
+// Syntax:
+//           SetOptions set;   set.perturbation.noise = 0.1;   set.tau = 0.1;   validate(set);
 //           TrainOptions train;   train.optim = OptimizerOptions::adam(1e-3);
+//
 // See also: cora/nn/train/loss.h, cora/nn/train/train.h, docs/nn_training.md
+//
 // References:
 //    [1] L. Koller, T. Ladner, M. Althoff. "Set-based training for neural network verification",
 //        Transactions on Machine Learning Research, 2025.
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Lukas Koller
 // CORA: nn/optim/nnOptimizer.m:nnOptimizer
 // CORA: nn/optim/nnSGDOptimizer.m:nnSGDOptimizer
 // CORA: nn/optim/nnAdamOptimizer.m:nnAdamOptimizer
 // CORA: nn/optim/nnOptimizer.m:print
 // CORA: nn/optim/nnSGDOptimizer.m:print
 // CORA: nn/optim/nnAdamOptimizer.m:print
-// CORA authors: Lukas Koller
-// Authors:       Claude Sonnet 5.5
-// Written:       30-November-2026
-// Last update:   ---
-// Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
 
@@ -38,8 +44,6 @@
 #include <string>
 #include <variant>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

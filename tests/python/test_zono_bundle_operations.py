@@ -1,11 +1,12 @@
 """test_zono_bundle_operations - ZonoBundle in Python: maps, sums, conversions, queries and sampling.
-
-CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg, Tobias Ladner
-Authors:       Claude Sonnet 5.5
-Written:       06-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       06-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg, Tobias Ladner
 # CORA: contSet/@interval/zonoBundle.m
 # CORA: contSet/@zonoBundle/dim.m
 # CORA: contSet/@zonoBundle/generateRandom.m
@@ -26,13 +27,13 @@ Reviewed:      ---
 # CORA: contSet/@zonoBundle/zonotope.m
 # CORA: contSet/@zonotope/zonoBundle.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Conversions(unittest.TestCase):
     def setUp(self):

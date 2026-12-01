@@ -10,7 +10,8 @@ as TikZ. `dims` picks the one to three dimensions to show; the options of the co
 triples or matplotlib colors. Sets must hold one set, not a batch. matplotlib is imported when
 something is drawn. Methods too: `Z.plot(dims)`, `R.plot(dims)`, `R.plot_over_time(dim)`.
 
-Syntax:   cora.plot(R)                a reachable set: the ReachSet of LinearSys/NonlinearSys.reach
+Syntax:
+          cora.plot(R)                a reachable set: the ReachSet of LinearSys/NonlinearSys.reach
           cora.plot(Z)                a Zonotope or an Interval, filled, in the next CORA color
           cora.plot(Z, dims=(0, 1, 2))   the faces of a 3-D set (axes of projection="3d")
           cora.plot_over_time(R, dim)    a dimension of a ReachSet over time (or of simulations)
@@ -18,16 +19,17 @@ Syntax:   cora.plot(R)                a reachable set: the ReachSet of LinearSys
           cora.plot(points)           points from rand_point, (N, n)
           cora.plot(spec)             a Specification: the region it forbids
           cora.use_cora_colors("CORA:contDynamics")   sets as initial sets, reachable sets in blue
-
-Authors:       Claude Sonnet 5.5
-Written:       01-October-2026
-Last update:   ---
-Reviewed:      ---
 """
-from ._cora import ContSet, Figure, ReachSet, Rng, Specification
 
+# Authors:       Claude Sonnet 5.5
+# Written:       01-October-2026
+# Last update:   ---
+# Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
+from ._cora import ContSet, Figure, ReachSet, Rng, Specification
+
 
 def core_figure(ax):
     """The core figure of the axes: it holds every layer drawn on them, with the choices of the

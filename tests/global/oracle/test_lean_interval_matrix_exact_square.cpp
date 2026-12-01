@@ -1,17 +1,18 @@
 // test_lean_interval_matrix_exact_square - Interval::exact_square against the CORALean oracle
-//
-// ORACLE: matrixSet/@intervalMatrix/exactSquare.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ORACLE: matrixSet/@intervalMatrix/exactSquare.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

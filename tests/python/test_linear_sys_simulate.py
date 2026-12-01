@@ -1,13 +1,16 @@
 """test_linear_sys_simulate - LinearSys.simulate and simulate_random in Python.
-
-CORA authors: Matthias Althoff, Mark Wetzlinger
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Mark Wetzlinger
 # CORA: contDynamics/@contDynamics/simulateRandom.m
 # CORA: contDynamics/@linearSys/simulate.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
@@ -25,7 +28,6 @@ import cora
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
     raise unittest.SkipTest("needs a build with torch")
 
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Simulate(unittest.TestCase):
     def test_follows_the_matrix_exponential(self):

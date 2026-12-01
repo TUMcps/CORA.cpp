@@ -4,25 +4,32 @@
 // interval is a matrix too: [-1, 2]^2 = [-2, 4], sound but looser than the exact square [0, 4]
 // that the elementwise power gives (CORA's interval takes that one for a scalar).
 //
-// Syntax:   Interval P = A.matrix_power(k);
-// Inputs:   k - the exponent, a nonnegative integer
-//           A - a square interval matrix (..., n, n)
-// Outputs:  P - the point matrix I for k = 0, else A (A (... A)) with k factors
-// See also: kron, linear_map
+// Syntax:
+//           Interval P = A.matrix_power(k);
 //
-// CORA: contSet/@interval/mpower.m
-// CORA: matrixSet/@intervalMatrix/mpower.m
-// CORA authors: Matthias Althoff, Dmitry Grebenyuk
+// Inputs:
+//           k - the exponent, a nonnegative integer
+//           A - a square interval matrix (..., n, n)
+//
+// Outputs:
+//           P - the point matrix I for k = 0, else A (A (... A)) with k factors
+//
+// See also: kron, linear_map
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Dmitry Grebenyuk
+// CORA: contSet/@interval/mpower.m
+// CORA: matrixSet/@intervalMatrix/mpower.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/private/priv_matmul.h"
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

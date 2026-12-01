@@ -3,23 +3,27 @@
 // The objective on the outputs at the points of a PGD attack inside the noise ball (cut to the
 // input space), started at a random point of the ball; the attack records no gradient.
 //
-// Syntax:   auto loss = priv_madry_loss(MadryOptions{});   LossValue v = (*loss)(net, x, t);
+// Syntax:
+//           auto loss = priv_madry_loss(MadryOptions{});   LossValue v = (*loss)(net, x, t);
+//
 // See also: cora/nn/train/loss.h, priv_loss_common.h
+//
 // References:
 //    [1] A. Madry, A. Makelov, L. Schmidt, D. Tsipras, A. Vladu. "Towards deep learning models
 //        resistant to adversarial attacks", ICLR 2018.
-//
-// CORA: nn/@neuralNetwork/train.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "nn/train/private/priv_loss_common.h"
-#include "nn/train/private/priv_losses.h"
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/train.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "nn/train/private/priv_loss_common.h"
+#include "nn/train/private/priv_losses.h"
 
 namespace cora {
 

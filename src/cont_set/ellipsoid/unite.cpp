@@ -4,27 +4,35 @@
 // and a point inside the other ellipsoid is absorbed. The smallest enclosing ellipsoid of two
 // proper ones is an SDP, which CORA.cpp lacks: Error::not_supported.
 //
-// Syntax:   Eres = E.unite(S);   Eres = E.unite(S, method);   Eres = E.unite(p, method);
-// Inputs:   S - ellipsoid
+// Syntax:
+//           Eres = E.unite(S);   Eres = E.unite(S, method);   Eres = E.unite(p, method);
+//
+// Inputs:
+//           S - ellipsoid
 //           p - a point (n)
 //           method - "outer" (default) or "inner"
-// Outputs:  Eres - the ellipsoid
+//
+// Outputs:
+//           Eres - the ellipsoid
+//
 // See also: convex_hull, contains
+//
 // References:
 //    [1] S. Boyd, L. Vandenberghe. "Convex Optimization", Cambridge University Press, 2004.
-//
-// CORA: contSet/@ellipsoid/or.m
-// CORA authors: Victor Gassmann
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/or.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

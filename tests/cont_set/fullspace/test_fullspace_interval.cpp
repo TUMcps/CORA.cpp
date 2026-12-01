@@ -1,11 +1,14 @@
 // test_fullspace_interval - fullspace interval: the box (-Inf, Inf)^n
-//
-// CORA: contSet/@fullspace/interval.m
-// CORA authors: Mark Wetzlinger, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@fullspace/interval.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/fullspace/fullspace.h"
 #include "testing.h"
@@ -14,8 +17,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

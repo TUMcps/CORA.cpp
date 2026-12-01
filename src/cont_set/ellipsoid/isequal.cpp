@@ -3,18 +3,27 @@
 // The shape matrices and the centers agree entrywise up to tol, or both are empty; ellipsoids of
 // another dimension differ. For a batch, whether every member agrees.
 //
-// Syntax:   res = E.isequal(S);   res = E.isequal(S, tol);
-// Inputs:   S - ellipsoid
-//           tol - default: the smaller tolerance of the two ellipsoids
-// Outputs:  res - whether they are equal
-// See also: is_bigger, Capsule::isequal
+// Syntax:
+//           res = E.isequal(S);   res = E.isequal(S, tol);
 //
-// CORA: contSet/@ellipsoid/isequal.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           S - ellipsoid
+//           tol - default: the smaller tolerance of the two ellipsoids
+//
+// Outputs:
+//           res - whether they are equal
+//
+// See also: is_bigger, Capsule::isequal
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/isequal.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
@@ -22,8 +31,6 @@
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -7,12 +7,19 @@
 // it never forms a set of the state; a sparse A is used through its products only.
 // time_point[k] is the set at k*time_step.
 //
-// Syntax:   R = sys.reach(problem, alg);
+// Syntax:
+//           R = sys.reach(problem, alg);
 //           R = sys.reach({.initial_set = X0, .t_final = 2}, alg::Standard{.time_step = 0.1});
-// Inputs:   problem - initial_set (zonotope), input_set (zonotope of u(t), needs B), t_final
+//
+// Inputs:
+//           problem - initial_set (zonotope), input_set (zonotope of u(t), needs B), t_final
 //           alg - alg::Standard, alg::WrappingFree, alg::FromStart, alg::Decomposition, alg::Krylov
-// Outputs:  R - time_interval[k] encloses the states over [k*time_step, (k+1)*time_step]
+//
+// Outputs:
+//           R - time_interval[k] encloses the states over [k*time_step, (k+1)*time_step]
+//
 // See also: output_set, simulate, correction_matrix_state, private/priv_reach_standard
+//
 // References:
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
@@ -23,23 +30,24 @@
 //        Computation 289, 2022.
 //    [4] M. Althoff. "Reachability analysis of large linear systems with uncertain inputs in the
 //        Krylov subspace", IEEE TAC 65(2), 2020, pp. 477-492.
-//
+
+// Authors:       Tobias Ladner, Claude Opus 5.5
+// Written:       02-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Matthias Althoff
 // CORA: contDynamics/@linearSys/reach.m
 // CORA: contDynamics/@linearSys/private/priv_reach_standard.m
 // CORA: contDynamics/@linearSys/private/priv_reach_wrappingfree.m
 // CORA: contDynamics/@linearSys/private/priv_reach_fromStart.m
 // CORA: contDynamics/@linearSys/private/priv_reach_decomp.m
 // CORA: contDynamics/@linearSys/private/priv_reach_krylov.m
-// CORA authors: Mark Wetzlinger, Matthias Althoff
-// Authors:       Tobias Ladner, Claude Opus 5.5
-// Written:       02-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

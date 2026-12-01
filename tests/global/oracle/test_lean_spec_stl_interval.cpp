@@ -5,7 +5,12 @@
 // toRight, and, plus and minus of an interval, a number and a box, minkDiff, contains of an
 // interval and of a number, isequal and representsa. The tolerances are 0: CORALean decides
 // withinTol on the reals, CORA.cpp in floats, which agree except at the edge of a tolerance.
-//
+
+// Authors:       Claude Opus 5.5
+// Written:       25-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
 // ORACLE: specification/@stlInterval/and_.m
 // ORACLE: specification/@stlInterval/contains_.m
 // ORACLE: specification/@stlInterval/dim.m
@@ -24,10 +29,8 @@
 // ORACLE: specification/@stlInterval/supremum.m
 // ORACLE: specification/@stlInterval/toLeft.m
 // ORACLE: specification/@stlInterval/toRight.m
-// Authors:       Claude Opus 5.5
-// Written:       25-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
@@ -43,8 +46,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

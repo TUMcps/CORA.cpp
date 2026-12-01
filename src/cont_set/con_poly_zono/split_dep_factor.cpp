@@ -3,24 +3,31 @@
 // The factor id restricted to [-1, 0] and to [0, 1] (get_subset at the centers -1/2 and 1/2 of
 // radius 1/2, CORALean's splitDepFactor): the halves cover the set.
 //
-// Syntax:   [S1, S2] = cPZ.split_dep_factor(id);
-// Inputs:   id - an identifier of the set
-// Outputs:  S1, S2 - the halves
-// See also: con_poly_zono.h
+// Syntax:
+//           [S1, S2] = cPZ.split_dep_factor(id);
 //
-// CORA: contSet/@conPolyZono/splitDepFactor.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           id - an identifier of the set
+//
+// Outputs:
+//           S1, S2 - the halves
+//
+// See also: con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/splitDepFactor.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_poly_zono/private/priv.h"
 #include "cora/global/error.h"
 
 #include <string>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -9,14 +9,20 @@
 // set must keep x1, x4 and x7 above -bound. As the script, PLAD01-BND30 checks only the first
 // set of each of its four reach calls (length(R(i)) is 1).
 //
-// Syntax:   build/core/benchmarks/benchmark_linear_param_reach_arch23_platoon [instance ...]
-// Outputs:  one line 'benchmark,instance,result,time' per instance, as the MATLAB scripts
-// See also: benchmark_run.h, LinParamSys
+// Syntax:
+//           build/core/benchmarks/benchmark_linear_param_reach_arch23_platoon [instance ...]
 //
+// Outputs:
+//           one line 'benchmark,instance,result,time' per instance, as the MATLAB scripts
+//
+// See also: benchmark_run.h, LinParamSys
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_hybrid.h"
 
@@ -24,8 +30,6 @@
 #include <chrono>
 #include <cstddef>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

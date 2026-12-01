@@ -9,24 +9,31 @@
 // CORALean's partPatterns); center and independent generators are copied. CORA's grouping outputs
 // are not returned (docs/cora-differences.md).
 //
-// Syntax:   S = pZ.part_zonotope(ids);
-// Inputs:   ids - identifiers of the factors that are grouped, all of them in the set
-// Outputs:  S - a polynomial zonotope that contains the set, with one new factor per pattern
-// See also: compact, restructure
+// Syntax:
+//           S = pZ.part_zonotope(ids);
 //
-// CORA: contSet/@polyZonotope/partZonotope.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+// Inputs:
+//           ids - identifiers of the factors that are grouped, all of them in the set
+//
+// Outputs:
+//           S - a polynomial zonotope that contains the set, with one new factor per pattern
+//
+// See also: compact, restructure
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@polyZonotope/partZonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

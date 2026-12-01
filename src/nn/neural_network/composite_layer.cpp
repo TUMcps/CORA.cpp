@@ -9,23 +9,33 @@
 // (zeros elsewhere). Points, batches of zonotopes and verify take the graph; a set evaluation of
 // a chain does not (as for residuals in general). A branch without layers is the skip connection.
 //
-// Syntax:   NeuralNetwork nn(NeuralNetwork::composite_layer({b1, b2}, Aggregation::add, n));
-// Inputs:   branches - blocks whose sources are -1 (the input) or their own layers
+// Syntax:
+//           NeuralNetwork nn(NeuralNetwork::composite_layer({b1, b2}, Aggregation::add, n));
+//
+// Inputs:
+//           branches - blocks whose sources are -1 (the input) or their own layers
 //           aggregation - add or concat
 //           input_size - the number of values the branches read
 //           output_shapes - the shape of each branch's output (default: its size)
 //           concat_dim - the dimension joined
 //           previous - the layer the composite reads
-// Outputs:  block - the layers of all branches and the aggregation, with their activations
-// See also: cora/nn/neural_network/neural_network.h, nonlinear_layers.cpp
-// References: none (CORA's layer, no paper's algorithm)
 //
-// CORA: nn/layers/other/nnCompositeLayer.m
-// CORA authors: Tobias Ladner, Lukas Koller
+// Outputs:
+//           block - the layers of all branches and the aggregation, with their activations
+//
+// See also: cora/nn/neural_network/neural_network.h, nonlinear_layers.cpp
+//
+// References: none (CORA's layer, no paper's algorithm)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/layers/other/nnCompositeLayer.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -33,8 +43,6 @@
 
 #include <functional>
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

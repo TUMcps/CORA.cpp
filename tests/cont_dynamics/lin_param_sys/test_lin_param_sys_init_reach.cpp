@@ -3,13 +3,16 @@
 // reach takes the center of the input set as the constant input and starts with init_reach, so
 // its first sets are init_reach's. The first set over the step holds R_init (it starts there), and
 // the mappings of the step are kept for post. Wrong dimensions are refused; the checks switch off.
-//
-// CORA: contDynamics/@linParamSys/initReach.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linParamSys/initReach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
 #include "testing.h"
@@ -18,8 +21,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

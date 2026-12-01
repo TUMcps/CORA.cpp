@@ -9,22 +9,33 @@
 // Krylov.lyapunovCertificateFloat accepts (set_weight), the errors are also carried in it and the
 // smaller of the two carries is kept (Krylov.carryMinFloat).
 //
-// Syntax:   VerifyZonotopePass pass(sys);   auto steps = pass.run(specs, grid);
-// Inputs:   sys - the system, its initial set and its input set on the host
+// verifySpecHoldsFloat, verifyGirardReduceFloat and verifyZonotopeWitnessFloat.
+//
+// Syntax:
+//           VerifyZonotopePass pass(sys);   auto steps = pass.run(specs, grid);
+//
+// Inputs:
+//           sys - the system, its initial set and its input set on the host
 //           specs - safe and unsafe sets
 //           grid - the steps of CORA's tuning
-// Outputs:  steps - per step the output set and the flags of the specifications
+//
+// Outputs:
+//           steps - per step the output set and the flags of the specifications
+//
 // See also: priv_verify_zonotope_pass.h, priv_verify_ra_zonotope.cpp
+//
 // References:
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and
 //        outer-approximations of reachable sets", IEEE TAC, 2023.
-//
-// CORA.cpp only: the float definitions of CORALean's LinearSys.verifyZonotopePassFloat,
-// verifySpecHoldsFloat, verifyGirardReduceFloat and verifyZonotopeWitnessFloat.
+
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: the float definitions of CORALean's LinearSys.verifyZonotopePassFloat,
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_verify_zonotope_pass.h"
 #include "cont_dynamics/linear_sys/private/priv_krylov_rounding.h"
@@ -34,8 +45,6 @@
 #include <cmath>
 #include <numeric>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

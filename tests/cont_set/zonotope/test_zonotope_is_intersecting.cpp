@@ -1,12 +1,15 @@
 // test_zonotope_is_intersecting - zonotope is_intersecting: whether a zonotope meets another set
-//
-// CORA: contSet/@zonotope/isIntersecting_.m
-// PROPERTY: contSet/@zonotope/isIntersecting_.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonotope/isIntersecting_.m
+// PROPERTY: contSet/@zonotope/isIntersecting_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/registry.h"
@@ -17,8 +20,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

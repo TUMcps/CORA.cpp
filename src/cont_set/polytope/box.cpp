@@ -3,22 +3,29 @@
 // A row with an infinite bound is left out; R^n for R^n, the empty set for the empty set. A
 // vertex polytope may be a batch, a halfspace polytope may not.
 //
-// Syntax:   Polytope B = P.box();
-// Inputs:   P - polytope
-// Outputs:  B - the polytope of the rows x <= sup and -x <= -inf of the bounds of interval
-// See also: interval, Polytope::Polytope
+// Syntax:
+//           Polytope B = P.box();
 //
-// CORA: contSet/@polytope/box.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// Inputs:
+//           P - polytope
+//
+// Outputs:
+//           B - the polytope of the rows x <= sup and -x <= -inf of the bounds of interval
+//
+// See also: interval, Polytope::Polytope
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
-#include "global/blocks.h"
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/box.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
+#include "global/blocks.h"
 
 namespace cora {
 

@@ -13,22 +13,32 @@
 // the intervals beside the network, as this port's layers carry no interval offset. A set takes
 // regression lines; no verbose output or plots (CORA prints and plots them).
 //
-// Syntax:   reduce_network() - the reduction, e.g.
+// Syntax:
+//           reduce_network() - the reduction, e.g.
 //           ReducedNetwork R = nn.compute_reduced_network(X, options);
-// Inputs:   X - the input set
+//
+// Inputs:
+//           X - the input set
 //           options - bucket type, tolerance, rate, compression
-// Outputs:  R - network, error intervals, merged neurons, rates, and the output set
+//
+// Outputs:
+//           R - network, error intervals, merged neurons, rates, and the output set
+//
 // See also: cora/nn/neural_network/neural_network.h, network_forms.cpp, region_polys.cpp
+//
 // References:
 //    [1] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
-//
-// CORA: nn/@neuralNetwork/computeReducedNetwork.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/@neuralNetwork/computeReducedNetwork.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -40,8 +50,6 @@
 #include <random>
 #include <tuple>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

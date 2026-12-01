@@ -2,13 +2,16 @@
 //
 // The runs start in the initial set, the corners come first, the external inputs are drawn from the
 // input set, the same seed gives the same runs, and the wrong arguments are refused.
-//
-// CORA: contDynamics/@contDynamics/simulateRandom.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@contDynamics/simulateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "neur_net_contr_sys_fixture.h"
@@ -17,8 +20,6 @@
 using namespace cora;
 using namespace fixture;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

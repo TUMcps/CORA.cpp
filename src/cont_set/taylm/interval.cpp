@@ -4,11 +4,18 @@
 // [-1, 1]^k: [0, 1] for even exponents, [-1, 1] otherwise. The bounds do not cancel between
 // monomials, so a - a^2 is bounded by [-2, 1], as CORA does.
 //
-// Syntax:   [lo, hi] = T.bounds();  I = T.interval();
-// Inputs:   -
-// Outputs:  lo, hi - the bounds
+// Syntax:
+//           [lo, hi] = T.bounds();  I = T.interval();
+//
+// Inputs:
+//           -
+//
+// Outputs:
+//           lo, hi - the bounds
 //           I - the box (1, 1)
+//
 // See also: evaluate
+//
 // References:
 //    [1] K. Makino, M. Berz. "Taylor models and other validated functional inclusion methods",
 //        International Journal of Pure and Applied Mathematics, 2003.
@@ -16,18 +23,19 @@
 //        ARCH18.
 //    [3] K. Makino, M. Berz. "Verified global optimization with Taylor model-based range
 //        bounders", 2005.
-//
-// CORA: contSet/@taylm/interval.m
-// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/taylm/taylm.h"
-#include "global/format.h"
+// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+// CORA: contSet/@taylm/interval.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/taylm/taylm.h"
+#include "global/format.h"
 
 namespace cora {
 

@@ -5,34 +5,42 @@
 // ReachAvoidKrylov unsafe polytopes too. A falsifying initial state is returned when a
 // specification is hit.
 //
-// Syntax:   res = sys.verify(problem, specs, alg);
-// Inputs:   problem - initial_set, input_set (a zonotope of the input space of B), t_final
+// Syntax:
+//           res = sys.verify(problem, specs, alg);
+//
+// Inputs:
+//           problem - initial_set, input_set (a zonotope of the input space of B), t_final
 //           specs - safe sets and unsafe sets over the outputs y = C x
 //           alg - alg::ReachAvoidSupportFunction, alg::ReachAvoidZonotope or alg::ReachAvoidKrylov
-// Outputs:  res - verified, the iterations of the adaptive loop, the last step size and count
+//
+// Outputs:
+//           res - verified, the iterations of the adaptive loop, the last step size and count
+//
 // See also: reach, private/priv_verify_ra_support_function
+//
 // References:
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and
 //        outer-approximations of reachable sets", IEEE TAC, 2023.
 //    [2] M. Wetzlinger et al. "Fully automated verification of linear systems using reachability
 //        analysis with support functions", HSCC 2023.
-//
-// CORA: contDynamics/@linearSys/verify.m
-// CORA: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
-// CORA: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m
-// CORA authors: Tobias Ladner, Mark Wetzlinger, Niklas Kochdumper
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Mark Wetzlinger, Niklas Kochdumper
+// CORA: contDynamics/@linearSys/verify.m
+// CORA: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
+// CORA: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_verify.h"
 #include "global/format.h"
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

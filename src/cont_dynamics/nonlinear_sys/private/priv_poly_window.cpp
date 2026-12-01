@@ -10,19 +10,28 @@
 // zeta_z before they are added. The varying input is used as it is: the reductions keep its
 // generators in check (CORALean's !926 removed the box cap on it, which widened W01 by 2.5 %).
 //
-// Syntax:   auto series = PolySeries::make(A, dt, taylor_terms);
+// Syntax:
+//           auto series = PolySeries::make(A, dt, taylor_terms);
 //           auto [Rti, Rdiff] = priv_poly_window(*series, V, X0, zeta_z);
 //           PolyZonotope Rtp = priv_poly_point(*series, V, X0, Vs, zeta_z);
-// Inputs:   series - the matrices of A at dt, V - input set, X0 - start set, Vs - constant input
-// Outputs:  the window and the differences; the set at the end of the step
-// See also: priv_lin_reach_poly_adaptive_pass.cpp, priv_poly_ops.cpp
 //
-// CORA: contDynamics/@linearSys/initReach_adaptive.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           series - the matrices of A at dt, V - input set, X0 - start set, Vs - constant input
+//
+// Outputs:
+//           the window and the differences; the set at the end of the step
+//
+// See also: priv_lin_reach_poly_adaptive_pass.cpp, priv_poly_ops.cpp
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/initReach_adaptive.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_closed_form_step.h"
 #include "cont_dynamics/linear_sys/private/priv_float_scalars.h"
@@ -30,8 +39,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

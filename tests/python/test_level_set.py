@@ -1,11 +1,12 @@
 """test_level_set - the LevelSet class in Python: constraints, queries, contractor and operations.
-
-CORA authors: Niklas Kochdumper, Mark Wetzlinger
-Authors:       Claude Sonnet 5.5
-Written:       11-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       11-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Niklas Kochdumper, Mark Wetzlinger
 # CORA: contSet/@levelSet/levelSet.m
 # CORA: contSet/@levelSet/dim.m
 # CORA: contSet/@levelSet/empty.m
@@ -19,13 +20,13 @@ Reviewed:      ---
 # CORA: contSet/@levelSet/splitEquality.m
 # CORA: contSet/@levelSet/display.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Constraints(unittest.TestCase):
     # the dimension, the values and the derivative

@@ -1,12 +1,15 @@
 // test_ellipsoid_vertices - Ellipsoid vertices: the outline of a planar ellipsoid
-//
-// CORA: contSet/@ellipsoid/vertices_.m
-// PROPERTY: contSet/@ellipsoid/vertices_.m
-// CORA authors: Victor Gassmann
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/vertices_.m
+// PROPERTY: contSet/@ellipsoid/vertices_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -18,8 +21,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,23 +1,30 @@
 // to_string - the text of a time interval, as CORA's display
 //
-// Syntax:   text = I.to_string();   std::cout << I;
-// Inputs:   (none)
-// Outputs:  text - the interval as "[lb, ub)"
-// See also: stl_interval.h
+// Syntax:
+//           text = I.to_string();   std::cout << I;
 //
-// CORA: specification/@stlInterval/display.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           (none)
+//
+// Outputs:
+//           text - the interval as "[lb, ub)"
+//
+// See also: stl_interval.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Florian Lercher
+// CORA: specification/@stlInterval/display.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/specification/stl_interval.h"
 
 #include <ostream>
 #include <sstream>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

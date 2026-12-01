@@ -1,20 +1,27 @@
 // minus - the difference of a time interval and another interval, an Interval or a number
 //
-// Syntax:   K = I.minus(J);   K = I.minus(c);   K = I.minus(Interval)
-// Inputs:   other - an interval, an Interval or a number
-// Outputs:  K - the difference, lower bound at least 0
-// See also: stl_interval.h
+// Syntax:
+//           K = I.minus(J);   K = I.minus(c);   K = I.minus(Interval)
 //
-// CORA: specification/@stlInterval/minus.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           other - an interval, an Interval or a number
+//
+// Outputs:
+//           K - the difference, lower bound at least 0
+//
+// See also: stl_interval.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/specification/stl_interval.h"
+// CORA authors: Florian Lercher
+// CORA: specification/@stlInterval/minus.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/stl_interval.h"
 
 namespace cora {
 

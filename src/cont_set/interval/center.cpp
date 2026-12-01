@@ -2,22 +2,29 @@
 //
 // The whole space gives the origin, an empty member NaN (CORA: zeros(n, 0)).
 //
-// Syntax:   Tensor c = I.center();
-// Inputs:   -
-// Outputs:  c - (inf + sup) / 2 elementwise, of the shape of the bounds, NaN where it is infinite
-// See also: half_width, Zonotope::center
+// Syntax:
+//           Tensor c = I.center();
 //
-// CORA: contSet/@interval/center.m
-// CORA: matrixSet/@intervalMatrix/center.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           c - (inf + sup) / 2 elementwise, of the shape of the bounds, NaN where it is infinite
+//
+// See also: half_width, Zonotope::center
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/center.m
+// CORA: matrixSet/@intervalMatrix/center.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
 
 namespace cora {
 

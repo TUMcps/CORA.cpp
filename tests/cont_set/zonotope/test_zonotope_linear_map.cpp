@@ -1,13 +1,16 @@
 // test_zonotope_linear_map - zonotope linear_map: by a matrix (exact) and by an interval matrix (an
 //
 // enclosure)
-//
-// CORA: contSet/@zonotope/mtimes.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/mtimes.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -18,8 +21,6 @@ using test::check;
 using test::close;
 using test::random_direction;
 using test::support;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

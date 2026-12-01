@@ -3,13 +3,14 @@
 The bindings forward: a run by hand, the reachable sets holding random
 runs, conform making a suite conformant and isconform finding a perturbed measurement, identify
 recovering a system, and, with torch, the gradient of the conformance cost against differences.
-
-CORA authors: Matthias Althoff, Laura Luetzow, Niklas Kochdumper
-Authors:       Claude Opus 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Laura Luetzow, Niklas Kochdumper
 # CORA: contDynamics/@linearSysDT/linearSysDT.m
 # CORA: contDynamics/@linearSysDT/simulate.m
 # CORA: contDynamics/@linearSysDT/reach.m
@@ -22,13 +23,13 @@ Reviewed:      ---
 # CORA: contDynamics/@linearSys/identify.m
 # CORA: contDynamics/@linearSys/linearSysDT.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Simulate(unittest.TestCase):
     # one step by hand

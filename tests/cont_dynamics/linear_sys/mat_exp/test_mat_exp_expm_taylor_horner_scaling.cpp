@@ -1,16 +1,19 @@
 // test_mat_exp_expm_taylor_horner_scaling - Interval expm_taylor_horner_scaling
-//
+
+// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Written:       03-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Ivan Brkan
 // CORA: matrixSet/@intervalMatrix/expmTaylorHornerScaling.m
 // CORA: matrixSet/@intervalMatrix/private/priv_taylorSeries.m
 // CORA: matrixSet/@intervalMatrix/private/priv_hornerTaylorSeries.m
 // CORA: matrixSet/@intervalMatrix/private/priv_scalingSquaringHornerTaylorSeries.m
 // CORA: matrixSet/@intervalMatrix/private/priv_intervalMatrixRemainder.m
 // PROPERTY: matrixSet/@intervalMatrix/expmTaylorHornerScaling.m
-// CORA authors: Ivan Brkan
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
-// Written:       03-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/interval_matrix_testing.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
@@ -18,8 +21,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

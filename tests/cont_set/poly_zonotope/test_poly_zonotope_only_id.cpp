@@ -3,14 +3,17 @@
 // The two parts add to the set: the point of the first at the factors ids plus that of the second
 // is the point of the set. The center is in the first part, the independent generators in the
 // second.
-//
-// CORA: contSet/@polyZonotope/onlyId.m
-// PROPERTY: contSet/@polyZonotope/onlyId.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/onlyId.m
+// PROPERTY: contSet/@polyZonotope/onlyId.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
@@ -18,8 +21,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

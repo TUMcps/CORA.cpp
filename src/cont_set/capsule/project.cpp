@@ -3,24 +3,31 @@
 // The center and the generator are projected, the radius stays: the projection of a capsule is a
 // capsule.
 //
-// Syntax:   Cres = C.project(dims);
-// Inputs:   dims - the 0-based dimensions, in the order of the result
-// Outputs:  Cres - the projected capsule
-// See also: lift
+// Syntax:
+//           Cres = C.project(dims);
 //
-// CORA: contSet/@capsule/project.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           dims - the 0-based dimensions, in the order of the result
+//
+// Outputs:
+//           Cres - the projected capsule
+//
+// See also: lift
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@capsule/project.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
 #include "global/format.h"
 #include "global/select.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

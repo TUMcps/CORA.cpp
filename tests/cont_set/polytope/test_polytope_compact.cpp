@@ -1,5 +1,13 @@
 // test_polytope_compact - Polytope::compact: the minimal representation, by method
 //
+// Property: the compacted set is the same set (same points inside) with fewer rows
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       04-November-2026
+// Last update:   19-November-2026
+// Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
 // CORA: contSet/@polytope/compact_.m
 // CORA: contSet/@polytope/private/priv_compact_zeros.m
 // CORA: contSet/@polytope/private/priv_compact_toEquality.m
@@ -10,14 +18,8 @@
 // CORA: contSet/@polytope/private/priv_compact_nD.m
 // CORA: contSet/@polytope/private/priv_compact_all.m
 // PROPERTY: contSet/@polytope/compact_.m
-//
-// Property: the compacted set is the same set (same points inside) with fewer rows
-//
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       04-November-2026
-// Last update:   19-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -25,8 +27,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

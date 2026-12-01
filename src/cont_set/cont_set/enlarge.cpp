@@ -2,24 +2,31 @@
 //
 // A class with its own formula (a box) overrides it.
 //
-// Syntax:   R = S.enlarge(factor);   R = S.enlarge(2.0);
-// Inputs:   S - set of dimension n
-//           factor - a number or a vector (..., n) of one factor per coordinate
-// Outputs:  R - c + F (S - c) for the center c and F = diag(factor), in the class of S
-// See also: minus, linear_map, Interval::enlarge
+// Syntax:
+//           R = S.enlarge(factor);   R = S.enlarge(2.0);
 //
-// CORA: contSet/@contSet/enlarge.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           S - set of dimension n
+//           factor - a number or a vector (..., n) of one factor per coordinate
+//
+// Outputs:
+//           R - c + F (S - c) for the center c and F = diag(factor), in the class of S
+//
+// See also: minus, linear_map, Interval::enlarge
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner
+// CORA: contSet/@contSet/enlarge.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/set.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

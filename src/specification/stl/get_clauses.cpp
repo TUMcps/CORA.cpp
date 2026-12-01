@@ -1,20 +1,27 @@
 // get_clauses - the conjuncts or disjuncts of a formula
 //
-// Syntax:   list = phi.get_clauses("cnf");
-// Inputs:   type - "cnf" (split at &) or "dnf" (split at |)
-// Outputs:  list - the clauses, left to right
-// See also: stl.h
+// Syntax:
+//           list = phi.get_clauses("cnf");
 //
-// CORA: specification/@stl/getClauses.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           type - "cnf" (split at &) or "dnf" (split at |)
+//
+// Outputs:
+//           list - the clauses, left to right
+//
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/specification/stl.h"
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/getClauses.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/stl.h"
 
 namespace cora {
 

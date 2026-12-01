@@ -6,12 +6,21 @@
 // (aux_optimaldeltat, eq. (49) of [1]) and the orders of the abstraction error (aux_getPowers).
 // All of it is arithmetic on numbers, in the order CORALean's float definitions compute it.
 //
-// Syntax:   double dt = priv_optimal_delta_t(mu, red_factor, r_radius, rerr1, horizon, varphi,
-// zeta_p); Inputs:   see the declarations in priv_adaptive.h Outputs:  see the declarations in
-// priv_adaptive.h References:
-//    [1] M. Wetzlinger, A. Kulmburg, A. Le Penven and M. Althoff. "Adaptive Reachability
-//        Algorithms for Nonlinear Systems Using Abstraction Error Analysis", NAHS, 2022.
+// Syntax:
+//           double dt = priv_optimal_delta_t(mu, red_factor, r_radius, rerr1, horizon, varphi,
+//           zeta_p);
+//
+// Inputs:
+//           see the declarations in priv_adaptive.h
+//
+// Outputs:
+//           see the declarations in
+//           priv_adaptive.h References:
+//           [1] M. Wetzlinger, A. Kulmburg, A. Le Penven and M. Althoff. "Adaptive Reachability
+//           Algorithms for Nonlinear Systems Using Abstraction Error Analysis", NAHS, 2022.
+//
 // See also: priv_lin_reach_adaptive.cpp
+//
 // References:
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Reachability analysis of nonlinear systems with
 //        uncertain parameters using conservative linearization", CDC 2008.
@@ -21,20 +30,21 @@
 //        analysis of nonlinear systems", HSCC 2021.
 //    [4] M. Wetzlinger et al. "Adaptive reachability algorithms for nonlinear systems using
 //        abstraction error analysis", Nonlinear Analysis: Hybrid Systems, 2022.
-//
-// CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

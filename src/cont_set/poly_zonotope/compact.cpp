@@ -4,25 +4,32 @@
 // the factors that no generator uses (CORA's methods "states" and "exponentMatrix"), and moves
 // the generators of exponent 0 to the center.
 //
-// Syntax:   S = pZ.compact();   S = pZ.compact("all", tol);
-// Inputs:   -
-// Outputs:  S - the same set in canonical form
-// See also: reduce
+// Syntax:
+//           S = pZ.compact();   S = pZ.compact("all", tol);
 //
-// CORA: contSet/@polyZonotope/compact_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           S - the same set in canonical form
+//
+// See also: reduce
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/compact_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "cora/global/rng.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

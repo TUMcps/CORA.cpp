@@ -1,15 +1,24 @@
 // priv_polytope_of - the set of a specification as a polytope
 //
-// Syntax:   Polytope P = priv_polytope_of(S);
-// Inputs:   S - the set
-// Outputs:  P - the same set as a polytope
-// See also: priv_polytope_of.h
+// Syntax:
+//           Polytope P = priv_polytope_of(S);
 //
-// CORA.cpp only: CORA's polytope constructor dispatches on the class of a contSet
+// Inputs:
+//           S - the set
+//
+// Outputs:
+//           P - the same set as a polytope
+//
+// See also: priv_polytope_of.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: CORA's polytope constructor dispatches on the class of a contSet
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "specification/private/priv_polytope_of.h"
 
@@ -21,8 +30,6 @@
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/cont_set/zonotope/zonotope.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -3,12 +3,15 @@
 // On points, on sets (the lines hold, a softmax of a box) and in verify; the heuristics, the
 // sensitivity and order-2 polynomials through x^2, sign, exp, 1 / max(x, 1) and floor; the interval
 // center through their negative slopes.
-//
-// CORA.cpp only: exp and the reciprocal 1 / max(x, 1), a softmax's parts (no CORA layer)
+
 // Authors:       Claude Opus 5.5
 // Written:       23-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: exp and the reciprocal 1 / max(x, 1), a softmax's parts (no CORA layer)
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
@@ -20,8 +23,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

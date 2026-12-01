@@ -3,24 +3,31 @@
 // The points of two spheres of 200 Fibonacci points around c + g and c - g; their convex hull is
 // the capsule up to the spacing. CORA plots the hull of two zonotopes that enclose the spheres.
 //
-// Syntax:   V = C.vertices_3d();
-// Inputs:   -
-// Outputs:  V - the points, one list per batch member
-// See also: vertices
+// Syntax:
+//           V = C.vertices_3d();
 //
-// CORA: contSet/@capsule/plot3D.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           V - the points, one list per batch member
+//
+// See also: vertices
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@capsule/plot3D.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
 #include "global/format.h"
 #include "global/sphere.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -3,31 +3,39 @@
 // A box gives one variable per coordinate (mid + rad a), a zonotope one variable per generator.
 // The models of one call share the variables, so that x - x is 0 and not an interval.
 //
-// Syntax:   x = Taylm::from_interval(I, max_order);   x = Taylm::from_zonotope(Z, max_order);
+// Syntax:
+//           x = Taylm::from_interval(I, max_order);   x = Taylm::from_zonotope(Z, max_order);
 //           c = Taylm::constant(value, vars, max_order);
-// Inputs:   I - a bounded box (n, 1)
+//
+// Inputs:
+//           I - a bounded box (n, 1)
 //           Z - a zonotope
 //           max_order - the degree of the polynomial
-// Outputs:  x - one model per coordinate
+//
+// Outputs:
+//           x - one model per coordinate
+//
 // See also: evaluate, interval
+//
 // References:
 //    [1] K. Makino, M. Berz. "Taylor models and other validated functional inclusion methods",
 //        International Journal of Pure and Applied Mathematics, 2003.
 //    [2] M. Althoff, D. Grebenyuk, N. Kochdumper. "Implementation of Taylor models in CORA 2018",
 //        ARCH18.
-//
-// CORA: contSet/@taylm/taylm.m
-// CORA: contSet/@taylm/dim.m
-// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/taylm/taylm.h"
-#include "global/format.h"
+// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+// CORA: contSet/@taylm/taylm.m
+// CORA: contSet/@taylm/dim.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/taylm/taylm.h"
+#include "global/format.h"
 
 namespace cora {
 

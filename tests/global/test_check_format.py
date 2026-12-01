@@ -1,21 +1,27 @@
 """test_check_format - checks the whitespace rules of scripts/ci/check_format.py.
 
-Syntax:   python tests/global/test_check_format.py
-Checks:   trailing whitespace, carriage returns, tabs in YAML and a missing final newline are
-          reported with their line; clean text is not.
-Exit code: 0 if all checks pass, else 1.
+Syntax:
+          python tests/global/test_check_format.py
 
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
+Checks:
+          trailing whitespace, carriage returns, tabs in YAML and a missing final newline are
+          reported with their line; clean text is not.
+
+Exit code:
+          0 if all checks pass, else 1.
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import os
 import sys
 import unittest
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts", "ci"))
 

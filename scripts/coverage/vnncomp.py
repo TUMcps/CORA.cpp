@@ -6,19 +6,31 @@ library files (src/, include/) executed a line. The rows and their status follow
 `// CORA:` tags of the files, the status of coverage/status.json. The instance of a benchmark is the
 first row of its instances.csv (VNN-LIB 1.0, else 2.0), its timeout at most --timeout seconds.
 
-Syntax:   python scripts/coverage/vnncomp.py --sets DIR --build DIR [--timeout S] [--only NAME]
+Syntax:
+          python scripts/coverage/vnncomp.py --sets DIR --build DIR [--timeout S] [--only NAME]
           python scripts/coverage/vnncomp.py --files
-Reads:    DIR/<benchmark>/<version>/instances.csv and its files, the coverage build of the Python
-          package (its module, and the repository's .venv), the tags of the sources
-Writes:   coverage/vnncomp.json (per benchmark: the instance, its verdict and the files it executed)
-Checks:   --files: every measured file exists (pull request CI)
-Exit code: 0 if all holds (or the file is written), else 1 with what differs.
 
-Authors:       Claude Opus 5.5
-Written:       27-November-2026
-Last update:   ---
-Reviewed:      ---
+Reads:
+          DIR/<benchmark>/<version>/instances.csv and its files, the coverage build of the Python
+          package (its module, and the repository's .venv), the tags of the sources
+
+Writes:
+          coverage/vnncomp.json (per benchmark: the instance, its verdict and the files it executed)
+
+Checks:
+          --files: every measured file exists (pull request CI)
+
+Exit code:
+          0 if all holds (or the file is written), else 1 with what differs.
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       27-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import csv
 import json
@@ -29,8 +41,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]

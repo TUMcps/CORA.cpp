@@ -5,22 +5,27 @@ of the input [u; w; v] (observer form, the least order); a model of that order i
 noisy runs of the output; the exact output sets of the identified model under the input set are
 computed, and the figure shows them with the measured outputs of a run. --long uses more runs.
 
-Syntax:   PYTHONPATH=build python examples/python/example_linear_arx_01.py [--long] [--save FILE]
-Outputs:  the order of the model, the errors of the fits, the coverage, the figure
-See also: example_nonlinear_arx_01, example_arx_identify_02_gpu
+Syntax:
+          PYTHONPATH=build python examples/python/example_linear_arx_01.py [--long] [--save FILE]
 
-Authors:       Claude Opus 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the order of the model, the errors of the fits, the coverage, the figure
+
+See also: example_nonlinear_arx_01, example_arx_identify_02_gpu
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 
 from cora import eye, LinearARX, LinearSysDT, Tensor, Trajectory, Zonotope
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--long", action="store_true", help="more runs, a longer horizon")

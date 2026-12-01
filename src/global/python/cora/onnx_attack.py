@@ -17,16 +17,20 @@ replay, before the confirm callback), and the gradient is that of the sum of the
 in the float surrogate and in its copy that saturates as AVX2 (Avx2Replay.surrogate), both CPUs
 at once (the float surrogate's alone reaches 0.918 on one and 0.5 on the other).
 
-Syntax:   attack = OnnxAttack("net.onnx", prop, network)       network: an OnnxNetwork or None
+Syntax:
+          attack = OnnxAttack("net.onnx", prop, network)       network: an OnnxNetwork or None
           x, y, stats = attack.run(deadline, confirm)          x None: no counterexample found
           cells = IntegerCells.of(network, case)               None: the case is no set of cells
-See also: cora.nn_verify, cora.counterexample, cora.onnx_network, docs/nn_verification.md
 
-Authors:       Claude Opus 5.5
-Written:       29-November-2026
-Last update:   29-November-2026 (the AVX2 replay of int8 graphs)
-Reviewed:      ---
+See also: cora.nn_verify, cora.counterexample, cora.onnx_network, docs/nn_verification.md
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       29-November-2026
+# Last update:   29-November-2026 (the AVX2 replay of int8 graphs)
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import itertools
 import math
@@ -36,8 +40,6 @@ import numpy as np
 
 from . import counterexample
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class OnnxAttack:
     """The attack on the ONNX model of a property's cases (cora.vnnlib.Property of output

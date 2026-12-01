@@ -6,20 +6,29 @@
 // are always true. "interval" reads the rows with one nonzero entry as bounds, as CORA does. Not a
 // batch.
 //
-// Syntax:   bool res = P.representsa("point");   bool res = P.representsa("fullspace", tol);
-// Inputs:   type - a type of set, CORA's name ("origin", "point", "emptySet", "interval", ...)
-//           tol - the tolerance of the tests; default: the repository tolerance
-// Outputs:  res - whether the set is a set of that type
-// See also: Polytope::is_bounded, Polytope::is_full_dim, Polytope::contains
+// Syntax:
+//           bool res = P.representsa("point");   bool res = P.representsa("fullspace", tol);
 //
-// CORA: contSet/@polytope/representsa_.m
-// CORA: contSet/@polytope/isemptyobject.m
-// CORA: contSet/@contSet/representsa_emptyObject.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger, Adrian Kulmburg
+// Inputs:
+//           type - a type of set, CORA's name ("origin", "point", "emptySet", "interval", ...)
+//           tol - the tolerance of the tests; default: the repository tolerance
+//
+// Outputs:
+//           res - whether the set is a set of that type
+//
+// See also: Polytope::is_bounded, Polytope::is_full_dim, Polytope::contains
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger, Adrian Kulmburg
+// CORA: contSet/@polytope/representsa_.m
+// CORA: contSet/@polytope/isemptyobject.m
+// CORA: contSet/@contSet/representsa_emptyObject.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/cont_set/private/priv_set_type.h"
 #include "cont_set/polytope/private/priv.h"
@@ -29,8 +38,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

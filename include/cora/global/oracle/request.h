@@ -1,23 +1,31 @@
 // request - the one place that builds an oracle request and reads its response
 //
-// Syntax:     Reply r = ask("zonotope.supportFunc", {{"Z", Z}, {"dir", d}});
-//             double v = r.get<double>("value");
-// Operands:   Wire encodes a scalar, a boolean, a string, indices, a Tensor, an Interval, a
-//             Zonotope or a list of them; its dtype (that of the lean value, "" for plain data)
-//             sets the request's dtype, all lean operands must agree, none means lean::dtype()
-// Results:    Reply::get<T>(key) decodes double, bool, int64, int64 list, Tensor, Interval,
-//             Fullspace, Zonotope, ConZonotope, MatZonotope, ZonoBundle, Polytope, Ellipsoid,
-//             Capsule, Zonotope and (optional) Tensor lists, double, bool and (optional) int64
-//             lists, or std::optional of one of them (a JSON null is nothing); list(key) splits
-//             an array of objects into replies
-// See also:   lean/oracle.h, lean/interval.h, lean/zonotope.h
+// Syntax:
+//           Reply r = ask("zonotope.supportFunc", {{"Z", Z}, {"dir", d}});
+//           double v = r.get<double>("value");
 //
+// Operands:
+//           Wire encodes a scalar, a boolean, a string, indices, a Tensor, an Interval, a
+//           Zonotope or a list of them; its dtype (that of the lean value, "" for plain data)
+//           sets the request's dtype, all lean operands must agree, none means lean::dtype()
+//
+// Results:
+//           Reply::get<T>(key) decodes double, bool, int64, int64 list, Tensor, Interval,
+//           Fullspace, Zonotope, ConZonotope, MatZonotope, ZonoBundle, Polytope, Ellipsoid,
+//           Capsule, Zonotope and (optional) Tensor lists, double, bool and (optional) int64
+//           lists, or std::optional of one of them (a JSON null is nothing); list(key) splits
+//           an array of objects into replies
+//
+// See also: lean/oracle.h, lean/interval.h, lean/zonotope.h
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/capsule.h"
 #include "cora/global/oracle/con_zonotope.h"
@@ -35,8 +43,6 @@
 #include <optional>
 #include <type_traits>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

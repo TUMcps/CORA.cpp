@@ -5,18 +5,21 @@
 // trajectories (van der Pol with an input, whose third derivatives do not vanish; a quadratic
 // system, where they do). The reductions of the sets are checked on their own: they keep a
 // superset, and the long independent part triggers the restructure.
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       12-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@nonlinearSys/reach_adaptive.m
 // CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
 // CORA: contSet/@polyZonotope/reduce.m
 // PROPERTY: contDynamics/@nonlinearSys/reach_adaptive.m
 // PROPERTY: contDynamics/@nonlinearSys/linReach_adaptive.m
 // PROPERTY: contSet/@polyZonotope/reduce.m
-// CORA authors: Mark Wetzlinger
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       12-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -28,8 +31,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

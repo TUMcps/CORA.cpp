@@ -1,20 +1,27 @@
 // eliminate_true_false - the formula without true and false below the operators
 //
-// Syntax:   res = phi.eliminate_true_false();
-// Inputs:   none
-// Outputs:  res - the formula; true and false only remain as the whole formula
-// See also: stl.h
+// Syntax:
+//           res = phi.eliminate_true_false();
 //
-// CORA: specification/@stl/eliminateTrueFalse.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           none
+//
+// Outputs:
+//           res - the formula; true and false only remain as the whole formula
+//
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/specification/stl.h"
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/eliminateTrueFalse.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/stl.h"
 
 namespace cora {
 

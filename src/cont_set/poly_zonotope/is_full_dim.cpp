@@ -6,17 +6,26 @@
 // of positive radius inside the set. Only true is a proof; a set that is full dimensional through
 // its dependent generators alone is false (docs/cora-differences.md).
 //
-// Syntax:   res = pZ.is_full_dim();   res = pZ.is_full_dim(tol);
-// Inputs:   tol - checked and unused (the certificate has none); default: the repository tolerance
-// Outputs:  res - true if the certificate holds
-// See also: is_bounded, compact
+// Syntax:
+//           res = pZ.is_full_dim();   res = pZ.is_full_dim(tol);
 //
-// CORA: contSet/@polyZonotope/isFullDim.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           tol - checked and unused (the certificate has none); default: the repository tolerance
+//
+// Outputs:
+//           res - true if the certificate holds
+//
+// See also: is_bounded, compact
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/isFullDim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
@@ -24,8 +33,6 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,11 +1,14 @@
 // test_taylm_evaluate - Taylm::evaluate: expressions on Taylor models
-//
-// CORA.cpp only: CORA applies the function handle of the dynamics to the taylm objects directly
-// PROPERTY: contSet/@taylm/times.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: CORA applies the function handle of the dynamics to the taylm objects directly
+// PROPERTY: contSet/@taylm/times.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/taylm/taylm.h"
 #include "testing.h"
@@ -16,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

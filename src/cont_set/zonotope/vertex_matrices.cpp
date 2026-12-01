@@ -5,23 +5,30 @@
 // the corners are the same polytope's generating points, and all of them when the generators are in
 // general position. At most 20 generators.
 //
-// Syntax:   std::vector<Tensor> V = A.vertex_matrices();
-// Inputs:   -
-// Outputs:  V - per batch member the matrices (K, rows, cols) at the corners
-// See also: Interval::vertex_matrices, stacked
+// Syntax:
+//           std::vector<Tensor> V = A.vertex_matrices();
 //
-// CORA: matrixSet/@matZonotope/vertices.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           V - per batch member the matrices (K, rows, cols) at the corners
+//
+// See also: Interval::vertex_matrices, stacked
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@matZonotope/vertices.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "global/vertex_matrices.h"
 #include "cont_set/zonotope/private/priv_stacking.h"
 #include "cora/cont_set/zonotope/zonotope.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,21 +1,28 @@
 // enclose_points - the whole space of the dimension of points, as CORA's fullspace.enclosePoints
 //
-// Syntax:   Fullspace F = Fullspace::enclose_points(points);
-// Inputs:   points - the points as rows, (..., N, n)
-// Outputs:  F - R^n, which contains the points
-// See also: Interval::enclose_points
+// Syntax:
+//           Fullspace F = Fullspace::enclose_points(points);
 //
-// CORA: contSet/@fullspace/enclosePoints.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           points - the points as rows, (..., N, n)
+//
+// Outputs:
+//           F - R^n, which contains the points
+//
+// See also: Interval::enclose_points
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/fullspace/fullspace.h"
-#include "global/format.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@fullspace/enclosePoints.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/fullspace/fullspace.h"
+#include "global/format.h"
 
 namespace cora {
 

@@ -2,23 +2,26 @@
 //
 // Not for callers of the class: post and reach use them.
 //
-// Syntax:   DiscreteStep s = priv_lin_reach(sys, R, U, alg);
-// See also: nonlinear_sys_dt.h, reach.cpp
+// Syntax:
+//           DiscreteStep s = priv_lin_reach(sys, R, U, alg);
 //
-// CORA.cpp only: the declarations of the private functions of nonlinear_sys_dt.
+// See also: nonlinear_sys_dt.h, reach.cpp
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the declarations of the private functions of nonlinear_sys_dt.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 
 #include <optional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

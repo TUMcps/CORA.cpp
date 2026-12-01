@@ -3,22 +3,23 @@
 // CORALean's certificate: true only for independent generators that have a checked right inverse.
 // A rank below n, the parabola arc (a, a^2) and a set full dimensional through its dependent
 // generators alone are false, where CORA says true for the last two (docs/cora-differences.md).
-//
-// CORA: contSet/@polyZonotope/isFullDim.m
-// PROPERTY: contSet/@polyZonotope/isFullDim.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/isFullDim.m
+// PROPERTY: contSet/@polyZonotope/isFullDim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

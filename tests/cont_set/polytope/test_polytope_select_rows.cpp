@@ -3,12 +3,15 @@
 // Rows of the square kept in a new order, none kept (R^n), equality rows of a batch, and the
 // empty flag, which stays only if every row is kept. The stated property: the kept rows hold
 // every point of P.
-//
-// CORA.cpp only: tests CORALean's HPolytope.restrict
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: tests CORALean's HPolytope.restrict
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -16,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -4,23 +4,30 @@
 // directions and takes the support function of the set along each as the offset, so the result
 // contains the set (a direction without bound drops its row). Not a batch.
 //
-// Syntax:   Pres = P.reduce(order, "rand");   Pres = P.reduce(order, "rand", &rng);
-// Inputs:   order - a positive integer: the number of rows is 2 * order * n
+// Syntax:
+//           Pres = P.reduce(order, "rand");   Pres = P.reduce(order, "rand", &rng);
+//
+// Inputs:
+//           order - a positive integer: the number of rows is 2 * order * n
 //           method - "rand"
 //           rng - draws the directions (default: a generator of the seed 0)
-// Outputs:  Pres - a polytope with at most 2 * order * n rows that contains P
-// See also: Polytope::compact, Polytope::support_function
 //
-// CORA: contSet/@polytope/reduce.m
-// CORA authors: Mark Wetzlinger
+// Outputs:
+//           Pres - a polytope with at most 2 * order * n rows that contains P
+//
+// See also: Polytope::compact, Polytope::support_function
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polytope/reduce.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
 
 namespace cora {
 

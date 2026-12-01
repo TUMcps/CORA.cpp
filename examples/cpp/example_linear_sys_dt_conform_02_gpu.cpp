@@ -5,14 +5,20 @@
 // the optimal value with respect to the parameters of the model. Prints a note and returns if the
 // machine has no CUDA device.
 //
-// Syntax:   build/examples/cpp/example_linear_sys_dt_conform_02_gpu
-// Outputs:  where the data lives, the cost, its gradient by the parameters, the time
-// See also: example_linear_sys_dt_conform_01_pedestrian
+// Syntax:
+//           build/examples/cpp/example_linear_sys_dt_conform_02_gpu
 //
+// Outputs:
+//           where the data lives, the cost, its gradient by the parameters, the time
+//
+// See also: example_linear_sys_dt_conform_01_pedestrian
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/global/backend/torch.h"
@@ -23,8 +29,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

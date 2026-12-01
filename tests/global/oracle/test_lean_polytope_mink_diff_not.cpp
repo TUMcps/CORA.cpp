@@ -5,13 +5,16 @@
 // minkDiff of a box takes the offsets lowered by the support function of the box, in the order of
 // CORA's d'c + |d|'r (`polytope.minkDiffCora`); not shifts the opposite halfspace by eps, which is
 // CORA.cpp's machine epsilon 2^-52 (`polytope.not`). Both are bit for bit at dtype nearest.
-//
-// ORACLE: contSet/@polytope/minkDiff.m
-// ORACLE: contSet/@polytope/not.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       21-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@polytope/minkDiff.m
+// ORACLE: contSet/@polytope/not.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/oracle/polytope.h"
@@ -21,8 +24,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

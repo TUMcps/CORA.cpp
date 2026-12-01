@@ -7,15 +7,18 @@
 // promise equal bits across batch sizes: MKL and cuBLAS take another kernel for one row (a
 // matrix-vector product) than for three, which sums the products of a step in another order, a
 // few ulps of each output; over the six steps 64 eps bounds it.
-//
-// CORA: contDynamics/@linearARX/linearARX.m
-// CORA: contDynamics/@linearARX/simulate.m
-// PROPERTY: contDynamics/@linearARX/simulate.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@linearARX/linearARX.m
+// CORA: contDynamics/@linearARX/simulate.m
+// PROPERTY: contDynamics/@linearARX/simulate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_arx/arx_testing.h"
 
@@ -23,8 +26,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

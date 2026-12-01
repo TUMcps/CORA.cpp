@@ -7,27 +7,36 @@
 // mat_exp. Points and directions given to or returned by the operations are (..., n), N points
 // (..., N, n), as for every set. Immutable. Not the competition's zonotope.
 //
-// Syntax:     Zonotope Z(c, G);   Zonotope A = Zonotope::matrix(C, G);
-//             Zonotope Z = Zonotope::generate_random(rng);
-// Operators:  M * Z and matmul(M, Z) (NumPy's M @ x for every point x), Z * M and matmul(Z, M),
-//             A * B and matmul(A, B) of a matrix zonotope A, s * Z, Z + Z2 and Z + I (plus),
-//             Z + v, Z - v, -Z
-// Operations: one file each in src/cont_set/zonotope/, named as CORA's @zonotope; the constructor
-//             checks its input (zonotope.cpp)
-// See also:   cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
+// Syntax:
+//           Zonotope Z(c, G);   Zonotope A = Zonotope::matrix(C, G);
+//           Zonotope Z = Zonotope::generate_random(rng);
 //
-// CORA: contSet/@zonotope/zonotope.m
-// CORA: contSet/@zonotope/dim.m
-// CORA: contSet/@zonotope/generators.m
-// CORA: matrixSet/@matZonotope/matZonotope.m
-// CORA: matrixSet/@matZonotope/numgens.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
+// Operators:
+//           M * Z and matmul(M, Z) (NumPy's M @ x for every point x), Z * M and matmul(Z, M),
+//           A * B and matmul(A, B) of a matrix zonotope A, s * Z, Z + Z2 and Z + I (plus),
+//           Z + v, Z - v, -Z
+//
+// Operations:
+//           one file each in src/cont_set/zonotope/, named as CORA's @zonotope; the constructor
+//           checks its input (zonotope.cpp)
+//
+// See also: cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@zonotope/zonotope.m
+// CORA: contSet/@zonotope/dim.m
+// CORA: contSet/@zonotope/generators.m
+// CORA: matrixSet/@matZonotope/matZonotope.m
+// CORA: matrixSet/@matZonotope/numgens.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
@@ -38,8 +47,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -10,7 +10,7 @@
 // Everything is an ordinary tensor expression, so autograd differentiates the operations
 // with respect to a set whose `c`, `G`, `lo` or `hi` requires a gradient — on either
 // device, and without a second implementation.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   ---
@@ -18,14 +18,14 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/rng.h"
 
 #include <torch/torch.h>
 
 #include <cstddef>
 #include <cstdint>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::comp::tb {
 

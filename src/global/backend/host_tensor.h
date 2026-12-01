@@ -7,9 +7,11 @@
 // The eigen backend derives from it and replaces the products, sums and the matrix exponential by
 // Eigen's. The file is compiled with -ffp-contract=off (CMakeLists.txt): no product joins a sum.
 //
-// Syntax:   auto t = HostTensor<double>::make(shape, backend_id::lean);
-// See also: host_tensor.cpp, eigen.cpp, lean.cpp, cora/global/backend/host.h
+// Syntax:
+//           auto t = HostTensor<double>::make(shape, backend_id::lean);
 //
+// See also: host_tensor.cpp, eigen.cpp, lean.cpp, cora/global/backend/host.h
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
@@ -17,14 +19,14 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/backend/host.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/threads.h"
 
 #include <memory>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::host {
 

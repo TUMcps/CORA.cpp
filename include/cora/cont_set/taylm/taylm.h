@@ -10,26 +10,34 @@
 // but the dependency on the variables is lost there). Not ported: the optimisation methods bnb,
 // bernstein and linQuad, sin/cos/exp/log expansions, plot, subsref and the matrix functions.
 //
-// Syntax:     auto x = Taylm::from_interval(I);   Taylm f = Taylm::evaluate(expr, x);
-//             auto [lo, hi] = f.bounds();   Interval r = f.interval();
-// Operations: plus, minus, uminus, times, power, interval, evaluate (one file each in
-//             src/cont_set/taylm/); the factories check their input (taylm.cpp)
-// See also:   cora/global/expr.h, cora/cont_set/interval/interval.h
+// Syntax:
+//           auto x = Taylm::from_interval(I);   Taylm f = Taylm::evaluate(expr, x);
+//           auto [lo, hi] = f.bounds();   Interval r = f.interval();
+//
+// Operations:
+//           plus, minus, uminus, times, power, interval, evaluate (one file each in
+//           src/cont_set/taylm/); the factories check their input (taylm.cpp)
+//
+// See also: cora/global/expr.h, cora/cont_set/interval/interval.h
+//
 // References:
 //    [1] K. Makino, M. Berz. "Taylor models and other validated functional inclusion methods",
 //        International Journal of Pure and Applied Mathematics, 2003.
 //    [2] M. Althoff, D. Grebenyuk, N. Kochdumper. "Implementation of Taylor models in CORA 2018",
 //        ARCH18.
-//
-// CORA: contSet/@taylm/taylm.m
-// CORA: contSet/@taylm/dim.m
-// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+// CORA: contSet/@taylm/taylm.m
+// CORA: contSet/@taylm/dim.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -38,8 +46,6 @@
 #include <array>
 #include <map>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

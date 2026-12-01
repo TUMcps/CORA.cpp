@@ -1,20 +1,21 @@
 // test_zono_bundle_quad_map - ZonoBundle::quad_map: the quadratic map of a bundle
-//
-// CORA: contSet/@zonoBundle/quadMap.m
-// PROPERTY: contSet/@zonoBundle/quadMap.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonoBundle/quadMap.m
+// PROPERTY: contSet/@zonoBundle/quadMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "zono_bundle_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

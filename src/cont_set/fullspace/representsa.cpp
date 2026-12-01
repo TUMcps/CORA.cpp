@@ -5,25 +5,32 @@
 // and "parallelotope", true for the others. The converted set (CORA's second output) is not
 // returned: use the conversions.
 //
-// Syntax:   bool res = F.representsa(type);   bool res = F.representsa(type, tol);
-// Inputs:   type - CORA's name of a set type ("origin", "point", "emptySet", "capsule", ...)
-//           tol - checked and relaxes nothing; default: the repository tolerance
-// Outputs:  res - true for "interval", "convexSet" and "fullspace", false for every other type
-// See also: EmptySet::representsa, Interval::representsa
+// Syntax:
+//           bool res = F.representsa(type);   bool res = F.representsa(type, tol);
 //
-// CORA: contSet/@fullspace/representsa_.m
-// CORA: contSet/@contSet/representsa.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           type - CORA's name of a set type ("origin", "point", "emptySet", "capsule", ...)
+//           tol - checked and relaxes nothing; default: the repository tolerance
+//
+// Outputs:
+//           res - true for "interval", "convexSet" and "fullspace", false for every other type
+//
+// See also: EmptySet::representsa, Interval::representsa
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@fullspace/representsa_.m
+// CORA: contSet/@contSet/representsa.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/fullspace/fullspace.h"
 
 #include "cont_set/cont_set/private/priv_set_type.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

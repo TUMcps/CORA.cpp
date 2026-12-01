@@ -1,12 +1,15 @@
 // test_zono_bundle_contains - ZonoBundle::contains: points, a zonotope, a box or a bundle
-//
-// CORA: contSet/@zonoBundle/contains_.m
-// PROPERTY: contSet/@zonoBundle/contains_.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
+// CORA: contSet/@zonoBundle/contains_.m
+// PROPERTY: contSet/@zonoBundle/contains_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/registry.h"
 #include "zono_bundle_testing.h"
@@ -14,8 +17,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

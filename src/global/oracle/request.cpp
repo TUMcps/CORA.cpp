@@ -1,12 +1,15 @@
 // request - the one place that builds an oracle request and reads its response
 //
 // See also: lean/oracle.h, lean/interval.h
-//
-// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/request.h"
 #include "cora/global/error.h"
@@ -15,8 +18,6 @@
 #include "cora/global/oracle/oracle.h"
 
 #include <sstream>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

@@ -3,21 +3,28 @@
 // CORA's empty set has a center without columns, which and_ and cartProd_ turn into a nonempty
 // set (docs/cora-differences.md)
 //
-// Syntax:   ConZonotope cz = ConZonotope::empty(n);
-// Inputs:   n - dimension, n >= 0 (default 0)
-// Outputs:  cz - the origin without generators and the constraint 0 = 1, which no factor satisfies
-// See also: ConZonotope::ConZonotope, EmptySet::empty
+// Syntax:
+//           ConZonotope cz = ConZonotope::empty(n);
 //
-// CORA: contSet/@conZonotope/empty.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           n - dimension, n >= 0 (default 0)
+//
+// Outputs:
+//           cz - the origin without generators and the constraint 0 = 1, which no factor satisfies
+//
+// See also: ConZonotope::ConZonotope, EmptySet::empty
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/con_zonotope/con_zonotope.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@conZonotope/empty.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
 
 namespace cora {
 

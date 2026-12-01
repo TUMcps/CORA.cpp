@@ -1,20 +1,28 @@
 // negation_normal_form - the formula with negations only at the comparisons
 //
-// Syntax:   res = phi.negation_normal_form();
-// Inputs:   none
-// Outputs:  res - the formula where ~ is pushed to the leaves; a negated comparison is the
-// comparison that fails See also: stl.h
+// Syntax:
+//           res = phi.negation_normal_form();
 //
-// CORA: specification/@stl/negationNormalForm.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           none
+//
+// Outputs:
+//           res - the formula where ~ is pushed to the leaves; a negated comparison is the
+//           comparison that fails
+//
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/specification/stl.h"
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/negationNormalForm.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/stl.h"
 
 namespace cora {
 

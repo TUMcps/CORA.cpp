@@ -1,22 +1,29 @@
 // plus - the Minkowski sum of the empty set with a set, as CORA's emptySet.plus
 //
-// Syntax:   EmptySet R = E.plus(S);   EmptySet R = E.plus(v);
-// Inputs:   S - a set of the dimension of E
-//           v - a point (..., n), a translation
-// Outputs:  R - the empty set
-// See also: intersect, Interval::plus
+// Syntax:
+//           EmptySet R = E.plus(S);   EmptySet R = E.plus(v);
 //
-// CORA: contSet/@emptySet/plus.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           S - a set of the dimension of E
+//           v - a point (..., n), a translation
+//
+// Outputs:
+//           R - the empty set
+//
+// See also: intersect, Interval::plus
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/empty_set/empty_set.h"
-#include "global/format.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@emptySet/plus.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/empty_set/empty_set.h"
+#include "global/format.h"
 
 namespace cora {
 

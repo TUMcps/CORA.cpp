@@ -2,23 +2,30 @@
 //
 // CORA has no emptySet.norm_; its norm catches the failure and returns -Inf for the empty set.
 //
-// Syntax:   Tensor v = static_cast<const ContSet &>(E).norm();
-// Inputs:   type, method - as ContSet::norm; neither changes the value
-// Outputs:  v - -Inf, a number (): the supremum of the norms over no point
-// See also: radius, Interval::norm
+// Syntax:
+//           Tensor v = static_cast<const ContSet &>(E).norm();
 //
-// CORA: contSet/@contSet/norm.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           type, method - as ContSet::norm; neither changes the value
+//
+// Outputs:
+//           v - -Inf, a number (): the supremum of the norms over no point
+//
+// See also: radius, Interval::norm
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@contSet/norm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/empty_set/empty_set.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

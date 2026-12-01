@@ -6,17 +6,26 @@
 // orthonormal basis (Gram-Schmidt as CORA's). The bundle is mapped by G T and shifted by c + G p.
 // Empty: ZonoBundle::empty. Not a batch.
 //
-// Syntax:   ZonoBundle bundle = cz.zono_bundle();
-// Inputs:   -
-// Outputs:  bundle - the same set
-// See also: zonotope, polytope, ZonoBundle::con_zonotope
+// Syntax:
+//           ZonoBundle bundle = cz.zono_bundle();
 //
-// CORA: contSet/@conZonotope/zonoBundle.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           bundle - the same set
+//
+// See also: zonotope, polytope, ZonoBundle::con_zonotope
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/zonoBundle.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cont_set/con_zonotope/private/priv.h"
@@ -24,8 +33,6 @@
 #include "global/blocks.h"
 #include "global/gram_schmidt.h"
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

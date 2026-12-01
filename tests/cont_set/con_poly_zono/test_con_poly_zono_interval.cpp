@@ -1,21 +1,22 @@
 // test_con_poly_zono_interval - the box, the zonotope and the polynomial part hold x0
-//
-// CORA: contSet/@conPolyZono/interval.m
-// CORA: contSet/@conPolyZono/zonotope.m
-// CORA: contSet/@conPolyZono/polyZonotope.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/interval.m
+// CORA: contSet/@conPolyZono/zonotope.m
+// CORA: contSet/@conPolyZono/polyZonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_poly_zono_testing.h"
 
 using namespace cora;
 using namespace test::cpz;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

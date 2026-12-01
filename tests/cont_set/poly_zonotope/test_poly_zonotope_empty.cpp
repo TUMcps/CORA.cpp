@@ -2,20 +2,21 @@
 //
 // A polynomial zonotope has no empty member here: empty(n) is Error::not_supported, a negative
 // dimension Error::wrong_value.
-//
-// CORA: contSet/@polyZonotope/empty.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polyZonotope/empty.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "poly_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

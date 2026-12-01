@@ -4,22 +4,29 @@
 // allowed, as in CORA, which refuses the operations that need a point of R^0
 // (Error::not_supported). A point p is the interval [p, p] wherever a set is an operand.
 //
-// Syntax:     Fullspace F(n);   Fullspace F = Fullspace::inf(n);   Set R = M * F;
-// Operations: inf, box, intersect, plus, convex_hull, contains, is_intersecting, isequal,
-//             is_bounded, is_full_dim, enclose_points, lift, project_high_dim, linear_map,
-//             complement, ball_radius, volume, representsa, generate_random, center, interval,
-//             support_function, rand_point, project, vertices, vertices_3d, display (one file
-//             each); the constructor checks its input (fullspace.cpp)
-// See also:   cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
+// Syntax:
+//           Fullspace F(n);   Fullspace F = Fullspace::inf(n);   Set R = M * F;
 //
-// CORA: contSet/@fullspace/fullspace.m
-// CORA authors: Mark Wetzlinger
+// Operations:
+//           inf, box, intersect, plus, convex_hull, contains, is_intersecting, isequal,
+//           is_bounded, is_full_dim, enclose_points, lift, project_high_dim, linear_map,
+//           complement, ball_radius, volume, representsa, generate_random, center, interval,
+//           support_function, rand_point, project, vertices, vertices_3d, display (one file
+//           each); the constructor checks its input (fullspace.cpp)
+//
+// See also: cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@fullspace/fullspace.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/dimension_set.h"
@@ -30,8 +37,6 @@
 #include <optional>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

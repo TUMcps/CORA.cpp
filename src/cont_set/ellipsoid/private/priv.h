@@ -2,10 +2,12 @@
 //
 // Not for callers of the class: the operations of the class use them.
 //
-// Syntax:   bool empty = priv_is_empty(E);   Tensor r = priv_rank(E.Q(), E.tol());
+// Syntax:
+//           bool empty = priv_is_empty(E);   Tensor r = priv_rank(E.Q(), E.tol());
 //           auto [T, D] = priv_simdiag(Q1, Q2, tol);
-// See also: ellipsoid.h
 //
+// See also: ellipsoid.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
@@ -13,11 +15,11 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

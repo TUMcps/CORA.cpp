@@ -3,23 +3,30 @@
 // The input matrix becomes the identity: x' = A x + u' with u' in B (U - c) and the constant
 // input B (c + u_vec), where c is the center of U. Reach works on this form.
 //
-// Syntax:   CanonicalForm cf = sys.canonical_form(U);   sys.canonical_form(U, u_vec);
-// Inputs:   U - input set (zonotope of the dimension m of the columns of B; needs B)
-//           u_vec - constant input per step (m, steps), default: zero
-// Outputs:  cf - sys (B = I, C unchanged), U (centered, in the state space), u (n, steps)
-// See also: is_canonical_form, one_step, reach
+// Syntax:
+//           CanonicalForm cf = sys.canonical_form(U);   sys.canonical_form(U, u_vec);
 //
-// CORA: contDynamics/@linearSys/canonicalForm.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           U - input set (zonotope of the dimension m of the columns of B; needs B)
+//           u_vec - constant input per step (m, steps), default: zero
+//
+// Outputs:
+//           cf - sys (B = I, C unchanged), U (centered, in the state space), u (n, steps)
+//
+// See also: is_canonical_form, one_step, reach
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
-#include "global/format.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/canonicalForm.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "global/format.h"
 
 namespace cora {
 

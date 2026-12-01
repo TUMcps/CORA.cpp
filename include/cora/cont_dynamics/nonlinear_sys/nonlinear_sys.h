@@ -7,21 +7,28 @@
 // the initial set; the decisions (which generators reduce keeps, how often the linearization
 // error is enlarged) are made on the values.
 //
-// Syntax:     NonlinearSys sys(f, n);  NonlinearSys sys(g, n, m);  (f(x) or g(x, u))
-//             ReachSet R = sys.reach({.initial_set = X0, .t_final = 1},
-//             alg::Linearization{.time_step = 0.01});
-// Operations: reach, init_reach and post (reach.cpp), linearize, simulate, simulate_random,
-//             identify (one file each); the constructor and the derivatives (nonlinear_sys.cpp)
-// See also:   cora/cont_dynamics/linear_sys/linear_sys.h, cora/global/expr.h
+// Syntax:
+//           NonlinearSys sys(f, n);  NonlinearSys sys(g, n, m);  (f(x) or g(x, u))
+//           ReachSet R = sys.reach({.initial_set = X0, .t_final = 1},
+//           alg::Linearization{.time_step = 0.01});
 //
-// CORA: contDynamics/@nonlinearSys/nonlinearSys.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// Operations:
+//           reach, init_reach and post (reach.cpp), linearize, simulate, simulate_random,
+//           identify (one file each); the constructor and the derivatives (nonlinear_sys.cpp)
+//
+// See also: cora/cont_dynamics/linear_sys/linear_sys.h, cora/global/expr.h
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@nonlinearSys/nonlinearSys.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
@@ -34,8 +41,6 @@
 #include <optional>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

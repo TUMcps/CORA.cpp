@@ -4,7 +4,7 @@
 # needs its runtime at the link); the ctest install/consumer.
 #
 #   cmake -DBUILD=build -DSOURCE=. -DGENERATOR=Ninja -DCXX=g++ -DCXX_FLAGS= -DCONFIG=Release -P install_test.cmake
-#
+
 # Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026
 # Last update:   ---

@@ -2,18 +2,20 @@
 //
 // intersection of two, against the CORALean oracle
 //
-// ORACLE: contSet/@polytope/polytope.m
-// ORACLE: contSet/@polytope/constraints.m
-//
 // The constructor of the halfspace form and its accessor constraints(), bit for bit, on the sets
 // the benchmarks build: the polytope of a box (reach-avoid specifications, hybrid guards) and the
 // rows that the intersection of two halfspace polytopes stacks. The facets of a vertex polytope
 // (CORALean's VPolytope.hPolytope, qhull in CORA) have no oracle op and are not compared.
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ORACLE: contSet/@polytope/polytope.m
+// ORACLE: contSet/@polytope/constraints.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/oracle/polytope.h"
@@ -22,8 +24,6 @@
 using namespace cora;
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

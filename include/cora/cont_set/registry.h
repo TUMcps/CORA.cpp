@@ -9,22 +9,29 @@
 // (Python subclasses) register their pairs at run time by class name; those are looked up only
 // when the table has no entry.
 //
-// Syntax:     Set S = plus(Z, I);   Set S = Set(Z) + Set(I);   bool b = contains(S1, S2, tol);
-//             bool same = (Set(Z) == Set(I));   for (const BinaryPair &p : binary_pairs()) ...
-// Operations: plus, intersect, unite, convex_hull, cart_prod, contains, is_intersecting, isequal,
-//             eq, ne (one file each in src/cont_set/cont_set/); the table is
-//             src/cont_set/registry.cpp. The unchecked forms (CORA's and_, contains_,
-//             isIntersecting_) are detail::intersect_impl, contains_impl, is_intersecting_impl
-// See also:   cont_set/set.h, cont_set/cont_set.h
+// Syntax:
+//           Set S = plus(Z, I);   Set S = Set(Z) + Set(I);   bool b = contains(S1, S2, tol);
+//           bool same = (Set(Z) == Set(I));   for (const BinaryPair &p : binary_pairs()) ...
 //
-// CORA: contSet/@contSet/reorder.m
-// CORA authors: Mark Wetzlinger
+// Operations:
+//           plus, intersect, unite, convex_hull, cart_prod, contains, is_intersecting, isequal,
+//           eq, ne (one file each in src/cont_set/cont_set/); the table is
+//           src/cont_set/registry.cpp. The unchecked forms (CORA's and_, contains_,
+//           isIntersecting_) are detail::intersect_impl, contains_impl, is_intersecting_impl
+//
+// See also: cont_set/set.h, cont_set/cont_set.h
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   03-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@contSet/reorder.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/set.h"
 #include "cora/global/tensor/tolerance.h"
@@ -33,8 +40,6 @@
 #include <optional>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -6,23 +6,30 @@
 // of STLInterval fixes them, and every operation follows that definition (which keeps the lower
 // bound at least zero, as CORA's operations clamp it).
 //
-// Syntax:     StlInterval I(0, 2);   StlInterval(0, 2, false, true);   (open at 0, closed at 2)
-//             StlInterval();   (empty)   StlInterval(1);   (the point [1, 1])
-// Operations: and_, plus, minus, minkowski_difference, left_closure, right_closure, to_left,
-//             to_right (one file each in src/specification/stl_interval/), infimum, supremum, dim,
-//             interval, contains, isequal, representsa
-// See also: specification/specification.h
+// Syntax:
+//           StlInterval I(0, 2);   StlInterval(0, 2, false, true);   (open at 0, closed at 2)
+//           StlInterval();   (empty)   StlInterval(1);   (the point [1, 1])
 //
-// CORA: specification/@stlInterval/stlInterval.m
-// CORA: specification/@stlInterval/dim.m
-// CORA: specification/@stlInterval/isemptyobject.m
-// CORA authors: Florian Lercher
+// Operations:
+//           and_, plus, minus, minkowski_difference, left_closure, right_closure, to_left,
+//           to_right (one file each in src/specification/stl_interval/), infimum, supremum, dim,
+//           interval, contains, isequal, representsa
+//
+// See also: specification/specification.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Florian Lercher
+// CORA: specification/@stlInterval/stlInterval.m
+// CORA: specification/@stlInterval/dim.m
+// CORA: specification/@stlInterval/isemptyobject.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/tensor/tolerance.h"
@@ -30,8 +37,6 @@
 #include <iosfwd>
 #include <limits>
 #include <string>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

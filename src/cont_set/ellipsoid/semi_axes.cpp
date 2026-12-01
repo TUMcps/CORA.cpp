@@ -3,23 +3,30 @@
 // The square roots of the i largest eigenvalues of Q, descending, for the shape matrix Q of the
 // ellipsoid; the empty ellipsoid has none.
 //
-// Syntax:   r = E.semi_axes();   r = E.semi_axes(i);
-// Inputs:   i - how many axes, 1..dim (default 1)
-// Outputs:  r - the lengths, (..., i); (0) for the empty ellipsoid
-// See also: ball_radius, volume, norm
+// Syntax:
+//           r = E.semi_axes();   r = E.semi_axes(i);
 //
-// CORA: contSet/@ellipsoid/radius.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           i - how many axes, 1..dim (default 1)
+//
+// Outputs:
+//           r - the lengths, (..., i); (0) for the empty ellipsoid
+//
+// See also: ball_radius, volume, norm
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/radius.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

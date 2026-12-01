@@ -1,19 +1,20 @@
 // test_zono_bundle_rand_point - ZonoBundle::rand_point: random points of a bundle
-//
-// CORA: contSet/@zonoBundle/randPoint_.m
-// PROPERTY: contSet/@zonoBundle/randPoint_.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/randPoint_.m
+// PROPERTY: contSet/@zonoBundle/randPoint_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "zono_bundle_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

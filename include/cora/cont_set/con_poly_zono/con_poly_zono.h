@@ -7,24 +7,32 @@
 // CORALean's float definitions in its order of operations, so the lean backend matches the oracle
 // bit for bit; no merge happens unless an operation says so (compact, reduce).
 //
-// Syntax:     ConPolyZono cPZ(c, G, E, A, b, EC, GI, id);   ConPolyZono cPZ(poly, cons);
-//             ConPolyZono cPZ(Z);   ConPolyZono cPZ(poly);   ConPolyZono cPZ(cz);   ConPolyZono
-//             cPZ(I);
-// Operations: one file each in src/cont_set/con_poly_zono/, named as CORA's @conPolyZono
-// See also:   poly_zonotope/poly_zonotope.h, poly_level_set/poly_level_set.h
+// Syntax:
+//           ConPolyZono cPZ(c, G, E, A, b, EC, GI, id);   ConPolyZono cPZ(poly, cons);
+//           ConPolyZono cPZ(Z);   ConPolyZono cPZ(poly);   ConPolyZono cPZ(cz);   ConPolyZono
+//           cPZ(I);
+//
+// Operations:
+//           one file each in src/cont_set/con_poly_zono/, named as CORA's @conPolyZono
+//
+// See also: poly_zonotope/poly_zonotope.h, poly_level_set/poly_level_set.h
+//
 // References:
 //    [1] N. Kochdumper, M. Althoff. "Constrained polynomial zonotopes", Acta Informatica, 2023.
-//
-// CORA: contSet/@conPolyZono/conPolyZono.m
-// CORA: contSet/@conPolyZono/dim.m
-// CORA: contSet/@conPolyZono/center.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/conPolyZono.m
+// CORA: contSet/@conPolyZono/dim.m
+// CORA: contSet/@conPolyZono/center.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/cont_set.h"
@@ -39,8 +47,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

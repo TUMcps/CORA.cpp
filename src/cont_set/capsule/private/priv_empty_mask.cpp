@@ -1,19 +1,26 @@
 // priv_empty_mask - which capsules of a batch are empty
 //
-// Syntax:   Tensor empty = priv_empty_mask(C);
-// Inputs:   C - capsule of the batch shape (...)
-// Outputs:  empty - 1 for the members flagged in C.empty_mask(), else 0, as (..., 1, 1)
-// See also: Capsule::empty, Capsule::is_empty
+// Syntax:
+//           Tensor empty = priv_empty_mask(C);
 //
-// CORA.cpp only: MATLAB marks the empty capsule by a center without columns; here it is the mask
+// Inputs:
+//           C - capsule of the batch shape (...)
+//
+// Outputs:
+//           empty - 1 for the members flagged in C.empty_mask(), else 0, as (..., 1, 1)
+//
+// See also: Capsule::empty, Capsule::is_empty
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
-#include "cont_set/capsule/private/priv.h"
+// CORA.cpp only: MATLAB marks the empty capsule by a center without columns; here it is the mask
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/capsule/private/priv.h"
 
 namespace cora {
 

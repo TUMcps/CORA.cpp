@@ -3,23 +3,30 @@
 // M Q M' (symmetrized) and M q: exact. The empty ellipsoid stays empty, with the rows of M as its
 // dimension.
 //
-// Syntax:   Eres = E.linear_map(M);
-// Inputs:   M - matrix (..., m, n)
-// Outputs:  Eres - the ellipsoid M E
-// See also: project, Zonotope::linear_map
+// Syntax:
+//           Eres = E.linear_map(M);
 //
-// CORA: contSet/@ellipsoid/mtimes.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           M - matrix (..., m, n)
+//
+// Outputs:
+//           Eres - the ellipsoid M E
+//
+// See also: project, Zonotope::linear_map
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/mtimes.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

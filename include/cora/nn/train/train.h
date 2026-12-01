@@ -5,32 +5,40 @@
 // into fit() (trainer.h), and returns a new network and the losses; the network given is not
 // changed. The losses of the methods (loss.h) and fit() are usable on their own. Needs the torch
 // backend and a dense chain; a build without libtorch, or another backend, is the error
-// CORA:notSupported.
 //
-// Syntax:   TrainResult r = train(nn, x, t, val_x, val_t, SetOptions{...}, TrainOptions{});
-// Inputs:   nn - a dense chain, x, t - the training inputs and targets (N, in), (N, out) on the
+// Syntax:
+//           TrainResult r = train(nn, x, t, val_x, val_t, SetOptions{...}, TrainOptions{});
+//
+// Inputs:
+//           nn - a dense chain, x, t - the training inputs and targets (N, in), (N, out) on the
 //           torch backend, val_x, val_t - the validation data (may be undefined), method - one of
 //           the method options, options - the trainer's
-// Outputs:  r.network - the trained network (the dtype and device of nn), r.loss - TrainHistory
-// See also: cora/nn/train/options.h, cora/nn/train/loss.h, cora/nn/train/trainer.h
-// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
 //
-// CORA: nn/@neuralNetwork/train.m
-// CORA authors: Lukas Koller
+// Outputs:
+//           r.network - the trained network (the dtype and device of nn), r.loss - TrainHistory
+//
+// See also: cora/nn/train/options.h, cora/nn/train/loss.h, cora/nn/train/trainer.h
+//
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Lukas Koller
+// CORA:notSupported.
+// CORA: nn/@neuralNetwork/train.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/train/options.h"
 
 #include <ostream>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

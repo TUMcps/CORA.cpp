@@ -1,12 +1,5 @@
 // test_lean_nn_info - the input order and the structure of a dense chain against CORALean
 //
-// ORACLE: nn/@neuralNetwork/getInputNeuronOrder.m
-// ORACLE: nn/@neuralNetwork/getNumNeurons.m
-// ORACLE: nn/@neuralNetwork/getNumParams.m
-// ORACLE: nn/@neuralNetwork/getRefinableLayers.m
-// ORACLE: nn/@neuralNetwork/getOrderPattern.m
-// ORACLE: nn/@neuralNetwork/prepareForZonoBatchEval.m
-//
 // CORA.cpp against the oracle, exactly: input_neuron_order in-order and along the snake of (1, H,
 // W) and (C, H, W) images and without a size, and by the sensitivity at random points (the least
 // mean |J| first; the oracle ranks by the sum, the same order unless two sums round to one mean,
@@ -15,11 +8,20 @@
 // and prepareForZonoBatchEval's generators, from the batch net of CORA.cpp's verify
 // (priv_batch_net, or the ZonoNet at inf input generators): the count and each activation layer's
 // error columns.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: nn/@neuralNetwork/getInputNeuronOrder.m
+// ORACLE: nn/@neuralNetwork/getNumNeurons.m
+// ORACLE: nn/@neuralNetwork/getNumParams.m
+// ORACLE: nn/@neuralNetwork/getRefinableLayers.m
+// ORACLE: nn/@neuralNetwork/getOrderPattern.m
+// ORACLE: nn/@neuralNetwork/prepareForZonoBatchEval.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/neural_network.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -36,8 +38,6 @@ using namespace cora;
 
 namespace oracle = test::oracle;
 using Layer = NeuralNetwork::Layer;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

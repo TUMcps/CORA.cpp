@@ -6,26 +6,33 @@
 // the coefficient corrCoeffLowTight, and the remainder past the last order bounded through the
 // powers-of-two scales of MatExp.balanceScalesFloat. Bit for bit at nearest.
 //
-// Syntax:   VerifyPowers P(A_rows, n);   auto F = priv_verify_correction_state(P, s, dt);
-// Inputs:   A - row-major (n, n) system matrix
+// Syntax:
+//           VerifyPowers P(A_rows, n);   auto F = priv_verify_correction_state(P, s, dt);
+//
+// Inputs:
+//           A - row-major (n, n) system matrix
 //           s - positive scales
 //           dt - step size
-// Outputs:  the order the sum stopped at and the bounds of the interval matrix, empty if none
-// See also: priv_verify_ra_support_function.cpp
 //
-// CORA.cpp only: the float definitions of CORALean's MatExp.verifyCorrection*Float.
+// Outputs:
+//           the order the sum stopped at and the bounds of the interval matrix, empty if none
+//
+// See also: priv_verify_ra_support_function.cpp
+
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the float definitions of CORALean's MatExp.verifyCorrection*Float.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include <cstdint>
 #include <optional>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

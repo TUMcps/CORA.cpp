@@ -6,14 +6,20 @@
 // "opt"; the fits are compared with the truth at the states of fresh runs. With --long the runs are
 // longer and there are more.
 //
-// Syntax:   build/examples/cpp/example_nonlinear_sys_dt_identify_01 [--long]
-// Outputs:  the largest one-step error of each fit on fresh runs, the time of each fit
-// See also: example_linear_sys_dt_identify_01, example_linear_arx_01
+// Syntax:
+//           build/examples/cpp/example_nonlinear_sys_dt_identify_01 [--long]
 //
+// Outputs:
+//           the largest one-step error of each fit on fresh runs, the time of each fit
+//
+// See also: example_linear_sys_dt_identify_01, example_linear_arx_01
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
@@ -27,8 +33,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

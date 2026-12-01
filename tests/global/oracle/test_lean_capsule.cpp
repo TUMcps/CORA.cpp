@@ -9,7 +9,12 @@
 // coordinate) where CORA.cpp computes the least distance of the axes, so the oracle's answer may
 // not contradict CORA.cpp's (no bit-exact test exists). k is the number of Newton steps of
 // CORALean's roots.
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       04-November-2026
+// Last update:   19-November-2026
+// Reviewed:      ---
+
 // ORACLE: contSet/@capsule/center.m
 // ORACLE: contSet/@capsule/contains_.m
 // ORACLE: contSet/@capsule/convHull_.m
@@ -31,10 +36,8 @@
 // ORACLE: contSet/@capsule/reduce.m
 // ORACLE: contSet/@capsule/representsa_.m
 // ORACLE: contSet/@capsule/zonotope.m
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       04-November-2026
-// Last update:   19-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/global/oracle/capsule.h"
@@ -45,8 +48,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

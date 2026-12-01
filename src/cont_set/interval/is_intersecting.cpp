@@ -4,27 +4,34 @@
 // all members do. Every entry of an interval matrix counts (CORA tests only the first max(rows,
 // columns)).
 //
-// Syntax:   bool b = I.is_intersecting(I2);   bool b = I.is_intersecting(I2, tol);
+// Syntax:
+//           bool b = I.is_intersecting(I2);   bool b = I.is_intersecting(I2, tol);
 //           bool b = I.is_intersecting(p, tol);
-// Inputs:   I2 - interval of the dimension of I
+//
+// Inputs:
+//           I2 - interval of the dimension of I
 //           p - a point (..., n)
 //           tol - how far apart the bounds may be (as within_tol); default: the repository one
-// Outputs:  b - true if in every coordinate the bounds overlap up to tol
-// See also: contains, intersect
 //
-// CORA: contSet/@interval/isIntersecting_.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+// Outputs:
+//           b - true if in every coordinate the bounds overlap up to tol
+//
+// See also: contains, intersect
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contSet/@interval/isIntersecting_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/private/priv_present.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

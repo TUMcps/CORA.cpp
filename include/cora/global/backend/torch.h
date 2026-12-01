@@ -5,10 +5,12 @@
 // backend or wrapped tensor (from_torch) turns it off, and a torch backend made later sets it to
 // its option tf32 (spec ",tf32"), so an attack's float32 point holds in ONNX Runtime.
 //
-// Syntax:   BackendScope scope("torch");   Tensor t = from_torch(x);
+// Syntax:
+//           BackendScope scope("torch");   Tensor t = from_torch(x);
 //           torch::Tensor x = to_torch(t);
-// See also: tensor.h, eigen.h
 //
+// See also: tensor.h, eigen.h
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   23-November-2026
@@ -16,11 +18,11 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/tensor/tensor.h"
 
 #include <torch/torch.h>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

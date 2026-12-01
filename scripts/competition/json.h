@@ -2,7 +2,7 @@
 //
 // Every instance is a flat object of strings and numbers, so a scanner for one key at a
 // time is all this needs — and it keeps the tool to Eigen and GLPK.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   ---
@@ -10,10 +10,10 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include <optional>
 #include <string>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::comp {
 

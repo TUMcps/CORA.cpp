@@ -7,24 +7,33 @@
 // scalar results (batch...). An empty member is flagged in empty_mask(), its bounds keep n.
 // Immutable: every operation returns a new interval.
 //
-// Syntax:     Interval I(inf, sup);   Interval A = Interval::matrix(inf, sup);
-//             Interval A = Interval::from_center_delta(C, D);
-// Operators:  I + I2, I + v, I + s, I - I2, I - v, v - I, -I, +I, s * I, M * I, I * M, I * I2
-//             (matmul), I / s, I <= I2, I < I2, as in CORA
-// Operations: one file each in src/cont_set/interval/, named as CORA's; the constructor checks its
-//             input (interval.cpp)
-// See also:   cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
+// Syntax:
+//           Interval I(inf, sup);   Interval A = Interval::matrix(inf, sup);
+//           Interval A = Interval::from_center_delta(C, D);
 //
-// CORA: contSet/@interval/interval.m
-// CORA: matrixSet/@intervalMatrix/intervalMatrix.m
-// CORA: matrixSet/@intervalMatrix/interval.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// Operators:
+//           I + I2, I + v, I + s, I - I2, I - v, v - I, -I, +I, s * I, M * I, I * M, I * I2
+//           (matmul), I / s, I <= I2, I < I2, as in CORA
+//
+// Operations:
+//           one file each in src/cont_set/interval/, named as CORA's; the constructor checks its
+//           input (interval.cpp)
+//
+// See also: cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@interval/interval.m
+// CORA: matrixSet/@intervalMatrix/intervalMatrix.m
+// CORA: matrixSet/@intervalMatrix/interval.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/mask.h"
@@ -37,8 +46,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

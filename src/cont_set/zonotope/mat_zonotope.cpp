@@ -2,21 +2,28 @@
 //
 // The center is the (n, 1) matrix, each generator the (n, 1) matrix of a column of G.
 //
-// Syntax:   Zonotope M = Z.mat_zonotope();
-// Inputs:   -
-// Outputs:  M - the same set of n x 1 matrices
-// See also: stacked, Zonotope::matrix
+// Syntax:
+//           Zonotope M = Z.mat_zonotope();
 //
-// CORA: contSet/@zonotope/matZonotope.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           -
+//
+// Outputs:
+//           M - the same set of n x 1 matrices
+//
+// See also: stacked, Zonotope::matrix
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/zonotope/zonotope.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@zonotope/matZonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zonotope/zonotope.h"
 
 namespace cora {
 

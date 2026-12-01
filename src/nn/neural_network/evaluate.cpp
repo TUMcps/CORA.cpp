@@ -12,13 +12,20 @@
 // (test_lean_nn_evaluate). evaluate_with_input carries the input rows along. All neurons go at
 // once by tensor operations; a layer of order above 1 goes neuron by neuron (priv_poly_layer.cpp).
 //
-// Syntax:   y = nn.evaluate(x);   Y = nn.evaluate(X);   XY = nn.evaluate_with_input(X);
-// Inputs:   x - points, one per row (N, in)
+// Syntax:
+//           y = nn.evaluate(x);   Y = nn.evaluate(X);   XY = nn.evaluate_with_input(X);
+//
+// Inputs:
+//           x - points, one per row (N, in)
 //           X - a zonotope or polynomial zonotope of dimension in (a zonotope may be a batch)
-// Outputs:  y - the outputs, one per row (N, out)
+//
+// Outputs:
+//           y - the outputs, one per row (N, out)
 //           Y - a zonotope that contains the outputs of all points of X
 //           XY - the set of the pairs (x, N(x)), dimension in + out
+//
 // See also: cora/nn/neural_network/neural_network.h, Zonotope::interval
+//
 // References:
 //    [1] N. Kochdumper, C. Schilling, M. Althoff, S. Bak. "Open- and closed-loop neural network
 //        verification using polynomial zonotopes", NFM 2023 (arXiv:2207.02715).
@@ -32,7 +39,13 @@
 //        TMLR 2025 (arXiv:2401.14961).
 //    [6] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
-//
+
+// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       02-November-2026
+// Last update:   23-November-2026
+// Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Sebastian Sigl, Lukas Koller
 // CORA: nn/@neuralNetwork/evaluate.m
 // CORA: nn/@neuralNetwork/evaluate_.m
 // CORA: nn/layers/nonlinear/nnReLULayer.m
@@ -45,11 +58,8 @@
 // CORA.cpp only: exp and the reciprocal 1 / max(x, 1), a softmax's parts (no CORA layer)
 // CORA: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotope.m
 // CORA: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
-// CORA authors: Tobias Ladner, Sebastian Sigl, Lukas Koller
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       02-November-2026
-// Last update:   23-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tolerance.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -59,8 +69,6 @@
 #include <algorithm>
 #include <numbers>
 #include <tuple>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

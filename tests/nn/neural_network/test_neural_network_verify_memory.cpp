@@ -6,12 +6,15 @@
 // verify answers, every back-off is counted, and an "unsat" holds every sample. Budgets of one
 // byte answer soundly too, and a bounding, an attack or a prepare that runs out of memory leaves
 // the verdict open (verify's last resort). The same on a GPU, where the budgets come from it.
-//
-// CORA.cpp only: CORA's verify catches out of memory around a batch alone
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: CORA's verify catches out of memory around a batch alone
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
@@ -26,8 +29,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

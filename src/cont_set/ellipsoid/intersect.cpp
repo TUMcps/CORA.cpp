@@ -6,27 +6,35 @@
 // points (the SDP-based outer and inner approximations, and the polytope and hyperplane cases) is
 // Error::not_supported.
 //
-// Syntax:   Ellipsoid R = E.intersect(p);   Ellipsoid R = E.intersect(S, method);
-// Inputs:   p - a point (n)
+// Syntax:
+//           Ellipsoid R = E.intersect(p);   Ellipsoid R = E.intersect(S, method);
+//
+// Inputs:
+//           p - a point (n)
 //           S - an ellipsoid
 //           method - "outer" (default) or "inner"
-// Outputs:  R - the point as an ellipsoid (Q = 0) if the ellipsoid contains it, else the empty one
+//
+// Outputs:
+//           R - the point as an ellipsoid (Q = 0) if the ellipsoid contains it, else the empty one
+//
 // See also: contains, Zonotope::intersect
+//
 // References:
 //    [1] A. Kurzhanski et al. "Ellipsoidal Toolbox manual", EECS Technical Report
 //        UCB/EECS-2006-46, 2006.
-//
-// CORA: contSet/@ellipsoid/and_.m
-// CORA authors: Victor Gassmann
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/ellipsoid/private/priv.h"
-#include "global/format.h"
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/and_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/ellipsoid/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

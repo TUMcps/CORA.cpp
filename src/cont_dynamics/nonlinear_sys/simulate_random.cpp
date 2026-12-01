@@ -1,23 +1,30 @@
 // simulate_random - simulations from random start points, as CORA's simulateRandom
 //
-// Syntax:   x = sys.simulate_random(problem, alg, points, rng);
-// Inputs:   problem - initial_set, input_set (a random constant input per trajectory), t_final
+// Syntax:
+//           x = sys.simulate_random(problem, alg, points, rng);
+//
+// Inputs:
+//           problem - initial_set, input_set (a random constant input per trajectory), t_final
 //           alg - alg::RungeKutta4
 //           points - number of trajectories
 //           rng - random numbers (seedable)
-// Outputs:  x - as simulate, from `points` random points of the initial set
-// See also: simulate, ContSet::rand_point
 //
-// CORA: contDynamics/@contDynamics/simulateRandom.m
-// CORA authors: Matthias Althoff
+// Outputs:
+//           x - as simulate, from `points` random points of the initial set
+//
+// See also: simulate, ContSet::rand_point
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   09-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@contDynamics/simulateRandom.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 
 namespace cora {
 

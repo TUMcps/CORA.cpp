@@ -3,20 +3,21 @@
 // The oracle decides emptySet, point and origin of the stacked entries, with tol 0 only; a true
 // is certain. At dtype nearest the oracle answers emptySet true for a box with inf = sup (its
 // strict comparison is not strict there), so emptySet is compared on boxes of positive radius only.
-//
-// ORACLE: matrixSet/@intervalMatrix/representsa.m
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ORACLE: matrixSet/@intervalMatrix/representsa.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/interval_matrix_testing.h"
 #include "cora/cont_set/interval/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

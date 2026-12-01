@@ -1,7 +1,7 @@
 // hybrid_testing - what the tests of simulate and identify share
 //
 // The bouncing ball, CORA's room heating, and exact runs of the ball.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
@@ -9,13 +9,13 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
 #include "testing.h"
 
 #include <cmath>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test::hybrid {
 

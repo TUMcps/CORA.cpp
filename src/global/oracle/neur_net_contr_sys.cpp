@@ -3,22 +3,29 @@
 // The plant goes as the tree of its expressions (its inputs u_0 ... the network's first, then the
 // external ones), the network as its layers; CORALean joins, steps and projects.
 //
-// Syntax:     lean::NeurNetContrSys loop(plant, layers, 1, dt);   loop.reach(X0, U, t_final, alg);
-// Inputs:     plant - the open-loop plant, layers - the network, controls - the inputs it drives
-// Outputs:    the state sets at the ends of the control periods
-// See also:   lean/nonlinear_sys.cpp, lean/neural_network.cpp
+// Syntax:
+//           lean::NeurNetContrSys loop(plant, layers, 1, dt);   loop.reach(X0, U, t_final, alg);
 //
-// CORA.cpp only: the oracle client of CORALean's neurNetContrSys.reach
+// Inputs:
+//           plant - the open-loop plant, layers - the network, controls - the inputs it drives
+//
+// Outputs:
+//           the state sets at the ends of the control periods
+//
+// See also: lean/nonlinear_sys.cpp, lean/neural_network.cpp
+
 // Authors:       Claude Sonnet 5.5
 // Written:       13-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the oracle client of CORALean's neurNetContrSys.reach
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/oracle/neur_net_contr_sys.h"
 
 #include <stdexcept>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

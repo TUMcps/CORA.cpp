@@ -1,12 +1,15 @@
 // test_zonotope_minnorm - zonotope minnorm: the distance from the center to the boundary
-//
-// CORA: contSet/@zonotope/minnorm.m
-// PROPERTY: contSet/@zonotope/minnorm.m
-// CORA authors: Victor Gassmann
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann
+// CORA: contSet/@zonotope/minnorm.m
+// PROPERTY: contSet/@zonotope/minnorm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -16,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

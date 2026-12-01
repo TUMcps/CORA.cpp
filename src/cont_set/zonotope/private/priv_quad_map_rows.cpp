@@ -3,24 +3,32 @@
 // The generators are the N halved squares, then the strictly lower triangle of M + M' in MATLAB's
 // order.
 //
-// Syntax:   QuadRow row = priv_quad_map_single_row(M, N);   Shape s = priv_batch_shape(like, 1, 3);
-// Inputs:   M - [c G]' Q [c G] (..., N+1, N+1) for N generators
-// Outputs:  row - the center (..., 1, 1) and the generators (..., 1, N + N(N+1)/2) of the output
+// Syntax:
+//           QuadRow row = priv_quad_map_single_row(M, N);   Shape s = priv_batch_shape(like, 1, 3);
+//
+// Inputs:
+//           M - [c G]' Q [c G] (..., N+1, N+1) for N generators
+//
+// Outputs:
+//           row - the center (..., 1, 1) and the generators (..., 1, N + N(N+1)/2) of the output
+//
 // See also: Zonotope::quad_map, ConZonotope::quad_map
+//
 // References:
 //    [1] M. Althoff, B. H. Krogh. "Avoiding geometric intersection operations in reachability
 //        analysis of hybrid systems", HSCC 2012.
-//
-// CORA: contSet/@zonotope/quadMap.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/zonotope/private/priv.h"
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contSet/@zonotope/quadMap.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zonotope/private/priv.h"
 
 namespace cora {
 

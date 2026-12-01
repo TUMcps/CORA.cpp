@@ -4,29 +4,37 @@
 // c_in - c_out = G_out beta with |[Gamma beta]|_inf (the largest absolute row sum) at most 1
 // (Sadraddini and Tedrake, CDC 2019, Thm. 3). The program minimizes that row sum.
 //
-// Syntax:   double scaling = priv_containment_sadraddini_tedrake(inner, outer);
-// Inputs:   inner, outer - zonotopes
-// Outputs:  scaling - the least row sum; at most 1 proves that inner is in outer
+// Syntax:
+//           double scaling = priv_containment_sadraddini_tedrake(inner, outer);
+//
+// Inputs:
+//           inner, outer - zonotopes
+//
+// Outputs:
+//           scaling - the least row sum; at most 1 proves that inner is in outer
+//
 // See also: priv_containment_vertex_enumeration
+//
 // References:
 //    [1] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
 //    [2] A. Kulmburg, L. Schaefer, M. Althoff. "Approximability of the containment problem for
 //        zonotopes and ellipsotopes", IEEE TAC, 2025.
-//
-// CORA: contSet/@zonotope/private/priv_zonotopeContainment_SadraddiniTedrake.m
-// CORA authors: Adrian Kulmburg
+
 // Authors:       Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Adrian Kulmburg
+// CORA: contSet/@zonotope/private/priv_zonotopeContainment_SadraddiniTedrake.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/global/linprog.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -4,26 +4,36 @@
 // drops the generators that are zero (CORA's removeRedundantExponents and the zero columns). A
 // zonotope or a box gives dependent generators with E = I.
 //
-// Syntax:   PolyZonotope pZ(c, G, GI, E, id);   PolyZonotope pZ(Z);   PolyZonotope pZ(I);
-// Inputs:   c - center (n)
+// Syntax:
+//           PolyZonotope pZ(c, G, GI, E, id);   PolyZonotope pZ(Z);   PolyZonotope pZ(I);
+//
+// Inputs:
+//           c - center (n)
 //           G - dependent generators (n, h)
 //           GI - independent generators (n, q)
 //           E - the exponents of the h generators over p factors
 //           id - the p identifiers
-// Outputs:  pZ - the polynomial zonotope
+//
+// Outputs:
+//           pZ - the polynomial zonotope
+//
 // See also: zonotope, exact_plus
+//
 // References:
 //    [1] N. Kochdumper, M. Althoff. "Sparse polynomial zonotopes: a novel set representation for
 //        reachability analysis", IEEE TAC, 2021.
-//
-// CORA: contSet/@polyZonotope/polyZonotope.m
-// CORA: contSet/@zonotope/polyZonotope.m
-// CORA: contSet/@interval/polyZonotope.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@polyZonotope/polyZonotope.m
+// CORA: contSet/@zonotope/polyZonotope.m
+// CORA: contSet/@interval/polyZonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cont_set/poly_zonotope/private/priv.h"
@@ -35,8 +45,6 @@
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

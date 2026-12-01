@@ -1,26 +1,33 @@
 // atan2 - the four-quadrant arctangent of two boxes, as CORA's interval.atan2
 //
-// Syntax:   Interval R = I.atan2(I2);
-// Inputs:   I2 - interval of the shape of I, the abscissae x (I holds the ordinates y)
-// Outputs:  R - the hull of atan2(y, x) at the four corners of the boxes, elementwise. As in CORA
-// it
-//           is an enclosure only where the box does not meet the branch cut x < 0, y = 0
-// See also: atan, Tensor::atan2
+// Syntax:
+//           Interval R = I.atan2(I2);
 //
-// CORA: contSet/@interval/atan2.m
-// CORA authors: Sebastian Mair
+// Inputs:
+//           I2 - interval of the shape of I, the abscissae x (I holds the ordinates y)
+//
+// Outputs:
+//           R - the hull of atan2(y, x) at the four corners of the boxes, elementwise. As in CORA
+//           it
+//           is an enclosure only where the box does not meet the branch cut x < 0, y = 0
+//
+// See also: atan, Tensor::atan2
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Sebastian Mair
+// CORA: contSet/@interval/atan2.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/tensor/tolerance.h"
 #include "global/format.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

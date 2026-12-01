@@ -6,24 +6,31 @@
 // unbounded, or whose equalities leave a freedom, gives NaN. In 1D the middle of the two
 // vertices. Not a batch, except for "avg" of the vertices of a single set.
 //
-// Syntax:   Tensor c = P.center();   Tensor c = P.center("avg");
-// Inputs:   P - polytope;  method - "chebyshev" (default) or "avg"
-// Outputs:  c - a point (n)
-// See also: interval, Polytope::contains
+// Syntax:
+//           Tensor c = P.center();   Tensor c = P.center("avg");
 //
-// CORA: contSet/@polytope/center.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner
+// Inputs:
+//           P - polytope;  method - "chebyshev" (default) or "avg"
+//
+// Outputs:
+//           c - a point (n)
+//
+// See also: interval, Polytope::contains
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@polytope/center.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/polytope/private/priv.h"
 
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

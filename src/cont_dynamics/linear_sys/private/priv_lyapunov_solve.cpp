@@ -12,18 +12,27 @@
 // of the work is in matrix products. A shift a below the least eigenvalue of P comes from an
 // inverse iteration with the Cholesky factor of P, then the Cholesky factorization of P - aI.
 //
-// Syntax:   LyapunovWeight w = priv_lyapunov_solve(A, LyapunovMethod::schur);
-// Inputs:   A - the sparse square matrix (stable: all eigenvalues in the open left half-plane)
-//           method - the sign function iteration (single or double precision) or the Schur form
-// Outputs:  w - P and L (row-major, n x n; L'L = P - aI) and a; empty if there is none
-// See also: priv_krylov_lyapunov
+// Syntax:
+//           LyapunovWeight w = priv_lyapunov_solve(A, LyapunovMethod::schur);
 //
-// CORA.cpp only: CORA has no Lyapunov weight; the solve is Bartels-Stewart (Comm. ACM 15, 1972)
-//                and Roberts (Int. J. Control 32, 1980)
+// Inputs:
+//           A - the sparse square matrix (stable: all eigenvalues in the open left half-plane)
+//           method - the sign function iteration (single or double precision) or the Schur form
+//
+// Outputs:
+//           w - P and L (row-major, n x n; L'L = P - aI) and a; empty if there is none
+//
+// See also: priv_krylov_lyapunov
+
 // Authors:       Claude Sonnet 5.5
 // Written:       12-November-2026
 // Last update:   12-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: CORA has no Lyapunov weight; the solve is Bartels-Stewart (Comm. ACM 15, 1972)
+//                and Roberts (Int. J. Control 32, 1980)
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
 #include "cora/global/tensor/tolerance.h"
@@ -36,8 +45,6 @@
 #include <cmath>
 #include <limits>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

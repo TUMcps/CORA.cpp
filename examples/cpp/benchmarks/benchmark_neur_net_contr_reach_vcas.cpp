@@ -11,16 +11,23 @@
 // CORACPP_VCAS_RULE=script takes the script's (0 whenever hdot complies). The unsafe set |h| <= 100
 // is checked after every step k = 1..10, as the report states (the script checks the last only).
 //
-// Syntax:   benchmark_neur_net_contr_reach_vcas [instance ...]
-// Outputs:  one line per instance on stdout
-// See also: benchmark_neur_net_contr_reach_acc.cpp, benchmark_neur_net.h
+// Syntax:
+//           benchmark_neur_net_contr_reach_vcas [instance ...]
 //
-// CORA: contDynamics/neurNetContrSys/example_neuralNet_reach_07_VCAS.m
-// CORA authors: Tobias Ladner
+// Outputs:
+//           one line per instance on stdout
+//
+// See also: benchmark_neur_net_contr_reach_acc.cpp, benchmark_neur_net.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contDynamics/neurNetContrSys/example_neuralNet_reach_07_VCAS.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_neur_net.h"
 #include "benchmark_run.h"
@@ -30,8 +37,6 @@
 #include <array>
 #include <cstdlib>
 #include <cstring>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

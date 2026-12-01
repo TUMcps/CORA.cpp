@@ -3,24 +3,31 @@
 // The other generators of both follow; the points c + G b + c2 + G2 b with the same b on those r
 // generators.
 //
-// Syntax:   Zres = Z.exact_plus(Z2);   Zres = Z.exact_plus(Z2, k);
-// Inputs:   Z2 - zonotope of the same dimension
-//           k - at most this many generator pairs are added (default: all that both have)
-// Outputs:  Zres - a subset of the plus: centers add, r = min(m, m2, k) generators pairwise
-// See also: plus, enclose
+// Syntax:
+//           Zres = Z.exact_plus(Z2);   Zres = Z.exact_plus(Z2, k);
 //
-// CORA: contSet/@zonotope/exactPlus.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           Z2 - zonotope of the same dimension
+//           k - at most this many generator pairs are added (default: all that both have)
+//
+// Outputs:
+//           Zres - a subset of the plus: centers add, r = min(m, m2, k) generators pairwise
+//
+// See also: plus, enclose
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/exactPlus.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/zonotope/zonotope.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

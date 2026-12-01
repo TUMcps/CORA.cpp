@@ -1,9 +1,11 @@
 // test_lean_ellipsoid_bound - Ellipsoid::linear_map against the CORALean oracle, within ulps
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "cora/global/oracle/ellipsoid.h"
@@ -15,8 +17,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

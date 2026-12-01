@@ -10,14 +10,20 @@
 // they run on up to 8 threads (one each, the pools inside an operation at one thread) and are
 // timed together, wall clock; MATLAB CORA runs them one after the other.
 //
-// Syntax:   build/core/benchmarks/benchmark_hybrid_reach_arch23_vanderpol [CVDP23]
-// Outputs:  one line 'benchmark,instance,result,time', as the MATLAB script
-// See also: benchmark_hybrid.h, benchmark_hybrid_reach_arch23_spacecraft.cpp
+// Syntax:
+//           build/core/benchmarks/benchmark_hybrid_reach_arch23_vanderpol [CVDP23]
 //
+// Outputs:
+//           one line 'benchmark,instance,result,time', as the MATLAB script
+//
+// See also: benchmark_hybrid.h, benchmark_hybrid_reach_arch23_spacecraft.cpp
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_hybrid.h"
 
@@ -25,8 +31,6 @@
 #include <exception>
 #include <mutex>
 #include <thread>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

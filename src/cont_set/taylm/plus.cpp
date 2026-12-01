@@ -3,28 +3,36 @@
 // The polynomial parts and the remainders add; a number joins the constant term. The models must
 // have the same variables. uminus negates both parts (the remainder swaps its bounds).
 //
-// Syntax:   T = A.plus(B);  T = A.minus(s);  T = A.uminus();
-// Inputs:   B - a model of the variables of A, or a number s
-// Outputs:  T - the model
+// Syntax:
+//           T = A.plus(B);  T = A.minus(s);  T = A.uminus();
+//
+// Inputs:
+//           B - a model of the variables of A, or a number s
+//
+// Outputs:
+//           T - the model
+//
 // See also: times, interval
+//
 // References:
 //    [1] K. Makino, M. Berz. "Taylor models and other validated functional inclusion methods",
 //        International Journal of Pure and Applied Mathematics, 2003.
-//
-// CORA: contSet/@taylm/plus.m
-// CORA: contSet/@taylm/minus.m
-// CORA: contSet/@taylm/uminus.m
-// CORA: contSet/@taylm/uplus.m
-// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/taylm/taylm.h"
-#include "global/format.h"
+// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+// CORA: contSet/@taylm/plus.m
+// CORA: contSet/@taylm/minus.m
+// CORA: contSet/@taylm/uminus.m
+// CORA: contSet/@taylm/uplus.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/taylm/taylm.h"
+#include "global/format.h"
 
 namespace cora {
 

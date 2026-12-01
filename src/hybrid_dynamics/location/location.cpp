@@ -1,29 +1,36 @@
 // location - the constructor of a location, as CORA's location(name, inv, trans, sys)
 //
-// Syntax:   Location loc(name, invariant, transitions, flow, c);
+// Syntax:
+//           Location loc(name, invariant, transitions, flow, c);
 //           Location loc(name, invariant, transitions, param_flow);
-// Inputs:   name - the name of the location
+//
+// Inputs:
+//           name - the name of the location
 //           invariant - the polytope the state stays in
 //           transitions - the jumps out of the location
 //           flow - the linear system x' = A x + B u, without an output map C
 //           c - the constant input (n, 1) of the flow, optional
 //           param_flow - a LinParamSys (its c the location's) or a NonlinearSys (c zero)
-// Outputs:  loc - the location
-// See also: Transition, HybridAutomaton
 //
-// CORA: hybridDynamics/@location/location.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// Outputs:
+//           loc - the location
+//
+// See also: Transition, HybridAutomaton
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   09-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: hybridDynamics/@location/location.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/hybrid_dynamics/location/location.h"
 #include "global/format.h"
 
 #include <type_traits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

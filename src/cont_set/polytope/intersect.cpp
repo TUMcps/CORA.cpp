@@ -3,24 +3,31 @@
 // A vertex polytope is converted by constraints first, not in a batch. R^n is neutral. A point
 // gives itself as a vertex polytope if P holds it, else the empty set.
 //
-// Syntax:   Pres = P.intersect(P2);   Pres = P.intersect(I);   Pres = P.intersect(p, tol);
-// Inputs:   P2, I - a polytope or a box of the dimension of P
+// Syntax:
+//           Pres = P.intersect(P2);   Pres = P.intersect(I);   Pres = P.intersect(p, tol);
+//
+// Inputs:
+//           P2, I - a polytope or a box of the dimension of P
 //           p - a point (n)
 //           tol - how far the point may be outside P; default: the repository tolerance
-// Outputs:  Pres - exact, as halfspaces: the inequalities of both sets stacked, and the equalities
-// See also: cart_prod, Polytope::contains
 //
-// CORA: contSet/@polytope/and_.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// Outputs:
+//           Pres - exact, as halfspaces: the inequalities of both sets stacked, and the equalities
+//
+// See also: cart_prod, Polytope::contains
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/and_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

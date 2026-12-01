@@ -4,14 +4,19 @@
 // together, test it against a polytope as CORA's isIntersecting_(P, S, 'approx', 1e-8), and give
 // the bases of a guard hyperplane.
 //
-// Syntax:   std::vector<Zonotope> parts = priv_zonotopes(S);   Set S = priv_bundle(parts);
-// See also: priv.h
+// Syntax:
+//           std::vector<Zonotope> parts = priv_zonotopes(S);   Set S = priv_bundle(parts);
 //
-// CORA.cpp only: CORA's sets carry these operations themselves (zonoBundle.Z, isIntersecting_).
+// See also: priv.h
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: CORA's sets carry these operations themselves (zonoBundle.Z, isIntersecting_).
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/polytope/polytope.h"
@@ -21,8 +26,6 @@
 #include "hybrid_dynamics/location/private/priv.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

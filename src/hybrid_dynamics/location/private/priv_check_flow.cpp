@@ -11,22 +11,32 @@
 // `certified` a linear flow drops a set only where the flow set is certified strictly inward (CORA
 // drops at sup <= 0, which loses a run tangential to the guard).
 //
-// Syntax:   std::vector<Set> P = priv_check_flow(loc, guard, R, U, certified);
-// Inputs:   loc - the location
+// Syntax:
+//           std::vector<Set> P = priv_check_flow(loc, guard, R, U, certified);
+//
+// Inputs:
+//           loc - the location
 //           guard - a hyperplane guard (one equality, maybe inequalities)
 //           R - the sets that meet it
 //           U - the input set in the state space (B U + c), or that of f
 //           certified - a linear flow: orientation by an invariant row, strict drop
-// Outputs:  P - the sets of R that the flow may carry through the guard, in their order
-// See also: priv_guard_intersect
-// References: none (CORA cites only a thesis; the paper behind its chapter has no such check)
 //
-// CORA: hybridDynamics/@location/checkFlow.m
-// CORA authors: Niklas Kochdumper
+// Outputs:
+//           P - the sets of R that the flow may carry through the guard, in their order
+//
+// See also: priv_guard_intersect
+//
+// References: none (CORA cites only a thesis; the paper behind its chapter has no such check)
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: hybridDynamics/@location/checkFlow.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/taylm/taylm.h"
 #include "cora/global/tensor/tolerance.h"
@@ -34,8 +44,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

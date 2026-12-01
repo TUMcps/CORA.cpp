@@ -1,22 +1,29 @@
 // enclose - a box around two boxes, as CORA's interval.enclose
 //
-// Syntax:   Interval R = I.enclose(I2);
-// Inputs:   I2 - interval of the dimension of I
-// Outputs:  R - the convex hull of I and I2, as CORA's enclose calls convHull
-// See also: convex_hull
+// Syntax:
+//           Interval R = I.enclose(I2);
 //
-// CORA: contSet/@interval/enclose.m
-// CORA authors: Maximilian Perschl
+// Inputs:
+//           I2 - interval of the dimension of I
+//
+// Outputs:
+//           R - the convex hull of I and I2, as CORA's enclose calls convHull
+//
+// See also: convex_hull
+
 // Authors:       Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Maximilian Perschl
+// CORA: contSet/@interval/enclose.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/cont_set/private/priv_noops.h"
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

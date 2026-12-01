@@ -1,9 +1,5 @@
 // test_lean_nn_evaluate_taylm - NeuralNetwork::evaluate_taylm against the CORALean oracle
 //
-// ORACLE: nn/@neuralNetwork/evaluate.m
-// ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluateTaylm.m
-// ORACLE: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
-//
 // The constructors of a model (taylm.constant, taylm.fromRange) on random numbers and ranges, a
 // zero among them (no term). Then random networks on Taylor models (neuralNetwork.evaluateTaylm):
 // ReLU at order 1, at order 2 (singh: the parabola with the closed-form error) and at mixed orders
@@ -14,11 +10,17 @@
 // coefficient) and the remainder is compared; the oracle's error box is zero at nearest. The
 // oracle's wire form has no -0: CORA.cpp's zeros are compared as +0 (a zero slope times a negative
 // coefficient is -0 there).
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: nn/@neuralNetwork/evaluate.m
+// ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluateTaylm.m
+// ORACLE: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/taylm/taylm.h"
 #include "cora/global/oracle/neural_network.h"
@@ -33,8 +35,6 @@
 using namespace cora;
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,10 +1,13 @@
 // test_cont_set_scalar_product - s * S and S * s on every set class
-//
-// CORA.cpp only: CORA writes the scaling of a set as a linear map (or mtimes with a number).
+
 // Authors:       Claude Opus 5.5
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: CORA writes the scaling of a set as a linear map (or mtimes with a number).
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
@@ -19,8 +22,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

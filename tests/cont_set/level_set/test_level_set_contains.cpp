@@ -1,18 +1,19 @@
 // test_level_set_contains - LevelSet contains: points and boxes, with the '==' rows decided
-//
-// CORA: contSet/@levelSet/contains_.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@levelSet/contains_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "level_set_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

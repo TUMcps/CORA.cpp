@@ -2,22 +2,29 @@
 //
 // Every member goes through Zonotope::quad_map: an enclosure of the image of the intersection.
 //
-// Syntax:   ZonoBundle R = bundle.quad_map(Q);
-// Inputs:   Q - the (n, n) matrices of the outputs
-// Outputs:  R - the bundle of the images of the members
-// See also: Zonotope::quad_map
+// Syntax:
+//           ZonoBundle R = bundle.quad_map(Q);
 //
-// CORA: contSet/@zonoBundle/quadMap.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           Q - the (n, n) matrices of the outputs
+//
+// Outputs:
+//           R - the bundle of the images of the members
+//
+// See also: Zonotope::quad_map
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/zono_bundle/private/priv.h"
-#include "cont_set/zonotope/private/priv.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonoBundle/quadMap.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zono_bundle/private/priv.h"
+#include "cont_set/zonotope/private/priv.h"
 
 namespace cora {
 

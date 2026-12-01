@@ -13,23 +13,33 @@
 // the hull of R and [e^{A dt}] R + Pu is enclose with one new factor, [F] R and the input solutions
 // join as independent generators; the Hessian is read over zonotope(Rmax).
 //
-// Syntax:   PolyNonlinearStep s = priv_lin_reach_poly(sys, R, error, U, alg);
-// Inputs:   R - the polynomial zonotope at the start of the step, error - the bound of the step
+// Syntax:
+//           PolyNonlinearStep s = priv_lin_reach_poly(sys, R, error, U, alg);
+//
+// Inputs:
+//           R - the polynomial zonotope at the start of the step, error - the bound of the step
 //           before, U - the input set (uncentered, optional), alg - the options of "lin"
-// Outputs:  s - the sets over the step and at its end, and the error bound of this step
+//
+// Outputs:
+//           s - the sets over the step and at its end, and the error bound of this step
+//
 // See also: priv_lin_reach, priv_poly_reach
+//
 // References:
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Reachability analysis of nonlinear systems with
 //        uncertain parameters using conservative linearization", CDC 2008.
 //    [2] M. Althoff. "Reachability analysis of nonlinear systems using conservative
 //        polynomialization and non-convex sets", HSCC 2013.
-//
-// CORA: contDynamics/@contDynamics/linReach.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@contDynamics/linReach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_closed_form_step.h"
 #include "cont_dynamics/linear_sys/private/priv_steps.h"
@@ -39,8 +49,6 @@
 
 #include <algorithm>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

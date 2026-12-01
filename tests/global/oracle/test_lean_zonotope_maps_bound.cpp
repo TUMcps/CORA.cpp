@@ -2,20 +2,22 @@
 //
 // within a stated bound
 //
-// CORA: contSet/@zonotope/radius.m
-// CORA: contSet/@zonotope/quadMap.m
-//
 // These cannot match the oracle bit for bit, by construction, so there is no ORACLE tag: radius
 // takes square roots, which the oracle computes by Newton steps rounded up (a few ulp above the
 // correctly rounded ones); quad_map is CORA's zonotope map, where
 // CORALean maps through a polynomial zonotope (a different, wider set), so its box only has to
 // lie inside the oracle's. Radius is compared within a relative 1e-12.
-//
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   21-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contSet/@zonotope/radius.m
+// CORA: contSet/@zonotope/quadMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
@@ -27,8 +29,6 @@ using namespace cora;
 
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -2,15 +2,18 @@
 //
 // The backend rounds and orders its operations as CORALean does at dtype "nearest": a zonotope
 // operation of CORA.cpp on it must give the oracle's numbers bit for bit.
-//
-// ORACLE: contSet/@zonotope/mtimes.m
-// ORACLE: contSet/@zonotope/plus.m
-// ORACLE: contSet/@zonotope/reduce.m
-// ORACLE: contSet/@contSet/linComb.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@zonotope/mtimes.m
+// ORACLE: contSet/@zonotope/plus.m
+// ORACLE: contSet/@zonotope/reduce.m
+// ORACLE: contSet/@contSet/linComb.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/oracle.h"
@@ -20,8 +23,6 @@
 
 using namespace cora;
 using test::throws;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

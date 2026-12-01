@@ -9,16 +9,19 @@
 // on van der Pol with a cubic start set, an autonomous pendulum, TORA, ACC and a three-state system
 // with products, over one to four steps in a row; post reduces as CORA's reduce (the oracle's
 // reduce flag), also past rho * n generators.
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       13-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
 // ORACLE: contDynamics/@contDynamics/linReach.m
 // ORACLE: contDynamics/@nonlinearSys/initReach.m
 // ORACLE: contDynamics/@nonlinearSys/post.m
 // ORACLE: contSet/@polyZonotope/enclose.m
 // ORACLE: contSet/@polyZonotope/zonotope.m
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       13-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/nonlinear_sys.h"
 #include "oracle_testing.h"
@@ -26,8 +29,6 @@
 using namespace cora;
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

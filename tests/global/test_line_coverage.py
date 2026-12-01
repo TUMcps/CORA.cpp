@@ -1,16 +1,24 @@
 """test_line_coverage - the reading, the union, the changed-line limit and the ratchet of lines.py
 
-Syntax:   python tests/global/test_line_coverage.py
-Checks:   gcov JSON gives executable and executed lines of src/ and include/ only; a line is executed
+Syntax:
+          python tests/global/test_line_coverage.py
+
+Checks:
+          gcov JSON gives executable and executed lines of src/ and include/ only; a line is executed
           if one suite ran it; the lines a branch adds are counted against the covered ones; the
           ratchet fails below the baseline and only raises it.
-Exit code: 0 if all pass.
 
-Authors:       Claude Sonnet 5.5
-Written:       16-November-2026
-Last update:   ---
-Reviewed:      ---
+Exit code:
+          0 if all pass.
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       16-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import json
 import subprocess
@@ -19,8 +27,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 ROOT = Path(__file__).resolve().parents[2]
 

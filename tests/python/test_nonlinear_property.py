@@ -5,12 +5,14 @@ compared with outputs and of == / != on boxes (a box with no counterexample may 
 that holds may); the cells of a variable compared with constants (Y == 0 and Y != 0 never both);
 the points in float32; the float32 error bound against a float32 evaluation of a random ReLU
 network (never exceeded); the branch and bound unsat, sat (by the check) and unknown (no time).
-
-Authors:       Claude Opus 5.5
-Written:       25-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       25-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
@@ -24,8 +26,6 @@ except ImportError:
 import cora
 from cora.nonlinear_property import NonlinearProperty, branch_and_bound, float32_error
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Evaluation(unittest.TestCase):
     def setUp(self):

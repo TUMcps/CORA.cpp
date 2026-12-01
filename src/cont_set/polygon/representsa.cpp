@@ -3,22 +3,29 @@
 // emptySet: no piece has a vertex (CORALean Polygon.representsaEmptySet); polygon: always.
 // The other types are not ported.
 //
-// Syntax:   bool b = pgon.representsa("emptySet");
-// Inputs:   type - "emptySet" or "polygon"
-//           tol - not used
-// Outputs:  b - whether the polygon is of that type
-// See also: empty
+// Syntax:
+//           bool b = pgon.representsa("emptySet");
 //
-// CORA: contSet/@polygon/representsa_.m
-// CORA authors: Mark Wetzlinger, Tobias Ladner
+// Inputs:
+//           type - "emptySet" or "polygon"
+//           tol - not used
+//
+// Outputs:
+//           b - whether the polygon is of that type
+//
+// See also: empty
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@polygon/representsa_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

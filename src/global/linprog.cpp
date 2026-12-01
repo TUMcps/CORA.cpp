@@ -5,18 +5,27 @@
 // phase 2 the cost. Dantzig's rule pivots until a run of degenerate pivots, then Bland's rule
 // pivots, which cannot cycle.
 //
-// Syntax:   LinProgResult r = linprog(lp);
+// Syntax:
+//           LinProgResult r = linprog(lp);
 //           std::vector<LinProgResult> rs = linprog_costs(lp, {f1, f2});
-// Inputs:   lp - the program: cost, inequality and equality constraints, bounds
-// Outputs:  r - status (Optimal, Infeasible, Unbounded), the minimizer x and the value fval
-// See also: contDynamics/linear_sys/private/priv_verify_ra_zonotope.cpp
 //
-// CORA: global/functions/matlab/converter/CORAlinprog.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           lp - the program: cost, inequality and equality constraints, bounds
+//
+// Outputs:
+//           r - status (Optimal, Infeasible, Unbounded), the minimizer x and the value fval
+//
+// See also: contDynamics/linear_sys/private/priv_verify_ra_zonotope.cpp
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       30-September-2026
 // Last update:   03-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: global/functions/matlab/converter/CORAlinprog.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/linprog.h"
 #include "cora/global/error.h"
@@ -26,8 +35,6 @@
 #include <cmath>
 #include <stdexcept>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

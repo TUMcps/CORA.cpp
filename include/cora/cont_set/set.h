@@ -4,17 +4,22 @@
 // binary operation between two classes) is a Set: an immutable value that holds any set class
 // and offers what ContSet offers. is<T>() asks for the class, as<T>() gives it.
 //
-// Syntax:   Set S = Z.project({0, 1});   if (S.is<Zonotope>()) S.as<Zonotope>().generators();
+// Syntax:
+//           Set S = Z.project({0, 1});   if (S.is<Zonotope>()) S.as<Zonotope>().generators();
 //           Set T = S + Set(I);   Interval B = S->interval();
-// See also: cont_set/cont_set.h, cont_set/registry.h
 //
-// CORA.cpp only: MATLAB is dynamically typed and needs no wrapper for a set of unknown class.
+// See also: cont_set/cont_set.h, cont_set/registry.h
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: MATLAB is dynamically typed and needs no wrapper for a set of unknown class.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 
@@ -22,8 +27,6 @@
 #include <string>
 #include <type_traits>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

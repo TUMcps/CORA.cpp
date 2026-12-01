@@ -6,25 +6,32 @@
 // with zeros (and C = 1); absent ones stay absent here, which the operations read as stated in
 // the class header.
 //
-// Syntax:   LinearSysDT sys(A, dt);   LinearSysDT sys(A, B, c, C, D, k, E, F, dt);
-// Inputs:   A (n, n), B (n, m), c (n), C (p, n), D (p, m), k (p), E (n, r), F (p, s), time_step
-// Outputs:  sys - the system
-// See also: simulate, reach
+// Syntax:
+//           LinearSysDT sys(A, dt);   LinearSysDT sys(A, B, c, C, D, k, E, F, dt);
 //
-// CORA: contDynamics/@linearSysDT/linearSysDT.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+// Inputs:
+//           A (n, n), B (n, m), c (n), C (p, n), D (p, m), k (p), E (n, r), F (p, s), time_step
+//
+// Outputs:
+//           sys - the system
+//
+// See also: simulate, reach
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@linearSysDT/linearSysDT.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/global/error.h"
 
 #include <cmath>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

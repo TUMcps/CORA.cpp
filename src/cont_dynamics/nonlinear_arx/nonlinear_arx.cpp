@@ -3,24 +3,31 @@
 // f is differentiated once, as a NonlinearSys of the window of the p past outputs (p q states),
 // the p + 1 latest inputs and q components. The sampling time is positive; p >= 1.
 //
-// Syntax:   NonlinearARX sys(f, q, m, p, dt);   Tensor y = sys.next_output(window, inputs);
-// Inputs:   f - the equation, q, m, p - outputs, inputs, order, time_step
-// Outputs:  sys - the model; y (N, q)
-// See also: simulate, nonlinear_sys_dt
+// Syntax:
+//           NonlinearARX sys(f, q, m, p, dt);   Tensor y = sys.next_output(window, inputs);
 //
-// CORA: contDynamics/@nonlinearARX/nonlinearARX.m
-// CORA authors: Laura Luetzow
+// Inputs:
+//           f - the equation, q, m, p - outputs, inputs, order, time_step
+//
+// Outputs:
+//           sys - the model; y (N, q)
+//
+// See also: simulate, nonlinear_sys_dt
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@nonlinearARX/nonlinearARX.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/global/error.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

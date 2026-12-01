@@ -2,20 +2,21 @@
 
 The examples are built in ctest's build directory, whose settings scripts/build.sh keeps; without
 one (unittest run by hand) the tests that build are skipped rather than configure a new tree.
-
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-Written:       29-September-2026
-Last update:   18-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Written:       29-September-2026
+# Last update:   18-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 # the build directory the examples are built in: ctest names its own; without one, nothing is built
 BUILD = os.environ.get("CORACPP_BUILD", "")

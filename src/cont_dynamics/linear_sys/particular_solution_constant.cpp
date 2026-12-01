@@ -5,24 +5,32 @@
 // The curvature G U and the enclosure of the step conv(0, Ptp) + G U come with it. The origin
 // stays the origin. Not a batch of systems: invertibility is decided for one matrix.
 //
-// Syntax:   ConstantSolution P = sys.particular_solution_constant(U, time_step, taylor_terms);
-// Inputs:   U - input set in the state space (zonotope; a point for one input vector)
+// Syntax:
+//           ConstantSolution P = sys.particular_solution_constant(U, time_step, taylor_terms);
+//
+// Inputs:
+//           U - input set in the state space (zonotope; a point for one input vector)
 //           time_step - step size, positive
 //           taylor_terms - order of the series, at least 1 (CORA's Inf is not offered)
-// Outputs:  P - time_point (Ptp), input_curvature (C_input), time_interval (Pti)
-// See also: particular_solution_time_varying, affine_solution, correction_matrix_input
-// References: none (CORA cites only a thesis; no paper is confirmed to give its formula)
 //
-// CORA: contDynamics/@linearSys/particularSolution_constant.m
-// CORA authors: Mark Wetzlinger
+// Outputs:
+//           P - time_point (Ptp), input_curvature (C_input), time_interval (Pti)
+//
+// See also: particular_solution_time_varying, affine_solution, correction_matrix_input
+//
+// References: none (CORA cites only a thesis; no paper is confirmed to give its formula)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv_steps.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/particularSolution_constant.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv_steps.h"
 
 namespace cora {
 

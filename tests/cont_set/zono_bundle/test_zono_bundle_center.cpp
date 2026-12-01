@@ -1,12 +1,15 @@
 // test_zono_bundle_center - ZonoBundle::center: a point of the bundle near its middle
-//
-// CORA: contSet/@zonoBundle/center.m
-// PROPERTY: contSet/@zonoBundle/center.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contSet/@zonoBundle/center.m
+// PROPERTY: contSet/@zonoBundle/center.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "zono_bundle_testing.h"
 
@@ -14,8 +17,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

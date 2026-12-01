@@ -5,25 +5,28 @@
 // specification is a Specification, whose check runs the set's own operations. A polynomial
 // zonotope is checked on its zonotope enclosure.
 //
-// Syntax:   bool ok = priv_holds(spec, S, t0, t1);
-// See also: neur_net_contr_sys.h, reach.cpp, verify.cpp
+// Syntax:
+//           bool ok = priv_holds(spec, S, t0, t1);
 //
-// CORA: specification/@specification/check.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// See also: neur_net_contr_sys.h, reach.cpp, verify.cpp
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: specification/@specification/check.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 
 #include "cora/global/tensor/tolerance.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

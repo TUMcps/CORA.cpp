@@ -1,23 +1,24 @@
 """test_lin_param_sys - LinParamSys in Python: reach of a damped oscillator through the bindings.
-
-CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
-Authors:       Claude Opus 5.5
-Written:       09-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       09-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
 # CORA: contDynamics/@linParamSys/linParamSys.m
 # CORA: contDynamics/@linParamSys/initReach.m
 # CORA: contDynamics/@linParamSys/post.m
 # CORA: contDynamics/@contDynamics/reach.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class LinParamSys(unittest.TestCase):
     def setUp(self):

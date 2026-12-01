@@ -6,14 +6,17 @@
 // pass that shares their common subexpressions.
 //
 // See also: cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h, reach.cpp
-//
-// CORA: contDynamics/@nonlinearSys/nonlinearSys.m
-// CORA: contDynamics/@contDynamics/derivatives.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   10-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@nonlinearSys/nonlinearSys.m
+// CORA: contDynamics/@contDynamics/derivatives.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "global/format.h"
@@ -21,8 +24,6 @@
 #include <algorithm>
 #include <array>
 #include <mutex>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

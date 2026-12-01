@@ -6,19 +6,25 @@
 // An expression is evaluated on tensors (elementwise, so one call handles a whole batch of
 // points), or over a box (an interval enclosure of its range); both stay differentiable.
 //
-// Syntax:     Expr x = Expr::var(0);   Expr f = sin(x) * x + 1;   f.diff(0).eval({0.5});
-// Operations: + - * / (also with numbers), pow(e, n) for an integer or real n, sqrt, sin, cos,
-//             tan, exp; diff, eval, eval_tensor, enclose (of one expression or of a list, which
-//             shares the values of common subexpressions). Range is the interval of tensors
-//             (rounding is not directed).
-// See also:   cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h
+// Syntax:
+//           Expr x = Expr::var(0);   Expr f = sin(x) * x + 1;   f.diff(0).eval({0.5});
 //
+// Operations:
+//           + - * / (also with numbers), pow(e, n) for an integer or real n, sqrt, sin, cos,
+//           tan, exp; diff, eval, eval_tensor, enclose (of one expression or of a list, which
+//           shares the values of common subexpressions). Range is the interval of tensors
+//           (rounding is not directed).
+//
+// See also: cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h
+
 // Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
 
@@ -27,8 +33,6 @@
 #include <optional>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

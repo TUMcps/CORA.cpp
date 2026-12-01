@@ -2,21 +2,28 @@
 //
 // Every member is projected on its own: an enclosure of the projection of the intersection.
 //
-// Syntax:   Set R = bundle.project(dims);
-// Inputs:   dims - the dimensions to keep (0-based), in the order they should appear
-// Outputs:  R - the bundle of the projected members
-// See also: Zonotope::project
+// Syntax:
+//           Set R = bundle.project(dims);
 //
-// CORA: contSet/@zonoBundle/project.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           dims - the dimensions to keep (0-based), in the order they should appear
+//
+// Outputs:
+//           R - the bundle of the projected members
+//
+// See also: Zonotope::project
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/zono_bundle/zono_bundle.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/project.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zono_bundle/zono_bundle.h"
 
 namespace cora {
 

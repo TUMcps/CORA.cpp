@@ -3,22 +3,29 @@
 // The dynamics f(x) = A x, written on the symbolic states. CORA.cpp's NonlinearSys has no inputs
 // and no output map, so only a system without B and with C = I (or none) converts.
 //
-// Syntax:   NonlinearSys sys2 = sys.nonlinear_sys();
-// Inputs:   sys - linear system
-// Outputs:  sys2 - the nonlinear system x' = A x
-// See also: cont_dynamics/nonlinear_sys/nonlinear_sys.h
+// Syntax:
+//           NonlinearSys sys2 = sys.nonlinear_sys();
 //
-// CORA: contDynamics/@linearSys/nonlinearSys.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           sys - linear system
+//
+// Outputs:
+//           sys2 - the nonlinear system x' = A x
+//
+// See also: cont_dynamics/nonlinear_sys/nonlinear_sys.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
-#include "cont_dynamics/linear_sys/private/priv.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/nonlinearSys.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cont_dynamics/linear_sys/private/priv.h"
 
 namespace cora {
 

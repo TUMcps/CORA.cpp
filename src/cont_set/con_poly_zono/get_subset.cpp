@@ -4,23 +4,30 @@
 // generator and every monomial of the constraint is expanded binomially in a (CORALean's
 // getSubset), one column per power, nothing merged (compact merges them).
 //
-// Syntax:   S = cPZ.get_subset(id, val);
-// Inputs:   id - an identifier of the set
-//           val - a box (1) in [-1, 1]
-// Outputs:  S - the subset
-// See also: con_poly_zono.h
+// Syntax:
+//           S = cPZ.get_subset(id, val);
 //
-// CORA: contSet/@conPolyZono/getSubset.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           id - an identifier of the set
+//           val - a box (1) in [-1, 1]
+//
+// Outputs:
+//           S - the subset
+//
+// See also: con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/con_poly_zono/private/priv.h"
-#include "cora/global/error.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/getSubset.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_poly_zono/private/priv.h"
+#include "cora/global/error.h"
 
 namespace cora {
 

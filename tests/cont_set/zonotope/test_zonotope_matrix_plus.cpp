@@ -1,20 +1,21 @@
 // test_zonotope_matrix_plus - matrix zonotope plus: the sum with a matrix zonotope or a matrix
-//
-// CORA: matrixSet/@matZonotope/plus.m
-// PROPERTY: matrixSet/@matZonotope/plus.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@matZonotope/plus.m
+// PROPERTY: matrixSet/@matZonotope/plus.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/matrix_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

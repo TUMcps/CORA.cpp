@@ -4,22 +4,23 @@
 // inverse permutation); the factors and exponents stay. A lift to new dimensions is refused, as
 // they would be unbounded.
 // Bit for bit against CORALean: tests/global/oracle/test_lean_poly_zonotope_ids.cpp.
-//
-// CORA: contSet/@polyZonotope/lift_.m
-// PROPERTY: contSet/@polyZonotope/lift_.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polyZonotope/lift_.m
+// PROPERTY: contSet/@polyZonotope/lift_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

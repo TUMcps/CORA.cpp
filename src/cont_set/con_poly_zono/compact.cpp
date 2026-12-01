@@ -5,23 +5,30 @@
 // generators nor the constraints read dropped. No zero generator goes and no constant moves into
 // the center (CORA's "all" does both).
 //
-// Syntax:   S = cPZ.compact();
-// Inputs:   method - "all" (default)
-//           tol - checked, unused
-// Outputs:  S - the same set, with fewer columns
-// See also: con_poly_zono.h
+// Syntax:
+//           S = cPZ.compact();
 //
-// CORA: contSet/@conPolyZono/compact_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           method - "all" (default)
+//           tol - checked, unused
+//
+// Outputs:
+//           S - the same set, with fewer columns
+//
+// See also: con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/con_poly_zono/private/priv.h"
-#include "cora/global/error.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/compact_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_poly_zono/private/priv.h"
+#include "cora/global/error.h"
 
 namespace cora {
 

@@ -1,15 +1,21 @@
 // poly_zonotope_testing - what the tests of the polynomial zonotope share
 //
-// Syntax:   PolyZonotope P = test::random_poly(rng, n);   bool in = test::inside(P, points);
-// Sets:     the center and the generators are standard normal; two factors with exponents 0..3
-// See also: testing.h
+// Syntax:
+//           PolyZonotope P = test::random_poly(rng, n);   bool in = test::inside(P, points);
 //
+// Sets:
+//           the center and the generators are standard normal; two factors with exponents 0..3
+//
+// See also: testing.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -18,8 +24,6 @@
 #include <cmath>
 #include <map>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

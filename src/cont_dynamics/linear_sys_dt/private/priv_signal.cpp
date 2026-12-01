@@ -5,24 +5,31 @@
 // (M, length, dim) without copying. priv_steps checks that a horizon is a multiple of the sampling
 // time, as CORA's simulate does.
 //
-// Syntax:   Tensor u = priv_signal(u, M, K, m, "u");   int64_t steps = priv_steps(sys, T, "op");
-// Inputs:   a - the signal, M - the runs, length - the time points, dim - its components
-// Outputs:  the signal (M, length, dim); the number of steps
-// See also: simulate, compute_go
+// Syntax:
+//           Tensor u = priv_signal(u, M, K, m, "u");   int64_t steps = priv_steps(sys, T, "op");
 //
-// CORA.cpp only: the shapes of signals, which CORA's simulate checks in aux_uwv.
+// Inputs:
+//           a - the signal, M - the runs, length - the time points, dim - its components
+//
+// Outputs:
+//           the signal (M, length, dim); the number of steps
+//
+// See also: simulate, compute_go
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: the shapes of signals, which CORA's simulate checks in aux_uwv.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cora/global/error.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

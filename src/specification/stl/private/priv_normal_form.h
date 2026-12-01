@@ -1,19 +1,22 @@
 // priv_normal_form - the conjunctive and disjunctive normal form by distribution
 //
-// Syntax:   Stl cnf = priv_normal_form(phi, StlKind::or_, StlKind::and_, StlNnf::compute);
-// See also: stl.h
+// Syntax:
+//           Stl cnf = priv_normal_form(phi, StlKind::or_, StlKind::and_, StlNnf::compute);
 //
-// CORA.cpp only: the conjunctive and disjunctive normal form by distribution
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the conjunctive and disjunctive normal form by distribution
+
 #pragma once
 
-#include "cora/specification/stl.h"
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/stl.h"
 
 namespace cora {
 

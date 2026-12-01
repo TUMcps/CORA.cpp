@@ -9,18 +9,27 @@
 // zero is the box of the zonotope. The result is CORALean's `ConZonotope.intervalCertWith` at the
 // same multipliers, bit for bit.
 //
-// Syntax:   Interval I = cut.interval_cert();   Interval I = cut.interval_cert(w);
+// Syntax:
+//           Interval I = cut.interval_cert();   Interval I = cut.interval_cert(w);
 //           Interval I = cut.interval_cert_tight(passes);   Interval J = cz.interval_cert();
-// Inputs:   w - the multipliers of both ends of every coordinate (ConZonotope::Certificate)
-//           passes - the Fourier-Motzkin passes of the box that is intersected
-// Outputs:  I - a box that holds the set; empty if a program has no solution
-// See also: interval, interval_tight, cut
 //
-// CORA.cpp only: CORALean's float definition checks the dual solutions of CORA's programs
+// Inputs:
+//           w - the multipliers of both ends of every coordinate (ConZonotope::Certificate)
+//           passes - the Fourier-Motzkin passes of the box that is intersected
+//
+// Outputs:
+//           I - a box that holds the set; empty if a program has no solution
+//
+// See also: interval, interval_tight, cut
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: CORALean's float definition checks the dual solutions of CORA's programs
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/linprog.h"
@@ -29,8 +38,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

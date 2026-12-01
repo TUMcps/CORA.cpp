@@ -1,20 +1,27 @@
 // display - the text that describes a zonotope bundle, as CORA's zonoBundle.display
 //
-// Syntax:   std::string text = bundle.display();   std::cout << bundle;
-// Inputs:   -
-// Outputs:  text - the dimension, the number of members and every member as Zonotope::display
-// See also: Zonotope::display, src/global/format.h
+// Syntax:
+//           std::string text = bundle.display();   std::cout << bundle;
 //
-// CORA: contSet/@zonoBundle/display.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           text - the dimension, the number of members and every member as Zonotope::display
+//
+// See also: Zonotope::display, src/global/format.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/zono_bundle/zono_bundle.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/display.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zono_bundle/zono_bundle.h"
 
 namespace cora {
 

@@ -5,25 +5,34 @@
 // pairs of forms sum their halfspaces (the projection of the block product). A point shifts the
 // offsets b + A v and be + Ae v, and the vertices. Not a batch for halfspaces and for the checks.
 //
-// Syntax:   Pres = P.plus(S);   Pres = P.plus(I);   Pres = P.plus(v);
-// Inputs:   S, I - a polytope or a box of the dimension of P
-//           v - a vector (..., n)
-// Outputs:  Pres - P + S, in the form of the operands (halfspaces unless both have vertices)
-// Gradients: differentiable, except the sum of two halfspace sets (a host program, no gradient)
-// See also: Polytope::minus, Polytope::linear_map
+// Syntax:
+//           Pres = P.plus(S);   Pres = P.plus(I);   Pres = P.plus(v);
 //
-// CORA: contSet/@polytope/plus.m
-// CORA: contSet/@polytope/private/priv_plus_minus_vector.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// Inputs:
+//           S, I - a polytope or a box of the dimension of P
+//           v - a vector (..., n)
+//
+// Outputs:
+//           Pres - P + S, in the form of the operands (halfspaces unless both have vertices)
+//
+// Gradients:
+//           differentiable, except the sum of two halfspace sets (a host program, no gradient)
+//
+// See also: Polytope::minus, Polytope::linear_map
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/plus.m
+// CORA: contSet/@polytope/private/priv_plus_minus_vector.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

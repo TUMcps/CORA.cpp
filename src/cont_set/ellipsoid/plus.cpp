@@ -5,22 +5,34 @@
 // exact. The other modes of CORA need an SDP solver, the sums with boxes and zonotopes the minimal
 // enclosing ellipsoid, and the directions L the intersection of ellipsoids: Error::not_supported.
 //
-// Syntax:   Eres = E.plus(v);   Eres = E.plus(S);   Eres = E.plus(S, method);
-// Inputs:   v - vector (..., n)
+// Syntax:
+//           Eres = E.plus(v);   Eres = E.plus(S);   Eres = E.plus(S, method);
+//
+// Inputs:
+//           v - vector (..., n)
 //           S - ellipsoid
 //           method - "outer:halder" (the default of CORA for two ellipsoids)
-// Outputs:  Eres - an ellipsoid that holds E + S
-// Gradients: the sum with a vector is differentiable; the weight of Halder is a host number
+//
+// Outputs:
+//           Eres - an ellipsoid that holds E + S
+//
+// Gradients:
+//           the sum with a vector is differentiable; the weight of Halder is a host number
+//
 // See also: mink_diff, Zonotope::plus
+//
 // References:
 //    [1] A. A. Kurzhanskiy, P. Varaiya. "Ellipsoidal toolbox (ET)", CDC 2006, pp. 1498-1503.
-//
-// CORA: contSet/@ellipsoid/plus.m
-// CORA authors: Victor Gassmann, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann, Mark Wetzlinger
+// CORA: contSet/@ellipsoid/plus.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
@@ -28,8 +40,6 @@
 #include "global/format.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

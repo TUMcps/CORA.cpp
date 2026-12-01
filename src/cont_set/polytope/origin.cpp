@@ -3,21 +3,28 @@
 // It holds both forms: the equalities x = 0 and the vertex 0. CORA's halfspaces are the simplex
 // x >= 0, sum x <= 0, which is the same set; the equalities are CORALean's form.
 //
-// Syntax:   Polytope P = Polytope::origin(n);
-// Inputs:   n - dimension, an integer >= 1
-// Outputs:  P - {0} in R^n
-// See also: Polytope::empty, Polytope::inf
+// Syntax:
+//           Polytope P = Polytope::origin(n);
 //
-// CORA: contSet/@polytope/origin.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           n - dimension, an integer >= 1
+//
+// Outputs:
+//           P - {0} in R^n
+//
+// See also: Polytope::empty, Polytope::inf
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/polytope/polytope.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polytope/origin.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/polytope/polytope.h"
 
 namespace cora {
 

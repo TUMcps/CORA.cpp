@@ -1,18 +1,18 @@
 // test_capsule_convex_hull_torch - Capsule convex_hull: gradients through torch
 //
 // The hull is built from sums, norms and a maximum: piecewise differentiable.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "capsule_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

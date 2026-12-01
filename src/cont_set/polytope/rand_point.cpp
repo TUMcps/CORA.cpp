@@ -7,27 +7,34 @@
 // ball) are Error::not_supported. The points are drawn from rng, so they differ from MATLAB's. Not
 // a batch.
 //
-// Syntax:   p = P.rand_point(N, rng);   p = P.rand_point(N, rng, "extreme");
-// Inputs:   N - the number of points, a positive integer
+// Syntax:
+//           p = P.rand_point(N, rng);   p = P.rand_point(N, rng, "extreme");
+//
+// Inputs:
+//           N - the number of points, a positive integer
 //           rng - the random numbers
 //           type - "standard" (default), "extreme", "uniform:hitAndRun"
-// Outputs:  p - N points, the rows of (N, n)
-// See also: Polytope::support_function, Polytope::is_full_dim
 //
-// CORA: contSet/@polytope/randPoint_.m
-// CORA authors: Mark Wetzlinger, Adrian Kulmburg
+// Outputs:
+//           p - N points, the rows of (N, n)
+//
+// See also: Polytope::support_function, Polytope::is_full_dim
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Adrian Kulmburg
+// CORA: contSet/@polytope/randPoint_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

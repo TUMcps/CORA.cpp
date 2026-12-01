@@ -1,12 +1,15 @@
 // test_mat_exp_expm_norm_infinity - Interval expm_norm_infinity: CORA's closed form
-//
-// CORA: matrixSet/@intervalMatrix/expmNormInf.m
-// PROPERTY: matrixSet/@intervalMatrix/expmNormInf.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@intervalMatrix/expmNormInf.m
+// PROPERTY: matrixSet/@intervalMatrix/expmNormInf.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/interval_matrix_testing.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
@@ -14,8 +17,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

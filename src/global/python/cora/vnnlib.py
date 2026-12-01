@@ -12,19 +12,23 @@ cases of the same box merged); VNN-LIB 2.0 by the reference parser (the vnnlib p
 assertions multiplied out into the same cases. Inputs and outputs are indexed flat, in C order of
 their ONNX shapes.
 
-Syntax:   prop = read_vnnlib("prop.vnnlib", num_inputs=5, num_outputs=5)
+Syntax:
+          prop = read_vnnlib("prop.vnnlib", num_inputs=5, num_outputs=5)
           prop.cases[0].lo, .hi, .polytopes          float64 arrays; [(A (k, m), b (k,))]
           prop.specifications(0)                     cora.Specification.unsafe_set per polytope
           prop.cases[0].relations                    [({input: a_i}, c)] of sum a_i x_i + c <= 0
           prop.networks                              [NetworkInfo] of a 2.0 query (None for 1.0)
           text = to_vnnlib2(v1_text, (1, 5), (1, 5)) the 2.0 form of a 1.0 file (as VNN-COMP's)
-See also: cora.onnx_network, cora.counterexample, docs/nn_verification.md
 
-Authors:       Claude Opus 5.5
-Written:       21-November-2026
-Last update:   29-November-2026 (several networks, relations of inputs, boxes parsed once)
-Reviewed:      ---
+See also: cora.onnx_network, cora.counterexample, docs/nn_verification.md
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       21-November-2026
+# Last update:   29-November-2026 (several networks, relations of inputs, boxes parsed once)
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import functools
 import gzip
@@ -35,8 +39,6 @@ from decimal import Decimal
 
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 @dataclass
 class Case:

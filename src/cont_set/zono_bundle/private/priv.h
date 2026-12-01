@@ -3,9 +3,11 @@
 // Not for callers of the class: the operations of the class use them. The linear programs run on
 // the host, on one (unbatched) set.
 //
-// Syntax:   Refusal r = priv_members_refusal(Zs);   bool empty = priv_bundle_is_empty(bundle);
-// See also: zono_bundle.h
+// Syntax:
+//           Refusal r = priv_members_refusal(Zs);   bool empty = priv_bundle_is_empty(bundle);
 //
+// See also: zono_bundle.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
@@ -13,10 +15,10 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

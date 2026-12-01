@@ -1,11 +1,14 @@
 // test_zono_bundle_isequal - ZonoBundle::isequal: whether two bundles are the same set
-//
-// CORA: contSet/@zonoBundle/isequal.m
-// CORA authors: Mark Wetzlinger, Adrian Kulmburg
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Adrian Kulmburg
+// CORA: contSet/@zonoBundle/isequal.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/registry.h"
 #include "zono_bundle_testing.h"
@@ -13,8 +16,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

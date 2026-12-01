@@ -4,25 +4,32 @@
 // each around c + g and c - g, starting at the angle of g minus a quarter turn, and closed by its
 // first point. One polygon per nonempty batch member.
 //
-// Syntax:   V = C.vertices();
-// Inputs:   -
-// Outputs:  V - the polygons
-// See also: vertices_3d, Zonotope::vertices
+// Syntax:
+//           V = C.vertices();
 //
-// CORA: contSet/@capsule/vertices_.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           V - the polygons
+//
+// See also: vertices_3d, Zonotope::vertices
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@capsule/vertices_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
 #include "global/format.h"
 #include <cmath>
 #include <numbers>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

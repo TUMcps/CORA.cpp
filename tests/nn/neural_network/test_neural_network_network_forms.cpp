@@ -2,14 +2,17 @@
 //
 // The inputs in order, along a snake and by the sensitivity; the merged layers compute the same
 // function with an activation after each linear layer.
-//
-// CORA: nn/@neuralNetwork/getInputNeuronOrder.m
-// CORA: nn/@neuralNetwork/getNormalForm.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/@neuralNetwork/getInputNeuronOrder.m
+// CORA: nn/@neuralNetwork/getNormalForm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "testing.h"
@@ -17,8 +20,6 @@
 using namespace cora;
 using test::check;
 using Layer = NeuralNetwork::Layer;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

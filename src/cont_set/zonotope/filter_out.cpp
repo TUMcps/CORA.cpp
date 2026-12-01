@@ -6,22 +6,29 @@
 // other, as in CORA). The cells kept are a superset of CORA's. CORA lists the cells sorted by
 // volume; the indices are in order.
 //
-// Syntax:   std::vector<int64_t> kept = Zonotope::filter_out(Zs);
-// Inputs:   Zs - a nonempty list of zonotopes of one dimension (no batch)
-// Outputs:  kept - the indices (0-based) of the cells that no other cell contains
-// See also: Zonotope::contains
+// Syntax:
+//           std::vector<int64_t> kept = Zonotope::filter_out(Zs);
 //
-// CORA: contSet/@zonotope/filterOut.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           Zs - a nonempty list of zonotopes of one dimension (no batch)
+//
+// Outputs:
+//           kept - the indices (0-based) of the cells that no other cell contains
+//
+// See also: Zonotope::contains
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/zonotope/zonotope.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/filterOut.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "global/format.h"
 
 namespace cora {
 

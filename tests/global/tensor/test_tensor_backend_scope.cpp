@@ -1,9 +1,11 @@
 // test_tensor_backend_scope - BackendScope: a backend is chosen per scope; bad choices are refused
-//
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
 #include "testing.h"
@@ -12,8 +14,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::throws;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

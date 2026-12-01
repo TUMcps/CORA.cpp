@@ -7,7 +7,7 @@
 // softmax+log, Adam 0.01, mini-batches of 8, validation every 5th iteration), for the point method,
 // set-based training with exact_backprop true and false (noise 0.05, tau 0.3; also with tanh
 // layers, the interval size and num_approx_err 4) and gowal (kappa 0.5, also with tanh layers).
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
@@ -15,11 +15,11 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include <map>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace matlab_train_reference {
 

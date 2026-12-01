@@ -3,29 +3,37 @@
 // (p + r)(q + s) = pq + p s + q r + r s: the terms of pq up to max_order stay, the higher ones,
 // p s and q r (p, q bounded by the monomial bounds) and r s go to the remainder.
 //
-// Syntax:   T = A.times(B);  T = A.times(s);
-// Inputs:   B - a model of the variables of A, or a number s
-// Outputs:  T - the model
+// Syntax:
+//           T = A.times(B);  T = A.times(s);
+//
+// Inputs:
+//           B - a model of the variables of A, or a number s
+//
+// Outputs:
+//           T - the model
+//
 // See also: plus, power
+//
 // References:
 //    [1] K. Makino, M. Berz. "Taylor models and other validated functional inclusion methods",
 //        International Journal of Pure and Applied Mathematics, 2003.
-//
-// CORA: contSet/@taylm/times.m
-// CORA: contSet/@taylm/mtimes.m
-// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---
+
+// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+// CORA: contSet/@taylm/times.m
+// CORA: contSet/@taylm/mtimes.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/taylm/taylm.h"
 #include "global/format.h"
 #include "global/scalar_interval.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

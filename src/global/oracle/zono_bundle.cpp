@@ -1,18 +1,19 @@
 // zono_bundle - lean::ZonoBundle, a zonotope bundle of exact values, computed by CORALean
 //
 // See also: lean/zonotope.h, lean/request.h
-//
-// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   21-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/oracle/zono_bundle.h"
 
 #include "cora/global/oracle/request.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

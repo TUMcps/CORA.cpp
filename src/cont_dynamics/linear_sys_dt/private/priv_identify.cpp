@@ -13,23 +13,33 @@
 // value below it is rounding, and dividing by it gives a candidate of noise that may simulate best
 // by chance, differently on every backend.
 //
-// Syntax:   Tensor C = priv_dmd_candidates(x, next, u);
+// Syntax:
+//           Tensor C = priv_dmd_candidates(x, next, u);
 //           Tensor e = priv_simulation_error(C, trajectories);
 //           Tensor M = priv_simulation_fit(M0, trajectories, iterations, discretize);
-// Inputs:   x, next, u - the data points as rows, C - candidates (R, n, q), trajectories - uniform
-// Outputs:  candidates (R, n, n + 1 + m), errors (R), the fit [A c B] (n, q)
+//
+// Inputs:
+//           x, next, u - the data points as rows, C - candidates (R, n, q), trajectories - uniform
+//
+// Outputs:
+//           candidates (R, n, n + 1 + m), errors (R), the fit [A c B] (n, q)
+//
 // See also: identify
+//
 // References:
 //    [1] J. L. Proctor, S. L. Brunton, J. N. Kutz. "Dynamic mode decomposition with control", SIAM
 //        Journal on Applied Dynamical Systems 15(1), 2016, pp. 142-161.
-//
-// CORA: contDynamics/@linearSysDT/private/priv_identifyDMD.m
-// CORA: contDynamics/@linearSysDT/private/priv_identifyOpt.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contDynamics/@linearSysDT/private/priv_identifyDMD.m
+// CORA: contDynamics/@linearSysDT/private/priv_identifyOpt.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cora/global/error.h"
@@ -38,8 +48,6 @@
 #include <algorithm>
 #include <cmath>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

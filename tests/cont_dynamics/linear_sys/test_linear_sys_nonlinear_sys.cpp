@@ -1,13 +1,16 @@
 // test_linear_sys_nonlinear_sys - nonlinear_sys: x' = A x as a nonlinear system
 //
 // Inputs and an output map have no counterpart in NonlinearSys and are refused.
-//
-// CORA: contDynamics/@linearSys/nonlinearSys.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/nonlinearSys.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_steps_testing.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -15,8 +18,6 @@
 using namespace cora;
 using namespace test::steps;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

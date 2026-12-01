@@ -1,20 +1,27 @@
 // support_function - the support function of a box, as CORA's interval.supportFunc
 //
-// Syntax:   rho = I.support_function(d);
-// Inputs:   d - direction (..., n)
-// Outputs:  rho - max_{x in I} d'x = d'c + |d|'r, shape (...)
-// See also: Zonotope::support_function
+// Syntax:
+//           rho = I.support_function(d);
 //
-// CORA: contSet/@interval/supportFunc_.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           d - direction (..., n)
+//
+// Outputs:
+//           rho - max_{x in I} d'x = d'c + |d|'r, shape (...)
+//
+// See also: Zonotope::support_function
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@interval/supportFunc_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
 
 namespace cora {
 

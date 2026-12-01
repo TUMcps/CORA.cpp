@@ -1,21 +1,28 @@
 """cora_references - the CORA files that cite papers, for the check that CORA.cpp ports them
 
-Syntax:   python3 scripts/ci/cora_references.py <path of CORA> > scripts/ci/cora_references.txt
-Inputs:   CORA - the root folder of the CORA checkout
-Outputs:  the paths (relative to CORA) of the .m files with a '% References:' block that has entries
-See also: scripts/ci/layout.py
+Syntax:
+          python3 scripts/ci/cora_references.py <path of CORA> > scripts/ci/cora_references.txt
 
-Authors:       Claude Opus 5.5
-Written:       22-November-2026
-Last update:   ---
-Reviewed:      ---
+Inputs:
+          CORA - the root folder of the CORA checkout
+
+Outputs:
+          the paths (relative to CORA) of the .m files with a '% References:' block that has entries
+
+See also: scripts/ci/layout.py
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       22-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import os
 import re
 import sys
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main(cora):
     """Print the paths, sorted, one per line."""

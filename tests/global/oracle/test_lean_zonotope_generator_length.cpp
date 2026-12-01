@@ -2,20 +2,21 @@
 //
 // The length of a generator is the root of the sum of its squares. At dtype nearest the oracle's
 // root is the machine's, as CORA.cpp's on the lean backend: the lengths agree bit for bit.
-//
-// ORACLE: contSet/@zonotope/generatorLength.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       21-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@zonotope/generatorLength.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

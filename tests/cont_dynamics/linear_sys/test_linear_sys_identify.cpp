@@ -2,14 +2,17 @@
 //
 // "dmd" on CORA's run of a rotation gives CORA's fit; "opt" recovers [A c B] from noise-free runs,
 // since its simulation is exact; wrong calls are refused.
-//
-// CORA: contDynamics/@linearSys/identify.m
-// PROPERTY: contDynamics/@linearSys/identify.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contDynamics/@linearSys/identify.m
+// PROPERTY: contDynamics/@linearSys/identify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/matlab_reference_conform.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
@@ -18,8 +21,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

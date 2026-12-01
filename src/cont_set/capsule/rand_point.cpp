@@ -3,26 +3,33 @@
 // "standard": a point of the axis plus a point of the ball (not uniform in volume). "extreme": the
 // boundary point in a random direction d, c + g sign(d'g) + r d / |d|.
 //
-// Syntax:   p = C.rand_point(N, rng);   p = C.rand_point(N, rng, type);
-// Inputs:   N - the number of points
+// Syntax:
+//           p = C.rand_point(N, rng);   p = C.rand_point(N, rng, type);
+//
+// Inputs:
+//           N - the number of points
 //           rng - the generator of the random numbers
 //           type - "standard" (default) or "extreme"
-// Outputs:  p - the points as rows (..., N, n)
-// See also: Zonotope::rand_point
 //
-// CORA: contSet/@capsule/randPoint_.m
-// CORA authors: Mark Wetzlinger
+// Outputs:
+//           p - the points as rows (..., N, n)
+//
+// See also: Zonotope::rand_point
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@capsule/randPoint_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/global/rng.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

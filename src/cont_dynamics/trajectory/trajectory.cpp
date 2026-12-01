@@ -5,17 +5,26 @@
 // checks are CORA's: K_u is K or K - 1, x holds every time point or only the first, y every time
 // point, the realizations start from one state, t increases and agrees with the sampling time.
 //
-// Syntax:   Trajectory T(u, x, y, t, time_step, name);
-// Inputs:   u, x, y - the arrays (optional), t - the times, time_step - the sampling time
-// Outputs:  T - the trajectories
-// See also: concat, uniform_time_step
+// Syntax:
+//           Trajectory T(u, x, y, t, time_step, name);
 //
-// CORA: global/classes/@trajectory/trajectory.m
-// CORA authors: Laura Luetzow
+// Inputs:
+//           u, x, y - the arrays (optional), t - the times, time_step - the sampling time
+//
+// Outputs:
+//           T - the trajectories
+//
+// See also: concat, uniform_time_step
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: global/classes/@trajectory/trajectory.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
@@ -26,8 +35,6 @@
 #include <cmath>
 #include <numeric>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

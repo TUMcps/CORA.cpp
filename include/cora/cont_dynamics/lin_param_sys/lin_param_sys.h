@@ -5,20 +5,27 @@
 // ParamType::varying). B (n, m) and c (n) are optional matrices of numbers. reach runs CORA's
 // initReach and post step by step; the mappings of one step size are computed once.
 //
-// Syntax:     LinParamSys sys(A, B);   LinParamSys sys(A, B, c, ParamType::varying);
-//             ReachSet R = sys.reach({.initial_set = X0, .t_final = 2}, alg::LinParamStandard{});
-// Operations: reach, init_reach, post (one file each); the mappings of a step are in private/;
-//             the constructor checks its input (lin_param_sys.cpp)
-// See also:   cora/cont_dynamics/linear_sys/linear_sys.h, zonotope.h (Zonotope::matrix)
+// Syntax:
+//           LinParamSys sys(A, B);   LinParamSys sys(A, B, c, ParamType::varying);
+//           ReachSet R = sys.reach({.initial_set = X0, .t_final = 2}, alg::LinParamStandard{});
 //
-// CORA: contDynamics/@linParamSys/linParamSys.m
-// CORA authors: Matthias Althoff
+// Operations:
+//           reach, init_reach, post (one file each); the mappings of a step are in private/;
+//           the constructor checks its input (lin_param_sys.cpp)
+//
+// See also: cora/cont_dynamics/linear_sys/linear_sys.h, zonotope.h (Zonotope::matrix)
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linParamSys/linParamSys.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
@@ -26,8 +33,6 @@
 #include "cora/cont_set/zonotope/zonotope.h"
 
 #include <optional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

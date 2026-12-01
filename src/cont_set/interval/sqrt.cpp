@@ -2,24 +2,31 @@
 //
 // Error::out_of_domain if some bound is negative or NaN.
 //
-// Syntax:   Interval R = I.sqrt();
-// Inputs:   -
-// Outputs:  R - [sqrt(inf), sqrt(sup)] elementwise (sqrt increases); nothing rounds outward
-// See also: power, log
+// Syntax:
+//           Interval R = I.sqrt();
 //
-// CORA: contSet/@interval/sqrt.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           R - [sqrt(inf), sqrt(sup)] elementwise (sqrt increases); nothing rounds outward
+//
+// See also: power, log
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/sqrt.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/private/priv_check_domain.h"
 #include "cora/cont_set/interval/interval.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

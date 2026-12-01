@@ -12,12 +12,14 @@ inputs) are one joint network: sat with a counterexample per network that the sc
 accepts, and unsat; a graph of two inputs is sat with a counterexample of both inputs that the
 scoring's check accepts, and unsat; a product of an output and an input by the branch and bound
 of boxes (sat and unsat). Robust witnesses: kept, repaired and written, or unknown (no margin).
-
-Authors:       Claude Opus 5.5
-Written:       21-November-2026
-Last update:   29-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       21-November-2026
+# Last update:   29-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import os
 import tempfile
@@ -44,8 +46,6 @@ if not cora.has_torch:
 import cora.counterexample as counterexample
 import cora.nn_verify as nn_verify
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Verdicts(unittest.TestCase):
     def setUp(self):

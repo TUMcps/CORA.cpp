@@ -4,14 +4,17 @@
 // biases: f(x, 0) is the network, C is its Jacobian, and D is the Jacobian of the output by the
 // offsets, which the tests compare with central differences. CORALean has no such system, so
 // these are property tests.
-//
-// CORA: nn/@neuralNetwork/nonlinearSysDT.m
-// PROPERTY: nn/@neuralNetwork/nonlinearSysDT.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: nn/@neuralNetwork/nonlinearSysDT.m
+// PROPERTY: nn/@neuralNetwork/nonlinearSysDT.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -21,8 +24,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,20 +1,27 @@
 // inf - the whole space of n dimensions, as CORA's fullspace.Inf
 //
-// Syntax:   Fullspace F = Fullspace::inf(n);
-// Inputs:   n - dimension, an integer >= 0
-// Outputs:  F - R^n
-// See also: Interval::unbounded, enclose_points
+// Syntax:
+//           Fullspace F = Fullspace::inf(n);
 //
-// CORA: contSet/@fullspace/Inf.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           n - dimension, an integer >= 0
+//
+// Outputs:
+//           F - R^n
+//
+// See also: Interval::unbounded, enclose_points
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/fullspace/fullspace.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@fullspace/Inf.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/fullspace/fullspace.h"
 
 namespace cora {
 

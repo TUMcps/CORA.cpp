@@ -4,24 +4,31 @@
 // vertices each (CORALean's Polygon.plus, VPolytope.plus). With a point: every vertex shifted,
 // which is minus(-p) (CORALean's Polygon.minus, the sum with the piece {-p}).
 //
-// Syntax:   Polygon R = pgon.plus(S);   Polygon R = pgon.plus(p);   Set R = pgon.minus(p);
-// Inputs:   S - a polygon
-//           p - a point (2)
-// Outputs:  R - the sum
-// See also: unite, linear_map
+// Syntax:
+//           Polygon R = pgon.plus(S);   Polygon R = pgon.plus(p);   Set R = pgon.minus(p);
 //
-// CORA: contSet/@polygon/plus.m
-// CORA: contSet/@polygon/minus.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+// Inputs:
+//           S - a polygon
+//           p - a point (2)
+//
+// Outputs:
+//           R - the sum
+//
+// See also: unite, linear_map
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polygon/private/priv.h"
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@polygon/plus.m
+// CORA: contSet/@polygon/minus.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polygon/private/priv.h"
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

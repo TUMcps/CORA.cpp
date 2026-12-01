@@ -2,21 +2,28 @@
 //
 // The dimension, the number of pieces and the vertices of each.
 //
-// Syntax:   std::string text = pgon.display();
-// Inputs:   -
-// Outputs:  text - the description
-// See also: pieces
+// Syntax:
+//           std::string text = pgon.display();
 //
-// CORA: contSet/@polygon/display.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           -
+//
+// Outputs:
+//           text - the description
+//
+// See also: pieces
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@polygon/display.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

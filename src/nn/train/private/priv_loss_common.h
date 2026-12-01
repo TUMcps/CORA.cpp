@@ -7,27 +7,31 @@
 // autograd's or CORA's backward pass. TorchLoss is the base of the losses: the objective, the
 // validation loss, the noise's progress and the seeded generator.
 //
-// Syntax:   torch::Tensor z = priv_pgd_attack(net, z0, t, epsilon, pgd, l, u);
-// See also: cora/nn/train/loss.h
-// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+// Syntax:
+//           torch::Tensor z = priv_pgd_attack(net, z0, t, epsilon, pgd, l, u);
 //
-// CORA: nn/@neuralNetwork/computePGDAttack.m
-// CORA: nn/@neuralNetwork/train.m
-// CORA authors: Lukas Koller
+// See also: cora/nn/train/loss.h
+//
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
 
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/computePGDAttack.m
+// CORA: nn/@neuralNetwork/train.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/backend/torch.h"
 #include "cora/nn/train/custom_backward.h"
 #include "cora/nn/train/loss.h"
 
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

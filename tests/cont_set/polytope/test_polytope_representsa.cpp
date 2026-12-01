@@ -1,22 +1,22 @@
 // test_polytope_representsa - Polytope::representsa: whether the set is also a set of another type
-//
-// CORA: contSet/@polytope/representsa_.m
-// CORA: contSet/@polytope/isemptyobject.m
-// CORA: contSet/@contSet/representsa_emptyObject.m
-//
-// CORA authors: Viktor Kotsev, Mark Wetzlinger, Adrian Kulmburg
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger, Adrian Kulmburg
+// CORA: contSet/@polytope/representsa_.m
+// CORA: contSet/@polytope/isemptyobject.m
+// CORA: contSet/@contSet/representsa_emptyObject.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -3,22 +3,30 @@
 // The largest semi-axis: the root of the largest eigenvalue of Q, as Interval::ball_radius and
 // Zonotope::ball_radius are the radius of their enclosing ball (#163).
 //
-// Syntax:   r = E.ball_radius();
-// Inputs:   -
-// Outputs:  r - the radius (...); 0 for the empty ellipsoid
-// See also: semi_axes, Interval::ball_radius, Zonotope::ball_radius
-//
-// CORA.cpp only: CORA's ellipsoid.radius is the semi-axes (semi_axes); the other sets' radius is
 // this ball's.
+//
+// Syntax:
+//           r = E.ball_radius();
+//
+// Inputs:
+//           -
+//
+// Outputs:
+//           r - the radius (...); 0 for the empty ellipsoid
+//
+// See also: semi_axes, Interval::ball_radius, Zonotope::ball_radius
+
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/ellipsoid/private/priv.h"
-#include "cora/cont_set/ellipsoid/ellipsoid.h"
+// CORA.cpp only: CORA's ellipsoid.radius is the semi-axes (semi_axes); the other sets' radius is
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/ellipsoid/private/priv.h"
+#include "cora/cont_set/ellipsoid/ellipsoid.h"
 
 namespace cora {
 

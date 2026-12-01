@@ -4,21 +4,24 @@
 // (which turns a -0 into +0), maximumOver starts at the last element, a strict test is the
 // machine's <. Compiled without fused multiply-add (CMakeLists.txt), as every product rounds.
 //
-// Syntax:   double o = priv_orient(p, q, r);   bool b = priv_piece_holds(v, x);
-// See also: priv.h, contains.cpp, is_intersecting.cpp, isequal.cpp
+// Syntax:
+//           double o = priv_orient(p, q, r);   bool b = priv_piece_holds(v, x);
 //
-// CORA.cpp only: the helpers of polygon's operations, after CORALean's Polygon float definitions
+// See also: priv.h, contains.cpp, is_intersecting.cpp, isequal.cpp
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the helpers of polygon's operations, after CORALean's Polygon float definitions
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/polygon/private/priv.h"
 
 #include <cstddef>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

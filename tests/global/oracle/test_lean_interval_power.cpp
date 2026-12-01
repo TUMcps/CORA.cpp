@@ -1,20 +1,21 @@
 // test_lean_interval_power - Interval::power against the CORALean oracle (its `power`)
 //
 // The oracle covers the nonnegative integer exponents, which CORA.cpp multiplies in its order.
-//
-// ORACLE: contSet/@interval/power.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@interval/power.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

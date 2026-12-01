@@ -1,20 +1,21 @@
 // test_interval_generate_random_matrix - Interval generate_random: random interval matrices
-//
-// CORA: matrixSet/@intervalMatrix/generateRandom.m
-// PROPERTY: matrixSet/@intervalMatrix/generateRandom.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: matrixSet/@intervalMatrix/generateRandom.m
+// PROPERTY: matrixSet/@intervalMatrix/generateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/interval_matrix_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

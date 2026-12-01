@@ -6,14 +6,20 @@
 // set are computed, and the share of measured outputs they hold is reported. With --long there are
 // more runs and a longer horizon.
 //
-// Syntax:   build/examples/cpp/example_linear_arx_01 [--long]
-// Outputs:  the order of the model, the errors of the fits, the size of the sets, the coverage
-// See also: example_nonlinear_arx_01, example_arx_identify_02_gpu
+// Syntax:
+//           build/examples/cpp/example_linear_arx_01 [--long]
 //
+// Outputs:
+//           the order of the model, the errors of the fits, the size of the sets, the coverage
+//
+// See also: example_nonlinear_arx_01, example_arx_identify_02_gpu
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
 #include "cora/global/rng.h"
@@ -23,8 +29,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

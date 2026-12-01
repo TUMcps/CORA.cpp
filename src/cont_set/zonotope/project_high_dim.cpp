@@ -2,23 +2,30 @@
 //
 // A repeated entry of dims keeps the last state.
 //
-// Syntax:   Zonotope R = Z.project_high_dim(N, dims);
-// Inputs:   N - dimension of the space, N >= dim
-//           dims - the position (0-based) in it of each state of Z, in the order of Z
-// Outputs:  R - the zonotope whose state dims[i] is state i of Z and whose other states are 0
-// See also: lift, project
+// Syntax:
+//           Zonotope R = Z.project_high_dim(N, dims);
 //
-// CORA: contSet/@zonotope/projectHighDim_.m
-// CORA: contSet/@contSet/projectHighDim.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+// Inputs:
+//           N - dimension of the space, N >= dim
+//           dims - the position (0-based) in it of each state of Z, in the order of Z
+//
+// Outputs:
+//           R - the zonotope whose state dims[i] is state i of Z and whose other states are 0
+//
+// See also: lift, project
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/zonotope/zonotope.h"
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@zonotope/projectHighDim_.m
+// CORA: contSet/@contSet/projectHighDim.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zonotope/zonotope.h"
 
 namespace cora {
 

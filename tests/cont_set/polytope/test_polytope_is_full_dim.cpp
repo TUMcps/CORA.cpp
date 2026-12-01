@@ -1,15 +1,17 @@
 // test_polytope_is_full_dim - Polytope::is_full_dim: whether the set has an interior
 //
-// CORA: contSet/@polytope/isFullDim.m
-// PROPERTY: contSet/@polytope/isFullDim.m
-//
 // Property: the random polytopes with the box |x| <= 3 have an interior, in both forms
-//
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/isFullDim.m
+// PROPERTY: contSet/@polytope/isFullDim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -17,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

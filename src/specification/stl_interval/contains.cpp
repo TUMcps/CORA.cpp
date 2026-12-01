@@ -1,23 +1,30 @@
 // contains - whether a time interval contains a number or another time interval
 //
-// Syntax:   bool in = I.contains(t, tol);   bool in = I.contains(S, tol);
-// Inputs:   t or S - a number or an interval
-//           tol - the tolerance of the bounds
-// Outputs:  in - whether it lies in the interval
-// See also: stl_interval.h
+// Syntax:
+//           bool in = I.contains(t, tol);   bool in = I.contains(S, tol);
 //
-// CORA: specification/@stlInterval/contains_.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           t or S - a number or an interval
+//           tol - the tolerance of the bounds
+//
+// Outputs:
+//           in - whether it lies in the interval
+//
+// See also: stl_interval.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Florian Lercher
+// CORA: specification/@stlInterval/contains_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/specification/stl_interval.h"
 
 #include "cora/global/within_tol.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

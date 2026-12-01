@@ -1,20 +1,28 @@
 // poly_zonotope - lean::PolyZonotope, a polynomial zonotope computed by CORALean
 //
-// Syntax:     lean::PolyZonotope P(pZ);   P = P.plus(Z).linear_map(M).reduce(2);   P.gather();
-// Operations: one method per `polyZonotope.*` op of the oracle, named as CORA.cpp names CORA's;
-//             the constructor of CORA is `construct`, which takes the columns as given
-// Parts:      the center c, the dependent generators G with the exponents (one column per
-//             generator, as cora::Exponents), the independent generators GI, the identifiers and
-//             the error box E that the sound float operations add; gather() returns the exact
-//             part as a cora::PolyZonotope, with every column as the oracle returns it
-// See also:   lean/request.h, cora/cont_set/poly_zonotope/poly_zonotope.h
+// Syntax:
+//           lean::PolyZonotope P(pZ);   P = P.plus(Z).linear_map(M).reduce(2);   P.gather();
 //
+// Operations:
+//           one method per `polyZonotope.*` op of the oracle, named as CORA.cpp names CORA's;
+//           the constructor of CORA is `construct`, which takes the columns as given
+//
+// Parts:
+//           the center c, the dependent generators G with the exponents (one column per
+//           generator, as cora::Exponents), the independent generators GI, the identifiers and
+//           the error box E that the sound float operations add; gather() returns the exact
+//           part as a cora::PolyZonotope, with every column as the oracle returns it
+//
+// See also: lean/request.h, cora/cont_set/poly_zonotope/poly_zonotope.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       13-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/polytope/polytope.h"
@@ -26,8 +34,6 @@
 #include <optional>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

@@ -7,17 +7,26 @@
 // holds it stops (CORA ends the simulation there too); its later points are NaN. The input is
 // constant (m), or one per step (K, m) or (M, K, m).
 //
-// Syntax:   HybridSimulation s = HA.simulate({.initial_state = x0, .t_final = 3});
-// Inputs:   problem - initial_state (n) or (M, n), start location(s), times, input and time_step
-// Outputs:  s - the runs as a Trajectory (u, x (M, 1, K + 1, n)) and the location of every point
-// See also: reach, identify
+// Syntax:
+//           HybridSimulation s = HA.simulate({.initial_state = x0, .t_final = 3});
 //
-// CORA: hybridDynamics/@hybridAutomaton/simulate.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+// Inputs:
+//           problem - initial_state (n) or (M, n), start location(s), times, input and time_step
+//
+// Outputs:
+//           s - the runs as a Trajectory (u, x (M, 1, K + 1, n)) and the location of every point
+//
+// See also: reach, identify
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: hybridDynamics/@hybridAutomaton/simulate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "hybrid_dynamics/hybrid_automaton/private/priv.h"
 
@@ -26,8 +35,6 @@
 #include <cmath>
 #include <limits>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -2,26 +2,33 @@
 //
 // For a repeated entry of dims the last one counts, as CORA's assignment.
 //
-// Syntax:   Interval R = I.lift(N, dims);
-// Inputs:   N - dimension of the space, N >= dim
-//           dims - the N-dimensional coordinates (0-based) of the dim coordinates of I
-// Outputs:  R - the box with coordinate dims[j] equal to that of I and (-Inf, Inf) elsewhere
-// See also: project
+// Syntax:
+//           Interval R = I.lift(N, dims);
 //
-// CORA: contSet/@interval/lift_.m
-// CORA authors: Tobias Ladner, Mark Wetzlinger
+// Inputs:
+//           N - dimension of the space, N >= dim
+//           dims - the N-dimensional coordinates (0-based) of the dim coordinates of I
+//
+// Outputs:
+//           R - the box with coordinate dims[j] equal to that of I and (-Inf, Inf) elsewhere
+//
+// See also: project
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Mark Wetzlinger
+// CORA: contSet/@interval/lift_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/private/priv_embed.h"
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

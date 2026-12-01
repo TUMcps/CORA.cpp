@@ -4,17 +4,18 @@
 // their derivatives are those of the continuous class. Without an output equation, y = x.
 //
 // See also: cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h, reach.cpp
-//
-// CORA: contDynamics/@nonlinearSysDT/nonlinearSysDT.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Laura Luetzow
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Laura Luetzow
+// CORA: contDynamics/@nonlinearSysDT/nonlinearSysDT.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 
 namespace cora {
 

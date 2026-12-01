@@ -1,22 +1,29 @@
 // maximum_time - the latest time a formula looks at
 //
-// Syntax:   t = phi.maximum_time();
-// Inputs:   none
-// Outputs:  t - the sum of the window ends along the deepest path
-// See also: stl.h
+// Syntax:
+//           t = phi.maximum_time();
 //
-// CORA: specification/@stl/maximumTime.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           none
+//
+// Outputs:
+//           t - the sum of the window ends along the deepest path
+//
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/maximumTime.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/specification/stl.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

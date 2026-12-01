@@ -6,30 +6,38 @@
 // of the simulated states by Levenberg-Marquardt with the exact Jacobian, started at that
 // candidate, where CORA's fmincon starts at zero (docs/cora-differences.md).
 //
-// Syntax:   sys = LinearSysDT::identify(T, alg::Dmd{});
+// Syntax:
+//           sys = LinearSysDT::identify(T, alg::Dmd{});
 //           sys = LinearSysDT::identify(T, alg::SimulationFit{}, 0.1);
-// Inputs:   trajectories - states x (and inputs u) of one realization each
+//
+// Inputs:
+//           trajectories - states x (and inputs u) of one realization each
 //           alg - alg::Dmd or alg::SimulationFit, time_step - default: the mean step of the data
-// Outputs:  sys - the system x(k+1) = A x + B u + c with y = x
+//
+// Outputs:
+//           sys - the system x(k+1) = A x + B u + c with y = x
+//
 // See also: LinearSys::identify
+//
 // References:
 //    [1] J. L. Proctor, S. L. Brunton, J. N. Kutz. "Dynamic mode decomposition with control", SIAM
 //        Journal on Applied Dynamical Systems 15(1), 2016, pp. 142-161.
-//
-// CORA: contDynamics/@linearSysDT/identify.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contDynamics/@linearSysDT/identify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cora/global/error.h"
 
 #include <cmath>
 #include <variant>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

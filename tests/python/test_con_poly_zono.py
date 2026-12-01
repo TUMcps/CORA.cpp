@@ -1,11 +1,12 @@
 """test_con_poly_zono - the ConPolyZono and PolyLevelSet classes in Python: the bindings.
-
-CORA authors: Niklas Kochdumper
-Authors:       Claude Opus 5.5
-Written:       25-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       25-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Niklas Kochdumper
 # CORA: contSet/@conPolyZono/conPolyZono.m
 # CORA: contSet/@conPolyZono/origin.m
 # CORA: contSet/@conPolyZono/empty.m
@@ -35,13 +36,13 @@ Reviewed:      ---
 # CORA: contSet/@conPolyZono/display.m
 # CORA: contSet/@conPolyZono/vertices_.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Bindings(unittest.TestCase):
     # the constructor, the fields and the conversions

@@ -9,11 +9,13 @@
 // (measured 3e-15 at p = 20); for sinh by at most kLooseAgree (measured 1.3e-5 on [-3, 3]). For
 // sign, CORA's lower bound is 1 on a positive box where the oracle's is 0 (a float comparison
 // certifies only <=): the boxes agree bit for bit across 0, which is what is compared.
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
@@ -24,8 +26,6 @@
 #include <iostream>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

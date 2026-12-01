@@ -8,23 +8,30 @@
 // (ctest: skipped) and says why. linear: RAND01. hybrid: skipped, the oracle has the steps of an
 // automaton, not hybridAutomaton.reach. nonlinear: skipped, CORA.cpp has no client yet.
 //
-// Syntax:   build/core/benchmarks/benchmark_sound_verdict_arch23 linear|hybrid|nonlinear
-// Outputs:  one line per family: what CORA.cpp says, what the oracle proves, the oracle's time
-// Needs:    CORACPP_ORACLE (with CORACPP_REQUIRE_ORACLE its absence is a failure)
-// See also: benchmark_data.h, include/cora/global/oracle/linear_sys.h, specification.h
+// Syntax:
+//           build/core/benchmarks/benchmark_sound_verdict_arch23 linear|hybrid|nonlinear
 //
-// CORA.cpp only: the oracle's sound verdicts have no CORA counterpart.
+// Outputs:
+//           one line per family: what CORA.cpp says, what the oracle proves, the oracle's time
+//
+// Needs:
+//           CORACPP_ORACLE (with CORACPP_REQUIRE_ORACLE its absence is a failure)
+//
+// See also: benchmark_data.h, include/cora/global/oracle/linear_sys.h, specification.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: the oracle's sound verdicts have no CORA counterpart.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "benchmark_data.h"
 #include "cora/global/oracle/linear_sys.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/specification.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

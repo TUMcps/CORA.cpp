@@ -4,23 +4,30 @@
 // (CORALean's Polygon.isequalPieces). true means the same region; a piece covered only by
 // several pieces of the other gives false. CORA compares the boundary vertices.
 //
-// Syntax:   bool b = pgon.isequal(S);
-// Inputs:   S - a polygon
-//           tol - only 0 (default: unset)
-// Outputs:  b - whether the pieces cover each other
-// See also: contains
+// Syntax:
+//           bool b = pgon.isequal(S);
 //
-// CORA: contSet/@polygon/isequal.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           S - a polygon
+//           tol - only 0 (default: unset)
+//
+// Outputs:
+//           b - whether the pieces cover each other
+//
+// See also: contains
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polygon/private/priv.h"
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polygon/isequal.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polygon/private/priv.h"
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

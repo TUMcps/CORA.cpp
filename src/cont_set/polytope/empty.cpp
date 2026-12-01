@@ -1,22 +1,29 @@
 // empty - the empty polytope of n dimensions, as CORA's polytope.empty
 //
-// Syntax:   Polytope P = Polytope::empty(n);
-// Inputs:   n - dimension, n >= 0 (default 0)
-// Outputs:  P - flagged in the empty mask: the row 0 <= -1 (none for n = 0), no vertices (0, n)
-// See also: inf, Polytope::Polytope
+// Syntax:
+//           Polytope P = Polytope::empty(n);
 //
-// CORA: contSet/@polytope/empty.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           n - dimension, n >= 0 (default 0)
+//
+// Outputs:
+//           P - flagged in the empty mask: the row 0 <= -1 (none for n = 0), no vertices (0, n)
+//
+// See also: inf, Polytope::Polytope
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polytope/empty.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/polytope/polytope.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

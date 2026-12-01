@@ -1,11 +1,12 @@
 """test_zonotope_conversions - the zonotope filter, simplex, polytope, vertices and matrix zonotope.
-
-CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-Written:       06-November-2026
-Last update:   19-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Written:       06-November-2026
+# Last update:   19-November-2026
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
 # CORA: contSet/@zonotope/dim.m
 # CORA: contSet/@zonotope/filterOut.m
 # CORA: contSet/@zonotope/generators.m
@@ -20,13 +21,13 @@ Reviewed:      ---
 # CORA: matrixSet/@matZonotope/vertices.m
 # CORA: matrixSet/@matZonotope/volume.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class ZonotopeConversions(unittest.TestCase):
     def setUp(self):

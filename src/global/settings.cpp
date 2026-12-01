@@ -1,21 +1,24 @@
 // settings - the process default of the input checks and the scopes that override it per thread
 //
-// Syntax:   set_checks_enabled(false);   ChecksScope off(false);   checks_enabled();
-// See also: cora/global/settings.h
+// Syntax:
+//           set_checks_enabled(false);   ChecksScope off(false);   checks_enabled();
 //
-// CORA.cpp only: CORA switches its checks by options; here by scopes.
+// See also: cora/global/settings.h
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: CORA switches its checks by options; here by scopes.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/settings.h"
 
 #include <atomic>
 #include <cstdlib>
 #include <cstring>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

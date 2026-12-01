@@ -1,26 +1,33 @@
 // simulate - trajectories of x' = f(x, u), as CORA's nonlinearSys.simulate
 //
-// Syntax:   x = sys.simulate(problem, alg);
+// Syntax:
+//           x = sys.simulate(problem, alg);
 //           x = sys.simulate({.initial_state = x0, .t_final = 1}, alg::RungeKutta4{});
-// Inputs:   problem - initial_state (N, n), input (constant: (N, m) or (m)), t_final
-//           alg - alg::RungeKutta4: time_step (the sampling), max_step (the largest step, 1e-3)
-// Outputs:  x - x[k] holds the N points (N, n) at time k*time_step (classical Runge-Kutta)
-// See also: simulate_random, reach
 //
-// CORA: contDynamics/@nonlinearSys/simulate.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           problem - initial_state (N, n), input (constant: (N, m) or (m)), t_final
+//           alg - alg::RungeKutta4: time_step (the sampling), max_step (the largest step, 1e-3)
+//
+// Outputs:
+//           x - x[k] holds the N points (N, n) at time k*time_step (classical Runge-Kutta)
+//
+// See also: simulate_random, reach
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   21-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@nonlinearSys/simulate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -4,17 +4,26 @@
 // gives (-Inf, Inf), f = 1 keeps the bounds (CORA gives NaN where the center is NaN), and f < 1
 // is refused (Error::not_supported).
 //
-// Syntax:   Interval R = I.enlarge(factor);   Interval R = I.enlarge(f);
-// Inputs:   factor - a number, or a column (..., n, 1) of one factor per dimension; nonnegative
-// Outputs:  R - [c - r f, c + r f] with the center c and the radius r
-// See also: center, rad
+// Syntax:
+//           Interval R = I.enlarge(factor);   Interval R = I.enlarge(f);
 //
-// CORA: contSet/@interval/enlarge.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+// Inputs:
+//           factor - a number, or a column (..., n, 1) of one factor per dimension; nonnegative
+//
+// Outputs:
+//           R - [c - r f, c + r f] with the center c and the radius r
+//
+// See also: center, rad
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contSet/@interval/enlarge.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/private/priv_broadcastable.h"
 #include "cora/cont_set/interval/interval.h"
@@ -22,8 +31,6 @@
 
 #include <limits>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

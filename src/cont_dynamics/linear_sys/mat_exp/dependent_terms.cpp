@@ -5,25 +5,32 @@
 // -1/r is in A(i, i)). Both are rebuilt from center and radius, as CORA does (CORA adds the
 // identity to the center before: the same up to rounding).
 //
-// Syntax:   auto [sq, H] = mat_exp::dependent_terms(A, r);
-// Inputs:   r - the step;  A is square
-// Outputs:  sq - r^2 [A]^2, the exact square scaled by r^2
-//           H - I + [A] r + [A]^2 r^2 / 2, the loop's H
-// See also: exact_square, expm
+// Syntax:
+//           auto [sq, H] = mat_exp::dependent_terms(A, r);
 //
-// CORA: matrixSet/@intervalMatrix/dependentTerms.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           r - the step;  A is square
+//
+// Outputs:
+//           sq - r^2 [A]^2, the exact square scaled by r^2
+//           H - I + [A] r + [A]^2 r^2 / 2, the loop's H
+//
+// See also: exact_square, expm
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@intervalMatrix/dependentTerms.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/private/priv_square_terms.h"
 #include "cont_set/interval/private/priv_times.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

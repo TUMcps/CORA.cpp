@@ -5,32 +5,39 @@
 // B u_trans + c by the interval matrix of the same series. If B (U + u_trans) + c misses the
 // origin, the curvature of the constant input (priv_inputTie, Liou's remainder) is added.
 //
-// Syntax:   LinParamInput in = priv_input_solution(sys, series, U, u_trans, r, eta, order);
-// Inputs:   sys - the system
+// Syntax:
+//           LinParamInput in = priv_input_solution(sys, series, U, u_trans, r, eta, order);
+//
+// Inputs:
+//           sys - the system
 //           series - priv_mapping_matrix of the step
 //           U - the centered input set (m)
 //           u_trans - the constant input (m)
 //           r - the step size
 //           eta - the Taylor order
 //           order - the zonotope order of the input solution
-// Outputs:  in - Rinput, Rtrans and inputCorr
-// See also: priv_mapping_matrix, init_reach
 //
-// CORA: contDynamics/@linParamSys/private/priv_inputSolution.m
-// CORA: contDynamics/@linParamSys/private/priv_inputTie.m
-// CORA authors: Matthias Althoff
+// Outputs:
+//           in - Rinput, Rtrans and inputCorr
+//
+// See also: priv_mapping_matrix, init_reach
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linParamSys/private/priv_inputSolution.m
+// CORA: contDynamics/@linParamSys/private/priv_inputTie.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/lin_param_sys/private/priv.h"
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_factorial.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

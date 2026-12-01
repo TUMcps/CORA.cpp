@@ -13,26 +13,36 @@
 // (its output the input entries at an index list) is a gather: its gradient scatters back (the
 // transpose, a repeated input summing its outputs).
 //
-// Syntax:   Layer L = NeuralNetwork::Layer::conv2d(kernel, bias, {C, H, W}, spec);
+// Syntax:
+//           Layer L = NeuralNetwork::Layer::conv2d(kernel, bias, {C, H, W}, spec);
 //           Tensor y = L.rows(x) + L.b;   Tensor g = L.rows_t(y);   Tensor r = L.abs_rows(dr);
-// Inputs:   kernel - (out, in / groups, kh, kw)
+//
+// Inputs:
+//           kernel - (out, in / groups, kh, kw)
 //           bias - (out channels times output pixels)
 //           input - (channels, height, width) of the input
 //           spec - strides, dilations, pads, groups
-// Outputs:  L - the layer; rows (..., in) -> (..., out), rows_t (..., out) -> (..., in)
+//
+// Outputs:
+//           L - the layer; rows (..., in) -> (..., out), rows_t (..., out) -> (..., in)
+//
 // See also: cora/nn/neural_network/neural_network.h, priv_zono_batch.h
+//
 // References:
 //    [1] K. Chellapilla, S. Puri, P. Simard. "High performance convolutional neural networks for
 //        document processing", IWFHR 2006.
-//
-// CORA: nn/layers/linear/nnConv2DLayer.m
-// CORA: nn/layers/linear/nnConvTranspose2DLayer.m
-// CORA: nn/layers/other/nnReshapeLayer.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Opus 5.5
 // Written:       22-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/layers/linear/nnConv2DLayer.m
+// CORA: nn/layers/linear/nnConvTranspose2DLayer.m
+// CORA: nn/layers/other/nnReshapeLayer.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/global/tensor/tolerance.h"
@@ -41,8 +51,6 @@
 #include "global/tensor/derived.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

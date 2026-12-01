@@ -2,7 +2,12 @@
 //
 // uminus, uplus, transpose, supremum, sum, tril, triu, vertcat, volume, split and zonotope: each
 // result equals the oracle's bit for bit at nearest.
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Written:       03-November-2026
+// Last update:   19-November-2026
+// Reviewed:      ---
+
 // ORACLE: contSet/@interval/uminus.m
 // ORACLE: contSet/@interval/uplus.m
 // ORACLE: contSet/@interval/transpose.m
@@ -14,10 +19,8 @@
 // ORACLE: contSet/@interval/volume_.m
 // ORACLE: contSet/@interval/split.m
 // ORACLE: contSet/@interval/zonotope.m
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-// Written:       03-November-2026
-// Last update:   19-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -27,8 +30,6 @@
 #include <cmath>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

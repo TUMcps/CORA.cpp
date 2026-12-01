@@ -5,21 +5,22 @@
 // seed) lie in the sets; the support along a direction is attained by a run (the sets are exact);
 // a noise set enters as an input; wrong problems are refused, and the checks off do not change
 // the sets.
-//
-// CORA: contDynamics/@linearARX/reach.m
-// PROPERTY: contDynamics/@linearARX/reach.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@linearARX/reach.m
+// PROPERTY: contDynamics/@linearARX/reach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_arx/arx_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

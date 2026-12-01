@@ -1,14 +1,22 @@
 // capsule - lean::Capsule, a capsule of exact values, computed by CORALean
 //
-// Syntax:     lean::Capsule C(cora_capsule);   lean::Capsule R = C.convex_hull(C2);   R.gather();
-// Operations: one method per `capsule.*` op of the oracle, named as CORA.cpp names CORA's
-//             (`mtimes` is linear_map, `convHull` convex_hull, `isIntersecting` is_intersecting);
-//             k is the number of Newton steps of the square roots, which CORA has no argument for
-// Parts:      the oracle's set is the capsule c, g, r plus the error box E of the sound float
-//             operations; at dtype nearest the box is empty (nominal())
-// Crossing:   gather() returns the nominal part as a cora::Capsule, exactly or throws
-// See also:   lean/request.h, lean/interval.h, cora/cont_set/capsule/capsule.h
+// Syntax:
+//           lean::Capsule C(cora_capsule);   lean::Capsule R = C.convex_hull(C2);   R.gather();
 //
+// Operations:
+//           one method per `capsule.*` op of the oracle, named as CORA.cpp names CORA's
+//           (`mtimes` is linear_map, `convHull` convex_hull, `isIntersecting` is_intersecting);
+//           k is the number of Newton steps of the square roots, which CORA has no argument for
+//
+// Parts:
+//           the oracle's set is the capsule c, g, r plus the error box E of the sound float
+//           operations; at dtype nearest the box is empty (nominal())
+//
+// Crossing:
+//           gather() returns the nominal part as a cora::Capsule, exactly or throws
+//
+// See also: lean/request.h, lean/interval.h, cora/cont_set/capsule/capsule.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
 // Last update:   ---
@@ -16,13 +24,13 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/tensor.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

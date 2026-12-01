@@ -6,25 +6,35 @@
 // CORALean's Taylor order: the first order from max(eta, 2) with ||dt A|| <= (eta + 2) / 2.
 // The set of the window is H(tau) + P^R and the set at its end H(t_1) + P^R, H(t_1) reduced.
 //
-// Syntax:   auto S = priv_float_one_step(A, xs, V, R, time_step, taylor_terms, zonotope_order);
-// Inputs:   A - state matrix (n, n)
+// CORALean's LinearSys.reachFloatInput and NonlinearSys.oneStepFloat.
+//
+// Syntax:
+//           auto S = priv_float_one_step(A, xs, V, R, time_step, taylor_terms, zonotope_order);
+//
+// Inputs:
+//           A - state matrix (n, n)
 //           xs - point of linearization (n, 1)
 //           V - input set of the state space, its center the constant input
 //           R - set at the start of the step
 //           time_step - step size
 //           taylor_terms - least Taylor order
 //           zonotope_order - order of the reduction
-// Outputs:  S - the window and the end set, none if no admissible order is found
-// See also: priv_steps.h, LinearSys::reach
 //
-// CORA.cpp only: CORA's oneStep puts the input curvature in the window; the step follows
-// CORALean's LinearSys.reachFloatInput and NonlinearSys.oneStepFloat.
+// Outputs:
+//           S - the window and the end set, none if no admissible order is found
+//
+// See also: priv_steps.h, LinearSys::reach
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORA's oneStep puts the input curvature in the window; the step follows
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -32,8 +42,6 @@
 #include <memory>
 #include <optional>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

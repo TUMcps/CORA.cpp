@@ -1,17 +1,18 @@
 """test_numpy - the Python package on numpy and Eigen alone; every test runs without torch.
-
-Authors:       Claude Sonnet 5.5
-Written:       30-September-2026
-Last update:   30-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       30-September-2026
+# Last update:   30-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class NumpyOnly(unittest.TestCase):
     def setUp(self):

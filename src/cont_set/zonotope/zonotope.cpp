@@ -1,17 +1,26 @@
 // zonotope - the constructors of a zonotope, checked, as CORA's zonotope constructor
 //
-// Syntax:   Zonotope Z(c, G);   Zonotope A = Zonotope::matrix(C, G);
-// Inputs:   c - center (batch..., n); C (batch..., r, c) of matrices
-//           G - generators (batch..., h, n), one per row; (batch..., h, r, c), of the backend of c
-// Outputs:  Z - the zonotope {c + sum_i b_i G_i | |b|_inf <= 1}
-// See also: generate_random, Interval::Interval
+// Syntax:
+//           Zonotope Z(c, G);   Zonotope A = Zonotope::matrix(C, G);
 //
-// CORA: contSet/@zonotope/zonotope.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
+// Inputs:
+//           c - center (batch..., n); C (batch..., r, c) of matrices
+//           G - generators (batch..., h, n), one per row; (batch..., h, r, c), of the backend of c
+//
+// Outputs:
+//           Z - the zonotope {c + sum_i b_i G_i | |b|_inf <= 1}
+//
+// See also: generate_random, Interval::Interval
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@zonotope/zonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/cont_set/capsule/capsule.h"
@@ -21,8 +30,6 @@
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

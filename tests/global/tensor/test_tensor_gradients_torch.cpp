@@ -2,11 +2,13 @@
 //
 // On torch, an operation tagged not_differentiable that gets a tensor needing gradients computes
 // on the detached tensor and warns once per operation; under GradientsScope it is an error.
-//
+
 // Authors:       Tobias Ladner
 // Written:       03-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
@@ -14,8 +16,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

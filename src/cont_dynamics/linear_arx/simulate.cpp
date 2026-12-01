@@ -4,18 +4,27 @@
 // the window of the last p outputs (oldest first) times the matrices of the lags side by side, all
 // runs at once. The inputs are one per time point, or one per step when B_0 = 0 (CORA).
 //
-// Syntax:   T = sys.simulate(y0, t_final, u);
-// Inputs:   y0 - the first p outputs (M, p, q), t_final - a multiple of the sampling time
-//           u - the inputs: (m), (K, m) or (M, K, m)
-// Outputs:  T - the runs: the inputs u (M, K, m) and the outputs y (M, 1, K, q)
-// See also: compute_go, reach
+// Syntax:
+//           T = sys.simulate(y0, t_final, u);
 //
-// CORA: contDynamics/@linearARX/simulate.m
-// CORA authors: Laura Luetzow
+// Inputs:
+//           y0 - the first p outputs (M, p, q), t_final - a multiple of the sampling time
+//           u - the inputs: (m), (K, m) or (M, K, m)
+//
+// Outputs:
+//           T - the runs: the inputs u (M, K, m) and the outputs y (M, 1, K, q)
+//
+// See also: compute_go, reach
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@linearARX/simulate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
@@ -23,8 +32,6 @@
 #include "cora/global/error.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -7,20 +7,24 @@
 // BRKNP01 is BRKNC01 with a LinParamSys flow; MATLAB CORA's verdict is 0, as here: the curvature
 // of its constant input is unbounded at this step size and reach raises reach_set_explosion.
 //
-// Syntax:   build/core/benchmarks/benchmark_hybrid_reach_arch23_brake [instance ...]
-// Outputs:  one line 'benchmark,instance,result,time' per instance, as the MATLAB scripts
-// See also: benchmark_hybrid.h
+// Syntax:
+//           build/core/benchmarks/benchmark_hybrid_reach_arch23_brake [instance ...]
 //
+// Outputs:
+//           one line 'benchmark,instance,result,time' per instance, as the MATLAB scripts
+//
+// See also: benchmark_hybrid.h
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "benchmark_hybrid.h"
 
 #include <chrono>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

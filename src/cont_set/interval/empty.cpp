@@ -1,20 +1,27 @@
 // empty - the empty interval, as CORA's interval.empty
 //
-// Syntax:   Interval I = Interval::empty(n);
-// Inputs:   n - dimension, n >= 0
-// Outputs:  I - bounds of the shape (n), flagged empty in empty_mask(); is_empty() is true
-// See also: unbounded, Interval::is_empty
+// Syntax:
+//           Interval I = Interval::empty(n);
 //
-// CORA: contSet/@interval/empty.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           n - dimension, n >= 0
+//
+// Outputs:
+//           I - bounds of the shape (n), flagged empty in empty_mask(); is_empty() is true
+//
+// See also: unbounded, Interval::is_empty
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@interval/empty.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
 
 namespace cora {
 

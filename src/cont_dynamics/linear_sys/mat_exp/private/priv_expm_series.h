@@ -3,18 +3,24 @@
 // The series continues from [A]^initial_order, its term divided by the factorial. The result also
 // holds the powers first_order..N (at least the first) and the remainder.
 //
-// Syntax:   auto R = priv_expm_series(A, start, first_order, first_power, loop_from, N);
+// Syntax:
+//           auto R = priv_expm_series(A, start, first_order, first_power, loop_from, N);
 //           auto R = priv_expm_continued(A, N, initial_order, initial_power);
 //           Interval P = priv_power(A, k);
 //           mat_exp::check_series_input(A, N, style, p, allow_expm);
-// Inputs:   A - square interval matrix
+//
+// Inputs:
+//           A - square interval matrix
 //           start - the sum of the terms already counted
 //           first_order, first_power - the power of A that the list of powers starts with
 //           loop_from - the first order whose term is added
 //           N - the last order added
-// Outputs:  R - start plus the terms loop_from..N, [A]^i / i!, plus the remainder box
-// See also: expm, expm_independent, expm_mixed
 //
+// Outputs:
+//           R - start plus the terms loop_from..N, [A]^i / i!, plus the remainder box
+//
+// See also: expm, expm_independent, expm_mixed
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
@@ -22,11 +28,11 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 
 #include <string>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

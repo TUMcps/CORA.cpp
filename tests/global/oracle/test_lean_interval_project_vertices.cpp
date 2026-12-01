@@ -2,13 +2,16 @@
 //
 // The corners are the same doubles; CORA.cpp lists them counter-clockwise from the lower left, the
 // oracle in its own order, so the two lists are compared as sets of corners, each bit for bit.
-//
-// ORACLE: contSet/@interval/project.m
-// ORACLE: contSet/@interval/vertices_.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       13-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@interval/project.m
+// ORACLE: contSet/@interval/vertices_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
@@ -18,8 +21,6 @@
 #include <array>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

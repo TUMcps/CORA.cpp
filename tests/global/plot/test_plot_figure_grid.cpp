@@ -1,11 +1,13 @@
 // test_plot_figure_grid - FigureGrid: figures in rows and columns written as one SVG, the limits
 //
 // and the view of a figure
-//
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/plot/plot.h"
 #include "testing.h"
@@ -18,8 +20,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

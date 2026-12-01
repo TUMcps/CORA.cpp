@@ -1,18 +1,20 @@
 // test_lean_nn_system - a ReLU chain as a system, and its explanation, against CORALean
 //
-// ORACLE: nn/@neuralNetwork/nonlinearSysDT.m
-// ORACLE: nn/@neuralNetwork/explain.m
-//
 // CORA.cpp against the oracle, bit for bit: NetworkSystemDT's output with the offsets u (W h + b)
 // + u_k, C (the sensitivity at x) and every column block of D = dy / du_k; and explain's method
 // standard on the order given, in-order and by the sensitivity, the class of the point as label,
 // a few radii and an image size (1, 2, 2). A zero of a sum of zero products may differ in its
 // sign, so the system's values are compared as x + 0.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: nn/@neuralNetwork/nonlinearSysDT.m
+// ORACLE: nn/@neuralNetwork/explain.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/neural_network.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -26,8 +28,6 @@ using namespace cora;
 
 namespace oracle = test::oracle;
 using Layer = NeuralNetwork::Layer;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

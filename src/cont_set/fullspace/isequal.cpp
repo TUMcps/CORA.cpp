@@ -3,22 +3,29 @@
 // False for any other set, a point or another dimension. An empty interval is not the whole space
 // (CORA says it is).
 //
-// Syntax:   bool b = F.isequal(S);   bool b = F.isequal(S, tol);
-// Inputs:   S - a set (a point p: the interval [p, p])
-//           tol - checked and otherwise unused; default: the repository tolerance
-// Outputs:  b - true for a Fullspace or an Interval of that dimension with all bounds infinite
-// See also: Interval::isequal
+// Syntax:
+//           bool b = F.isequal(S);   bool b = F.isequal(S, tol);
 //
-// CORA: contSet/@fullspace/isequal.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           S - a set (a point p: the interval [p, p])
+//           tol - checked and otherwise unused; default: the repository tolerance
+//
+// Outputs:
+//           b - true for a Fullspace or an Interval of that dimension with all bounds infinite
+//
+// See also: Interval::isequal
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/fullspace/fullspace.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@fullspace/isequal.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/fullspace/fullspace.h"
 
 namespace cora {
 

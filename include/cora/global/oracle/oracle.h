@@ -1,13 +1,17 @@
 // oracle - the dtype of new lean objects and the process that computes them (CORALean)
 //
-// Syntax:     lean::DTypeScope scope("ieee:binary32");   Json r = lean::call(request);
-// dtypes:     "binary64", "ieee:<format>" (e.g. ieee:binary32), "dyadic:<p>", "fixedpoint:<f>",
-//             "float" (native binary64, sound under hardware axioms), "nearest" (unsound)
-// Process:    the command in CORACPP_ORACLE (run by sh -c) speaks one JSON line per request and
-//             response, e.g. "cd CORALean && lake exe oracle"; it starts on the first call and
-//             serves every dtype
-// See also:   lean/tensor.h, lean/zonotope.h
+// Syntax:
+//           lean::DTypeScope scope("ieee:binary32");   Json r = lean::call(request);
+//           dtypes:     "binary64", "ieee:<format>" (e.g. ieee:binary32), "dyadic:<p>", "fixedpoint:<f>",
+//           "float" (native binary64, sound under hardware axioms), "nearest" (unsound)
 //
+// Process:
+//           the command in CORACPP_ORACLE (run by sh -c) speaks one JSON line per request and
+//           response, e.g. "cd CORALean && lake exe oracle"; it starts on the first call and
+//           serves every dtype
+//
+// See also: lean/tensor.h, lean/zonotope.h
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   07-November-2026
@@ -15,10 +19,10 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/oracle/json.h"
 #include "cora/global/settings.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

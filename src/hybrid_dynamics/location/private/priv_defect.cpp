@@ -5,25 +5,32 @@
 // B'|_ij |X|_j, X the hull of the sets that hold x (CORALean's Location.orthDefectFloat). Where B
 // B' is exactly the identity there is no box, and the set stays as it is.
 //
-// Syntax:   std::optional<Zonotope> D = priv_defect(basis, R, dense);
-// Inputs:   basis - the basis (n, n)
+// Syntax:
+//           std::optional<Zonotope> D = priv_defect(basis, R, dense);
+//
+// Inputs:
+//           basis - the basis (n, n)
 //           R - the sets that hold the states
 //           dense - a generator per axis, as CORALean's Interval.zonotope
-// Outputs:  D - the zonotope of [-r, r]; none where B B' = I exactly
-// See also: priv_guard_intersect_zono_girard, priv_guard_intersect_nondet_guard
 //
-// CORA.cpp only: CORA assumes B B' = I; CORALean adds the defect (Location.orthDefectFloat)
+// Outputs:
+//           D - the zonotope of [-r, r]; none where B B' = I exactly
+//
+// See also: priv_guard_intersect_zono_girard, priv_guard_intersect_nondet_guard
+
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: CORA assumes B B' = I; CORALean adds the defect (Location.orthDefectFloat)
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "hybrid_dynamics/location/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

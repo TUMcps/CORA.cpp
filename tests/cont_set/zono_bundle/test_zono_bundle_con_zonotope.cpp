@@ -1,12 +1,15 @@
 // test_zono_bundle_con_zonotope - ZonoBundle::con_zonotope: the bundle as a constrained zonotope
-//
-// CORA: contSet/@zonoBundle/conZonotope.m
-// PROPERTY: contSet/@zonoBundle/conZonotope.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonoBundle/conZonotope.m
+// PROPERTY: contSet/@zonoBundle/conZonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "zono_bundle_testing.h"
@@ -15,8 +18,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

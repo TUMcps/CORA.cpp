@@ -2,23 +2,30 @@
 //
 // A batch is refused because it needs a linear program per pair.
 //
-// Syntax:   Refusal r = priv_intersecting_refusal(method, c, other);
-// Inputs:   method - "exact" or "approx"
-//           c, other - the centers of the two sets (a batch has more than two dimensions)
-// Outputs:  r - the identifier and text of the refusal (another method, a batch); none if valid
-// See also: Zonotope::is_intersecting, ConZonotope::is_intersecting
+// Syntax:
+//           Refusal r = priv_intersecting_refusal(method, c, other);
 //
-// CORA: contSet/@zonotope/isIntersecting_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           method - "exact" or "approx"
+//           c, other - the centers of the two sets (a batch has more than two dimensions)
+//
+// Outputs:
+//           r - the identifier and text of the refusal (another method, a batch); none if valid
+//
+// See also: Zonotope::is_intersecting, ConZonotope::is_intersecting
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonotope/isIntersecting_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

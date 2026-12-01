@@ -6,27 +6,35 @@
 // flagged in empty_mask(). Immutable. The tolerance of the object (CORA's TOL) relaxes the
 // symmetry and rank decisions of its operations.
 //
-// Syntax:     Ellipsoid E(q, Q);   Ellipsoid E(Q);   Ellipsoid::empty(n);
-// Operations: constructors (ellipsoid.cpp), empty, origin, center, interval, is_bounded,
-//             is_full_dim, generators, ellipsoid_norm, is_bigger, is_bad_dir, enclose_points,
-//             intersect_strip, intersect, cart_prod, contains, enclose, support_function,
-//             linear_map, plus, mink_diff, project, lift, reduce, norm, isequal, is_intersecting,
-//             semi_axes, ball_radius, volume, distance, rand_point, vertices, vertices_3d,
-//             zonotope, unite, convex_hull, from_interval, from_zonotope, generate_random, isnan,
-//             display (one file each). dim is ContSet's.
-// See also:   cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
+// Syntax:
+//           Ellipsoid E(q, Q);   Ellipsoid E(Q);   Ellipsoid::empty(n);
+//
+// Operations:
+//           constructors (ellipsoid.cpp), empty, origin, center, interval, is_bounded,
+//           is_full_dim, generators, ellipsoid_norm, is_bigger, is_bad_dir, enclose_points,
+//           intersect_strip, intersect, cart_prod, contains, enclose, support_function,
+//           linear_map, plus, mink_diff, project, lift, reduce, norm, isequal, is_intersecting,
+//           semi_axes, ball_radius, volume, distance, rand_point, vertices, vertices_3d,
+//           zonotope, unite, convex_hull, from_interval, from_zonotope, generate_random, isnan,
+//           display (one file each). dim is ContSet's.
+//
+// See also: cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
+//
 // References:
 //    [1] A. A. Kurzhanskiy, P. Varaiya. "Ellipsoidal toolbox (ET)", CDC 2006, pp. 1498-1503.
-//
-// CORA: contSet/@ellipsoid/ellipsoid.m
-// CORA: contSet/@ellipsoid/dim.m
-// CORA authors: Victor Gassmann, Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Victor Gassmann, Matthias Althoff
+// CORA: contSet/@ellipsoid/ellipsoid.m
+// CORA: contSet/@ellipsoid/dim.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
@@ -37,8 +45,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -5,25 +5,32 @@
 // k/splits and 1 - (splits-k)/splits for a lower (upper) bound, as CORALean's partition. The
 // neighbours then overlap or touch, so the pieces cover the box in any rounding.
 //
-// Syntax:   std::vector<Interval> P = I.partition(splits);
-// Inputs:   splits - the number of pieces per coordinate, at least 1
-// Outputs:  P - the splits^n boxes, in the order of nested loops over the coordinates
-// See also: split, enclose_points
+// Syntax:
+//           std::vector<Interval> P = I.partition(splits);
 //
-// CORA: contSet/@interval/partition.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           splits - the number of pieces per coordinate, at least 1
+//
+// Outputs:
+//           P - the splits^n boxes, in the order of nested loops over the coordinates
+//
+// See also: split, enclose_points
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/partition.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/tensor/tolerance.h"
 #include "global/format.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

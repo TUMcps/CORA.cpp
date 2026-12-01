@@ -8,25 +8,32 @@
 // one polytope, not a batch (Error::not_supported). CORA stores what it has found out (emptiness,
 // boundedness) in the object; here every property is computed when it is asked for.
 //
-// Syntax:     Polytope P(A, b);   Polytope P(A, b, Ae, be);   Polytope P(V);   Polytope P(box);
-// Operations: one file each in src/cont_set/polytope/, named as CORA's (rand_point, project,
-//             vertices and the other ContSet operations as the _impl forms); the constructors
-//             check their input (polytope.cpp); the rows and coordinates as CORALean's HPolytope
-//             (pad_left, stack_rows, ...). CORA's conPolyZono, polyZonotope, levelSet,
-//             spectraShadow and matPolytope wait for their classes.
-// See also:   cora/cont_set/cont_set.h, cora/cont_set/con_zonotope/con_zonotope.h
+// Syntax:
+//           Polytope P(A, b);   Polytope P(A, b, Ae, be);   Polytope P(V);   Polytope P(box);
 //
-// CORA: contSet/@polytope/polytope.m
-// CORA: contSet/@interval/polytope.m
-// CORA: contSet/@emptySet/polytope.m
-// CORA: contSet/@fullspace/polytope.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
+// Operations:
+//           one file each in src/cont_set/polytope/, named as CORA's (rand_point, project,
+//           vertices and the other ContSet operations as the _impl forms); the constructors
+//           check their input (polytope.cpp); the rows and coordinates as CORALean's HPolytope
+//           (pad_left, stack_rows, ...). CORA's conPolyZono, polyZonotope, levelSet,
+//           spectraShadow and matPolytope wait for their classes.
+//
+// See also: cora/cont_set/cont_set.h, cora/cont_set/con_zonotope/con_zonotope.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
 
+// CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
+// CORA: contSet/@polytope/polytope.m
+// CORA: contSet/@interval/polytope.m
+// CORA: contSet/@emptySet/polytope.m
+// CORA: contSet/@fullspace/polytope.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
@@ -41,8 +48,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

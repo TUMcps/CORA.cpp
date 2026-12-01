@@ -11,7 +11,7 @@
 # CORACPP_NATIVE=ON (-march=native), CORACPP_BLAS=OFF (external BLAS), CORACPP_PYTHON=AUTO|ON|OFF
 # (the Python package), CORACPP_COMPETITION=OFF (needs GLPK, Linux). The library needs the compiler and
 # Eigen (found, else fetched); the Python package needs the Python development files and numpy.
-#
+
 # Authors:       Claude Sonnet 5.5
 # Written:       30-September-2026
 # Last update:   ---

@@ -6,24 +6,34 @@
 // the network, the least sensitive first. normal_form merges the linear layers in front of every
 // activation, so that the network alternates a linear layer and an activation.
 //
-// Syntax:   network_forms() - the members of NeuralNetwork, e.g.
+// Syntax:
+//           network_forms() - the members of NeuralNetwork, e.g.
 //           std::vector<int64_t> order = nn.input_neuron_order("snake", x, {1, 28, 28});
 //           NeuralNetwork normal = nn.normal_form();
-// Inputs:   method - "in-order", "snake" or "sensitivity"
+//
+// Inputs:
+//           method - "in-order", "snake" or "sensitivity"
 //           x - a point (in)
 //           input_size - (C, H, W)
-// Outputs:  order - the inputs, 0-based (a pixel is y * W + x)
-//           normal - the network
-// See also: cora/nn/neural_network/neural_network.h, sensitivity.cpp
-// References: none (CORA's helpers of a network, no paper's algorithm)
 //
-// CORA: nn/@neuralNetwork/getInputNeuronOrder.m
-// CORA: nn/@neuralNetwork/getNormalForm.m
-// CORA authors: Tobias Ladner, Lukas Koller
+// Outputs:
+//           order - the inputs, 0-based (a pixel is y * W + x)
+//           normal - the network
+//
+// See also: cora/nn/neural_network/neural_network.h, sensitivity.cpp
+//
+// References: none (CORA's helpers of a network, no paper's algorithm)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/@neuralNetwork/getInputNeuronOrder.m
+// CORA: nn/@neuralNetwork/getNormalForm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -31,8 +41,6 @@
 
 #include <algorithm>
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

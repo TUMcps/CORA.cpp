@@ -12,32 +12,42 @@
 // (CORA's k! is infinite from k = 171 on and its bound then reads 0). Every sum runs from its last
 // term and no product is fused: the results are the oracle's bit for bit (test_lean_krylov).
 //
-// Syntax:   ArnoldiFloat s = priv_arnoldi_start(c);   priv_arnoldi_extend(s, A, passes, eps);
+// Syntax:
+//           ArnoldiFloat s = priv_arnoldi_start(c);   priv_arnoldi_extend(s, A, passes, eps);
 //           double b = priv_krylov_error_bound(s, A.quad_bound(), k, t, q);
-// Inputs:   c - the start vector
+//
+// Inputs:
+//           c - the start vector
 //           A - the products with the matrix
 //           passes - the number of Arnoldi passes
 //           breakdown - the threshold of a happy breakdown
 //           k - the order
 //           t - the time of the bound
 //           q - the squarings of the exponential (its range is t mu <= 2^(q-1))
-// Outputs:  s - the Arnoldi data
+//
+// Outputs:
+//           s - the Arnoldi data
 //           b - the bound of the Krylov error over [0, t]
+//
 // See also: priv_krylov_subspace
+//
 // References:
 //    [1] T. Jawecki, W. Auzinger, O. Koch. "Computable upper error bounds for Krylov
 //        approximations to matrix exponentials and associated phi-functions", BIT Numerical
 //        Mathematics, 2020.
 //    [2] M. Althoff. "Reachability analysis of large linear systems with uncertain inputs in the
 //        Krylov subspace", IEEE TAC 65(2), 2020, pp. 477-492.
-//
-// CORA: global/functions/helper/dynamics/contDynamics/linearSys/arnoldi.m
-// CORA: contDynamics/@linearSys/private/priv_subspace_Krylov_individual_Jawecki.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5
 // Written:       12-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: global/functions/helper/dynamics/contDynamics/linearSys/arnoldi.m
+// CORA: contDynamics/@linearSys/private/priv_subspace_Krylov_individual_Jawecki.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
 #include "cont_dynamics/linear_sys/private/priv_krylov_rounding.h"
@@ -46,8 +56,6 @@
 #include <cfloat>
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

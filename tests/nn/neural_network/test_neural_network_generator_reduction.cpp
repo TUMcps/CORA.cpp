@@ -3,13 +3,16 @@
 // The generators with the longest L1 norms (CORA keeps the shortest) become a box, so that exactly
 // max_gens remain; the reduced set contains the original in every direction, and a batch that
 // fits stays as it is.
-//
-// CORA: nn/layers/linear/nnGeneratorReductionLayer.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/layers/linear/nnGeneratorReductionLayer.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "testing.h"
@@ -18,8 +21,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

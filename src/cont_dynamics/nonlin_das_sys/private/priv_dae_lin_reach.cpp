@@ -10,26 +10,33 @@
 // make CORA split the set; its call reads the undefined variable `iter` and aborts, so the split
 // is not ported and the step fails with not_supported.
 //
-// Syntax:   DaeStep s = priv_dae_lin_reach(sys, R, y0, error_x, error_y, U, u_trans, dec, alg);
-// Inputs:   R - the set at the start, y0 - a guess of y at its center, error_x, error_y - the
-//           bounds of the step before, U - the input set, u_trans - the input, dec - or none
-// Outputs:  s - the sets over the step and at its end, y over the step, the bounds of this step
-// See also: priv_dae_lin_error, NonlinDASys::linearize, LinearSys::one_step
+// Syntax:
+//           DaeStep s = priv_dae_lin_reach(sys, R, y0, error_x, error_y, U, u_trans, dec, alg);
 //
-// CORA: contDynamics/@nonlinDASys/linReach.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+// Inputs:
+//           R - the set at the start, y0 - a guess of y at its center, error_x, error_y - the
+//           bounds of the step before, U - the input set, u_trans - the input, dec - or none
+//
+// Outputs:
+//           s - the sets over the step and at its end, y over the step, the bounds of this step
+//
+// See also: priv_dae_lin_error, NonlinDASys::linearize, LinearSys::one_step
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@nonlinDASys/linReach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlin_das_sys/private/priv.h"
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
 
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

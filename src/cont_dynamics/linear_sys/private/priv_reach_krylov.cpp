@@ -12,37 +12,45 @@
 // time_interval = reduce(enclose(H_tp,prev, H_tp + R_trans) + U_0 + curvature + E + correction).
 // A zero generator of R0 stays a zero column, where CORA fails on it.
 //
-// Syntax:   ReachSet R = priv_reach_krylov(sys, R0, U, alg, t_final);
-// Inputs:   sys - the system
+// Syntax:
+//           ReachSet R = priv_reach_krylov(sys, R0, U, alg, t_final);
+//
+// Inputs:
+//           sys - the system
 //           R0 - the initial set
 //           U - the input set (in the input space of B) or none
 //           alg - the options
 //           t_final - the final time
-// Outputs:  R - the output sets of each step
+//
+// Outputs:
+//           R - the output sets of each step
+//
 // See also: priv_krylov_subspace, priv_krylov_inputs, LinearSys::reach
+//
 // References:
 //    [1] M. Althoff. "Reachability analysis of large linear systems with uncertain inputs in the
 //        Krylov subspace", IEEE TAC 65(2), 2020, pp. 477-492.
 //    [2] T. Jawecki, W. Auzinger, O. Koch. "Computable upper error bounds for Krylov
 //        approximations to matrix exponentials and associated phi-functions", BIT Numerical
 //        Mathematics, 2020.
-//
-// CORA: contDynamics/@linearSys/private/priv_reach_krylov.m
-// CORA: contDynamics/@linearSys/private/priv_initReach_Krylov.m
-// CORA: contDynamics/@linearSys/private/priv_subspace_Krylov_jaweckiBound.m
-// CORA: contDynamics/@linearSys/private/priv_exponential_Krylov_projected_linSysInput.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linearSys/private/priv_reach_krylov.m
+// CORA: contDynamics/@linearSys/private/priv_initReach_Krylov.m
+// CORA: contDynamics/@linearSys/private/priv_subspace_Krylov_jaweckiBound.m
+// CORA: contDynamics/@linearSys/private/priv_exponential_Krylov_projected_linSysInput.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

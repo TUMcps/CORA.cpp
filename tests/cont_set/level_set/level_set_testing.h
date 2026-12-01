@@ -1,9 +1,13 @@
 // level_set_testing - what the tests of the level set share
 //
-// Syntax:   Expr f = test::circle(1, 1, 0.5);   Interval I = test::box({0, 0}, {2, 2});
-// Sets:     the circle (x - cx)^2 + (y - cy)^2 - r^2 of two states, boxes of host numbers
-// See also: testing.h
+// Syntax:
+//           Expr f = test::circle(1, 1, 0.5);   Interval I = test::box({0, 0}, {2, 2});
 //
+// Sets:
+//           the circle (x - cx)^2 + (y - cy)^2 - r^2 of two states, boxes of host numbers
+//
+// See also: testing.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
@@ -11,10 +15,10 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/level_set/level_set.h"
 #include "testing.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

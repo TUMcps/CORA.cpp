@@ -2,20 +2,21 @@
 //
 // The support function of a capsule is d'c + |d'g| + r |d|. At dtype nearest the oracle takes the
 // machine's square root, as CORA.cpp on the lean backend: the value agrees bit for bit.
-//
-// ORACLE: contSet/@capsule/supportFunc_.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       21-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@capsule/supportFunc_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/global/oracle/capsule.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //
