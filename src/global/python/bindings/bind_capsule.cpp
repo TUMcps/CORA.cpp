@@ -19,10 +19,9 @@
 // ===========================================  MAIN  =========================================== //
 
 void bind_capsule(py::module_ &m) {
-    py::class_<Capsule, ContSet>(m, "Capsule",
-                                 "The capsule: the points within r of the segment c - g .. c + g.")
-        .def(py::init<const Interval &>(), py::arg("I"), "A capsule that holds a box")
-        .def(py::init<const Zonotope &>(), py::arg("Z"), "A capsule that holds a zonotope")
+    py::class_<Capsule, ContSet>(m, "Capsule", docs::Capsule)
+        .def(py::init<const Interval &>(), py::arg("I"), docs::Capsule_Capsule_5)
+        .def(py::init<const Zonotope &>(), py::arg("Z"), docs::Capsule_Capsule_6)
         .def(py::init([](const py::object &c, const py::object &g, const py::object &r) {
                  const Tensor center = point_of(c, "the center");
                  const Tensor generator =
@@ -33,11 +32,9 @@ void bind_capsule(py::module_ &m) {
                  return Capsule(center, generator, tensor_of(r, "the radius"));
              }),
              py::arg("c"), py::arg("g") = py::none(), py::arg("r") = py::none(),
-             "center c (..., n), generator g (..., n; default 0) and radius r (default 0)")
-        .def_static("empty", &Capsule::empty, py::arg("n"),
-                    "The empty capsule of n dimensions, flagged in empty_mask")
-        .def_static("origin", &Capsule::origin, py::arg("n"),
-                    "The capsule that is the origin of R^n")
+             docs::Capsule_Capsule_3)
+        .def_static("empty", &Capsule::empty, py::arg("n"), docs::Capsule_empty)
+        .def_static("origin", &Capsule::origin, py::arg("n"), docs::Capsule_origin)
         // a random capsule
         .def_static(
             "generate_random",
@@ -47,26 +44,23 @@ void bind_capsule(py::module_ &m) {
                                                 radius);
             },
             py::arg("rng"), py::arg("dimension") = py::none(), py::arg("center") = py::none(),
-            py::arg("radius") = py::none(),
-            "A random capsule: the dimension (default that of center, else random in 1..10), the "
-            "center and the radius (default random in [0, 5])")
+            py::arg("radius") = py::none(), docs::Capsule_generate_random)
         .def(
             "rand_point",
             [](const Capsule &C, int64_t N, cora::Rng &rng, const std::string &type) {
                 return matrix(C.rand_point(N, rng, type));
             },
-            py::arg("N"), py::arg("rng"), py::arg("type") = "standard",
-            "N random points as rows (..., N, n); type 'standard' or 'extreme'")
+            py::arg("N"), py::arg("rng"), py::arg("type") = "standard", docs::Capsule_rand_point)
         // small queries: NaN, radius, volume and the type
-        .def("isnan", &Capsule::isnan, "Whether the capsule holds NaN: always False")
+        .def("isnan", &Capsule::isnan, docs::Capsule_isnan)
         .def(
             "ball_radius", [](const Capsule &C) { return values(C.ball_radius()); },
-            "The radius of a ball around the center that holds the capsule: |g| + r")
+            docs::Capsule_ball_radius)
         // the volume and the type
         .def(
-            "volume", [](const Capsule &C) { return values(C.volume()); }, "The volume")
+            "volume", [](const Capsule &C) { return values(C.volume()); }, docs::Capsule_volume)
         .def("representsa", &Capsule::representsa, py::arg("type"), py::arg("tol") = py::none(),
-             "Whether the capsule is also a set of the CORA type ('point', 'zonotope', ...)")
+             docs::Capsule_representsa)
         .def(
             "plus",
             [](const Capsule &C, const py::object &S) {
@@ -75,33 +69,27 @@ void bind_capsule(py::module_ &m) {
                 if (py::isinstance<Zonotope>(S)) return C.plus(py::cast<Zonotope>(S));
                 return C.plus(point_of(S, "the vector"));
             },
-            py::arg("S"), "The Minkowski sum with a capsule, a box, a zonotope or a vector")
+            py::arg("S"), docs::Capsule_plus)
         // conversions
-        .def("zonotope", &Capsule::zonotope, "A zonotope that holds the capsule")
-        .def("ellipsoid", &Capsule::ellipsoid, py::arg("method") = "exact",
-             "The ellipsoid of a capsule without generator")
-        .def("polytope", &Capsule::polytope, py::arg("method") = "exact",
-             "The polytope of the capsule: exact for a segment, 'outer' for the rest")
+        .def("zonotope", &Capsule::zonotope, docs::Capsule_zonotope)
+        .def("ellipsoid", &Capsule::ellipsoid, py::arg("method") = "exact", docs::Capsule_ellipsoid)
+        .def("polytope", &Capsule::polytope, py::arg("method") = "exact", docs::Capsule_polytope)
         .def_static(
             "enclose_points",
             [](const py::object &points) {
                 return Capsule::enclose_points(point_of(points, "the points"));
             },
-            py::arg("points"),
-            "A capsule that contains the points (..., N, n): mean, farthest point, largest "
-            "distance from the axis")
+            py::arg("points"), docs::Capsule_enclose_points)
         .def_property_readonly(
-            "c", [](const Capsule &C) { return matrix(C.c()); }, "The stored center c (..., n)")
+            "c", [](const Capsule &C) { return matrix(C.c()); }, docs::Capsule_c)
         // the stored center, generator and radius of the capsule
         .def_property_readonly(
             "generator", [](const Capsule &C) { return matrix(C.generator()); },
-            "The generator g (..., n)")
+            docs::Capsule_generator)
         .def_property_readonly(
-            "r", [](const Capsule &C) { return values(C.r()); },
-            "The radius r (...); is_empty() tells the empty capsule")
+            "r", [](const Capsule &C) { return values(C.r()); }, docs::Capsule_r)
         // the empty members
-        .def("is_empty", &Capsule::is_empty,
-             "Whether the capsule is empty (of a batch: every member)")
+        .def("is_empty", &Capsule::is_empty, docs::Capsule_is_empty)
         .def_property_readonly(
             "empty_mask",
             [](const Capsule &C) { return empty_mask_array(C.empty_mask(), C.r().shape()); },
@@ -111,7 +99,7 @@ void bind_capsule(py::module_ &m) {
             [](const Capsule &C, const Capsule &S, Tol tol) { return C.isequal(S, tol); },
             py::arg("S"), py::arg("tol") = py::none(),
             // the next step of the same case
-            "Whether the capsules are equal up to tol, or both empty")
+            docs::Capsule_isequal)
         .def(
             "contains",
             [](const Capsule &C, const py::object &S, const std::string &method,
@@ -126,7 +114,7 @@ void bind_capsule(py::module_ &m) {
                 return values(C.contains(point_of(S, "the points"), method, tol));
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
-            "Whether the capsule contains the points (N, n), a capsule, a zonotope or a box")
+            docs::Capsule_contains_2)
         .def(
             "is_intersecting",
             [](const Capsule &C, const py::object &S, const std::string &method,
@@ -136,9 +124,8 @@ void bind_capsule(py::module_ &m) {
                 return values(C.is_intersecting(point_of(S, "the points"), method, tol));
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
-            "Whether the capsule meets a capsule or contains the points (N, n), up to tol")
-        .def("convex_hull", &Capsule::convex_hull, py::arg("S"),
-             "A capsule that encloses the capsule and S");
+            docs::Capsule_is_intersecting_2)
+        .def("convex_hull", &Capsule::convex_hull, py::arg("S"), docs::Capsule_convex_hull);
 }
 
 // NOLINTEND(backend,clones)

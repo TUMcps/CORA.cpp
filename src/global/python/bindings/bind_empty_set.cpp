@@ -20,17 +20,17 @@
 
 /// The set without points: what Python adds to the inherited ContSet methods.
 void bind_empty_set(py::module_ &m) {
-    py::class_<EmptySet, ContSet>(m, "EmptySet", "The empty set of n dimensions.")
+    py::class_<EmptySet, ContSet>(m, "EmptySet", docs::EmptySet)
         .def(py::init([](const std::optional<int64_t> &n) {
                  if (!n)
                      CORA_FAIL(Error::no_input_in_set_constructor,
                                "EmptySet: give the dimension, e.g. EmptySet(2)");
                  return EmptySet(*n);
              }),
-             py::arg("n") = py::none(), "The empty set of n >= 0 dimensions")
-        .def_static("empty", &EmptySet::empty, py::arg("n"), "The empty set of n dimensions")
-        .def("is_bounded", &EmptySet::is_bounded, "Whether the set is bounded: always")
-        .def("intersect", &EmptySet::intersect, py::arg("S"), "The intersection with S: empty")
+             py::arg("n") = py::none(), docs::EmptySet_EmptySet)
+        .def_static("empty", &EmptySet::empty, py::arg("n"), docs::EmptySet_empty)
+        .def("is_bounded", &EmptySet::is_bounded, docs::EmptySet_is_bounded)
+        .def("intersect", &EmptySet::intersect, py::arg("S"), docs::EmptySet_intersect)
         .def(
             "plus",
             [](const EmptySet &E, const py::object &S) {
@@ -38,13 +38,13 @@ void bind_empty_set(py::module_ &m) {
                 // the sum with a set or with a vector is empty
                 return E.plus(point_of(S, "the vector"));
             },
-            py::arg("S"), "The sum with a set or a vector: empty")
+            py::arg("S"), docs::EmptySet_plus)
         .def(
             "convex_hull",
             [](const EmptySet &E, const py::object &S) {
                 return object_of(E.convex_hull(set_of(S)));
             },
-            py::arg("S"), "The convex hull with S: S itself")
+            py::arg("S"), docs::EmptySet_convex_hull)
         .def(
             // the next step of the same case
             "contains",
@@ -54,17 +54,17 @@ void bind_empty_set(py::module_ &m) {
                 return E.contains(point_of(S, "the points"), method, tol);
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
-            "Whether S (a set, or points (N, n)) is contained: only if it is empty")
+            docs::EmptySet_contains_2)
         .def(
             "is_intersecting",
             [](const EmptySet &E, const py::object &S, const std::string &method, Tol tol) {
                 return E.is_intersecting(set_of(S).get(), method, tol);
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
-            "Whether S meets the set: never")
+            docs::EmptySet_is_intersecting_2)
         // the set is empty and the sum equals the other
         .def("isequal", &EmptySet::isequal, py::arg("S"), py::arg("tol") = py::none(),
-             "Whether S is the empty set of the same dimension")
+             docs::EmptySet_isequal)
         .def(
             "linear_map",
             [](const EmptySet &E, const py::object &M) {
@@ -72,19 +72,17 @@ void bind_empty_set(py::module_ &m) {
                 if (py::isinstance<Interval>(M)) return E.linear_map(py::cast<Interval>(M));
                 return E.linear_map(tensor_of(M, "the matrix"));
             },
-            py::arg("M"), "The image under a matrix, an interval matrix or a number: empty")
+            py::arg("M"), docs::EmptySet_linear_map)
         .def("project_high_dim", &EmptySet::project_high_dim, py::arg("N"), py::arg("proj"),
-             "The empty set in N dimensions, with the checks of lift")
+             docs::EmptySet_project_high_dim)
         .def_static("generate_random", &EmptySet::generate_random, py::arg("rng"),
-                    py::arg("dimension") = py::none(),
-                    "The empty set of the dimension, or of a random one in 1..10")
-        .def("ball_radius", &EmptySet::ball_radius, "The radius of the smallest ball around it: 0")
-        .def("volume", &EmptySet::volume, "The volume: 0")
-        .def("complement", &EmptySet::complement, "The complement: the whole space")
+                    py::arg("dimension") = py::none(), docs::EmptySet_generate_random)
+        .def("ball_radius", &EmptySet::ball_radius, docs::EmptySet_ball_radius)
+        .def("volume", &EmptySet::volume, docs::EmptySet_volume)
+        .def("complement", &EmptySet::complement, docs::EmptySet_complement)
         // set predicates of the empty set
-        .def(
-            "representsa", &EmptySet::representsa, py::arg("type"), py::arg("tol") = py::none(),
-            "Whether the set is also a set of CORA's type: true for all that have an empty member");
+        .def("representsa", &EmptySet::representsa, py::arg("type"), py::arg("tol") = py::none(),
+             docs::EmptySet_representsa);
 }
 
 // NOLINTEND(backend,clones)

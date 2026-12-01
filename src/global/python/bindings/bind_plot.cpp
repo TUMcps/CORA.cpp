@@ -153,22 +153,20 @@ py::dict layer_dict(const Figure::Layer &l) {
 
 void bind_plot(py::module_ &m) {
     // the figure holds the layers and the axes settings
-    py::class_<Figure>(m, "Figure",
-                       "The layers that plot puts into one axes, with every choice made.")
+    py::class_<Figure>(m, "Figure", docs::Figure)
         .def(py::init<>())
-        .def_readwrite("title", &Figure::title, "The title of the axes")
-        .def_readwrite("legend_on", &Figure::legend_on, "Whether the labelled layers get a legend")
-        .def_readwrite("xlabel", &Figure::xlabel, "The label of the x axis")
-        .def_readwrite("ylabel", &Figure::ylabel, "The label of the y axis")
-        .def_readwrite("zlabel", &Figure::zlabel, "The label of the z axis")
-        .def_readwrite("equal_axes", &Figure::equal_axes,
-                       "Whether one unit is as long on every axis")
-        .def_readwrite("azimuth", &Figure::azimuth, "The azimuth of a 3-D view in degrees")
-        .def_readwrite("elevation", &Figure::elevation, "The elevation of a 3-D view in degrees")
-        .def_readwrite("xlim", &Figure::xlim, "The limits of the x axis, or None to fit the layers")
-        .def_readwrite("ylim", &Figure::ylim, "The limits of the y axis, or None to fit the layers")
-        .def_readwrite("zlim", &Figure::zlim, "The limits of the z axis, or None to fit the layers")
-        .def_readonly("dimension", &Figure::dimension, "2, or 3 once a surface is drawn")
+        .def_readwrite("title", &Figure::title, docs::Figure_title)
+        .def_readwrite("legend_on", &Figure::legend_on, docs::Figure_legend_on)
+        .def_readwrite("xlabel", &Figure::xlabel, docs::Figure_xlabel)
+        .def_readwrite("ylabel", &Figure::ylabel, docs::Figure_ylabel)
+        .def_readwrite("zlabel", &Figure::zlabel, docs::Figure_zlabel)
+        .def_readwrite("equal_axes", &Figure::equal_axes, docs::Figure_equal_axes)
+        .def_readwrite("azimuth", &Figure::azimuth, docs::Figure_azimuth)
+        .def_readwrite("elevation", &Figure::elevation, docs::Figure_elevation)
+        .def_readwrite("xlim", &Figure::xlim, docs::Figure_xlim)
+        .def_readwrite("ylim", &Figure::ylim, docs::Figure_ylim)
+        .def_readwrite("zlim", &Figure::zlim, docs::Figure_zlim)
+        .def_readonly("dimension", &Figure::dimension, docs::Figure_dimension)
         // plot a set in the dims
         .def(
             "plot",
@@ -228,7 +226,7 @@ void bind_plot(py::module_ &m) {
                 for (const Figure::Layer &l : fig.layers()) layers.append(layer_dict(l));
                 return layers;
             },
-            "All layers drawn, as dicts")
+            docs::Figure_layers)
         // the layers are taken out of the figure
         .def(
             "take_layers",
@@ -237,29 +235,29 @@ void bind_plot(py::module_ &m) {
                 for (const Figure::Layer &l : fig.take_layers()) layers.append(layer_dict(l));
                 return layers;
             },
-            "The layers drawn since the last call, as dicts, and forgets them")
+            docs::Figure_take_layers)
         .def(
             "limits",
             [](const Figure &fig, double pw, double ph) {
                 const Figure::Limits l = fig.limits(pw, ph);
                 return py::make_tuple(l.x0, l.x1, l.y0, l.y1, l.z0, l.z1);
             },
-            py::arg("pw") = 0.0, py::arg("ph") = 0.0, "The axis limits (x0, x1, y0, y1, z0, z1)")
-        .def("svg", &Figure::svg, "The figure as SVG text")
-        .def("save", &Figure::save, py::arg("path"), "Writes the figure as an SVG file")
+            py::arg("pw") = 0.0, py::arg("ph") = 0.0, docs::Figure_limits)
+        .def("svg", &Figure::svg, docs::Figure_svg)
+        .def("save", &Figure::save, py::arg("path"), docs::Figure_save)
         .def(
             "tikz",
             [](const Figure &fig, const py::kwargs &kwargs) {
                 // the figure as pgfplots code
                 return fig.tikz(tikz_options_of(kwargs));
             },
-            "The figure as pgfplots code")
+            docs::Figure_tikz)
         .def(
             "save_tikz",
             [](const Figure &fig, const std::string &path, const py::kwargs &kwargs) {
                 fig.save_tikz(path, tikz_options_of(kwargs));
             },
-            py::arg("path"), "Writes the figure as pgfplots code (and tables) to path")
+            py::arg("path"), docs::Figure_save_tikz)
         .def_static(
             "clip_region",
             [](const py::array_t<double, py::array::c_style | py::array::forcecast> &polygon,
@@ -272,45 +270,41 @@ void bind_plot(py::module_ &m) {
                 return polygon_array(Figure::clip_region(corners, a, b, sign));
             },
             py::arg("polygon"), py::arg("a"), py::arg("b"), py::arg("sign"),
-            "The part of a polygon where sign * (a.x - b) >= 0");
+            docs::Figure_clip_region);
 
-    py::class_<FigureGrid>(m, "FigureGrid",
-                           "Figures in rows and columns: SVG cells or a groupplot.")
+    py::class_<FigureGrid>(m, "FigureGrid", docs::FigureGrid)
         .def(py::init<int, int>(), py::arg("rows"), py::arg("cols"))
-        .def_readwrite("share_x", &FigureGrid::share_x,
-                       "Whether the cells of a column share their x axis")
-        .def_readwrite("share_y", &FigureGrid::share_y,
-                       "Whether the cells of a row share their y axis")
-        .def_readwrite("width", &FigureGrid::width, "The width of the grid in pixels")
-        .def_readwrite("height", &FigureGrid::height, "The height of the grid in pixels")
-        .def_property_readonly("rows", &FigureGrid::rows, "The number of rows")
-        .def_property_readonly("cols", &FigureGrid::cols, "The number of columns")
+        .def_readwrite("share_x", &FigureGrid::share_x, docs::FigureGrid_share_x)
+        .def_readwrite("share_y", &FigureGrid::share_y, docs::FigureGrid_share_y)
+        .def_readwrite("width", &FigureGrid::width, docs::FigureGrid_width)
+        .def_readwrite("height", &FigureGrid::height, docs::FigureGrid_height)
+        .def_property_readonly("rows", &FigureGrid::rows, docs::FigureGrid_rows)
+        .def_property_readonly("cols", &FigureGrid::cols, docs::FigureGrid_cols)
         .def(
             "at", [](FigureGrid &g, int row, int col) -> Figure & { return g.at(row, col); },
             py::arg("row"), py::arg("col"), py::return_value_policy::reference_internal,
-            "The figure in a cell")
+            docs::FigureGrid_at)
         // cells of a grid of figures
         .def(
             "set", [](FigureGrid &g, int row, int col, const Figure &f) { g.at(row, col) = f; },
             py::arg("row"), py::arg("col"), py::arg("figure"),
             "Puts a copy of a figure into a cell")
-        .def("svg", &FigureGrid::svg, "The grid as SVG text")
-        .def("save", &FigureGrid::save, py::arg("path"), "Writes the grid as an SVG file")
+        .def("svg", &FigureGrid::svg, docs::FigureGrid_svg)
+        .def("save", &FigureGrid::save, py::arg("path"), docs::FigureGrid_save)
         .def(
             "tikz",
             [](const FigureGrid &g, const py::kwargs &kwargs) {
                 return g.tikz(tikz_options_of(kwargs));
             },
-            "The grid as one pgfplots groupplot")
+            docs::FigureGrid_tikz)
         .def(
             "save_tikz",
             [](const FigureGrid &g, const std::string &path, const py::kwargs &kwargs) {
                 g.save_tikz(path, tikz_options_of(kwargs));
             },
-            py::arg("path"), "Writes the grid as pgfplots code (and tables) to path");
+            py::arg("path"), docs::FigureGrid_save_tikz);
 
-    m.def("use_cora_colors", &use_cora_colors, py::arg("scheme"),
-          "'CORA:default' (the next color of CORA's order for every set) or 'CORA:contDynamics'");
+    m.def("use_cora_colors", &use_cora_colors, py::arg("scheme"), docs::use_cora_colors);
     // the CORA colors
     m.def(
         "cora_color",
@@ -318,11 +312,11 @@ void bind_plot(py::module_ &m) {
             return rgb(cora_color(identifier, num_colors, cidx, alpha));
         },
         py::arg("identifier"), py::arg("num_colors") = 1, py::arg("cidx") = 1,
-        py::arg("alpha") = 0.2, "The RGB triple of a CORA color such as 'CORA:reachSet'");
+        py::arg("alpha") = 0.2, docs::cora_color);
     m.def(
         "cora_color",
         [](int number) { return rgb(cora_color("CORA:color" + std::to_string(number))); },
-        py::arg("number"), "The RGB triple of the number-th color of CORA's palette");
+        py::arg("number"), docs::cora_color);
 }
 
 // NOLINTEND(backend,clones)

@@ -117,30 +117,27 @@ void bind_identification(py::module_ &m) {
         "identify(trajectories, alg='dmd', 'opt', 'sparse' or 'nested', basis='trig', "
         "input_affine=True, phi=None, time_step=None, options): x+ = Theta phi(x, u)");
     // the linear ARX model
-    py::class_<LinearARX>(m, "LinearARX",
-                          "The linear ARX model y(k) = sum A_i y(k-i) + sum B_i u(k-i).")
+    py::class_<LinearARX>(m, "LinearARX", docs::LinearARX)
         .def(py::init([](const py::object &A_bar, const py::object &B_bar, double time_step) {
                  return LinearARX(point_of(A_bar, "A_bar"), point_of(B_bar, "B_bar"), time_step);
              }),
-             py::arg("A_bar"), py::arg("B_bar"), py::arg("time_step"),
-             "A_bar (p, q, q), B_bar (p + 1, q, m) and the sampling time")
+             py::arg("A_bar"), py::arg("B_bar"), py::arg("time_step"), docs::LinearARX_LinearARX)
         .def_property_readonly(
-            "A_bar", [](const LinearARX &s) { return values(s.A_bar()); }, "A_1..A_p (p, q, q)")
+            "A_bar", [](const LinearARX &s) { return values(s.A_bar()); }, docs::LinearARX_A_bar)
         .def_property_readonly(
-            "B_bar", [](const LinearARX &s) { return values(s.B_bar()); }, "B_0..B_p (p + 1, q, m)")
+            "B_bar", [](const LinearARX &s) { return values(s.B_bar()); }, docs::LinearARX_B_bar)
         // the sampling time and the dimensions
-        .def_property_readonly("time_step", &LinearARX::time_step, "the sampling time")
-        .def_property_readonly("order", &LinearARX::order, "the order p")
-        .def_property_readonly("output_dim", &LinearARX::output_dim, "the outputs q")
-        .def_property_readonly("input_dim", &LinearARX::input_dim, "the inputs m")
-        .def_property_readonly("dim", &LinearARX::dim, "p q, the window of outputs")
+        .def_property_readonly("time_step", &LinearARX::time_step, docs::LinearARX_time_step)
+        .def_property_readonly("order", &LinearARX::order, docs::LinearARX_order)
+        .def_property_readonly("output_dim", &LinearARX::output_dim, docs::LinearARX_output_dim)
+        .def_property_readonly("input_dim", &LinearARX::input_dim, docs::LinearARX_input_dim)
+        .def_property_readonly("dim", &LinearARX::dim, docs::LinearARX_dim)
         .def(
             "simulate",
             [](const LinearARX &s, const py::object &y0, double t_final, const py::object &u) {
                 return s.simulate(point_of(y0, "y0"), t_final, optional_array(u, "u"));
             },
-            py::arg("y0"), py::arg("t_final"), py::arg("u") = py::none(),
-            "Runs from the first p outputs y0 (M, p, q): a Trajectory with u and y")
+            py::arg("y0"), py::arg("t_final"), py::arg("u") = py::none(), docs::LinearARX_simulate)
         // the GO model and the reachable outputs
         .def(
             "compute_go",
@@ -149,7 +146,7 @@ void bind_identification(py::module_ &m) {
                     s.compute_go(steps, optional_array(y0, "y0"), optional_array(u, "u")));
             },
             py::arg("steps"), py::arg("y0") = py::none(), py::arg("u") = py::none(),
-            "The GO matrices A, B, C, D and the nominal outputs y as a dict")
+            docs::LinearARX_compute_go)
         .def(
             "reach",
             [](const LinearARX &s, const Zonotope &initial_set, double t_final,
@@ -159,8 +156,7 @@ void bind_identification(py::module_ &m) {
                     reach_problem(initial_set, input_set, std::nullopt, noise_set, input, t_final));
             },
             py::arg("initial_set"), py::arg("t_final"), py::arg("input_set") = py::none(),
-            py::arg("noise_set") = py::none(), py::arg("input") = py::none(),
-            "The exact output sets from the window initial_set of the first p outputs")
+            py::arg("noise_set") = py::none(), py::arg("input") = py::none(), docs::LinearARX_reach)
         // identification, a static method
         .def_static(
             "identify",
@@ -172,30 +168,26 @@ void bind_identification(py::module_ &m) {
                     order, time_step);
             },
             py::arg("trajectories"), py::arg("alg") = "dmd", py::arg("order") = 2,
-            py::arg("time_step") = py::none(),
-            "identify(trajectories, alg='dmd' or 'opt', order=2, time_step=None, "
-            "max_iterations=100): the model fit to the outputs");
+            py::arg("time_step") = py::none(), docs::LinearARX_identify);
     // the nonlinear ARX model
-    py::class_<NonlinearARX>(m, "NonlinearARX",
-                             "The nonlinear ARX model y(k) = f(y(k-p..k-1), u(k-p..k)).")
-        .def(
-            py::init([](const py::function &f, int64_t outputs, int64_t inputs, int64_t order,
-                        double time_step) {
-                // f(y, u) on the window and the inputs, oldest first
-                return NonlinearARX(
-                    [f](const std::vector<Expr> &y, const std::vector<Expr> &u) {
-                        return f(y, u).cast<std::vector<Expr>>();
-                    },
-                    outputs, inputs, order, time_step);
-            }),
-            py::arg("f"), py::arg("outputs"), py::arg("inputs"), py::arg("order"),
-            py::arg("time_step"),
-            "f(y, u): y the window of the p past outputs, u the p + 1 latest inputs (oldest first)")
-        .def_property_readonly("time_step", &NonlinearARX::time_step, "the sampling time")
-        .def_property_readonly("order", &NonlinearARX::order, "the order p")
-        .def_property_readonly("output_dim", &NonlinearARX::output_dim, "the outputs q")
-        .def_property_readonly("input_dim", &NonlinearARX::input_dim, "the inputs m")
-        .def_property_readonly("dim", &NonlinearARX::dim, "p q, the window of outputs")
+    py::class_<NonlinearARX>(m, "NonlinearARX", docs::NonlinearARX)
+        .def(py::init([](const py::function &f, int64_t outputs, int64_t inputs, int64_t order,
+                         double time_step) {
+                 // f(y, u) on the window and the inputs, oldest first
+                 return NonlinearARX(
+                     [f](const std::vector<Expr> &y, const std::vector<Expr> &u) {
+                         return f(y, u).cast<std::vector<Expr>>();
+                     },
+                     outputs, inputs, order, time_step);
+             }),
+             py::arg("f"), py::arg("outputs"), py::arg("inputs"), py::arg("order"),
+             py::arg("time_step"), docs::NonlinearARX_NonlinearARX)
+        .def_property_readonly("time_step", &NonlinearARX::time_step, docs::NonlinearARX_time_step)
+        .def_property_readonly("order", &NonlinearARX::order, docs::NonlinearARX_order)
+        .def_property_readonly("output_dim", &NonlinearARX::output_dim,
+                               docs::NonlinearARX_output_dim)
+        .def_property_readonly("input_dim", &NonlinearARX::input_dim, docs::NonlinearARX_input_dim)
+        .def_property_readonly("dim", &NonlinearARX::dim, docs::NonlinearARX_dim)
         // the equation at points, runs and the GO model
         .def(
             "next_output",
@@ -203,8 +195,7 @@ void bind_identification(py::module_ &m) {
                 return values(
                     s.next_output(point_of(window, "window"), optional_array(inputs, "inputs")));
             },
-            py::arg("window"), py::arg("inputs") = py::none(),
-            "f at the rows of windows (N, p q) and inputs (N, (p + 1) m)")
+            py::arg("window"), py::arg("inputs") = py::none(), docs::NonlinearARX_next_output)
         // runs from the first outputs
         .def(
             "simulate",
@@ -212,14 +203,14 @@ void bind_identification(py::module_ &m) {
                 return s.simulate(point_of(y0, "y0"), t_final, optional_array(u, "u"));
             },
             py::arg("y0"), py::arg("t_final"), py::arg("u") = py::none(),
-            "Runs from the first p outputs y0 (M, p, q): a Trajectory with u and y")
+            docs::NonlinearARX_simulate)
         .def(
             "compute_go",
             [](const NonlinearARX &s, int64_t steps, const py::object &y0, const py::object &u) {
                 return go_dict(s.compute_go(steps, point_of(y0, "y0"), optional_array(u, "u")));
             },
             py::arg("steps"), py::arg("y0"), py::arg("u") = py::none(),
-            "The GO matrices of the model linearized along the run, with E and F, as a dict")
+            docs::NonlinearARX_compute_go)
         // the reachable outputs and the state-space form
         .def(
             "reach",
@@ -233,10 +224,9 @@ void bind_identification(py::module_ &m) {
                         "linearization", algorithm_options(kwargs), "reach")));
             },
             py::arg("initial_set"), py::arg("t_final"), py::arg("input_set") = py::none(),
-            py::arg("input") = py::none(),
-            "The output sets from the window initial_set (options of NonlinearSysDT.post)")
+            py::arg("input") = py::none(), docs::NonlinearARX_reach)
         .def("nonlinear_sys_dt", &NonlinearARX::nonlinear_sys_dt,
-             "The model as a NonlinearSysDT of the window and the p + 1 latest inputs")
+             docs::NonlinearARX_nonlinear_sys_dt)
         // identification, a static method
         .def_static(
             "identify",
@@ -251,9 +241,7 @@ void bind_identification(py::module_ &m) {
             },
             py::arg("trajectories"), py::arg("alg") = "dmd", py::arg("order") = 2,
             py::arg("basis") = "trig", py::arg("input_affine") = true, py::arg("phi") = py::none(),
-            py::arg("time_step") = py::none(),
-            "identify(trajectories, alg, order=2, basis='trig', input_affine=True, phi=None, "
-            "time_step=None, options): y(k) = Theta phi(window, inputs)");
+            py::arg("time_step") = py::none(), docs::NonlinearARX_identify);
     // conformance of the ARX models and of the nonlinear discrete-time system
     auto linear_arx = py::reinterpret_borrow<py::class_<LinearARX>>(py::type::of<LinearARX>());
     def_conform(linear_arx, "conform(test_suite, initial_set (the window), input_set, noise_set, "

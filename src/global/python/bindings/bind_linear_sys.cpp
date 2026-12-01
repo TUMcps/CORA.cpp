@@ -34,55 +34,63 @@ py::class_<CanonicalForm> bind_linear_steps(py::module_ &m) {
         .def_property_readonly(
             "u", [](const CanonicalForm &c) { return matrix(c.u); },
             "The constant input per step (n, steps)");
-    py::class_<HomogeneousSolution>(m, "HomogeneousSolution", "The homogeneous solution of a step.")
-        .def_readonly("time_point", &HomogeneousSolution::time_point, "The set at the end")
-        .def_readonly("time_interval", &HomogeneousSolution::time_interval, "The set over the step")
-        .def_readonly("state_curvature", &HomogeneousSolution::state_curvature, "F X");
+    py::class_<HomogeneousSolution>(m, "HomogeneousSolution", docs::HomogeneousSolution)
+        .def_readonly("time_point", &HomogeneousSolution::time_point,
+                      docs::HomogeneousSolution_time_point)
+        .def_readonly("time_interval", &HomogeneousSolution::time_interval,
+                      docs::HomogeneousSolution_time_interval)
+        .def_readonly("state_curvature", &HomogeneousSolution::state_curvature,
+                      docs::HomogeneousSolution_state_curvature);
     // the solutions of a step
-    py::class_<ConstantSolution>(m, "ConstantSolution", "The solution of a constant input.")
-        .def_readonly("time_point", &ConstantSolution::time_point, "The set at the end")
-        .def_readonly("input_curvature", &ConstantSolution::input_curvature, "G u")
-        .def_readonly("time_interval", &ConstantSolution::time_interval, "The set over the step");
+    py::class_<ConstantSolution>(m, "ConstantSolution", docs::ConstantSolution)
+        .def_readonly("time_point", &ConstantSolution::time_point,
+                      docs::ConstantSolution_time_point)
+        .def_readonly("input_curvature", &ConstantSolution::input_curvature,
+                      docs::ConstantSolution_input_curvature)
+        .def_readonly("time_interval", &ConstantSolution::time_interval,
+                      docs::ConstantSolution_time_interval);
     // a step with a constant input
-    py::class_<AffineSolution>(m, "AffineSolution", "The solution of a step with a constant input.")
-        .def_readonly("time_point", &AffineSolution::time_point, "The set at the end")
-        .def_readonly("constant", &AffineSolution::constant, "The part of the constant input")
-        .def_readonly("time_interval", &AffineSolution::time_interval, "The set over the step")
-        .def_readonly("state_curvature", &AffineSolution::state_curvature, "F X")
-        .def_readonly("input_curvature", &AffineSolution::input_curvature, "G u");
+    py::class_<AffineSolution>(m, "AffineSolution", docs::AffineSolution)
+        .def_readonly("time_point", &AffineSolution::time_point, docs::AffineSolution_time_point)
+        .def_readonly("constant", &AffineSolution::constant, docs::AffineSolution_constant)
+        .def_readonly("time_interval", &AffineSolution::time_interval,
+                      docs::AffineSolution_time_interval)
+        .def_readonly("state_curvature", &AffineSolution::state_curvature,
+                      docs::AffineSolution_state_curvature)
+        .def_readonly("input_curvature", &AffineSolution::input_curvature,
+                      docs::AffineSolution_input_curvature);
     // one step of reach, and what it hands on
-    py::class_<OneStep>(m, "OneStep", "One step of reach with the sets it is made of.")
-        .def_readonly("time_point", &OneStep::time_point, "The reachable set at the end")
-        .def_readonly("time_interval", &OneStep::time_interval, "The reachable set over the step")
+    py::class_<OneStep>(m, "OneStep", docs::OneStep)
+        .def_readonly("time_point", &OneStep::time_point, docs::OneStep_time_point)
+        .def_readonly("time_interval", &OneStep::time_interval, docs::OneStep_time_interval)
         // the parts the sets of the step are made of
         .def_readonly("homogeneous_time_point", &OneStep::homogeneous_time_point,
-                      "The homogeneous solution at the end plus the constant input")
+                      docs::OneStep_homogeneous_time_point)
         .def_readonly("homogeneous_time_interval", &OneStep::homogeneous_time_interval,
-                      "The enclosure of the step without the time-varying input")
+                      docs::OneStep_homogeneous_time_interval)
         // the input solutions and the curvatures
-        .def_readonly("time_varying", &OneStep::time_varying, "The time-varying input solution")
-        .def_readonly("constant", &OneStep::constant, "The constant input solution")
-        .def_readonly("state_curvature", &OneStep::state_curvature, "F X")
-        .def_readonly("input_curvature", &OneStep::input_curvature, "G u");
+        .def_readonly("time_varying", &OneStep::time_varying, docs::OneStep_time_varying)
+        .def_readonly("constant", &OneStep::constant, docs::OneStep_constant)
+        .def_readonly("state_curvature", &OneStep::state_curvature, docs::OneStep_state_curvature)
+        .def_readonly("input_curvature", &OneStep::input_curvature, docs::OneStep_input_curvature);
     // the error of a linearized trajectory
-    py::class_<TrajectoryError>(m, "TrajectoryError", "The error of a linearized trajectory.")
-        .def_readonly("error", &TrajectoryError::error, "The set that encloses the error")
-        .def_readonly("c_tilde", &TrajectoryError::c_tilde,
-                      "The box of the coefficients A_tilde' n")
-        .def_readonly("d_tilde", &TrajectoryError::d_tilde, "The box of the offset -n' u_tilde");
+    py::class_<TrajectoryError>(m, "TrajectoryError", docs::TrajectoryError)
+        .def_readonly("error", &TrajectoryError::error, docs::TrajectoryError_error)
+        .def_readonly("c_tilde", &TrajectoryError::c_tilde, docs::TrajectoryError_c_tilde)
+        .def_readonly("d_tilde", &TrajectoryError::d_tilde, docs::TrajectoryError_d_tilde);
     // what a step hands on to the next
-    py::class_<ReachState>(m, "ReachState", "What a step of init_reach and post hands on.")
-        .def_readonly("homogeneous", &ReachState::homogeneous, "The homogeneous set over the step")
+    py::class_<ReachState>(m, "ReachState", docs::ReachState)
+        .def_readonly("homogeneous", &ReachState::homogeneous, docs::ReachState_homogeneous)
         .def_readonly("homogeneous_time_point", &ReachState::homogeneous_time_point,
-                      "The homogeneous set at the end")
-        .def_readonly("aux", &ReachState::aux, "The input solution of the first step, mapped on")
-        .def_readonly("par", &ReachState::par, "The sum of the input solutions so far")
-        .def_readonly("trans", &ReachState::trans, "The constant part of the input");
+                      docs::ReachState_homogeneous_time_point)
+        .def_readonly("aux", &ReachState::aux, docs::ReachState_aux)
+        .def_readonly("par", &ReachState::par, docs::ReachState_par)
+        .def_readonly("trans", &ReachState::trans, docs::ReachState_trans);
     // one step of init_reach or post
-    py::class_<ReachStep>(m, "ReachStep", "One step of init_reach or post.")
-        .def_readonly("time_interval", &ReachStep::time_interval, "The reachable set over the step")
-        .def_readonly("time_point", &ReachStep::time_point, "The reachable set at the end")
-        .def_readonly("state", &ReachStep::state, "The state for the next step");
+    py::class_<ReachStep>(m, "ReachStep", docs::ReachStep)
+        .def_readonly("time_interval", &ReachStep::time_interval, docs::ReachStep_time_interval)
+        .def_readonly("time_point", &ReachStep::time_point, docs::ReachStep_time_point)
+        .def_readonly("state", &ReachStep::state, docs::ReachStep_state);
     return canonical;
 }
 
@@ -94,7 +102,7 @@ py::class_<CanonicalForm> bind_linear_steps(py::module_ &m) {
 void bind_linear_sys(py::module_ &m) {
     // the results of the steps first, then the system
     py::class_<CanonicalForm> canonical = bind_linear_steps(m);
-    py::class_<LinearSys>(m, "LinearSys", "The linear system x' = A x + B u, y = C x.")
+    py::class_<LinearSys>(m, "LinearSys", docs::LinearSys)
         .def(py::init([](const Array &A, const py::object &B, const py::object &C,
                          bool custom_backward) {
                  // custom_backward: hand-written backward pass of the matrix exponential (torch)
@@ -112,19 +120,16 @@ void bind_linear_sys(py::module_ &m) {
                                   C.is_none() ? std::nullopt : std::optional<Tensor>(t(C, "C")));
              }),
              py::arg("A"), py::arg("B") = py::none(), py::arg("C") = py::none(),
-             py::arg("custom_backward") = false,
-             "x' = A x (+ B u), y = C x: A (..., n, n), B (n, m), C (p, n); without C the output "
-             "is x")
+             py::arg("custom_backward") = false, docs::LinearSys_LinearSys)
         .def_property_readonly(
-            "A", [](const LinearSys &sys) { return matrix(sys.A()); },
-            "The system matrix A (..., n, n)")
+            "A", [](const LinearSys &sys) { return matrix(sys.A()); }, docs::LinearSys_A)
         .def_property_readonly(
             "B",
             [](const LinearSys &sys) -> std::optional<Array> {
                 if (!sys.B()) return std::nullopt;
                 return matrix(*sys.B());
             },
-            "The input matrix B (n, m), or None")
+            docs::LinearSys_B)
         .def_property_readonly(
             "C",
             [](const LinearSys &sys) -> std::optional<Array> {
@@ -132,8 +137,8 @@ void bind_linear_sys(py::module_ &m) {
                 if (!sys.C()) return std::nullopt;
                 return matrix(*sys.C());
             },
-            "The output matrix C (p, n), or None (then the output is x)")
-        .def_property_readonly("dim", &LinearSys::dim, "The number of states n")
+            docs::LinearSys_C)
+        .def_property_readonly("dim", &LinearSys::dim, docs::LinearSys_dim)
         .def(
             "reach",
             [](const py::object &self, const py::args &args, const py::kwargs &kwargs) {
@@ -145,12 +150,9 @@ void bind_linear_sys(py::module_ &m) {
                     },
                     [&](const ReachProblem<> &p) { sys.validate(p); });
             },
-            "reach(initial_set=X0, t_final=T, alg='standard', time_step=dt, taylor_terms=10, "
-            "zonotope_order=50, input_set=U): the reachable sets; alg 'standard' or "
-            "'wrapping_free', or one registered with cora.register_algorithm")
+            docs::LinearSys_reach)
         // output sets of the reachable sets
-        .def("output_set", &LinearSys::output_set, py::arg("R"),
-             "The output sets y = C x of the reachable sets R")
+        .def("output_set", &LinearSys::output_set, py::arg("R"), docs::LinearSys_output_set)
         .def(
             "simulate",
             [](const py::object &self, const py::args &args, const py::kwargs &kwargs) {
@@ -161,8 +163,7 @@ void bind_linear_sys(py::module_ &m) {
                         return py::cast(sys.simulate(p, a));
                     });
             },
-            "simulate(initial_state=x0 (..., N, n), t_final=T, time_step=dt, input=u (N, m) or "
-            "(m,)): a Trajectory; exact")
+            docs::LinearSys_simulate)
         // random trajectories from points of the sets
         .def(
             "simulate_random",
@@ -178,15 +179,14 @@ void bind_linear_sys(py::module_ &m) {
                         return py::cast(sys.simulate_random(p, a, points, rng));
                     });
             },
-            "simulate_random(initial_set=X0, t_final=T, time_step=dt, points=N, rng=rng, "
-            "input_set=U): simulate from N random points of X0 (and constant inputs of U)")
+            docs::LinearSys_simulate_random)
         // the matrices of one step
         .def("correction_matrix_state", &LinearSys::correction_matrix_state, py::arg("time_step"),
-             py::arg("taylor_terms"), "The interval matrix F of the curvature enlargement")
+             py::arg("taylor_terms"), docs::LinearSys_correction_matrix_state)
         .def("correction_matrix_input", &LinearSys::correction_matrix_input, py::arg("time_step"),
-             py::arg("taylor_terms"), "The interval matrix G of the curvature of the input")
+             py::arg("taylor_terms"), docs::LinearSys_correction_matrix_input)
         .def("expm_remainder", &LinearSys::expm_remainder, py::arg("time_step"),
-             py::arg("taylor_terms"), "The error box of the truncated series of e^{|A| dt}")
+             py::arg("taylor_terms"), docs::LinearSys_expm_remainder)
         // canonical form, with the constant input per step
         .def(
             "canonical_form",
@@ -195,22 +195,19 @@ void bind_linear_sys(py::module_ &m) {
                     U, u_vec.is_none() ? std::nullopt
                                        : std::optional<Tensor>(matrix_of(u_vec, "u_vec")));
             },
-            py::arg("U"), py::arg("u_vec") = py::none(),
-            "The system with B = I, the centered input set and the constant input per step")
+            py::arg("U"), py::arg("u_vec") = py::none(), docs::LinearSys_canonical_form)
         // canonical form
-        .def("is_canonical_form", &LinearSys::is_canonical_form,
-             "Whether B and C are identity matrices")
+        .def("is_canonical_form", &LinearSys::is_canonical_form, docs::LinearSys_is_canonical_form)
         // the solutions of one step
         .def("homogeneous_solution", &LinearSys::homogeneous_solution, py::arg("X"),
-             py::arg("time_step"), py::arg("taylor_terms"),
-             "The solution of x' = A x over one step: the set at its end, over it and F X")
+             py::arg("time_step"), py::arg("taylor_terms"), docs::LinearSys_homogeneous_solution)
         // the input solutions: the terms apart, and for a constant input
         .def("particular_solution_time_varying", &LinearSys::particular_solution_time_varying,
              py::arg("U"), py::arg("time_step"), py::arg("taylor_terms"),
-             "What the input u(t) in U adds over one step, the terms of A kept apart")
+             docs::LinearSys_particular_solution_time_varying)
         .def("particular_solution_constant", &LinearSys::particular_solution_constant, py::arg("U"),
              py::arg("time_step"), py::arg("taylor_terms"),
-             "What a constant input in U adds over one step, with its curvature")
+             docs::LinearSys_particular_solution_constant)
         // the solution with a constant input u
         .def(
             "affine_solution",
@@ -219,7 +216,7 @@ void bind_linear_sys(py::module_ &m) {
                 return sys.affine_solution(X, point_of(u, "u"), time_step, taylor_terms);
             },
             py::arg("X"), py::arg("u"), py::arg("time_step"), py::arg("taylor_terms"),
-            "The solution of one step of x' = A x + u for the constant input u (n,)")
+            docs::LinearSys_affine_solution)
         // a whole step of reach
         .def(
             "one_step",
@@ -228,7 +225,7 @@ void bind_linear_sys(py::module_ &m) {
                 return sys.one_step(X, U, point_of(u, "u"), time_step, taylor_terms);
             },
             py::arg("X"), py::arg("U"), py::arg("u"), py::arg("time_step"), py::arg("taylor_terms"),
-            "One step of reach from X with the input set U and the constant input u (n,)")
+            docs::LinearSys_one_step)
         // the first step and the steps after it
         .def(
             "init_reach",
@@ -243,8 +240,7 @@ void bind_linear_sys(py::module_ &m) {
                                       linear_reach_algorithm(alg, options, "init_reach"));
             },
             py::arg("R_init"), py::arg("U") = py::none(), py::arg("u_trans") = py::none(),
-            py::arg("alg") = "standard",
-            "The first step of the algorithm 'standard' or 'wrapping_free' (options as keywords)")
+            py::arg("alg") = "standard", docs::LinearSys_init_reach)
         // the steps after the first
         .def(
             "post",
@@ -254,8 +250,7 @@ void bind_linear_sys(py::module_ &m) {
                 for (const auto &item : kwargs) options[item.first] = item.second;
                 return sys.post(state, linear_reach_algorithm(alg, options, "post"));
             },
-            py::arg("state"), py::arg("alg") = "standard",
-            "The step after state, with the algorithm and options of init_reach")
+            py::arg("state"), py::arg("alg") = "standard", docs::LinearSys_post)
         // the adaptive error of the input solution
         .def(
             "error_solution_adaptive",
@@ -265,7 +260,7 @@ void bind_linear_sys(py::module_ &m) {
             },
             py::arg("Vdyn"), py::arg("time_step"), py::arg("zeta_tabs"),
             py::arg("Vstat") = py::none(), py::arg("taylor_terms") = py::none(),
-            "The error of the input solution over a step, cut where the series gains little")
+            docs::LinearSys_error_solution_adaptive)
         // the error of the linearization
         .def(
             "trajectory_error",
@@ -281,12 +276,10 @@ void bind_linear_sys(py::module_ &m) {
                                             point_of(n, "n"));
             },
             py::arg("f"), py::arg("u"), py::arg("R0"), py::arg("t_min"), py::arg("t_max"),
-            py::arg("t_c"), py::arg("order"), py::arg("n"),
-            "The error of the trajectories against the linearization around t_c, as a set and two "
-            "boxes")
+            py::arg("t_c"), py::arg("order"), py::arg("n"), docs::LinearSys_trajectory_error)
         // equality, text and random systems
         .def("isequal", &LinearSys::isequal, py::arg("other"), py::arg("tol") = py::none(),
-             "Whether the matrices agree up to tol (default: the repository tolerance)")
+             docs::LinearSys_isequal)
         // equal systems have equal matrices
         .def("__eq__",
              [](const LinearSys &a, const py::object &b) -> py::object {
@@ -305,14 +298,12 @@ void bind_linear_sys(py::module_ &m) {
                     py::arg("state_dimension") = py::none(),
                     py::arg("input_dimension") = py::none(),
                     py::arg("output_dimension") = py::none(), py::arg("real_interval") = py::none(),
-                    py::arg("imaginary_interval") = py::none(),
-                    "A random system with stable eigenvalues in a box of the complex plane")
+                    py::arg("imaginary_interval") = py::none(), docs::LinearSys_generate_random)
         // the system as a nonlinear one
-        .def("nonlinear_sys", &LinearSys::nonlinear_sys,
-             "The system x' = A x as a NonlinearSys (without inputs)")
+        .def("nonlinear_sys", &LinearSys::nonlinear_sys, docs::LinearSys_nonlinear_sys)
         // sampling and identification
         .def("linear_sys_dt", &LinearSys::linear_sys_dt, py::arg("time_step"),
-             "The system sampled with time_step, the input held over a step: a LinearSysDT")
+             docs::LinearSys_linear_sys_dt)
         .def_static(
             "identify",
             [](const Trajectory &trajectories, const std::string &alg, const py::kwargs &kwargs) {
@@ -323,11 +314,8 @@ void bind_linear_sys(py::module_ &m) {
                     trajectories, step_algorithm<alg::LinearIdentify>(alg, options, "identify"));
                 return py::make_tuple(fit.sys, values(fit.c));
             },
-            py::arg("trajectories"), py::arg("alg") = "dmd",
-            "identify(trajectories, alg='dmd' or 'opt', max_iterations=100): the fit (sys, c) of "
-            "x' = A x + B u + c")
-        .def("validate", &LinearSys::validate, py::arg("problem"),
-             "The checks of a reach problem against the system")
+            py::arg("trajectories"), py::arg("alg") = "dmd", docs::LinearSys_identify)
+        .def("validate", &LinearSys::validate, py::arg("problem"), docs::LinearSys_validate)
         .def(
             "verify",
             [](const py::object &self, const py::args &args, const py::kwargs &kwargs) {
@@ -341,10 +329,7 @@ void bind_linear_sys(py::module_ &m) {
                         return py::cast(sys.verify(p, specs, a));
                     });
             },
-            "verify(initial_set=R0, input_set=U, t_final=T, specs=[...], "
-            "alg='reach_avoid_support_function', 'reach_avoid_zonotope' or 'reach_avoid_krylov'): "
-            "whether every "
-            "specification holds for the outputs up to t_final");
+            docs::LinearSys_verify);
     // a canonical form holds a system, bound just now
     canonical.def_readonly("sys", &CanonicalForm::sys, "The system with B = I");
 }
