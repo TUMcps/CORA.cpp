@@ -9,8 +9,9 @@
 // orthDefectFloat).
 //
 // Syntax:
-//           std::optional<Set> S = priv_guard_intersect_nondet_guard(R, guard, B, box, k);
-//           std::optional<Set> S = priv_guard_intersect_nondet_guard(R, guard, B, box, k, dense);
+//           std::optional<Set> S = priv_guard_intersect_nondet_guard(R, guard, B, box, fm_passes);
+//           std::optional<Set> S = priv_guard_intersect_nondet_guard(R, guard, B, box, fm_passes,
+//             dense);
 //
 // Inputs:
 //           R - the sets that meet the guard

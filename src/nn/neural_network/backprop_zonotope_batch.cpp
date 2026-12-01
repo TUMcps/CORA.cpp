@@ -13,19 +13,15 @@
 // the gradient of its loss there (docs/cora-differences.md).
 //
 // Syntax:
-//           g = obj.backprop_zonotope_batch() - the member of NeuralNetwork,
-//             e.g. ZonotopeBatch g = nn.backprop_zonotope_batch(c, G, grad_c);
-//           backprop_zonotope_batch() - the member of NeuralNetwork,
-//             e.g. ZonotopeBatch g = nn.backprop_zonotope_batch(c, G, grad_c, grad_gen);
-//           g = obj.backprop_zonotope_batch() - the member of NeuralNetwork,
-//             e.g. ZonotopeBatch g = nn.backprop_zonotope_batch(c, G, grad_c, grad_gen, options);
-//           g = obj.backprop_zonotope_batch() - the member of NeuralNetwork,
-//             e.g. ZonotopeBatch g = nn.backprop_zonotope_batch(c, G, grad_c, grad_gen, options,
-//             exact);
-//           g = obj.backprop_zonotope_batch(c, G, grad_c, grad_gen, grad_dr, options, exact,
+//           g = nn.backprop_zonotope_batch(c, G, grad_c, grad_gen);
+//           g = nn.backprop_zonotope_batch(c, G, grad_c, grad_gen, grad_dr);
+//           g = nn.backprop_zonotope_batch(c, G, grad_c, grad_gen, grad_dr, options);
+//           g = nn.backprop_zonotope_batch(c, G, grad_c, grad_gen, grad_dr, options, exact);
+//           g = nn.backprop_zonotope_batch(c, G, grad_c, grad_gen, grad_dr, options, exact,
 //             weights);
 //
 // Inputs:
+//           nn - the network
 //           c, G - the input sets (B, n), (B, q, n)
 //           grad_c - the gradient at the output's centers (B, m)
 //           grad_gen - the gradient at the output's generators (B, q + errors, m)

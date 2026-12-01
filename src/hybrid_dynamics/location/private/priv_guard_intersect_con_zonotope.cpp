@@ -8,9 +8,10 @@
 // the reduced sets (priv_defect; CORALean's orthDefectFloat).
 //
 // Syntax:
-//           std::optional<Set> S = priv_guard_intersect_con_zonotope(R, guard, B, order, box, k);
-//           std::optional<Set> S = priv_guard_intersect_con_zonotope(R, guard, B, order, box, k,
-//             dense);
+//           std::optional<Set> S = priv_guard_intersect_con_zonotope(R, guard, B, order, box,
+//             fm_passes);
+//           std::optional<Set> S = priv_guard_intersect_con_zonotope(R, guard, B, order, box,
+//             fm_passes, dense);
 //
 // Inputs:
 //           R - the sets that meet the guard

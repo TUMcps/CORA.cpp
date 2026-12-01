@@ -5,8 +5,8 @@
 //
 // Syntax:
 //           ZonoBundle bundle = ZonoBundle::generate_random(rng);
-//           ZonoBundle bundle = ZonoBundle::generate_random(rng, n);
-//           ZonoBundle::generate_random(rng, n, k);
+//           ZonoBundle bundle = ZonoBundle::generate_random(rng, dimension);
+//           ZonoBundle::generate_random(rng, dimension, nr_zonotopes);
 //
 // Inputs:
 //           rng - random numbers

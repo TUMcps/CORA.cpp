@@ -20,7 +20,7 @@
 //           method - "exact" and "exact:Raghuraman" (default) or "exact:Kochdumper"
 //           I - a box (an interval)
 //           p - a tensor
-//           others - a list of Conzonotopes
+//           others - a list of ConZonotopes
 //
 // Outputs:
 //           cZres - exact: the convex hull as a constrained zonotope

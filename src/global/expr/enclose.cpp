@@ -1,11 +1,11 @@
 // enclose - the enclose of Expr
 //
 // Syntax:
-//           res = obj.enclose(x);
+//           res = e.enclose(x);
 //           res = Expr::enclose(exprs, x);
-//           res = Expr::enclose(x);
 //
 // Inputs:
+//           e - the expression
 //           x - a std::vector<Range>
 //           exprs - a list of Expr
 //

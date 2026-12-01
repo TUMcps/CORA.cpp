@@ -9,9 +9,9 @@
 //
 // Syntax:
 //           sys = NonlinearSysDT::identify(T);
-//           sys = NonlinearSysDT::identify(T, alg::Sparse{});
-//           sys = NonlinearSysDT::identify(T, alg::Sparse{}, {.kind = "quad"});
-//           sys = NonlinearSysDT::identify(T, alg::Sparse{}, {.kind = "quad"}, 0.1);
+//           sys = NonlinearSysDT::identify(trajectories, alg::Sparse{});
+//           sys = NonlinearSysDT::identify(trajectories, alg::Sparse{}, {.kind = "quad"});
+//           sys = NonlinearSysDT::identify(trajectories, alg::Sparse{}, {.kind = "quad"}, 0.1);
 //
 // Inputs:
 //           trajectories - states x (and inputs u) of one realization each

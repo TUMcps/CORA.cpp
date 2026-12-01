@@ -6,8 +6,8 @@
 //
 // Syntax:
 //           S = Z.dominant_directions();
-//           S = Z.dominant_directions(length1);
-//           S = Z.dominant_directions(length1, length2);
+//           S = Z.dominant_directions(filter_length1);
+//           S = Z.dominant_directions(filter_length1, filter_length2);
 //
 // Inputs:
 //           filter_length1 - how many of the longest generators are considered (CORA: n + 5)

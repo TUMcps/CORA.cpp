@@ -264,9 +264,9 @@ def check_entries(body, blocks, issues, base):
         for k in range(first + 1, last + 1):
             text = body[k].strip()
             if label == "Syntax":
-                # a form too long for a line continues on a line indented deeper
+                # a form too long for a line continues on a line indented deeper (a line that ends in `;` is a form)
                 bad = k > first + 1 and not re.search(r"[(=\[]", text) and text.split()[:1] != head.split()[:1] \
-                    and not body[k].startswith(" " * (CONTENT_INDENT + 1))
+                    and not text.endswith(";") and not body[k].startswith(" " * (CONTENT_INDENT + 1))
             else:
                 # an entry too long for a line continues on a line indented deeper
                 bad = k > first + 1 and not entry.match(text) and not body[k].startswith(" " * (CONTENT_INDENT + 1))

@@ -5,10 +5,11 @@
 //
 // Syntax:
 //           ConZonotope cz = ConZonotope::generate_random(rng);
-//           ConZonotope cz = ConZonotope::generate_random(rng, n);
-//           ConZonotope cz = ConZonotope::generate_random(rng, n, c);
-//           ConZonotope cz = ConZonotope::generate_random(rng, n, c, m);
-//           ConZonotope::generate_random(rng, n, c, m, p);
+//           ConZonotope cz = ConZonotope::generate_random(rng, dimension);
+//           ConZonotope cz = ConZonotope::generate_random(rng, dimension, center);
+//           ConZonotope cz = ConZonotope::generate_random(rng, dimension, center, nr_generators);
+//           ConZonotope cz = ConZonotope::generate_random(rng, dimension, center, nr_generators,
+//             nr_constraints);
 //
 // Inputs:
 //           rng - random numbers

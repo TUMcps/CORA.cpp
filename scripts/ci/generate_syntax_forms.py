@@ -294,7 +294,7 @@ def describe(text):
         phrase = simple[core]
     elif core.startswith("std::vector<"):
         inner = core[len("std::vector<"):-1].strip()
-        phrase = "a list of " + inner.replace("Tensor", "tensors").replace("Zonotope", "zonotopes")
+        phrase = "a list of " + inner.replace("Tensor", "tensors")
     elif core.startswith("std::function"):
         phrase = "a callback"
     else:
