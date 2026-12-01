@@ -65,9 +65,17 @@ checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/glob
    - Imports in Python: examples write `from cora import <names>`, so that they read like CORA's
      MATLAB examples; tests, scripts and library code write `import cora`, so that generic names
      (`eye`, `plot`, `Tensor`, `norm`) stay apart from numpy's, torch's and matplotlib's.
-3. Comments: one line each, saying why (a longer explanation goes into the header); at least one
+3. Section lines: a comment such as `// Parameters ---...` or `# Reachability ---...` (a name, a space and
+   at least ten dashes) has two empty lines above and one below it, in C++, Python, shell and CMake.
+   Exceptions: at the start of a block (after a `{`, an access specifier such as `public:`, or a Python
+   line ending in `:`) it has no empty line above; right after a marker line (or a function banner and
+   its author block) the marker rule decides the spacing above; right below another section line it
+   has the one empty line of that line. Checked by `scripts/ci/layout.py`;
+   `scripts/ci/convert_section_spacing.py` sets the spacing (idempotent; run it again after a rebase).
+   Python: `ruff.toml` ignores E303, because the two empty lines stand inside functions too.
+4. Comments: one line each, saying why (a longer explanation goes into the header); at least one
    comment per 20 lines of code; a `///` doc comment of a function is at most 3 lines.
-4. Names: classes PascalCase; functions, arguments, variables and files snake_case (docs/naming.md).
+5. Names: classes PascalCase; functions, arguments, variables and files snake_case (docs/naming.md).
 
 **Reviews.** `Reviewed:` records human reviews only: `---`, or one line per review
 `DD-Month-YYYY (Name)` (never a model; checked by `scripts/ci/layout.py`). `python scripts/review.py`
