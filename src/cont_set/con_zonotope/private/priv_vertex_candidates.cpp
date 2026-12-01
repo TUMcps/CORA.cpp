@@ -23,7 +23,7 @@
 //    [2] C. Lara, J. J. Flores, F. Calderon. "On the hyperbox - hyperplane intersection problem",
 //        INFOCOMP Journal of Computer Science, 2009.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

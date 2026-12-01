@@ -27,7 +27,7 @@
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and
 //        outer-approximations of reachable sets", IEEE TAC, 2023.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

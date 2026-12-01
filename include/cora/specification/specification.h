@@ -18,7 +18,7 @@
 //
 // See also: cora/cont_set/registry.h, cora/cont_set/polytope/polytope.h
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---

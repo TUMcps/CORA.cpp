@@ -17,7 +17,7 @@
 //
 // See also: global/within_tol.h, global/settings.h (the same scoping), docs/architecture.md
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---

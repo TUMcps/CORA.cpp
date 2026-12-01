@@ -1,6 +1,6 @@
 // test_lean_interval_matrix_matrix_power - Interval::matrix_power against the CORALean oracle
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

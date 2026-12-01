@@ -1,6 +1,6 @@
 // test_interval_masks - the predicates of a batch of boxes answer one flag per member
 
-// Authors:       Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---

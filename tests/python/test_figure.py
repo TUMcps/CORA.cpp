@@ -1,7 +1,7 @@
 """test_figure - cora.subplots: a figure of several axes that remembers what CORA drew on each
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---

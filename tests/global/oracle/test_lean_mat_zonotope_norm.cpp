@@ -4,7 +4,7 @@
 // the same entries. The Frobenius norm is a square root, which at dtype nearest the oracle takes
 // as the machine does, as CORA.cpp on the lean backend: all three agree bit for bit.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   21-November-2026
 // Reviewed:      ---

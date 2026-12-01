@@ -3,7 +3,7 @@
 // The agreement rows are matrix products: differentiable in both operands; the zero rows and
 // columns that compact drops are chosen on detached values.
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---

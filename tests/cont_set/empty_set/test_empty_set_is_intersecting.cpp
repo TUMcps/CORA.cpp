@@ -1,6 +1,6 @@
 // test_empty_set_is_intersecting - EmptySet is_intersecting: never
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   04-November-2026
 // Reviewed:      ---

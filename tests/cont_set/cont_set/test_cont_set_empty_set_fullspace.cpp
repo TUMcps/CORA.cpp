@@ -1,6 +1,6 @@
 // test_cont_set_empty_set_fullspace - the registry pairs of the empty set and the whole space
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

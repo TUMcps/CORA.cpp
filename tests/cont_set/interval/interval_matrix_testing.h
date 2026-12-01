@@ -9,7 +9,7 @@
 //           matrix, or a center and a delta), a hand-computed 2 x 2 example, the lean backend
 //           next to the others, a random matrix set and a random matrix inside a set
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

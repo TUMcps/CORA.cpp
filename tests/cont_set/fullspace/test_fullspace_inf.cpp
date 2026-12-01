@@ -1,6 +1,6 @@
 // test_fullspace_inf - fullspace inf: the whole space of n dimensions, and the constructor
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

@@ -11,7 +11,7 @@
 //
 // See also: example_linear_reach_01_5dim
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
 // Last update:   21-November-2026
 // Reviewed:      ---

@@ -11,7 +11,7 @@
 //
 // See also: priv_empty, mask
 
-// Authors:       Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---

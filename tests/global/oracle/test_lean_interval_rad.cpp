@@ -3,7 +3,7 @@
 // The oracle answers radius with the squared norm of the half-widths: CORA.cpp's radius equals its
 // square root bit for bit.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

@@ -7,7 +7,7 @@
 //
 // See also: linear_sys.h, reach.cpp
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   09-November-2026
 // Reviewed:      ---

@@ -21,7 +21,7 @@
 //    [1] A. Alanwar, J. J. Rath, H. Said, M. Althoff. "Distributed set-based observers using
 //        diffusion strategies", Journal of the Franklin Institute, 2023.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

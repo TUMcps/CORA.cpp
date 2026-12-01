@@ -1,6 +1,6 @@
 // test_cont_set_empty_mask - EmptyMask: the flags of the empty members of a batch of sets (#163)
 
-// Authors:       Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       19-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

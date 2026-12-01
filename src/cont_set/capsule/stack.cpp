@@ -13,7 +13,7 @@
 //
 // See also: Interval::stack, Zonotope::stack
 
-// Authors:       Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       20-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---

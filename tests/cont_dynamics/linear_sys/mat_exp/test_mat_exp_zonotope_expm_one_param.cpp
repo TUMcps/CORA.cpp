@@ -1,6 +1,6 @@
 // test_mat_exp_zonotope_expm_one_param - the Taylor series of a matrix zonotope of one generator
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

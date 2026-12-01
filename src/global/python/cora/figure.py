@@ -15,7 +15,7 @@ matplotlib are taken over when the text is written. `cora.save_tikz(path)` does 
 current matplotlib figure, however its axes were made.
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---

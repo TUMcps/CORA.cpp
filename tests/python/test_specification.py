@@ -1,7 +1,7 @@
 """test_specification - the Specification class in Python: a polytope against any set.
 """
 
-# Authors:       Claude Sonnet 5.5, Tobias Ladner
+# Authors:       Claude Sonnet 5.5
 # Written:       29-September-2026
 # Last update:   03-November-2026
 # Reviewed:      ---

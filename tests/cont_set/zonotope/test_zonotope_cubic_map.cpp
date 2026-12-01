@@ -1,6 +1,6 @@
 // test_zonotope_cubic_map - zonotope cubic_map: an enclosure of {(x' T x) x | x in Z}
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

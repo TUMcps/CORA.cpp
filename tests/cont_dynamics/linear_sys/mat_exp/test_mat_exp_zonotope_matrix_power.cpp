@@ -1,6 +1,6 @@
 // test_mat_exp_zonotope_matrix_power - the power of a square matrix zonotope
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

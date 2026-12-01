@@ -28,7 +28,7 @@ Shape aux_axes(const Shape &s, int64_t from, int64_t to) {
 // ===========================================  MAIN  =========================================== //
 
 // =======================================  elem_shape  ======================================= //
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
@@ -40,7 +40,7 @@ Shape Zonotope::elem_shape() const {
 
 
 // =======================================  batch_shape  ====================================== //
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
@@ -49,7 +49,7 @@ Shape Zonotope::batch_shape() const { return aux_axes(c_.shape(), 0, c_.ndim() -
 
 
 // ========================================  dim_impl  ======================================== //
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---

@@ -21,7 +21,7 @@
 //
 // See also: the Python example of the same name, example_neural_network_verify_01
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   23-November-2026
 //                30-November-2026 (Claude Sonnet 5.5: on cora's train)

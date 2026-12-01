@@ -1,6 +1,6 @@
 // test_mat_exp_expm_taylor_horner_scaling - Interval expm_taylor_horner_scaling
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

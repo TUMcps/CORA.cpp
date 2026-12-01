@@ -29,7 +29,7 @@
 //    [8] D. Arthur, S. Vassilvitskii. "k-means++: the advantages of careful seeding", SODA 2007,
 //        pp. 1027-1035.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---

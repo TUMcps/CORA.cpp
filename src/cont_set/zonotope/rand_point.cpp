@@ -19,7 +19,7 @@
 //    [2] B. T. Polyak, E. N. Gryazina. "Billiard walk - a new sampling algorithm for control and
 //        optimization", IFAC Proceedings Volumes, 2014.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

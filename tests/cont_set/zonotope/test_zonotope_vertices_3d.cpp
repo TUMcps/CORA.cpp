@@ -1,6 +1,6 @@
 // test_zonotope_vertices_3d - zonotope vertices_3d: the corners of a three-dimensional zonotope
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

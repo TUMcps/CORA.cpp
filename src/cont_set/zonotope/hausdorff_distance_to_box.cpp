@@ -23,7 +23,7 @@
 //    [3] V. Gassmann, M. Althoff. "Scalable zonotope-ellipsoid conversions using the Euclidean
 //        zonotope norm", ACC 2020.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---

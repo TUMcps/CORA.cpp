@@ -1,6 +1,6 @@
 // test_mat_exp_zonotope_expm - the exponential of a matrix zonotope, as CORA calls expmInd
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

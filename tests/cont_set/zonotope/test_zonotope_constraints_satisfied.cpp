@@ -1,6 +1,6 @@
 // test_zonotope_constraints_satisfied - zonotope constraints_satisfied: C x < d for all of Z
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   04-November-2026
 // Reviewed:      ---

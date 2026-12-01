@@ -1,6 +1,6 @@
 // test_lean_zonotope_support_function - Zonotope::support_function against the CORALean oracle
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

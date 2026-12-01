@@ -5,7 +5,7 @@ mink_diff, isequal, eq, ne, decompose, project_high_dim, project_on_hyperplane,
 generate_random, lift, norm, enclose and the unchecked and_, contains_ and isIntersecting_ forms.
 """
 
-# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       03-November-2026
 # Last update:   11-November-2026
 # Reviewed:      ---

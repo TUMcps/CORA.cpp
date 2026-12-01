@@ -10,7 +10,7 @@
 // sign, CORA's lower bound is 1 on a positive box where the oracle's is 0 (a float comparison
 // certifies only <=): the boxes agree bit for bit across 0, which is what is compared.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

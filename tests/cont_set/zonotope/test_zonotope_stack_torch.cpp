@@ -1,6 +1,6 @@
 // test_zonotope_stack_torch - zonotope stack: a batch member is the zonotope it was made from
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

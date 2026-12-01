@@ -43,6 +43,11 @@ checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/glob
      `scripts/ci/cora_references.py <CORA>`). Other sections (`Operations`, `Options`, ...) follow
      the rule of `Syntax`. The docstring ends after `See also` or `References`.
    - the author block: `Authors`, `Written`, `Last update`, `Reviewed`, the values from column 15.
+     `Authors` names the model(s) that wrote the code, e.g. `Claude Opus 5.5`, not a model that only
+     reviewed it, and not a person who only reviewed it; a person's name goes in `Reviewed`
+     (`<date> (<name>)`). A person who wrote the code themselves is listed in `Authors`.
+     `scripts/ci/fix_authors.py` removes a human name from `Authors` lines and names the model of
+     the commit that added the file instead (idempotent; run it again after a rebase).
    - the CORA block: `CORA authors:` first (where the file names a CORA file), then `CORA: <path>.m`
      (one line per file), or `CORA.cpp only: <reason>`, `PROPERTY: <path>.m` and `ORACLE: <path>.m`
      of the tests.

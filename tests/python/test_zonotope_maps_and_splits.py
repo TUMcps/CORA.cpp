@@ -4,7 +4,7 @@ quad_map, split, split_first_gen, split_longest_gen, reduce_under_approx and uni
 quad_map of Interval, in Python, on numpy and Eigen alone.
 """
 
-# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       03-November-2026
 # Last update:   ---
 # Reviewed:      ---

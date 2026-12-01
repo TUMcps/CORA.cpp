@@ -22,7 +22,7 @@ Outputs:
 See also: example_neuralNetwork_verify_01, example_linear_learn_01_dynamics
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026
 # Last update:   30-November-2026
 # Reviewed:      ---

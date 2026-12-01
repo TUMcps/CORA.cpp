@@ -1,6 +1,6 @@
 // test_cont_set_uplus - ContSet::uplus: the set itself, with every number as it was
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

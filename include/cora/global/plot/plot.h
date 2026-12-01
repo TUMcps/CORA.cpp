@@ -15,7 +15,7 @@
 //
 // See also: cora/global/plot/figure.h, cora/global/plot/color.h, cora/cont_set/cont_set.h
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

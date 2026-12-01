@@ -9,7 +9,7 @@
 // the generators differ by a few ulp; the box they span agrees to a relative 1e-10 (as the cubic
 // map). No bit-exact test exists, so there is no ORACLE tag.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---

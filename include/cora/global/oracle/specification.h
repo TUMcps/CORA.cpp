@@ -11,7 +11,7 @@
 //
 // See also: lean/request.h, cora/specification/specification.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---

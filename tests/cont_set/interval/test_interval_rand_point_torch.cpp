@@ -1,6 +1,6 @@
 // test_interval_rand_point_torch - interval rand_point over a batch of boxes
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

@@ -1,6 +1,6 @@
 // test_fullspace_linear_map - fullspace linear_map: the image of the whole space under a matrix
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

@@ -5,7 +5,7 @@
 // At nearest the nominal part (the center and the generators, in their order) is the oracle's bit
 // for bit.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---

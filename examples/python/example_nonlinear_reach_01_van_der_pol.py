@@ -13,7 +13,7 @@ Outputs:
 See also: example_linear_reach_01_5dim
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---

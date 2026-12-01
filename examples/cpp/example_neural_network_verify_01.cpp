@@ -13,7 +13,7 @@
 //
 // See also: the Python example of the same name (which trains the network), example_zonotope_01
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

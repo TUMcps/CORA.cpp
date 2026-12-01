@@ -2,7 +2,7 @@
 //
 // See also: neuralNetwork.h, evaluate.cpp
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   23-November-2026
 // Reviewed:      01-December-2026 (Tobias Ladner)

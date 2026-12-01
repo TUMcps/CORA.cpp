@@ -5,7 +5,7 @@
 // Products are bit-identical on eigen and lean; libtorch picks its BLAS kernel for a batched and
 // a single product per CPU, so on torch they agree to rounding only.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

@@ -15,7 +15,7 @@
 //
 // See also: generate_random, from_center_delta
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---

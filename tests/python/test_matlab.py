@@ -9,7 +9,7 @@ Outputs:
 See also: test_numpy
 """
 
-# Authors:       Claude Sonnet 5.5, Tobias Ladner
+# Authors:       Claude Sonnet 5.5
 # Written:       30-September-2026
 # Last update:   02-November-2026
 # Reviewed:      ---

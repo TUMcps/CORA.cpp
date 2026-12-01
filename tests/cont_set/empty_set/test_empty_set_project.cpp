@@ -1,6 +1,6 @@
 // test_empty_set_project - EmptySet project: the empty set with one dimension per entry
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

@@ -2,7 +2,7 @@
 //
 // The enclosure is built from the generators, differences and sums: differentiable.
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---

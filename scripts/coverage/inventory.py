@@ -15,7 +15,7 @@ Exit code:
           0, or 1 if a comparison differs.
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Opus 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---

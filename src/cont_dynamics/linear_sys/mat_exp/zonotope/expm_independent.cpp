@@ -14,7 +14,7 @@
 //
 // See also: expm, expm_mixed, mat_exp::exponential_remainder
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

@@ -1,6 +1,6 @@
 // test_lean_interval_cart_prod - Interval::cart_prod against the CORALean oracle (its `cartProd`)
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

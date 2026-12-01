@@ -15,7 +15,7 @@ block (sys.correction_matrix_state, sys.expm_remainder, Zonotope.linear_map, ...
 The keywords that are not fields of the problem go to the function as its options.
 """
 
-# Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
 # Last update:   04-November-2026
 # Reviewed:      ---

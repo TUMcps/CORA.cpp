@@ -1,6 +1,6 @@
 // test_zonotope_vertices - zonotope vertices: the corners of a planar zonotope, counter-clockwise
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

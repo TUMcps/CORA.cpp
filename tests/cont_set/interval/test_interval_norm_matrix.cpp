@@ -1,6 +1,6 @@
 // test_interval_norm_matrix - Interval norm: the norm of the largest matrix of the set
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

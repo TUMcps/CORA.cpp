@@ -3,7 +3,7 @@
 // On torch, an operation tagged not_differentiable that gets a tensor needing gradients computes
 // on the detached tensor and warns once per operation; under GradientsScope it is an error.
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---

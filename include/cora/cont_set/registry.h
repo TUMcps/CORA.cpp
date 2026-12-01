@@ -21,7 +21,7 @@
 //
 // See also: cont_set/set.h, cont_set/cont_set.h
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   03-November-2026
 // Reviewed:      ---

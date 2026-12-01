@@ -1,6 +1,6 @@
 // test_con_zonotope_approximate_bounds - ConZonotope::approximate_bounds: bounds of a batch
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---

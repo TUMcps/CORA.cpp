@@ -1,6 +1,6 @@
 // test_mat_exp_zonotope_powers - the powers of a matrix zonotope from an initial one
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

@@ -6,7 +6,7 @@
 // it is CORA.cpp's in both modes. The center and the generators are multiples of 1/8, so that the
 // sums are exact and the oracle certifies them.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

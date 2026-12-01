@@ -18,7 +18,7 @@ Method:
           the build (CMake, presets), CI, or to a file this script knows nothing about runs ALL.
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Opus 5.5
 # Written:       02-November-2026
 # Last update:   20-November-2026
 # Reviewed:      ---

@@ -23,7 +23,7 @@
 //    [2] V. Raghuraman, J. P. Koeln. "Set operations and order reductions for constrained
 //        zonotopes", Automatica 139, 2022, 110204.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

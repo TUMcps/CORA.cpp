@@ -9,7 +9,7 @@
 //           a random square set, a set of one matrix, the matrix C + sum b_i G_i for given
 //           coefficients, a batch of two sets and one set of a batch
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

@@ -2,7 +2,7 @@
 //
 // exact against the closed form, one input per trajectory, and the errors
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
