@@ -52,8 +52,8 @@ double aux_latest(const Stl &phi, double time) {
 // ===========================================  MAIN  =========================================== //
 
 double Stl::maximum_time() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return aux_latest(*this, 0.0);
 }

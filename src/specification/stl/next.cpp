@@ -29,14 +29,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Stl::next are wrong.
+void aux_check_inputs(double a) {
+    if (!(std::isfinite(a) && a >= 0))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("next: the time must be finite and non-negative"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Stl Stl::next(double a) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(std::isfinite(a) && a >= 0, Error::wrong_input_in_constructor,
-               [] { return std::string("next: the time must be finite and non-negative"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(a);
 
     return priv_temporal(StlKind::next, *this, nullptr, StlInterval(a));
 }

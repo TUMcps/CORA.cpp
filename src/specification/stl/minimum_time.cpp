@@ -49,8 +49,8 @@ double aux_earliest(const Stl &phi, double time) {
 // ===========================================  MAIN  =========================================== //
 
 double Stl::minimum_time() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return aux_earliest(*this, 0.0);
 }

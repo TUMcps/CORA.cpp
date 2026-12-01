@@ -30,8 +30,8 @@ namespace cora {
 
 std::vector<Specification> add(const std::vector<Specification> &specs1,
                                const std::vector<Specification> &specs2) {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     std::vector<Specification> all = specs1;
     all.insert(all.end(), specs2.begin(), specs2.end());

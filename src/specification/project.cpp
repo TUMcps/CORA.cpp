@@ -25,15 +25,30 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Specification::project are wrong.
+void aux_check_inputs(SpecType type) {
+    if (!(type != SpecType::custom && type != SpecType::logic))
+        CORA_FAIL(Error::not_supported,
+                  std::string("project: only a set specification can be projected"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Specification Specification::project(const std::vector<int64_t> &dims) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(type_ != SpecType::custom && type_ != SpecType::logic, Error::not_supported,
-               [] { return std::string("project: only a set specification can be projected"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(type_);
+
     checks.hand_over(); // the set checks its dimensions
-    // end of input checks ---
 
     Specification out = *this;
     out.set_ = set_->get().project(dims);
@@ -42,9 +57,10 @@ Specification Specification::project(const std::vector<int64_t> &dims) const {
 
 std::vector<Specification> project(const std::vector<Specification> &specs,
                                    const std::vector<int64_t> &dims) {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     checks.hand_over();
-    // end of input checks ---
 
     std::vector<Specification> out;
     out.reserve(specs.size());

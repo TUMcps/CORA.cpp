@@ -35,6 +35,15 @@ StlInterval aux_clamped(double lb, double ub, bool lc, bool rc) {
     return {lb, ub, lc, rc};
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of StlInterval::minus are wrong.
+void aux_check_inputs(const Interval &J) {
+    if (!(J.inf().numel() == 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("minus: the Interval must be one-dimensional"));
+}
+
 } // namespace
 
 
@@ -42,8 +51,8 @@ StlInterval aux_clamped(double lb, double ub, bool lc, bool rc) {
 
 
 StlInterval StlInterval::minus(const StlInterval &other) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     if (empty_ || other.empty_) return {};
     // lower - upper' (inf if upper' is) to upper - lower'
@@ -52,18 +61,17 @@ StlInterval StlInterval::minus(const StlInterval &other) const {
 }
 
 StlInterval StlInterval::minus(double c) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     if (empty_) return {};
     return aux_clamped(lower_ - c, upper_ - c, lc_, rc_);
 }
 
 StlInterval StlInterval::minus(const Interval &J) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(J.inf().numel() == 1, Error::dimension_mismatch,
-               [] { return std::string("minus: the Interval must be one-dimensional"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(J);
 
     const double inf = J.inf().item(), sup = J.sup().item();
     if (empty_ || sup < inf) return {};

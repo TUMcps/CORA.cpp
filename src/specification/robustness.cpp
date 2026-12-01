@@ -236,6 +236,25 @@ std::vector<double> aux_values(const Specification &spec, const Tensor &points,
     return out;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of robustness are wrong.
+void aux_check_inputs() { check_tol(std::nullopt, "robustness"); }
+
+/// Raises if the inputs of robustness are wrong.
+void aux_check_inputs(const std::vector<double> &times, const Tensor &points) {
+    check_tol(std::nullopt, "robustness");
+    if (!(times.size() == static_cast<std::size_t>(points.ndim() == 2 ? points.shape()[0] : 0)))
+        CORA_FAIL(Error::special_error, std::string("robustness: give one time per point"));
+}
+
+/// Raises if two specifications are active for different numbers of points.
+void aux_check_points(std::size_t count, std::size_t first) {
+    if (!(count == first))
+        CORA_FAIL(Error::special_error,
+                  std::string("robustness: the specifications are active for different points"));
+}
+
 } // namespace
 
 
@@ -244,9 +263,11 @@ std::vector<double> aux_values(const Specification &spec, const Tensor &points,
 // Of one specification and of a list --------------------------------------------------------------
 
 Tensor robustness(const Specification &spec, const Tensor &points) {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, std::nullopt, "robustness");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs();
+
+    const double tol = resolve_tol(std::nullopt);
 
     const std::vector<double> v = aux_values(spec, points, {}, tol);
     return Tensor::like(points, v, {static_cast<int64_t>(v.size())});
@@ -254,12 +275,11 @@ Tensor robustness(const Specification &spec, const Tensor &points) {
 
 double robustness(const Specification &spec, const Tensor &points,
                   const std::vector<double> &times) {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, std::nullopt, "robustness");
-    CORA_CHECK(times.size() == static_cast<std::size_t>(points.ndim() == 2 ? points.shape()[0] : 0),
-               Error::special_error,
-               [] { return std::string("robustness: give one time per point"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(times, points);
+
+    const double tol = resolve_tol(std::nullopt);
 
     // the least value over the points in the window
     double val = std::numeric_limits<double>::infinity();
@@ -269,28 +289,30 @@ double robustness(const Specification &spec, const Tensor &points,
 }
 
 Tensor robustness(const std::vector<Specification> &specs, const Tensor &points) {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, std::nullopt, "robustness");
+    // check inputs
+    InputChecks checks;
+
+    const double tol = resolve_tol(std::nullopt);
+
     // the least value over the specifications, point by point
     std::vector<double> val;
     for (std::size_t k = 0; k < specs.size(); ++k) {
         const std::vector<double> v = aux_values(specs[k], points, {}, tol);
         if (k == 0) val = v;
-        CORA_CHECK(v.size() == val.size(), Error::special_error, [] {
-            return std::string("robustness: the specifications are active for different points");
-        });
+        if (checks.on()) aux_check_points(v.size(), val.size());
         for (std::size_t i = 0; i < v.size(); ++i) val[i] = std::min(val[i], v[i]);
     }
-    // end of input checks ---
 
     return Tensor::like(points, val, {static_cast<int64_t>(val.size())});
 }
 
 double robustness(const std::vector<Specification> &specs, const Tensor &points,
                   const std::vector<double> &times) {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, std::nullopt, "robustness");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs();
+
+    const double tol = resolve_tol(std::nullopt);
 
     double val = std::numeric_limits<double>::infinity();
     for (const Specification &spec : specs)

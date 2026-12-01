@@ -32,8 +32,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::string StlInterval::to_string() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     if (empty_) return "{}";
     std::ostringstream os;

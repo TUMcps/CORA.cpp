@@ -31,8 +31,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Stl Stl::disjunctive_normal_form(StlNnf nnf) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return priv_normal_form(*this, StlKind::and_, StlKind::or_, nnf);
 }

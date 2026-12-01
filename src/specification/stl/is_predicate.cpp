@@ -29,8 +29,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Stl::is_predicate() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     if (kind() == StlKind::comparison) return true;
     return kind() == StlKind::and_ && lhs().is_predicate() && rhs().is_predicate();

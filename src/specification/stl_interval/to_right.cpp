@@ -27,14 +27,26 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of StlInterval::to_right are wrong.
+void aux_check_inputs(bool empty) {
+    if (!(!empty)) CORA_FAIL(Error::empty_set, std::string("to_right: the interval is empty"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 StlInterval StlInterval::to_right() const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(!empty_, Error::empty_set,
-               [] { return std::string("to_right: the interval is empty"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(empty_);
 
     return {upper_, std::numeric_limits<double>::infinity(), !rc_, false};
 }

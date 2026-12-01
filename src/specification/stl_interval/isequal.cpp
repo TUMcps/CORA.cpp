@@ -28,13 +28,26 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of StlInterval::isequal are wrong.
+void aux_check_inputs(const Tol &tol) { check_tol(tol, "isequal"); }
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool StlInterval::isequal(const StlInterval &other, Tol tol) const {
-    detail::InputChecks checks; // ---
-    const double tl = resolve_tol(checks, tol, "isequal");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol);
+
+    const double tl = resolve_tol(tol);
 
     if (empty_ || other.empty_) return empty_ && other.empty_;
     return within_tol(lower_, other.lower_, tl) && within_tol(upper_, other.upper_, tl) &&

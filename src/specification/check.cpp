@@ -60,6 +60,47 @@ double aux_step_time(const ReachSet &R, std::size_t j) {
     return R.time.empty() ? static_cast<double>(j) * R.time_step : R.time[j];
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Specification::check_points are wrong.
+void aux_check_inputs(SpecType type, const Tensor &points) {
+    if (!(type != SpecType::custom && type != SpecType::logic))
+        CORA_FAIL(Error::not_supported,
+                  std::string("check_points: only a set specification has a points form"));
+    if (!(points.ndim() == 2))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("check_points: give the points as (N, n), one per row"));
+}
+
+/// Raises if the inputs of Specification::check_points are wrong.
+void aux_check_late(const std::vector<double> &times, std::size_t N,
+                    const std::optional<TimeSpan> &time) {
+    if (!(times.size() <= 1 || times.size() == N))
+        CORA_FAIL(Error::special_error,
+                  std::string("check_points: the times are empty, one, or one per point"));
+    if (!(!time || !times.empty()))
+        CORA_FAIL(Error::special_error,
+                  std::string("check: a timed specification requires a time interval"));
+    check_tol(std::nullopt, "check_points");
+}
+
+/// Raises if the inputs of Specification::check are wrong.
+void aux_check_inputs(const Tol &tol_arg) { check_tol(tol_arg, "check"); }
+
+/// Raises if the inputs of Specification::check are wrong.
+void aux_check_late(const ReachSet &R) {
+    if (!(R.time_step > 0 || !R.time.empty()))
+        CORA_FAIL(Error::special_error,
+                  std::string("check: the times of the reach set are unknown (time_step is 0)"));
+}
+
+/// Raises if the time window [t0, t1] has t0 > t1.
+void aux_check_window(const TimeSpan &time) {
+    if (!(time.first <= time.second))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("check: the time window [t0, t1] needs t0 <= t1"));
+}
+
 } // namespace
 
 
@@ -87,37 +128,33 @@ bool Specification::check_in(const ContSet &R, const std::optional<TimeSpan> &ti
 }
 
 bool Specification::check(const ContSet &R) const {
-    detail::InputChecks checks; // ---
-    return check_in(R, std::nullopt, resolve_tol(checks, std::nullopt, "check"));
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+
+    return check_in(R, std::nullopt, resolve_tol(std::nullopt));
 }
 
 bool Specification::check(const ContSet &R, const TimeSpan &time) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(time.first <= time.second, Error::wrong_value,
-               [] { return std::string("check: the time window [t0, t1] needs t0 <= t1"); });
-    return check_in(R, time, resolve_tol(checks, std::nullopt, "check"));
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_window(time);
+
+    return check_in(R, time, resolve_tol(std::nullopt));
 }
 
 // Checking points and reachable sets --------------------------------------------------------------
 
 bool Specification::check_points(const Tensor &points, const std::vector<double> &times) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(type_ != SpecType::custom && type_ != SpecType::logic, Error::not_supported, [] {
-        return std::string("check_points: only a set specification has a points form");
-    });
-    CORA_CHECK(points.ndim() == 2, Error::wrong_value,
-               [] { return std::string("check_points: give the points as (N, n), one per row"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(type_, points);
+
     const std::size_t N = static_cast<std::size_t>(points.shape()[0]);
     const int64_t n = points.shape()[1];
-    CORA_CHECK(times.size() <= 1 || times.size() == N, Error::special_error, [] {
-        return std::string("check_points: the times are empty, one, or one per point");
-    });
-    CORA_CHECK(!time_ || !times.empty(), Error::special_error,
-               [] { return std::string("check: a timed specification requires a time interval"); });
-    const double tol = resolve_tol(checks, std::nullopt, "check_points");
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(times, N, time_);
+
+    const double tol = resolve_tol(std::nullopt);
 
     // a point in the window must satisfy the type of the specification
     const Polytope P = priv_polytope_of(*set_);
@@ -133,8 +170,11 @@ bool Specification::check_points(const Tensor &points, const std::vector<double>
 }
 
 bool Specification::check(const ReachSet &R, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, "check");
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg);
+
+    const double tol = resolve_tol(tol_arg);
     const bool intervals = !R.time_interval.empty();
     const std::vector<Zonotope> &sets = intervals ? R.time_interval : R.time_point;
     if (!time_) {
@@ -142,10 +182,8 @@ bool Specification::check(const ReachSet &R, Tol tol_arg) const {
             if (!check_in(S, std::nullopt, tol)) return false;
         return true;
     }
-    CORA_CHECK(R.time_step > 0 || !R.time.empty(), Error::special_error, [] {
-        return std::string("check: the times of the reach set are unknown (time_step is 0)");
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(R);
 
     // the steps that meet the window, each against the set that stands for it
     const std::size_t K = sets.size();

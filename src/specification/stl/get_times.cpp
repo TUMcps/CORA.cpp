@@ -93,8 +93,8 @@ void aux_walk(const Stl &phi, const Time &time, Collected &out) {
 // ===========================================  MAIN  =========================================== //
 
 StlTimes Stl::get_times() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     Collected out;
     aux_walk(*this, Time{true, 0.0, StlInterval()}, out);

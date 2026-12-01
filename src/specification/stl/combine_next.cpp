@@ -30,8 +30,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Stl Stl::combine_next() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     const StlKind k = kind();
     if (k == StlKind::and_) return lhs().combine_next().and_(rhs().combine_next());

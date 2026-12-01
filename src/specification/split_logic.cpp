@@ -31,8 +31,8 @@ namespace cora {
 
 std::pair<std::vector<Specification>, std::vector<Specification>>
 split_logic(const std::vector<Specification> &specs) {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     std::vector<Specification> non_logic, logic;
     // each specification goes to the list of its kind

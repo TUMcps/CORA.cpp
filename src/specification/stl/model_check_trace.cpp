@@ -126,14 +126,10 @@ Bools aux_recursive(const Stl &phi, const StlTrace &tr) {
     return res;
 }
 
-} // namespace
+// Checks ------------------------------------------------------------------------------------------
 
-
-// ===========================================  MAIN  =========================================== //
-
-bool Stl::model_check_trace(const Tensor &x, const std::vector<double> &t) const {
-    detail::InputChecks checks; // ---
-    const StlTrace tr = priv_trace(*this, x, t, "model_check_trace");
+/// Raises if the inputs of Stl::model_check_trace are wrong.
+void aux_check_inputs(const StlTrace &tr, const std::vector<double> &t) {
     // only uniformly sampled traces
     if (tr.m >= 2) {
         double lo = INFINITY, hi = -INFINITY;
@@ -141,11 +137,25 @@ bool Stl::model_check_trace(const Tensor &x, const std::vector<double> &t) const
             lo = std::min(lo, t[i] - t[i - 1]);
             hi = std::max(hi, t[i] - t[i - 1]);
         }
-        CORA_CHECK(std::abs(lo - hi) <= machine_eps(), Error::not_supported, [] {
-            return std::string("model_check_trace: only uniformly sampled traces are supported");
-        });
+        if (!(std::abs(lo - hi) <= machine_eps()))
+            CORA_FAIL(
+                Error::not_supported,
+                std::string("model_check_trace: only uniformly sampled traces are supported"));
     }
-    // end of input checks ---
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+bool Stl::model_check_trace(const Tensor &x, const std::vector<double> &t) const {
+    // check inputs
+    InputChecks checks;
+
+    const StlTrace tr = priv_trace(*this, x, t, "model_check_trace");
+
+    if (checks.on()) aux_check_inputs(tr, t);
 
     return aux_recursive(*this, tr)[0] != 0;
 }

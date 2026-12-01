@@ -51,8 +51,8 @@ void aux_collect(const Stl &phi, std::vector<std::string> &names) {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<std::string> Stl::get_variables() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     std::vector<std::string> names;
     aux_collect(*this, names);

@@ -28,13 +28,26 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of StlInterval::contains are wrong.
+void aux_check_inputs(const Tol &tol) { check_tol(tol, "contains"); }
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool StlInterval::contains(double t, Tol tol) const {
-    detail::InputChecks checks; // ---
-    const double tl = resolve_tol(checks, tol, "contains");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol);
+
+    const double tl = resolve_tol(tol);
 
     if (empty_) return false;
     return (lower_ < t && t < upper_) || (lc_ && within_tol(lower_, t, tl)) ||
@@ -42,9 +55,11 @@ bool StlInterval::contains(double t, Tol tol) const {
 }
 
 bool StlInterval::contains(const StlInterval &S, Tol tol) const {
-    detail::InputChecks checks; // ---
-    const double tl = resolve_tol(checks, tol, "contains");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol);
+
+    const double tl = resolve_tol(tol);
 
     if (empty_) return S.empty_;
     if (S.empty_) return true;

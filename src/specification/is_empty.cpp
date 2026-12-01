@@ -30,8 +30,8 @@ namespace cora {
 
 // CORA also asks for a set that is the empty matrix [], which a Specification never holds.
 bool is_empty(const std::vector<Specification> &specs) {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return specs.empty();
 }

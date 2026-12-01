@@ -25,14 +25,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of StlInterval::empty are wrong.
+void aux_check_inputs(int64_t n) {
+    if (!(n == 1))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("empty: STL intervals are always one-dimensional"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 StlInterval StlInterval::empty(int64_t n) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(n == 1, Error::wrong_value,
-               [] { return std::string("empty: STL intervals are always one-dimensional"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(n);
 
     return {};
 }
