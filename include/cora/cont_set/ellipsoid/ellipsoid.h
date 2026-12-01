@@ -56,6 +56,7 @@ class PolyZonotope;
 class Ellipsoid : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     Tensor Q_;   ///< the shape matrix (batch..., n, n), symmetric and positive semidefinite
     Tensor q_;   ///< the center (batch..., n)
     double tol_; ///< the tolerance of the object (CORA's TOL) for the symmetry and rank decisions
@@ -71,6 +72,7 @@ class Ellipsoid : public ContSet {
 
     /// The ellipsoid and the level sigma_sq that intersect_strip returns.
     using StripResult = std::pair<Ellipsoid, double>;
+
 
     // Construction --------------------------------------------------------------------------------
 
@@ -90,6 +92,7 @@ class Ellipsoid : public ContSet {
     /// n G G' for the outer modes, G G' for the inner ones; other zonotopes need an SDP.
     explicit Ellipsoid(const Zonotope &Z, const std::string &method = "outer:norm_bnd");
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     /// The stored shape matrix Q, center q and tolerance (CORA's properties Q, q and TOL).
@@ -99,6 +102,7 @@ class Ellipsoid : public ContSet {
 
     /// Whether the ellipsoid is empty (CORA's representsa_(E, 'emptySet')).
     bool is_empty() const { return empty_.all(); }
+
 
     // Conversions ---------------------------------------------------------------------------------
 
@@ -110,6 +114,7 @@ class Ellipsoid : public ContSet {
     /// modes need the equal-area partition of the sphere: Error::not_supported.
     Zonotope zonotope(const std::string &method = "outer:box",
                       std::optional<int64_t> number_of_generators = std::nullopt) const;
+
 
     // Operations ----------------------------------------------------------------------------------
 

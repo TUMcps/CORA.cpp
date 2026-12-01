@@ -40,6 +40,7 @@ namespace cora {
 class PolyLevelSet {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     Tensor A_;    ///< the coefficients of the monomials (m, q), one row per equation
     Tensor b_;    ///< the right-hand sides (m)
     Exponents R_; ///< the exponents of the monomials, one column of p entries each
@@ -54,6 +55,7 @@ class PolyLevelSet {
     /// No rows on p factors; the tensors are of the backend and dtype of `like`.
     static PolyLevelSet none(const Tensor &like, int64_t p);
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     const Tensor &A() const noexcept { return A_; }
@@ -65,10 +67,12 @@ class PolyLevelSet {
     int64_t num_monomials() const noexcept { return int64_t(R_.size()); }
     int64_t num_vars() const noexcept { return p_; }
 
+
     // Conversions ---------------------------------------------------------------------------------
 
     /// The rows as a level set of the p factors, each row an equation.
     LevelSet level_set() const;
+
 
     // Operations ----------------------------------------------------------------------------------
 

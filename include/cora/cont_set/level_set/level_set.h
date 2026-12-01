@@ -51,12 +51,14 @@ enum class CompOp { le, lt, eq };
 class LevelSet : public detail::DimensionSet {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     std::vector<Expr> eq_;    ///< the functions f_i of the constraints f_i(x) compared with 0
     std::vector<CompOp> ops_; ///< the comparison of each function: <=, < or ==
     std::vector<std::vector<Expr>> grad_; ///< grad_[i][j] = d f_i / d x_j
 
   public:
     static constexpr ClassId kClassId = ClassId::level_set;
+
 
     // Construction --------------------------------------------------------------------------------
 
@@ -71,11 +73,13 @@ class LevelSet : public detail::DimensionSet {
     static LevelSet empty(int64_t n);
     static LevelSet inf(int64_t n);
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     const std::vector<Expr> &equations() const noexcept { return eq_; }
     const std::vector<CompOp> &comp_ops() const noexcept { return ops_; }
     int64_t num_equations() const noexcept { return int64_t(eq_.size()); }
+
 
     // Operations ----------------------------------------------------------------------------------
 

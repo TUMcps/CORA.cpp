@@ -57,6 +57,7 @@ class ZonoBundle;
 class ConZonotope : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     Tensor c_;   ///< the center (batch..., n)
     Tensor G_;   ///< the generators (batch..., m, n), one per row
     Polytope F_; ///< the factor polytope: the constraints A x = b on the factors
@@ -121,6 +122,7 @@ class ConZonotope : public ContSet {
         Tensor l, u, bl, bu;
     };
 
+
     // Construction --------------------------------------------------------------------------------
 
     /// The constrained zonotope of the center c (..., n), the generators G (..., m, n), one per
@@ -141,6 +143,7 @@ class ConZonotope : public ContSet {
     static ConZonotope from_matrix(const Tensor &Z, const std::optional<Tensor> &A = std::nullopt,
                                    const std::optional<Tensor> &b = std::nullopt);
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     /// The stored center c (..., n), generator rows G (..., m, n), constraint matrix A (..., p, m)
@@ -153,6 +156,7 @@ class ConZonotope : public ContSet {
 
     /// The factor polytope {x | A x = b} (without the unit box, which every factor keeps).
     const Polytope &factor_polytope() const noexcept { return F_; }
+
 
     // Conversions ---------------------------------------------------------------------------------
 
@@ -176,6 +180,7 @@ class ConZonotope : public ContSet {
     /// range of the free factors (linear programs), "reduce" reduces the lifted set (Girard). An
     /// empty set is Error::empty_set. Not a batch.
     Zonotope zonotope(const std::string &method = "nullSpace") const;
+
 
     // Operations ----------------------------------------------------------------------------------
 

@@ -549,10 +549,11 @@ def render(body):
             state["access"] = access
             state["tight"] = True
         if marker:
+            # two empty lines above a section line (none right below an access label), one below it
             if out and not state["tight"]:
-                out.append("")
-            out.append(marker_line(marker))
-            state["tight"] = marker == "Data"
+                out.extend(["", ""])
+            out.extend([marker_line(marker), ""])
+            state["tight"] = True
         if lines:
             if out and not (state["tight"] or tight):
                 out.append("")

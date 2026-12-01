@@ -48,12 +48,13 @@ namespace cora {
 class Polygon : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     std::vector<Polytope> pieces_; ///< the convex pieces whose union is the polygon
-    Tensor
-        like_; ///< a (0, 2) tensor of the pieces' backend and dtype: what new tensors are made like
+    Tensor like_; ///< (0, 2), of the pieces' backend and dtype, which new tensors are made like
 
   public:
     static constexpr ClassId kClassId = ClassId::polygon;
+
 
     // Construction --------------------------------------------------------------------------------
 
@@ -66,6 +67,7 @@ class Polygon : public ContSet {
     /// non-convex one is cut into convex pieces (ear clipping, merged greedily).
     explicit Polygon(const Tensor &V);
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     /// The convex pieces, in their order, and their number.
@@ -74,6 +76,7 @@ class Polygon : public ContSet {
 
     /// A tensor (0, 2) of the pieces' backend and dtype, which new tensors are made like.
     const Tensor &like() const noexcept { return like_; }
+
 
     // Operations ----------------------------------------------------------------------------------
 

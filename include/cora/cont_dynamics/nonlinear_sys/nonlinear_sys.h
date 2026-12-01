@@ -105,7 +105,9 @@ class NonlinearSys {
   private:
     struct ThirdOrder; // the third-order tensor, derived once on first use (nonlinear_sys.cpp)
 
+
     // Data ----------------------------------------------------------------------------------------
+
     int64_t n_;                  ///< the number of states
     int64_t m_;                  ///< the number of inputs
     int64_t r_;                  ///< the number of components of f (the rows of the derivatives)
@@ -127,6 +129,7 @@ class NonlinearSys {
     /// discrete-time system: the derivatives have r rows; f is called once, here.
     NonlinearSys(const InputDynamics &f, int64_t n, int64_t m, int64_t r);
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     int64_t dim() const { return n_; }
@@ -137,6 +140,7 @@ class NonlinearSys {
     /// The components of f, as written on the symbolic states and inputs.
     const std::vector<Expr> &expressions() const { return f_; }
     int64_t input_dim() const { return m_; }
+
 
     // Operations ----------------------------------------------------------------------------------
 
@@ -153,6 +157,7 @@ class NonlinearSys {
     /// (CORA's [A, B] = jacobian(x, u): A = x, B = u; y is empty.)
     Jacobians jacobian(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
 
+
     // Simulation ----------------------------------------------------------------------------------
 
     /// Trajectories from the points initial_state (N, n) at the times k*time_step, k = 0..steps,
@@ -163,6 +168,7 @@ class NonlinearSys {
     /// input of input_set; rng makes them repeatable.
     Trajectory simulate_random(const RandomSimulationProblem &problem,
                                const alg::NonlinearSimulate &alg, int64_t points, Rng &rng) const;
+
 
     // Reachability --------------------------------------------------------------------------------
 
@@ -223,6 +229,7 @@ class NonlinearSys {
     /// identically 0 (CORA's thirdOrderTensor on intervals: T{i,j}(k,l)).
     std::vector<std::optional<Range>>
     third_order_enclosure(const Range &x, const std::optional<Range> &u = std::nullopt) const;
+
 
     // Conformance and identification --------------------------------------------------------------
 

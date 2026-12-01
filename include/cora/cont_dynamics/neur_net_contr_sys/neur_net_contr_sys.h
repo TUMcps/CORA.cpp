@@ -102,6 +102,7 @@ struct VerifySplit {
 class NeurNetContrSys {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     NonlinearSys plant_;       ///< the plant x' = f(x, u)
     NeuralNetwork nn_;         ///< the network that gives the first inputs of the plant
     double dt_;                ///< the control period: the network output is held over it
@@ -114,6 +115,7 @@ class NeurNetContrSys {
     /// The plant, its first nn.output_dim() inputs controlled by the network, sampled every dt.
     NeurNetContrSys(NonlinearSys plant, NeuralNetwork nn, double dt);
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     int64_t dim() const { return plant_.dim(); }
@@ -124,6 +126,7 @@ class NeurNetContrSys {
     const NeuralNetwork &network() const { return nn_; }
     /// The extended system (x, u_nn) with the external inputs (CORA's obj.sys).
     const NonlinearSys &closed_loop() const { return closed_loop_; }
+
 
     // Simulation ----------------------------------------------------------------------------------
 
@@ -137,6 +140,7 @@ class NeurNetContrSys {
     Trajectory simulate_random(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
                                double time_step, int64_t points, double fraction_vertices,
                                Rng &rng) const;
+
 
     // Reachability --------------------------------------------------------------------------------
 
@@ -158,6 +162,7 @@ class NeurNetContrSys {
     ReachSet<PolyZonotope> reach(const PolyZonotope &X0, const std::optional<Zonotope> &U,
                                  double t_final, const ClosedLoopOptions &options,
                                  const TimedSpecifications &specs) const;
+
 
     // Verification --------------------------------------------------------------------------------
 

@@ -47,6 +47,7 @@ using Flow = std::variant<LinearSys, LinParamSys, NonlinearSys>;
 class Location {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     std::string name_;                    ///< the name of the location
     Region invariant_;                    ///< the region in which the system may stay
     std::vector<Transition> transitions_; ///< the transitions that leave the location
@@ -69,6 +70,7 @@ class Location {
     Location(std::string name, Region invariant, std::vector<Transition> transitions,
              NonlinearSys flow);
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     const std::string &name() const noexcept { return name_; }
@@ -84,6 +86,7 @@ class Location {
 
     /// The number of inputs of the flow (the columns of B, 0 without B; the inputs of f).
     int64_t input_dim() const;
+
 
     // Operations ----------------------------------------------------------------------------------
 

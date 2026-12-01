@@ -43,6 +43,7 @@ namespace cora {
 class LinearARX {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     Tensor A_bar_;     ///< the output matrices A_1..A_p (p, q, q)
     Tensor B_bar_;     ///< the input matrices B_0..B_p (p + 1, q, m)
     double time_step_; ///< the sampling time
@@ -54,6 +55,7 @@ class LinearARX {
     /// and the sampling time.
     LinearARX(Tensor A_bar, Tensor B_bar, double time_step);
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     const Tensor &A_bar() const noexcept { return A_bar_; }
@@ -64,6 +66,7 @@ class LinearARX {
     int64_t input_dim() const { return B_bar_.shape()[2]; }  ///< m
     int64_t dim() const { return order() * output_dim(); }   ///< p q, the window of outputs
 
+
     // Simulation ----------------------------------------------------------------------------------
 
     /// Runs from the first p outputs y0 (M, p, q) (or (p, q)) over t_final / time_step steps under
@@ -72,12 +75,14 @@ class LinearARX {
     Trajectory simulate(const Tensor &y0, double t_final,
                         const std::optional<Tensor> &u = std::nullopt) const;
 
+
     // Reachability --------------------------------------------------------------------------------
 
     /// The reachable outputs at the multiples of the sampling time (CORA's reach), in time_point:
     /// from the window problem.initial_set of the first p outputs (p q) under u_nom + U, the noise
     /// V entering as an input with B_0 = I (CORA's augment_u_with_v). Exact.
     ReachSet<> reach(const ReachProblem<> &problem) const;
+
 
     // Conformance and identification --------------------------------------------------------------
 

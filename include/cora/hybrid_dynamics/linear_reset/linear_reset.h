@@ -34,6 +34,7 @@ namespace cora {
 class LinearReset {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     Tensor A_;                ///< the state matrix of the reset x+ = A x + B u + c
     std::optional<Tensor> B_; ///< the input matrix; none without inputs
     std::optional<Tensor> c_; ///< the constant offset; none: zero
@@ -45,6 +46,7 @@ class LinearReset {
     explicit LinearReset(Tensor A, std::optional<Tensor> B = std::nullopt,
                          std::optional<Tensor> c = std::nullopt);
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     const Tensor &A() const noexcept { return A_; }
@@ -55,6 +57,7 @@ class LinearReset {
     int64_t pre_state_dim() const { return A_.shape().back(); }
     int64_t post_state_dim() const { return A_.shape()[0]; }
     int64_t input_dim() const { return B_ ? B_->shape().back() : 0; }
+
 
     // Operations ----------------------------------------------------------------------------------
 

@@ -45,6 +45,7 @@ namespace cora {
 class NonlinearSysDT {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     NonlinearSys state_;  ///< the dynamics f of the states, as a NonlinearSys
     NonlinearSys output_; ///< the output equation g, as a NonlinearSys
     double time_step_;    ///< the sampling time
@@ -61,6 +62,7 @@ class NonlinearSysDT {
     /// The same with the output equation y = g(x, u) of r components.
     NonlinearSysDT(const InputDynamics &f, int64_t n, int64_t m, double time_step,
                    const InputDynamics &g, int64_t r);
+
 
     // Basic ---------------------------------------------------------------------------------------
 
@@ -80,12 +82,14 @@ class NonlinearSysDT {
     /// g at x and u (CORA's out_mFile).
     Tensor output(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
 
+
     // Simulation ----------------------------------------------------------------------------------
 
     /// The trajectories from the rows of initial_state (N, n) under a constant input or the signal
     /// input_signal (CORA's u), at the times k*time_step; t_final is a multiple of the sampling
     /// time. With problem.with_output also the outputs y(k).
     Trajectory simulate(const SimulationProblem &problem) const;
+
 
     // Reachability --------------------------------------------------------------------------------
 
@@ -110,6 +114,7 @@ class NonlinearSysDT {
     /// Verror.L_x): auto [X, error] = sys.post(R, U, alg).
     std::pair<Zonotope, Zonotope> post(const Zonotope &R, const std::optional<Zonotope> &U,
                                        const alg::DiscreteLinearization &alg) const;
+
 
     // Conformance and identification --------------------------------------------------------------
 

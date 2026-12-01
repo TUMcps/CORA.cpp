@@ -34,6 +34,7 @@ namespace cora {
 class Transition {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     Region guard_;      ///< the region in which the transition may fire
     LinearReset reset_; ///< the reset map applied by the jump
     int64_t target_;    ///< the index of the target location
@@ -45,6 +46,7 @@ class Transition {
     /// dimension of the guard is that of the state before the jump.
     Transition(Region guard, LinearReset reset, int64_t target);
     Transition(const Interval &guard, LinearReset reset, int64_t target);
+
 
     // Basic ---------------------------------------------------------------------------------------
 

@@ -60,6 +60,7 @@ class PolyZonotope;
 class Polytope : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     Tensor A_;  ///< the inequality rows A x <= b, A (..., m, n); undefined for a vertex polytope
     Tensor b_;  ///< the offsets b (..., m)
     Tensor Ae_; ///< the equality rows Ae x = be, Ae (..., k, n)
@@ -112,6 +113,7 @@ class Polytope : public ContSet {
         LinProg lp_;
     };
 
+
     // Construction --------------------------------------------------------------------------------
 
     explicit Polytope(const PolyZonotope &poly);
@@ -141,6 +143,7 @@ class Polytope : public ContSet {
     /// fine.
     static Polytope equalities(Tensor Ae, Tensor be);
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     /// Whether the halfspace form (A, b, Ae, be) or the vertex form V is held.
@@ -152,6 +155,7 @@ class Polytope : public ContSet {
     const Tensor &b() const;
     const Tensor &Ae() const;
     const Tensor &be() const;
+
 
     // Conversions ---------------------------------------------------------------------------------
 
@@ -179,6 +183,7 @@ class Polytope : public ContSet {
     /// covariance ellipsoid of the vertices (CORA's ellipsoid is a semidefinite program), "inner"
     /// and "exact" are Error::not_supported. Not a batch.
     Zonotope zonotope(const std::string &method = "outer") const;
+
 
     // Operations ----------------------------------------------------------------------------------
 

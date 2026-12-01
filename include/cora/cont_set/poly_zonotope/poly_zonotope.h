@@ -89,6 +89,7 @@ class ZonoBundle;
 class PolyZonotope : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     Tensor c_;                ///< the center (n)
     Tensor G_;                ///< the dependent generators (h, n), one per row
     Tensor GI_;               ///< the independent generators (q, n), one per row
@@ -97,6 +98,7 @@ class PolyZonotope : public ContSet {
 
   public:
     static constexpr ClassId kClassId = ClassId::poly_zonotope;
+
 
     // Construction --------------------------------------------------------------------------------
 
@@ -126,6 +128,7 @@ class PolyZonotope : public ContSet {
     /// polyZonotope(Z)); the identifiers are 1, 2, ...
     explicit PolyZonotope(const Zonotope &Z);
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     /// The center c (n) and the generator rows G (h, n) and GI (q, n).
@@ -139,6 +142,7 @@ class PolyZonotope : public ContSet {
     int64_t num_dependent() const noexcept { return int64_t(E_.size()); }
     int64_t num_factors() const noexcept { return int64_t(id_.size()); }
 
+
     // Conversions ---------------------------------------------------------------------------------
 
     /// The box as a polynomial zonotope with one dependent generator per dimension.
@@ -147,6 +151,7 @@ class PolyZonotope : public ContSet {
     /// A zonotope that contains the set (CORA's zonotope): a generator with only even exponents
     /// is a half-length generator and moves half of itself to the center.
     Zonotope zonotope() const;
+
 
     // Operations ----------------------------------------------------------------------------------
 

@@ -60,6 +60,7 @@ class PolyZonotope;
 class Zonotope : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     Tensor c_;              ///< the center (batch..., elem...)
     Tensor G_;              ///< the generators (batch..., h, elem...), one per row
     int64_t elem_rank_ = 1; ///< the element dims: 1 a vector zonotope, 2 a matrix zonotope
@@ -83,6 +84,7 @@ class Zonotope : public ContSet {
         std::vector<int64_t> map;
     };
 
+
     // Construction --------------------------------------------------------------------------------
 
     /// The zonotope of the center c (batch..., n) and the generators G (batch..., h, n), one
@@ -92,6 +94,7 @@ class Zonotope : public ContSet {
     /// The matrix zonotope {C + sum_i b_i G_i | |b|_inf <= 1} of the center C (batch..., r, c) and
     /// the generators G (batch..., h, r, c).
     static Zonotope matrix(Tensor C, Tensor G);
+
 
     // Basic ---------------------------------------------------------------------------------------
 
@@ -105,6 +108,7 @@ class Zonotope : public ContSet {
     Shape elem_shape() const;
     Shape batch_shape() const;
     int64_t nr_generators() const { return G_.size(static_cast<int>(-1 - elem_rank_)); }
+
 
     // Conversions ---------------------------------------------------------------------------------
 
@@ -120,6 +124,7 @@ class Zonotope : public ContSet {
     /// The same set in halfspace form (CORA's polytope): the facets [C; -C] x <= [d; d'] of the
     /// cross products of its generators, in CORALean's order and arithmetic. Not a batch.
     Polytope polytope() const;
+
 
     // Operations ----------------------------------------------------------------------------------
 

@@ -55,12 +55,14 @@ class Rng;
 class Capsule : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     Tensor c_; ///< the center (batch..., n)
     Tensor g_; ///< the generator: the segment runs from c - g to c + g (batch..., n)
     Tensor r_; ///< the radius around the segment (batch...), nonnegative
 
   public:
     static constexpr ClassId kClassId = ClassId::capsule;
+
 
     // Construction --------------------------------------------------------------------------------
 
@@ -79,6 +81,7 @@ class Capsule : public ContSet {
     /// basis of the left singular vectors of [-G, G], as a capsule, rotated back. Not a batch.
     explicit Capsule(const Zonotope &Z);
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     /// The stored center c (..., n), generator g (..., n) and radius r (...); the data of an empty
@@ -86,6 +89,7 @@ class Capsule : public ContSet {
     const Tensor &c() const noexcept { return c_; }
     const Tensor &generator() const noexcept { return g_; }
     const Tensor &r() const noexcept { return r_; }
+
 
     // Conversions ---------------------------------------------------------------------------------
 
@@ -102,6 +106,7 @@ class Capsule : public ContSet {
     /// A zonotope that contains the capsule (CORA's zonotope): the segment plus the box around the
     /// ball, with n axis generators where CORA uses 5 n - 1 (docs/cora-differences.md).
     Zonotope zonotope() const;
+
 
     // Operations ----------------------------------------------------------------------------------
 

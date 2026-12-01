@@ -53,11 +53,13 @@ namespace cora {
 class ConPolyZono : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     PolyZonotope poly_; ///< the polynomial zonotope before the constraints
     PolyLevelSet cons_; ///< the polynomial constraints on its dependent factors
 
   public:
     static constexpr ClassId kClassId = ClassId::con_poly_zono;
+
 
     // Construction --------------------------------------------------------------------------------
 
@@ -78,6 +80,7 @@ class ConPolyZono : public ContSet {
     explicit ConPolyZono(const ConZonotope &cz);
     explicit ConPolyZono(const Interval &I);
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     /// The parts: the polynomial zonotope and the constraint.
@@ -97,11 +100,13 @@ class ConPolyZono : public ContSet {
     /// The set without its constraint (CORALean's polyZonotope, a superset).
     PolyZonotope poly_zonotope() const { return poly_; }
 
+
     // Conversions ---------------------------------------------------------------------------------
 
     /// A zonotope that holds the set: the dependent and the independent generators side by side,
     /// the constraint dropped (CORALean's zonotope).
     Zonotope zonotope() const;
+
 
     // Operations ----------------------------------------------------------------------------------
 

@@ -50,10 +50,12 @@ class EmptySet : public detail::DimensionSet {
   public:
     static constexpr ClassId kClassId = ClassId::empty_set;
 
+
     // Construction --------------------------------------------------------------------------------
 
     /// The empty set of n >= 0 dimensions.
     explicit EmptySet(int64_t n);
+
 
     // Operations ----------------------------------------------------------------------------------
 

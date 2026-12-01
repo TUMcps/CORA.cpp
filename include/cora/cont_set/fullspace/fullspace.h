@@ -47,10 +47,12 @@ class Fullspace : public detail::DimensionSet {
   public:
     static constexpr ClassId kClassId = ClassId::fullspace;
 
+
     // Construction --------------------------------------------------------------------------------
 
     /// The whole space of n >= 0 dimensions.
     explicit Fullspace(int64_t n);
+
 
     // Operations ----------------------------------------------------------------------------------
 

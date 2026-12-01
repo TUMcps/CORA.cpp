@@ -40,6 +40,7 @@ namespace cora {
 class NonlinearARX {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     InputDynamics fun_; ///< the function f of the window and the inputs, as given
     NonlinearSys f_;    ///< f as a NonlinearSys of q components over the window and the inputs
     int64_t m_;         ///< the number of inputs
@@ -51,6 +52,7 @@ class NonlinearARX {
 
     /// The model y(k) = f(window, inputs) of q outputs, m inputs and order p; f is called once.
     NonlinearARX(const InputDynamics &f, int64_t q, int64_t m, int64_t p, double time_step);
+
 
     // Basic ---------------------------------------------------------------------------------------
 
@@ -65,11 +67,13 @@ class NonlinearARX {
     /// f at the rows of windows (N, p q) and inputs (N, (p + 1) m) (CORA's mFile): (N, q).
     Tensor next_output(const Tensor &window, const std::optional<Tensor> &inputs) const;
 
+
     // Operations ----------------------------------------------------------------------------------
 
     /// The model as a NonlinearSysDT (CORA's nonlinearSysDT): the state is the window, the input
     /// the p + 1 latest inputs, x+ = [the window without its oldest output; f(x, u)].
     NonlinearSysDT nonlinear_sys_dt() const;
+
 
     // Simulation ----------------------------------------------------------------------------------
 
@@ -78,12 +82,14 @@ class NonlinearARX {
     Trajectory simulate(const Tensor &y0, double t_final,
                         const std::optional<Tensor> &u = std::nullopt) const;
 
+
     // Reachability --------------------------------------------------------------------------------
 
     /// The reachable outputs (CORA's reach): the window of the first p outputs problem.initial_set
     /// (p q) under u_nom + U, by the reach of the state-space form [window; u(k-p..k-1)] with the
     /// input u(k), linearized at every step (NonlinearSysDT::post): the outputs, in time_point.
     ReachSet<> reach(const ReachProblem<> &problem, const alg::DiscreteLinearization &alg) const;
+
 
     // Conformance and identification --------------------------------------------------------------
 

@@ -57,10 +57,12 @@ class Polytope;
 class ZonoBundle : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     std::vector<Zonotope> Z_; ///< the zonotopes whose intersection is the set
 
   public:
     static constexpr ClassId kClassId = ClassId::zono_bundle;
+
 
     // Construction --------------------------------------------------------------------------------
 
@@ -68,11 +70,13 @@ class ZonoBundle : public ContSet {
     /// and one batch shape.
     explicit ZonoBundle(std::vector<Zonotope> zonotopes);
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     /// The members (CORA's Z) and their number (CORA's parallelSets).
     const std::vector<Zonotope> &zonotopes() const noexcept { return Z_; }
     int64_t parallel_sets() const noexcept { return int64_t(Z_.size()); }
+
 
     // Conversions ---------------------------------------------------------------------------------
 
@@ -90,6 +94,7 @@ class ZonoBundle : public ContSet {
     /// The member of least volume, the product of the sums of |G| per row (CORA's zonotope): an
     /// enclosure of the bundle. Not a batch.
     Zonotope zonotope() const;
+
 
     // Operations ----------------------------------------------------------------------------------
 

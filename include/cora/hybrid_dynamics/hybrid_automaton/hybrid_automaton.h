@@ -97,6 +97,7 @@ struct HybridSimulationProblem {
 class HybridAutomaton {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     std::string name_;                ///< the name of the automaton
     std::vector<Location> locations_; ///< the locations
 
@@ -107,6 +108,7 @@ class HybridAutomaton {
     /// target names one of them.
     HybridAutomaton(std::string name, std::vector<Location> locations);
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     const std::string &name() const noexcept { return name_; }
@@ -115,6 +117,7 @@ class HybridAutomaton {
     /// The number of states.
     int64_t dim() const { return locations_.front().dim(); }
 
+
     // Operations ----------------------------------------------------------------------------------
 
     /// The location to simulate the run x (K, n) from (CORA's bestInitialMode): of those whose
@@ -122,11 +125,13 @@ class HybridAutomaton {
     int64_t best_initial_location(const Tensor &x, double time_step,
                                   const std::optional<Tensor> &u = std::nullopt) const;
 
+
     // Simulation ----------------------------------------------------------------------------------
 
     /// Runs of the automaton (CORA's simulate): the flows recorded at the multiples of the time
     /// step, the jumps where a run leaves its invariant through a guard.
     Trajectory simulate(const HybridSimulationProblem &problem) const;
+
 
     // Reachability --------------------------------------------------------------------------------
 
@@ -134,6 +139,7 @@ class HybridAutomaton {
     /// specifications checked on every set of a location where they are active.
     HybridReachSet reach(const HybridReachProblem &problem, const alg::HybridReach &alg,
                          const std::vector<HybridSpecification> &specs = {}) const;
+
 
     // Conformance and identification --------------------------------------------------------------
 

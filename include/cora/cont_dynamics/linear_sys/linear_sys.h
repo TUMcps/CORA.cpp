@@ -144,7 +144,9 @@ class LinearSys {
         Tensor A;
     };
 
+
     // Data ----------------------------------------------------------------------------------------
+
     Tensor A_; ///< the state matrix (n, n); undefined for a sparse system
     std::shared_ptr<const SparseMatrix> A_sparse_; ///< the sparse A; null for a dense system
     std::shared_ptr<DenseA> dense_A_;              ///< the dense A of a sparse system, once formed
@@ -164,6 +166,7 @@ class LinearSys {
     /// vectors; any other operation forms the dense A (like B) once, when it first needs it.
     LinearSys(SparseMatrix A, Tensor B, std::optional<Tensor> C = std::nullopt);
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     /// The dense A (formed on first use for a sparse system).
@@ -176,10 +179,12 @@ class LinearSys {
     /// The number of states n.
     int64_t dim() const { return A_sparse_ ? A_sparse_->rows() : A_.shape().back(); }
 
+
     // Operators -----------------------------------------------------------------------------------
 
     bool operator==(const LinearSys &other) const { return isequal(other); }
     bool operator!=(const LinearSys &other) const { return !isequal(other); }
+
 
     // Operations ----------------------------------------------------------------------------------
 
@@ -218,6 +223,7 @@ class LinearSys {
     /// t_final. Algorithms registered from Python get the same checks.
     void validate(const ReachProblem<> &problem) const;
 
+
     // Simulation ----------------------------------------------------------------------------------
 
     /// Trajectories from the points initial_state (..., N, n) at the times k*time_step, k =
@@ -229,6 +235,7 @@ class LinearSys {
     /// constant inputs of input_set if given; rng makes the points repeatable.
     Trajectory simulate_random(const RandomSimulationProblem &problem,
                                const alg::LinearSimulate &alg, int64_t points, Rng &rng) const;
+
 
     // Reachability --------------------------------------------------------------------------------
 
@@ -321,12 +328,14 @@ class LinearSys {
     /// taylor_terms >= 1; op names the operation in the message.
     void validate_step(const char *op, const Zonotope &X, double time_step, int taylor_terms) const;
 
+
     // Verification --------------------------------------------------------------------------------
 
     /// Whether every specification holds for the outputs y = C x (+ B u reached from the initial
     /// set and the input set) up to t_final. `specs` are over the output space.
     VerifyResult verify(const ReachProblem<> &problem, const std::vector<Specification> &specs,
                         const alg::LinearVerify &alg) const;
+
 
     // Conformance and identification --------------------------------------------------------------
 

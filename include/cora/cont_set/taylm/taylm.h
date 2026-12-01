@@ -57,6 +57,7 @@ class Taylm {
 
   private:
     // Data ----------------------------------------------------------------------------------------
+
     int64_t vars_;                     ///< the number of variables a_1..a_k
     int max_order_;                    ///< the highest degree of the polynomial
     std::map<Monomial, double> terms_; ///< the coefficient of every monomial
@@ -67,6 +68,7 @@ class Taylm {
     /// CORA's default for the degree of the polynomial part.
     static constexpr int kDefaultMaxOrder = 6;
 
+
     // Construction --------------------------------------------------------------------------------
 
     /// The constant c in `vars` variables.
@@ -75,6 +77,7 @@ class Taylm {
     /// A model with no dependency on the variables that holds the box [lo, hi]: the midpoint as
     /// the constant, the half-width as the remainder.
     static Taylm from_range(double lo, double hi, int64_t vars, int max_order = kDefaultMaxOrder);
+
 
     // Basic ---------------------------------------------------------------------------------------
 
@@ -87,12 +90,14 @@ class Taylm {
 
     Taylm uplus() const { return *this; }
 
+
     // Conversions ---------------------------------------------------------------------------------
 
     /// The bounds of the model over its variables (CORA's interval with method "int").
     std::array<double, 2> bounds() const;
     /// The same as a box of one dimension.
     Interval interval() const;
+
 
     // Operations ----------------------------------------------------------------------------------
 

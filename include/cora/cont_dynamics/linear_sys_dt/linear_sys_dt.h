@@ -53,6 +53,7 @@ class LinearARX;
 class LinearSysDT {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     Tensor A_;                ///< the state matrix (n, n)
     std::optional<Tensor> B_; ///< the input matrix (n, m); none without inputs
     std::optional<Tensor> c_; ///< the constant offset of the state (n); none: zero
@@ -74,6 +75,7 @@ class LinearSysDT {
                 std::optional<Tensor> D, std::optional<Tensor> k, std::optional<Tensor> E,
                 std::optional<Tensor> F, double time_step);
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     const Tensor &A() const noexcept { return A_; }
@@ -91,12 +93,14 @@ class LinearSysDT {
     int64_t disturbance_dim() const;                  ///< r (0 without E)
     int64_t noise_dim() const;                        ///< s (0 without F)
 
+
     // Operations ----------------------------------------------------------------------------------
 
     /// The equivalent linear ARX model of the input [u; w; v] (CORA's linearARX): "observer" of the
     /// least order (the observability index) or "cayley_hamilton" of order n; E, F the identity
     /// where the system has none; the offsets c and k must be absent.
     LinearARX linear_arx(const std::string &method = "observer") const;
+
 
     // Simulation ----------------------------------------------------------------------------------
 
@@ -107,6 +111,7 @@ class LinearSysDT {
                         const std::optional<Tensor> &u = std::nullopt,
                         const std::optional<Tensor> &w = std::nullopt,
                         const std::optional<Tensor> &v = std::nullopt) const;
+
 
     // Reachability --------------------------------------------------------------------------------
 
@@ -121,6 +126,7 @@ class LinearSysDT {
     /// "standard"): time_point, from problem.initial_set under u_nom + U and W; the outputs,
     /// under V, are output_set(R, problem).
     ReachSet<> reach(const ReachProblem<> &problem, const alg::LinearDiscreteReach &alg) const;
+
 
     // Conformance and identification --------------------------------------------------------------
 

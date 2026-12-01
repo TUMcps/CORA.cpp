@@ -62,6 +62,7 @@ struct LinParamStep {
 class LinParamSys {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     Zonotope A_;              ///< the matrix zonotope of the possible system matrices (n, n)
     std::optional<Tensor> B_; ///< the input matrix (n, m); none without inputs
     Tensor c_;                ///< the constant offset (n)
@@ -75,6 +76,7 @@ class LinParamSys {
                          std::optional<Tensor> c = std::nullopt,
                          ParamType type = ParamType::constant);
 
+
     // Basic ---------------------------------------------------------------------------------------
 
     const Zonotope &A() const noexcept { return A_; }
@@ -85,6 +87,7 @@ class LinParamSys {
     /// The number of states n, and of inputs (the columns of B, 0 without B).
     int64_t dim() const { return A_.center().size(-2); }
     int64_t input_dim() const { return B_ ? B_->shape()[1] : 0; }
+
 
     // Reachability --------------------------------------------------------------------------------
 

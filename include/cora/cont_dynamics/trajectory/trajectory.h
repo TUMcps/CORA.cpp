@@ -50,6 +50,7 @@ struct DataPoints {
 class Trajectory {
   private:
     // Data ----------------------------------------------------------------------------------------
+
     std::optional<Tensor> u_;         ///< the nominal inputs (M, K_u, m); none without inputs
     std::optional<Tensor> x_;         ///< the states (M, S, K_x, n)
     std::optional<Tensor> y_;         ///< the outputs (M, S, K, p)
@@ -71,6 +72,7 @@ class Trajectory {
     Trajectory(std::optional<Tensor> u, std::optional<Tensor> x, std::optional<Tensor> y,
                std::vector<double> t = {}, std::optional<double> time_step = std::nullopt,
                std::string name = "");
+
 
     // Basic ---------------------------------------------------------------------------------------
 
@@ -96,6 +98,7 @@ class Trajectory {
         T.locations_ = std::move(locations);
         return T;
     }
+
 
     // Operations ----------------------------------------------------------------------------------
 
