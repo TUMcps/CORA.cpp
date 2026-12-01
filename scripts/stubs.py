@@ -124,9 +124,10 @@ def annotation(text, module):
     """The annotation `text` of a pybind11 signature, as Python writes it: the spellings of older
     pybind11 (`Optional[int]`, `List[int]`) and newer ones (`int | None`, `list[int]`) alike."""
     text = re.sub(r"^typing\.", "", text.strip())
-    if re.match(r"^(numpy\.ndarray|numpy\.typing\.NDArray|torch\.Tensor)\b", text):
-        return "Array"
     members = split_top(text, "|")
+    # an array alone; in a union (`torch.Tensor | None`) each member is annotated in turn
+    if len(members) == 1 and re.match(r"^(numpy\.ndarray|numpy\.typing\.NDArray|torch\.Tensor)\b", text):
+        return "Array"
     if len(members) > 1:
         names = [re.sub(r"^typing\.", "", m) for m in members]
         members = [m for m, n in zip(members, names, strict=True) if not (n == "SupportsIndex" and

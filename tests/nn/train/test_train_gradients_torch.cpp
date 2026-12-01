@@ -3,13 +3,16 @@
 // The input gradient of autograd through evaluate, evaluate_interval_batch and
 // evaluate_zonotope_batch (with the lines held, and exact) agrees with the hand-written backprop,
 // backprop_interval_batch and backprop_zonotope_batch (exact_backprop false and true) within a
-// tolerance on the torch backend; the weights' gradients of every method's loss (point, set in both
-// gradient modes, gowal) agree with float64 finite differences of the same loss. Where autograd
-// and a hand-written pass differ the finite differences decide (docs/cora-differences.md).
+// tolerance on the torch backend; autograd with held lines (hold_lines, exact_backprop false) is
+// the custom held pass and exact the custom exact pass for ReLU, tanh and sigmoid (also with the
+// interval center), at the same values, also for the set loss; the weights' gradients of every
+// method's loss (point, set in both gradient modes, gowal) agree with float64 finite differences of
+// the same loss. Where autograd and a hand-written pass differ the finite differences decide
+// (docs/cora-differences.md).
 
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   01-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -24,6 +27,10 @@
 #include "cora/nn/train/custom_backward.h"
 #include "cora/nn/train/loss.h"
 #include "train_testing.h"
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
 
 using namespace cora;
 using test::check;
@@ -74,6 +81,65 @@ double aux_fd_gap(const NeuralNetwork &nn, const MethodOptions &method, const to
         }
     }
     return gap;
+}
+
+/// The weights' gradients of a method's loss (by autograd, or the custom pass of its options).
+std::vector<torch::Tensor> aux_loss_grads(const NeuralNetwork &nn, const MethodOptions &method,
+                                          const torch::Tensor &x, const torch::Tensor &t) {
+    auto params = tt::parameters(nn);
+    const LossValue v = (*make_loss(method))(tt::on(nn, params), from_torch(x), from_torch(t));
+    to_torch(v.total).backward();
+    std::vector<torch::Tensor> grads;
+    for (const torch::Tensor &q : params) grads.push_back(q.grad());
+    return grads;
+}
+
+/// The relative gap of autograd's gradients (hold_lines = !exact) to the custom pass's (exact) of
+/// a weighted sum of the output set; values: the gap of the values with and without held lines.
+double aux_custom_gap(const NeuralNetwork &nn, const torch::Tensor &x, const torch::Tensor &G,
+                      bool exact, double num_approx_err, double &values) {
+    std::vector<std::vector<torch::Tensor>> grads;
+    std::vector<torch::Tensor> outs;
+    torch::manual_seed(21);
+    torch::Tensor wc, w_gen, w_dr;
+    for (const bool custom : {false, true}) {
+        auto p = tt::parameters(nn);
+        torch::Tensor cg = x.clone().set_requires_grad(true),
+                      Gg = G.clone().set_requires_grad(true);
+        const NeuralNetwork on = tt::on(nn, p);
+        ZonotopeBatchOptions zo;
+        zo.num_approx_err = num_approx_err;
+        zo.hold_lines = !exact;
+        const ZonotopeBatch Y =
+            custom ? evaluate_zonotope_batch_custom(on, from_torch(cg), from_torch(Gg), zo, exact)
+                   : on.evaluate_zonotope_batch(from_torch(cg), from_torch(Gg), zo);
+        const torch::Tensor yc = to_torch(Y.c), y_gen = to_torch(Y.G);
+        const torch::Tensor y_dr = Y.dr.defined() ? to_torch(Y.dr) : torch::zeros_like(yc);
+        if (!wc.defined()) {
+            // the same random weights of the output for both passes
+            wc = torch::randn(yc.sizes(), yc.options());
+            w_gen = torch::randn(y_gen.sizes(), yc.options());
+            w_dr = torch::randn(yc.sizes(), yc.options());
+        }
+        ((yc * wc).sum() + (y_gen * w_gen).sum() + (y_dr * w_dr).sum()).backward();
+        std::vector<torch::Tensor> g{cg.grad(), Gg.grad()};
+        for (const torch::Tensor &q : p) g.push_back(q.grad());
+        grads.push_back(g);
+        if (!custom) outs = {yc.detach(), y_gen.detach(), y_dr.detach()};
+    }
+    // the forward values of the other setting of the lines
+    ZonotopeBatchOptions other;
+    other.num_approx_err = num_approx_err;
+    other.hold_lines = exact;
+    const ZonotopeBatch Z = nn.evaluate_zonotope_batch(from_torch(x), from_torch(G), other);
+    values = std::max({aux_max_diff(to_torch(Z.c), outs[0]), aux_max_diff(to_torch(Z.G), outs[1]),
+                       Z.dr.defined() ? aux_max_diff(to_torch(Z.dr), outs[2]) : 0.0});
+    double gap = 0.0, scale = 0.0;
+    for (std::size_t k = 0; k < grads[0].size(); ++k) {
+        gap = std::max(gap, aux_max_diff(grads[0][k], grads[1][k]));
+        scale = std::max(scale, grads[1][k].abs().max().item<double>());
+    }
+    return gap / scale;
 }
 
 } // namespace
@@ -171,6 +237,30 @@ int main() {
                   "custom interval pass: weights' gradients = autograd's, " + kind + at);
         }
 
+        // autograd held (exact) is the custom held (exact) pass, at the same values, per activation
+        for (const Activation act : {Activation::relu, Activation::tanh, Activation::sigmoid}) {
+            const NeuralNetwork nn =
+                tt::network({3, 6, 5, 2}, {act, act, Activation::identity}, device, 13);
+            torch::manual_seed(17);
+            const torch::Tensor x = torch::rand({4, 3}, options) - 0.5;
+            const torch::Tensor G = 0.3 * torch::randn({4, 3, 3}, options);
+            const std::string name = act == Activation::relu   ? "relu"
+                                     : act == Activation::tanh ? "tanh"
+                                                               : "sigmoid";
+            for (const double errors : {std::numeric_limits<double>::infinity(), 2.0})
+                for (const bool exact : {false, true}) {
+                    // the gaps of the gradients and of the values
+                    double values = 0.0;
+                    const double gap = aux_custom_gap(nn, x, G, exact, errors, values);
+                    const std::string what = std::string(exact ? "exact" : "held") +
+                                             (std::isinf(errors) ? "" : ", 2 errors") + ", " +
+                                             name + at;
+                    std::cout << "  autograd vs custom, " << what << ": " << gap << "\n";
+                    check(gap < 1e-10, "zonotope batch: autograd = custom pass, " + what);
+                    check(values == 0.0, "zonotope batch: held lines keep the values, " + what);
+                }
+        }
+
         // the weights' gradients of each method's loss are finite differences'
         const NeuralNetwork nn = tt::network({2, 5, 4, 2}, kSmooth, device, 5);
         const auto [x, t] = tt::circle(6, device, 7);
@@ -215,6 +305,75 @@ int main() {
             // CORA's held softmax target is not seen by finite differences: lambda 0
             trades.lambda = 0.0;
             check(aux_fd_gap(nn, trades, x, t) < 1e-6, "trades (clean part): FD" + how + at);
+        }
+
+        // the set loss with held lines: autograd's weights' gradients are the custom pass's
+        for (const VolumeHeuristic size : {VolumeHeuristic::f_radius, VolumeHeuristic::interval}) {
+            SetOptions held;
+            held.objective = Objective::cross_entropy();
+            held.perturbation.noise = 0.05;
+            held.tau = 0.3;
+            held.volume_heuristic = size;
+            held.exact_backprop = false;
+            const auto auto_grads = aux_loss_grads(nn, held, x, t);
+            held.custom_backward = true;
+            const auto custom_grads = aux_loss_grads(nn, held, x, t);
+            double gap = 0.0, scale = 0.0;
+            for (std::size_t k = 0; k < auto_grads.size(); ++k) {
+                gap = std::max(gap, aux_max_diff(auto_grads[k], custom_grads[k]));
+                scale = std::max(scale, custom_grads[k].abs().max().item<double>());
+            }
+            check(gap <= 1e-10 * scale, "set, held lines: autograd = custom pass" + at);
+        }
+
+        // a ReLU crossing 0 on a width of 2e-26 (2e-39: subnormal): both passes finite, and equal
+        for (const int variant : {0, 1, 2}) {
+            // float32, float64, float32 at the subnormal width
+            const bool single = variant != 1, subnormal = variant == 2;
+            const auto o = torch::TensorOptions()
+                               .dtype(single ? torch::kFloat32 : torch::kFloat64)
+                               .device(torch::Device(device));
+            const std::string dt = subnormal ? " (float32, subnormal width)"
+                                   : single  ? " (float32)"
+                                             : " (float64)";
+            // a 1-2-1 ReLU network and an almost point set
+            const NeuralNetwork tiny(
+                {{from_torch(torch::tensor({{1.0}, {2.0}}, o)), from_torch(torch::zeros({2}, o))},
+                 {from_torch(torch::tensor({{1.0, -1.0}}, o)), from_torch(torch::zeros({1}, o))}},
+                {Activation::relu, Activation::identity});
+            // the tiny box around 0 and its gradients by autograd and by the exact custom pass
+            const torch::Tensor c = torch::full({1, 1}, subnormal ? 5e-40 : 5e-27, o),
+                                G = torch::full({1, 1, 1}, subnormal ? 1e-39 : 1e-26, o);
+            std::vector<std::vector<torch::Tensor>> grads;
+            for (const bool custom : {false, true}) {
+                auto p = tt::parameters(tiny);
+                torch::Tensor cg = c.clone().set_requires_grad(true),
+                              Gg = G.clone().set_requires_grad(true);
+                const NeuralNetwork on = tt::on(tiny, p);
+                const ZonotopeBatch Y =
+                    custom ? evaluate_zonotope_batch_custom(on, from_torch(cg), from_torch(Gg), {},
+                                                            true)
+                           : on.evaluate_zonotope_batch(from_torch(cg), from_torch(Gg));
+                (to_torch(Y.c).sum() + to_torch(Y.G).sum()).backward();
+                // the weights' and the set's gradients
+                std::vector<torch::Tensor> g{cg.grad(), Gg.grad()};
+                for (const torch::Tensor &q : p) g.push_back(q.grad());
+                grads.push_back(g);
+            }
+            // both finite everywhere, and equal unless the width is subnormal
+            bool finite = true;
+            double gap = 0.0;
+            for (std::size_t k = 0; k < grads[1].size(); ++k) {
+                finite = finite && torch::isfinite(grads[0][k]).all().item<bool>() &&
+                         torch::isfinite(grads[1][k]).all().item<bool>();
+                gap = std::max(gap, aux_max_diff(grads[0][k].to(torch::kDouble),
+                                                 grads[1][k].to(torch::kDouble)));
+            }
+            check(finite,
+                  "autograd and the exact custom pass: finite at an almost point set" + dt + at);
+            if (!subnormal)
+                check(gap < 1e-6,
+                      "custom zonotope pass (exact): autograd's at an almost point set" + dt + at);
         }
     }
     return test::finish("train gradients (libtorch)");

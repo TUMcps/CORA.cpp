@@ -1,12 +1,12 @@
 // test_neural_network_evaluate_batch - a batch of zonotopes through a network
 //
-// The enclosure of a batch holds sampled outputs through a softmax and a max pool, with the lines
-// of "bounds" and "singh" and with errors in the radius of the interval center; a linear layer is
-// exact.
+// The enclosure of a batch holds sampled outputs through a softmax, a max pool and a ReLU across
+// zero, with the lines of "bounds" and "singh" and with errors in the radius of the interval
+// center; held lines have the same values; a linear layer is exact.
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   01-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -76,6 +76,22 @@ void batches(const std::string &b) {
                              aux_random(gen, 8), std::vector<double>(8, 0.4), o, gen) == 0,
               b + ": a box through a max pool (" + o.poly_method + ")");
     }
+    // a ReLU across zero, with Singh's line and with held lines (the same values)
+    const NeuralNetwork relu({{Tensor({{1.0, -1.0}, {0.5, 1.0}}), Tensor({0.1, -0.2})},
+                              {Tensor({{1.0, 1.0}}), Tensor({0.0})}},
+                             {Activation::relu, Activation::identity});
+    ZonotopeBatchOptions held = singh;
+    held.hold_lines = true;
+    for (const ZonotopeBatchOptions &o : {singh, held})
+        check(aux_violations(relu, {0.2, -0.1}, {0.6, 0.5}, o, gen) == 0,
+              b + ": a box through a ReLU across zero (singh" +
+                  (o.hold_lines ? ", held lines)" : ")"));
+    const ZonotopeBatch free = relu.evaluate_zonotope_batch(
+        Tensor({{0.2, -0.1}}), Tensor::from_data({0.6, 0.0, 0.0, 0.5}, {1, 2, 2}), singh);
+    const ZonotopeBatch fixed = relu.evaluate_zonotope_batch(
+        Tensor({{0.2, -0.1}}), Tensor::from_data({0.6, 0.0, 0.0, 0.5}, {1, 2, 2}), held);
+    check(test::close(free.c, fixed.c, 0.0) && test::close(free.G, fixed.G, 0.0),
+          b + ": held lines have the same values");
     // a linear network is exact: c' = W c + b, G' = G W^T, no new generators
     const NeuralNetwork lin({{Tensor({{1.0, 2.0}, {0.0, -1.0}}), Tensor({0.5, 0.0})}},
                             {Activation::identity});

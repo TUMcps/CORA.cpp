@@ -27,7 +27,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   23-November-2026
+// Last update:   01-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -111,6 +111,8 @@ class ZonoNet {
     std::string poly_method, approx_error_order;
     int64_t n0 = 0, q0 = 0, q = 0, num_outputs = 0, num_neurons = 0;
     bool interval_center = false;
+    /// whether forward detaches each line (slope, offset, radius): autograd holds the lines
+    bool hold_lines = false;
     /// whether forward records every layer's input set (for the weights' gradients)
     bool record_inputs = false;
     /// forward without a record: a layer's slots are the neurons of an error above 0 alone (at
