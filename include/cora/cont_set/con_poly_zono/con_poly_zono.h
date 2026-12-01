@@ -198,10 +198,10 @@ class ConPolyZono : public ContSet {
 };
 
 /// M * cPZ maps, cPZ + S sums, a point v translates.
-inline ConPolyZono operator*(const Tensor &M, const ConPolyZono &S) { return S.linear_map(M); }
-inline ConPolyZono operator+(const ConPolyZono &S, const ConPolyZono &T) { return S.plus(T); }
-inline ConPolyZono operator+(const ConPolyZono &S, const Zonotope &Z) { return S.plus(Z); }
-inline ConPolyZono operator+(const ConPolyZono &S, const Tensor &v) { return S.plus(v); }
+ConPolyZono operator*(const Tensor &M, const ConPolyZono &S);
+ConPolyZono operator+(const ConPolyZono &S, const ConPolyZono &T);
+ConPolyZono operator+(const ConPolyZono &S, const Zonotope &Z);
+ConPolyZono operator+(const ConPolyZono &S, const Tensor &v);
 
 } // namespace cora
 

@@ -80,14 +80,8 @@ bool aux_inside(const Piece &region, const std::vector<Piece> &pieces) {
 
 // ===========================================  MAIN  =========================================== //
 
-// The pieces -------------------------------------------------------------------------------------
-
 Polygon::Polygon(Unchecked, std::vector<Polytope> pieces, Tensor like)
     : ContSet(kClassId), pieces_(std::move(pieces)), like_(std::move(like)) {}
-
-Polygon priv_polygon(std::vector<Polytope> pieces, const Tensor &like) {
-    return Polygon(Polygon::Unchecked{}, std::move(pieces), like);
-}
 
 Polygon::Polygon(const std::vector<Polytope> &pieces) : ContSet(kClassId) {
     detail::Entry entry;
@@ -108,8 +102,6 @@ Polygon::Polygon(const std::vector<Polytope> &pieces) : ContSet(kClassId) {
     like_ =
         pieces_.empty() ? Polytope::empty(2).A().zeros_like({0, 2}) : aux_like(pieces_.front().V());
 }
-
-// A boundary --------------------------------------------------------------------------------------
 
 Polygon::Polygon(const Tensor &V) : ContSet(kClassId) {
     detail::Entry entry;

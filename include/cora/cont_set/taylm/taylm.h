@@ -128,11 +128,11 @@ class Taylm {
     double rem_lo_ = 0, rem_hi_ = 0;
 };
 
-inline Taylm operator+(const Taylm &a, const Taylm &b) { return a.plus(b); }
-inline Taylm operator-(const Taylm &a, const Taylm &b) { return a.minus(b); }
-inline Taylm operator-(const Taylm &a) { return a.uminus(); }
-inline Taylm operator*(const Taylm &a, const Taylm &b) { return a.times(b); }
-inline Taylm operator*(double s, const Taylm &a) { return a.times(s); }
+Taylm operator+(const Taylm &a, const Taylm &b);
+Taylm operator-(const Taylm &a, const Taylm &b);
+Taylm operator-(const Taylm &a);
+Taylm operator*(const Taylm &a, const Taylm &b);
+Taylm operator*(double s, const Taylm &a);
 
 } // namespace cora
 

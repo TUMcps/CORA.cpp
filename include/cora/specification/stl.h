@@ -300,16 +300,16 @@ class Stl {
 
 // Operators ---------------------------------------------------------------------------------------
 
-inline StlExpr operator+(const StlExpr &a, const StlExpr &b) { return a.plus(b); }
-inline StlExpr operator-(const StlExpr &a, const StlExpr &b) { return a.minus(b); }
-inline StlExpr operator*(const StlExpr &a, const StlExpr &b) { return a.times(b); }
-inline Stl operator<(const StlExpr &a, const StlExpr &b) { return a.lt(b); }
-inline Stl operator<=(const StlExpr &a, const StlExpr &b) { return a.le(b); }
-inline Stl operator>(const StlExpr &a, const StlExpr &b) { return a.gt(b); }
-inline Stl operator>=(const StlExpr &a, const StlExpr &b) { return a.ge(b); }
-inline Stl operator&(const Stl &a, const Stl &b) { return a.and_(b); }
-inline Stl operator|(const Stl &a, const Stl &b) { return a.or_(b); }
-inline Stl operator~(const Stl &a) { return a.not_(); }
+StlExpr operator+(const StlExpr &a, const StlExpr &b);
+StlExpr operator-(const StlExpr &a, const StlExpr &b);
+StlExpr operator*(const StlExpr &a, const StlExpr &b);
+Stl operator<(const StlExpr &a, const StlExpr &b);
+Stl operator<=(const StlExpr &a, const StlExpr &b);
+Stl operator>(const StlExpr &a, const StlExpr &b);
+Stl operator>=(const StlExpr &a, const StlExpr &b);
+Stl operator&(const Stl &a, const Stl &b);
+Stl operator|(const Stl &a, const Stl &b);
+Stl operator~(const Stl &a);
 
 std::ostream &operator<<(std::ostream &os, const StlExpr &e);
 std::ostream &operator<<(std::ostream &os, const Stl &phi);

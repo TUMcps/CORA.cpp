@@ -499,26 +499,26 @@ class Interval : public ContSet {
 };
 
 // Operators as in CORA: add, translate, scale, map (M * I) and multiply interval matrices (matmul).
-inline Interval operator+(const Interval &I, const Interval &I2) { return I.plus(I2); }
+Interval operator+(const Interval &I, const Interval &I2);
 Interval operator+(const Interval &I, const Tensor &v);
-inline Interval operator+(const Tensor &v, const Interval &I) { return I + v; }
+Interval operator+(const Tensor &v, const Interval &I);
 Interval operator+(const Interval &I, double s);
-inline Interval operator+(double s, const Interval &I) { return I + s; }
-inline Interval operator-(const Interval &I, const Interval &I2) { return I.minus(I2); }
-inline Interval operator-(const Interval &I, const Tensor &v) { return I.minus(v); }
-inline Interval operator-(const Interval &I, double s) { return I + -s; }
-inline Interval operator-(double s, const Interval &I) { return I.uminus() + s; }
-inline Interval operator-(const Tensor &v, const Interval &I) { return Interval::minus(v, I); }
-inline Interval operator/(const Interval &I, double d) { return I.divide(d); }
-inline bool operator<=(const Interval &I, const Interval &I2) { return I.less_equal(I2); }
-inline bool operator<(const Interval &I, const Interval &I2) { return I.less(I2); }
+Interval operator+(double s, const Interval &I);
+Interval operator-(const Interval &I, const Interval &I2);
+Interval operator-(const Interval &I, const Tensor &v);
+Interval operator-(const Interval &I, double s);
+Interval operator-(double s, const Interval &I);
+Interval operator-(const Tensor &v, const Interval &I);
+Interval operator/(const Interval &I, double d);
+bool operator<=(const Interval &I, const Interval &I2);
+bool operator<(const Interval &I, const Interval &I2);
 Interval operator*(double s, const Interval &I);
-inline Interval operator*(const Interval &I, double s) { return s * I; }
-inline Interval operator-(const Interval &I) { return I.uminus(); }
-inline Interval operator+(const Interval &I) { return I.uplus(); }
-inline Interval operator*(const Tensor &M, const Interval &I) { return I.linear_map(M); }
-inline Interval operator*(const Interval &I, const Tensor &M) { return I.matmul(M); }
-inline Interval operator*(const Interval &I, const Interval &I2) { return I.matmul(I2); }
+Interval operator*(const Interval &I, double s);
+Interval operator-(const Interval &I);
+Interval operator+(const Interval &I);
+Interval operator*(const Tensor &M, const Interval &I);
+Interval operator*(const Interval &I, const Tensor &M);
+Interval operator*(const Interval &I, const Interval &I2);
 
 } // namespace cora
 

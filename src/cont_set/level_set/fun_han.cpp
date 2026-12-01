@@ -1,0 +1,73 @@
+// fun_han - the fun_han of LevelSet
+//
+// Syntax:
+//           res = L.fun_han(x);
+//
+// Inputs:
+//           x - a Tensor
+//
+// Outputs:
+//           res - a Tensor
+//
+// See also: level_set
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       11-November-2026
+// Last update:   19-November-2026
+// Reviewed:      ---
+
+// CORA.cpp only: a member of LevelSet, split from level_set.cpp
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/level_set/level_set.h"
+#include "global/format.h"
+
+#include <algorithm>
+#include <unordered_set>
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+Tensor LevelSet::fun_han(const Tensor &x) const {
+    detail::Entry entry;
+    CORA_CHECK(is_vector(x, dim()), Error::dimension_mismatch, [&] {
+        return "fun_han: the points must be (..., " + std::to_string(dim()) +
+               "), one per row, got the shape " + shape_text(x.shape());
+    });
+    // one tensor per state, all of one shape, then one entry per constraint
+    std::vector<Tensor> state;
+    state.reserve(std::size_t(dim()));
+    for (int64_t j = 0; j < dim(); ++j) state.push_back(x.slice(-1, j, j + 1));
+    return Tensor::concat(Expr::eval_tensor(eq_, state), -1);
+}
+
+Interval LevelSet::fun_han(const Interval &I) const {
+    detail::Entry entry;
+    // the bounds of the box as the ranges of the states
+    CORA_CHECK(I.elem_rank() == 1 && I.inf().shape() == std::vector<int64_t>({dim()}),
+               Error::dimension_mismatch, [&] {
+                   return "fun_han: the box must be a single box of " + std::to_string(dim()) +
+                          " states";
+               });
+    // each state a range (1, 1), as the expressions take them
+    const Tensor inf = I.inf().expand_dims(-1), sup = I.sup().expand_dims(-1);
+    std::vector<Range> state;
+    state.reserve(std::size_t(dim()));
+    for (int64_t j = 0; j < dim(); ++j)
+        state.emplace_back(inf.slice(0, j, j + 1), sup.slice(0, j, j + 1));
+    std::vector<Tensor> lo, hi;
+    lo.reserve(eq_.size());
+    hi.reserve(eq_.size());
+    for (const Range &r : Expr::enclose(eq_, state)) {
+        lo.push_back(r.lo);
+        hi.push_back(r.hi);
+    }
+    return {Tensor::concat(lo, 0).squeeze(-1), Tensor::concat(hi, 0).squeeze(-1)};
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

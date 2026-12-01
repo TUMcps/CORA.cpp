@@ -1,0 +1,35 @@
+// basic - the small functions of NonlinDASys: accessors and shape queries
+//
+// See also: nonlin_das_sys
+
+// CORA.cpp only: the small members of the class
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/nonlin_das_sys/private/priv_on_columns.h"
+#include "cont_dynamics/nonlin_das_sys/private/priv_second.h"
+#include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
+
+#include <mutex>
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+// ========================================  dynamics  ======================================== //
+// Authors:       Claude Sonnet 5.5
+// Written:       11-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// The rows of the points run through the columns of CORA: a transpose is exact.
+Tensor NonlinDASys::dynamics(const Tensor &x, const Tensor &y, const Tensor &u) const {
+    return priv_on_columns(x, y, u, [&](const Tensor &xc, const Tensor &yc, const Tensor &uc) {
+        return dynamics_columns(xc, yc, uc);
+    });
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

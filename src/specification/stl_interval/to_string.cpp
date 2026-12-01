@@ -39,8 +39,6 @@ std::string StlInterval::to_string() const {
     return os.str();
 }
 
-std::ostream &operator<<(std::ostream &os, const StlInterval &I) { return os << I.to_string(); }
-
 } // namespace cora
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -41,9 +41,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
-#include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
-#include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
@@ -100,7 +98,7 @@ detail::Refusal aux_refusal(const Tensor &q, const Tensor &Q, double tol) {
 
 // ===========================================  MAIN  =========================================== //
 
-// Constructor -------------------------------------------------------------------------------------
+// Constructors ------------------------------------------------------------------------------------
 
 Ellipsoid::Ellipsoid(Tensor q, Tensor Q, Tol tol)
     : ContSet(kClassId), Q_(std::move(Q)), q_(std::move(q)), tol_(0.0) {
@@ -115,7 +113,7 @@ Ellipsoid::Ellipsoid(Tensor q, Tensor Q, Tol tol)
 
 Ellipsoid::Ellipsoid(const Tensor &Q, Tol tol) : Ellipsoid(aux_default_center(Q), Q, tol) {}
 
-// Conversions -------------------------------------------------------------------------------------
+// From the other sets -----------------------------------------------------------------------------
 
 Ellipsoid::Ellipsoid(const Interval &I, const std::string &method)
     : Ellipsoid(Ellipsoid::empty(0)) {
@@ -168,14 +166,6 @@ Ellipsoid::Ellipsoid(const Zonotope &Z, const std::string &method)
     const double factor = method.rfind("outer", 0) == 0 ? static_cast<double>(n) : 1.0;
     *this = Ellipsoid(c, G.matrix_transpose().matmul(G) * factor);
 }
-
-// Conversions from the other set classes ----------------------------------------------------------
-
-Ellipsoid::Ellipsoid(const Polytope &P, const std::string &method)
-    : Ellipsoid(P.ellipsoid(method)) {}
-
-Ellipsoid::Ellipsoid(const Capsule &C, const std::string &method)
-    : Ellipsoid(C.ellipsoid(method)) {}
 
 Ellipsoid::Ellipsoid(const PolyZonotope &)
     : Ellipsoid(detail::refuse_conversion<Ellipsoid>(

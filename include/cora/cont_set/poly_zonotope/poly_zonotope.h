@@ -360,22 +360,18 @@ class PolyZonotope : public ContSet {
 };
 
 /// M * PZ maps, PZ + S sums, a point v translates; PZ - v translates by -v.
-inline PolyZonotope operator*(const Tensor &M, const PolyZonotope &PZ) { return PZ.linear_map(M); }
-inline PolyZonotope operator*(const Interval &M, const PolyZonotope &PZ) {
-    return PZ.linear_map(M);
-}
-inline PolyZonotope operator+(const PolyZonotope &PZ, const PolyZonotope &S) { return PZ.plus(S); }
-inline PolyZonotope operator+(const PolyZonotope &PZ, const Zonotope &Z) { return PZ.plus(Z); }
-inline PolyZonotope operator+(const PolyZonotope &PZ, const Interval &I) { return PZ.plus(I); }
-inline PolyZonotope operator+(const PolyZonotope &PZ, const Tensor &v) { return PZ.plus(v); }
-inline PolyZonotope operator+(const Tensor &v, const PolyZonotope &PZ) { return PZ.plus(v); }
-inline PolyZonotope operator-(const PolyZonotope &PZ, const Tensor &v) { return PZ.plus(v * -1.0); }
+PolyZonotope operator*(const Tensor &M, const PolyZonotope &PZ);
+PolyZonotope operator*(const Interval &M, const PolyZonotope &PZ);
+PolyZonotope operator+(const PolyZonotope &PZ, const PolyZonotope &S);
+PolyZonotope operator+(const PolyZonotope &PZ, const Zonotope &Z);
+PolyZonotope operator+(const PolyZonotope &PZ, const Interval &I);
+PolyZonotope operator+(const PolyZonotope &PZ, const Tensor &v);
+PolyZonotope operator+(const Tensor &v, const PolyZonotope &PZ);
+PolyZonotope operator-(const PolyZonotope &PZ, const Tensor &v);
 
 /// The set scaled by the number s from either side (ContSet::times), in its own class.
-inline PolyZonotope operator*(double s, const PolyZonotope &S) {
-    return static_cast<const ContSet &>(S).times(s).as<PolyZonotope>();
-}
-inline PolyZonotope operator*(const PolyZonotope &S, double s) { return s * S; }
+PolyZonotope operator*(double s, const PolyZonotope &S);
+PolyZonotope operator*(const PolyZonotope &S, double s);
 
 } // namespace cora
 

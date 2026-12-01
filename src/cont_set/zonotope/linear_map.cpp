@@ -67,8 +67,6 @@ Zonotope Zonotope::matmul_right(const Tensor &M) const {
     return {std::move(c), std::move(G)};
 }
 
-Zonotope operator*(double s, const Zonotope &Z) { return {Z.c_ * s, Z.G_ * s, Z.elem_rank_}; }
-
 Zonotope Zonotope::linear_map(const Interval &I) const {
     detail::Entry entry;
     CORA_CHECK(elem_rank_ == 1, Error::not_supported,

@@ -71,40 +71,6 @@ Interval::Interval(Tensor inf, Tensor sup, int elem_rank, EmptyMask empty)
     });
 }
 
-// Private helpers: results of the shape of this interval ------------------------------------------
-
-Interval Interval::with(Tensor inf, Tensor sup) const {
-    return {std::move(inf), std::move(sup), elem_rank_, empty_};
-}
-
-Interval Interval::from_matrix(Tensor inf, Tensor sup) const {
-    if (elem_rank_ == 1 && inf.shape().back() == 1)
-        return {inf.squeeze(-1), sup.squeeze(-1), 1, empty_};
-    return {std::move(inf), std::move(sup), 2, empty_};
-}
-
-// the element axes are the last elem_rank_, the batch axes the ones before
-Shape Interval::elem_shape() const {
-    Shape s;
-    for (int64_t a = inf_.ndim() - elem_rank_; a < inf_.ndim(); ++a) s.push_back(inf_.shape()[a]);
-    return s;
-}
-
-Shape Interval::batch_shape() const {
-    Shape s;
-    for (int64_t a = 0; a < inf_.ndim() - elem_rank_; ++a) s.push_back(inf_.shape()[a]);
-    return s;
-}
-
-// The shift and the scaling keep the shape and the empty members.
-Interval operator+(const Interval &I, const Tensor &v) { return I.with(I.inf_ + v, I.sup_ + v); }
-
-Interval operator+(const Interval &I, double s) { return I.with(I.inf_ + s, I.sup_ + s); }
-
-Interval operator*(double s, const Interval &I) {
-    return s >= 0 ? I.with(I.inf_ * s, I.sup_ * s) : I.with(I.sup_ * s, I.inf_ * s);
-}
-
 } // namespace cora
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

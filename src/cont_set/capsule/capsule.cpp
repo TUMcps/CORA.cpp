@@ -93,7 +93,7 @@ detail::Refusal aux_refusal(const Tensor &c, const Tensor &g, const Tensor &r) {
 
 // ===========================================  MAIN  =========================================== //
 
-// Constructor -------------------------------------------------------------------------------------
+// Constructors ------------------------------------------------------------------------------------
 
 Capsule::Capsule(Unchecked, const Tensor &c, const Tensor &g, const Tensor &r, EmptyMask empty)
     : ContSet(kClassId, std::move(empty)), c_(c.squeeze(-1)), g_(g.squeeze(-1)),
@@ -113,7 +113,7 @@ Capsule::Capsule(const Tensor &c, const Tensor &g) : Capsule(c, g, 0.0) {}
 
 Capsule::Capsule(const Tensor &c) : Capsule(c, c.defined() ? c.zeros_like() : Tensor(), 0.0) {}
 
-// Conversions -------------------------------------------------------------------------------------
+// From the other sets -----------------------------------------------------------------------------
 
 Capsule::Capsule(const Interval &I) : ContSet(kClassId) {
     detail::Entry entry;

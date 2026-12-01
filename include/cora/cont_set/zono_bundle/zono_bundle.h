@@ -239,19 +239,17 @@ class ZonoBundle : public ContSet {
 };
 
 /// M * ZB maps, ZB + S sums, a point v translates; ZB - v translates by -v.
-inline ZonoBundle operator*(const Tensor &M, const ZonoBundle &ZB) { return ZB.linear_map(M); }
-inline ZonoBundle operator+(const ZonoBundle &ZB, const ZonoBundle &S) { return ZB.plus(S); }
-inline ZonoBundle operator+(const ZonoBundle &ZB, const Zonotope &Z) { return ZB.plus(Z); }
-inline ZonoBundle operator+(const ZonoBundle &ZB, const Interval &I) { return ZB.plus(I); }
-inline ZonoBundle operator+(const ZonoBundle &ZB, const Tensor &v) { return ZB.plus(v); }
-inline ZonoBundle operator+(const Tensor &v, const ZonoBundle &ZB) { return ZB.plus(v); }
-inline ZonoBundle operator-(const ZonoBundle &ZB, const Tensor &v) { return ZB.plus(v * -1.0); }
+ZonoBundle operator*(const Tensor &M, const ZonoBundle &ZB);
+ZonoBundle operator+(const ZonoBundle &ZB, const ZonoBundle &S);
+ZonoBundle operator+(const ZonoBundle &ZB, const Zonotope &Z);
+ZonoBundle operator+(const ZonoBundle &ZB, const Interval &I);
+ZonoBundle operator+(const ZonoBundle &ZB, const Tensor &v);
+ZonoBundle operator+(const Tensor &v, const ZonoBundle &ZB);
+ZonoBundle operator-(const ZonoBundle &ZB, const Tensor &v);
 
 /// The set scaled by the number s from either side (ContSet::times), in its own class.
-inline ZonoBundle operator*(double s, const ZonoBundle &S) {
-    return static_cast<const ContSet &>(S).times(s).as<ZonoBundle>();
-}
-inline ZonoBundle operator*(const ZonoBundle &S, double s) { return s * S; }
+ZonoBundle operator*(double s, const ZonoBundle &S);
+ZonoBundle operator*(const ZonoBundle &S, double s);
 
 } // namespace cora
 

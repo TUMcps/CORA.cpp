@@ -5,7 +5,7 @@
 // fun_han evaluates the constraints at points (CORA's funHan) or over a box.
 //
 // Syntax:
-//           LevelSet ls(eq, n, ops);   LevelSet ls(f, n, op);   ls.fun_han(points);
+//           LevelSet ls(eq, n, ops);   LevelSet ls(f, n, op);
 //
 // Inputs:
 //           eq - the constraints f_i
@@ -74,8 +74,6 @@ std::string aux_refusal(const std::vector<Expr> &eq, int64_t n, std::size_t ops)
 
 // ===========================================  MAIN  =========================================== //
 
-// The constructors --------------------------------------------------------------------------------
-
 LevelSet::LevelSet(std::vector<Expr> eq, int64_t n, std::vector<CompOp> ops)
     : DimensionSet(kClassId, n), eq_(std::move(eq)), ops_(std::move(ops)) {
     detail::Entry entry;
@@ -96,54 +94,6 @@ LevelSet::LevelSet(const Expr &eq, int64_t n, CompOp op)
 LevelSet LevelSet::empty(int64_t n) { return {Expr(1.0), n, CompOp::le}; }
 
 LevelSet LevelSet::inf(int64_t n) { return {Expr(-1.0), n, CompOp::le}; }
-
-// The constraints ---------------------------------------------------------------------------------
-
-const Expr &LevelSet::gradient(int64_t i, int64_t j) const {
-    detail::Entry entry;
-    CORA_CHECK(i >= 0 && i < num_equations() && j >= 0 && j < dim(), Error::wrong_value, [&] {
-        return "gradient: the constraint " + std::to_string(i) + " and state " + std::to_string(j) +
-               " must lie in " + std::to_string(num_equations()) + " x " + std::to_string(dim());
-    });
-    return grad_[std::size_t(i)][std::size_t(j)];
-}
-
-Tensor LevelSet::fun_han(const Tensor &x) const {
-    detail::Entry entry;
-    CORA_CHECK(is_vector(x, dim()), Error::dimension_mismatch, [&] {
-        return "fun_han: the points must be (..., " + std::to_string(dim()) +
-               "), one per row, got the shape " + shape_text(x.shape());
-    });
-    // one tensor per state, all of one shape, then one entry per constraint
-    std::vector<Tensor> state;
-    state.reserve(std::size_t(dim()));
-    for (int64_t j = 0; j < dim(); ++j) state.push_back(x.slice(-1, j, j + 1));
-    return Tensor::concat(Expr::eval_tensor(eq_, state), -1);
-}
-
-Interval LevelSet::fun_han(const Interval &I) const {
-    detail::Entry entry;
-    // the bounds of the box as the ranges of the states
-    CORA_CHECK(I.elem_rank() == 1 && I.inf().shape() == std::vector<int64_t>({dim()}),
-               Error::dimension_mismatch, [&] {
-                   return "fun_han: the box must be a single box of " + std::to_string(dim()) +
-                          " states";
-               });
-    // each state a range (1, 1), as the expressions take them
-    const Tensor inf = I.inf().expand_dims(-1), sup = I.sup().expand_dims(-1);
-    std::vector<Range> state;
-    state.reserve(std::size_t(dim()));
-    for (int64_t j = 0; j < dim(); ++j)
-        state.emplace_back(inf.slice(0, j, j + 1), sup.slice(0, j, j + 1));
-    std::vector<Tensor> lo, hi;
-    lo.reserve(eq_.size());
-    hi.reserve(eq_.size());
-    for (const Range &r : Expr::enclose(eq_, state)) {
-        lo.push_back(r.lo);
-        hi.push_back(r.hi);
-    }
-    return {Tensor::concat(lo, 0).squeeze(-1), Tensor::concat(hi, 0).squeeze(-1)};
-}
 
 } // namespace cora
 

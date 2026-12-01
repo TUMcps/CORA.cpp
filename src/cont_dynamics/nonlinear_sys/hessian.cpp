@@ -1,0 +1,54 @@
+// hessian - the hessian of NonlinearSys
+//
+// Syntax:
+//           res = N.hessian(x, u);
+//
+// Inputs:
+//           x - a Tensor
+//           u - a std::optional<Tensor>
+//
+// Outputs:
+//           res - a std::vector<Tensor>
+//
+// See also: nonlinear_sys
+
+// Authors:       Tobias Ladner, Claude Opus 5.5
+// Written:       02-November-2026
+// Last update:   10-November-2026
+// Reviewed:      ---
+
+// CORA.cpp only: a member of NonlinearSys, split from nonlinear_sys.cpp
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/nonlinear_sys/private/priv_third_order.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "global/format.h"
+
+#include <algorithm>
+#include <array>
+#include <mutex>
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+std::vector<Tensor> NonlinearSys::hessian(const Tensor &x, const std::optional<Tensor> &u) const {
+    detail::Entry entry;
+    if (entry.check()) validate_vectors("hessian", x, u);
+    const int64_t d = n_ + m_;
+    // the point is one column of CORA's evaluation
+    const Tensor xc = x.expand_dims(-1);
+    const std::optional<Tensor> uc = u ? std::optional<Tensor>(u->expand_dims(-1)) : std::nullopt;
+    const std::vector<Tensor> z = variables(xc, uc);
+    std::vector<Tensor> out;
+    out.reserve(std::size_t(r_));
+    for (int64_t i = 0; i < r_; ++i)
+        out.push_back(Expr::eval_matrix(hessian_, std::size_t(i * d * d), d, d, z, xc));
+    return out;
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

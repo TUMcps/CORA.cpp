@@ -155,7 +155,7 @@ class Polygon : public ContSet {
 };
 
 /// M * pgon, the image under the matrix M (2, 2).
-inline Set operator*(const Tensor &M, const Polygon &P) { return P.linear_map(M); }
+Set operator*(const Tensor &M, const Polygon &P);
 
 } // namespace cora
 

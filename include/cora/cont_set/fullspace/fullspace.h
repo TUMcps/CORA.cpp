@@ -150,13 +150,11 @@ class Fullspace : public detail::DimensionSet {
 };
 
 /// The image of the whole space under a matrix, as CORA writes M * F.
-inline Set operator*(const Tensor &M, const Fullspace &F) { return F.linear_map(M); }
+Set operator*(const Tensor &M, const Fullspace &F);
 
 /// The set scaled by the number s from either side (ContSet::times), in its own class.
-inline Set operator*(double s, const Fullspace &S) {
-    return static_cast<const ContSet &>(S).times(s);
-}
-inline Set operator*(const Fullspace &S, double s) { return s * S; }
+Set operator*(double s, const Fullspace &S);
+Set operator*(const Fullspace &S, double s);
 
 } // namespace cora
 

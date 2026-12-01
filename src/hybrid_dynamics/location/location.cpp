@@ -100,25 +100,6 @@ Location::Location(std::string name, Region invariant, std::vector<Transition> t
     aux_validate(*this);
 }
 
-// The input of the flow ---------------------------------------------------------------------------
-
-const std::optional<Tensor> &Location::B() const {
-    static const std::optional<Tensor> none;
-    return std::visit(
-        [](const auto &f) -> const std::optional<Tensor> & {
-            if constexpr (std::is_same_v<std::decay_t<decltype(f)>, NonlinearSys>)
-                return none;
-            else
-                return f.B();
-        },
-        flow_);
-}
-
-int64_t Location::input_dim() const {
-    if (const auto *sys = std::get_if<NonlinearSys>(&flow_)) return sys->input_dim();
-    return B() ? B()->shape().back() : 0;
-}
-
 } // namespace cora
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

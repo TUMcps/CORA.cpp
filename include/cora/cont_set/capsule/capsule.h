@@ -251,21 +251,19 @@ class Capsule : public ContSet {
 };
 
 /// M * C, as CORA writes it.
-inline Capsule operator*(const Tensor &M, const Capsule &C) { return C.linear_map(M); }
+Capsule operator*(const Tensor &M, const Capsule &C);
 
 /// C + S sums, and a point v translates, as CORA's plus; C - v translates by -v.
-inline Capsule operator+(const Capsule &C, const Capsule &S) { return C.plus(S); }
-inline Capsule operator+(const Capsule &C, const Interval &I) { return C.plus(I); }
-inline Capsule operator+(const Capsule &C, const Zonotope &Z) { return C.plus(Z); }
-inline Capsule operator+(const Capsule &C, const Tensor &v) { return C.plus(v); }
-inline Capsule operator+(const Tensor &v, const Capsule &C) { return C.plus(v); }
-inline Capsule operator-(const Capsule &C, const Tensor &v) { return C.plus(v * -1.0); }
+Capsule operator+(const Capsule &C, const Capsule &S);
+Capsule operator+(const Capsule &C, const Interval &I);
+Capsule operator+(const Capsule &C, const Zonotope &Z);
+Capsule operator+(const Capsule &C, const Tensor &v);
+Capsule operator+(const Tensor &v, const Capsule &C);
+Capsule operator-(const Capsule &C, const Tensor &v);
 
 /// The set scaled by the number s from either side (ContSet::times), in its own class.
-inline Capsule operator*(double s, const Capsule &S) {
-    return static_cast<const ContSet &>(S).times(s).as<Capsule>();
-}
-inline Capsule operator*(const Capsule &S, double s) { return s * S; }
+Capsule operator*(double s, const Capsule &S);
+Capsule operator*(const Capsule &S, double s);
 
 } // namespace cora
 

@@ -98,17 +98,6 @@ LinearSysDT::LinearSysDT(Tensor A, std::optional<Tensor> B, std::optional<Tensor
                fail("F must have the rows of C"));
 }
 
-int64_t LinearSysDT::input_dim() const {
-    if (B_) return B_->shape()[1];
-    return D_ ? D_->shape()[1] : 0;
-}
-
-int64_t LinearSysDT::output_dim() const { return C_ ? C_->shape()[0] : dim(); }
-
-int64_t LinearSysDT::disturbance_dim() const { return E_ ? E_->shape()[1] : 0; }
-
-int64_t LinearSysDT::noise_dim() const { return F_ ? F_->shape()[1] : 0; }
-
 } // namespace cora
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -1,10 +1,10 @@
-// nonlinear_arx - the constructor of NonlinearARX and the evaluation of its equation
+// nonlinear_arx - the constructor of NonlinearARX
 //
 // f is differentiated once, as a NonlinearSys of the window of the p past outputs (p q states),
 // the p + 1 latest inputs and q components. The sampling time is positive; p >= 1.
 //
 // Syntax:
-//           NonlinearARX sys(f, q, m, p, dt);   Tensor y = sys.next_output(window, inputs);
+//           NonlinearARX sys(f, q, m, p, dt);
 //
 // Inputs:
 //           f - the equation, q, m, p - outputs, inputs, order, time_step
@@ -55,10 +55,6 @@ NonlinearARX::NonlinearARX(const InputDynamics &f, int64_t q, int64_t m, int64_t
                            double time_step)
     : fun_(f), f_(f, aux_checked(q, m, p, time_step), (p + 1) * m, q), m_(m), p_(p),
       time_step_(time_step) {}
-
-Tensor NonlinearARX::next_output(const Tensor &window, const std::optional<Tensor> &inputs) const {
-    return f_.dynamics(window, m_ > 0 ? inputs : std::nullopt);
-}
 
 } // namespace cora
 

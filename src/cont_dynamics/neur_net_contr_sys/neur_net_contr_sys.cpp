@@ -1,4 +1,4 @@
-// neur_net_contr_sys - the class of neural network controlled systems: construction and its checks
+// neur_net_contr_sys - the constructors of NeurNetContrSys
 //
 // The closed loop is the plant extended by the held network outputs (CORA's
 // aux_computeProperties for a nonlinearSys): f_ext(x, u_nn, u_ext) = (f(x, u_nn, u_ext), 0). The

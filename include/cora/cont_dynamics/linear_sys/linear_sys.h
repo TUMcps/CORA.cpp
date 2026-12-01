@@ -321,9 +321,7 @@ class LinearSys {
     std::optional<Tensor> B_, C_;
 };
 
-inline std::ostream &operator<<(std::ostream &out, const LinearSys &sys) {
-    return out << sys.display();
-}
+std::ostream &operator<<(std::ostream &out, const LinearSys &sys);
 
 /// canonical_form's result; defined after LinearSys, which it holds.
 struct CanonicalForm {

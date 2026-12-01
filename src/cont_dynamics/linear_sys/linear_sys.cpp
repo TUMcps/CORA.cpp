@@ -91,13 +91,6 @@ LinearSys::LinearSys(SparseMatrix A, Tensor B, std::optional<Tensor> C)
     aux_check_input_output(*B_, C_, dim());
 }
 
-const Tensor &LinearSys::A() const {
-    if (!A_sparse_) return A_;
-    // the first caller forms the dense matrix; the others wait for it
-    std::call_once(dense_A_->once, [this] { dense_A_->A = A_sparse_->dense_like(*B_); });
-    return dense_A_->A;
-}
-
 } // namespace cora
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -147,9 +147,9 @@ class EmptySet : public detail::DimensionSet {
 };
 
 // Operators, as CORA writes them: a matrix or a number times the empty set.
-inline EmptySet operator*(const Tensor &M, const EmptySet &E) { return E.linear_map(M); }
-inline EmptySet operator*(const Interval &M, const EmptySet &E) { return E.linear_map(M); }
-inline EmptySet operator*(double s, const EmptySet &E) { return E.linear_map(s); }
+EmptySet operator*(const Tensor &M, const EmptySet &E);
+EmptySet operator*(const Interval &M, const EmptySet &E);
+EmptySet operator*(double s, const EmptySet &E);
 
 } // namespace cora
 

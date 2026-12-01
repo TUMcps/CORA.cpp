@@ -85,7 +85,7 @@ Tensor aux_nonzero_rows(const Tensor &GI) {
 
 // ===========================================  MAIN  =========================================== //
 
-// The constructors --------------------------------------------------------------------------------
+// Constructors ------------------------------------------------------------------------------------
 
 PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Exponents E, std::vector<int64_t> id)
     : ContSet(kClassId), c_(std::move(c)), GI_(std::move(GI)), id_(std::move(id)) {
@@ -154,14 +154,12 @@ PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Exponents E, std::vect
     : ContSet(kClassId), c_(std::move(c)), G_(std::move(G)), GI_(std::move(GI)), E_(std::move(E)),
       id_(std::move(id)) {}
 
-// The conversions ---------------------------------------------------------------------------------
+// From the other sets -----------------------------------------------------------------------------
 
 // the zonotope: its generators are dependent with the identity exponents
 PolyZonotope::PolyZonotope(const Zonotope &Z)
     : PolyZonotope(Z.center(), Z.generators(), Z.center().zeros_like({0, Z.dim()}),
                    aux_identity(Z.nr_generators()), aux_ids(Z.nr_generators())) {}
-
-PolyZonotope::PolyZonotope(const Interval &I) : PolyZonotope(I.zonotope()) {}
 
 PolyZonotope::PolyZonotope(const ConZonotope &)
     : PolyZonotope(detail::refuse_conversion<PolyZonotope>(

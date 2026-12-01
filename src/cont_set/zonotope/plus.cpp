@@ -89,26 +89,14 @@ Zonotope Zonotope::plus(const Interval &I) const {
 
 Set Zonotope::translate_impl(const Tensor &v) const { return *this + v; }
 
-Zonotope operator+(const Zonotope &Z, const Tensor &v) {
+Zonotope Zonotope::plus(const Tensor &v) const {
     detail::Entry entry;
-    CORA_CHECK(aux_is_point(v, Z), Error::dimension_mismatch, [&] {
-        return std::string("plus: the point must be (..., ") +
-               shape_text(Z.elem_shape()).substr(1) + ", got the shape " + shape_text(v.shape());
+    CORA_CHECK(aux_is_point(v, *this), Error::dimension_mismatch, [&] {
+        return std::string("plus: the point must be (..., ") + shape_text(elem_shape()).substr(1) +
+               ", got the shape " + shape_text(v.shape());
     });
-    return {Z.c_ + v, Z.G_, Z.elem_rank_};
+    return {c_ + v, G_, elem_rank_};
 }
-
-Zonotope operator-(const Zonotope &Z, const Tensor &v) {
-    detail::Entry entry;
-    CORA_CHECK(aux_is_point(v, Z), Error::dimension_mismatch, [&] {
-        return std::string("minus: the point must be (..., ") +
-               shape_text(Z.elem_shape()).substr(1) + ", got the shape " + shape_text(v.shape());
-    });
-    return {Z.c_ - v, Z.G_, Z.elem_rank_};
-}
-
-Zonotope operator-(const Zonotope &Z) { return {Z.c_ * -1.0, Z.G_ * -1.0, Z.elem_rank_}; }
-
 
 } // namespace cora
 

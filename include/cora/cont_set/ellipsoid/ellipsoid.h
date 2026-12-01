@@ -301,17 +301,15 @@ class Ellipsoid : public ContSet {
 };
 
 /// M * E maps, E + S sums (the default mode of plus), a point v translates; E - v translates by -v.
-inline Ellipsoid operator*(const Tensor &M, const Ellipsoid &E) { return E.linear_map(M); }
-inline Ellipsoid operator+(const Ellipsoid &E, const Ellipsoid &S) { return E.plus(S); }
-inline Ellipsoid operator+(const Ellipsoid &E, const Tensor &v) { return E.plus(v); }
-inline Ellipsoid operator+(const Tensor &v, const Ellipsoid &E) { return E.plus(v); }
-inline Ellipsoid operator-(const Ellipsoid &E, const Tensor &v) { return E.plus(v * -1.0); }
+Ellipsoid operator*(const Tensor &M, const Ellipsoid &E);
+Ellipsoid operator+(const Ellipsoid &E, const Ellipsoid &S);
+Ellipsoid operator+(const Ellipsoid &E, const Tensor &v);
+Ellipsoid operator+(const Tensor &v, const Ellipsoid &E);
+Ellipsoid operator-(const Ellipsoid &E, const Tensor &v);
 
 /// The set scaled by the number s from either side (ContSet::times), in its own class.
-inline Ellipsoid operator*(double s, const Ellipsoid &S) {
-    return static_cast<const ContSet &>(S).times(s).as<Ellipsoid>();
-}
-inline Ellipsoid operator*(const Ellipsoid &S, double s) { return s * S; }
+Ellipsoid operator*(double s, const Ellipsoid &S);
+Ellipsoid operator*(const Ellipsoid &S, double s);
 
 } // namespace cora
 

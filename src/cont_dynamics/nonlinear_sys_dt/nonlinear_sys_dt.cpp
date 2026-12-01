@@ -1,4 +1,4 @@
-// nonlinear_sys_dt - the class of discrete-time nonlinear systems: construction and evaluation
+// nonlinear_sys_dt - the constructors of NonlinearSysDT
 //
 // The step map f and the output equation g are two NonlinearSys (the second with r components), so
 // their derivatives are those of the continuous class. Without an output equation, y = x.
@@ -57,15 +57,6 @@ NonlinearSysDT::NonlinearSysDT(const InputDynamics &f, int64_t n, int64_t m, dou
 NonlinearSysDT::NonlinearSysDT(const InputDynamics &f, int64_t n, int64_t m, double time_step,
                                const InputDynamics &g, int64_t r)
     : state_(f, n, m), output_(g, n, m, r), time_step_(aux_checked_time_step(time_step)) {}
-
-// The rows of the points run through f: the state and the output equation are evaluated alike.
-Tensor NonlinearSysDT::next_state(const Tensor &x, const std::optional<Tensor> &u) const {
-    return state_.dynamics(x, u);
-}
-
-Tensor NonlinearSysDT::output(const Tensor &x, const std::optional<Tensor> &u) const {
-    return output_.dynamics(x, u);
-}
 
 } // namespace cora
 
