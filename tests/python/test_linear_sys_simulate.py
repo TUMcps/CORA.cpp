@@ -33,7 +33,7 @@ class Simulate(unittest.TestCase):
     def test_follows_the_matrix_exponential(self):
         A, c, G = system()
         x0 = cora.Zonotope(c, G).rand_point(5, cora.Rng(1))  # rows (5, 3)
-        x = cora.LinearSys(A).simulate(x0, time_step=0.1, t_final=1.0)
+        x = torch.stack(cora.LinearSys(A).simulate(x0, time_step=0.1, t_final=1.0).points())
         self.assertEqual(tuple(x.shape), (11, 5, 3))
         for k in range(11):
             torch.testing.assert_close(x[k], x0 @ torch.matrix_exp(A * 0.1 * k).T, atol=1e-12, rtol=1e-12)
@@ -41,36 +41,46 @@ class Simulate(unittest.TestCase):
     def test_numpy_agrees_with_torch(self):
         A, c, G = system()
         x0 = cora.Zonotope(c, G).rand_point(5, cora.Rng(1))
-        on_eigen = cora.LinearSys(A.numpy()).simulate(x0.numpy(), time_step=0.1, t_final=1.0)
-        self.assertIsInstance(on_eigen, np.ndarray)
-        np.testing.assert_allclose(on_eigen, cora.LinearSys(A).simulate(x0, time_step=0.1,
-                                                                        t_final=1.0).numpy(), atol=1e-12)
+        on_eigen = cora.LinearSys(A.numpy()).simulate(x0.numpy(), time_step=0.1, t_final=1.0).points()
+        on_torch = cora.LinearSys(A).simulate(x0, time_step=0.1, t_final=1.0).points()
+        self.assertIsInstance(on_eigen[0], np.ndarray)
+        np.testing.assert_allclose(np.asarray(on_eigen), torch.stack(on_torch).numpy(), atol=1e-12)
 
     def test_a_batch_of_systems(self):
         A, c, G = system()
         As = torch.stack([A, 0.5 * A, A - 0.1 * torch.eye(3, **F64)])
         x0 = cora.Zonotope(c, G).rand_point(4, cora.Rng(2))
-        x = cora.LinearSys(As).simulate(x0, time_step=0.1, t_final=0.5)
-        # a batch of systems
+        x = torch.stack(cora.LinearSys(As).simulate(x0, time_step=0.1, t_final=0.5).points())
+        # a batch of systems: the trajectory holds the runs of each system one after the other
+        x = x.reshape(6, 3, 4, 3)
         self.assertEqual(tuple(x.shape), (6, 3, 4, 3))
         for b in range(3):
-            torch.testing.assert_close(x[:, b], cora.LinearSys(As[b]).simulate(x0, time_step=0.1,
-                                                                               t_final=0.5))
+            one = cora.LinearSys(As[b]).simulate(x0, time_step=0.1, t_final=0.5)
+            torch.testing.assert_close(x[:, b], torch.stack(one.points()))
 
     def test_a_batch_of_sets(self):
         A, _, _ = system()
         c, G = torch.randn(4, 3, **F64), torch.randn(4, 2, 3, **F64)
         Z = cora.Zonotope(c, G)
         # the rows (4, 6, 3)
-        x = cora.LinearSys(A).simulate(Z.rand_point(6, cora.Rng(0)), time_step=0.1, t_final=0.5)
-        self.assertEqual(tuple(x.shape), (6, 4, 6, 3))
+        x0 = Z.rand_point(6, cora.Rng(0))
+        x = torch.stack(cora.LinearSys(A).simulate(x0, time_step=0.1, t_final=0.5).points())
+
+        # the trajectory holds the 6 runs of each of the 4 sets one after the other
+        self.assertEqual(tuple(x.shape), (6, 24, 3))
+        x = x.reshape(6, 4, 6, 3)
+        one = cora.LinearSys(A).simulate(x0[1], time_step=0.1, t_final=0.5)
+        torch.testing.assert_close(x[:, 1], torch.stack(one.points()))
 
     def test_gradient(self):
         A, c, G = system(n=2, m=2)
         x0 = cora.Zonotope(c, G).rand_point(3, cora.Rng(1))
-        self.assertTrue(torch.autograd.gradcheck(
-            lambda M: cora.LinearSys(M).simulate(x0, time_step=0.2,
-                                                 t_final=0.6).pow(2).sum(), (A.clone().requires_grad_(),)))
+
+        def energy(M):
+            run = cora.LinearSys(M).simulate(x0, time_step=0.2, t_final=0.6)
+            return torch.stack(run.points()).pow(2).sum()
+
+        self.assertTrue(torch.autograd.gradcheck(energy, (A.clone().requires_grad_(),)))
 
     def test_simulations_stay_in_the_reachable_set(self):
         # The check every reachability tool is measured against, between time points too.
@@ -81,7 +91,7 @@ class Simulate(unittest.TestCase):
             R = sys.reach(Z, time_step=dt, t_final=2.0, taylor_terms=8, alg=lin_alg)
             for kind in ("standard", "extreme"):
                 x0 = Z.rand_point(50, cora.Rng(7), type=kind)
-                x = sys.simulate(x0, time_step=dt / refine, t_final=2.0)
+                x = torch.stack(sys.simulate(x0, time_step=dt / refine, t_final=2.0).points())
                 d = torch.randn(30, 3, **F64)
                 for j in range(x.shape[0]):
                     step = min(j // refine, len(R.time_interval) - 1)
@@ -94,17 +104,22 @@ class SimulateRandom(unittest.TestCase):
     def test_a_seeded_draw_repeats(self):
         A, c, G = system()
         Z, sys = cora.Zonotope(c, G), cora.LinearSys(A)
-        a = sys.simulate_random(Z, points=8, time_step=0.1, t_final=1.0, rng=cora.Rng(5))
-        b = sys.simulate_random(Z, points=8, time_step=0.1, t_final=1.0, rng=cora.Rng(5))
+
+        def draw(seed):
+            run = sys.simulate_random(Z, points=8, time_step=0.1, t_final=1.0, rng=cora.Rng(seed))
+            return torch.stack(run.points())
+
+        # the same seed draws the same runs, another seed others
+        a, b = draw(5), draw(5)
         self.assertEqual(tuple(a.shape), (11, 8, 3))
         self.assertTrue(torch.equal(a, b))
-        self.assertFalse(torch.equal(a, sys.simulate_random(Z, points=8, time_step=0.1, t_final=1.0,
-                                                            rng=cora.Rng(6))))
+        self.assertFalse(torch.equal(a, draw(6)))
 
     def test_any_set_is_a_start(self):
         A, _, _ = system()
         I = cora.Interval(torch.tensor([0.9, -0.1, -0.1], **F64), torch.tensor([1.1, 0.1, 0.1], **F64))
-        x = cora.LinearSys(A).simulate_random(I, points=5, time_step=0.1, t_final=0.5, rng=cora.Rng(1))
+        x = torch.stack(cora.LinearSys(A).simulate_random(I, points=5, time_step=0.1, t_final=0.5,
+                                                   rng=cora.Rng(1)).points())
         self.assertEqual(tuple(x.shape), (6, 5, 3))
         self.assertTrue(np.all(bool(I.contains(x[0][0]))))
 
