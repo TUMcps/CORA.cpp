@@ -32,9 +32,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope ZonoBundle::zonotope() const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) priv_check_batch(Z_.front().center().expand_dims(-1), "zonotope");
-    // end of input checks ---
 
     // the index of the least volume is a host decision; the member itself is returned unchanged
     std::size_t best = 0;

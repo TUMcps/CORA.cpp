@@ -38,25 +38,38 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Ellipsoid::mink_diff are wrong.
+void aux_check_inputs(const Ellipsoid &self, const Tensor &v) {
+    if (!(v.defined() && is_vector(v, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch, "mink_diff: the vector must be (..., " +
+                                                 std::to_string(self.dim()) + "), got the shape " +
+                                                 (v.defined() ? shape_text(v.shape()) : "()"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Ellipsoid Ellipsoid::mink_diff(const Tensor &v) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(v.defined() && is_vector(v, dim()), Error::dimension_mismatch, [&] {
-        return "mink_diff: the vector must be (..., " + std::to_string(dim()) +
-               "), got the shape " + (v.defined() ? shape_text(v.shape()) : "()");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, v);
 
     if (priv_is_empty(*this)) return *this;
     return {q_ - v, Q_, tol_};
 }
 
 Ellipsoid Ellipsoid::mink_diff(const Ellipsoid &S2) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) priv_check_pair(*this, S2, "mink_diff");
-    // end of input checks ---
 
     const double tol = std::min(tol_, S2.tol_);
     const int64_t rank1 = static_cast<int64_t>(priv_rank(Q_, tol_).item()),

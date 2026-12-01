@@ -27,15 +27,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::dim are wrong.
+void aux_check_inputs(int rc) {
+    if (!(rc == 1 || rc == 2))
+        CORA_FAIL(Error::wrong_value,
+                  "dim: rc must be 1 (rows) or 2 (columns), got " + std::to_string(rc));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 int64_t Interval::dim(int rc) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(rc == 1 || rc == 2, Error::wrong_value, [&] {
-        return "dim: rc must be 1 (rows) or 2 (columns), got " + std::to_string(rc);
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(rc);
 
     // a box is a column
     if (elem_rank_ == 1) return rc == 1 ? inf_.size(-1) : 1;

@@ -35,6 +35,19 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ContSet::lift are wrong.
+void aux_check_inputs(const ContSet &self, int64_t N, const std::vector<int64_t> &positions) {
+    detail::check_project_high_dim(self.dim(), N, positions, "lift");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -64,15 +77,18 @@ LiftPlan lift_plan(int64_t n, int64_t N, const std::vector<int64_t> &dims) {
 
 
 Set ContSet::lift(int64_t N, const std::optional<std::vector<int64_t>> &proj) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     std::vector<int64_t> positions(dim());
     if (proj)
         positions = *proj;
     else
         std::iota(positions.begin(), positions.end(), int64_t{0});
-    if (checks.on()) detail::check_project_high_dim(dim(), N, positions, "lift");
+
+    if (checks.on()) aux_check_inputs(*this, N, positions);
+
     checks.hand_over();
-    // end of input checks ---
 
     return lift_impl(N, positions);
 }

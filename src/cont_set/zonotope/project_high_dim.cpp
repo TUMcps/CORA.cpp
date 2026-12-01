@@ -61,17 +61,25 @@ std::string aux_problem(int64_t N, const std::vector<int64_t> &dims, int64_t n) 
     return "";
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::project_high_dim are wrong.
+void aux_check_inputs(const Zonotope &self, int64_t N, const std::vector<int64_t> &dims,
+                      int64_t elem_rank) {
+    const std::string problem = aux_problem(N, dims, self.dim());
+    if (!(problem.empty() && elem_rank == 1))
+        CORA_FAIL(Error::wrong_value, "project_high_dim: " + problem);
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::project_high_dim(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::InputChecks checks; // ---
-    const std::string problem = aux_problem(N, dims, dim());
-    CORA_CHECK(problem.empty() && elem_rank_ == 1, Error::wrong_value,
-               [&] { return "project_high_dim: " + problem; });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, N, dims, elem_rank_);
 
     return {aux_embed(c_, N, dims), aux_embed(G_, N, dims)};
 }

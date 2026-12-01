@@ -50,8 +50,8 @@ bool aux_alone(const Exponents &E, std::size_t i, std::size_t j) {
 // ===========================================  MAIN  =========================================== //
 
 std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split_longest_gen() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     const Exponents &E = exponents();
     const std::size_t p = ids().size(), h = E.size(), n = std::size_t(dim());

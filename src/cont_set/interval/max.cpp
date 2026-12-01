@@ -29,36 +29,54 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::max are wrong.
+void aux_check_inputs(const Interval &self, const ContSet &Y) {
+    if (!(Y.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "max: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(Y.dim()));
+}
+
+/// Raises if the inputs of Interval::max are wrong.
+void aux_check_inputs(const Interval &self, const Tensor &Y) {
+    if (!(Y.numel() == 1 || priv_fits_elements(Y, self)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "max: the array must be a number or a point of the shape " +
+                      shape_text(self.elem_shape()) + " of the interval, got the shape " +
+                      shape_text(Y.shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::max(const ContSet &Y) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(Y.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "max: the sets differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(Y.dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, Y);
 
     const Interval box = Y.interval();
     return with(inf_.maximum(box.inf()), sup_.maximum(box.sup()));
 }
 
 Interval Interval::max(const Tensor &Y) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(Y.numel() == 1 || priv_fits_elements(Y, *this), Error::dimension_mismatch, [&] {
-        return "max: the array must be a number or a point of the shape " +
-               shape_text(elem_shape()) + " of the interval, got the shape " +
-               shape_text(Y.shape());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, Y);
 
     return with(inf_.maximum(Y), sup_.maximum(Y));
 }
 
 Tensor Interval::max() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     // the largest value of the box in each entry is its supremum
     return sup_;

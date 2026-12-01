@@ -33,8 +33,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Capsule::ball_radius() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return priv_norm(gc()).add(rc()).squeeze(-1).squeeze(-1);
 }

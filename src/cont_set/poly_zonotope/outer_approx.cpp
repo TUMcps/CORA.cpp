@@ -58,16 +58,23 @@ Tensor aux_column_sums(const Tensor &A) {
     return sum;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::outer_approx are wrong.
+void aux_check_inputs(double tol) {
+    if (!(tol >= 0.0 && !std::isnan(tol)))
+        CORA_FAIL(Error::wrong_value, std::string("outer_approx: tol must be nonnegative"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::outer_approx(double tol, const std::vector<int64_t> &ids) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(tol >= 0.0 && !std::isnan(tol), Error::wrong_value,
-               [] { return std::string("outer_approx: tol must be nonnegative"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol);
 
     const int64_t n = dim(), h = num_dependent(), q = GI_.shape()[0];
     // The candidates ---------------------------------------------------------------------------

@@ -48,40 +48,54 @@ std::string aux_point_message(const Tensor &p) {
     return "cart_prod: the point must be a vector (..., m), got " + shape_text(p.shape());
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::cart_prod are wrong.
+void aux_check_inputs(int dim, const Tensor &inf, const Interval &I2) {
+    if (!(dim != 0))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "cart_prod: the intervals must both be boxes or both rows of one batch shape, "
+                  "got the bounds " +
+                      shape_text(inf.shape()) + " and " + shape_text(I2.inf().shape()));
+}
+
+/// Raises if the inputs of Interval::cart_prod are wrong.
+void aux_check_inputs(const Tensor &p) {
+    if (!(p.ndim() >= 1)) CORA_FAIL(Error::dimension_mismatch, aux_point_message(p));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::cart_prod(const Interval &I2) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     // an empty operand is neutral
     if (is_empty()) return I2;
     if (I2.is_empty()) return *this;
     const int dim = aux_join_dim(*this, I2);
-    CORA_CHECK(dim != 0, Error::dimension_mismatch, [&] {
-        return "cart_prod: the intervals must both be boxes or both rows of one batch shape, "
-               "got the bounds " +
-               shape_text(inf_.shape()) + " and " + shape_text(I2.inf().shape());
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(dim, inf_, I2);
 
     return priv_join({*this, I2}, dim);
 }
 
 Interval Interval::cart_prod(const Tensor &p) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(p.ndim() >= 1, Error::dimension_mismatch, [&] { return aux_point_message(p); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(p);
 
     // the point is the degenerate box [p, p]
     return cart_prod(Interval(p, p));
 }
 
 Interval Interval::cart_prod(const Tensor &p, const Interval &I) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(p.ndim() >= 1, Error::dimension_mismatch, [&] { return aux_point_message(p); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(p);
 
     // the point is the degenerate box [p, p]
     return Interval(p, p).cart_prod(I);

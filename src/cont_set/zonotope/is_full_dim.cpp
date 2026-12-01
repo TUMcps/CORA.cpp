@@ -43,25 +43,35 @@ void aux_check_inputs(const Tensor &G, const char *operation) {
                                                          "single zonotope, not a batch")));
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::is_full_dim are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &G) {
+    check_tol(tol_arg, G.dtype(), "is_full_dim");
+    aux_check_inputs(G, "is_full_dim");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool Zonotope::is_full_dim(Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, G_.dtype(), "is_full_dim");
-    if (checks.on()) aux_check_inputs(G_, "is_full_dim");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, G_);
+
+    const double tol = resolve_tol(tol_arg, G_.dtype());
 
     return nr_generators() > 0 && G_.matrix_rank(tol) == dim();
 }
 
 std::pair<bool, Tensor> Zonotope::is_full_dim_subspace(Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, G_.dtype(), "is_full_dim");
-    if (checks.on()) aux_check_inputs(G_, "is_full_dim");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, G_);
+
+    const double tol = resolve_tol(tol_arg, G_.dtype());
 
     const int64_t n = dim();
     if (nr_generators() == 0) return {n == 0, G_.zeros_like({n, 0})};

@@ -26,20 +26,33 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Fullspace::contains are wrong.
+void aux_check_inputs(const Tol &tol, const ContSet &S, int64_t n) {
+    check_tol(tol, "contains");
+    if (!(S.dim() == n))
+        CORA_FAIL(Error::dimension_mismatch, "contains: the sets differ in dimension, " +
+                                                 std::to_string(n) + " and " +
+                                                 std::to_string(S.dim()));
+    if (!(n > 0))
+        CORA_FAIL(Error::not_supported,
+                  std::string("contains: the containment check for R^0 is not supported"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool Fullspace::contains(const ContSet &S, Tol tol) const {
-    detail::InputChecks checks; // ---
-    static_cast<void>(resolve_tol(checks, tol, "contains"));
-    CORA_CHECK(S.dim() == n_, Error::dimension_mismatch, [&] {
-        return "contains: the sets differ in dimension, " + std::to_string(n_) + " and " +
-               std::to_string(S.dim());
-    });
-    CORA_CHECK(n_ > 0, Error::not_supported, [] {
-        return std::string("contains: the containment check for R^0 is not supported");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol, S, n_);
 
     return true;
 }

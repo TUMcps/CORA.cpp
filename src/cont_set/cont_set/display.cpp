@@ -32,9 +32,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::string ContSet::display() const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     checks.hand_over();
-    // end of input checks ---
 
     return display_impl();
 }

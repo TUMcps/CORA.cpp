@@ -28,17 +28,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::corners are wrong.
+void aux_check_inputs(int64_t m) {
+    if (!(m <= 30))
+        CORA_FAIL(Error::not_supported, "corners: " + std::to_string(m) + " generators give 2^" +
+                                            std::to_string(m) +
+                                            " corners, at most 30 generators are supported");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::corners() const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const int64_t m = nr_generators();
-    CORA_CHECK(m <= 30, Error::not_supported, [&] {
-        return "corners: " + std::to_string(m) + " generators give 2^" + std::to_string(m) +
-               " corners, at most 30 generators are supported";
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(m);
 
     // sign j of corner k is bit j of k; the corners as rows s' G + c' (..., 2^m, n)
     const int64_t count = int64_t{1} << m;

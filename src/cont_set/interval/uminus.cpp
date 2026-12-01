@@ -29,8 +29,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::uminus() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return with(-sup_, -inf_);
 }

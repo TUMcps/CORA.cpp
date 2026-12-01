@@ -60,24 +60,31 @@ std::pair<ZonoBundle, ZonoBundle> aux_split_dim(const ZonoBundle &bundle, const 
             bundle.intersect(Interval(upper_start, upper))};
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ZonoBundle::split are wrong.
+void aux_check_inputs(const ZonoBundle &self, int64_t N) {
+    priv_check_coordinate(N, self.dim(), "split");
+    aux_check_inputs(self);
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 std::pair<ZonoBundle, ZonoBundle> ZonoBundle::split(int64_t N) const {
-    detail::InputChecks checks; // ---
-    if (checks.on()) priv_check_coordinate(N, dim(), "split");
-    if (checks.on()) aux_check_inputs(*this);
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, N);
 
     return aux_split_dim(*this, interval(), N);
 }
 
 std::vector<std::pair<ZonoBundle, ZonoBundle>> ZonoBundle::split() const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_inputs(*this);
-    // end of input checks ---
 
     std::vector<std::pair<ZonoBundle, ZonoBundle>> pieces;
     pieces.reserve(static_cast<std::size_t>(dim()));

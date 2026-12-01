@@ -49,28 +49,37 @@ PolyZonotope aux_tidy(const PolyZonotope &S) {
         {S.center(), S.generators(), S.independent_generators(), S.exponents(), S.ids()});
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::polynomial_map are wrong.
+void aux_check_inputs(const Tensor &coeff, const Exponents &E, int64_t n) {
+    if (!(coeff.ndim() == 2 && coeff.shape()[1] == int64_t(E.size())))
+        CORA_FAIL(Error::wrong_value, "polynomial_map: coeff must have one column per term (" +
+                                          std::to_string(E.size()) + "), got " +
+                                          shape_text(coeff.shape()));
+    for (const std::vector<int> &term : E) {
+        if (!(int64_t(term.size()) == n))
+            CORA_FAIL(Error::wrong_value,
+                      "polynomial_map: every term needs one exponent per coordinate (" +
+                          std::to_string(n) + ")");
+        if (!(std::all_of(term.begin(), term.end(), [](int e) { return e >= 0; })))
+            CORA_FAIL(Error::wrong_value,
+                      std::string("polynomial_map: the exponents must be nonnegative"));
+    }
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::polynomial_map(const Tensor &coeff, const Exponents &E) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const int64_t n = dim();
-    CORA_CHECK(coeff.ndim() == 2 && coeff.shape()[1] == int64_t(E.size()), Error::wrong_value, [&] {
-        return "polynomial_map: coeff must have one column per term (" + std::to_string(E.size()) +
-               "), got " + shape_text(coeff.shape());
-    });
-    for (const std::vector<int> &term : E) {
-        CORA_CHECK(int64_t(term.size()) == n, Error::wrong_value, [&] {
-            return "polynomial_map: every term needs one exponent per coordinate (" +
-                   std::to_string(n) + ")";
-        });
-        CORA_CHECK(std::all_of(term.begin(), term.end(), [](int e) { return e >= 0; }),
-                   Error::wrong_value,
-                   [] { return std::string("polynomial_map: the exponents must be nonnegative"); });
-    }
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(coeff, E, n);
 
     const int64_t m = coeff.shape()[0];
     const PolyZonotope D = priv_absorb_rounding(*this);

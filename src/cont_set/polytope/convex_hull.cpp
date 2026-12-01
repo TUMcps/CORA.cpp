@@ -109,6 +109,16 @@ void aux_check_inputs(const Polytope &P, int64_t n2) {
                                              std::to_string(n2));
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::convex_hull are wrong.
+void aux_check_inputs(const Polytope &self, const Tensor &p) {
+    const bool point = p.defined() && p.ndim() == 1 && p.size(-1) == self.dim();
+    if (!(point))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "convex_hull: the point must be a vector (" + std::to_string(self.dim()) + ")");
+}
+
 } // namespace
 
 
@@ -118,9 +128,9 @@ void aux_check_inputs(const Polytope &P, int64_t n2) {
 
 Polytope Polytope::convex_hull(const Polytope &P2) const {
     // the vertices of a polytope are found when the hull needs them
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, P2.dim());
-    // end of input checks ---
 
     Operand S{priv_polytope_is_empty(P2), priv_is_fullspace(P2), P2,
               [&] { return priv_polytope_vertices(P2); },
@@ -130,9 +140,9 @@ Polytope Polytope::convex_hull(const Polytope &P2) const {
 
 Polytope Polytope::convex_hull(const Interval &I) const {
     // the corners of a box are its vertices
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I.dim());
-    // end of input checks ---
 
     Operand S{I.is_empty(), aux_interval_fullspace(I), priv_polytope_of_interval(I),
               [&] { return aux_corners(I); }, std::nullopt};
@@ -140,12 +150,9 @@ Polytope Polytope::convex_hull(const Interval &I) const {
 }
 
 Polytope Polytope::convex_hull(const Tensor &p) const {
-    detail::InputChecks checks; // ---
-    const bool point = p.defined() && p.ndim() == 1 && p.size(-1) == dim();
-    CORA_CHECK(point, Error::dimension_mismatch, [&] {
-        return "convex_hull: the point must be a vector (" + std::to_string(dim()) + ")";
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, p);
 
     // a point is the polytope of one vertex, the row (1, n)
     const Tensor row = p.expand_dims(0);

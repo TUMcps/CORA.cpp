@@ -69,6 +69,14 @@ std::string aux_check_inputs(const std::vector<Expr> &eq, int64_t n, std::size_t
     return "";
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LevelSet::LevelSet are wrong.
+void aux_check_inputs(const std::vector<Expr> &eq_, int64_t n, const std::vector<CompOp> &ops_) {
+    const std::string why = aux_check_inputs(eq_, n, ops_.size());
+    if (!(why.empty())) CORA_FAIL(Error::wrong_input_in_constructor, "LevelSet: " + why);
+}
+
 } // namespace
 
 
@@ -76,10 +84,9 @@ std::string aux_check_inputs(const std::vector<Expr> &eq, int64_t n, std::size_t
 
 LevelSet::LevelSet(std::vector<Expr> eq, int64_t n, std::vector<CompOp> ops)
     : DimensionSet(kClassId, n), eq_(std::move(eq)), ops_(std::move(ops)) {
-    detail::InputChecks checks; // ---
-    const std::string why = aux_check_inputs(eq_, n, ops_.size());
-    CORA_CHECK(why.empty(), Error::wrong_input_in_constructor, [&] { return "LevelSet: " + why; });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(eq_, n, ops_);
 
     // d f_i / d x_j for every pair
     for (const Expr &f : eq_) {

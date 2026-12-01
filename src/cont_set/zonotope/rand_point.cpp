@@ -62,9 +62,9 @@ Tensor aux_factors(const Tensor &like, const Tensor &G, int64_t N, Rng &rng, boo
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::rand_point(int64_t N, Rng &rng, const std::string &type) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) priv_check_rand_point(N, type);
-    // end of input checks ---
 
     return rand_point_impl(N, rng, type);
 }

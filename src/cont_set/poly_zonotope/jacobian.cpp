@@ -34,21 +34,39 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if an identifier to differentiate by is not in the set.
+void aux_check_inputs(const std::vector<int64_t> &id,
+                      const std::optional<std::vector<int64_t>> &ids) {
+    for (const int64_t one : ids ? *ids : id)
+        if (!(priv_find_id(id, one) >= 0))
+            CORA_FAIL(Error::wrong_value,
+                      "jacobian: the identifier " + std::to_string(one) + " is not in the set");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 std::vector<PolyZonotope>
 PolyZonotope::jacobian(const std::optional<std::vector<int64_t>> &ids) const {
-    detail::InputChecks checks; // ---
-    std::vector<int64_t> chosen = id_;
-    if (ids) chosen = *ids;
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(id_, ids);
+
+    // the identifiers to differentiate by
+    const std::vector<int64_t> chosen = ids ? *ids : id_;
+
     std::vector<PolyZonotope> out;
     out.reserve(chosen.size());
     for (const int64_t id : chosen) {
         const int64_t k = priv_find_id(id_, id);
-        CORA_CHECK(k >= 0, Error::wrong_value, [&] {
-            return "jacobian: the identifier " + std::to_string(id) + " is not in the set";
-        });
         // the multiples: E[k, i] copies of generator i, added from the last copy to the first
         std::vector<Tensor> rows;
         rows.reserve(E_.size());
@@ -64,7 +82,6 @@ PolyZonotope::jacobian(const std::optional<std::vector<int64_t>> &ids) const {
         out.emplace_back(c_.zeros_like(), G, GI_.zeros_like({0, dim()}), std::move(E), id_,
                          detail::Verbatim{});
     }
-    // end of input checks ---
 
     return out;
 }

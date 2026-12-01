@@ -107,48 +107,60 @@ ConZonotope aux_intersection(const ConZonotope &cz, const Polytope &P) {
     return out;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::intersect are wrong.
+void aux_check_inputs(const ConZonotope &self, const Polytope &P, const Tensor &c) {
+    if (!(P.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "intersect: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(P.dim()));
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("intersect: with a polytope, a single set, not a batch"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope ConZonotope::intersect(const ConZonotope &S) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
-    // end of input checks ---
 
     return aux_intersection(*this, S);
 }
 
 // a zonotope and a box enter as constrained zonotopes without constraints
 ConZonotope ConZonotope::intersect(const Zonotope &Z) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const ConZonotope S(Z);
+
     if (checks.on()) aux_check_inputs(*this, S);
-    // end of input checks ---
 
     return aux_intersection(*this, S);
 }
 
 ConZonotope ConZonotope::intersect(const Interval &I) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const ConZonotope S(I);
+
     if (checks.on()) aux_check_inputs(*this, S);
-    // end of input checks ---
 
     return aux_intersection(*this, S);
 }
 
 // a polytope: one set of its dimension
 ConZonotope ConZonotope::intersect(const Polytope &P) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(P.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "intersect: the sets differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(P.dim());
-    });
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported,
-               [] { return std::string("intersect: with a polytope, a single set, not a batch"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, P, c_);
 
     return aux_intersection(*this, P);
 }

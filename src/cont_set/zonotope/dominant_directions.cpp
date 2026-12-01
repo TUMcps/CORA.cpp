@@ -67,36 +67,51 @@ Tensor aux_volumes(const Tensor &P, const Tensor &G) {
                          volume);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::dominant_directions are wrong.
+void aux_check_inputs(int filter_length1, int filter_length2, const Tensor &G) {
+    if (!(filter_length1 >= 1 && filter_length2 >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "dominant_directions: the filter lengths must be at least 1, got " +
+                      std::to_string(filter_length1) + " and " + std::to_string(filter_length2));
+    if (!(G.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("dominant_directions: the choice of generators is made per zonotope; "
+                              "it supports a single zonotope, not a batch"));
+}
+
+/// Raises if the inputs of Zonotope::dominant_directions are wrong.
+void aux_check_late(int64_t count, int64_t n) {
+    if (!(count >= n))
+        CORA_FAIL(Error::degenerate_set, "dominant_directions: " + std::to_string(count) +
+                                             " nonzero generators span "
+                                             "fewer than the " +
+                                             std::to_string(n) + " dimensions of the zonotope");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::dominant_directions(std::optional<int> length1, std::optional<int> length2) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const int64_t n = dim();
     const int filter_length1 = length1.value_or(int(n) + 5);
     const int filter_length2 = length2.value_or(int(n) + 3);
-    CORA_CHECK(filter_length1 >= 1 && filter_length2 >= 1, Error::wrong_value, [&] {
-        return "dominant_directions: the filter lengths must be at least 1, got " +
-               std::to_string(filter_length1) + " and " + std::to_string(filter_length2);
-    });
-    CORA_CHECK(G_.ndim() == 2, Error::not_supported, [] {
-        return std::string("dominant_directions: the choice of generators is made per zonotope; "
-                           "it supports a single zonotope, not a batch");
-    });
+
+    if (checks.on()) aux_check_inputs(filter_length1, filter_length2, G_);
+
     // the choice is made on detached values; the result takes its columns from G, with gradients
     const Tensor G = aux_nonzero_generators(G_.matrix_transpose()); // CORA's columns
 
     const Tensor Gd = G.detach();
     const int64_t count = G.shape().back();
-    CORA_CHECK(count >= n, Error::degenerate_set, [&] {
-        return "dominant_directions: " + std::to_string(count) +
-               " nonzero generators span "
-               "fewer than the " +
-               std::to_string(n) + " dimensions of the zonotope";
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(count, n);
 
     // the longest generators, longest first (priv_lengthFilter)
     const int64_t keep = std::min<int64_t>(filter_length1, count);

@@ -59,16 +59,24 @@ Zonotope aux_slab(const Tensor &like, const std::vector<double> &a, double lower
         .linear_map(B);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::zono_bundle are wrong.
+void aux_check_inputs(const Tensor &c) {
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("zono_bundle: it supports a single set, not a batch"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ConZonotope::zono_bundle() const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported,
-               [] { return std::string("zono_bundle: it supports a single set, not a batch"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(c_);
 
     if (A().shape()[A().ndim() - 2] == 0) return ZonoBundle::from(Zonotope(c_, G_));
     if (priv_is_empty(priv_host_con_zonotope(*this))) return ZonoBundle::empty(dim());

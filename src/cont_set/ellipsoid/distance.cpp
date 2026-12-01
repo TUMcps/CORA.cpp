@@ -31,20 +31,35 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Ellipsoid::distance are wrong.
+void aux_check_inputs(const Ellipsoid &self, const Tensor &p, const Tensor &Q) {
+    if (!(p.defined() && is_vector(p, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch, "distance: the points must be (..., " +
+                                                 std::to_string(self.dim()) +
+                                                 "), one per row, got the shape " +
+                                                 (p.defined() ? shape_text(p.shape()) : "()"));
+    if (!(!priv_is_empty(self)))
+        CORA_FAIL(Error::empty_set, std::string("distance: the ellipsoid is empty"));
+    if (!(Q.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("distance: it supports a single ellipsoid, not a batch"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor Ellipsoid::distance(const Tensor &p) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(p.defined() && is_vector(p, dim()), Error::dimension_mismatch, [&] {
-        return "distance: the points must be (..., " + std::to_string(dim()) +
-               "), one per row, got the shape " + (p.defined() ? shape_text(p.shape()) : "()");
-    });
-    CORA_CHECK(!priv_is_empty(*this), Error::empty_set,
-               [] { return std::string("distance: the ellipsoid is empty"); });
-    CORA_CHECK(Q_.ndim() == 2, Error::not_supported,
-               [] { return std::string("distance: it supports a single ellipsoid, not a batch"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, p, Q_);
 
     // in the basis of Q, the squared deviations weigh 1 / s_i, or 1 / tol where s_i counts as 0
     const std::array<Tensor, 3> usv = Q_.svd();

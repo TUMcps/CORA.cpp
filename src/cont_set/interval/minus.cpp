@@ -46,35 +46,52 @@ std::string aux_message(const Tensor &v) {
            shape_text(v.shape());
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::minus are wrong.
+void aux_check_inputs(const Interval &self, const Interval &I2) {
+    if (!(I2.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "minus: the intervals differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(I2.dim()));
+}
+
+/// Raises if the inputs of Interval::minus are wrong.
+void aux_check_inputs(const Interval &self, const Tensor &v) {
+    if (!(aux_fits(v, self))) CORA_FAIL(Error::dimension_mismatch, aux_message(v));
+}
+
+/// Raises if the inputs of Interval::minus are wrong.
+void aux_check_inputs(const Tensor &v, const Interval &I) {
+    if (!(aux_fits(v, I))) CORA_FAIL(Error::dimension_mismatch, aux_message(v));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::minus(const Interval &I2) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(I2.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "minus: the intervals differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(I2.dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, I2);
 
     return {inf_ - I2.sup(), sup_ - I2.inf(), std::max(elem_rank_, I2.elem_rank_),
             empty_.either(I2.empty_)};
 }
 
 Interval Interval::minus(const Tensor &v) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(aux_fits(v, *this), Error::dimension_mismatch, [&] { return aux_message(v); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, v);
 
     return with(inf_ - v, sup_ - v);
 }
 
 Interval Interval::minus(const Tensor &v, const Interval &I) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(aux_fits(v, I), Error::dimension_mismatch, [&] { return aux_message(v); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(v, I);
 
     return I.with(v - I.sup(), v - I.inf());
 }

@@ -39,16 +39,38 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Taylm::constant are wrong.
+void aux_check_inputs(int64_t vars) {
+    if (!(vars >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("Taylm::constant: the number of variables must be nonnegative"));
+}
+
+/// Raises if the inputs of Taylm::from_range are wrong.
+void aux_check_inputs(double lo, double hi) {
+    if (!(lo <= hi))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("Taylm::from_range: the lower bound must not exceed the upper one"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Taylm Taylm::constant(double c, int64_t vars, int max_order) {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     priv_check_order(max_order, "Taylm::constant");
-    CORA_CHECK(vars >= 0, Error::wrong_value, [] {
-        return std::string("Taylm::constant: the number of variables must be nonnegative");
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(vars);
 
     Taylm t(vars, max_order);
     if (c != 0.0) t.terms_[Monomial(std::size_t(vars), 0)] = c;
@@ -56,11 +78,9 @@ Taylm Taylm::constant(double c, int64_t vars, int max_order) {
 }
 
 Taylm Taylm::from_range(double lo, double hi, int64_t vars, int max_order) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(lo <= hi, Error::wrong_value, [] {
-        return std::string("Taylm::from_range: the lower bound must not exceed the upper one");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(lo, hi);
 
     // the midpoint is exact, the half-width is the remainder
     Taylm t = constant(0.5 * (lo + hi), vars, max_order);

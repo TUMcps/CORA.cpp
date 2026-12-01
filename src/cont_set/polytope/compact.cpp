@@ -76,6 +76,21 @@ bool aux_apply(const std::string &method, HostH &H, double tol) {
     CORA_FAIL(Error::wrong_value, "compact: unknown method '" + method + "'");
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the method is unknown, the tolerance is negative, or "V" asks for vertices the
+/// polytope does not have.
+void aux_check_inputs(const std::string &method, const Tol &tol, const Tensor &like, bool v_rep) {
+    check_tol(tol, like.dtype(), "compact");
+    if (!(std::find(std::begin(kMethods), std::end(kMethods), method) != std::end(kMethods)))
+        CORA_FAIL(Error::wrong_value, "compact: the method must be 'all', 'A', 'Ae', 'aligned', "
+                                      "'zeros', 'AtoAe' or 'V', got '" +
+                                          method + "'");
+    if (!(method != "V" || v_rep))
+        CORA_FAIL(Error::not_supported,
+                  std::string("compact: the vertex representation is not provided"));
+}
+
 } // namespace
 
 
@@ -84,19 +99,16 @@ bool aux_apply(const std::string &method, HostH &H, double tol) {
 // The compaction ----------------------------------------------------------------------------------
 
 Polytope Polytope::compact(const std::optional<std::string> &method_arg, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     const std::string method = method_arg.value_or("all");
-    const double tol = resolve_tol(checks, tol_arg, (is_h_rep() ? A_ : V_).dtype(), "compact");
-    CORA_CHECK(std::find(std::begin(kMethods), std::end(kMethods), method) != std::end(kMethods),
-               Error::wrong_value, [&] {
-                   return "compact: the method must be 'all', 'A', 'Ae', 'aligned', 'zeros', "
-                          "'AtoAe' or 'V', got '" +
-                          method + "'";
-               });
+    const Tensor &like = is_h_rep() ? A_ : V_;
+    if (checks.on()) aux_check_inputs(method, tol_arg, like, is_v_rep());
+
+    const double tol = resolve_tol(tol_arg, like.dtype());
+
+    // the vertices: the extreme ones
     if (method == "V") {
-        CORA_CHECK(is_v_rep(), Error::not_supported, [] {
-            return std::string("compact: the vertex representation is not provided");
-        });
         const Rows points = priv_host_points(V_);
         Polytope out = *this;
         if (points.size() <= 1) return out;
@@ -105,7 +117,6 @@ Polytope Polytope::compact(const std::optional<std::string> &method_arg, Tol tol
                             : V_.take(priv_extreme_points(points), -2);
         return out;
     }
-    // end of input checks ---
 
     const int64_t n = dim();
     HostH H = priv_host_h(constraints());

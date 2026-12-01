@@ -30,17 +30,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ContSet::enclose are wrong.
+void aux_check_inputs(const ContSet &self, const ContSet &S2) {
+    if (!(S2.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "enclose: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S2.dim()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Set ContSet::enclose(const ContSet &S2) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(S2.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "enclose: the sets differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(S2.dim());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S2);
+
     checks.hand_over();
-    // end of input checks ---
 
     return enclose_impl(S2);
 }

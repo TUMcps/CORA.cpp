@@ -32,8 +32,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Ellipsoid::generators() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     if (priv_is_empty(*this)) return q_.zeros_like({0, dim()});
     return priv_generator_columns(Q_).matrix_transpose();

@@ -29,8 +29,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 double EmptySet::volume() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return 0.0;
 }

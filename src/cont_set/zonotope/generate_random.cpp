@@ -65,6 +65,33 @@ std::vector<double> aux_generators(int64_t n, int64_t m, const std::string &dist
     return G;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::generate_random are wrong.
+void aux_check_inputs(const std::optional<int64_t> &dimension,
+                      const std::optional<int64_t> &nr_generators,
+                      const std::string &distribution) {
+    if (!(!dimension || *dimension >= 1))
+        CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be at least 1, got " +
+                                          std::to_string(*dimension));
+    if (!(!nr_generators || *nr_generators >= 0))
+        CORA_FAIL(Error::wrong_value, "generate_random: nr_generators must be nonnegative, got " +
+                                          std::to_string(*nr_generators));
+    if (!(distribution == "uniform" || distribution == "exp" || distribution == "gamma"))
+        CORA_FAIL(Error::wrong_value,
+                  "generate_random: the distribution must be 'uniform', 'exp' or "
+                  "'gamma', got '" +
+                      distribution + "'");
+}
+
+/// Raises if the inputs of Zonotope::generate_random are wrong.
+void aux_check_late(const std::optional<Tensor> &center, const Shape &vector, int64_t n) {
+    if (!(!center || center->shape() == vector))
+        CORA_FAIL(Error::wrong_value,
+                  "generate_random: the center must be a vector of the dimension " +
+                      std::to_string(n));
+}
+
 } // namespace
 
 
@@ -74,21 +101,10 @@ CORA_FROM_NUMBERS Zonotope Zonotope::generate_random(Rng &rng, std::optional<int
                                                      const std::optional<Tensor> &center,
                                                      std::optional<int64_t> nr_generators,
                                                      const std::string &distribution) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(!dimension || *dimension >= 1, Error::wrong_value, [&] {
-        return "generate_random: the dimension must be at least 1, got " +
-               std::to_string(*dimension);
-    });
-    CORA_CHECK(!nr_generators || *nr_generators >= 0, Error::wrong_value, [&] {
-        return "generate_random: nr_generators must be nonnegative, got " +
-               std::to_string(*nr_generators);
-    });
-    CORA_CHECK(distribution == "uniform" || distribution == "exp" || distribution == "gamma",
-               Error::wrong_value, [&] {
-                   return "generate_random: the distribution must be 'uniform', 'exp' or "
-                          "'gamma', got '" +
-                          distribution + "'";
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(dimension, nr_generators, distribution);
+
     // the dimension: given, else that of the center, else random
     int64_t n = 0;
     if (dimension)
@@ -98,10 +114,8 @@ CORA_FROM_NUMBERS Zonotope Zonotope::generate_random(Rng &rng, std::optional<int
     else
         n = priv_random_dimension(rng);
     const Shape vector{n};
-    CORA_CHECK(!center || center->shape() == vector, Error::wrong_value, [&] {
-        return "generate_random: the center must be a vector of the dimension " + std::to_string(n);
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(center, vector, n);
 
     const int64_t m = nr_generators ? *nr_generators : 2 * n;
     std::vector<double> c(n);

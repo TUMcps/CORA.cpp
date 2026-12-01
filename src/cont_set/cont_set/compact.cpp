@@ -35,21 +35,36 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ContSet::compact are wrong.
+void aux_check_inputs(const std::optional<std::vector<std::string>> &compact_methods_impl,
+                      const Tol &tol, const std::optional<std::string> &method) {
+    if (const auto methods = compact_methods_impl) {
+        check_tol(tol, "compact"); // the check of tol
+        const bool known =
+            !method || std::find(methods->begin(), methods->end(), *method) != methods->end();
+        if (!(known))
+            CORA_FAIL(Error::wrong_value,
+                      "compact: the method '" + *method + "' is not one of the class's");
+    }
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Set ContSet::compact(const std::optional<std::string> &method, Tol tol) const {
-    detail::InputChecks checks; // ---
-    if (const auto methods = compact_methods_impl()) {
-        resolve_tol(checks, tol, "compact"); // the check of tol
-        const bool known =
-            !method || std::find(methods->begin(), methods->end(), *method) != methods->end();
-        CORA_CHECK(known, Error::wrong_value, [&] {
-            return "compact: the method '" + *method + "' is not one of the class's";
-        });
-    }
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(compact_methods_impl(), tol, method);
+
     checks.hand_over();
-    // end of input checks ---
 
     return compact_impl(method, tol);
 }

@@ -31,8 +31,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::no_indep() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return {c_, G_, GI_.zeros_like({0, dim()}), E_, id_, detail::Verbatim{}};
 }

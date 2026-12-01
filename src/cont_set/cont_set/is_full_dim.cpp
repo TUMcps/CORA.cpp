@@ -27,14 +27,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ContSet::is_full_dim are wrong.
+void aux_check_inputs(const Tol &tol, const Tensor &center_impl) {
+    check_tol(tol, center_impl.dtype(), "is_full_dim");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool ContSet::is_full_dim(Tol tol) const {
-    detail::InputChecks checks; // ---
-    static_cast<void>(resolve_tol(checks, tol, center_impl().dtype(), "is_full_dim"));
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol, center_impl());
+
     checks.hand_over();
-    // end of input checks ---
 
     return is_full_dim_impl(tol);
 }

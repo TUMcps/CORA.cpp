@@ -30,8 +30,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Fullspace EmptySet::complement() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return Fullspace(n_);
 }

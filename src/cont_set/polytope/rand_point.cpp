@@ -135,6 +135,34 @@ Tensor aux_matrix(const Tensor &like, int64_t n, const Rows &points) {
     return priv_points_tensor(like, n, points);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the number of points is not positive, the type is unknown or not ported, or the
+/// polytope is a batch.
+void aux_check_inputs(int64_t N, const std::string &type, const Tensor &like) {
+    // the count and the type are checked before the set is read
+    if (!(N >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "rand_point: the number of points must be a positive integer, got " +
+                      std::to_string(N));
+    if (!(type == "standard" || type == "extreme" || type == "uniform:hitAndRun" ||
+          type == "uniform" || type == "uniform:billiardWalk" || type == "uniform:ballWalk"))
+        CORA_FAIL(Error::no_specific_alg, "rand_point: no algorithm '" + type + "' for a polytope");
+    if (!(type == "standard" || type == "extreme" || type == "uniform:hitAndRun"))
+        CORA_FAIL(Error::not_supported,
+                  "rand_point: the walk '" + type + "' is not ported; use uniform:hitAndRun");
+    if (!(like.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("rand_point: it supports a single polytope, not a batch"));
+}
+
+/// Raises if the hit-and-run walk has no bounded polytope with an interior.
+void aux_check_walk(bool full_dim, bool bounded) {
+    if (!(full_dim && bounded))
+        CORA_FAIL(Error::special_error,
+                  std::string("The hit-and-run walk needs a bounded polytope with an interior."));
+}
+
 } // namespace
 
 
@@ -145,25 +173,11 @@ Tensor Polytope::rand_point_impl(int64_t N, Rng &rng) const {
 }
 
 Tensor Polytope::rand_point(int64_t N, Rng &rng, const std::string &type) const {
-    detail::InputChecks checks; // ---
-    // the count and the type are checked before the set is read
-    CORA_CHECK(N >= 1, Error::wrong_value, [&] {
-        return "rand_point: the number of points must be a positive integer, got " +
-               std::to_string(N);
-    });
-    CORA_CHECK(type == "standard" || type == "extreme" || type == "uniform:hitAndRun" ||
-                   type == "uniform" || type == "uniform:billiardWalk" ||
-                   type == "uniform:ballWalk",
-               Error::no_specific_alg,
-               [&] { return "rand_point: no algorithm '" + type + "' for a polytope"; });
-    CORA_CHECK(
-        type == "standard" || type == "extreme" || type == "uniform:hitAndRun",
-        Error::not_supported,
-        [&] { return "rand_point: the walk '" + type + "' is not ported; use uniform:hitAndRun"; });
+    // check inputs
+    InputChecks checks;
     const Tensor &like = is_h_rep() ? A_ : V_;
-    CORA_CHECK(like.ndim() == 2, Error::not_supported, [] {
-        return std::string("rand_point: it supports a single polytope, not a batch");
-    });
+    if (checks.on()) aux_check_inputs(N, type, like);
+
     const int64_t n = dim();
     // R^n: Gaussian points; the empty set: none
     if (priv_is_fullspace(*this)) {
@@ -179,12 +193,9 @@ Tensor Polytope::rand_point(int64_t N, Rng &rng, const std::string &type) const 
     if (host.vertex_form) host.vertices = priv_polytope_vertices(*this);
     const bool bounded = priv_polytope_is_bounded(*this);
     if (type == "uniform:hitAndRun") {
-        CORA_CHECK(is_full_dim() && bounded, Error::special_error, [] {
-            return std::string("The hit-and-run walk needs a bounded polytope with an interior.");
-        });
+        if (checks.on()) aux_check_walk(is_full_dim(), bounded);
         return aux_matrix(like, n, aux_hit_and_run(host, N, rng));
     }
-    // end of input checks ---
 
     Rows points;
     for (int64_t k = 0; k < N; ++k)

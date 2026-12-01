@@ -31,6 +31,19 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ContSet::project_high_dim are wrong.
+void aux_check_inputs(const ContSet &self, int64_t N, const std::vector<int64_t> &proj) {
+    detail::check_project_high_dim(self.dim(), N, proj);
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -61,10 +74,11 @@ void check_project_high_dim(int64_t n, int64_t N, const std::vector<int64_t> &pr
 
 
 Set ContSet::project_high_dim(int64_t N, const std::vector<int64_t> &proj) const {
-    detail::InputChecks checks; // ---
-    if (checks.on()) detail::check_project_high_dim(dim(), N, proj);
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, N, proj);
+
     checks.hand_over();
-    // end of input checks ---
 
     return project_high_dim_impl(N, proj);
 }

@@ -39,6 +39,28 @@ bool aux_ordered(const Tensor &inf, const Tensor &sup) {
     return true;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::Interval are wrong.
+void aux_check_inputs(const Tensor &inf_, const Tensor &sup_, int elem_rank_) {
+    // tensors of one shape with the element axes
+    if (!(inf_.defined() && sup_.defined()))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("Interval: the bounds must be tensors"));
+    if (!(inf_.ndim() >= elem_rank_ && inf_.shape() == sup_.shape()))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("Interval: the bounds must be ") +
+                      (elem_rank_ == 1 ? "vectors (..., n)" : "matrices (..., r, c)") +
+                      " of one shape, got " + shape_text(inf_.shape()) + " and " +
+                      shape_text(sup_.shape()));
+    // the bounds must be ordered
+    if (!(aux_ordered(inf_, sup_)))
+        CORA_FAIL(
+            Error::wrong_input_in_constructor,
+            std::string(
+                "Interval: the lower bound exceeds the upper one somewhere; give inf <= sup"));
+}
+
 } // namespace
 
 
@@ -53,23 +75,9 @@ Interval Interval::matrix(Tensor inf, Tensor sup) {
 Interval::Interval(Tensor inf, Tensor sup, int elem_rank, EmptyMask empty)
     : ContSet(kClassId, std::move(empty)), inf_(std::move(inf)), sup_(std::move(sup)),
       elem_rank_(elem_rank) {
-    detail::InputChecks checks; // ---
-    // tensors of one shape with the element axes
-    CORA_CHECK(inf_.defined() && sup_.defined(), Error::wrong_input_in_constructor,
-               [] { return std::string("Interval: the bounds must be tensors"); });
-    CORA_CHECK(inf_.ndim() >= elem_rank_ && inf_.shape() == sup_.shape(),
-               Error::wrong_input_in_constructor, [&] {
-                   return std::string("Interval: the bounds must be ") +
-                          (elem_rank_ == 1 ? "vectors (..., n)" : "matrices (..., r, c)") +
-                          " of one shape, got " + shape_text(inf_.shape()) + " and " +
-                          shape_text(sup_.shape());
-               });
-    // the bounds must be ordered
-    CORA_CHECK(aux_ordered(inf_, sup_), Error::wrong_input_in_constructor, [] {
-        return std::string(
-            "Interval: the lower bound exceeds the upper one somewhere; give inf <= sup");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(inf_, sup_, elem_rank_);
 }
 
 } // namespace cora

@@ -30,8 +30,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Interval::half_width() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return (sup_ - inf_) * 0.5;
 }

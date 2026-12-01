@@ -32,8 +32,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::sign() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return with(inf_.sign(), sup_.sign());
 }

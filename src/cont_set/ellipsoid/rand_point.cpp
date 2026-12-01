@@ -33,21 +33,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Ellipsoid::rand_point are wrong.
+void aux_check_inputs(int64_t N, const std::string &type) {
+    // the count and the type are checked here, the sampling is rand_point_impl
+    if (!(N >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "rand_point: the number of points must be nonnegative, got " + std::to_string(N));
+    if (!(type == "standard" || type == "uniform" || type == "extreme"))
+        CORA_FAIL(Error::no_specific_alg, "rand_point: unknown type '" + type +
+                                              "'; use \"standard\", \"uniform\" or \"extreme\"");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor Ellipsoid::rand_point(int64_t N, Rng &rng, const std::string &type) const {
-    detail::InputChecks checks; // ---
-    // the count and the type are checked here, the sampling is rand_point_impl
-    CORA_CHECK(N >= 0, Error::wrong_value, [&] {
-        return "rand_point: the number of points must be nonnegative, got " + std::to_string(N);
-    });
-    CORA_CHECK(type == "standard" || type == "uniform" || type == "extreme", Error::no_specific_alg,
-               [&] {
-                   return "rand_point: unknown type '" + type +
-                          "'; use \"standard\", \"uniform\" or \"extreme\"";
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(N, type);
 
     return rand_point_impl(N, rng, type);
 }

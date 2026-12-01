@@ -31,8 +31,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope ZonoBundle::con_zonotope() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     ConZonotope cz(Z_.front());
     for (std::size_t i = 1; i < Z_.size(); ++i) cz = cz.intersect(Z_[i]);

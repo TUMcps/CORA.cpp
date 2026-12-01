@@ -31,16 +31,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::lift are wrong.
+void aux_check_inputs(int64_t elem_rank) {
+    // lift_plan fails checks on or off: the generic checks do not see the permutation
+    if (!(elem_rank == 1))
+        CORA_FAIL(Error::not_supported, std::string("lift: not for a matrix zonotope"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::lift(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const detail::LiftPlan plan = detail::lift_plan(dim(), N, dims);
-    // lift_plan fails checks on or off: the generic checks do not see the permutation
-    CORA_CHECK(elem_rank_ == 1, Error::not_supported,
-               [] { return std::string("lift: not for a matrix zonotope"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(elem_rank_);
 
     return {c_.take(plan.source, -1), G_.take(plan.source, -1)};
 }

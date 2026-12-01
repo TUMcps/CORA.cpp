@@ -45,22 +45,31 @@ ConPolyZono aux_take(const ConPolyZono &S, const std::vector<int64_t> &idx) {
             S.constraints()};
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConPolyZono::lift are wrong.
+void aux_check_inputs(bool perm) {
+    if (!(perm))
+        CORA_FAIL(Error::not_supported,
+                  std::string("lift: only a permutation of the coordinates (N = n), as CORALean's "
+                              "reindex"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::lift(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     std::vector<int64_t> sorted = dims;
     std::sort(sorted.begin(), sorted.end());
     bool perm = N == dim() && int64_t(dims.size()) == N;
     for (int64_t i = 0; perm && i < N; ++i) perm = sorted[std::size_t(i)] == i;
-    CORA_CHECK(perm, Error::not_supported, [] {
-        return std::string("lift: only a permutation of the coordinates (N = n), as CORALean's "
-                           "reindex");
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(perm);
 
     // the inverse permutation: position dims[i] reads state i
     std::vector<int64_t> inv(dims.size());

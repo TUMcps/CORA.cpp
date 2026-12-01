@@ -98,6 +98,31 @@ void aux_check_method(const ConZonotope &cz, const Tensor &C, const std::string 
                                    "single set, not a batch")));
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::intersect_strip are wrong.
+void aux_check_inputs(const ConZonotope &self, const Tensor &C, const Tensor &phi, const Tensor &y,
+                      const std::string &method) {
+    priv_check_strip(self.dim(), C, phi, y, "intersect_strip");
+    aux_check_method(self, C, method, "intersect_strip");
+}
+
+/// Raises if the inputs of ConZonotope::intersect_strip are wrong.
+void aux_check_inputs(const ConZonotope &self, const Tensor &C, const Tensor &phi, const Tensor &y,
+                      const Tensor &lambda) {
+    // a given gain: any matrix of the right size gives an enclosure
+    priv_check_strip(self.dim(), C, phi, y, "intersect_strip");
+    priv_check_gain(self.dim(), C, lambda, "intersect_strip");
+}
+
+/// Raises if the inputs of ConZonotope::intersect_strip are wrong.
+void aux_check_inputs(const ConZonotope &self, const Tensor &C, const Tensor &phi, const Tensor &y,
+                      const ConZonotope::StripObserver &aux) {
+    // the gain of "wang-FRad" from the observer's matrices
+    priv_check_strip(self.dim(), C, phi, y, "intersect_strip");
+    priv_check_observer(self.dim(), aux, "intersect_strip");
+}
+
 } // namespace
 
 
@@ -105,10 +130,9 @@ void aux_check_method(const ConZonotope &cz, const Tensor &C, const std::string 
 
 ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                                          const std::string &method) const {
-    detail::InputChecks checks; // ---
-    if (checks.on()) priv_check_strip(dim(), C, phi, y, "intersect_strip");
-    if (checks.on()) aux_check_method(*this, C, method, "intersect_strip");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, C, phi, y, method);
 
     const Zonotope Z = Zonotope(c_, G_).intersect_strip(C, phi, y, method);
     // CORA's 'bravo' returns the zonotope around the strip, without the constraints
@@ -118,11 +142,9 @@ ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, con
 
 ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                                          const Tensor &lambda) const {
-    detail::InputChecks checks; // ---
-    // a given gain: any matrix of the right size gives an enclosure
-    if (checks.on()) priv_check_strip(dim(), C, phi, y, "intersect_strip");
-    if (checks.on()) priv_check_gain(dim(), C, lambda, "intersect_strip");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, C, phi, y, lambda);
 
     // CORALean's order: c + L (y - C c), G - L (C G) and L diag(phi), not (I - L C) G
     const Zonotope image = Zonotope(c_, G_).linear_map(C);
@@ -137,11 +159,9 @@ ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, con
 
 ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                                          const StripObserver &aux) const {
-    detail::InputChecks checks; // ---
-    // the gain of "wang-FRad" from the observer's matrices
-    if (checks.on()) priv_check_strip(dim(), C, phi, y, "intersect_strip");
-    if (checks.on()) priv_check_observer(dim(), aux, "intersect_strip");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, C, phi, y, aux);
 
     return aux_with_strips(*this, Zonotope(c_, G_).intersect_strip(C, phi, y, aux), C, phi, y);
 }

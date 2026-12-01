@@ -29,18 +29,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::minus are wrong.
+void aux_check_inputs(const Polytope &self, const Tensor &v) {
+    // the checks of plus are off inside (&self) entry
+    if (!(v.defined() && is_vector(v, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "minus: the point must be a vector (..., " + std::to_string(self.dim()) +
+                      "), got the shape " +
+                      (v.defined() ? shape_text(v.shape()) : std::string("()")));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 // shifting by -v is adding the negated vector: the same numbers as subtracting
 Polytope Polytope::minus(const Tensor &v) const {
-    detail::InputChecks checks; // ---
-    // the checks of plus are off inside this entry
-    CORA_CHECK(v.defined() && is_vector(v, dim()), Error::dimension_mismatch, [&] {
-        return "minus: the point must be a vector (..., " + std::to_string(dim()) +
-               "), got the shape " + (v.defined() ? shape_text(v.shape()) : std::string("()"));
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, v);
 
     return plus(-v);
 }

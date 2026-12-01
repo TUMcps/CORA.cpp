@@ -29,20 +29,41 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polygon::from are wrong.
+void aux_check_inputs(const ContSet &S) {
+    if (!(S.dim() == 2))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "from: a polygon is two-dimensional, the set has dimension " +
+                      std::to_string(S.dim()));
+}
+
+/// Raises if the inputs of Polygon::from are wrong.
+void aux_check_late(const std::vector<Outline> &outlines) {
+    if (!(outlines.size() <= 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("from: the set must be a single set, not a batch"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Polygon Polygon::from(const ContSet &S) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(S.dim() == 2, Error::dimension_mismatch, [&] {
-        return "from: a polygon is two-dimensional, the set has dimension " +
-               std::to_string(S.dim());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(S);
+
     if (S.class_id() == kClassId) return static_cast<const Polygon &>(S);
     const std::vector<Outline> outlines = S.vertices();
-    CORA_CHECK(outlines.size() <= 1, Error::not_supported,
-               [] { return std::string("from: the set must be a single set, not a batch"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(outlines);
 
     // the outline as a boundary
     const Tensor like = S.interval().inf().zeros_like({0, 2});

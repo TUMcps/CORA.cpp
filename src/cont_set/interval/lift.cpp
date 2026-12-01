@@ -32,13 +32,26 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::lift are wrong.
+void aux_check_inputs(const Interval &self, int64_t N, const std::vector<int64_t> &dims) {
+    detail::check_project_high_dim(self.dim(), N, dims, "lift");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::lift(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::InputChecks checks; // ---
-    if (checks.on()) detail::check_project_high_dim(dim(), N, dims, "lift");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, N, dims);
 
     if (is_empty())
         CORA_FAIL(Error::not_supported, "lift: the operation is not supported for empty intervals");

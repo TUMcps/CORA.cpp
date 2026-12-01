@@ -31,15 +31,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::prod are wrong.
+void aux_check_inputs(int along) {
+    if (!(along == 1 || along == 2))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("prod: the second argument must be either 1 or 2"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::prod(std::optional<int> dim) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const int along = dim.value_or(this->dim(1) == 1 ? 2 : 1);
-    CORA_CHECK(along == 1 || along == 2, Error::wrong_value,
-               [] { return std::string("prod: the second argument must be either 1 or 2"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(along);
 
     // columns are rows of the transpose
     const Tensor a = along == 1 ? inf_matrix() : inf_matrix().matrix_transpose();

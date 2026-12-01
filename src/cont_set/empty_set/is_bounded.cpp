@@ -29,8 +29,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool EmptySet::is_bounded() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return true;
 }

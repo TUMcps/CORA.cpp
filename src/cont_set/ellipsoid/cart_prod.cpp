@@ -108,6 +108,21 @@ Interval aux_boxes(const Ellipsoid &E1, const Ellipsoid &E2) {
     return {Tensor::concat({I1.inf(), I2.inf()}, -1), Tensor::concat({I1.sup(), I2.sup()}, -1)};
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Ellipsoid::cart_prod are wrong.
+void aux_check_inputs(const Ellipsoid &self, const std::string &method, const Ellipsoid &S) {
+    // the method and the operands are checked before the boxes are formed
+    aux_check_mode(method);
+    aux_check_operand(self, S);
+}
+
+/// Raises if the inputs of Ellipsoid::cart_prod are wrong.
+void aux_check_inputs(const std::string &method, const Tensor &p) {
+    aux_check_mode(method);
+    aux_check_point(p);
+}
+
 } // namespace
 
 
@@ -116,35 +131,35 @@ Interval aux_boxes(const Ellipsoid &E1, const Ellipsoid &E2) {
 // Entries -----------------------------------------------------------------------------------------
 
 Ellipsoid Ellipsoid::cart_prod(const Ellipsoid &S, const std::string &method) const {
-    detail::InputChecks checks; // ---
-    // the method and the operands are checked before the boxes are formed
-    if (checks.on()) aux_check_mode(method);
-    if (checks.on()) aux_check_operand(*this, S);
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, method, S);
 
     return aux_of_box(aux_boxes(*this, S));
 }
 
 Ellipsoid Ellipsoid::cart_prod(const Tensor &p, const std::string &method) const {
-    detail::InputChecks checks; // ---
-    if (checks.on()) aux_check_mode(method);
-    if (checks.on()) aux_check_point(p);
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method, p);
+
     // a point is an ellipsoid without extent
     const Ellipsoid point = aux_point(p);
+
     if (checks.on()) aux_check_operand(*this, point);
-    // end of input checks ---
 
     return aux_with_point(*this, point, false);
 }
 
 Ellipsoid Ellipsoid::cart_prod(const Tensor &p, const Ellipsoid &E, const std::string &method) {
-    detail::InputChecks checks; // ---
-    if (checks.on()) aux_check_mode(method);
-    if (checks.on()) aux_check_point(p);
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method, p);
+
     // the point comes first in the product
     const Ellipsoid point = aux_point(p);
+
     if (checks.on()) aux_check_operand(point, E);
-    // end of input checks ---
 
     return aux_with_point(E, point, true);
 }

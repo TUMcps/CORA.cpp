@@ -142,6 +142,19 @@ Taylm aux_eval(const Expr &e, const std::vector<Taylm> &x, Memo &memo) {
     return out;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Taylm::evaluate are wrong.
+void aux_check_inputs(const std::vector<Taylm> &x) {
+    if (!(!x.empty()))
+        CORA_FAIL(Error::wrong_value, std::string("Taylm::evaluate: at least one model is needed"));
+    for (const Taylm &t : x)
+        if (!(t.num_vars() == x.front().num_vars()))
+            CORA_FAIL(
+                Error::dimension_mismatch,
+                std::string("Taylm::evaluate: the models must range over the same variables"));
+}
+
 } // namespace
 
 
@@ -150,14 +163,9 @@ Taylm aux_eval(const Expr &e, const std::vector<Taylm> &x, Memo &memo) {
 // The entry ---------------------------------------------------------------------------------------
 
 Taylm Taylm::evaluate(const Expr &f, const std::vector<Taylm> &x) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(!x.empty(), Error::wrong_value,
-               [] { return std::string("Taylm::evaluate: at least one model is needed"); });
-    for (const Taylm &t : x)
-        CORA_CHECK(t.num_vars() == x.front().num_vars(), Error::dimension_mismatch, [] {
-            return std::string("Taylm::evaluate: the models must range over the same variables");
-        });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(x);
 
     Memo memo;
     return aux_eval(f, x, memo);

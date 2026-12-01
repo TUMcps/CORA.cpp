@@ -30,9 +30,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::acosh() const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     priv_check_domain("acosh", *this, 1, std::numeric_limits<double>::infinity());
-    // end of input checks ---
 
     return with(inf_.acosh(), sup_.acosh());
 }

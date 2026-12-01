@@ -31,13 +31,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Capsule::isequal are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &cc) {
+    check_tol(tol_arg, cc.dtype(), "isequal");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool Capsule::isequal(const Capsule &S, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "isequal");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, cc());
+
+    const double tol = resolve_tol(tol_arg, cc().dtype());
 
     if (S.dim() != dim()) return false;
     const auto agree = [&](const Tensor &a, const Tensor &b) {

@@ -31,8 +31,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::abs() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return {c_.abs(), G_.abs(), elem_rank_};
 }

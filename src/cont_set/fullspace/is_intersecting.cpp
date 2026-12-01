@@ -30,20 +30,33 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Fullspace::is_intersecting are wrong.
+void aux_check_inputs(int64_t n, const ContSet &S, const Tol &tol) {
+    if (!(n > 0))
+        CORA_FAIL(Error::not_supported,
+                  std::string("is_intersecting: the intersection check of R^0 is not supported"));
+    if (!(S.dim() == n))
+        CORA_FAIL(Error::dimension_mismatch, "is_intersecting: the sets differ in dimension, " +
+                                                 std::to_string(n) + " and " +
+                                                 std::to_string(S.dim()));
+    check_tol(tol, "is_intersecting");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool Fullspace::is_intersecting(const ContSet &S, Tol tol) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(n_ > 0, Error::not_supported, [] {
-        return std::string("is_intersecting: the intersection check of R^0 is not supported");
-    });
-    CORA_CHECK(S.dim() == n_, Error::dimension_mismatch, [&] {
-        return "is_intersecting: the sets differ in dimension, " + std::to_string(n_) + " and " +
-               std::to_string(S.dim());
-    });
-    static_cast<void>(resolve_tol(checks, tol, "is_intersecting"));
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(n_, S, tol);
 
     return !priv_represents_empty(S);
 }

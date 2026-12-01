@@ -31,18 +31,33 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConPolyZono::get_subset are wrong.
+void aux_check_inputs(int64_t k, int64_t id, const Interval &val) {
+    if (!(k >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "get_subset: " + std::to_string(id) + " is not an identifier of the set");
+    if (!(!val.is_empty() && val.inf().numel() == 1))
+        CORA_FAIL(Error::wrong_value, std::string("get_subset: val must be one nonempty interval"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::get_subset(int64_t id, const Interval &val) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const int64_t k = priv_find_id(ids(), id);
-    CORA_CHECK(k >= 0, Error::wrong_value, [&] {
-        return "get_subset: " + std::to_string(id) + " is not an identifier of the set";
-    });
-    CORA_CHECK(!val.is_empty() && val.inf().numel() == 1, Error::wrong_value,
-               [] { return std::string("get_subset: val must be one nonempty interval"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(k, id, val);
 
     // the center and the radius of the box
     const double lo = val.inf().item(), hi = val.sup().item();

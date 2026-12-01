@@ -28,16 +28,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Taylm::from_interval are wrong.
+void aux_check_inputs(const Interval &I) {
+    if (!(I.is_bounded().all() && !I.is_empty() && I.elem_rank() == 1 && I.inf().ndim() == 1))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("Taylm::from_interval: the box must be one bounded box"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Taylm> Taylm::from_interval(const Interval &I, int max_order) {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     priv_check_order(max_order, "Taylm::from_interval");
-    CORA_CHECK(I.is_bounded().all() && !I.is_empty() && I.elem_rank() == 1 && I.inf().ndim() == 1,
-               Error::wrong_value,
-               [] { return std::string("Taylm::from_interval: the box must be one bounded box"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(I);
 
     // one variable per coordinate of the box
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();

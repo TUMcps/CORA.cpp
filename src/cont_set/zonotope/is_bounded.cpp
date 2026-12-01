@@ -29,8 +29,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Zonotope::is_bounded() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return true;
 }

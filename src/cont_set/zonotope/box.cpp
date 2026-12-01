@@ -25,14 +25,27 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::box are wrong.
+void aux_check_inputs(int64_t elem_rank) {
+    if (!(elem_rank == 1))
+        CORA_FAIL(Error::not_supported, std::string("box: not for a matrix zonotope"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::box() const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(elem_rank_ == 1, Error::not_supported,
-               [] { return std::string("box: not for a matrix zonotope"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(elem_rank_);
 
     // the radius, summed over the generators, as one axis generator per dimension
     return {c_, G_.abs_sum_rows().diag()};

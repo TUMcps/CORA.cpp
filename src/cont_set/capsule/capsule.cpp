@@ -86,6 +86,23 @@ void aux_check_inputs(const Tensor &c, const Tensor &g, const Tensor &r) {
         return wrong_value("the radius must be nonnegative");
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Capsule::Capsule are wrong.
+void aux_check_inputs(const Interval &I) {
+    if (!(!I.is_empty())) CORA_FAIL(Error::empty_set, std::string("Capsule: the box is empty"));
+    if (!(I.elem_rank() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("Capsule: the box must be a vector, not an interval matrix"));
+}
+
+/// Raises if the inputs of Capsule::Capsule are wrong.
+void aux_check_inputs(const Zonotope &Z) {
+    if (!(Z.center().ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("Capsule: a zonotope converts one at a time, not as a batch"));
+}
+
 } // namespace
 
 
@@ -99,9 +116,9 @@ Capsule::Capsule(Unchecked, const Tensor &c, const Tensor &g, const Tensor &r, E
 
 Capsule::Capsule(const Tensor &c, const Tensor &g, Tensor r)
     : ContSet(kClassId), c_(c), g_(g), r_(std::move(r)) {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_inputs(c_, g_, r_);
-    // end of input checks ---
 }
 
 Capsule::Capsule(const Tensor &c, const Tensor &g, double r)
@@ -114,13 +131,9 @@ Capsule::Capsule(const Tensor &c) : Capsule(c, c.defined() ? c.zeros_like() : Te
 // From the other sets -----------------------------------------------------------------------------
 
 Capsule::Capsule(const Interval &I) : ContSet(kClassId) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(!I.is_empty(), Error::empty_set,
-               [] { return std::string("Capsule: the box is empty"); });
-    CORA_CHECK(I.elem_rank() == 1, Error::not_supported, [] {
-        return std::string("Capsule: the box must be a vector, not an interval matrix");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(I);
 
     const Tensor rad = I.half_width().expand_dims(-1); // a column, as the capsule's algorithms
     const int64_t n = rad.shape()[rad.ndim() - 2];
@@ -136,11 +149,9 @@ Capsule::Capsule(const Interval &I) : ContSet(kClassId) {
 
 // B' Z, its box as a capsule, rotated back by B; B is orthogonal, so the radius stays
 Capsule::Capsule(const Zonotope &Z) : ContSet(kClassId) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(Z.center().ndim() == 1, Error::not_supported, [] {
-        return std::string("Capsule: a zonotope converts one at a time, not as a batch");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(Z);
 
     const int64_t n = Z.dim();
     // B: the left singular vectors of [-G, G], completed to n columns

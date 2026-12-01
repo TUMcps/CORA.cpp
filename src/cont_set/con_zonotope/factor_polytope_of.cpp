@@ -33,15 +33,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::factor_polytope_of are wrong.
+void aux_check_inputs(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b) {
+    // the checks of the data, which an operation's own sets skip
+    priv_check_data(c, G, A, b);
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 // the factor polytope {x | A x = b} of checked data: the equalities, no inequality rows
 Polytope ConZonotope::factor_polytope_of(const Tensor &c, const Tensor &G, Tensor A, Tensor b) {
-    detail::InputChecks checks; // ---
-    // the checks of the data, which an operation's own sets skip
-    if (checks.on()) priv_check_data(c, G, A, b);
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(c, G, A, b);
 
     return Polytope::equalities(std::move(A), std::move(b));
 }

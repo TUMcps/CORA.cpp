@@ -38,36 +38,47 @@ ZonoBundle aux_appended(const ZonoBundle &bundle, const std::vector<Zonotope> &m
     return ZonoBundle(std::move(members));
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ZonoBundle::intersect are wrong.
+void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S) {
+    priv_check_operand(self, S.dim(), (S.zonotopes().front()).center().expand_dims(-1),
+                       "intersect");
+}
+
+/// Raises if the inputs of ZonoBundle::intersect are wrong.
+void aux_check_inputs(const ZonoBundle &self, const Interval &I) {
+    priv_check_operand(self, I.dim(), I.inf().expand_dims(-1), "intersect");
+    if (!(!I.is_empty()))
+        CORA_FAIL(Error::not_supported, std::string("intersect: the empty box has no zonotope"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ZonoBundle::intersect(const ZonoBundle &S) const {
-    detail::InputChecks checks; // ---
-    if (checks.on())
-        priv_check_operand(*this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1),
-                           "intersect");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S);
 
     return aux_appended(*this, S.zonotopes());
 }
 
 // a zonotope or a box joins the bundle as one more member
 ZonoBundle ZonoBundle::intersect(const Zonotope &Z) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) priv_check_operand(*this, Z.dim(), Z.center().expand_dims(-1), "intersect");
-    // end of input checks ---
 
     return aux_appended(*this, {Z});
 }
 
 ZonoBundle ZonoBundle::intersect(const Interval &I) const {
-    detail::InputChecks checks; // ---
-    if (checks.on()) priv_check_operand(*this, I.dim(), I.inf().expand_dims(-1), "intersect");
-    CORA_CHECK(!I.is_empty(), Error::not_supported,
-               [] { return std::string("intersect: the empty box has no zonotope"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, I);
 
     // the box joins the bundle as a zonotope
     return aux_appended(*this, {I.zonotope()});

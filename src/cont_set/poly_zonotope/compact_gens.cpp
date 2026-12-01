@@ -35,8 +35,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::compact_gens() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     const int64_t n = dim(), h = num_dependent();
     // the least column of each exponent column

@@ -29,31 +29,51 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ContSet::minus are wrong.
+void aux_check_inputs(const ContSet &self, const Tensor &p) {
+    if (!(is_vector(p, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "minus: the point must be a vector of the set's dimension " +
+                      std::to_string(self.dim()) + ", got the shape " + shape_text(p.shape()));
+}
+
+/// Raises if the inputs of ContSet::minus are wrong.
+void aux_check_inputs(const Tensor &p, const ContSet &S) {
+    if (!(is_vector(p, S.dim())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "minus: the point must be a vector of the set's dimension " +
+
+                      std::to_string(S.dim()) + ", got the shape " + shape_text(p.shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Set ContSet::minus(const Tensor &p) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(is_vector(p, dim()), Error::dimension_mismatch, [&] {
-        return "minus: the point must be a vector of the set's dimension " + std::to_string(dim()) +
-               ", got the shape " + shape_text(p.shape());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, p);
+
     checks.hand_over();
-    // end of input checks ---
 
     return translate_impl(-p);
 }
 
 Set ContSet::minus(const Tensor &p, const ContSet &S) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(is_vector(p, S.dim()), Error::dimension_mismatch, [&] {
-        return "minus: the point must be a vector of the set's dimension " +
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(p, S);
 
-               std::to_string(S.dim()) + ", got the shape " + shape_text(p.shape());
-    });
     // -S + p: the matrix -I maps, the vector translates
     checks.hand_over();
-    // end of input checks ---
 
     return S.linear_map_impl(-p.eye_like(S.dim()))->translate_impl(p);
 }

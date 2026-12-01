@@ -32,15 +32,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConPolyZono::compact are wrong.
+void aux_check_inputs(const ConPolyZono &self, const Tol &tol,
+                      const std::optional<std::string> &method) {
+    check_tol(tol, self.c().dtype(), "compact");
+    if (!(!method || *method == "all"))
+        CORA_FAIL(Error::no_specific_alg,
+                  "compact: the method must be \"all\", got \"" + *method + "\"");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::compact(const std::optional<std::string> &method, Tol tol) const {
-    detail::InputChecks checks; // ---
-    (void)resolve_tol(checks, tol, c().dtype(), "compact");
-    CORA_CHECK(!method || *method == "all", Error::no_specific_alg,
-               [&] { return "compact: the method must be \"all\", got \"" + *method + "\""; });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol, method);
+
+    (void)resolve_tol(tol, c().dtype());
 
     const PolyZonotope P = poly_.compact_gens();
     const PolyLevelSet C = cons_.compact();

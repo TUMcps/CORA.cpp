@@ -31,8 +31,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Interval::ball_radius() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     const Tensor squares = half_width().square().sum(-1);
     return (elem_rank_ == 2 ? squares.sum(-1) : squares).sqrt();

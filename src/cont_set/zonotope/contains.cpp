@@ -177,39 +177,78 @@ Mask aux_contains_matrices(const Zonotope &Z, const Tensor &M, const std::string
     return M.ndim() == 2 ? Mask(flags.tensor().reshape(Shape{})) : flags;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::contains are wrong.
+void aux_check_inputs(const Zonotope &self, const Tol &tol_arg, const Tensor &c, const Zonotope &S,
+                      const std::string &method) {
+    check_tol(tol_arg, c.dtype(), "contains");
+    // the dimensions, then the batch and the method
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "contains: the zonotopes differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
+    aux_check_inputs(c.ndim() != 1 || S.center().ndim() != 1, method, false, "contains");
+}
+
+/// Raises if the inputs of Zonotope::contains are wrong.
+void aux_check_inputs(const Zonotope &self, const Tol &tol_arg, const Tensor &c, const Interval &I,
+                      const std::string &method) {
+    check_tol(tol_arg, c.dtype(), "contains");
+    if (!(I.dim() == self.dim() && I.elem_rank() == 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "contains: the interval must be a box of the dimension " +
+                      std::to_string(self.dim()) + " of the zonotope, got bounds of the shape " +
+                      shape_text(I.inf().shape()));
+    aux_check_inputs(c.ndim() != 1 || I.inf().ndim() != 1, method, false, "contains");
+}
+
+/// Raises if the points or the method of Zonotope::contains are wrong for the zonotope.
+void aux_check_points(const Zonotope &self, const Tensor &p, const std::string &method,
+                      const Tol &tol_arg) {
+    const Tensor &c = self.center();
+    check_tol(tol_arg, c.dtype(), "contains");
+    if (self.elem_rank() == 2) {
+        if (!(method == "exact" || method == "approx"))
+            CORA_FAIL(Error::wrong_value,
+                      "contains: the type must be 'exact' or 'approx', got '" + method + "'");
+        if (!(c.ndim() == 2))
+            CORA_FAIL(Error::not_supported,
+                      std::string("contains: not supported for a batch of sets"));
+
+        // matrices of the shape of the set, one or a list
+        const int64_t rows = c.size(-2), cols = c.size(-1);
+        if (!((p.ndim() == 2 || p.ndim() == 3) && p.numel() > 0 && p.size(-2) == rows &&
+              p.size(-1) == cols))
+            CORA_FAIL(Error::dimension_mismatch,
+                      "contains: the matrices must be (" + std::to_string(rows) + ", " +
+                          std::to_string(cols) + ") or (p, rows, cols), got the shape " +
+                          shape_text(p.shape()));
+        return;
+    }
+    if (!is_vector(p, self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "contains: the points must be (..., " + std::to_string(self.dim()) +
+                      "), one per row, got the shape " + shape_text(p.shape()));
+    aux_check_inputs(c.ndim() != 1, method, true, "contains");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "contains");
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_points(*this, p, method, tol_arg);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
+
     // matrices in a matrix zonotope: one set, matrices of its shape, CORA's types
-    if (elem_rank_ == 2) {
-        CORA_CHECK(method == "exact" || method == "approx", Error::wrong_value, [&] {
-            return "contains: the type must be 'exact' or 'approx', got '" + method + "'";
-        });
-        CORA_CHECK(c_.ndim() == 2, Error::not_supported,
-                   [] { return std::string("contains: not supported for a batch of sets"); });
-        // matrices of the shape of the set, one or a list
-        const int64_t rows = c_.size(-2), cols = c_.size(-1);
-        CORA_CHECK((p.ndim() == 2 || p.ndim() == 3) && p.numel() > 0 && p.size(-2) == rows &&
-                       p.size(-1) == cols,
-                   Error::dimension_mismatch, [&] {
-                       return "contains: the matrices must be (" + std::to_string(rows) + ", " +
-                              std::to_string(cols) + ") or (p, rows, cols), got the shape " +
-                              shape_text(p.shape());
-                   });
-        return aux_contains_matrices(*this, p, method, tol);
-    }
+    if (elem_rank_ == 2) return aux_contains_matrices(*this, p, method, tol);
+
     // points of a vector zonotope: rows (..., n), tested as CORA's columns (n, N)
-    CORA_CHECK(is_vector(p, dim()), Error::dimension_mismatch, [&] {
-        return "contains: the points must be (..., " + std::to_string(dim()) +
-               "), one per row, got the shape " + shape_text(p.shape());
-    });
-    if (checks.on()) aux_check_inputs(c_.ndim() != 1, method, true, "contains");
-    // end of input checks ---
 
     Shape batch = p.shape();
     batch.pop_back();
@@ -219,30 +258,21 @@ Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
 }
 
 bool Zonotope::contains(const Zonotope &S, const std::string &method, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "contains");
-    // the dimensions, then the batch and the method
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "contains: the zonotopes differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(S.dim());
-    });
-    if (checks.on())
-        aux_check_inputs(c_.ndim() != 1 || S.center().ndim() != 1, method, false, "contains");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, c_, S, method);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
 
     return aux_contains_zonotope(*this, S, method, tol);
 }
 
 bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "contains");
-    CORA_CHECK(I.dim() == dim() && I.elem_rank() == 1, Error::dimension_mismatch, [&] {
-        return "contains: the interval must be a box of the dimension " + std::to_string(dim()) +
-               " of the zonotope, got bounds of the shape " + shape_text(I.inf().shape());
-    });
-    if (checks.on())
-        aux_check_inputs(c_.ndim() != 1 || I.inf().ndim() != 1, method, false, "contains");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, c_, I, method);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
 
     // a box is the zonotope of its axes
     return aux_contains_zonotope(*this, I.zonotope(), method, tol);

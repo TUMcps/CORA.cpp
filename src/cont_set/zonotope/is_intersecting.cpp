@@ -59,41 +59,65 @@ bool aux_overlap_exact(const Zonotope &Z, const Zonotope &S, double tol) {
     return scaling <= 1 || within_tol(scaling, 1, default_tol(Z.center().dtype()));
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::is_intersecting are wrong.
+void aux_check_inputs(const Zonotope &self, const Tol &tol_arg, const Tensor &c, const Zonotope &S,
+                      const std::string &method) {
+    check_tol(tol_arg, c.dtype(), "is_intersecting");
+    // two zonotopes: a program on the sum, or the boxes around them
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "is_intersecting: the zonotopes differ in dimension, " +
+                      std::to_string(self.dim()) + " and " + std::to_string(S.dim()));
+    // the method, then the batch: the centers as columns
+    const Tensor mine = c.expand_dims(-1), theirs = S.center().expand_dims(-1);
+    priv_check_intersecting(method, mine, theirs, "is_intersecting");
+}
+
+/// Raises if the inputs of Zonotope::is_intersecting are wrong.
+void aux_check_inputs(const Zonotope &self, const Interval &I, const Tol &tol_arg, const Tensor &c,
+                      const std::string &method) {
+    // a box is the zonotope of its axes
+    if (!(I.dim() == self.dim() && I.elem_rank() == 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "is_intersecting: the interval must be a box of the dimension " +
+                      std::to_string(self.dim()) + " of the zonotope, got bounds of the shape " +
+                      shape_text(I.inf().shape()));
+    check_tol(tol_arg, c.dtype(), "is_intersecting");
+    priv_check_intersecting(method, c.expand_dims(-1), I.inf().expand_dims(-1), "is_intersecting");
+}
+
+/// Raises if the inputs of Zonotope::is_intersecting are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const std::string &method,
+                      const Tensor &p) {
+    check_tol(tol_arg, c.dtype(), "is_intersecting");
+    // points are in the set or not: both types decide by containment
+    priv_check_intersecting_points(method, c, p, "is_intersecting");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool Zonotope::is_intersecting(const Zonotope &S, const std::string &method, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "is_intersecting");
-    // two zonotopes: a program on the sum, or the boxes around them
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "is_intersecting: the zonotopes differ in dimension, " + std::to_string(dim()) +
-               " and " + std::to_string(S.dim());
-    });
-    // the method, then the batch: the centers as columns
-    const Tensor mine = c_.expand_dims(-1), theirs = S.center().expand_dims(-1);
-    if (checks.on()) priv_check_intersecting(method, mine, theirs, "is_intersecting");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, c_, S, method);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
 
     return method == "exact" ? aux_overlap_exact(*this, S, tol)
                              : aux_boxes_overlap(*this, S.interval(), tol);
 }
 
 bool Zonotope::is_intersecting(const Interval &I, const std::string &method, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    // a box is the zonotope of its axes
-    CORA_CHECK(I.dim() == dim() && I.elem_rank() == 1, Error::dimension_mismatch, [&] {
-        return "is_intersecting: the interval must be a box of the dimension " +
-               std::to_string(dim()) + " of the zonotope, got bounds of the shape " +
-               shape_text(I.inf().shape());
-    });
-    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "is_intersecting");
-    if (checks.on())
-        priv_check_intersecting(method, c_.expand_dims(-1), I.inf().expand_dims(-1),
-                                "is_intersecting");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, I, tol_arg, c_, method);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
 
     if (I.is_empty()) return false;
     return method == "exact" ? aux_overlap_exact(*this, I.zonotope(), tol)
@@ -101,11 +125,11 @@ bool Zonotope::is_intersecting(const Interval &I, const std::string &method, Tol
 }
 
 Mask Zonotope::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "is_intersecting");
-    // points are in the set or not: both types decide by containment
-    if (checks.on()) priv_check_intersecting_points(method, c_, p, "is_intersecting");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, c_, method, p);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
 
     return contains(p, "exact", tol);
 }

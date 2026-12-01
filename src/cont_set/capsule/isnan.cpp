@@ -33,8 +33,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Capsule::isnan() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return false;
 }

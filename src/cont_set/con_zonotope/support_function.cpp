@@ -32,6 +32,22 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::support_function_range are wrong.
+void aux_check_inputs(const ConZonotope &self, const Tensor &d) {
+    if (!(d.ndim() == 1 && d.shape()[0] == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "support_function_range: the direction must be a vector (" +
+                      std::to_string(self.dim()) + "), got " + shape_text(d.shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -45,12 +61,9 @@ Tensor ConZonotope::support_function_impl(const Tensor &d) const {
 }
 
 Interval ConZonotope::support_function_range(const Tensor &d) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(d.ndim() == 1 && d.shape()[0] == dim(), Error::dimension_mismatch, [&] {
-        return "support_function_range: the direction must be a vector (" + std::to_string(dim()) +
-               "), got " + shape_text(d.shape());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, d);
 
     // both ends from the programs over the factors; none if the set is empty
     const auto range = priv_range(priv_host_con_zonotope(*this), d.data());

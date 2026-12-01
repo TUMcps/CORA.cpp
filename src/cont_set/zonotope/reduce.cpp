@@ -48,23 +48,44 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::reduce are wrong.
+void aux_check_inputs(int order) {
+    if (!(order >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "reduce: the zonotope order must be at least 1, got " + std::to_string(order));
+}
+
+/// Raises if the inputs of Zonotope::reduce are wrong.
+void aux_check_late(const Tensor &c) {
+    // a matrix zonotope as its stacked matrices (CORA's matZonotope.reduce), back column by column
+    if (!(c.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("reduce: it supports a single set, not a batch"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::reduce(int order) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(order >= 1, Error::wrong_value, [&] {
-        return "reduce: the zonotope order must be at least 1, got " + std::to_string(order);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(order);
+
     const int64_t n = dim(), m = nr_generators();
     if (m <= order * n) return *this;
 
     // the longest generators stay and the rest becomes a box
     if (elem_rank_ == 1) return {c_, priv_girard_generators(G_, order * n - n)};
-    // a matrix zonotope as its stacked matrices (CORA's matZonotope.reduce), back column by column
-    CORA_CHECK(c_.ndim() == 2, Error::not_supported,
-               [] { return std::string("reduce: it supports a single set, not a batch"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(c_);
 
     const Zonotope Z = stacked().reduce(order);
     const int64_t rows = c_.size(-2), cols = c_.size(-1), h = Z.nr_generators();

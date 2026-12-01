@@ -54,9 +54,9 @@ void aux_check_inputs(int64_t n, int64_t N, const std::vector<int64_t> &dims,
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::lift(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_inputs(dim(), N, dims, "lift");
-    // end of input checks ---
 
     // the vertices of a set that does not grow are permuted
     if (is_v_rep() && N == dim()) return Polytope(priv_place(V_, N, dims, -1));

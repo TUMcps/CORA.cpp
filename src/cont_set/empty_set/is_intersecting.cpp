@@ -26,17 +26,30 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of EmptySet::is_intersecting are wrong.
+void aux_check_inputs(const ContSet &S, int64_t n, const Tol &tol_arg) {
+    if (!(S.dim() == n))
+        CORA_FAIL(Error::dimension_mismatch, "is_intersecting: the sets differ in dimension, " +
+                                                 std::to_string(n) + " and " +
+                                                 std::to_string(S.dim()));
+    check_tol(tol_arg, S.center().dtype(), "is_intersecting");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool EmptySet::is_intersecting(const ContSet &S, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(S.dim() == n_, Error::dimension_mismatch, [&] {
-        return "is_intersecting: the sets differ in dimension, " + std::to_string(n_) + " and " +
-               std::to_string(S.dim());
-    });
-    resolve_tol(checks, tol_arg, S.center().dtype(), "is_intersecting"); // checks tol only
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(S, n_, tol_arg);
 
     return false;
 }

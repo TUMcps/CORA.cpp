@@ -32,19 +32,41 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::vertex_matrices are wrong.
+void aux_check_inputs(int64_t elem_rank) {
+    if (!(elem_rank == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("vertex_matrices: a matrix zonotope (Zonotope::matrix)"));
+}
+
+/// Raises if the inputs of Zonotope::vertex_matrices are wrong.
+void aux_check_late(int64_t h) {
+    if (!(h <= kMaxCornerCoordinates))
+        CORA_FAIL(Error::not_supported, "vertices: " + std::to_string(h) + " generators give 2^" +
+                                            std::to_string(h) + " corners, at most " +
+                                            std::to_string(kMaxCornerCoordinates) +
+                                            " are supported");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Tensor> Zonotope::vertex_matrices() const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(elem_rank_ == 2, Error::not_supported,
-               [] { return std::string("vertex_matrices: a matrix zonotope (Zonotope::matrix)"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(elem_rank_);
+
     const int64_t h = nr_generators(), rows = c_.size(-2), cols = c_.size(-1);
-    CORA_CHECK(h <= kMaxCornerCoordinates, Error::not_supported, [&] {
-        return "vertices: " + std::to_string(h) + " generators give 2^" + std::to_string(h) +
-               " corners, at most " + std::to_string(kMaxCornerCoordinates) + " are supported";
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(h);
 
     // row k of the signs has +1 where bit h - 1 - j of k is set, else -1: the corner k
     const int64_t K = int64_t(1) << h;

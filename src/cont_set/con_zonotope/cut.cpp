@@ -62,20 +62,35 @@ std::pair<Vec, Vec> aux_rows(const Polytope::Constraints &H) {
     return {a, r};
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::cut are wrong.
+void aux_check_inputs(const ConZonotope &self, const Polytope &P, const Tensor &c) {
+    if (!(P.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "cut: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(P.dim()));
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported, std::string("cut: a single set, not a batch"));
+}
+
+/// Raises if the inputs of Cut::linear_map are wrong.
+void aux_check_inputs(const Tensor &M, const Tensor &c) {
+    if (!(M.ndim() == 2 && M.shape()[1] == c.shape().back()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "linear_map: the matrix needs " + std::to_string(c.shape().back()) +
+                      " columns, got the shape " + shape_text(M.shape()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope::Cut ConZonotope::cut(const Polytope &P) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(P.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "cut: the sets differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(P.dim());
-    });
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported,
-               [] { return std::string("cut: a single set, not a batch"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, P, c_);
 
     const int64_t n = dim(), h = G_.size(-2);
     const auto [a, r] = aux_rows(P.constraints());
@@ -100,12 +115,9 @@ ConZonotope::Cut ConZonotope::cut(const Polytope &P) const {
 }
 
 ConZonotope::Cut ConZonotope::Cut::linear_map(const Tensor &M) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(M.ndim() == 2 && M.shape()[1] == c.shape().back(), Error::dimension_mismatch, [&] {
-        return "linear_map: the matrix needs " + std::to_string(c.shape().back()) +
-               " columns, got the shape " + shape_text(M.shape());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(M, c);
 
     // the center and the generator rows map, the rows on the factors stay
     const auto [c2, G2] = Tensor::zonotope_linear_map(M, c, G);

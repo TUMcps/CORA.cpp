@@ -30,16 +30,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Fullspace::generate_random are wrong.
+void aux_check_inputs(const std::optional<int64_t> &dimension) {
+    if (!(!dimension || *dimension >= 0))
+        CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be nonnegative, got " +
+                                          std::to_string(*dimension));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Fullspace Fullspace::generate_random(Rng &rng, std::optional<int64_t> dimension) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(!dimension || *dimension >= 0, Error::wrong_value, [&] {
-        return "generate_random: the dimension must be nonnegative, got " +
-               std::to_string(*dimension);
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(dimension);
 
     return Fullspace(dimension ? *dimension : priv_random_dimension(rng));
 }

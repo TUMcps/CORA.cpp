@@ -25,14 +25,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::transpose are wrong.
+void aux_check_inputs(int64_t elem_rank) {
+    if (!(elem_rank == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("transpose: a matrix zonotope (Zonotope::matrix)"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::transpose() const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(elem_rank_ == 2, Error::not_supported,
-               [] { return std::string("transpose: a matrix zonotope (Zonotope::matrix)"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(elem_rank_);
 
     return matrix(c_.matrix_transpose(), G_.matrix_transpose());
 }

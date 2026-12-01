@@ -32,8 +32,8 @@ namespace cora {
 
 std::vector<Taylm> Taylm::from_zonotope_and_box(const Zonotope &Z, const Interval &U,
                                                 int max_order) {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     std::vector<Taylm> x = from_zonotope(Z, max_order), u = from_interval(U, max_order);
     // the state keeps the first variables, the input the last ones

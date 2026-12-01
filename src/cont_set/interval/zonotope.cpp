@@ -32,18 +32,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::zonotope are wrong.
+void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &inf) {
+    if (!(!self.is_empty()))
+        CORA_FAIL(Error::not_supported,
+                  std::string("zonotope: the empty interval has no zonotope here"));
+    if (!(elem_rank == 1))
+        CORA_FAIL(Error::wrong_value,
+                  "zonotope: the interval must not be an n-d array with n > 1, got the shape " +
+                      shape_text(inf.shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Interval::zonotope() const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(!is_empty(), Error::not_supported,
-               [] { return std::string("zonotope: the empty interval has no zonotope here"); });
-    CORA_CHECK(elem_rank_ == 1, Error::wrong_value, [&] {
-        return "zonotope: the interval must not be an n-d array with n > 1, got the shape " +
-               shape_text(inf_.shape());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, elem_rank_, inf_);
 
     const Tensor c = center();
     const Tensor r = (sup_ - c).maximum(c - inf_);

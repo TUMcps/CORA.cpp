@@ -32,15 +32,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Capsule::enclose_points are wrong.
+void aux_check_inputs(const Tensor &rows) {
+    if (!(rows.defined() && rows.ndim() >= 2))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("enclose_points: the points must be a matrix (..., N, n) of rows"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Capsule Capsule::enclose_points(const Tensor &rows) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(rows.defined() && rows.ndim() >= 2, Error::wrong_value, [&] {
-        return std::string("enclose_points: the points must be a matrix (..., N, n) of rows");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(rows);
 
     // CORA's columns (..., n, N)
     const Tensor points = rows.matrix_transpose();

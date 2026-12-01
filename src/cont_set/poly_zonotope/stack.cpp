@@ -61,16 +61,23 @@ PolyZonotope aux_stack2(const PolyZonotope &A, const PolyZonotope &B) {
     return a.exact_plus(b);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::stack are wrong.
+void aux_check_inputs(const std::vector<PolyZonotope> &sets) {
+    if (!(!sets.empty()))
+        CORA_FAIL(Error::wrong_value, std::string("stack: at least one set is needed"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::stack(const std::vector<PolyZonotope> &sets) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(!sets.empty(), Error::wrong_value,
-               [] { return std::string("stack: at least one set is needed"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(sets);
 
     std::optional<PolyZonotope> result;
     for (std::size_t i = 0; i < sets.size(); i += 2) {

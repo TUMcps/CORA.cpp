@@ -53,23 +53,38 @@ void aux_check_inputs(const ZonoBundle &bundle, int64_t n, const Tensor &like) {
     priv_check_operand(bundle, n, like, "plus");
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ZonoBundle::plus are wrong.
+void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S) {
+    aux_check_inputs(self, S.dim(), (S.zonotopes().front()).center().expand_dims(-1));
+}
+
+/// Raises if the inputs of ZonoBundle::plus are wrong.
+void aux_check_inputs(const ZonoBundle &self, const Tensor &v) {
+    if (!(is_vector(v, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "plus: the point must be a vector of " + std::to_string(self.dim()) +
+                      " entries, got the shape " + shape_text(v.shape()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ZonoBundle::plus(const Zonotope &Z) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, Z.dim(), Z.center().expand_dims(-1));
-    // end of input checks ---
 
     return aux_plus_each(Z_, Z);
 }
 
 ZonoBundle ZonoBundle::plus(const Interval &I) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I.dim(), I.inf().expand_dims(-1));
-    // end of input checks ---
 
     // the empty box has no points to add
     if (I.is_empty()) return empty(dim());
@@ -77,10 +92,9 @@ ZonoBundle ZonoBundle::plus(const Interval &I) const {
 }
 
 ZonoBundle ZonoBundle::plus(const ZonoBundle &S) const {
-    detail::InputChecks checks; // ---
-    if (checks.on())
-        aux_check_inputs(*this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1));
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S);
 
     std::vector<Zonotope> sums;
     sums.reserve(Z_.size() * S.zonotopes().size());
@@ -91,12 +105,9 @@ ZonoBundle ZonoBundle::plus(const ZonoBundle &S) const {
 }
 
 ZonoBundle ZonoBundle::plus(const Tensor &v) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(is_vector(v, dim()), Error::dimension_mismatch, [&] {
-        return "plus: the point must be a vector of " + std::to_string(dim()) +
-               " entries, got the shape " + shape_text(v.shape());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, v);
 
     std::vector<Zonotope> moved;
     moved.reserve(Z_.size());

@@ -44,19 +44,40 @@ Tensor aux_below(const Tensor &a, const Tensor &b, double tol) {
     return a.less_equal(b).maximum(within_tol(a, b, tol));
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::is_intersecting are wrong.
+void aux_check_inputs(const Interval &self, const Tol &tol_arg, const Tensor &inf,
+                      const Interval &I2) {
+    check_tol(tol_arg, inf.dtype(), "is_intersecting");
+    if (!(I2.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "is_intersecting: the intervals differ in dimension, " +
+                      std::to_string(self.dim()) + " and " + std::to_string(I2.dim()));
+}
+
+/// Raises if the inputs of Interval::is_intersecting are wrong.
+void aux_check_inputs(const Interval &self, const Tol &tol_arg, const Tensor &inf, int elem_rank,
+                      const Tensor &p) {
+    check_tol(tol_arg, inf.dtype(), "is_intersecting");
+    if (!(elem_rank == 1 && is_vector(p, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "is_intersecting: the point must be a vector of the dimension " +
+                      std::to_string(self.dim()) + " of the interval, got the shape " +
+                      shape_text(p.shape()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Mask Interval::is_intersecting(const Interval &I2, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, inf_.dtype(), "is_intersecting");
-    CORA_CHECK(I2.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "is_intersecting: the intervals differ in dimension, " + std::to_string(dim()) +
-               " and " + std::to_string(I2.dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, inf_, I2);
+
+    const double tol = resolve_tol(tol_arg, inf_.dtype());
 
     // the lower bound of the box that starts first lies below the upper bound of the other
     const Tensor first = aux_below(inf_, I2.inf(), tol);
@@ -68,13 +89,11 @@ Mask Interval::is_intersecting(const Interval &I2, Tol tol_arg) const {
 }
 
 Mask Interval::is_intersecting(const Tensor &p, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, inf_.dtype(), "is_intersecting");
-    CORA_CHECK(elem_rank_ == 1 && is_vector(p, dim()), Error::dimension_mismatch, [&] {
-        return "is_intersecting: the point must be a vector of the dimension " +
-               std::to_string(dim()) + " of the interval, got the shape " + shape_text(p.shape());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, inf_, elem_rank_, p);
+
+    const double tol = resolve_tol(tol_arg, inf_.dtype());
 
     return contains(p, tol);
 }

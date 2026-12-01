@@ -29,14 +29,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of EmptySet::isequal are wrong.
+void aux_check_inputs(const Tol &tol_arg, const ContSet &S) {
+    check_tol(tol_arg, S.center().dtype(), "isequal");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool EmptySet::isequal(const ContSet &S, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, S);
+
     // checks tol only
-    resolve_tol(checks, tol_arg, S.center().dtype(), "isequal");
-    // end of input checks ---
+    resolve_tol(tol_arg, S.center().dtype());
 
     return S.dim() == n_ && priv_is_empty_set(S);
 }

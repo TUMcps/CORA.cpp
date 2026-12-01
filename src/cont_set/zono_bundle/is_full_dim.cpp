@@ -28,14 +28,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ZonoBundle::is_full_dim are wrong.
+void aux_check_inputs(const Tol &tol_arg, const std::vector<Zonotope> &Z) {
+    check_tol(tol_arg, Z.front().center().dtype(), "is_full_dim");
+    priv_check_batch(Z.front().center().expand_dims(-1), "is_full_dim");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool ZonoBundle::is_full_dim(Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "is_full_dim");
-    if (checks.on()) priv_check_batch(Z_.front().center().expand_dims(-1), "is_full_dim");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, Z_);
+
+    const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
     for (const Zonotope &Z : Z_)
         if (!Z.is_full_dim(tol)) return false;

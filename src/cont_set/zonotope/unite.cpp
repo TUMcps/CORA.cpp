@@ -88,42 +88,54 @@ Zonotope aux_parallelotope(const std::vector<Zonotope> &Zs) {
     return hull.zonotope().linear_map(U);
 }
 
+/// Raises if the method or its options are wrong, or an operand is a batch, unbounded, or of
+/// another dimension.
+void aux_check_inputs(const Zonotope &Z, const std::vector<Zonotope> &Zs, const Interval *box,
+                      const std::string &method, std::optional<int> order) {
+    // the method and its options first, then the operands
+    if (!(method == "linprog" || method == "tedrake" || method == "iterative" ||
+          method == "althoff" || method == "parallelotope"))
+        CORA_FAIL(Error::wrong_value,
+                  "unite: the method must be linprog, tedrake, iterative, althoff or "
+                  "parallelotope, got '" +
+                      method + "'");
+    if (!(method != "tedrake" && method != "althoff"))
+        CORA_FAIL(Error::not_supported, "unite: the method '" + method + "' is not supported");
+    if (order)
+        CORA_FAIL(Error::not_supported,
+                  std::string("unite: reducing the order needs the reduction methods 'methC' and "
+                              "'pca', which are not supported"));
+    if (!(Z.center().ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("unite: it supports a single zonotope, not a batch"));
+
+    // the operands, the box as one more set
+    std::vector<Zonotope> sets = Zs;
+    if (box) {
+        if (!(box->is_bounded().all() && box->elem_rank() == 1))
+            CORA_FAIL(Error::wrong_value,
+                      std::string("unite: the box must be bounded and a vector"));
+        sets.push_back(box->zonotope());
+    }
+    for (const Zonotope &Z2 : sets)
+        if (!(Z2.dim() == Z.dim() && Z2.center().ndim() == 1))
+            CORA_FAIL(Error::dimension_mismatch,
+                      "unite: the sets must be single and of dimension " + std::to_string(Z.dim()) +
+                          ", got " + std::to_string(Z2.dim()));
+}
+
 /// The union of Z, the sets Zs and the box (if given) by the method; every overload ends here, so
 /// the checks run once and under the one entry.
 Zonotope aux_unite(const Zonotope &Z, std::vector<Zonotope> Zs, const Interval *box,
                    const std::string &method, std::optional<int> order) {
-    detail::InputChecks checks; // ---
-    // the method and its options first, then the operands
-    CORA_CHECK(method == "linprog" || method == "tedrake" || method == "iterative" ||
-                   method == "althoff" || method == "parallelotope",
-               Error::wrong_value, [&] {
-                   return "unite: the method must be linprog, tedrake, iterative, althoff or "
-                          "parallelotope, got '" +
-                          method + "'";
-               });
-    CORA_CHECK(method != "tedrake" && method != "althoff", Error::not_supported,
-               [&] { return "unite: the method '" + method + "' is not supported"; });
-    CORA_CHECK(!order, Error::not_supported, [] {
-        return std::string("unite: reducing the order needs the reduction methods 'methC' and "
-                           "'pca', which are not supported");
-    });
-    CORA_CHECK(Z.center().ndim() == 1, Error::not_supported,
-               [] { return std::string("unite: it supports a single zonotope, not a batch"); });
-    if (box) {
-        CORA_CHECK(box->is_bounded().all() && box->elem_rank() == 1, Error::wrong_value,
-                   [] { return std::string("unite: the box must be bounded and a vector"); });
-        Zs.push_back(box->zonotope());
-    }
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(Z, Zs, box, method, order);
+
     // this set first, as CORA's cell array
+    if (box) Zs.push_back(box->zonotope());
     std::vector<Zonotope> all{Z};
-    for (const Zonotope &Z2 : Zs) {
-        CORA_CHECK(Z2.dim() == Z.dim() && Z2.center().ndim() == 1, Error::dimension_mismatch, [&] {
-            return "unite: the sets must be single and of dimension " + std::to_string(Z.dim()) +
-                   ", got " + std::to_string(Z2.dim());
-        });
-        all.push_back(Z2);
-    }
-    // end of input checks ---
+    all.insert(all.end(), Zs.begin(), Zs.end());
 
     if (all.size() == 1) return Z;
     if (method == "iterative") return aux_iterative(all);

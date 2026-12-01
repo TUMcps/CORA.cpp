@@ -33,8 +33,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope PolyZonotope::zonotope() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     const int64_t n = dim(), h = num_dependent();
     // an odd generator stays, an even one is halved, a constant one joins the center whole

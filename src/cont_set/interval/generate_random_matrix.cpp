@@ -53,6 +53,29 @@ int64_t aux_random_size(Rng &rng) {
     return std::min<int64_t>(10, int64_t(u) + 1);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::generate_random_matrix are wrong.
+void aux_check_inputs(const std::optional<std::array<int64_t, 2>> &dimension,
+                      const std::optional<Tensor> &max_radius) {
+    if (!(!dimension || (dimension->at(0) >= 1 && dimension->at(1) >= 1)))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("generate_random_matrix: the dimension needs rows, columns >= 1"));
+    if (!(!max_radius || max_radius->min().item() >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("generate_random_matrix: max_radius must be nonnegative"));
+}
+
+/// Raises if the inputs of Interval::generate_random_matrix are wrong.
+void aux_check_late(const Tensor &c, const Tensor &r) {
+    if (!(c.ndim() == 2 && c.shape() == r.shape()))
+        CORA_FAIL(
+            Error::wrong_input_in_constructor,
+            "generate_random_matrix: the center and the radius must be matrices of one shape, "
+            "got " +
+                shape_text(c.shape()) + " and " + shape_text(r.shape()));
+}
+
 } // namespace
 
 
@@ -61,14 +84,10 @@ int64_t aux_random_size(Rng &rng) {
 CORA_FROM_NUMBERS Interval Interval::generate_random_matrix(
     Rng &rng, std::optional<std::array<int64_t, 2>> dimension, const std::optional<Tensor> &center,
     const std::optional<Tensor> &max_radius) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(
-        !dimension || (dimension->at(0) >= 1 && dimension->at(1) >= 1), Error::wrong_value, [] {
-            return std::string("generate_random_matrix: the dimension needs rows, columns >= 1");
-        });
-    CORA_CHECK(!max_radius || max_radius->min().item() >= 0, Error::wrong_value, [] {
-        return std::string("generate_random_matrix: max_radius must be nonnegative");
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(dimension, max_radius);
+
     // the size: given, else that of the center or the radii, else random
     std::array<int64_t, 2> n{0, 0};
     if (dimension)
@@ -82,12 +101,8 @@ CORA_FROM_NUMBERS Interval Interval::generate_random_matrix(
     const Tensor c = center ? *center : aux_random(rng, n[0], n[1], 10.0, true);
     Tensor r = max_radius ? *max_radius : aux_random(rng, n[0], n[1], 10.0, false);
     if (max_radius && r.numel() == 1) r = r.reshape({1, 1}).tile({n[0], n[1]});
-    CORA_CHECK(c.ndim() == 2 && c.shape() == r.shape(), Error::wrong_input_in_constructor, [&] {
-        return "generate_random_matrix: the center and the radius must be matrices of one shape, "
-               "got " +
-               shape_text(c.shape()) + " and " + shape_text(r.shape());
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(c, r);
 
     return from_center_delta(c, r);
 }

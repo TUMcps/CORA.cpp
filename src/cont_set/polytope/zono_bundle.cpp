@@ -42,26 +42,41 @@ Zonotope aux_strip(const Tensor &V, const Tensor &B) {
     return box.zonotope().linear_map(B);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::zono_bundle are wrong.
+void aux_check_inputs(const Polytope &self, const Tensor &like) {
+    if (!(like.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("zono_bundle: it supports a single polytope, not a batch"));
+    if (!(!priv_is_fullspace(self) && priv_polytope_is_bounded(self)))
+        CORA_FAIL(Error::special_error,
+                  std::string("Polytope is unbounded and can therefore not be converted "
+                              "into a zonotope bundle."));
+}
+
+/// Raises if the inputs of Polytope::zono_bundle are wrong.
+void aux_check_late(const Rows &vertices) {
+    if (!(!vertices.empty()))
+        CORA_FAIL(Error::special_error, std::string("The empty set is no zonotope bundle."));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle Polytope::zono_bundle() const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const Tensor &like = is_h_rep() ? A_ : V_;
-    CORA_CHECK(like.ndim() == 2, Error::not_supported, [] {
-        return std::string("zono_bundle: it supports a single polytope, not a batch");
-    });
-    CORA_CHECK(!priv_is_fullspace(*this) && priv_polytope_is_bounded(*this), Error::special_error,
-               [] {
-                   return std::string("Polytope is unbounded and can therefore not be converted "
-                                      "into a zonotope bundle.");
-               });
+
+    if (checks.on()) aux_check_inputs(*this, like);
+
     const Rows vertices = priv_polytope_vertices(*this);
-    CORA_CHECK(!vertices.empty(), Error::special_error,
-               [] { return std::string("The empty set is no zonotope bundle."); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(vertices);
 
     const Tensor V = priv_points_tensor(like, dim(), vertices).matrix_transpose();
     // one strip per row of [A; Ae; -Ae]

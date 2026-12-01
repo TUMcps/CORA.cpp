@@ -29,13 +29,26 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ZonoBundle::lift are wrong.
+void aux_check_inputs(const ZonoBundle &self, int64_t N, const std::vector<int64_t> &dims) {
+    detail::check_project_high_dim(self.dim(), N, dims, "lift");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ZonoBundle::lift(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::InputChecks checks; // ---
-    if (checks.on()) detail::check_project_high_dim(dim(), N, dims, "lift");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, N, dims);
 
     std::vector<Zonotope> lifted;
     lifted.reserve(Z_.size());

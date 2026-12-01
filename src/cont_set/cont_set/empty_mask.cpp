@@ -84,8 +84,8 @@ Shape aux_joint(const Shape &a, const Shape &b) {
 // Construction ------------------------------------------------------------------------------------
 
 EmptyMask::EmptyMask(const Shape &batch, std::vector<uint8_t> flags) {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     if (static_cast<int64_t>(flags.size()) != batch.numel())
         CORA_FAIL(Error::dimension_mismatch, "EmptyMask: " + std::to_string(flags.size()) +
@@ -106,8 +106,8 @@ EmptyMask::EmptyMask(const Shape &batch, std::vector<uint8_t> flags) {
 // Queries -----------------------------------------------------------------------------------------
 
 std::vector<uint8_t> EmptyMask::flags(const Shape &batch) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     if (state_ != State::mixed) return std::vector<uint8_t>(batch.numel(), state_ == State::all);
     return aux_broadcast(shape_, flags_, batch);
@@ -116,8 +116,8 @@ std::vector<uint8_t> EmptyMask::flags(const Shape &batch) const {
 // Combination -------------------------------------------------------------------------------------
 
 EmptyMask EmptyMask::either(const EmptyMask &other) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     // a uniform mask decides alone; else the flags of the joint batch, or-ed
     if (state_ == State::all || other.state_ == State::none) return *this;
@@ -130,8 +130,8 @@ EmptyMask EmptyMask::either(const EmptyMask &other) const {
 }
 
 EmptyMask EmptyMask::both(const EmptyMask &other) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     // a uniform mask decides alone; else the flags of the joint batch, and-ed
     if (state_ == State::none || other.state_ == State::all) return *this;
@@ -144,8 +144,8 @@ EmptyMask EmptyMask::both(const EmptyMask &other) const {
 }
 
 EmptyMask EmptyMask::stack(const std::vector<EmptyMask> &masks, const Shape &batch) {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     Shape stacked;
     stacked.push_back(static_cast<int64_t>(masks.size()));

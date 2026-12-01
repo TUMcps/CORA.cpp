@@ -28,16 +28,37 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LevelSet::fun_han are wrong.
+void aux_check_inputs(const LevelSet &self, const Tensor &x) {
+    if (!(is_vector(x, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "fun_han: the points must be (..., " + std::to_string(self.dim()) +
+                      "), one per row, got the shape " + shape_text(x.shape()));
+}
+
+/// Raises if the inputs of LevelSet::fun_han are wrong.
+void aux_check_inputs(const LevelSet &self, const Interval &I) {
+    // the bounds of the box as the ranges of the states
+    if (!(I.elem_rank() == 1 && I.inf().shape() == std::vector<int64_t>({self.dim()})))
+        CORA_FAIL(Error::dimension_mismatch, "fun_han: the box must be a single box of " +
+                                                 std::to_string(self.dim()) + " states");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor LevelSet::fun_han(const Tensor &x) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(is_vector(x, dim()), Error::dimension_mismatch, [&] {
-        return "fun_han: the points must be (..., " + std::to_string(dim()) +
-               "), one per row, got the shape " + shape_text(x.shape());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, x);
 
     // one tensor per state, all of one shape, then one entry per constraint
     std::vector<Tensor> state;
@@ -47,14 +68,9 @@ Tensor LevelSet::fun_han(const Tensor &x) const {
 }
 
 Interval LevelSet::fun_han(const Interval &I) const {
-    detail::InputChecks checks; // ---
-    // the bounds of the box as the ranges of the states
-    CORA_CHECK(I.elem_rank() == 1 && I.inf().shape() == std::vector<int64_t>({dim()}),
-               Error::dimension_mismatch, [&] {
-                   return "fun_han: the box must be a single box of " + std::to_string(dim()) +
-                          " states";
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, I);
 
     // each state a range (1, 1), as the expressions take them
     const Tensor inf = I.inf().expand_dims(-1), sup = I.sup().expand_dims(-1);

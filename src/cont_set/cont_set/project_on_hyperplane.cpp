@@ -32,30 +32,52 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ContSet::project_on_hyperplane are wrong.
+void aux_check_inputs(const ContSet &self, const Tensor &c, const Tensor &d) {
+    if (!(is_vector(c, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "project_on_hyperplane: the normal must be a vector of the set's dimension " +
+                      std::to_string(self.dim()) + ", got the shape " + shape_text(c.shape()));
+    if (!(d.numel() == 1))
+        CORA_FAIL(Error::wrong_value,
+                  "project_on_hyperplane: the offset must be a number, got the shape " +
+                      shape_text(d.shape()));
+}
+
+/// Raises if the inputs of ContSet::project_on_hyperplane are wrong.
+void aux_check_late(const Tensor &length) {
+    if (!(length.min().item() > 0))
+        CORA_FAIL(
+            Error::wrong_value,
+            std::string("project_on_hyperplane: the normal must not be zero (no hyperplane)"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Set ContSet::project_on_hyperplane(const Tensor &c, const Tensor &d) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(is_vector(c, dim()), Error::dimension_mismatch, [&] {
-        return "project_on_hyperplane: the normal must be a vector of the set's dimension " +
-               std::to_string(dim()) + ", got the shape " + shape_text(c.shape());
-    });
-    CORA_CHECK(d.numel() == 1, Error::wrong_value, [&] {
-        return "project_on_hyperplane: the offset must be a number, got the shape " +
-               shape_text(d.shape());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, c, d);
+
     // the normal as a column, the offset as (..., 1, 1): the products below are CORA's
     const Tensor column = c.expand_dims(-1), at = d.reshape({1, 1});
     const Tensor length = column.vector_norm(Tensor::Norm::two, -2, true);
-    CORA_CHECK(length.min().item() > 0, Error::wrong_value, [] {
-        return std::string("project_on_hyperplane: the normal must not be zero (no hyperplane)");
-    });
+
+    if (checks.on()) aux_check_late(length);
+
     // the constraint with a unit normal, as normalizeConstraints
     const Tensor unit = column.divide(length), offset = at.divide(length);
     const Tensor A = unit.eye_like(dim()) - unit.matmul(unit.matrix_transpose());
     checks.hand_over();
-    // end of input checks ---
 
     return linear_map_impl(A)->translate_impl(unit.multiply(offset).squeeze(-1));
 }

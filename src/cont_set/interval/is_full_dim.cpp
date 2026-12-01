@@ -29,13 +29,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::is_full_dim are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &inf) {
+    check_tol(tol_arg, inf.dtype(), "is_full_dim");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Mask Interval::is_full_dim(Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, inf_.dtype(), "is_full_dim");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, inf_);
+
+    const double tol = resolve_tol(tol_arg, inf_.dtype());
 
     const Tensor r = half_width();
     // no radius within tol of zero, and not empty

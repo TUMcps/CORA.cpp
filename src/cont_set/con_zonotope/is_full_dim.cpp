@@ -60,18 +60,33 @@ std::optional<Tensor> aux_free_generators(const ConZonotope &cz) {
     return G.matmul(null_space(select_columns(cz.A(), free)));
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::is_full_dim_subspace are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &c) {
+    check_tol(tol_arg, c.dtype(), "is_full_dim");
+    if (!(c.ndim() == 1))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("is_full_dim: a rank per set; it supports a single set, not a batch"));
+}
+
+/// Raises if the inputs of ConZonotope::is_full_dim are wrong.
+void aux_check_inputs_2(const Tol &tol, const Tensor &c) {
+    check_tol(tol, c.dtype(), "is_full_dim");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 std::pair<bool, Tensor> ConZonotope::is_full_dim_subspace(Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "is_full_dim");
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported, [] {
-        return std::string("is_full_dim: a rank per set; it supports a single set, not a batch");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, c_);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
 
     const int64_t n = dim();
     if (A().shape()[0] == 0) return aux_span(G_.matrix_transpose(), n, tol);
@@ -82,9 +97,9 @@ std::pair<bool, Tensor> ConZonotope::is_full_dim_subspace(Tol tol_arg) const {
 }
 
 bool ConZonotope::is_full_dim(Tol tol) const {
-    detail::InputChecks checks; // ---
-    static_cast<void>(resolve_tol(checks, tol, c_.dtype(), "is_full_dim"));
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs_2(tol, c_);
 
     return is_full_dim_subspace(tol).first;
 }

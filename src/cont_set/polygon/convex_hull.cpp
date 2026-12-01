@@ -33,8 +33,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polygon::convex_hull() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     if (pieces_.empty()) return Polytope(like_);
     std::vector<Tensor> parts;

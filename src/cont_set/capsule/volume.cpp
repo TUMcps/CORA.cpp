@@ -37,8 +37,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Capsule::volume() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     const double n = static_cast<double>(dim());
     // the volumes of the unit balls of n and n - 1 dimensions

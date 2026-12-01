@@ -83,6 +83,15 @@ CORA_FROM_NUMBERS PolyZonotope aux_assemble(const PolyZonotope &base, const Colu
             std::move(E), base.ids()};
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the identifier is not a factor of the set.
+void aux_check_inputs(const std::vector<int64_t> &ids, int64_t id) {
+    if (!(std::find(ids.begin(), ids.end(), id) != ids.end()))
+        CORA_FAIL(Error::wrong_value,
+                  "split_dep_factor: the identifier " + std::to_string(id) + " is not a factor");
+}
+
 } // namespace
 
 
@@ -91,14 +100,12 @@ CORA_FROM_NUMBERS PolyZonotope aux_assemble(const PolyZonotope &base, const Colu
 // The halves --------------------------------------------------------------------------------------
 
 std::pair<PolyZonotope, PolyZonotope> PolyZonotope::split_dep_factor(int64_t id) const {
-    detail::InputChecks checks; // ---
-    const auto it = std::find(id_.begin(), id_.end(), id);
-    CORA_CHECK(it != id_.end(), Error::wrong_value, [&] {
-        return "split_dep_factor: the identifier " + std::to_string(id) + " is not a factor";
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(id_, id);
 
-    const auto row = std::size_t(it - id_.begin());
+    // the position of the factor
+    const auto row = std::size_t(std::find(id_.begin(), id_.end(), id) - id_.begin());
     // the generators as columns of n numbers
     const int64_t n = dim(), h = num_dependent();
     const std::vector<double> G = G_.data();

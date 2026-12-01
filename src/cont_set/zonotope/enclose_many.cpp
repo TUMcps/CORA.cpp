@@ -35,30 +35,57 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::enclose_many are wrong.
+void aux_check_inputs(const std::vector<Zonotope> &Zs) {
+    if (!(!Zs.empty()))
+        CORA_FAIL(Error::wrong_value, std::string("enclose_many: at least one zonotope is needed"));
+}
+
+/// Raises if the inputs of Zonotope::enclose_many are wrong.
+void aux_check_late(const Tensor &direction, int64_t n, const std::vector<Zonotope> &Zs) {
+    if (!(is_vector(direction, n) && direction.ndim() == 1))
+        CORA_FAIL(Error::dimension_mismatch, "enclose_many: the direction must be a vector (" +
+                                                 std::to_string(n) + "), got the shape " +
+                                                 shape_text(direction.shape()));
+    for (const Zonotope &Z : Zs)
+        if (!(Z.dim() == n && Z.center().ndim() == 1))
+            CORA_FAIL(Error::dimension_mismatch,
+                      "enclose_many: the zonotopes must be single sets of one dimension, " +
+                          std::to_string(n));
+}
+
+/// Raises if the inputs of Zonotope::enclose_many are wrong.
+void aux_check_late(const Tensor &length) {
+    if (!(length.detach().item() > 0))
+        CORA_FAIL(Error::wrong_value, std::string("enclose_many: the direction must not be zero"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 std::pair<Zonotope, Tensor> Zonotope::enclose_many(const std::vector<Zonotope> &Zs,
                                                    const Tensor &direction) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(!Zs.empty(), Error::wrong_value,
-               [] { return std::string("enclose_many: at least one zonotope is needed"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(Zs);
+
     const int64_t n = Zs.front().dim();
-    CORA_CHECK(is_vector(direction, n) && direction.ndim() == 1, Error::dimension_mismatch, [&] {
-        return "enclose_many: the direction must be a vector (" + std::to_string(n) +
-               "), got the shape " + shape_text(direction.shape());
-    });
-    for (const Zonotope &Z : Zs)
-        CORA_CHECK(Z.dim() == n && Z.center().ndim() == 1, Error::dimension_mismatch, [&] {
-            return "enclose_many: the zonotopes must be single sets of one dimension, " +
-                   std::to_string(n);
-        });
+
+    if (checks.on()) aux_check_late(direction, n, Zs);
+
     // the frame is built from CORA's column of the direction
     const Tensor column = direction.expand_dims(-1);
     const Tensor length = column.vector_norm(Tensor::Norm::two, -2, true);
-    CORA_CHECK(length.detach().item() > 0, Error::wrong_value,
-               [] { return std::string("enclose_many: the direction must not be zero"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(length);
 
     // the frame: the direction, then the standard axes by growing alignment, without the last
     const Tensor new_gen = column.divide(length);

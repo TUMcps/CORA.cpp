@@ -34,28 +34,48 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::matmul are wrong.
+void aux_check_inputs(const Interval &self, const Tensor &M) {
+    if (!(M.ndim() >= 2 && M.size(-2) == self.dim(2)))
+        CORA_FAIL(Error::dimension_mismatch, "matmul: the matrix needs " +
+                                                 std::to_string(self.dim(2)) +
+                                                 " rows, got the shape " + shape_text(M.shape()));
+}
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::matmul are wrong.
+void aux_check_inputs(const Interval &self, const Interval &B, const Tensor &inf) {
+    if (!(self.dim(2) == B.dim(1)))
+        CORA_FAIL(Error::dimension_mismatch, "matmul: the inner dimensions differ, " +
+                                                 shape_text(inf.shape()) + " times " +
+                                                 shape_text(B.inf().shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::matmul(const Interval &B) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(dim(2) == B.dim(1), Error::dimension_mismatch, [&] {
-        return "matmul: the inner dimensions differ, " + shape_text(inf_.shape()) + " times " +
-               shape_text(B.inf_.shape());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, B, inf_);
 
     return priv_matmul(*this, B);
 }
 
 // a matrix of numbers on the right; on the left it is linear_map
 Interval Interval::matmul(const Tensor &M) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(M.ndim() >= 2 && M.size(-2) == dim(2), Error::dimension_mismatch, [&] {
-        return "matmul: the matrix needs " + std::to_string(dim(2)) + " rows, got the shape " +
-               shape_text(M.shape());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, M);
 
     auto [lo, hi] = Tensor::interval_matmul(inf_matrix(), sup_matrix(), M);
     return from_matrix(std::move(lo), std::move(hi));

@@ -45,14 +45,27 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::reduce_pca are wrong.
+void aux_check_inputs(const Tensor &c, const Tensor &G) {
+    if (!(c.ndim() == 1 && G.ndim() == 2))
+        CORA_FAIL(Error::not_supported, std::string("reduce_pca: not for a batch of zonotopes"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::reduce_pca() const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(c_.ndim() == 1 && G_.ndim() == 2, Error::not_supported,
-               [] { return std::string("reduce_pca: not for a batch of zonotopes"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(c_, G_);
 
     // the nonzero generators; with at most n of them nothing is reduced
     const std::vector<double> size = G_.abs().sum(-1).data();

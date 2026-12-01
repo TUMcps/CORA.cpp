@@ -31,17 +31,30 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ContSet::norm are wrong.
+void aux_check_inputs(const std::string &method) {
+    if (!(method == "exact" || method == "ub" || method == "ub_convex"))
+        CORA_FAIL(Error::wrong_value,
+                  "norm: the method must be 'exact', 'ub' or 'ub_convex', got '" + method + "'");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor ContSet::norm(Tensor::Norm type, const std::string &method) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(
-        method == "exact" || method == "ub" || method == "ub_convex", Error::wrong_value, [&] {
-            return "norm: the method must be 'exact', 'ub' or 'ub_convex', got '" + method + "'";
-        });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method);
+
     checks.hand_over();
-    // end of input checks ---
 
     return norm_impl(type, method);
 }

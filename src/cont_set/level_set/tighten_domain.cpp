@@ -292,6 +292,28 @@ class Contractor {
     std::unordered_map<const void *, Iv> forward_;
 };
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LevelSet::tighten_domain are wrong.
+void aux_check_inputs(const LevelSet &self, const std::string &type, const std::vector<CompOp> &ops,
+                      const Interval &I) {
+    if (!(type == "forwardBackward" || type == "split" || type == "taylor" || type == "linear"))
+        CORA_FAIL(Error::wrong_value,
+                  "tighten_domain: the type must be forwardBackward, split, taylor or "
+                  "linear, got '" +
+                      type + "'");
+    if (!(type == "forwardBackward"))
+        CORA_FAIL(Error::not_supported, "tighten_domain: the contractor '" + type +
+                                            "' is not ported, only forwardBackward");
+    if (!(std::all_of(ops.begin(), ops.end(), [](CompOp op) { return op == CompOp::eq; })))
+        CORA_FAIL(Error::noops, std::string("tighten_domain: all constraints must be equalities"));
+    if (!(!I.is_empty() && I.elem_rank() == 1 &&
+          I.inf().shape() == std::vector<int64_t>({self.dim()})))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "tighten_domain: the box must be a single nonempty box of " +
+                      std::to_string(self.dim()) + " states");
+}
+
 } // namespace
 
 
@@ -300,26 +322,9 @@ class Contractor {
 // The checks and the contraction ------------------------------------------------------------------
 
 std::optional<Interval> LevelSet::tighten_domain(const Interval &I, const std::string &type) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(type == "forwardBackward" || type == "split" || type == "taylor" || type == "linear",
-               Error::wrong_value, [&] {
-                   return "tighten_domain: the type must be forwardBackward, split, taylor or "
-                          "linear, got '" +
-                          type + "'";
-               });
-    CORA_CHECK(type == "forwardBackward", Error::not_supported, [&] {
-        return "tighten_domain: the contractor '" + type + "' is not ported, only forwardBackward";
-    });
-    CORA_CHECK(std::all_of(ops_.begin(), ops_.end(), [](CompOp op) { return op == CompOp::eq; }),
-               Error::noops,
-               [] { return std::string("tighten_domain: all constraints must be equalities"); });
-    CORA_CHECK(!I.is_empty() && I.elem_rank() == 1 &&
-                   I.inf().shape() == std::vector<int64_t>({dim()}),
-               Error::dimension_mismatch, [&] {
-                   return "tighten_domain: the box must be a single nonempty box of " +
-                          std::to_string(dim()) + " states";
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, type, ops_, I);
 
     // the box as host intervals
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();

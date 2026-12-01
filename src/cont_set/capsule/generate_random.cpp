@@ -34,28 +34,50 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Capsule::generate_random are wrong.
+void aux_check_inputs(const std::optional<int64_t> &dimension,
+                      const std::optional<Tensor> &center) {
+    if (!(!dimension || *dimension >= 1))
+        CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be at least 1, got " +
+                                          std::to_string(*dimension));
+    if (!(!center || center->ndim() >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("generate_random: the center must be a vector (..., n)"));
+    if (!(!(dimension && center) || center->size(-1) == *dimension))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("generate_random: the center and the dimension differ"));
+}
+
+/// Raises if the inputs of Capsule::generate_random are wrong.
+void aux_check_late(const std::optional<double> &radius) {
+    if (!(!radius || *radius >= 0.0))
+        CORA_FAIL(Error::wrong_value,
+                  "generate_random: the radius must be nonnegative, got " + format_number(*radius));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS Capsule Capsule::generate_random(Rng &rng, std::optional<int64_t> dimension,
                                                    const std::optional<Tensor> &center,
                                                    std::optional<double> radius) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(!dimension || *dimension >= 1, Error::wrong_value, [&] {
-        return "generate_random: the dimension must be at least 1, got " +
-               std::to_string(*dimension);
-    });
-    CORA_CHECK(!center || center->ndim() >= 1, Error::wrong_value,
-               [] { return std::string("generate_random: the center must be a vector (..., n)"); });
-    CORA_CHECK(!(dimension && center) || center->size(-1) == *dimension, Error::dimension_mismatch,
-               [] { return std::string("generate_random: the center and the dimension differ"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(dimension, center);
+
     const int64_t n = dimension ? *dimension
                       : center  ? center->size(-1)
                                 : priv_random_dimension(rng);
-    CORA_CHECK(!radius || *radius >= 0.0, Error::wrong_value, [&] {
-        return "generate_random: the radius must be nonnegative, got " + format_number(*radius);
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(radius);
 
     // c = 5 randn(n, 1), r = 5 rand, g = rand(n, 1), in the order of CORA
     std::vector<double> c(static_cast<std::size_t>(n)), g(c.size()), r(1);

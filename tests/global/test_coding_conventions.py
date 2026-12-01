@@ -473,12 +473,12 @@ def check_checks(path, code_lines, issues):
     for name, first, last in functions(code_lines):
         body = code_lines[first:last + 1]
         has_check = any("CORA_CHECK" in l for l in body)
-        guarded = any(re.search(r"\bdetail::(InputChecks|Validation)( &)? ?checks\b", l) for l in body)
+        guarded = any(re.search(r"\b(InputChecks|Validation)\s+checks\b", l) for l in body)
         if has_check and name.endswith("_impl"):
             issues.append(f"line {first + 1}: CORA_CHECK in {name}: an _impl is unchecked")
         elif has_check and not guarded:
             issues.append(f"line {first + 1}: CORA_CHECK in {name}, which has no guard "
-                          "'detail::InputChecks checks; // ---' (or the parameter of aux_check_inputs)")
+                          "'InputChecks checks;'")
     if not is_operation_file(r) or cpp_only(path):
         return
     # below MAIN, every function but an _impl starts with the guard
@@ -499,12 +499,12 @@ def check_checks(path, code_lines, issues):
         body = [l.strip() for l in code_lines[first:last + 1]]
         opened = next(k for k, l in enumerate(body) if "{" in l)
         rest = [l for l in body[opened + 1:] if l]
-        if not rest or not re.match(r"^(const )?detail::(InputChecks|Validation) checks;\s*$", rest[0]):
+        if not rest or not re.match(r"^(const )?(InputChecks|Validation) checks;\s*$", rest[0]):
             if body[opened].rstrip().endswith("}"):
                 continue  # a one-line forwarding body
             if len(rest) == 2 and re.match(r"^return (detail::\w+|aux_\w+)\(.*\);$", rest[0]):
                 continue  # forwards to a guarded entry (detail::dispatch) or to the aux_ that holds it
-            issues.append(f"line {first + 1}: {name} should begin with 'detail::InputChecks checks; // ---'")
+            issues.append(f"line {first + 1}: {name} should begin with 'InputChecks checks;'")
 
 
 def check_options(path, lines, issues):

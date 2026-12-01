@@ -35,14 +35,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::polytope are wrong.
+void aux_check_inputs(const Tensor &c) {
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("polytope: it supports a single set, not a batch"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Polytope ConZonotope::polytope() const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported,
-               [] { return std::string("polytope: it supports a single set, not a batch"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(c_);
 
     // the facets of the lifted zonotope, cut at 0 in the constraint coordinates
     const Zonotope lifted = Zonotope(

@@ -42,6 +42,25 @@ bool aux_fits(const Shape &c, const Shape &G, int64_t elem_rank) {
     return true;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::Zonotope are wrong.
+void aux_check_inputs(const Tensor &c_, const Tensor &G_, int64_t elem_rank_) {
+    if (!(c_.defined() && G_.defined()))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("Zonotope: the center and the generators must be tensors"));
+    if (!(c_.ndim() >= elem_rank_))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "Zonotope: the center must be (batch..., elem...) with " +
+                      std::to_string(elem_rank_) + " element dims, got the shape " +
+                      shape_text(c_.shape()));
+    if (!(aux_fits(c_.shape(), G_.shape(), elem_rank_)))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "Zonotope: the generators must be (batch..., h, elem...) for the center " +
+                      shape_text(c_.shape()) + ", one generator per row, got the shape " +
+                      shape_text(G_.shape()));
+}
+
 } // namespace
 
 
@@ -53,22 +72,9 @@ Zonotope Zonotope::matrix(Tensor C, Tensor G) { return {std::move(C), std::move(
 
 Zonotope::Zonotope(Tensor c, Tensor G, int64_t elem_rank)
     : ContSet(kClassId), c_(std::move(c)), G_(std::move(G)), elem_rank_(elem_rank) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(c_.defined() && G_.defined(), Error::wrong_input_in_constructor, [] {
-        return std::string("Zonotope: the center and the generators must be tensors");
-    });
-    CORA_CHECK(c_.ndim() >= elem_rank_, Error::wrong_input_in_constructor, [&] {
-        return "Zonotope: the center must be (batch..., elem...) with " +
-               std::to_string(elem_rank_) + " element dims, got the shape " +
-               shape_text(c_.shape());
-    });
-    CORA_CHECK(
-        aux_fits(c_.shape(), G_.shape(), elem_rank_), Error::wrong_input_in_constructor, [&] {
-            return "Zonotope: the generators must be (batch..., h, elem...) for the center " +
-                   shape_text(c_.shape()) + ", one generator per row, got the shape " +
-                   shape_text(G_.shape());
-        });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(c_, G_, elem_rank_);
 }
 
 } // namespace cora

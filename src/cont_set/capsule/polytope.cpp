@@ -62,19 +62,38 @@ Tensor aux_basis(const Tensor &g, const Tensor &eye) {
     return Tensor::concat(basis, -1);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Capsule::polytope are wrong.
+void aux_check_inputs(const std::string &method, const Tensor &cc) {
+    if (!(method == "exact" || method == "outer" || method == "inner"))
+        CORA_FAIL(Error::wrong_value,
+                  "polytope: the method must be 'exact', 'outer' or 'inner', got '" + method + "'");
+    if (!(cc.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("polytope: it supports a single capsule, not a batch"));
+}
+
+/// Raises if the inputs of Capsule::polytope are wrong.
+void aux_check_late(const std::string &method) {
+    if (!(method != "exact"))
+        CORA_FAIL(Error::no_exact_alg,
+                  std::string("polytope: a capsule is no polytope, use 'outer'"));
+    if (!(method != "inner"))
+        CORA_FAIL(Error::not_supported,
+                  std::string("polytope: the method 'inner' is not supported"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Polytope Capsule::polytope(const std::string &method) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(
-        method == "exact" || method == "outer" || method == "inner", Error::wrong_value, [&] {
-            return "polytope: the method must be 'exact', 'outer' or 'inner', got '" + method + "'";
-        });
-    CORA_CHECK(cc().ndim() == 2, Error::not_supported,
-               [] { return std::string("polytope: it supports a single capsule, not a batch"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method, cc());
+
     const int64_t n = dim();
     if (is_empty()) return Polytope::empty(n);
     const double eps = machine_eps(cc().dtype());
@@ -101,11 +120,8 @@ Polytope Capsule::polytope(const std::string &method) const {
                     .squeeze(-1),
                 Ae, Ae.matmul(cc()).squeeze(-1)};
     }
-    CORA_CHECK(method != "exact", Error::no_exact_alg,
-               [] { return std::string("polytope: a capsule is no polytope, use 'outer'"); });
-    CORA_CHECK(method != "inner", Error::not_supported,
-               [] { return std::string("polytope: the method 'inner' is not supported"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(method);
 
     // the support values a'c + |a'g| + r |a| of the rows, in this order as CORALean's boundDotUp
     const Tensor length = priv_norm(A.matrix_transpose()).reshape({2 * n, 1});

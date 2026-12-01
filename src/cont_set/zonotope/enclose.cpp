@@ -30,18 +30,40 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::enclose are wrong.
+void aux_check_inputs(const Zonotope &self, const Zonotope &Z2, int64_t elem_rank) {
+    if (!(Z2.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "enclose: the zonotopes differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(Z2.dim()));
+    if (!(elem_rank == 1 && Z2.elem_rank() == 1))
+        CORA_FAIL(Error::not_supported, std::string("enclose: not for a matrix zonotope"));
+}
+
+/// Raises if the inputs of Zonotope::enclose are wrong.
+void aux_check_inputs(const Zonotope &self, const Tensor &M, const Zonotope &Zplus) {
+    // the second zonotope of CORA's three-argument form must lie in the space of the first
+    if (!(M.size(-2) == self.dim() && M.size(-1) == self.dim() && Zplus.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "enclose: M must be square of the dimension " + std::to_string(self.dim()) +
+                      " of the zonotope, and Zplus of the same dimension");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::enclose(const Zonotope &Z2) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(Z2.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "enclose: the zonotopes differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(Z2.dim());
-    });
-    CORA_CHECK(elem_rank_ == 1 && Z2.elem_rank() == 1, Error::not_supported,
-               [] { return std::string("enclose: not for a matrix zonotope"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, Z2, elem_rank_);
 
     const Tensor &G2 = Z2.generators();
     const int64_t m = G_.size(-2), m2 = G2.size(-2);
@@ -59,14 +81,9 @@ Zonotope Zonotope::enclose(const Zonotope &Z2) const {
 }
 
 Zonotope Zonotope::enclose(const Tensor &M, const Zonotope &Zplus) const {
-    detail::InputChecks checks; // ---
-    // the second zonotope of CORA's three-argument form must lie in the space of the first
-    CORA_CHECK(M.size(-2) == dim() && M.size(-1) == dim() && Zplus.dim() == dim(),
-               Error::dimension_mismatch, [&] {
-                   return "enclose: M must be square of the dimension " + std::to_string(dim()) +
-                          " of the zonotope, and Zplus of the same dimension";
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, M, Zplus);
 
     return enclose(linear_map(M) + Zplus);
 }

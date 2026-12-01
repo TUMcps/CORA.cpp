@@ -26,21 +26,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::tensor_multiplication_zono are wrong.
+void aux_check_inputs(const Zonotope &self, const Tensor &M_center,
+                      const Zonotope::TensorLists &list, const std::vector<Tensor> &M_generators) {
+    priv_check_tensor_multiplication(self, M_center, list, "tensor_multiplication_zono");
+    for (const Tensor &M : M_generators) {
+        priv_check_tensor_multiplication(self, M, list, "tensor_multiplication_zono: a generator");
+    }
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::tensor_multiplication_zono(const Tensor &M_center,
                                               const std::vector<Tensor> &M_generators,
                                               const TensorLists &list) const {
-    detail::InputChecks checks; // ---
-    if (checks.on())
-        priv_check_tensor_multiplication(*this, M_center, list, "tensor_multiplication_zono");
-    for (const Tensor &M : M_generators) {
-        if (checks.on())
-            priv_check_tensor_multiplication(*this, M, list,
-                                             "tensor_multiplication_zono: a generator");
-    }
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, M_center, list, M_generators);
 
     Zonotope result = priv_tensor_multiplication(*this, M_center, list);
     for (const Tensor &M : M_generators)

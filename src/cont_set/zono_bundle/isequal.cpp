@@ -41,17 +41,26 @@ bool aux_members_equal(const ZonoBundle &bundle, const ZonoBundle &S, double tol
     return true;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ZonoBundle::isequal are wrong.
+void aux_check_inputs(const Tol &tol_arg, const std::vector<Zonotope> &Z, const ZonoBundle &S) {
+    check_tol(tol_arg, Z.front().center().dtype(), "isequal");
+    priv_check_batch(Z.front().center().expand_dims(-1), "isequal");
+    priv_check_batch((S.zonotopes().front()).center().expand_dims(-1), "isequal");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool ZonoBundle::isequal(const ZonoBundle &S, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "isequal");
-    if (checks.on()) priv_check_batch(Z_.front().center().expand_dims(-1), "isequal");
-    if (checks.on()) priv_check_batch((S.zonotopes().front()).center().expand_dims(-1), "isequal");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, Z_, S);
+
+    const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
     if (S.dim() != dim()) return false;
     return aux_members_equal(*this, S, tol) ||

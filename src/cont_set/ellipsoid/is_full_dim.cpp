@@ -28,13 +28,26 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Ellipsoid::is_full_dim are wrong.
+void aux_check_inputs(const Tol &tol, const Tensor &Q) { check_tol(tol, Q.dtype(), "is_full_dim"); }
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool Ellipsoid::is_full_dim(Tol tol) const {
-    detail::InputChecks checks; // ---
-    const double t = tol ? resolve_tol(checks, tol, Q_.dtype(), "is_full_dim") : tol_;
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol, Q_);
+
+    const double t = tol ? resolve_tol(tol, Q_.dtype()) : tol_;
 
     if (priv_is_empty(*this)) return false;
     const Tensor full = priv_rank(Q_, t).equal(Q_.ones_like({1, 1}) * double(dim()));

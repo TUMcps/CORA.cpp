@@ -35,6 +35,30 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::generate_random are wrong.
+void aux_check_inputs(const std::optional<int64_t> &dimension,
+                      const std::optional<int64_t> &nr_generators,
+                      const std::optional<int64_t> &nr_constraints) {
+    // the sizes are checked before anything is drawn
+    if (!(!dimension || *dimension >= 1))
+        CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be at least 1, got " +
+                                          std::to_string(*dimension));
+    if (!(!nr_generators || *nr_generators >= 0))
+        CORA_FAIL(Error::wrong_value, "generate_random: nr_generators must be nonnegative, got " +
+                                          std::to_string(*nr_generators));
+    if (!(!nr_constraints || *nr_constraints >= 0))
+        CORA_FAIL(Error::wrong_value, "generate_random: nr_constraints must be nonnegative, got " +
+                                          std::to_string(*nr_constraints));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -43,21 +67,9 @@ CORA_FROM_NUMBERS ConZonotope ConZonotope::generate_random(Rng &rng,
                                                            const std::optional<Tensor> &center,
                                                            std::optional<int64_t> nr_generators,
                                                            std::optional<int64_t> nr_constraints) {
-    detail::InputChecks checks; // ---
-    // the sizes are checked before anything is drawn
-    CORA_CHECK(!dimension || *dimension >= 1, Error::wrong_value, [&] {
-        return "generate_random: the dimension must be at least 1, got " +
-               std::to_string(*dimension);
-    });
-    CORA_CHECK(!nr_generators || *nr_generators >= 0, Error::wrong_value, [&] {
-        return "generate_random: nr_generators must be nonnegative, got " +
-               std::to_string(*nr_generators);
-    });
-    CORA_CHECK(!nr_constraints || *nr_constraints >= 0, Error::wrong_value, [&] {
-        return "generate_random: nr_constraints must be nonnegative, got " +
-               std::to_string(*nr_constraints);
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(dimension, nr_generators, nr_constraints);
 
     const int64_t n =
         dimension ? *dimension : (center ? center->size(-1) : priv_random_dimension(rng));

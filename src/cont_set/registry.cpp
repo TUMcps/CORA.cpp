@@ -560,6 +560,19 @@ std::string aux_noops(BinaryOp op, const ContSet &S1, const ContSet &S2) {
            "register_binary adds one";
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of dispatch are wrong.
+void aux_check_inputs(BinaryOp op, const ContSet &S1, const ContSet &S2) {
+    detail::check_operands(op, S1, S2);
+}
+
+/// Raises if the inputs of dispatch are wrong.
+void aux_check_inputs(BinaryOp op, const ContSet &S1, const ContSet &S2,
+                      const std::optional<double> &tol) {
+    detail::check_operands(op, S1, S2, tol);
+}
+
 } // namespace
 
 
@@ -684,21 +697,23 @@ void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol,
 
 Set dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2) {
     // the checked entry of an operation without an unchecked form of its own
-    detail::InputChecks checks; // ---
-    if (checks.on()) check_operands(op, S1, S2);
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(op, S1, S2);
+
     // the class's own operation is then the outermost, as for a direct call: it checks too
     checks.hand_over();
-    // end of input checks ---
 
     return lookup(op, S1, S2);
 }
 
 bool dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol) {
     // the same for a predicate
-    detail::InputChecks checks; // ---
-    if (checks.on()) check_operands(op, S1, S2, tol);
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(op, S1, S2, tol);
+
     checks.hand_over();
-    // end of input checks ---
 
     return lookup(op, S1, S2, tol);
 }

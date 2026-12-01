@@ -30,18 +30,30 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the dimensions of project_high_dim are wrong, or the whole space cannot grow.
+void aux_check_inputs(int64_t n, int64_t N, const std::vector<int64_t> &proj) {
+    detail::check_lift(n, N, proj, "project_high_dim");
+    if (!(N == n))
+        CORA_FAIL(Error::not_defined,
+                  std::string("project_high_dim: the new dimensions cannot be bounded at 0 for the "
+                              "whole space (see lift)"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Fullspace Fullspace::project_high_dim(int64_t N, const std::vector<int64_t> &proj) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(lift_refusal(N, proj, "project_high_dim").empty(), Error::wrong_value,
-               [&] { return lift_refusal(N, proj, "project_high_dim"); });
-    CORA_CHECK(N == n_, Error::not_defined, [] {
-        return std::string("project_high_dim: the new dimensions cannot be bounded at 0 for the "
-                           "whole space (see lift)");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(dim(), N, proj);
 
     return *this;
 }

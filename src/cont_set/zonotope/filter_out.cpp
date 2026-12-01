@@ -32,19 +32,33 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::filter_out are wrong.
+void aux_check_inputs(const std::vector<Zonotope> &Zs) {
+    if (!(!Zs.empty()))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("filter_out: the list of zonotopes must not be empty"));
+    for (const Zonotope &Z : Zs)
+        if (!(Z.dim() == Zs.front().dim() && Z.center().ndim() == 1))
+            CORA_FAIL(Error::wrong_value,
+                      "filter_out: the zonotopes must be single sets of one dimension, got " +
+                          shape_text(Z.center().shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 std::vector<int64_t> Zonotope::filter_out(const std::vector<Zonotope> &Zs) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(!Zs.empty(), Error::wrong_value,
-               [] { return std::string("filter_out: the list of zonotopes must not be empty"); });
-    for (const Zonotope &Z : Zs)
-        CORA_CHECK(Z.dim() == Zs.front().dim() && Z.center().ndim() == 1, Error::wrong_value, [&] {
-            return "filter_out: the zonotopes must be single sets of one dimension, got " +
-                   shape_text(Z.center().shape());
-        });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(Zs);
 
     std::vector<int64_t> kept;
     // a cell stays unless another one contains it

@@ -28,27 +28,40 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::cat are wrong.
+void aux_check_inputs(int dim, const std::vector<Interval> &Is) {
+    if (!(dim >= 1))
+        CORA_FAIL(Error::wrong_value, "cat: dim must be positive, got " + std::to_string(dim));
+    if (!(dim <= 2))
+        CORA_FAIL(Error::not_supported,
+                  "cat: dim " + std::to_string(dim) +
+                      " needs n-d arrays; the leading dimensions of "
+                      "CORA.cpp's bounds are batches, so only dim 1 and 2 are supported");
+    if (!(!Is.empty()))
+        CORA_FAIL(Error::wrong_value, std::string("cat: give at least one interval to join"));
+    for (const Interval &I : Is)
+        if (!(priv_joinable(Is[0], I, dim)))
+            CORA_FAIL(Error::dimension_mismatch,
+                      "cat: the bounds must agree in all dimensions but " + std::to_string(dim) +
+                          ", got the shapes " + shape_text(Is[0].inf().shape()) + " and " +
+                          shape_text(I.inf().shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::cat(int dim, const std::vector<Interval> &Is) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(dim >= 1, Error::wrong_value,
-               [&] { return "cat: dim must be positive, got " + std::to_string(dim); });
-    CORA_CHECK(dim <= 2, Error::not_supported, [&] {
-        return "cat: dim " + std::to_string(dim) +
-               " needs n-d arrays; the leading dimensions of "
-               "CORA.cpp's bounds are batches, so only dim 1 and 2 are supported";
-    });
-    CORA_CHECK(!Is.empty(), Error::wrong_value,
-               [] { return std::string("cat: give at least one interval to join"); });
-    for (const Interval &I : Is)
-        CORA_CHECK(priv_joinable(Is[0], I, dim), Error::dimension_mismatch, [&] {
-            return "cat: the bounds must agree in all dimensions but " + std::to_string(dim) +
-                   ", got the shapes " + shape_text(Is[0].inf().shape()) + " and " +
-                   shape_text(I.inf().shape());
-        });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(dim, Is);
 
     return priv_join(Is, dim);
 }

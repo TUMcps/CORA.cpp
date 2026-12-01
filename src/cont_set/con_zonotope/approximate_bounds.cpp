@@ -268,10 +268,12 @@ ConZonotope::Bounds
 ConZonotope::approximate_bounds(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b,
                                 const std::optional<Tensor> &dr_arg, int num_union_const,
                                 const std::optional<BoundsOptions> &options_arg) {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const BoundsOptions options = options_arg.value_or(BoundsOptions{});
+
     if (checks.on()) aux_check_inputs(c, G, A, b, dr_arg, num_union_const, options);
-    // end of input checks ---
 
     // the batch as one axis
     const std::vector<int64_t> lead = aux_batch(c, 1);

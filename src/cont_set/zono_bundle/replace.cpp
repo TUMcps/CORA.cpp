@@ -27,17 +27,30 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ZonoBundle::replace are wrong.
+void aux_check_inputs(const ZonoBundle &self, int64_t index, const Zonotope &Z) {
+    if (!(index >= 0 && index < self.parallel_sets()))
+        CORA_FAIL(Error::wrong_value, "replace: the index " + std::to_string(index) +
+                                          " is not in [0, " + std::to_string(self.parallel_sets()) +
+                                          ")");
+    priv_check_operand(self, Z.dim(), Z.center().expand_dims(-1), "replace");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ZonoBundle::replace(int64_t index, const Zonotope &Z) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(index >= 0 && index < parallel_sets(), Error::wrong_value, [&] {
-        return "replace: the index " + std::to_string(index) + " is not in [0, " +
-               std::to_string(parallel_sets()) + ")";
-    });
-    if (checks.on()) priv_check_operand(*this, Z.dim(), Z.center().expand_dims(-1), "replace");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, index, Z);
 
     std::vector<Zonotope> members = Z_;
     members[std::size_t(index)] = Z;

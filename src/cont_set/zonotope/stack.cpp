@@ -41,25 +41,34 @@ Tensor aux_pad_generators(const Tensor &G, int64_t m, int axis) {
     return Tensor::concat({G, G.zeros_like(shape)}, axis);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::stack are wrong.
+void aux_check_inputs(const std::vector<Zonotope> &Zs) {
+    if (!(!Zs.empty()))
+        CORA_FAIL(Error::wrong_value, std::string("stack: give at least one zonotope"));
+    for (const Zonotope &Z : Zs)
+        if (!(Z.center().shape() == Zs[0].center().shape()))
+            CORA_FAIL(Error::dimension_mismatch,
+                      "stack: the zonotopes must have one dimension and batch shape, got the "
+                      "centers " +
+                          shape_text(Zs[0].center().shape()) + " and " +
+                          shape_text(Z.center().shape()));
+    for (const Zonotope &Z : Zs)
+        if (!(Z.elem_rank() == Zs[0].elem_rank()))
+            CORA_FAIL(Error::dimension_mismatch,
+                      std::string("stack: the zonotopes differ in element rank"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::stack(const std::vector<Zonotope> &Zs) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(!Zs.empty(), Error::wrong_value,
-               [] { return std::string("stack: give at least one zonotope"); });
-    for (const Zonotope &Z : Zs)
-        CORA_CHECK(Z.center().shape() == Zs[0].center().shape(), Error::dimension_mismatch, [&] {
-            return "stack: the zonotopes must have one dimension and batch shape, got the "
-                   "centers " +
-                   shape_text(Zs[0].center().shape()) + " and " + shape_text(Z.center().shape());
-        });
-    for (const Zonotope &Z : Zs)
-        CORA_CHECK(Z.elem_rank() == Zs[0].elem_rank(), Error::dimension_mismatch,
-                   [] { return std::string("stack: the zonotopes differ in element rank"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(Zs);
 
     // every member padded to the most generators, on the generator axis
     const int axis = int(Zs[0].center().ndim() - Zs[0].elem_rank());

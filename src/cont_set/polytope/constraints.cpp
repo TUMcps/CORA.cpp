@@ -36,8 +36,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polytope::Constraints Polytope::constraints() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     if (is_h_rep()) return {A_, b_, Ae_, be_};
     const int64_t n = dim();

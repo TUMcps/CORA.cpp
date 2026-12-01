@@ -31,10 +31,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 EmptySet EmptySet::project_high_dim(int64_t N, const std::vector<int64_t> &proj) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(lift_refusal(N, proj, "project_high_dim").empty(), Error::wrong_value,
-               [&] { return lift_refusal(N, proj, "project_high_dim"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) detail::check_lift(dim(), N, proj, "project_high_dim");
 
     return EmptySet(N);
 }

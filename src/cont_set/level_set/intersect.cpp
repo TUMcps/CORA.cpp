@@ -141,21 +141,28 @@ bool aux_is_point(const PolyZonotope &S) {
     return std::all_of(S.exponents().begin(), S.exponents().end(), zero);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LevelSet::intersect are wrong.
+void aux_check_inputs(const LevelSet &self, const std::vector<CompOp> &ops, const PolyZonotope &S) {
+    if (!(self.num_equations() == 1 && ops[0] == CompOp::eq))
+        CORA_FAIL(Error::not_supported,
+                  std::string("LevelSet::intersect: one constraint f(x) == 0 is supported"));
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "LevelSet::intersect: the set has the dimension " +
+                                                 std::to_string(S.dim()) + ", the level set " +
+                                                 std::to_string(self.dim()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 std::optional<PolyZonotope> LevelSet::intersect(const PolyZonotope &S) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(num_equations() == 1 && ops_[0] == CompOp::eq, Error::not_supported, [] {
-        return std::string("LevelSet::intersect: one constraint f(x) == 0 is supported");
-    });
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "LevelSet::intersect: the set has the dimension " + std::to_string(S.dim()) +
-               ", the level set " + std::to_string(dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, ops_, S);
 
     // a set with no extent is a point: kept if it fulfills f <= 0 (CORA's "< 0 or within tol")
     if (aux_is_point(S)) {

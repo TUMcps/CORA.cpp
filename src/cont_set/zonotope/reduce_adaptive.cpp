@@ -69,6 +69,19 @@ double aux_norm(const std::vector<double> &v) {
     return std::sqrt(sum);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::reduce_adaptive are wrong.
+void aux_check_inputs(double diag_percent, const Tensor &c, const Tensor &G) {
+    if (!(diag_percent >= 0 && diag_percent < 1e300))
+        CORA_FAIL(Error::wrong_value,
+                  "reduce_adaptive: diag_percent must be nonnegative and finite, got " +
+                      std::to_string(diag_percent));
+    if (!(c.ndim() == 1 && G.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("reduce_adaptive: a batch of zonotopes is not supported"));
+}
+
 } // namespace
 
 
@@ -77,15 +90,9 @@ double aux_norm(const std::vector<double> &v) {
 // The reduction -----------------------------------------------------------------------------------
 
 Zonotope Zonotope::reduce_adaptive(double diag_percent) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(diag_percent >= 0 && diag_percent < 1e300, Error::wrong_value, [&] {
-        return "reduce_adaptive: diag_percent must be nonnegative and finite, got " +
-               std::to_string(diag_percent);
-    });
-    CORA_CHECK(c_.ndim() == 1 && G_.ndim() == 2, Error::not_supported, [] {
-        return std::string("reduce_adaptive: a batch of zonotopes is not supported");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(diag_percent, c_, G_);
 
     const int64_t n = dim(), h = nr_generators();
     // entry i of generator j is at j n + i (the generator rows)

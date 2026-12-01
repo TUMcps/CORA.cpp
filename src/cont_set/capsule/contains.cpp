@@ -67,16 +67,51 @@ Tensor aux_points_inside(const Capsule &C, const Tensor &p, double tol) {
     return (1.0 - priv_empty_mask(C)).multiply(inside);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Capsule::contains are wrong.
+void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc, const Tensor &p) {
+    check_tol(tol_arg, cc.dtype(), "contains");
+    priv_check_points(self, p, "contains");
+}
+
+/// Raises if the inputs of Capsule::contains are wrong.
+void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc, const Capsule &S) {
+    check_tol(tol_arg, cc.dtype(), "contains");
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "contains: the capsules differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
+}
+
+/// Raises if the inputs of Capsule::contains are wrong.
+void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc,
+                      const Zonotope &Z) {
+    check_tol(tol_arg, cc.dtype(), "contains");
+    aux_check_zonotope(self, Z, "contains");
+}
+
+/// Raises if the inputs of Capsule::contains are wrong.
+void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc,
+                      const Interval &I) {
+    check_tol(tol_arg, cc.dtype(), "contains");
+    if (!(I.dim() == self.dim() && (I.is_empty() || I.elem_rank() == 1)))
+        CORA_FAIL(Error::dimension_mismatch, "contains: the interval must be a box of dimension " +
+                                                 std::to_string(self.dim()) + ", got the shape " +
+                                                 shape_text(I.inf().shape()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Mask Capsule::contains(const Tensor &p, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "contains");
-    if (checks.on()) priv_check_points(*this, p, "contains");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, cc(), p);
+
+    const double tol = resolve_tol(tol_arg, cc().dtype());
 
     // a point, or N points (..., N, n) per member, as CORA's columns (..., n, N): a flag each
     const Tensor flags =
@@ -86,13 +121,11 @@ Mask Capsule::contains(const Tensor &p, Tol tol_arg) const {
 }
 
 bool Capsule::contains(const Capsule &S, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "contains");
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "contains: the capsules differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(S.dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, cc(), S);
+
+    const double tol = resolve_tol(tol_arg, cc().dtype());
 
     // the ends of the axis of S, each with the radius of S
     const Tensor ends = Tensor::concat({S.cc().add(S.gc()), S.cc().subtract(S.gc())}, -1);
@@ -104,29 +137,28 @@ bool Capsule::contains(const Capsule &S, Tol tol_arg) const {
 }
 
 bool Capsule::contains(const Zonotope &Z, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "contains");
-    if (checks.on()) aux_check_zonotope(*this, Z, "contains");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, cc(), Z);
+
+    const double tol = resolve_tol(tol_arg, cc().dtype());
 
     // a convex set holds a zonotope exactly if it holds its corners
     return priv_all(aux_points_inside(*this, Z.compact().corners().matrix_transpose(), tol));
 }
 
 bool Capsule::contains(const Interval &I, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "contains");
-    CORA_CHECK(I.dim() == dim() && (I.is_empty() || I.elem_rank() == 1), Error::dimension_mismatch,
-               [&] {
-                   return "contains: the interval must be a box of dimension " +
-                          std::to_string(dim()) + ", got the shape " + shape_text(I.inf().shape());
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, cc(), I);
+
+    const double tol = resolve_tol(tol_arg, cc().dtype());
     // the empty box is contained in every set
     if (I.is_empty()) return true;
     // a box is the zonotope of its axes
     const Zonotope Z = I.zonotope();
+
     if (checks.on()) aux_check_zonotope(*this, Z, "contains");
-    // end of input checks ---
 
     return priv_all(aux_points_inside(*this, Z.compact().corners().matrix_transpose(), tol));
 }

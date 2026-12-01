@@ -59,6 +59,19 @@ void aux_check_polytope(const Tensor &c, const Tensor &G, const Polytope &F) {
     priv_check_data(c, G, F.Ae(), F.be());
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::from_matrix are wrong.
+void aux_check_inputs(const Tensor &Z, const std::optional<Tensor> &A,
+                      const std::optional<Tensor> &b) {
+    if (!(Z.defined() && Z.ndim() >= 2 && Z.shape().back() >= 1))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("ConZonotope: Z = [c G] needs at least the center column"));
+    if (!(A.has_value() == b.has_value()))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("ConZonotope: give the constraint matrix and the offset together"));
+}
+
 } // namespace
 
 
@@ -71,9 +84,9 @@ ConZonotope::ConZonotope(Tensor c, Tensor G, Tensor A, Tensor b)
 // the factor polytope as it is, checked against the center and the generators
 ConZonotope::ConZonotope(Tensor c, Tensor G, Polytope F)
     : ContSet(kClassId), c_(std::move(c)), G_(std::move(G)), F_(std::move(F)) {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_polytope(c_, G_, F_);
-    // end of input checks ---
 }
 
 ConZonotope::ConZonotope(const Tensor &c, const Tensor &G)
@@ -84,14 +97,9 @@ ConZonotope::ConZonotope(const Zonotope &Z) : ConZonotope(Z.center(), Z.generato
 
 ConZonotope ConZonotope::from_matrix(const Tensor &Z, const std::optional<Tensor> &A,
                                      const std::optional<Tensor> &b) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(
-        Z.defined() && Z.ndim() >= 2 && Z.shape().back() >= 1, Error::wrong_input_in_constructor,
-        [] { return std::string("ConZonotope: Z = [c G] needs at least the center column"); });
-    CORA_CHECK(A.has_value() == b.has_value(), Error::wrong_input_in_constructor, [] {
-        return std::string("ConZonotope: give the constraint matrix and the offset together");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(Z, A, b);
 
     const Tensor c = Z.slice(-1, 0, 1).squeeze(-1), G = Z.slice(-1, 1, Z.shape().back());
     // the stored parts keep the batch shape of the center

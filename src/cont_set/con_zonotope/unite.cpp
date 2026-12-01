@@ -112,18 +112,18 @@ ConZonotope aux_unite(const ConZonotope &cz, const std::vector<ConZonotope> &oth
 // Overloads ---------------------------------------------------------------------------------------
 ConZonotope ConZonotope::unite(const std::vector<ConZonotope> &others, const std::string &method,
                                std::optional<int> order) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, others, method, order);
-    // end of input checks ---
 
     return aux_unite(*this, others);
 }
 
 ConZonotope ConZonotope::unite(const ConZonotope &S, const std::string &method,
                                std::optional<int> order) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, {S}, method, order);
-    // end of input checks ---
 
     return aux_unite(*this, {S});
 }
@@ -131,9 +131,9 @@ ConZonotope ConZonotope::unite(const ConZonotope &S, const std::string &method,
 // a zonotope is a set without constraints
 ConZonotope ConZonotope::unite(const Zonotope &Z, const std::string &method,
                                std::optional<int> order) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, {ConZonotope(Z)}, method, order);
-    // end of input checks ---
 
     return aux_unite(*this, {ConZonotope(Z)});
 }
@@ -141,9 +141,9 @@ ConZonotope ConZonotope::unite(const Zonotope &Z, const std::string &method,
 // and so is a box
 ConZonotope ConZonotope::unite(const Interval &I, const std::string &method,
                                std::optional<int> order) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, {ConZonotope(I)}, method, order);
-    // end of input checks ---
 
     return aux_unite(*this, {ConZonotope(I)});
 }
@@ -151,10 +151,12 @@ ConZonotope ConZonotope::unite(const Interval &I, const std::string &method,
 // a point is a set without generators
 ConZonotope ConZonotope::unite(const Tensor &p, const std::string &method,
                                std::optional<int> order) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const ConZonotope S(p, zeros_block(p.expand_dims(-1), 0, p.size(-1)));
+
     if (checks.on()) aux_check_inputs(*this, {S}, method, order);
-    // end of input checks ---
 
     return aux_unite(*this, {S});
 }

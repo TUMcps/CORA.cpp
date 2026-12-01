@@ -63,19 +63,30 @@ bool aux_count_is(const Tensor &mask, Tensor::Binary op, double s) {
     return aux_all(aux_count(mask).scalar_op(op, s));
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::representsa are wrong.
+void aux_check_inputs(const std::string &type, const Tol &tol_arg, const Tensor &inf) {
+    if (!(priv_is_set_type(type)))
+        CORA_FAIL(Error::wrong_value,
+                  "representsa: '" + type + "' is not a type of set that CORA knows");
+    if (!(type != "polygon"))
+        CORA_FAIL(Error::not_supported,
+                  std::string("representsa: the type 'polygon' is not supported"));
+    check_tol(tol_arg, inf.dtype(), "representsa");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool Interval::representsa(const std::string &type, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(priv_is_set_type(type), Error::wrong_value,
-               [&] { return "representsa: '" + type + "' is not a type of set that CORA knows"; });
-    CORA_CHECK(type != "polygon", Error::not_supported,
-               [] { return std::string("representsa: the type 'polygon' is not supported"); });
-    const double tol = resolve_tol(checks, tol_arg, inf_.dtype(), "representsa");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(type, tol_arg, inf_);
+
+    const double tol = resolve_tol(tol_arg, inf_.dtype());
 
     if (is_empty()) return !aux_empty_is_not(type);
     // an interval matrix is the box of its entries

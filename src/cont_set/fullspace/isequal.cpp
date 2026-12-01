@@ -29,13 +29,24 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Fullspace::isequal are wrong.
+void aux_check_inputs(const Tol &tol) { check_tol(tol, "isequal"); }
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool Fullspace::isequal(const ContSet &S, Tol tol) const {
-    detail::InputChecks checks; // ---
-    static_cast<void>(resolve_tol(checks, tol, "isequal"));
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol);
 
     if (S.dim() != n_) return false;
     if (S.class_id() == ClassId::fullspace) return true;

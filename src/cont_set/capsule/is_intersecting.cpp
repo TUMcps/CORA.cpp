@@ -34,27 +34,49 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Capsule::is_intersecting are wrong.
+void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc, const Tensor &p) {
+    check_tol(tol_arg, cc.dtype(), "is_intersecting");
+    priv_check_points(self, p, "is_intersecting");
+}
+
+/// Raises if the inputs of Capsule::is_intersecting are wrong.
+void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc, const Capsule &S) {
+    check_tol(tol_arg, cc.dtype(), "is_intersecting");
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "is_intersecting: the capsules differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Mask Capsule::is_intersecting(const Tensor &p, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "is_intersecting");
-    if (checks.on()) priv_check_points(*this, p, "is_intersecting");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, cc(), p);
+
+    const double tol = resolve_tol(tol_arg, cc().dtype());
 
     // the points of the numeric case are CORA's call of contains_
     return contains(p, tol);
 }
 
 bool Capsule::is_intersecting(const Capsule &S, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "is_intersecting");
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "is_intersecting: the capsules differ in dimension, " + std::to_string(dim()) +
-               " and " + std::to_string(S.dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, cc(), S);
+
+    const double tol = resolve_tol(tol_arg, cc().dtype());
 
     const Tensor distance = priv_segment_distance(cc(), gc(), S.cc(), S.gc());
     const Tensor meet = priv_at_most(distance, rc().add(S.rc()), tol);

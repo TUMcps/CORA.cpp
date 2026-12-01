@@ -79,27 +79,31 @@ ConZonotope aux_product(const ConZonotope &cz1, const ConZonotope &cz2) {
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope ConZonotope::cart_prod(const ConZonotope &S) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
-    // end of input checks ---
 
     return aux_product(*this, S);
 }
 
 ConZonotope ConZonotope::cart_prod(const Zonotope &Z) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const ConZonotope S(Z);
+
     if (checks.on()) aux_check_inputs(*this, S);
-    // end of input checks ---
 
     return aux_product(*this, S);
 }
 
 ConZonotope ConZonotope::cart_prod(const Interval &I) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const ConZonotope S(I);
+
     if (checks.on()) aux_check_inputs(*this, S);
-    // end of input checks ---
 
     return aux_product(*this, S);
 }
@@ -107,22 +111,26 @@ ConZonotope ConZonotope::cart_prod(const Interval &I) const {
 // the point is refused before the product is formed
 ConZonotope ConZonotope::cart_prod(const Tensor &p) const {
     // the refusal of a point and of the dimensions comes before the product
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_point(p);
+
     // a point has no generators
     const ConZonotope S = aux_point(p);
+
     if (checks.on()) aux_check_inputs(*this, S);
-    // end of input checks ---
 
     return aux_product(*this, S);
 }
 
 ConZonotope ConZonotope::cart_prod(const Tensor &p, const ConZonotope &cz) {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_point(p);
+
     const ConZonotope S = aux_point(p);
+
     if (checks.on()) aux_check_inputs(S, cz);
-    // end of input checks ---
 
     return aux_product(S, cz);
 }

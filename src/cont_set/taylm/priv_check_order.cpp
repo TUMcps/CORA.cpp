@@ -27,16 +27,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of priv_check_order are wrong.
+void aux_check_inputs(int max_order, const char *operation) {
+    if (!(max_order >= 1))
+        CORA_FAIL(Error::wrong_value, std::string(operation) +
+                                          ": max_order must be at least 1, got " +
+                                          std::to_string(max_order));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 void priv_check_order(int max_order, const char *operation) {
-    detail::Validation checks; // ---
-    CORA_CHECK(max_order >= 1, Error::wrong_value, [&] {
-        return std::string(operation) + ": max_order must be at least 1, got " +
-               std::to_string(max_order);
-    });
-    // end of input checks ---
+    // check inputs
+    Validation checks;
+    if (checks.on()) aux_check_inputs(max_order, operation);
 }
 
 } // namespace cora

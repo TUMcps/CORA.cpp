@@ -30,14 +30,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Taylm::power are wrong.
+void aux_check_inputs(int n) {
+    if (!(n >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "power: the exponent must be nonnegative, got " + std::to_string(n));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Taylm Taylm::power(int n) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(n >= 0, Error::wrong_value,
-               [&] { return "power: the exponent must be nonnegative, got " + std::to_string(n); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(n);
 
     Taylm result = constant(1.0, vars_, max_order_), base = *this;
     // binary exponentiation, one multiplication per bit

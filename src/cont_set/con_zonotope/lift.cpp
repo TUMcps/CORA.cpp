@@ -35,8 +35,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope ConZonotope::lift(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     const detail::LiftPlan plan = detail::lift_plan(dim(), N, dims);
     // lift_plan fails checks on or off; only the rows of the center and the generators move

@@ -52,24 +52,31 @@ std::pair<ConZonotope, ConZonotope> aux_split_dim(const ConZonotope &cz, const I
     return {cz.intersect(lower), cz.intersect(upper)};
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::split are wrong.
+void aux_check_inputs(const ConZonotope &self, int64_t N) {
+    priv_check_coordinate(N, self.dim(), "split");
+    aux_check_inputs(self);
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 std::pair<ConZonotope, ConZonotope> ConZonotope::split(int64_t N) const {
-    detail::InputChecks checks; // ---
-    if (checks.on()) priv_check_coordinate(N, dim(), "split");
-    if (checks.on()) aux_check_inputs(*this);
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, N);
 
     return aux_split_dim(*this, interval(), N);
 }
 
 std::vector<std::pair<ConZonotope, ConZonotope>> ConZonotope::split() const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_inputs(*this);
-    // end of input checks ---
 
     const Interval I = interval();
     std::vector<std::pair<ConZonotope, ConZonotope>> pieces;

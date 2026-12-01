@@ -121,6 +121,25 @@ bool aux_infeasible_offset(const Tensor &b, const Tensor &be) {
     return false;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::equalities are wrong.
+void aux_check_inputs(const Tensor &Ae, const Tensor &be) {
+    // the equalities are matrices over the same dimension
+    if (!(Ae.defined() && be.defined() && Ae.ndim() >= 2 && be.ndim() >= 1))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("Polytope: the equalities must be a matrix (..., k, n) and "
+                              "a vector (..., k)"));
+}
+
+/// Raises if the inputs of Polytope::equalities are wrong.
+void aux_check_late(const Tensor &A, const Tensor &b, const Tensor &Ae, const Tensor &be) {
+    aux_check_h(A, b, Ae, be);
+    if (!(!aux_has_inf(be)))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("Polytope: the equality offsets must be finite"));
+}
+
 } // namespace
 
 
@@ -129,9 +148,9 @@ bool aux_infeasible_offset(const Tensor &b, const Tensor &be) {
 // Constructors ------------------------------------------------------------------------------------
 
 Polytope::Polytope(Tensor V) : ContSet(kClassId), V_(std::move(V)) {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_v(V_);
-    // end of input checks ---
 
     // no vertex: the empty set
     if (aux_rows(V_) == 0) empty_ = EmptyMask::all_members();
@@ -145,9 +164,9 @@ Polytope::Polytope(Tensor V) : ContSet(kClassId), V_(std::move(V)) {
 Polytope::Polytope(Tensor A, Tensor b, Tensor Ae, Tensor be)
     : ContSet(kClassId), A_(std::move(A)), b_(std::move(b)), Ae_(std::move(Ae)),
       be_(std::move(be)) {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_h(A_, b_, Ae_, be_);
-    // end of input checks ---
 
     const bool batch = A_.ndim() > 2;
     // an offset +Inf is satisfied by every point: the row goes
@@ -175,20 +194,15 @@ Polytope::Polytope(const Tensor &A, Tensor b)
 
 // equalities only: an equality block without rows serves as the empty inequality block
 Polytope Polytope::equalities(Tensor Ae, Tensor be) {
-    detail::InputChecks checks; // ---
-    // the equalities are matrices over the same dimension
-    CORA_CHECK(Ae.defined() && be.defined() && Ae.ndim() >= 2 && be.ndim() >= 1,
-               Error::wrong_input_in_constructor, [] {
-                   return std::string("Polytope: the equalities must be a matrix (..., k, n) and "
-                                      "a vector (..., k)");
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(Ae, be);
+
     const bool none = aux_rows(Ae) == 0;
     Tensor A = none ? Ae : zeros_block(Ae, 0, Ae.shape().back());
     Tensor b = none ? be : zeros_block(Ae, 0, 1).squeeze(-1);
-    if (checks.on()) aux_check_h(A, b, Ae, be);
-    CORA_CHECK(!aux_has_inf(be), Error::wrong_input_in_constructor,
-               [] { return std::string("Polytope: the equality offsets must be finite"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(A, b, Ae, be);
 
     return Polytope(Parts{std::move(A), std::move(b), std::move(Ae), std::move(be), Tensor()});
 }

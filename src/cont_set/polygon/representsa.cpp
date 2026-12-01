@@ -33,8 +33,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Polygon::representsa(const std::string &type, Tol) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     if (type == "polygon") return true;
     if (type == "emptySet") {

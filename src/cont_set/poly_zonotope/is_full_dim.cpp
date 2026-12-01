@@ -78,15 +78,22 @@ double aux_dot(std::size_t m, const std::function<double(std::size_t)> &a,
     return sum;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::is_full_dim are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &c) {
+    check_tol(tol_arg, c.dtype(), "is_full_dim");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool PolyZonotope::is_full_dim(Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    static_cast<void>(resolve_tol(checks, tol_arg, c_.dtype(), "is_full_dim"));
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, c_);
 
     const std::size_t n = std::size_t(dim()), q = std::size_t(GI_.shape()[0]);
     if (q == 0 || n == 0) return n == 0;

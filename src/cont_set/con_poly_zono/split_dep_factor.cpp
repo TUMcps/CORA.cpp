@@ -31,15 +31,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConPolyZono::split_dep_factor are wrong.
+void aux_check_inputs(const ConPolyZono &self, int64_t id) {
+    if (!(priv_find_id(self.ids(), id) >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "split_dep_factor: " + std::to_string(id) + " is not an identifier of the set");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split_dep_factor(int64_t id) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(priv_find_id(ids(), id) >= 0, Error::wrong_value, [&] {
-        return "split_dep_factor: " + std::to_string(id) + " is not an identifier of the set";
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, id);
 
     const Tensor lo = c().full_like({1}, -1.0), mid = c().zeros_like({1}), hi = c().ones_like({1});
     return {get_subset(id, Interval(lo, mid)), get_subset(id, Interval(mid, hi))};

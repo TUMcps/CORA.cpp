@@ -72,37 +72,60 @@ void aux_check_inputs(const Tensor &c, const Tensor &c2, const char *operation) 
                                                          "batch")));
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::isequal are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const Zonotope &S) {
+    check_tol(tol_arg, c.dtype(), "isequal");
+    aux_check_inputs(c.expand_dims(-1), S.center().expand_dims(-1), "isequal");
+}
+
+/// Raises if the inputs of Zonotope::isequal are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const Interval &I) {
+    check_tol(tol_arg, c.dtype(), "isequal");
+    aux_check_inputs(c.expand_dims(-1), I.inf().expand_dims(-1), "isequal");
+}
+
+/// Raises if the inputs of Zonotope::isequal are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const Tensor &p) {
+    check_tol(tol_arg, c.dtype(), "isequal");
+    if (!(p.ndim() == 1))
+        CORA_FAIL(Error::dimension_mismatch, std::string("isequal: a point must be a vector (n)"));
+    aux_check_inputs(c.expand_dims(-1), p.expand_dims(-1), "isequal");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool Zonotope::isequal(const Zonotope &S, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "isequal");
-    if (checks.on()) aux_check_inputs(c_.expand_dims(-1), S.center().expand_dims(-1), "isequal");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, c_, S);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
 
     return S.dim() == dim() && aux_isequal(*this, S, tol);
 }
 
 bool Zonotope::isequal(const Interval &I, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "isequal");
-    if (checks.on()) aux_check_inputs(c_.expand_dims(-1), I.inf().expand_dims(-1), "isequal");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, c_, I);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
 
     // a box is the zonotope of its axes; the empty box is no zonotope
     return I.dim() == dim() && !I.is_empty() && aux_isequal(*this, I.zonotope(), tol);
 }
 
 bool Zonotope::isequal(const Tensor &p, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "isequal");
-    CORA_CHECK(p.ndim() == 1, Error::dimension_mismatch,
-               [] { return std::string("isequal: a point must be a vector (n)"); });
-    if (checks.on()) aux_check_inputs(c_.expand_dims(-1), p.expand_dims(-1), "isequal");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, c_, p);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
 
     return p.shape()[0] == dim() && aux_isequal(*this, priv_zonotope_of_point(p), tol);
 }

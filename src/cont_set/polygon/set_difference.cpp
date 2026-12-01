@@ -35,8 +35,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polygon Polygon::set_difference(const Polygon &S) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     std::vector<Piece> subtrahends;
     for (const Piece &q : priv_hosts(S)) subtrahends.push_back(priv_hull(q));

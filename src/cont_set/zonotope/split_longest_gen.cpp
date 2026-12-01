@@ -29,16 +29,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::split_longest_gen are wrong.
+void aux_check_inputs(const Tensor &G) {
+    if (!(G.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("split_longest_gen: a generator per zonotope: it supports a single "
+                              "zonotope, not a batch"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 std::pair<Zonotope, Zonotope> Zonotope::split_longest_gen() const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(G_.ndim() == 2, Error::not_supported, [] {
-        return std::string("split_longest_gen: a generator per zonotope: it supports a single "
-                           "zonotope, not a batch");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(G_);
 
     if (nr_generators() == 0) return {*this, *this};
     const Tensor length = G_.detach().square().sum(-1); // the choice carries no gradient

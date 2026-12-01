@@ -32,17 +32,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::select_cols are wrong.
+void aux_check_inputs(const Polytope &self, const std::vector<int64_t> &cols) {
+    const int64_t n = self.dim();
+    if (!(std::all_of(cols.begin(), cols.end(), [n](int64_t j) { return j >= 0 && j < n; })))
+        CORA_FAIL(Error::wrong_value,
+                  "select_cols: the positions must be in [0, " + std::to_string(n) + ")");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::select_cols(const std::vector<int64_t> &cols) const {
-    detail::InputChecks checks; // ---
-    const int64_t n = dim();
-    CORA_CHECK(std::all_of(cols.begin(), cols.end(), [n](int64_t j) { return j >= 0 && j < n; }),
-               Error::wrong_value, [&] {
-                   return "select_cols: the positions must be in [0, " + std::to_string(n) + ")";
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, cols);
 
     const Constraints C = constraints();
     return Polytope(

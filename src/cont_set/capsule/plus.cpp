@@ -36,16 +36,45 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Capsule::plus are wrong.
+void aux_check_inputs(const Capsule &self, const Capsule &S) {
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "plus: the capsules differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
+}
+
+/// Raises if the inputs of Capsule::plus are wrong.
+void aux_check_inputs(const Capsule &self, const Tensor &v) {
+    if (!(is_vector(v, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch, "plus: the point must be a vector of the dimension " +
+                                                 std::to_string(self.dim()) + ", got the shape " +
+                                                 shape_text(v.shape()));
+}
+
+/// Raises if the inputs of Capsule::plus are wrong.
+void aux_check_inputs(const Capsule &self, const Interval &I) {
+    if (!(I.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "plus: the box differs in dimension, " +
+                                                 std::to_string(I.dim()) + " and " +
+                                                 std::to_string(self.dim()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Capsule Capsule::plus(const Capsule &S) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "plus: the capsules differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(S.dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S);
 
     // the squared lengths order the generators as the lengths do; on a tie ours stays
     const Tensor mine = gc().square().sum(-2, true), theirs = S.gc().square().sum(-2, true);
@@ -58,23 +87,17 @@ Capsule Capsule::plus(const Capsule &S) const {
 }
 
 Capsule Capsule::plus(const Tensor &v) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(is_vector(v, dim()), Error::dimension_mismatch, [&] {
-        return "plus: the point must be a vector of the dimension " + std::to_string(dim()) +
-               ", got the shape " + shape_text(v.shape());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, v);
 
     return {Unchecked{}, cc().add(v.expand_dims(-1)), gc(), rc(), empty_};
 }
 
 Capsule Capsule::plus(const Interval &I) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(I.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "plus: the box differs in dimension, " + std::to_string(I.dim()) + " and " +
-               std::to_string(dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, I);
 
     // the box widens the radius by that of the ball around it, the 2-norm of its radius
     const Tensor r =

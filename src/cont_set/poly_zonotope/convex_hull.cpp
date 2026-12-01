@@ -33,23 +33,36 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::convex_hull are wrong.
+void aux_check_inputs(const PolyZonotope &self, const PolyZonotope &S) {
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "convex_hull: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::convex_hull() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return linear_combination(*this);
 }
 
 PolyZonotope PolyZonotope::convex_hull(const PolyZonotope &S) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "convex_hull: the sets differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(S.dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S);
 
     // the chords of the dependent parts with themselves, then with each other
     const PolyZonotope hull =
@@ -63,15 +76,15 @@ PolyZonotope PolyZonotope::convex_hull(const PolyZonotope &S) const {
 }
 
 PolyZonotope PolyZonotope::convex_hull(const Zonotope &Z) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return convex_hull(PolyZonotope(Z));
 }
 
 PolyZonotope PolyZonotope::convex_hull(const Interval &I) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return convex_hull(PolyZonotope(I));
 }

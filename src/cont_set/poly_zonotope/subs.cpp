@@ -67,6 +67,22 @@ Poly aux_multiply(const Poly &a, const Poly &b) {
             std::move(E)};
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::subs are wrong.
+void aux_check_inputs(const std::vector<int64_t> &idu, int64_t nu, const std::vector<int64_t> &id,
+                      const PolyZonotope &inner) {
+    if (!(int64_t(idu.size()) == nu &&
+          std::all_of(idu.begin(), idu.end(), [&](int64_t v) { return priv_find_id(id, v) >= 0; })))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("subs: the number of coordinates of inner must match the "
+                              "number of factors ids"));
+    if (!(inner.independent_generators().shape()[0] == 0 ||
+          inner.independent_generators().abs().max().item() == 0.0))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("subs: inner must not have independent generators"));
+}
+
 } // namespace
 
 
@@ -74,21 +90,13 @@ Poly aux_multiply(const Poly &a, const Poly &b) {
 
 PolyZonotope PolyZonotope::subs(const PolyZonotope &inner,
                                 const std::optional<std::vector<int64_t>> &ids) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const std::vector<int64_t> idu = ids ? *ids : id_;
     const int64_t nu = inner.dim();
-    CORA_CHECK(int64_t(idu.size()) == nu &&
-                   std::all_of(idu.begin(), idu.end(),
-                               [&](int64_t v) { return priv_find_id(id_, v) >= 0; }),
-               Error::wrong_value, [] {
-                   return std::string("subs: the number of coordinates of inner must match the "
-                                      "number of factors ids");
-               });
-    CORA_CHECK(inner.independent_generators().shape()[0] == 0 ||
-                   inner.independent_generators().abs().max().item() == 0.0,
-               Error::wrong_value,
-               [] { return std::string("subs: inner must not have independent generators"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(idu, nu, id_, inner);
 
     if (num_dependent() == 0) return *this;
     // the factors that stay and the factors of inner that are new, then the union of both

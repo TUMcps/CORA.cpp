@@ -33,8 +33,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polygon Polygon::linear_combination(const Polygon &S) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     std::vector<Polytope> pieces;
     for (const Polytope &P : pieces_)

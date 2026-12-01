@@ -32,8 +32,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::ball_radius() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     const Tensor lengths = G_.vector_norm(Tensor::Norm::two, -1).sum(-1);
     const Tensor box = interval().half_width().vector_norm(Tensor::Norm::two, -1);

@@ -55,9 +55,9 @@ bool aux_loewner(const Tensor &Q1, const Tensor &Q2, double tol) {
 // ===========================================  MAIN  =========================================== //
 
 bool Ellipsoid::is_bigger(const Ellipsoid &E2) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) priv_check_pair(*this, E2, "is_bigger");
-    // end of input checks ---
 
     const double tol = std::min(tol_, E2.tol());
     if (is_full_dim()) return aux_loewner(Q_, E2.Q(), tol);

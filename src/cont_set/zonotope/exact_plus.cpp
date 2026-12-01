@@ -31,19 +31,33 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::exact_plus are wrong.
+void aux_check_inputs(const Zonotope &self, const Zonotope &Z2, int64_t elem_rank,
+                      const std::optional<int64_t> &k) {
+    if (!(Z2.dim() == self.dim() && elem_rank == 1 && Z2.elem_rank() == 1))
+        CORA_FAIL(Error::dimension_mismatch, "exact_plus: the zonotopes differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(Z2.dim()));
+    if (!(!k || *k >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "exact_plus: k must be nonnegative, got " + std::to_string(*k));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::exact_plus(const Zonotope &Z2, std::optional<int64_t> k) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(Z2.dim() == dim() && elem_rank_ == 1 && Z2.elem_rank() == 1,
-               Error::dimension_mismatch, [&] {
-                   return "exact_plus: the zonotopes differ in dimension, " +
-                          std::to_string(dim()) + " and " + std::to_string(Z2.dim());
-               });
-    CORA_CHECK(!k || *k >= 0, Error::wrong_value,
-               [&] { return "exact_plus: k must be nonnegative, got " + std::to_string(*k); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, Z2, elem_rank_, k);
 
     const Tensor &G2 = Z2.generators();
     const int64_t m = G_.size(-2), m2 = G2.size(-2);

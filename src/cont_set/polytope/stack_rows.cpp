@@ -54,10 +54,12 @@ void aux_check_inputs(const Polytope::Constraints &C1, const Polytope::Constrain
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::stack_rows(const Polytope &P2) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const Constraints C1 = constraints(), C2 = P2.constraints();
+
     if (checks.on()) aux_check_inputs(C1, C2);
-    // end of input checks ---
 
     return Polytope(Parts{Tensor::concat({C1.A, C2.A}, -2), Tensor::concat({C1.b, C2.b}, -1),
                           Tensor::concat({C1.Ae, C2.Ae}, -2), Tensor::concat({C1.be, C2.be}, -1),

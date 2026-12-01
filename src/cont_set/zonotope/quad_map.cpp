@@ -79,16 +79,33 @@ Zonotope aux_outputs(const Tensor &like, int64_t width, const std::vector<Tensor
     return Zonotope(c.squeeze(-1), G.matrix_transpose()).compact("zeros", 0.0);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::quad_map are wrong.
+void aux_check_inputs(const Zonotope &self, const std::vector<Tensor> &Q) {
+    const std::string problem = priv_quad_map_problem(Q, self.dim());
+    if (!(problem.empty())) CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+}
+
+/// Raises if the inputs of Zonotope::quad_map are wrong.
+void aux_check_inputs(const Zonotope &self, const std::vector<Tensor> &Q, const Zonotope &Z2) {
+    const std::string problem = priv_quad_map_problem(Q, self.dim());
+    if (!(problem.empty())) CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+    if (!(Z2.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "quad_map: the zonotopes differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(Z2.dim()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::quad_map(const std::vector<Tensor> &Q) const {
-    detail::InputChecks checks; // ---
-    const std::string problem = priv_quad_map_problem(Q, dim());
-    CORA_CHECK(problem.empty(), Error::dimension_mismatch, [&] { return "quad_map: " + problem; });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, Q);
 
     // M = [c G]' Q [c G] for every output; the squares and mixed terms are its entries
     const Tensor full_t = aux_full_rows(*this), full = full_t.matrix_transpose();
@@ -99,14 +116,9 @@ Zonotope Zonotope::quad_map(const std::vector<Tensor> &Q) const {
 }
 
 Zonotope Zonotope::quad_map(const Zonotope &Z2, const std::vector<Tensor> &Q) const {
-    detail::InputChecks checks; // ---
-    const std::string problem = priv_quad_map_problem(Q, dim());
-    CORA_CHECK(problem.empty(), Error::dimension_mismatch, [&] { return "quad_map: " + problem; });
-    CORA_CHECK(Z2.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "quad_map: the zonotopes differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(Z2.dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, Q, Z2);
 
     // M = [c G]' Q [c2 G2] for every output; its entries in column-major order are the products
     const Tensor full_t = aux_full_rows(*this), full = full_t.matrix_transpose(),

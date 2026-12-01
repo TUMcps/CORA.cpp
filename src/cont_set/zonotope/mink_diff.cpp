@@ -225,58 +225,76 @@ Zonotope aux_subtrahend_of_box(const Interval &I) {
     return I.zonotope();
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::mink_diff are wrong.
+void aux_check_inputs(const Zonotope &self, const Zonotope &subtrahend, const std::string &method,
+                      const Tensor &c) {
+    // the dimension, the method, then the batch
+    if (!(subtrahend.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "mink_diff: the zonotopes differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(subtrahend.dim()));
+    aux_check_inputs(method, "mink_diff");
+    if (!(c.ndim() == 1 && subtrahend.center().ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("mink_diff: facets of one zonotope at a time; it supports single "
+                              "zonotopes, not a batch"));
+}
+
+/// Raises if the inputs of Zonotope::mink_diff are wrong.
+void aux_check_inputs(const Zonotope &self, const Interval &subtrahend, const std::string &method,
+                      const Tensor &c) {
+    // a box is enclosed by a zonotope
+    if (!(subtrahend.dim() == self.dim() && subtrahend.elem_rank() == 1 &&
+          subtrahend.inf().ndim() == 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "mink_diff: the interval must be a single box of the dimension " +
+                      std::to_string(self.dim()) + " of the zonotope");
+    aux_check_inputs(method, "mink_diff");
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("mink_diff: facets of one zonotope at a time; it supports a single "
+                              "zonotope, not a batch"));
+    if (!(!subtrahend.is_empty()))
+        CORA_FAIL(Error::empty_set, std::string("mink_diff: the subtrahend is the empty set"));
+}
+
+/// Raises if the inputs of Zonotope::mink_diff are wrong.
+void aux_check_inputs(const Zonotope &self, const Tensor &p, const std::string &method) {
+    // a point shifts the center whatever the method
+    if (!(p.ndim() == 1 && p.shape()[0] == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "mink_diff: the point must be a vector (" +
+                                                 std::to_string(self.dim()) + "), got the shape " +
+                                                 shape_text(p.shape()));
+    aux_check_inputs(method, "mink_diff");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::mink_diff(const Zonotope &subtrahend, const std::string &method) const {
-    detail::InputChecks checks; // ---
-    // the dimension, the method, then the batch
-    CORA_CHECK(subtrahend.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "mink_diff: the zonotopes differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(subtrahend.dim());
-    });
-    if (checks.on()) aux_check_inputs(method, "mink_diff");
-    CORA_CHECK(c_.ndim() == 1 && subtrahend.center().ndim() == 1, Error::not_supported, [] {
-        return std::string("mink_diff: facets of one zonotope at a time; it supports single "
-                           "zonotopes, not a batch");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, subtrahend, method, c_);
 
     return aux_mink_diff(*this, subtrahend, method);
 }
 
 Zonotope Zonotope::mink_diff(const Interval &subtrahend, const std::string &method) const {
-    detail::InputChecks checks; // ---
-    // a box is enclosed by a zonotope
-    CORA_CHECK(subtrahend.dim() == dim() && subtrahend.elem_rank() == 1 &&
-                   subtrahend.inf().ndim() == 1,
-               Error::dimension_mismatch, [&] {
-                   return "mink_diff: the interval must be a single box of the dimension " +
-                          std::to_string(dim()) + " of the zonotope";
-               });
-    if (checks.on()) aux_check_inputs(method, "mink_diff");
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported, [] {
-        return std::string("mink_diff: facets of one zonotope at a time; it supports a single "
-                           "zonotope, not a batch");
-    });
-    CORA_CHECK(!subtrahend.is_empty(), Error::empty_set,
-               [] { return std::string("mink_diff: the subtrahend is the empty set"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, subtrahend, method, c_);
 
     return aux_mink_diff(*this, aux_subtrahend_of_box(subtrahend), method);
 }
 
 Zonotope Zonotope::mink_diff(const Tensor &p, const std::string &method) const {
-    detail::InputChecks checks; // ---
-    // a point shifts the center whatever the method
-    CORA_CHECK(p.ndim() == 1 && p.shape()[0] == dim(), Error::dimension_mismatch, [&] {
-        return "mink_diff: the point must be a vector (" + std::to_string(dim()) +
-               "), got the shape " + shape_text(p.shape());
-    });
-    if (checks.on()) aux_check_inputs(method, "mink_diff");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, p, method);
 
     return *this - p;
 }

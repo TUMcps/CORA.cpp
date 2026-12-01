@@ -35,23 +35,37 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Capsule::representsa are wrong.
+void aux_check_inputs(const std::string &type, const Tol &tol_arg, const Tensor &cc) {
+    if (!(priv_is_set_type(type)))
+        CORA_FAIL(Error::wrong_value,
+                  "representsa: '" + type + "' is not a type of set that CORA knows");
+    check_tol(tol_arg, cc.dtype(), "representsa");
+    if (!(cc.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("representsa: it supports a single capsule, not a batch"));
+    if (!(!priv_type_in(type, {"conPolyZono", "levelSet", "polyZonotope", "parallelotope"})))
+        CORA_FAIL(Error::not_supported,
+                  "representsa: the comparison of a capsule with '" + type + "' is not supported");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool Capsule::representsa(const std::string &type, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(priv_is_set_type(type), Error::wrong_value,
-               [&] { return "representsa: '" + type + "' is not a type of set that CORA knows"; });
-    const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "representsa");
-    CORA_CHECK(cc().ndim() == 2, Error::not_supported, [] {
-        return std::string("representsa: it supports a single capsule, not a batch");
-    });
-    CORA_CHECK(!priv_type_in(type, {"conPolyZono", "levelSet", "polyZonotope", "parallelotope"}),
-               Error::not_supported, [&] {
-                   return "representsa: the comparison of a capsule with '" + type +
-                          "' is not supported";
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(type, tol_arg, cc());
+
+    const double tol = resolve_tol(tol_arg, cc().dtype());
 
     const int64_t n = dim();
     // the empty capsule is what representsa_emptyObject says

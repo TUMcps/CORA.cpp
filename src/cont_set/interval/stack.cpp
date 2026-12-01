@@ -26,21 +26,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::stack are wrong.
+void aux_check_inputs(const std::vector<Interval> &Is) {
+    if (!(!Is.empty()))
+        CORA_FAIL(Error::wrong_value, std::string("stack: give at least one interval"));
+    for (const Interval &I : Is)
+        if (!(I.inf().shape() == Is[0].inf().shape() && I.elem_rank() == Is[0].elem_rank()))
+            CORA_FAIL(Error::dimension_mismatch,
+                      "stack: the intervals must have one shape, got the bounds " +
+                          shape_text(Is[0].inf().shape()) + " and " + shape_text(I.inf().shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::stack(const std::vector<Interval> &Is) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(!Is.empty(), Error::wrong_value,
-               [] { return std::string("stack: give at least one interval"); });
-    for (const Interval &I : Is)
-        CORA_CHECK(I.inf().shape() == Is[0].inf().shape() && I.elem_rank() == Is[0].elem_rank(),
-                   Error::dimension_mismatch, [&] {
-                       return "stack: the intervals must have one shape, got the bounds " +
-                              shape_text(Is[0].inf().shape()) + " and " +
-                              shape_text(I.inf().shape());
-                   });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(Is);
 
     // the bounds and the masks of the members, stacked along a new first axis
     std::vector<Tensor> infs, sups;

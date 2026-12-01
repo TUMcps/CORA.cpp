@@ -206,10 +206,10 @@ class Imports(unittest.TestCase):
         self.assertEqual(check(PY_MODULE.replace("import os", "import cora"), "tests/python/plus.py"), [])
 
 
-# the block of the input checks
+# the guard and the call of the input checks
 class InputChecks(unittest.TestCase):
-    GOOD = ("    detail::InputChecks checks; // ---\n    CORA_CHECK(x > 0, Error::wrong_value, [] { return \"x\"; });\n"
-            "    // end of input checks ---\n\n    helper();\n")
+    GOOD = ("    // check inputs\n    InputChecks checks;\n    if (checks.on()) aux_check_inputs(x);\n\n"
+            "    helper();\n")
 
     def with_body(self, body):
         return CPP_TEST.replace("    helper();\n", body, 1)
@@ -218,32 +218,25 @@ class InputChecks(unittest.TestCase):
         found = check(self.with_body(body))
         self.assertTrue(any(message in issue for issue in found), found)
 
-    def test_a_closed_block_passes(self):
-        # the guard, one check, the closing line and an empty line
+    def test_the_guard_and_its_call_pass(self):
         self.assertEqual(check(self.with_body(self.GOOD)), [])
+        # every check needs an intermediate result: an empty line follows the guard
+        late = "    // check inputs\n    InputChecks checks;\n\n    helper();\n    if (checks.on()) aux_check_late(x);\n"
+        self.assertEqual(check(self.with_body(late)), [])
 
-    def test_the_guard_line_opens_the_block(self):
-        self.fails(self.GOOD.replace("checks; // ---", "checks;"), "ends with '// ---'")
+    def test_the_comment_stands_above_the_guard(self):
+        self.fails(self.GOOD.replace("    // check inputs\n", ""), "stands under the line")
 
-    def test_the_block_needs_its_closing_line_and_an_empty_line(self):
-        self.fails(self.GOOD.replace("    // end of input checks ---\n", ""), "closing line")
-        self.fails(self.GOOD.replace("---\n\n    helper", "---\n    helper"), "empty line follows")
+    def test_the_guard_is_followed_by_the_call(self):
+        self.fails(self.GOOD.replace("    if (checks.on()) aux_check_inputs(x);\n\n", "    helper();\n"), "is followed by")
 
-    def test_a_check_below_the_block_fails(self):
-        late = self.GOOD + "    CORA_CHECK(y > 0, Error::wrong_value, [] { return \"y\"; });\n"
-        self.fails(late, "below the end of the input checks")
-        self.fails(self.GOOD + "    if (checks.on()) helper();\n", "below the end of the input checks")
+    def test_no_markers(self):
+        self.fails(self.GOOD.replace("InputChecks checks;", "InputChecks checks; // ---"), "no markers")
+        self.fails(self.GOOD + "    // end of input checks ---\n", "no markers")
 
-    def test_a_long_block_moves_into_an_aux_check_inputs(self):
-        # a block of only checks
-        check_line = "    // a check\n    CORA_CHECK(x > 0, Error::wrong_value, [] { return \"x\"; });\n"
-
-        def body(n):
-            guard = "    detail::InputChecks checks; // ---\n"
-            return guard + n * check_line + "    // end of input checks ---\n\n    helper();\n"
-
-        self.fails(body(layout.MAX_CHECK_BLOCK // 2 + 1), "aux_check_inputs")
-        self.assertEqual(check(self.with_body(body(layout.MAX_CHECK_BLOCK // 2))), [])
+    def test_checks_on_stands_in_a_call_only(self):
+        self.fails(self.GOOD + "    if (checks.on()) { helper(); }\n", "stands in the call")
+        self.assertEqual(check(self.with_body(self.GOOD + "    if (checks.on()) aux_check_late(x);\n")), [])
 
 
 # the comment rules

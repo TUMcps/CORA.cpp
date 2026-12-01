@@ -36,14 +36,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::polytope are wrong.
+void aux_check_inputs(const Tensor &c) {
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("polytope: it supports a single zonotope, not a batch"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Polytope Zonotope::polytope() const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported,
-               [] { return std::string("polytope: it supports a single zonotope, not a batch"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(c_);
 
     const auto [C, d] = priv_zonotope_halfspaces(*this);
     return {C, d.squeeze(-1)};

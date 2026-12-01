@@ -30,16 +30,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::linear_map are wrong.
+void aux_check_inputs(const Interval &self, const Tensor &M) {
+    if (!(M.shape().size() >= 2 && M.shape().back() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "linear_map: the matrix needs " + std::to_string(self.dim()) +
+                      " columns (the dimension of I), got the shape " + shape_text(M.shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::linear_map(const Tensor &M) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(M.shape().size() >= 2 && M.shape().back() == dim(), Error::dimension_mismatch, [&] {
-        return "linear_map: the matrix needs " + std::to_string(dim()) +
-               " columns (the dimension of I), got the shape " + shape_text(M.shape());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, M);
 
     // a box is the column (n, 1) of the product
     auto [lo, hi] = Tensor::matmul_interval(M, inf_matrix(), sup_matrix());

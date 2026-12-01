@@ -32,9 +32,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval ContSet::interval() const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     checks.hand_over();
-    // end of input checks ---
 
     return interval_impl();
 }

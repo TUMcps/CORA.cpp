@@ -28,21 +28,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::linear_combination are wrong.
+void aux_check_inputs(int64_t elem_rank, const Zonotope &Z2, const Tensor &c, const Tensor &G) {
+    if (!(elem_rank == 1 && Z2.elem_rank() == 1 && Z2.center().shape() == c.shape() &&
+          Z2.generators().shape() == G.shape()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "linear_combination: Z2 must have the shapes of Z (center " +
+                      shape_text(c.shape()) + ", generators " + shape_text(G.shape()) + "), got " +
+                      shape_text(Z2.center().shape()) + " and " +
+                      shape_text(Z2.generators().shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::linear_combination(const Zonotope &Z2) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(elem_rank_ == 1 && Z2.elem_rank() == 1 && Z2.center().shape() == c_.shape() &&
-                   Z2.generators().shape() == G_.shape(),
-
-               Error::dimension_mismatch, [&] {
-                   return "linear_combination: Z2 must have the shapes of Z (center " +
-                          shape_text(c_.shape()) + ", generators " + shape_text(G_.shape()) +
-                          "), got " + shape_text(Z2.center().shape()) + " and " +
-                          shape_text(Z2.generators().shape());
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(elem_rank_, Z2, c_, G_);
 
     // the shared part of matching generators, how far apart they are, the distance of the centers
     auto [c, G] = Tensor::zonotope_linear_combination(c_, G_, Z2.center(), Z2.generators());

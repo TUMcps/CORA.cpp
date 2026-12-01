@@ -84,27 +84,40 @@ Tensor aux_gram_volume(const Tensor &G, const Tensor &skip) {
     return safe.cholesky().diagonal().prod(-2, true);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::volume are wrong.
+void aux_check_inputs(const std::string &method, int order) {
+    if (!(method == "exact" || method == "reduce" || method == "alamo"))
+        CORA_FAIL(Error::wrong_value,
+                  "volume: the method must be 'exact', 'reduce' or 'alamo', got '" + method + "'");
+    if (!(order >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "volume: the order must be a positive integer, got " + std::to_string(order));
+}
+
+/// Raises if the inputs of Zonotope::volume are wrong.
+void aux_check_late(const std::string &method) {
+    if (!(method != "reduce"))
+        CORA_FAIL(Error::not_supported,
+                  std::string("volume: the method 'reduce' needs the order reduction 'pca', which "
+                              "reduce does not have"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::volume(const std::string &method, int order) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(
-        method == "exact" || method == "reduce" || method == "alamo", Error::wrong_value, [&] {
-            return "volume: the method must be 'exact', 'reduce' or 'alamo', got '" + method + "'";
-        });
-    CORA_CHECK(order >= 1, Error::wrong_value, [&] {
-        return "volume: the order must be a positive integer, got " + std::to_string(order);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method, order);
+
     // a matrix zonotope as the zonotope of its stacked matrices (CORA's matZonotope.volume)
     if (elem_rank_ == 2) return stacked().volume(method, order);
-    CORA_CHECK(method != "reduce", Error::not_supported, [] {
-        return std::string("volume: the method 'reduce' needs the order reduction 'pca', which "
-                           "reduce does not have");
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(method);
 
     const int64_t n = dim(), m = nr_generators();
     // the volume of each member (...), computed as CORA's (..., 1, 1)

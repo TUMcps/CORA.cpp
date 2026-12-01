@@ -32,8 +32,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Interval::center() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     const Tensor c = (inf_ + sup_) * 0.5;
     const Tensor nan = c.full_like(c.shape(), std::numeric_limits<double>::quiet_NaN());

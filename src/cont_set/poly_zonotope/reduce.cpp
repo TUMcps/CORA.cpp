@@ -35,15 +35,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::reduce are wrong.
+void aux_check_inputs(int order) {
+    if (!(order >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "reduce: the order must be at least 1, got " + std::to_string(order));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::reduce(int order) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(order >= 1, Error::wrong_value, [&] {
-        return "reduce: the order must be at least 1, got " + std::to_string(order);
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(order);
 
     const int64_t n = dim(), h = num_dependent(), q = GI_.shape()[0], m = h + q;
     PolyZonotope out = *this;

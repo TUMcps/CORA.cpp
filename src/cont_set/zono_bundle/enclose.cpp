@@ -58,6 +58,32 @@ void aux_check_count(const ZonoBundle &bundle, const ZonoBundle &S) {
                   std::to_string(S.parallel_sets()));
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ZonoBundle::enclose are wrong.
+void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S) {
+    priv_check_operand(self, S.dim(), (S.zonotopes().front()).center().expand_dims(-1), "enclose");
+    aux_check_count(self, S);
+}
+
+/// Raises if the inputs of ZonoBundle::enclose are wrong.
+void aux_check_inputs(const ZonoBundle &self, const Zonotope &Zplus, const Tensor &M) {
+    priv_check_operand(self, Zplus.dim(), Zplus.center().expand_dims(-1), "enclose");
+    aux_check_matrix(self, M);
+}
+
+/// Raises if the inputs of ZonoBundle::enclose are wrong.
+void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S, const Tensor &M) {
+    priv_check_operand(self, S.dim(), (S.zonotopes().front()).center().expand_dims(-1), "enclose");
+    aux_check_matrix(self, M);
+}
+
+/// Raises if the inputs of ZonoBundle::enclose are wrong.
+void aux_check_late(const Interval &box) {
+    if (!(!box.is_empty()))
+        CORA_FAIL(Error::not_supported, std::string("enclose: the second bundle is empty"));
+}
+
 } // namespace
 
 
@@ -66,12 +92,9 @@ void aux_check_count(const ZonoBundle &bundle, const ZonoBundle &S) {
 // Bundles and zonotopes ---------------------------------------------------------------------------
 
 ZonoBundle ZonoBundle::enclose(const ZonoBundle &S) const {
-    detail::InputChecks checks; // ---
-    if (checks.on())
-        priv_check_operand(*this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1),
-                           "enclose");
-    if (checks.on()) aux_check_count(*this, S);
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S);
 
     // member i of the result encloses member i of both bundles
     std::vector<Zonotope> hulls;
@@ -81,9 +104,9 @@ ZonoBundle ZonoBundle::enclose(const ZonoBundle &S) const {
 }
 
 ZonoBundle ZonoBundle::enclose(const Zonotope &Z) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) priv_check_operand(*this, Z.dim(), Z.center().expand_dims(-1), "enclose");
-    // end of input checks ---
 
     // the zonotope is enclosed with every member
     std::vector<Zonotope> hulls;
@@ -95,11 +118,9 @@ ZonoBundle ZonoBundle::enclose(const Zonotope &Z) const {
 // With a map and a shift --------------------------------------------------------------------------
 
 ZonoBundle ZonoBundle::enclose(const Tensor &M, const Zonotope &Zplus) const {
-    detail::InputChecks checks; // ---
-    if (checks.on())
-        priv_check_operand(*this, Zplus.dim(), Zplus.center().expand_dims(-1), "enclose");
-    if (checks.on()) aux_check_matrix(*this, M);
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, Zplus, M);
 
     // member i of the second set is M Z_i + Zplus
     std::vector<Zonotope> hulls;
@@ -109,16 +130,14 @@ ZonoBundle ZonoBundle::enclose(const Tensor &M, const Zonotope &Zplus) const {
 }
 
 ZonoBundle ZonoBundle::enclose(const Tensor &M, const ZonoBundle &S) const {
-    detail::InputChecks checks; // ---
-    if (checks.on())
-        priv_check_operand(*this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1),
-                           "enclose");
-    if (checks.on()) aux_check_matrix(*this, M);
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S, M);
+
     // CORA's plus replaces the bundle by the zonotope of its box
     const Interval box = S.interval();
-    CORA_CHECK(!box.is_empty(), Error::not_supported,
-               [] { return std::string("enclose: the second bundle is empty"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(box);
 
     const Zonotope around = box.zonotope();
     // then it is a zonotope shift

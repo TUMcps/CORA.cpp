@@ -29,44 +29,65 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::underapproximate are wrong.
+void aux_check_inputs(const Tensor &G, int64_t n) {
+    // more generators than dimensions: the nested dominant_directions does not check
+    if (!(G.matrix_transpose().ndim() == 2))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("underapproximate: the default directions are chosen per zonotope; it "
+                        "supports a single zonotope, not a batch"));
+    // the nonzero generators must span the space
+    const int64_t nonzero = int64_t(G.matrix_transpose()
+                                        .detach()
+                                        .not_equal(G.matrix_transpose().zeros_like())
+                                        .any(-2)
+                                        .count_nonzero(-1)
+                                        .item());
+    if (!(nonzero >= n))
+        CORA_FAIL(Error::degenerate_set, "underapproximate: " + std::to_string(nonzero) +
+                                             " nonzero generators span fewer "
+                                             "than the " +
+                                             std::to_string(n) + " dimensions of the zonotope");
+}
+
+/// Raises if the inputs of Zonotope::underapproximate are wrong.
+void aux_check_inputs(const Zonotope &self, const Tensor &S_rows) {
+    if (!(S_rows.ndim() == 2 && S_rows.shape()[1] == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "underapproximate: the directions must be a matrix (k, " +
+                      std::to_string(self.dim()) + "), one per row, got the shape " +
+                      shape_text(S_rows.shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::underapproximate() const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const int64_t n = dim(), m = nr_generators();
     if (m <= n) return underapproximate(G_);
-    // more generators than dimensions: the nested dominant_directions does not check
-    CORA_CHECK(G_.matrix_transpose().ndim() == 2, Error::not_supported, [] {
-        return std::string("underapproximate: the default directions are chosen per zonotope; it "
-                           "supports a single zonotope, not a batch");
-    });
-    // the nonzero generators must span the space
-    const int64_t nonzero = int64_t(G_.matrix_transpose()
-                                        .detach()
-                                        .not_equal(G_.matrix_transpose().zeros_like())
-                                        .any(-2)
-                                        .count_nonzero(-1)
-                                        .item());
-    CORA_CHECK(nonzero >= n, Error::degenerate_set, [&] {
-        return "underapproximate: " + std::to_string(nonzero) +
-               " nonzero generators span fewer "
-               "than the " +
-               std::to_string(n) + " dimensions of the zonotope";
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(G_, n);
 
     // the dominant directions are columns (n, n); the directions here are rows
     return underapproximate(dominant_directions().matrix_transpose());
 }
 
 Tensor Zonotope::underapproximate(const Tensor &S_rows) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(S_rows.ndim() == 2 && S_rows.shape()[1] == dim(), Error::dimension_mismatch, [&] {
-        return "underapproximate: the directions must be a matrix (k, " + std::to_string(dim()) +
-               "), one per row, got the shape " + shape_text(S_rows.shape());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S_rows);
 
     // CORA's columns of the directions (n, k)
     const Tensor S = S_rows.matrix_transpose();

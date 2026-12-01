@@ -29,17 +29,30 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::from_interval_matrix are wrong.
+void aux_check_inputs(const Interval &A) {
+    // an empty interval has no members, a matrix zonotope always has its center
+    if (!(!A.is_empty()))
+        CORA_FAIL(Error::not_supported, "from_interval_matrix: the empty interval of the shape " +
+                                            shape_text(A.inf().shape()) +
+                                            " has no matrix zonotope");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::from_interval_matrix(const Interval &A) {
-    detail::InputChecks checks; // ---
-    // an empty interval has no members, a matrix zonotope always has its center
-    CORA_CHECK(!A.is_empty(), Error::not_supported, [&] {
-        return "from_interval_matrix: the empty interval of the shape " +
-               shape_text(A.inf().shape()) + " has no matrix zonotope";
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(A);
 
     // the radius is the larger distance from the center to a bound, as the center absorbs rounding
     const Tensor C = A.center();

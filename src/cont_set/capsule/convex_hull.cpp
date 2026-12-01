@@ -31,16 +31,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Capsule::convex_hull are wrong.
+void aux_check_inputs(const Capsule &self, const Capsule &S) {
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "convex_hull: the capsules differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Capsule Capsule::convex_hull(const Capsule &S) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "convex_hull: the capsules differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(S.dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S);
 
     // g is half the difference of the centers, as CORALean computes it, not c - (c + S.c) / 2
     const Tensor c = cc().add(S.cc()) / 2.0, g = cc().subtract(S.cc()) / 2.0;

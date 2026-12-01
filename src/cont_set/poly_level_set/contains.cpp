@@ -32,14 +32,27 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyLevelSet::contains are wrong.
+void aux_check_inputs(const Tol &tol, const Tensor &x) { check_tol(tol, x.dtype(), "contains"); }
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool PolyLevelSet::contains(const Tensor &x, Tol tol) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol, x);
+
     // the box [-1, 1]^p, then the rows
-    const double t = resolve_tol(checks, tol, x.dtype(), "contains");
-    // end of input checks ---
+    const double t = resolve_tol(tol, x.dtype());
 
     if (x.numel() > 0 && x.abs().max().item() > 1.0 + t) return false;
     return num_rows() == 0 || level_set().contains(x, tol);

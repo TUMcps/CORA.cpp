@@ -54,47 +54,67 @@ Interval aux_box_or_empty(const Interval &I, const Tensor &lower, const Tensor &
     return priv_empty(I);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::mink_diff are wrong.
+void aux_check_inputs(const Interval &self, const Interval &S) {
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "mink_diff: the intervals differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
+}
+
+/// Raises if the inputs of Interval::mink_diff are wrong.
+void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &p) {
+    if (!(elem_rank == 1 && is_vector(p, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "mink_diff: the point must be a vector of the dimension " +
+                      std::to_string(self.dim()) + " of the interval, got the shape " +
+                      shape_text(p.shape()));
+}
+
+/// Raises if the inputs of Interval::mink_diff are wrong.
+void aux_check_inputs(const Interval &self, const ContSet &S,
+                      const std::optional<std::string> &method) {
+    // CORA raises for these as for the other operands
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "mink_diff: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
+    if (!(!method || *method == "exact" || *method == "inner"))
+        CORA_FAIL(Error::wrong_value,
+                  "mink_diff: method must be 'exact' or 'inner', got '" + *method + "'");
+    // there is no exact algorithm for a set that is no box
+    if (!(!method || *method != "exact"))
+        CORA_FAIL(Error::no_exact_alg,
+                  "mink_diff: there is no exact algorithm for a " + S.class_name());
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::mink_diff(const Interval &S) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "mink_diff: the intervals differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(S.dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S);
 
     return aux_box_or_empty(*this, inf_ - S.inf(), sup_ - S.sup());
 }
 
 Interval Interval::mink_diff(const Tensor &p) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(elem_rank_ == 1 && is_vector(p, dim()), Error::dimension_mismatch, [&] {
-        return "mink_diff: the point must be a vector of the dimension " + std::to_string(dim()) +
-               " of the interval, got the shape " + shape_text(p.shape());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, elem_rank_, p);
 
     return minus(p);
 }
 
 Interval Interval::mink_diff(const ContSet &S, const std::optional<std::string> &method) const {
-    detail::InputChecks checks; // ---
-    // CORA raises for these as for the other operands
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "mink_diff: the sets differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(S.dim());
-    });
-    CORA_CHECK(!method || *method == "exact" || *method == "inner", Error::wrong_value, [&] {
-        return "mink_diff: method must be 'exact' or 'inner', got '" + *method + "'";
-    });
-    // there is no exact algorithm for a set that is no box
-    CORA_CHECK(!method || *method != "exact", Error::no_exact_alg,
-               [&] { return "mink_diff: there is no exact algorithm for a " + S.class_name(); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S, method);
 
     // the support function of S along +-e_i bounds coordinate i of the difference
     const Tensor axes = inf_.eye_like(dim());

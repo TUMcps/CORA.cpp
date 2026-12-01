@@ -36,16 +36,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::minnorm are wrong.
+void aux_check_inputs(const Tensor &c) {
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("minnorm: facets of one zonotope at a time; it supports a single "
+                              "zonotope, not a batch"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 std::pair<Tensor, Tensor> Zonotope::minnorm() const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported, [] {
-        return std::string("minnorm: facets of one zonotope at a time; it supports a single "
-                           "zonotope, not a batch");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(c_);
 
     // CORA's polytope(Z - c), on CORA's columns: no zero generators; a flat one has a facet at c
     const Zonotope compacted = compact();

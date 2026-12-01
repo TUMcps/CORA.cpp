@@ -44,15 +44,24 @@ bool aux_close(const Tensor &a, const Tensor &b, double tol) {
     return true;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConPolyZono::isequal are wrong.
+void aux_check_inputs(const ConPolyZono &self, const Tol &tol_arg) {
+    check_tol(tol_arg, self.c().dtype(), "isequal");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool ConPolyZono::isequal(const ConPolyZono &S, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, c().dtype(), "isequal");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg);
+
+    const double tol = resolve_tol(tol_arg, c().dtype());
 
     // the structure, then every number, field by field
     if (exponents() != S.exponents() || constraint_exponents() != S.constraint_exponents())

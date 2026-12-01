@@ -32,14 +32,27 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Capsule::zonotope are wrong.
+void aux_check_inputs(const Capsule &self) {
+    if (!(!self.is_empty()))
+        CORA_FAIL(Error::empty_set, std::string("zonotope: the capsule is empty"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Capsule::zonotope() const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(!is_empty(), Error::empty_set,
-               [] { return std::string("zonotope: the capsule is empty"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this);
 
     // the generator row, then r times the axes (a symmetric matrix, its rows are its columns)
     if (priv_all(rc().equal(rc().zeros_like()))) return Zonotope(c_, g_.expand_dims(-2));

@@ -130,16 +130,42 @@ bool aux_contains_points(const ConZonotope &cz, const Tensor &P, double tol) {
         .all();
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::contains are wrong.
+void aux_check_inputs(const ConZonotope &self, const Tol &tol_arg, const Tensor &c, const Tensor &p,
+                      const std::string &method) {
+    check_tol(tol_arg, c.dtype(), "contains");
+    aux_check_points(self, p, method, "contains");
+}
+
+/// Raises if the inputs of ConZonotope::contains are wrong.
+void aux_check_inputs(const ConZonotope &self, const Tol &tol_arg, const Tensor &c,
+                      const Zonotope &S, const std::string &method) {
+    check_tol(tol_arg, c.dtype(), "contains");
+    aux_check_zonotope(self, S, method, "contains");
+}
+
+/// Raises if the inputs of ConZonotope::contains are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const Interval &I) {
+    check_tol(tol_arg, c.dtype(), "contains");
+    if (!(I.elem_rank() == 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "contains: the interval must be a box with column bounds, got the shape " +
+                      shape_text(I.inf().shape()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool ConZonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "contains");
-    if (checks.on()) aux_check_points(*this, p, method, "contains");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, c_, p, method);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
 
     // the test runs on CORA's columns (n, N)
     const int64_t n = dim();
@@ -147,26 +173,26 @@ bool ConZonotope::contains(const Tensor &p, const std::string &method, Tol tol_a
 }
 
 bool ConZonotope::contains(const Zonotope &S, const std::string &method, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "contains");
-    if (checks.on()) aux_check_zonotope(*this, S, method, "contains");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, c_, S, method);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
 
     // a convex set holds a zonotope exactly if it holds its corners
     return aux_contains_points(*this, S.compact().corners().matrix_transpose(), tol);
 }
 
 bool ConZonotope::contains(const Interval &I, const std::string &method, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "contains");
-    CORA_CHECK(I.elem_rank() == 1, Error::dimension_mismatch, [&] {
-        return "contains: the interval must be a box with column bounds, got the shape " +
-               shape_text(I.inf().shape());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, c_, I);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
     // a box is the zonotope of its axes
     const Zonotope Z = I.zonotope();
+
     if (checks.on()) aux_check_zonotope(*this, Z, method, "contains");
-    // end of input checks ---
 
     return aux_contains_points(*this, Z.compact().corners().matrix_transpose(), tol);
 }

@@ -110,34 +110,46 @@ Zonotope aux_in_frame(const Tensor &points, const Tensor &U) {
                     (U.multiply(((top - bottom) * 0.5).matrix_transpose())).matrix_transpose());
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::enclose_points are wrong.
+void aux_check_inputs(const Tensor &points, const Tensor &U) {
+    aux_check_inputs(points, "enclose_points");
+    const int64_t n = points.shape()[1];
+    // the frame must be square
+    if (!(U.ndim() == 2 && U.shape()[0] == n && U.shape()[1] == n))
+        CORA_FAIL(Error::dimension_mismatch, "enclose_points: the frame must be a matrix (" +
+                                                 std::to_string(n) + ", " + std::to_string(n) +
+                                                 "), got the shape " + shape_text(U.shape()));
+}
+
+/// Raises if the inputs of Zonotope::enclose_points are wrong.
+void aux_check_inputs(const Tensor &points, const std::string &method) {
+    aux_check_inputs(points, "enclose_points");
+    // the two methods CORA has
+    if (!(method == "maiga" || method == "stursberg"))
+        CORA_FAIL(Error::wrong_value,
+                  "enclose_points: the method must be 'maiga' or 'stursberg', got '" + method +
+                      "'");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::enclose_points(const Tensor &points, const Tensor &U) {
-    detail::InputChecks checks; // ---
-    if (checks.on()) aux_check_inputs(points, "enclose_points");
-    const int64_t n = points.shape()[1];
-    // the frame must be square
-    CORA_CHECK(U.ndim() == 2 && U.shape()[0] == n && U.shape()[1] == n, Error::dimension_mismatch,
-               [&] {
-                   return "enclose_points: the frame must be a matrix (" + std::to_string(n) +
-                          ", " + std::to_string(n) + "), got the shape " + shape_text(U.shape());
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(points, U);
 
     return aux_in_frame(points.matrix_transpose(), U);
 }
 
 Zonotope Zonotope::enclose_points(const Tensor &points, const std::string &method) {
-    detail::InputChecks checks; // ---
-    if (checks.on()) aux_check_inputs(points, "enclose_points");
-    // the two methods CORA has
-    CORA_CHECK(method == "maiga" || method == "stursberg", Error::wrong_value, [&] {
-        return "enclose_points: the method must be 'maiga' or 'stursberg', got '" + method + "'";
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(points, method);
 
     // the algorithms run on CORA's columns (n, N)
     const Tensor columns = points.matrix_transpose();

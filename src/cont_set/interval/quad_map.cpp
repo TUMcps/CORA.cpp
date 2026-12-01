@@ -36,33 +36,45 @@ namespace {
 /// Whether the box is a bounded vector, the only one that has a zonotope.
 bool aux_has_zonotope(const Interval &I) { return I.is_bounded().all() && I.elem_rank() == 1; }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::quad_map are wrong.
+void aux_check_inputs(const Interval &self, const std::vector<Tensor> &Q) {
+    if (!(aux_has_zonotope(self)))
+        CORA_FAIL(Error::wrong_value, std::string("quad_map: the box must be a bounded vector"));
+    const std::string problem = priv_quad_map_problem(Q, self.dim());
+    if (!(problem.empty())) CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+}
+
+/// Raises if the inputs of Interval::quad_map are wrong.
+void aux_check_inputs(const Interval &self, const Interval &I2, const std::vector<Tensor> &Q) {
+    if (!(aux_has_zonotope(self) && aux_has_zonotope(I2)))
+        CORA_FAIL(Error::wrong_value, std::string("quad_map: the boxes must be bounded vectors"));
+    const std::string problem = priv_quad_map_problem(Q, self.dim());
+    if (!(problem.empty())) CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+    if (!(I2.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "quad_map: the boxes differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(I2.dim()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::quad_map(const std::vector<Tensor> &Q) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(aux_has_zonotope(*this), Error::wrong_value,
-               [] { return std::string("quad_map: the box must be a bounded vector"); });
-    const std::string problem = priv_quad_map_problem(Q, dim());
-    CORA_CHECK(problem.empty(), Error::dimension_mismatch, [&] { return "quad_map: " + problem; });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, Q);
 
     return zonotope().quad_map(Q).interval();
 }
 
 Interval Interval::quad_map(const Interval &I2, const std::vector<Tensor> &Q) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(aux_has_zonotope(*this) && aux_has_zonotope(I2), Error::wrong_value,
-               [] { return std::string("quad_map: the boxes must be bounded vectors"); });
-    const std::string problem = priv_quad_map_problem(Q, dim());
-    CORA_CHECK(problem.empty(), Error::dimension_mismatch, [&] { return "quad_map: " + problem; });
-    CORA_CHECK(I2.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "quad_map: the boxes differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(I2.dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, I2, Q);
 
     return zonotope().quad_map(I2.zonotope(), Q).interval();
 }

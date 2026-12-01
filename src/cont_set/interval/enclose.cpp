@@ -27,16 +27,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::enclose are wrong.
+void aux_check_inputs(const Interval &self, const Interval &I2) {
+    if (!(I2.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "enclose: the intervals differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(I2.dim()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::enclose(const Interval &I2) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(I2.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "enclose: the intervals differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(I2.dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, I2);
 
     return convex_hull(I2);
 }

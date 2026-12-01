@@ -104,19 +104,21 @@ Polytope aux_product(const Polytope &P1, const Polytope &P2) {
 // With a polytope ---------------------------------------------------------------------------------
 
 Polytope Polytope::cart_prod(const Polytope &P2) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, P2);
-    // end of input checks ---
 
     return aux_product(*this, P2);
 }
 
 Polytope Polytope::cart_prod(const Interval &I) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     // a box is the polytope of its bounds
     const Polytope P2 = priv_polytope_of_interval(I);
+
     if (checks.on()) aux_check_inputs(*this, P2);
-    // end of input checks ---
 
     return aux_product(*this, P2);
 }
@@ -124,21 +126,25 @@ Polytope Polytope::cart_prod(const Interval &I) const {
 // With a point ------------------------------------------------------------------------------------
 
 Polytope Polytope::cart_prod(const Tensor &p) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_point(p);
+
     const Polytope P2 = aux_point(p);
+
     if (checks.on()) aux_check_inputs(*this, P2);
-    // end of input checks ---
 
     return aux_product(*this, P2);
 }
 
 Polytope Polytope::cart_prod(const Tensor &p, const Polytope &P) {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) aux_check_point(p);
+
     const Polytope P1 = aux_point(p);
+
     if (checks.on()) aux_check_inputs(P1, P);
-    // end of input checks ---
 
     return aux_product(P1, P);
 }

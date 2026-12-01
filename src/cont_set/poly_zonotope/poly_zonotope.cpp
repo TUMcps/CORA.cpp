@@ -80,6 +80,42 @@ Tensor aux_nonzero_rows(const Tensor &GI) {
     return int64_t(keep.size()) == q ? GI : priv_rows(GI, keep);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::PolyZonotope are wrong.
+void aux_check_inputs(const Tensor &c_, const Tensor &G, const Tensor &GI_, const Exponents &E,
+                      const std::vector<int64_t> &id_) {
+    // the tensors, then the shapes of the center and of both generator matrices
+    if (!(c_.defined() && G.defined() && GI_.defined()))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("PolyZonotope: the center and the generators must be tensors"));
+    if (!(c_.ndim() == 1))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "PolyZonotope: the center must be a vector (n), got the shape " +
+                      shape_text(c_.shape()));
+    const int64_t n = c_.shape()[0];
+    // one generator per row: G (h, n), GI (q, n)
+    if (!(G.ndim() == 2 && G.shape()[1] == n && GI_.ndim() == 2 && GI_.shape()[1] == n))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "PolyZonotope: the generator rows need " + std::to_string(n) +
+                      " entries (the dimension of the center), got the shapes " +
+                      shape_text(G.shape()) + " and " + shape_text(GI_.shape()));
+    // the exponents: one column per dependent generator, one entry per identifier, nonnegative
+    if (!(int64_t(E.size()) == G.shape()[0]))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "PolyZonotope: the exponent matrix needs one column per dependent generator (" +
+                      std::to_string(G.shape()[0]) + "), got " + std::to_string(E.size()));
+    for (const std::vector<int> &col : E) {
+        if (!(col.size() == id_.size()))
+            CORA_FAIL(Error::wrong_input_in_constructor,
+                      "PolyZonotope: every exponent column needs one entry per identifier (" +
+                          std::to_string(id_.size()) + "), got " + std::to_string(col.size()));
+        if (!(std::all_of(col.begin(), col.end(), [](int e) { return e >= 0; })))
+            CORA_FAIL(Error::wrong_input_in_constructor,
+                      std::string("PolyZonotope: the exponents must be nonnegative"));
+    }
+}
+
 } // namespace
 
 
@@ -89,38 +125,9 @@ Tensor aux_nonzero_rows(const Tensor &GI) {
 
 PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Exponents E, std::vector<int64_t> id)
     : ContSet(kClassId), c_(std::move(c)), GI_(std::move(GI)), id_(std::move(id)) {
-    detail::InputChecks checks; // ---
-    // the tensors, then the shapes of the center and of both generator matrices
-    CORA_CHECK(c_.defined() && G.defined() && GI_.defined(), Error::wrong_input_in_constructor, [] {
-        return std::string("PolyZonotope: the center and the generators must be tensors");
-    });
-    CORA_CHECK(c_.ndim() == 1, Error::wrong_input_in_constructor, [&] {
-        return "PolyZonotope: the center must be a vector (n), got the shape " +
-               shape_text(c_.shape());
-    });
-    const int64_t n = c_.shape()[0];
-    // one generator per row: G (h, n), GI (q, n)
-    CORA_CHECK(G.ndim() == 2 && G.shape()[1] == n && GI_.ndim() == 2 && GI_.shape()[1] == n,
-               Error::wrong_input_in_constructor, [&] {
-                   return "PolyZonotope: the generator rows need " + std::to_string(n) +
-                          " entries (the dimension of the center), got the shapes " +
-                          shape_text(G.shape()) + " and " + shape_text(GI_.shape());
-               });
-    // the exponents: one column per dependent generator, one entry per identifier, nonnegative
-    CORA_CHECK(int64_t(E.size()) == G.shape()[0], Error::wrong_input_in_constructor, [&] {
-        return "PolyZonotope: the exponent matrix needs one column per dependent generator (" +
-               std::to_string(G.shape()[0]) + "), got " + std::to_string(E.size());
-    });
-    for (const std::vector<int> &col : E) {
-        CORA_CHECK(col.size() == id_.size(), Error::wrong_input_in_constructor, [&] {
-            return "PolyZonotope: every exponent column needs one entry per identifier (" +
-                   std::to_string(id_.size()) + "), got " + std::to_string(col.size());
-        });
-        CORA_CHECK(std::all_of(col.begin(), col.end(), [](int e) { return e >= 0; }),
-                   Error::wrong_input_in_constructor,
-                   [] { return std::string("PolyZonotope: the exponents must be nonnegative"); });
-    }
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(c_, G, GI_, E, id_);
 
     // equal exponents add, zero generators go
     MergedColumns merged = priv_merge_columns(G, E);

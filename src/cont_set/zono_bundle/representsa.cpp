@@ -35,22 +35,36 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ZonoBundle::representsa are wrong.
+void aux_check_inputs(const std::string &type, const Tol &tol_arg, const std::vector<Zonotope> &Z) {
+    if (!(priv_is_set_type(type)))
+        CORA_FAIL(Error::wrong_value,
+                  "representsa: '" + type + "' is not a type of set that CORA knows");
+    check_tol(tol_arg, Z.front().center().dtype(), "representsa");
+    priv_check_batch(Z.front().center().expand_dims(-1), "representsa");
+    if (!(!priv_type_in(type, {"point", "zonotope", "capsule", "ellipsoid", "conHyperplane",
+                               "parallelotope", "polygon"})))
+        CORA_FAIL(Error::not_supported, "representsa: the comparison of a zonotope bundle with '" +
+                                            type + "' is not supported");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool ZonoBundle::representsa(const std::string &type, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(priv_is_set_type(type), Error::wrong_value,
-               [&] { return "representsa: '" + type + "' is not a type of set that CORA knows"; });
-    const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "representsa");
-    if (checks.on()) priv_check_batch(Z_.front().center().expand_dims(-1), "representsa");
-    CORA_CHECK(!priv_type_in(type, {"point", "zonotope", "capsule", "ellipsoid", "conHyperplane",
-                                    "parallelotope", "polygon"}),
-               Error::not_supported, [&] {
-                   return "representsa: the comparison of a zonotope bundle with '" + type +
-                          "' is not supported";
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(type, tol_arg, Z_);
+
+    const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
     if (priv_type_in(type, {"halfspace", "hyperplane", "probZonotope", "fullspace"})) return false;
     if (type == "origin" || type == "emptySet") return con_zonotope().representsa(type, tol);

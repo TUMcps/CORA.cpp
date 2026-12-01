@@ -67,19 +67,47 @@ bool aux_is_zonotope(const PolyZonotope &P) {
     return std::all_of(per_factor.begin(), per_factor.end(), [](int k) { return k <= 1; });
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the type is unknown to CORA, the tolerance is negative, or the set is a batch.
+void aux_check_inputs(const std::string &type, const Tol &tol, const Tensor &c) {
+    if (!(std::find(std::begin(kTypes), std::end(kTypes), type) != std::end(kTypes)))
+        CORA_FAIL(Error::wrong_value,
+                  "representsa: '" + type + "' is not a type of set that CORA knows");
+    check_tol(tol, c.dtype(), "representsa");
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("representsa: it supports a single set, not a batch"));
+}
+
+/// Raises if the test of the set for the type is not ported (a set that is no zonotope).
+void aux_check_not_ported(const PolyZonotope &P, const std::string &type) {
+    if (!(P.dim() == 1 || aux_is_zonotope(P)))
+        CORA_FAIL(Error::not_supported, "representsa: the test of a polynomial zonotope for '" +
+                                            type + "' (CORA's vertex and cone test) is not ported");
+}
+
+/// Raises if the type is one that the comparison does not support.
+void aux_check_comparison(const std::string &type) {
+    if (!(type != "conHyperplane" && type != "levelSet" && type != "polygon" &&
+          type != "convexSet"))
+        CORA_FAIL(Error::not_supported,
+                  "representsa: the comparison of a polynomial zonotope with '" + type +
+                      "' is not supported");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool PolyZonotope::representsa(const std::string &type, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(std::find(std::begin(kTypes), std::end(kTypes), type) != std::end(kTypes),
-               Error::wrong_value,
-               [&] { return "representsa: '" + type + "' is not a type of set that CORA knows"; });
-    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "representsa");
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported,
-               [] { return std::string("representsa: it supports a single set, not a batch"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(type, tol_arg, c_);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
+
     const PolyZonotope P = compact();
     const int64_t n = P.dim();
     const bool point = P.num_dependent() == 0 && P.independent_generators().shape()[0] == 0;
@@ -101,19 +129,13 @@ bool PolyZonotope::representsa(const std::string &type, Tol tol_arg) const {
     if (type == "parallelotope")
         return n == 1 || (P.num_dependent() == 0 && P.zonotope().representsa(type, tol));
     if (type == "conZonotope" || type == "polytope" || type == "zonoBundle") {
-        CORA_CHECK(n == 1 || aux_is_zonotope(P), Error::not_supported, [&] {
-            return "representsa: the test of a polynomial zonotope for '" + type +
-                   "' (CORA's vertex and cone test) is not ported";
-        });
+        // CORA's vertex and cone test is not ported
+        if (checks.on()) aux_check_not_ported(P, type);
         return true;
     }
-    CORA_CHECK(type != "conHyperplane" && type != "levelSet" && type != "polygon" &&
-                   type != "convexSet",
-               Error::not_supported, [&] {
-                   return "representsa: the comparison of a polynomial zonotope with '" + type +
-                          "' is not supported";
-               });
-    // end of input checks ---
+
+    // the comparison with the remaining types is not supported
+    if (checks.on()) aux_check_comparison(type);
 
     // halfspace, probZonotope, hyperplane, emptySet, fullspace
     return false;

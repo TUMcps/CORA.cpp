@@ -38,22 +38,29 @@ Tensor aux_replace(const Tensor &x, const Tensor &c, int64_t n) {
     return Tensor::concat({head, c.slice(-1, n, n + 1), tail}, -1);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::split are wrong.
+void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &inf, int64_t n) {
+    if (!(elem_rank == 1))
+        CORA_FAIL(Error::wrong_value,
+                  "split: the interval must not be an n-d array with n > 1, got the shape " +
+                      shape_text(inf.shape()));
+    if (!(n >= 0 && n < self.dim()))
+        CORA_FAIL(Error::wrong_value, "split: the coordinate must be in [0, " +
+                                          std::to_string(self.dim()) + "), got " +
+                                          std::to_string(n));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 std::pair<Interval, Interval> Interval::split(int64_t n) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(elem_rank_ == 1, Error::wrong_value, [&] {
-        return "split: the interval must not be an n-d array with n > 1, got the shape " +
-               shape_text(inf_.shape());
-    });
-    CORA_CHECK(n >= 0 && n < dim(), Error::wrong_value, [&] {
-        return "split: the coordinate must be in [0, " + std::to_string(dim()) + "), got " +
-               std::to_string(n);
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, elem_rank_, inf_, n);
 
     const Tensor m = center();
     return {with(inf_, aux_replace(sup_, m, n)), with(aux_replace(inf_, m, n), sup_)};

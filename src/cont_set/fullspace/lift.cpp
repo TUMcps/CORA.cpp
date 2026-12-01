@@ -32,10 +32,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Fullspace Fullspace::lift(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(lift_refusal(N, dims).empty(), Error::wrong_value,
-               [&] { return lift_refusal(N, dims); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) detail::check_lift(dim(), N, dims);
 
     return Fullspace(N);
 }

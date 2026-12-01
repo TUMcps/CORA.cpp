@@ -41,22 +41,28 @@ Tensor aux_offsets(const Tensor &M, const Tensor &o, const Tensor &mid) {
     return o - M.matmul(mid.expand_dims(-1)).squeeze(-1);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::rescale_cols are wrong.
+void aux_check_inputs(const Polytope &self, const Tensor &mid, const Tensor &rad) {
+    const int64_t n = self.dim();
+    if (!(mid.defined() && rad.defined() && is_vector(mid, n) && is_vector(rad, n)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "rescale_cols: the center and the radius must be vectors (..., " +
+                      std::to_string(n) + "), got the shapes " +
+                      (mid.defined() ? shape_text(mid.shape()) : std::string("()")) + " and " +
+                      (rad.defined() ? shape_text(rad.shape()) : std::string("()")));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::rescale_cols(const Tensor &mid, const Tensor &rad) const {
-    detail::InputChecks checks; // ---
-    const int64_t n = dim();
-    CORA_CHECK(mid.defined() && rad.defined() && is_vector(mid, n) && is_vector(rad, n),
-               Error::dimension_mismatch, [&] {
-                   return "rescale_cols: the center and the radius must be vectors (..., " +
-                          std::to_string(n) + "), got the shapes " +
-                          (mid.defined() ? shape_text(mid.shape()) : std::string("()")) + " and " +
-                          (rad.defined() ? shape_text(rad.shape()) : std::string("()"));
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, mid, rad);
 
     const Constraints C = constraints();
     const Polytope scaled = scale_cols(rad);

@@ -28,14 +28,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::inf are wrong.
+void aux_check_inputs(int64_t n) {
+    if (!(n >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "inf: the dimension must be nonnegative, got " + std::to_string(n));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS Polytope Polytope::inf(int64_t n) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(n >= 0, Error::wrong_value,
-               [&] { return "inf: the dimension must be nonnegative, got " + std::to_string(n); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(n);
 
     return Polytope(Parts{Tensor::zeros({0, n}), Tensor::zeros({0}), Tensor::zeros({0, n}),
                           Tensor::zeros({0}), Tensor()});

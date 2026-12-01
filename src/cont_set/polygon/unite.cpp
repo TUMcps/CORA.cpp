@@ -32,8 +32,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polygon Polygon::unite(const Polygon &S) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     std::vector<Polytope> pieces = pieces_;
     pieces.insert(pieces.end(), S.pieces_.begin(), S.pieces_.end());

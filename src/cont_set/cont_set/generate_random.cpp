@@ -49,6 +49,24 @@ int64_t aux_uniform_index(Rng &rng, int64_t count) {
     return std::min<int64_t>(count - 1, static_cast<int64_t>(u * static_cast<double>(count)));
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ContSet::generate_random are wrong.
+void aux_check_inputs(const std::vector<std::string> &admissible,
+                      const std::optional<int64_t> &dimension) {
+    if (!(!admissible.empty()))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("generate_random: name at least one admissible class"));
+    if (!(!dimension || *dimension >= 1))
+        CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be at least 1, got " +
+                                          std::to_string(*dimension));
+    for (const std::string &name : admissible)
+        if (!(name == "interval" || name == "zonotope"))
+            CORA_FAIL(Error::not_supported,
+                      "generate_random: the class '" + name +
+                          "' is not implemented; admissible are 'interval' and 'zonotope'");
+}
+
 } // namespace
 
 
@@ -56,19 +74,9 @@ int64_t aux_uniform_index(Rng &rng, int64_t count) {
 
 CORA_FROM_NUMBERS Set ContSet::generate_random(Rng &rng, std::optional<int64_t> dimension,
                                                const std::vector<std::string> &admissible) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(!admissible.empty(), Error::wrong_value,
-               [] { return std::string("generate_random: name at least one admissible class"); });
-    CORA_CHECK(!dimension || *dimension >= 1, Error::wrong_value, [&] {
-        return "generate_random: the dimension must be at least 1, got " +
-               std::to_string(*dimension);
-    });
-    for (const std::string &name : admissible)
-        CORA_CHECK(name == "interval" || name == "zonotope", Error::not_supported, [&] {
-            return "generate_random: the class '" + name +
-                   "' is not implemented; admissible are 'interval' and 'zonotope'";
-        });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(admissible, dimension);
 
     const std::string &name = admissible[static_cast<std::size_t>(
         aux_uniform_index(rng, static_cast<int64_t>(admissible.size())))];

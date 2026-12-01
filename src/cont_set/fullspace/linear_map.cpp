@@ -34,19 +34,35 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Fullspace::linear_map are wrong.
+void aux_check_inputs(const Tensor &M, bool scalar, int64_t n) {
+    if (!(M.ndim() == 2 && (scalar || M.size(-1) == n)))
+        CORA_FAIL(Error::dimension_mismatch, "linear_map: the matrix must have " +
+                                                 std::to_string(n) + " columns, got the shape " +
+                                                 shape_text(M.shape()));
+    if (!(n > 0))
+        CORA_FAIL(Error::not_supported,
+                  std::string("linear_map: the linear map of R^0 is not supported"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Set Fullspace::linear_map(const Tensor &M) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const bool scalar = M.numel() == 1;
-    CORA_CHECK(M.ndim() == 2 && (scalar || M.size(-1) == n_), Error::dimension_mismatch, [&] {
-        return "linear_map: the matrix must have " + std::to_string(n_) +
-               " columns, got the shape " + shape_text(M.shape());
-    });
-    CORA_CHECK(n_ > 0, Error::not_supported,
-               [] { return std::string("linear_map: the linear map of R^0 is not supported"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(M, scalar, n_);
 
     if (scalar) {
         if (!within_tol(M.item(), 0.0, machine_eps(M.dtype()))) return *this;
@@ -64,8 +80,8 @@ Set Fullspace::linear_map(const Tensor &M) const {
 }
 
 Set Fullspace::linear_map(const Interval &) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     CORA_FAIL(Error::noops, "linear_map: the product of an interval matrix and the whole space "
                             "is not implemented (CORA: CORA:noops)");

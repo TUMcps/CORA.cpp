@@ -28,19 +28,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Capsule::stack are wrong.
+void aux_check_inputs(const std::vector<Capsule> &Cs) {
+    if (!(!Cs.empty()))
+        CORA_FAIL(Error::wrong_value, std::string("stack: give at least one capsule"));
+    for (const Capsule &C : Cs)
+        if (!(C.c().shape() == Cs[0].c().shape()))
+            CORA_FAIL(Error::dimension_mismatch,
+                      "stack: the capsules must have one shape, got the centers " +
+                          shape_text(Cs[0].c().shape()) + " and " + shape_text(C.c().shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Capsule Capsule::stack(const std::vector<Capsule> &Cs) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(!Cs.empty(), Error::wrong_value,
-               [] { return std::string("stack: give at least one capsule"); });
-    for (const Capsule &C : Cs)
-        CORA_CHECK(C.c().shape() == Cs[0].c().shape(), Error::dimension_mismatch, [&] {
-            return "stack: the capsules must have one shape, got the centers " +
-                   shape_text(Cs[0].c().shape()) + " and " + shape_text(C.c().shape());
-        });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(Cs);
 
     // the parts and the masks of the members, stacked along a new first axis
     std::vector<Tensor> cs, gs, rs;

@@ -27,14 +27,27 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::mat_zonotope are wrong.
+void aux_check_inputs(int64_t elem_rank) {
+    if (!(elem_rank == 1))
+        CORA_FAIL(Error::not_supported, std::string("mat_zonotope: a vector zonotope"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::mat_zonotope() const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(elem_rank_ == 1, Error::not_supported,
-               [] { return std::string("mat_zonotope: a vector zonotope"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(elem_rank_);
 
     // the generators as (..., m, n, 1): one column matrix per generator
     Shape shape = G_.shape();

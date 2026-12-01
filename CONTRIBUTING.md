@@ -103,7 +103,7 @@ As in CORA's `@class` folders, a file of a class (every folder of `src/`, `src/g
   prefixes its functions: `stl_expr_plus.cpp`). A free function used by several files of the class
   is a `priv_<name>` of `private/`.
 - The file of a function that CORA has no file for says `CORA.cpp only: <reason>`; it needs no
-  `detail::InputChecks` guard (the files of a class named by a CORA operation keep it). It still needs a
+  `InputChecks` guard (the files of a class named by a CORA operation keep it). It still needs a
   test: `TESTS_OWED` in `tests/global/test_coding_conventions.py` lists the files that have none today
   (issue #385); the list may only shrink, and a new file without a test fails the check.
 - Not covered, each for its reason (`CLASS_EXEMPT` in the convention check, the one list): the backends
@@ -154,33 +154,33 @@ property of the code, or a waiver in the file with its reason: `// NOLINT(rule):
 - One operation per file, named after the operation in snake_case (`rand_point.cpp` for CORA's
   `randPoint`); internals in `private/priv_*`. The layout of every file is below.
 - Classes PascalCase; functions, arguments, variables, files snake_case; see docs/naming.md.
-- Every public operation starts with `detail::InputChecks checks; // ---` and checks its input with
-  `CORA_CHECK`, then calls an unchecked implementation (`<operation>_impl`, or private code). Never
-  `throw`: `CORA_CHECK(cond, Error::<id>, [&] { return message; })` for a wrong input,
-  `CORA_FAIL(id, message)` for a failure. An operation that needs another public operation's
-  result for valid input calls its unchecked form or checks the input itself: a nested operation
-  does not check (`checks.on()` says whether this call does; `checks.hand_over()` ends the guard
-  early, for a generic operation whose class checks the rest).
-- The input checks are one block: the guard line `detail::InputChecks checks; // ---` opens it,
-  `// end of input checks ---` and an empty line close it, and no check (`CORA_CHECK`,
-  `checks.on()`) comes after it. A check that needs an intermediate result ends the block after
-  it. The block holds the checks and the locals they need, nothing else; `scripts/ci/layout.py`
-  enforces it. `CORA_CHECK` reads the local `checks`.
-- With the checks off nothing of the block is computed (issue #388): `CORA_CHECK` evaluates its
-  condition only if `checks.on()`, and everything that needs work first goes into a helper that the
-  block calls as `if (checks.on()) aux_check_inputs(...);` (for a loop,
-  `if (checks.on()) for (...) aux_check_inputs(...);`).
-- A helper that checks raises itself, with `CORA_FAIL(id, message)`, and returns `void`; it does not
-  take `checks` (the caller guards) and there is no `Refusal` type that returns the reason for the
-  caller to raise. A helper of one file is `aux_check_inputs`, or `aux_check_<what>` where the file
-  has several, in its AUXILIARY section; a helper that several files share is `priv_check_<what>`
-  in `private/`. Its messages name the public operation as before: it takes `const char *operation`
-  where it serves several (`"contains: " + ...`), and the error identifier stays the same.
-- The block of a public operation that holds only checks and the locals they need, and takes more
-  than 30 lines, moves into `aux_check_inputs` (as MATLAB's `aux_parseInputs`; `layout.py` checks
-  the threshold). Shorter blocks stay in the operation, one `CORA_CHECK` per condition, in the
-  order of the arguments; so does a block with computation between its checks (an intermediate
-  result), and the `validate()` helpers (`detail::Validation`) are such helpers already.
+- Every public operation checks its input in a helper and begins like this:
+
+  ```cpp
+  // check inputs
+  InputChecks checks;
+  if (checks.on()) aux_check_inputs(*this, Z.dim(), method);
+
+  // 1. the first step
+  ```
+
+  `InputChecks` (and `Validation`, for the `validate()` of an option struct) is for the library's own
+  entry points: a user must not construct one, since it changes which call counts as the outermost
+  one; a user switches the checks with `ChecksScope`. Only the outermost operation on a thread
+  checks, so operations that the library calls internally never validate again (CORA's `and`/`and_`
+  split). `checks.hand_over()` ends the guard early, for a generic operation whose class checks the
+  rest. The calls to the unchecked implementation (`<operation>_impl`, or private code) follow.
+- The checks are a helper, never inline: a free function of the file's AUXILIARY section,
+  `aux_check_inputs`, or `aux_check_<what>` where the file has several; a helper that several files
+  share is `priv_check_<what>` in `private/`. It returns `void` and raises, with
+  `if (!(cond)) CORA_FAIL(Error::<id>, message);` (there is no `CORA_CHECK`), and does not compute
+  anything that its caller uses. The call is the only place where `checks.on()` stands, so with the
+  checks off no condition is evaluated (issue #388). A check that needs an intermediate result is a
+  helper of its own, called where the intermediate exists: `if (checks.on()) aux_check_<what>(...);`.
+  The helper reads the class by its public accessors (`const Zonotope &self` for `*this`); where a
+  check needs private data, the value is an argument (`c_`, `G_`). Its messages name the public
+  operation, as `"contains: ..."` (a helper that serves several takes `const char *operation`).
+  `layout.py` checks the shape (`scripts/ci/input_checks_helpers.py` makes it for a new file).
 - Every option switch handles all options and ends in `CORA_FAIL`; a test covers each option.
 - The tests of an operation call it with an invalid input (`test::raises(f, Error::<id>)`) and
   once with the checks off (`ChecksScope off(false);`).
@@ -254,8 +254,8 @@ CMake compiles every C++ example with `-include cora/global/banner.h`, which pri
    `volume_impl` that each class overrides.
 2. Write `src/cont_set/zonotope/volume.cpp` (or `src/cont_set/cont_set/volume.cpp` for the
    entry of every set). The header names the CORA file. The function begins with
-   `detail::InputChecks checks; // ---`, then the `CORA_CHECK`s and the line
-   `// end of input checks ---`, then the computation against `Tensor`. CMake
+   `// check inputs`, `InputChecks checks;` and the call of its `aux_check_inputs`,
+   then the computation against `Tensor`. CMake
    finds the file.
 3. Bind it in `src/global/python/bindings/bind_<class>.cpp` (`.def("volume", &Zonotope::volume)`).
 4. Test it in `tests/cont_set/zonotope/test_zonotope_volume.cpp`: the results, an invalid input

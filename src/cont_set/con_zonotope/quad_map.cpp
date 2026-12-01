@@ -71,16 +71,31 @@ ConZonotope aux_outputs(const std::vector<QuadRow> &rows, const Polytope &F) {
             Tensor::concat(generators, -2).matrix_transpose(), F};
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::quad_map are wrong.
+void aux_check_inputs(const ConZonotope &self, const std::vector<Tensor> &Q) {
+    const std::string problem = priv_quad_map_problem(Q, self.dim());
+    if (!(problem.empty())) CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+}
+
+/// Raises if the inputs of ConZonotope::quad_map are wrong.
+void aux_check_inputs(const ConZonotope &self, const std::vector<Tensor> &Q,
+                      const ConZonotope &cz2) {
+    const std::string problem = priv_quad_map_problem(Q, self.dim());
+    if (!(problem.empty())) CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+    priv_check_pair("quad_map", self, cz2, true);
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope ConZonotope::quad_map(const std::vector<Tensor> &Q) const {
-    detail::InputChecks checks; // ---
-    const std::string problem = priv_quad_map_problem(Q, dim());
-    CORA_CHECK(problem.empty(), Error::dimension_mismatch, [&] { return "quad_map: " + problem; });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, Q);
 
     const ConZonotope cz = aux_rescaled(*this);
     // M = [c G]' Q [c G] for every output; the squares and mixed terms are its entries
@@ -95,11 +110,9 @@ ConZonotope ConZonotope::quad_map(const std::vector<Tensor> &Q) const {
 }
 
 ConZonotope ConZonotope::quad_map(const ConZonotope &cz2, const std::vector<Tensor> &Q) const {
-    detail::InputChecks checks; // ---
-    const std::string problem = priv_quad_map_problem(Q, dim());
-    CORA_CHECK(problem.empty(), Error::dimension_mismatch, [&] { return "quad_map: " + problem; });
-    if (checks.on()) priv_check_pair("quad_map", *this, cz2, true);
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, Q, cz2);
 
     const ConZonotope first = aux_rescaled(*this), second = aux_rescaled(cz2);
     // M = [c1 G1]' Q [c2 G2] for every output

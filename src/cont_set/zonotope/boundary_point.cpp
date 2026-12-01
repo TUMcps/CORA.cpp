@@ -67,6 +67,37 @@ Tensor aux_from_center(const Zonotope &Z, const Tensor &dir) {
     return Z.boundary_point(dir, Z.center());
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::boundary_point are wrong.
+void aux_check_inputs(const Zonotope &self, const Tensor &c, const Tensor &dir,
+                      const Tensor &start) {
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("boundary_point: a linear program per zonotope; it supports a single "
+                              "zonotope, not a batch"));
+    if (!(is_vector(dir, self.dim()) && dir.ndim() == 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "boundary_point: dir must be a vector of the dimension " +
+                      std::to_string(self.dim()) + " of the zonotope, got the shape " +
+                      shape_text(dir.shape()));
+    if (!(is_vector(start, self.dim()) && start.ndim() == 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "boundary_point: start must be a vector of the dimension " +
+                      std::to_string(self.dim()) + " of the zonotope, got the shape " +
+                      shape_text(start.shape()));
+}
+
+/// Raises if the inputs of Zonotope::boundary_point are wrong.
+void aux_check_late(const Zonotope &self, bool zero, const Tensor &start) {
+    if (!(!zero))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("boundary_point: dir has to be a nonzero vector"));
+    if (!(self.contains(start, "exact")))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("boundary_point: start has to be a point of the zonotope"));
+}
+
 } // namespace
 
 
@@ -75,29 +106,16 @@ Tensor aux_from_center(const Zonotope &Z, const Tensor &dir) {
 Tensor Zonotope::boundary_point(const Tensor &dir) const { return aux_from_center(*this, dir); }
 
 Tensor Zonotope::boundary_point(const Tensor &dir, const Tensor &start) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported, [] {
-        return std::string("boundary_point: a linear program per zonotope; it supports a single "
-                           "zonotope, not a batch");
-    });
-    CORA_CHECK(is_vector(dir, dim()) && dir.ndim() == 1, Error::dimension_mismatch, [&] {
-        return "boundary_point: dir must be a vector of the dimension " + std::to_string(dim()) +
-               " of the zonotope, got the shape " + shape_text(dir.shape());
-    });
-    CORA_CHECK(is_vector(start, dim()) && start.ndim() == 1, Error::dimension_mismatch, [&] {
-        return "boundary_point: start must be a vector of the dimension " + std::to_string(dim()) +
-               " of the zonotope, got the shape " + shape_text(start.shape());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, c_, dir, start);
+
     // a zero direction has no boundary point, a start outside no ray
     const std::vector<double> d = dir.data(), s = start.data();
     bool zero = true;
     for (const double x : d) zero = zero && within_tol(x, 0.0);
-    CORA_CHECK(!zero, Error::wrong_value,
-               [] { return std::string("boundary_point: dir has to be a nonzero vector"); });
-    CORA_CHECK(contains(start, "exact"), Error::wrong_value, [] {
-        return std::string("boundary_point: start has to be a point of the zonotope");
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(*this, zero, start);
 
     // in one dimension the zonotope is the segment c +- sum |G|
     const Tensor &c = c_;

@@ -888,44 +888,29 @@ def units(lines, first, stop, indent):
 
 
 def check_input_checks(lines, issues):
-    """The input checks of a function are one block: the guard line `detail::InputChecks checks; // ---` opens
-    it, `// end of input checks ---` and an empty line close it, nothing check-related follows. A block of
-    only checks, over MAX_CHECK_BLOCK lines, moves into `aux_check_inputs` (computation between checks stays)."""
+    """A function with input checks has no inline checks: `// check inputs` stands above `InputChecks checks;`,
+    which is followed by one `if (checks.on()) aux_check_...(...);` or an empty line, and `checks.on()` stands
+    only in such a call line (a late check has its own call where its intermediate result exists)."""
     code = scan(lines, "cpp")
-    closed = set()
     for i, line in enumerate(lines):
+        if line.rstrip().endswith("checks; " + CHECKS_OPEN) or line.strip() == CHECKS_END:
+            issues.append(f"line {i + 1}: input checks have no markers: the checks are in an aux_check_ helper")
         guard = GUARD_LINE.match(line)
         if not guard:
             continue
         indent = guard.group(1)
-        if guard.group(3) is None:
-            issues.append(f"line {i + 1}: the guard line ends with '{CHECKS_OPEN}': it opens the block of "
-                          "the input checks")
-        # the function ends at the first closing brace of the guard's own level or above
+        if lines[i - 1] != indent + CHECKS_COMMENT:
+            issues.append(f"line {i + 1}: the guard stands under the line '{CHECKS_COMMENT}'")
         stop = next((k for k in range(i + 1, len(lines))
                      if lines[k].lstrip().startswith("}") and len(lines[k]) - len(lines[k].lstrip()) < len(indent)),
                     len(lines))
-        end = next((k for k in range(i + 1, stop) if lines[k] == indent + CHECKS_END), None)
-        if end is None:
-            issues.append(f"line {i + 1}: the input checks need their closing line '{CHECKS_END}' "
-                          "(at the level of the guard)")
-            continue
-        closed.add(end)
-        if lines[end + 1:end + 2] != [""] and end + 1 != stop:  # a block may end the function
-            issues.append(f"line {end + 1}: an empty line follows '{CHECKS_END}'")
-        for k in range(end + 1, stop):
-            if CHECK_USE.search(code[k][0]):
-                issues.append(f"line {k + 1}: a check below the end of the input checks: move it into the "
-                              "block (where it needs an intermediate result, the block ends after it)")
-        pure = all(CHECKISH.search("\n".join(code[k][0] for k in range(a, b + 1))) or SETUP.match(c)
-                   for a, b, c in units(lines, i + 1, end, len(indent)))
-        if pure and "InputChecks" in line and end - i - 1 > MAX_CHECK_BLOCK:
-            issues.append(f"line {i + 1}: the input checks take {end - i - 1} lines, more than "
-                          f"{MAX_CHECK_BLOCK}: move them into an aux_check_inputs helper")
-    for i, line in enumerate(lines):
-        if line.strip() == CHECKS_END and line.startswith(" ") and i not in closed:
-            issues.append(f"line {i + 1}: '{CHECKS_END}' closes a block that opens with a guard line "
-                          f"'detail::InputChecks checks; {CHECKS_OPEN}'")
+        if not (lines[i + 1] == "" or CHECK_CALL.match(lines[i + 1].lstrip())):
+            issues.append(f"line {i + 2}: the guard is followed by 'if (checks.on()) aux_check_...(...);' "
+                          "(or an empty line, if every check needs an intermediate result)")
+        for k in range(i + 1, stop):
+            if re.search(r"\bchecks\.on\(\)", code[k][0]) and not CHECK_CALL.match(lines[k].lstrip()):
+                issues.append(f"line {k + 1}: checks.on() stands in the call of a check helper only: "
+                              "'if (checks.on()) aux_check_<what>(...);'")
 
 
 def check_file(path, lines):
@@ -963,12 +948,14 @@ MAX_DOC_LINES = 3  # lines of a docstring ahead of a function
 
 BASIC_MAX_STATEMENTS = 5  # a function of basic.cpp and operators.cpp: a few statements
 
-MAX_CHECK_BLOCK = 30  # lines of input checks in a function; a longer block is an aux_check_inputs helper
-
 CHECKS_OPEN = "// ---"  # ends the guard line, which opens the block of the input checks
 CHECKS_END = "// end of input checks ---"  # closes the block; an empty line follows
 
-GUARD_LINE = re.compile(r"^(\s*)(const )?(?:cora::)?detail::(?:InputChecks|Validation) checks;( // ---)?$")
+GUARD_LINE = re.compile(r"^(\s*)(?:const )?(?:cora::)?(?:detail::)?(?:InputChecks|Validation) checks;$")
+
+CHECKS_COMMENT = "// check inputs"  # stands above the guard
+
+CHECK_CALL = re.compile(r"if \(checks\.on\(\)\) (?:\w+::)*(?:aux|priv)_check\w*\(|if \(checks\.on\(\)\) (?:\w+::)*check_\w+\(")
 
 # a statement that checks, one that only prepares a check, and the rest ends the block
 CHECKISH = re.compile(r"\bCORA_CHECK\b|\bchecks\.on\(\)|\bchecks\.hand_over\(\)|\bresolve_tol\(checks\b"

@@ -113,26 +113,34 @@ Tensor aux_wopt(const Tensor &G) {
     return summand.square().sum(-2, true).sqrt() * 2.0;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::hausdorff_distance_to_box are wrong.
+void aux_check_inputs(const std::string &method) {
+    if (!(method == "exact" || method == "naive" || method == "ell" || method == "wgreedy" ||
+          method == "wopt"))
+        CORA_FAIL(Error::wrong_value,
+                  "hausdorff_distance_to_box: the method must be 'exact', 'naive', "
+                  "'ell', 'wgreedy' or 'wopt', got '" +
+                      method + "'");
+    if (!(method != "ell"))
+        CORA_FAIL(Error::not_supported,
+                  std::string("hausdorff_distance_to_box: method 'ell' (a row reduced echelon form "
+                              "for the parallelepipeds) is not supported"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::hausdorff_distance_to_box(const std::optional<std::string> &chosen) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const std::string method = chosen.value_or(dim() <= 3 ? "exact" : "naive");
-    CORA_CHECK(method == "exact" || method == "naive" || method == "ell" || method == "wgreedy" ||
-                   method == "wopt",
-               Error::wrong_value, [&] {
-                   return "hausdorff_distance_to_box: the method must be 'exact', 'naive', "
-                          "'ell', 'wgreedy' or 'wopt', got '" +
-                          method + "'";
-               });
-    CORA_CHECK(method != "ell", Error::not_supported, [] {
-        return std::string("hausdorff_distance_to_box: method 'ell' (a row reduced echelon form "
-                           "for the parallelepipeds) is not supported");
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(method);
 
     // each method on the generators as columns, (..., 1, 1) as (...); naive: the box's ball radius
     const auto value = [](const Tensor &t) { return t.squeeze(-1).squeeze(-1); };

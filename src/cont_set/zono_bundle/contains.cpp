@@ -80,6 +80,41 @@ bool aux_all_members(const ZonoBundle &bundle, const S &set, double tol) {
     return true;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ZonoBundle::contains are wrong.
+void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vector<Zonotope> &Z,
+                      const Tensor &p, const std::string &method) {
+    check_tol(tol_arg, Z.front().center().dtype(), "contains");
+    aux_check_points(self, p);
+    aux_check_inputs(self, method, true);
+}
+
+/// Raises if the inputs of ZonoBundle::contains are wrong.
+void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vector<Zonotope> &Z,
+                      const Zonotope &S, const std::string &method) {
+    check_tol(tol_arg, Z.front().center().dtype(), "contains");
+    priv_check_operand(self, S.dim(), S.center().expand_dims(-1), "contains");
+    aux_check_inputs(self, method, false);
+}
+
+/// Raises if the inputs of ZonoBundle::contains are wrong.
+void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vector<Zonotope> &Z,
+                      const Interval &I, const std::string &method) {
+    check_tol(tol_arg, Z.front().center().dtype(), "contains");
+    priv_check_operand(self, I.dim(), I.inf().expand_dims(-1), "contains");
+    aux_check_inputs(self, method, false);
+}
+
+/// Raises if the inputs of ZonoBundle::contains are wrong.
+void aux_check_inputs(const ZonoBundle &self, const Tol &tol_arg, const std::vector<Zonotope> &Z,
+                      const ZonoBundle &S, const std::string &method) {
+    check_tol(tol_arg, Z.front().center().dtype(), "contains");
+    priv_check_operand(self, S.dim(), (S.zonotopes().front()).center().expand_dims(-1), "contains");
+    aux_check_inputs(self, method, false);
+    priv_check_batch((S.zonotopes().front()).center().expand_dims(-1), "contains");
+}
+
 } // namespace
 
 
@@ -88,11 +123,11 @@ bool aux_all_members(const ZonoBundle &bundle, const S &set, double tol) {
 // Points ------------------------------------------------------------------------------------------
 
 bool ZonoBundle::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "contains");
-    if (checks.on()) aux_check_points(*this, p);
-    if (checks.on()) aux_check_inputs(*this, method, true);
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, Z_, p, method);
+
+    const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
     if (method == "exact:zonotope") return aux_all_members(*this, p, tol);
     if (method == "exact:polytope") return polytope().contains(p, "exact", tol);
@@ -102,22 +137,22 @@ bool ZonoBundle::contains(const Tensor &p, const std::string &method, Tol tol_ar
 // Sets --------------------------------------------------------------------------------------------
 
 bool ZonoBundle::contains(const Zonotope &S, const std::string &method, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "contains");
-    if (checks.on()) priv_check_operand(*this, S.dim(), S.center().expand_dims(-1), "contains");
-    if (checks.on()) aux_check_inputs(*this, method, false);
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, Z_, S, method);
+
+    const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
     if (method == "exact:polytope") return polytope().contains(S, "exact", tol);
     return aux_all_members(*this, S, tol);
 }
 
 bool ZonoBundle::contains(const Interval &I, const std::string &method, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "contains");
-    if (checks.on()) priv_check_operand(*this, I.dim(), I.inf().expand_dims(-1), "contains");
-    if (checks.on()) aux_check_inputs(*this, method, false);
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, Z_, I, method);
+
+    const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
     // the empty box is in every set
     if (I.is_empty()) return true;
@@ -126,14 +161,11 @@ bool ZonoBundle::contains(const Interval &I, const std::string &method, Tol tol_
 }
 
 bool ZonoBundle::contains(const ZonoBundle &S, const std::string &method, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "contains");
-    if (checks.on())
-        priv_check_operand(*this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1),
-                           "contains");
-    if (checks.on()) aux_check_inputs(*this, method, false);
-    if (checks.on()) priv_check_batch((S.zonotopes().front()).center().expand_dims(-1), "contains");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, Z_, S, method);
+
+    const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
     if (method == "exact:polytope") return polytope().contains(S, "exact", tol);
     const ConZonotope inner = S.con_zonotope();

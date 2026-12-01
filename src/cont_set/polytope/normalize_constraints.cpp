@@ -61,20 +61,27 @@ std::pair<Tensor, Tensor> aux_by_length(const Tensor &A, const Tensor &b) {
     return aux_scale(A, b, Tensor::where(nonzero, length, length.ones_like()));
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::normalize_constraints are wrong.
+void aux_check_inputs(const Polytope &self, const std::string &type) {
+    if (!(self.is_h_rep()))
+        CORA_FAIL(Error::special_error,
+                  std::string("Halfspace representation not computed... nothing to normalize!"));
+    if (!(type == "b" || type == "be" || type == "A" || type == "Ae"))
+        CORA_FAIL(Error::wrong_value,
+                  "normalize_constraints: the type must be b, be, A or Ae, got '" + type + "'");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::normalize_constraints(const std::string &type) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(is_h_rep(), Error::special_error, [] {
-        return std::string("Halfspace representation not computed... nothing to normalize!");
-    });
-    CORA_CHECK(type == "b" || type == "be" || type == "A" || type == "Ae", Error::wrong_value, [&] {
-        return "normalize_constraints: the type must be b, be, A or Ae, got '" + type + "'";
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, type);
 
     Parts parts;
     parts.empty = empty_;

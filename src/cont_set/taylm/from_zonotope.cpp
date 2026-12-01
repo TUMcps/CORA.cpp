@@ -28,16 +28,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Taylm::from_zonotope are wrong.
+void aux_check_inputs(const Zonotope &Z) {
+    if (!(Z.center().ndim() == 1))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("Taylm::from_zonotope: the zonotope must not be a batch"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Taylm> Taylm::from_zonotope(const Zonotope &Z, int max_order) {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     priv_check_order(max_order, "Taylm::from_zonotope");
-    CORA_CHECK(Z.center().ndim() == 1, Error::wrong_value, [] {
-        return std::string("Taylm::from_zonotope: the zonotope must not be a batch");
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(Z);
 
     // one variable per generator, shared by all coordinates
     const std::vector<double> c = Z.center().data(), G = Z.generators().matrix_transpose().data();

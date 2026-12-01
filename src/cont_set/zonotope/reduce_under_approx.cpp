@@ -150,26 +150,44 @@ bool aux_unsupported(const std::string &method) {
     return false;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the method is unknown or unsupported, the order is not positive, or the set is a
+/// batch.
+void aux_check_inputs(const std::string &method, double order, const Tensor &c) {
+    // a method of CORA, then one this port has; an order; a single zonotope
+    if (!(method == "yang" || method == "raghuraman" || method == "kochdumper" || method == "sum" ||
+          aux_unsupported(method)))
+        CORA_FAIL(Error::wrong_value,
+                  "reduce_under_approx: '" + method + "' is not a method of CORA");
+    if (aux_unsupported(method))
+        CORA_FAIL(Error::not_supported,
+                  "reduce_under_approx: the method '" + method + "' is not supported");
+    if (!(!std::isnan(order) && order > 0))
+        CORA_FAIL(Error::wrong_value,
+                  "reduce_under_approx: the order must be positive, got " + format_number(order));
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("reduce_under_approx: it supports a single zonotope, not a batch"));
+}
+
+/// Raises if the order leaves fewer than `least` generators (`what` names the use).
+void aux_check_kept(int64_t kept, int64_t least, double order, const char *what) {
+    if (!(kept >= least))
+        CORA_FAIL(Error::wrong_value, "reduce_under_approx: the order " + format_number(order) +
+                                          " leaves no generator" + what);
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::reduce_under_approx(const std::string &method, double order) const {
-    detail::InputChecks checks; // ---
-    // a method of CORA, then one this port has; an order; a single zonotope
-    CORA_CHECK(method == "yang" || method == "raghuraman" || method == "kochdumper" ||
-                   method == "sum" || aux_unsupported(method),
-               Error::wrong_value,
-               [&] { return "reduce_under_approx: '" + method + "' is not a method of CORA"; });
-    CORA_CHECK(!aux_unsupported(method), Error::not_supported,
-               [&] { return "reduce_under_approx: the method '" + method + "' is not supported"; });
-    CORA_CHECK(!std::isnan(order) && order > 0, Error::wrong_value, [&] {
-        return "reduce_under_approx: the order must be positive, got " + format_number(order);
-    });
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported, [] {
-        return std::string("reduce_under_approx: it supports a single zonotope, not a batch");
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method, order, c_);
+
     // CORA reduces only when order * n generators would be fewer than there are
     const Zonotope Z = compact("zeros", machine_eps(c_.dtype()));
     const int64_t n = Z.dim(), m = Z.nr_generators();
@@ -180,10 +198,7 @@ Zonotope Zonotope::reduce_under_approx(const std::string &method, double order) 
                         (aux_yang(Z.generators().matrix_transpose(), order)).matrix_transpose());
     if (method == "raghuraman") {
         const int64_t kept = int64_t(std::floor(order * double(n)));
-        CORA_CHECK(kept >= 1, Error::wrong_value, [&] {
-            return "reduce_under_approx: the order " + format_number(order) +
-                   " leaves no generator";
-        });
+        if (checks.on()) aux_check_kept(kept, 1, order, "");
         const auto [big, small] = aux_by_length(Z.generators().matrix_transpose(), kept);
         return Zonotope(Z.center(), (Z.generators().matrix_transpose().matmul(
                                          aux_raghuraman_pattern(big, small)))
@@ -191,11 +206,7 @@ Zonotope Zonotope::reduce_under_approx(const std::string &method, double order) 
     }
     // kochdumper: the shortest generators, signed by their first coordinate, become one
     const int64_t kept = int64_t(std::floor(order * double(n) - 1));
-    CORA_CHECK(kept >= 0, Error::wrong_value, [&] {
-        return "reduce_under_approx: the order " + format_number(order) +
-               " leaves no generator for the sum";
-    });
-    // end of input checks ---
+    if (checks.on()) aux_check_kept(kept, 0, order, " for the sum");
 
     const auto [big, small] = aux_by_length(Z.generators().matrix_transpose(), kept);
     const Tensor merged = small.multiply(small.slice(-2, 0, 1).sign()).sum(-1, true);

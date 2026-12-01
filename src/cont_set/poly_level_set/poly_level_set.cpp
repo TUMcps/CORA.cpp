@@ -37,24 +37,37 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyLevelSet::PolyLevelSet are wrong.
+void aux_check_inputs(const Tensor &A_, const Tensor &b_, const Exponents &R_, int64_t p_) {
+    if (!(A_.ndim() == 2 && b_.ndim() == 1 && b_.shape()[0] == A_.shape()[0] &&
+          A_.shape()[1] == int64_t(R_.size())))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "PolyLevelSet: A (m, q), b (m) and one exponent column per column of A, "
+                  "got A " +
+                      shape_text(A_.shape()) + " and b " + shape_text(b_.shape()));
+    for (const std::vector<int> &col : R_)
+        if (!(int64_t(col.size()) == p_))
+            CORA_FAIL(Error::wrong_input_in_constructor,
+                      "PolyLevelSet: every exponent column needs " + std::to_string(p_) +
+                          " entries");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 PolyLevelSet::PolyLevelSet(Tensor A, Tensor b, Exponents R, int64_t p)
     : A_(std::move(A)), b_(std::move(b)), R_(std::move(R)), p_(p) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(A_.ndim() == 2 && b_.ndim() == 1 && b_.shape()[0] == A_.shape()[0] &&
-                   A_.shape()[1] == int64_t(R_.size()),
-               Error::wrong_input_in_constructor, [&] {
-                   return "PolyLevelSet: A (m, q), b (m) and one exponent column per column of A, "
-                          "got A " +
-                          shape_text(A_.shape()) + " and b " + shape_text(b_.shape());
-               });
-    for (const std::vector<int> &col : R_)
-        CORA_CHECK(int64_t(col.size()) == p_, Error::wrong_input_in_constructor, [&] {
-            return "PolyLevelSet: every exponent column needs " + std::to_string(p_) + " entries";
-        });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(A_, b_, R_, p_);
 }
 
 PolyLevelSet PolyLevelSet::none(const Tensor &like, int64_t p) {

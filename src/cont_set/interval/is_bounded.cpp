@@ -32,8 +32,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Mask Interval::is_bounded() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     const Tensor infinite = inf_.isinf().maximum(sup_.isinf());
     // no infinite bound, and an empty member is bounded

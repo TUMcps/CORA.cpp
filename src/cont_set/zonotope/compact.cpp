@@ -90,20 +90,30 @@ Tensor aux_delete_aligned(const Tensor &G_rows, double tol) {
     return priv_select_generators(G, keep.nonzero(), -1);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::compact are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const std::string &method) {
+    check_tol(tol_arg, c.dtype(), "compact");
+    if (!(method == "zeros" || method == "all" || method == "aligned"))
+        CORA_FAIL(Error::wrong_value,
+                  "compact: the method must be 'zeros', 'all' or 'aligned', got '" + method + "'");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::compact(const std::optional<std::string> &method_arg, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const std::string method = method_arg.value_or("zeros");
-    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "compact");
-    CORA_CHECK(
-        method == "zeros" || method == "all" || method == "aligned", Error::wrong_value, [&] {
-            return "compact: the method must be 'zeros', 'all' or 'aligned', got '" + method + "'";
-        });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(tol_arg, c_, method);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
 
     if (method == "aligned") return *this;
     if (method == "zeros") {

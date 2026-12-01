@@ -53,20 +53,42 @@ double aux_farthest(const HostH &H, const Rows &points) {
     return value;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::hausdorff_distance are wrong.
+void aux_check_inputs(const Polytope &self, const Tensor &points) {
+    if (!(points.defined() && points.ndim() == 2 && points.shape()[1] == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "hausdorff_distance: the points must be a matrix (N, " +
+                      std::to_string(self.dim()) + "), one per row, got the shape " +
+                      shape_text(points.shape()));
+}
+
+/// Raises if the inputs of Polytope::hausdorff_distance are wrong.
+void aux_check_inputs(const Polytope &self, const Polytope &P2) {
+    if (!(P2.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "hausdorff_distance: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(P2.dim()));
+}
+
+/// Raises if the inputs of Polytope::hausdorff_distance are wrong.
+void aux_check_inputs(const Polytope &self, const Interval &I) {
+    if (!(I.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "hausdorff_distance: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(I.dim()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 double Polytope::hausdorff_distance(const Tensor &points) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(points.defined() && points.ndim() == 2 && points.shape()[1] == dim(),
-               Error::dimension_mismatch, [&] {
-                   return "hausdorff_distance: the points must be a matrix (N, " +
-                          std::to_string(dim()) + "), one per row, got the shape " +
-                          shape_text(points.shape());
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, points);
 
     if (!priv_polytope_is_bounded(*this)) return kInf;
     if (priv_polytope_is_empty(*this)) return points.shape()[0] == 0 ? 0.0 : kInf;
@@ -74,12 +96,9 @@ double Polytope::hausdorff_distance(const Tensor &points) const {
 }
 
 double Polytope::hausdorff_distance(const Polytope &P2) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(P2.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "hausdorff_distance: the sets differ in dimension, " + std::to_string(dim()) +
-               " and " + std::to_string(P2.dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, P2);
 
     const bool empty = priv_polytope_is_empty(*this), other_empty = priv_polytope_is_empty(P2);
     if (empty) return other_empty ? 0.0 : kInf;
@@ -101,12 +120,9 @@ double Polytope::hausdorff_distance(const Polytope &P2) const {
 }
 
 double Polytope::hausdorff_distance(const Interval &I) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(I.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "hausdorff_distance: the sets differ in dimension, " + std::to_string(dim()) +
-               " and " + std::to_string(I.dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, I);
 
     return hausdorff_distance(priv_polytope_of_interval(I));
 }

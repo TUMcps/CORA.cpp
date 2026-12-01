@@ -29,21 +29,34 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ZonoBundle::from are wrong.
+void aux_check_inputs(const Interval &I) {
+    if (!(!I.is_empty()))
+        CORA_FAIL(Error::not_supported, std::string("from: the empty box has no zonotope"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ZonoBundle::from(const Zonotope &Z) {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return ZonoBundle({Z});
 }
 
 ZonoBundle ZonoBundle::from(const Interval &I) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(!I.is_empty(), Error::not_supported,
-               [] { return std::string("from: the empty box has no zonotope"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(I);
 
     return ZonoBundle({I.zonotope()});
 }

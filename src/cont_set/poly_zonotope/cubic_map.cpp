@@ -59,6 +59,38 @@ Tensor aux_output(const Tensor &Zext, const std::vector<Tensor> &Ti,
     return priv_matmul_nested(Zext, forms).reshape({1, N * N * N});
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::cubic_map are wrong.
+void aux_check_inputs(const std::vector<std::vector<Tensor>> &T, int64_t n,
+                      const std::vector<std::vector<int64_t>> &ind) {
+    if (!(!T.empty()))
+        CORA_FAIL(Error::wrong_value, std::string("cubic_map: T needs at least one output"));
+    // the matrices: one per output and coordinate, each (n, n)
+    for (const std::vector<Tensor> &Ti : T) {
+        if (!(int64_t(Ti.size()) == n))
+            CORA_FAIL(Error::dimension_mismatch, "cubic_map: every output needs " +
+                                                     std::to_string(n) + " matrices, got " +
+                                                     std::to_string(Ti.size()));
+        for (const Tensor &M : Ti)
+            if (!(M.ndim() == 2 && M.shape()[0] == n && M.shape()[1] == n))
+                CORA_FAIL(Error::dimension_mismatch,
+                          "cubic_map: the matrices must be (" + std::to_string(n) + ", " +
+                              std::to_string(n) + "), got " + shape_text(M.shape()));
+    }
+    if (!(ind.empty() || ind.size() == T.size()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("cubic_map: ind needs one list per output"));
+}
+
+/// Raises if the inputs of PolyZonotope::cubic_map are wrong.
+void aux_check_late(const std::vector<std::vector<int64_t>> &ind, int64_t n) {
+    for (const std::vector<int64_t> &list : ind)
+        for (const int64_t k : list)
+            if (!(k >= 0 && k < n))
+                CORA_FAIL(Error::wrong_value, std::string("cubic_map: ind outside the matrices"));
+}
+
 } // namespace
 
 
@@ -66,34 +98,19 @@ Tensor aux_output(const Tensor &Zext, const std::vector<Tensor> &Ti,
 
 PolyZonotope PolyZonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
                                      const std::vector<std::vector<int64_t>> &ind) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const int64_t n = dim();
-    CORA_CHECK(!T.empty(), Error::wrong_value,
-               [] { return std::string("cubic_map: T needs at least one output"); });
-    // the matrices: one per output and coordinate, each (n, n)
-    for (const std::vector<Tensor> &Ti : T) {
-        CORA_CHECK(int64_t(Ti.size()) == n, Error::dimension_mismatch, [&] {
-            return "cubic_map: every output needs " + std::to_string(n) + " matrices, got " +
-                   std::to_string(Ti.size());
-        });
-        for (const Tensor &M : Ti)
-            CORA_CHECK(M.ndim() == 2 && M.shape()[0] == n && M.shape()[1] == n,
-                       Error::dimension_mismatch, [&] {
-                           return "cubic_map: the matrices must be (" + std::to_string(n) + ", " +
-                                  std::to_string(n) + "), got " + shape_text(M.shape());
-                       });
-    }
-    CORA_CHECK(ind.empty() || ind.size() == T.size(), Error::dimension_mismatch,
-               [] { return std::string("cubic_map: ind needs one list per output"); });
+
+    if (checks.on()) aux_check_inputs(T, n, ind);
+
     // ind: the default is every k, a k outside the matrices is refused
     std::vector<int64_t> all;
     all.reserve(std::size_t(n));
     for (int64_t k = 0; k < n; ++k) all.push_back(k);
-    for (const std::vector<int64_t> &list : ind)
-        for (const int64_t k : list)
-            CORA_CHECK(k >= 0 && k < n, Error::wrong_value,
-                       [] { return std::string("cubic_map: ind outside the matrices"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(ind, n);
 
     // The exact image -----------------------------------------------------------------------------
     // the exact image of the dependent set, one output after the other

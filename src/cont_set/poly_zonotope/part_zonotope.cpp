@@ -37,21 +37,34 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if an identifier is not in the set.
+void aux_check_inputs(const std::vector<int64_t> &id, const std::vector<int64_t> &ids) {
+    for (const int64_t one : ids)
+        if (!(priv_find_id(id, one) >= 0))
+            CORA_FAIL(Error::wrong_value, "part_zonotope: the identifier " + std::to_string(one) +
+                                              " is not in the set");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::part_zonotope(const std::vector<int64_t> &ids) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(id_, ids);
+
+    // the factors that are grouped
     const std::size_t p = id_.size();
     std::vector<bool> chosen(p, false);
-    for (const int64_t id : ids) {
-        const int64_t at = priv_find_id(id_, id);
-        CORA_CHECK(at >= 0, Error::wrong_value, [&] {
-            return "part_zonotope: the identifier " + std::to_string(id) + " is not in the set";
-        });
-        chosen[std::size_t(at)] = true;
-    }
-    // end of input checks ---
+    for (const int64_t id : ids) chosen[std::size_t(priv_find_id(id_, id))] = true;
 
     // the pattern of every generator in the chosen factors
     const int64_t h = num_dependent();

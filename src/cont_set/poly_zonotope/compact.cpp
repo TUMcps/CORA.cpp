@@ -33,16 +33,30 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::compact are wrong.
+void aux_check_inputs(const Tol &tol, const Tensor &c, const std::optional<std::string> &method) {
+    check_tol(tol, c.dtype(), "compact");
+    if (!(!method || *method == "all"))
+        CORA_FAIL(Error::no_specific_alg,
+                  "compact: a polynomial zonotope has the method 'all' only, got '" + *method +
+                      "'");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::compact(const std::optional<std::string> &method, Tol tol) const {
-    detail::InputChecks checks; // ---
-    static_cast<void>(resolve_tol(checks, tol, c_.dtype(), "compact"));
-    CORA_CHECK(!method || *method == "all", Error::no_specific_alg, [&] {
-        return "compact: a polynomial zonotope has the method 'all' only, got '" + *method + "'";
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol, c_, method);
 
     PolyZonotope folded = priv_fold_constants(*this);
     Exponents E = folded.exponents();

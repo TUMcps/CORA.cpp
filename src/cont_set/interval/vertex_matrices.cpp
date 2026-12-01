@@ -46,20 +46,29 @@ Tensor aux_corners(const Interval &v, int64_t n) {
     return Tensor::where(upper, hi, lo);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::vertex_matrices are wrong.
+void aux_check_inputs(int64_t n) {
+    if (!(n <= kMaxCornerCoordinates))
+        CORA_FAIL(Error::not_supported,
+                  "vertex_matrices: " + std::to_string(n) + " entries give 2^" + std::to_string(n) +
+                      " vertices, at most " + std::to_string(kMaxCornerCoordinates) +
+                      " entries are supported");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Tensor> Interval::vertex_matrices() const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const int64_t rows = dim(1), cols = dim(2), n = rows * cols;
-    CORA_CHECK(n <= kMaxCornerCoordinates, Error::not_supported, [&] {
-        return "vertex_matrices: " + std::to_string(n) + " entries give 2^" + std::to_string(n) +
-               " vertices, at most " + std::to_string(kMaxCornerCoordinates) +
-               " entries are supported";
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(n);
 
     return cora::vertex_matrices(aux_corners(priv_vec(*this), n), rows, cols);
 }

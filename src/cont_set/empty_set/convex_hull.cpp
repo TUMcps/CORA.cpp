@@ -26,16 +26,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of EmptySet::convex_hull are wrong.
+void aux_check_inputs(const Set &S, int64_t n) {
+    if (!(S->dim() == n))
+        CORA_FAIL(Error::dimension_mismatch, "convex_hull: the sets differ in dimension, " +
+                                                 std::to_string(n) + " and " +
+                                                 std::to_string(S->dim()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Set EmptySet::convex_hull(const Set &S) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(S->dim() == n_, Error::dimension_mismatch, [&] {
-        return "convex_hull: the sets differ in dimension, " + std::to_string(n_) + " and " +
-               std::to_string(S->dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(S, n_);
 
     return S;
 }

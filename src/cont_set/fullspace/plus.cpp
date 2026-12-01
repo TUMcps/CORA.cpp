@@ -32,18 +32,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Fullspace::plus are wrong.
+void aux_check_inputs(int64_t n, const ContSet &S) {
+    if (!(n > 0 || S.class_id() == ClassId::empty_set))
+        CORA_FAIL(Error::not_supported,
+                  std::string("plus: the Minkowski sum of R^0 is not supported"));
+    if (!(S.dim() == n))
+        CORA_FAIL(Error::dimension_mismatch, "plus: the sets differ in dimension, " +
+                                                 std::to_string(n) + " and " +
+                                                 std::to_string(S.dim()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Set Fullspace::plus(const ContSet &S) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(n_ > 0 || S.class_id() == ClassId::empty_set, Error::not_supported,
-               [] { return std::string("plus: the Minkowski sum of R^0 is not supported"); });
-    CORA_CHECK(S.dim() == n_, Error::dimension_mismatch, [&] {
-        return "plus: the sets differ in dimension, " + std::to_string(n_) + " and " +
-               std::to_string(S.dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(n_, S);
 
     if (priv_represents_empty(S)) return Set(EmptySet(n_));
     return Set(*this);

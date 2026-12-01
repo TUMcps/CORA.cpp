@@ -160,6 +160,30 @@ void aux_check_inputs(const Ellipsoid &E, const Tensor &C, const Tensor &y, doub
         CORA_FAIL(Error::wrong_value, std::string("intersect_strip: sigma_sq_prev must be finite"));
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Ellipsoid::intersect_strip are wrong.
+void aux_check_inputs(const Ellipsoid &self, const Tensor &C, const Tensor &y, double sigma_sq_prev,
+                      double phi) {
+    aux_check_inputs(self, C, y, sigma_sq_prev);
+    if (!(std::isfinite(phi)))
+        CORA_FAIL(Error::wrong_value, std::string("intersect_strip: phi must be finite"));
+}
+
+/// Raises if the inputs of Ellipsoid::intersect_strip are wrong.
+void aux_check_inputs(const Ellipsoid &self, const Tensor &C, const Tensor &y, double sigma_sq_prev,
+                      const Ellipsoid::StripMeasurement &sys) {
+    // the measurement model is checked with the strip
+    aux_check_inputs(self, C, y, sigma_sq_prev);
+    const int64_t m = C.defined() && C.ndim() == 2 ? C.shape()[0] : 0;
+    const auto is_square = [&](const Tensor &M) {
+        return M.defined() && M.ndim() == 2 && M.shape()[0] == m && M.shape()[1] == m;
+    };
+    if (!(is_square(sys.V) && is_square(sys.bar_V)))
+        CORA_FAIL(Error::wrong_value, "intersect_strip: V and bar_V must be matrices (" +
+                                          std::to_string(m) + ", " + std::to_string(m) + ")");
+}
+
 } // namespace
 
 
@@ -169,29 +193,18 @@ void aux_check_inputs(const Ellipsoid &E, const Tensor &C, const Tensor &y, doub
 
 Ellipsoid::StripResult Ellipsoid::intersect_strip(const Tensor &C, double phi, const Tensor &y,
                                                   double sigma_sq_prev) const {
-    detail::InputChecks checks; // ---
-    if (checks.on()) aux_check_inputs(*this, C, y, sigma_sq_prev);
-    CORA_CHECK(std::isfinite(phi), Error::wrong_value,
-               [] { return std::string("intersect_strip: phi must be finite"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, C, y, sigma_sq_prev, phi);
 
     return aux_gollamudi(*this, C, phi, y, sigma_sq_prev);
 }
 
 Ellipsoid::StripResult Ellipsoid::intersect_strip(const Tensor &C, const StripMeasurement &sys,
                                                   const Tensor &y, double sigma_sq_prev) const {
-    detail::InputChecks checks; // ---
-    // the measurement model is checked with the strip
-    if (checks.on()) aux_check_inputs(*this, C, y, sigma_sq_prev);
-    const int64_t m = C.defined() && C.ndim() == 2 ? C.shape()[0] : 0;
-    const auto is_square = [&](const Tensor &M) {
-        return M.defined() && M.ndim() == 2 && M.shape()[0] == m && M.shape()[1] == m;
-    };
-    CORA_CHECK(is_square(sys.V) && is_square(sys.bar_V), Error::wrong_value, [&] {
-        return "intersect_strip: V and bar_V must be matrices (" + std::to_string(m) + ", " +
-               std::to_string(m) + ")";
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, C, y, sigma_sq_prev, sys);
 
     return aux_liu(*this, C, sys, y, sigma_sq_prev);
 }

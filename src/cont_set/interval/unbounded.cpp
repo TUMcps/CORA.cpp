@@ -25,15 +25,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::unbounded are wrong.
+void aux_check_inputs(int64_t n) {
+    if (!(n >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "unbounded: the dimension must be nonnegative, got " + std::to_string(n));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS Interval Interval::unbounded(int64_t n) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(n >= 0, Error::wrong_value, [&] {
-        return "unbounded: the dimension must be nonnegative, got " + std::to_string(n);
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(n);
 
     const double kInf = std::numeric_limits<double>::infinity();
     return {Tensor::from_data(std::vector<double>(n, -kInf), {n}),

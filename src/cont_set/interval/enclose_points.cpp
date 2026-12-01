@@ -26,16 +26,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::enclose_points are wrong.
+void aux_check_inputs(const Tensor &points) {
+    if (!(points.ndim() >= 2 && points.size(-2) >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "enclose_points: give at least one point, as rows (..., N, n), got the shape " +
+                      shape_text(points.shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::enclose_points(const Tensor &points) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(points.ndim() >= 2 && points.size(-2) >= 1, Error::wrong_value, [&] {
-        return "enclose_points: give at least one point, as rows (..., N, n), got the shape " +
-               shape_text(points.shape());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(points);
 
     return {points.min(-2), points.max(-2)};
 }

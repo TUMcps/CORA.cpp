@@ -36,8 +36,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::sin() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     constexpr double kHalfPi = std::numbers::pi / 2;
     return with(inf_ - kHalfPi, sup_ - kHalfPi).cos();

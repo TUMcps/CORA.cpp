@@ -59,54 +59,86 @@ void aux_check_inputs(const ConZonotope &cz, const ConZonotope &S, const std::st
     priv_check_pair("is_intersecting", cz, S, true);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::is_intersecting are wrong.
+void aux_check_inputs(const ConZonotope &self, const Tol &tol, const Tensor &c,
+                      const ConZonotope &S, const std::string &method) {
+    check_tol(tol, c.dtype(), "is_intersecting");
+    aux_check_inputs(self, S, method, "is_intersecting");
+}
+
+/// Raises if the inputs of ConZonotope::is_intersecting are wrong.
+void aux_check_inputs(const Tol &tol, const Tensor &c) {
+    check_tol(tol, c.dtype(), "is_intersecting");
+}
+
+/// Raises if the inputs of ConZonotope::is_intersecting are wrong.
+void aux_check_inputs(const Tol &tol, const Tensor &c, const Interval &I) {
+    check_tol(tol, c.dtype(), "is_intersecting");
+    if (!(I.elem_rank() == 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "is_intersecting: the interval must be a box with column bounds, got the shape " +
+                      shape_text(I.inf().shape()));
+}
+
+/// Raises if the inputs of ConZonotope::is_intersecting are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const std::string &method,
+                      const Tensor &p) {
+    check_tol(tol_arg, c.dtype(), "is_intersecting");
+    // points are in the set or not: both types decide by containment, after the checks on p
+    priv_check_intersecting_points(method, c, p, "is_intersecting");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool ConZonotope::is_intersecting(const ConZonotope &S, const std::string &method, Tol tol) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol, c_, S, method);
+
     // CORA compares the sets without a tolerance; it is only checked
-    static_cast<void>(resolve_tol(checks, tol, c_.dtype(), "is_intersecting"));
-    if (checks.on()) aux_check_inputs(*this, S, method, "is_intersecting");
-    // end of input checks ---
+    static_cast<void>(resolve_tol(tol, c_.dtype()));
 
     return aux_meets(*this, S, method);
 }
 
 // a zonotope is a set without constraints
 bool ConZonotope::is_intersecting(const Zonotope &Z, const std::string &method, Tol tol) const {
-    detail::InputChecks checks; // ---
-    static_cast<void>(resolve_tol(checks, tol, c_.dtype(), "is_intersecting"));
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol, c_);
+
     const ConZonotope S(Z);
+
     if (checks.on()) aux_check_inputs(*this, S, method, "is_intersecting");
-    // end of input checks ---
 
     return aux_meets(*this, S, method);
 }
 
 // a box is a set without constraints; an empty box meets nothing
 bool ConZonotope::is_intersecting(const Interval &I, const std::string &method, Tol tol) const {
-    detail::InputChecks checks; // ---
-    static_cast<void>(resolve_tol(checks, tol, c_.dtype(), "is_intersecting"));
-    CORA_CHECK(I.elem_rank() == 1, Error::dimension_mismatch, [&] {
-        return "is_intersecting: the interval must be a box with column bounds, got the shape " +
-               shape_text(I.inf().shape());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol, c_, I);
+
     if (I.is_empty()) return false;
     const ConZonotope S(I);
+
     if (checks.on()) aux_check_inputs(*this, S, method, "is_intersecting");
-    // end of input checks ---
 
     return aux_meets(*this, S, method);
 }
 
 bool ConZonotope::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "is_intersecting");
-    // points are in the set or not: both types decide by containment, after the checks on p
-    if (checks.on()) priv_check_intersecting_points(method, c_, p, "is_intersecting");
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, c_, method, p);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
 
     return contains(p, "exact", tol);
 }

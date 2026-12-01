@@ -56,6 +56,32 @@ bool aux_fits(const Tensor &n, const Interval &I) {
     return n.numel() == 1 || priv_fits_elements(n, I);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::rdivide are wrong.
+void aux_check_inputs(const Tensor &inf, const Tensor &denominator) {
+    if (!(priv_broadcastable(inf.shape(), denominator.shape())))
+        CORA_FAIL(Error::special_error, "rdivide: the input size is wrong, got the bounds " +
+                                            shape_text(inf.shape()) + " and the denominator " +
+                                            shape_text(denominator.shape()));
+}
+
+/// Raises if the inputs of Interval::rdivide are wrong.
+void aux_check_inputs(const Tensor &numerator, const Interval &denominator, const Tensor &a) {
+    if (!(aux_fits(numerator, denominator)))
+        CORA_FAIL(Error::special_error, "rdivide: the input size is wrong, got the numerator " +
+                                            shape_text(numerator.shape()) +
+                                            " and the denominator " + shape_text(a.shape()));
+}
+
+/// Raises if the inputs of Interval::rdivide are wrong.
+void aux_check_inputs(const Tensor &inf, const Interval &denominator) {
+    if (!(priv_broadcastable(inf.shape(), denominator.inf().shape())))
+        CORA_FAIL(Error::special_error, "rdivide: the input size is wrong, got " +
+                                            shape_text(inf.shape()) + " and " +
+                                            shape_text(denominator.inf().shape()));
+}
+
 } // namespace
 
 
@@ -64,12 +90,9 @@ bool aux_fits(const Tensor &n, const Interval &I) {
 // Interval by numbers -----------------------------------------------------------------------------
 
 Interval Interval::rdivide(const Tensor &denominator) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(priv_broadcastable(inf_.shape(), denominator.shape()), Error::special_error, [&] {
-        return "rdivide: the input size is wrong, got the bounds " + shape_text(inf_.shape()) +
-               " and the denominator " + shape_text(denominator.shape());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(inf_, denominator);
 
     if (is_empty()) return *this;
     const Tensor q1 = inf_.divide(denominator), q2 = sup_.divide(denominator);
@@ -83,13 +106,12 @@ Interval Interval::rdivide(const Tensor &denominator) const {
 // Numbers by interval -----------------------------------------------------------------------------
 
 Interval Interval::rdivide(const Tensor &numerator, const Interval &denominator) {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const Tensor &a = denominator.inf(), &b = denominator.sup();
-    CORA_CHECK(aux_fits(numerator, denominator), Error::special_error, [&] {
-        return "rdivide: the input size is wrong, got the numerator " +
-               shape_text(numerator.shape()) + " and the denominator " + shape_text(a.shape());
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(numerator, denominator, a);
 
     if (denominator.is_empty()) return denominator;
     // a denominator [0, 0] has no quotient (CORA's NaN, which it then overwrites)
@@ -120,13 +142,9 @@ Interval Interval::rdivide(const Tensor &numerator, const Interval &denominator)
 }
 
 Interval Interval::rdivide(const Interval &denominator) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(priv_broadcastable(inf_.shape(), denominator.inf().shape()), Error::special_error,
-               [&] {
-                   return "rdivide: the input size is wrong, got " + shape_text(inf_.shape()) +
-                          " and " + shape_text(denominator.inf().shape());
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(inf_, denominator);
 
     if (is_empty()) return *this;
     if (denominator.is_empty()) return denominator;

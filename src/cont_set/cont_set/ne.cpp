@@ -26,14 +26,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ne are wrong.
+void aux_check_inputs(const ContSet &S1, const ContSet &S2, const std::optional<double> &tol) {
+    detail::check_operands(BinaryOp::isequal, S1, S2, tol);
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool ne(const ContSet &S1, const ContSet &S2, Tol tol) {
-    detail::InputChecks checks; // ---
-    if (checks.on()) detail::check_operands(BinaryOp::isequal, S1, S2, tol);
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(S1, S2, tol);
+
     checks.hand_over();
-    // end of input checks ---
 
     return !detail::lookup(BinaryOp::isequal, S1, S2, tol);
 }

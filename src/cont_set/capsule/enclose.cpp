@@ -30,29 +30,46 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Capsule::enclose are wrong.
+void aux_check_inputs(const Capsule &self, const Capsule &S) {
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "enclose: the capsules differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
+}
+
+/// Raises if the inputs of Capsule::enclose are wrong.
+void aux_check_inputs(const Capsule &self, const Tensor &M, const Capsule &Cplus) {
+    // M maps the space of Cplus into that of C
+    if (!(M.defined() && M.ndim() >= 2 && M.size(-2) == self.dim() && M.size(-1) == Cplus.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "enclose: M must be (" + std::to_string(self.dim()) +
+                                                 ", " + std::to_string(Cplus.dim()) +
+                                                 "), the dimensions of C and Cplus");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Capsule Capsule::enclose(const Capsule &S) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "enclose: the capsules differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(S.dim());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S);
 
     return convex_hull(S);
 }
 
 Capsule Capsule::enclose(const Tensor &M, const Capsule &Cplus) const {
-    detail::InputChecks checks; // ---
-    // M maps the space of Cplus into that of C
-    CORA_CHECK(M.defined() && M.ndim() >= 2 && M.size(-2) == dim() && M.size(-1) == Cplus.dim(),
-               Error::dimension_mismatch, [&] {
-                   return "enclose: M must be (" + std::to_string(dim()) + ", " +
-                          std::to_string(Cplus.dim()) + "), the dimensions of C and Cplus";
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, M, Cplus);
 
     CORA_FAIL(Error::not_supported,
               "enclose(M, Cplus) is not supported: CORA returns the hull of C and M * Cplus, which "

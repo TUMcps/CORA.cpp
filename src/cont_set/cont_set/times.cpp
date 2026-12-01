@@ -32,26 +32,41 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ContSet::times are wrong.
+void aux_check_inputs(const ContSet &self, const Tensor &factor) {
+    if (!(is_vector(factor, self.dim()) || factor.numel() == 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "times: the factor must be a number or a vector of the set's dimension " +
+                      std::to_string(self.dim()) + ", got the shape " + shape_text(factor.shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Set ContSet::times(const Tensor &factor) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(is_vector(factor, dim()) || factor.numel() == 1, Error::dimension_mismatch, [&] {
-        return "times: the factor must be a number or a vector of the set's dimension " +
-               std::to_string(dim()) + ", got the shape " + shape_text(factor.shape());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, factor);
+
     // what the generic entry owns is checked: the class checks the rest
     checks.hand_over();
-    // end of input checks ---
 
     return times_impl(factor);
 }
 
 Set ContSet::times(double factor) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     checks.hand_over();
-    // end of input checks ---
 
     return times_impl(center_impl().full_like({1}, factor));
 }

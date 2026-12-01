@@ -47,23 +47,46 @@ bool aux_is_point(const Tensor &v, const Zonotope &Z) {
     return true;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::plus are wrong.
+void aux_check_inputs(const Zonotope &self, const Zonotope &Z2, int64_t elem_rank) {
+    if (!(Z2.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "plus: the zonotopes differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(Z2.dim()));
+    if (!(Z2.elem_rank() == elem_rank && Z2.elem_shape() == self.elem_shape()))
+        CORA_FAIL(Error::dimension_mismatch, "plus: the elements differ in shape, " +
+                                                 shape_text(self.elem_shape()) + " and " +
+                                                 shape_text(Z2.elem_shape()));
+}
+
+/// Raises if the inputs of Zonotope::plus are wrong.
+void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Interval &I) {
+    if (!(elem_rank == 1 && I.dim() == self.dim() && I.elem_rank() == 1))
+        CORA_FAIL(Error::dimension_mismatch, "plus: the interval must be a box of the dimension " +
+                                                 std::to_string(self.dim()) +
+                                                 " of the zonotope, got bounds of the shape " +
+                                                 shape_text(I.inf().shape()));
+}
+
+/// Raises if the inputs of Zonotope::plus are wrong.
+void aux_check_inputs(const Zonotope &self, const Tensor &v) {
+    if (!(aux_is_point(v, self)))
+        CORA_FAIL(Error::dimension_mismatch, std::string("plus: the point must be (..., ") +
+                                                 shape_text(self.elem_shape()).substr(1) +
+                                                 ", got the shape " + shape_text(v.shape()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::plus(const Zonotope &Z2) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(Z2.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "plus: the zonotopes differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(Z2.dim());
-    });
-    CORA_CHECK(Z2.elem_rank() == elem_rank_ && Z2.elem_shape() == elem_shape(),
-               Error::dimension_mismatch, [&] {
-                   return "plus: the elements differ in shape, " + shape_text(elem_shape()) +
-                          " and " + shape_text(Z2.elem_shape());
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, Z2, elem_rank_);
 
     // the batch dims broadcast; the generators join along their own axis
     const Tensor c = c_ + Z2.center();
@@ -79,13 +102,9 @@ Zonotope Zonotope::plus(const Zonotope &Z2) const {
 
 
 Zonotope Zonotope::plus(const Interval &I) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(
-        elem_rank_ == 1 && I.dim() == dim() && I.elem_rank() == 1, Error::dimension_mismatch, [&] {
-            return "plus: the interval must be a box of the dimension " + std::to_string(dim()) +
-                   " of the zonotope, got bounds of the shape " + shape_text(I.inf().shape());
-        });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, elem_rank_, I);
 
     // the box as a zonotope: its center, and its radius as one generator per axis
     return {c_ + I.center(), Tensor::concat({G_, I.half_width().expand_dims(-1).diag()}, -2)};
@@ -94,12 +113,9 @@ Zonotope Zonotope::plus(const Interval &I) const {
 Set Zonotope::translate_impl(const Tensor &v) const { return *this + v; }
 
 Zonotope Zonotope::plus(const Tensor &v) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(aux_is_point(v, *this), Error::dimension_mismatch, [&] {
-        return std::string("plus: the point must be (..., ") + shape_text(elem_shape()).substr(1) +
-               ", got the shape " + shape_text(v.shape());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, v);
 
     return {c_ + v, G_, elem_rank_};
 }

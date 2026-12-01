@@ -51,32 +51,43 @@ const char *const kTypes[] = {
 /// Whether the 0/1 mask holds everywhere.
 bool aux_all(const Tensor &mask) { return mask.numel() == 0 || mask.min().item() != 0; }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the type is unknown to CORA, the tolerance is negative, the set is a batch, or the
+/// comparison with the type is not supported.
+void aux_check_inputs(const std::string &type, const Tol &tol, const Tensor &c, int64_t elem_rank) {
+    if (!(std::find(std::begin(kTypes), std::end(kTypes), type) != std::end(kTypes)))
+        CORA_FAIL(Error::wrong_value,
+                  "representsa: '" + type + "' is not a type of set that CORA knows");
+    check_tol(tol, c.dtype(), "representsa");
+    if (elem_rank == 2) {
+        if (!(c.ndim() == 2))
+            CORA_FAIL(Error::not_supported,
+                      std::string("representsa: not supported for a batch of sets"));
+        return;
+    }
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("representsa: it supports a single zonotope, not a batch"));
+    if (!(type != "conHyperplane" && type != "ellipsoid" && type != "polygon"))
+        CORA_FAIL(Error::not_supported,
+                  "representsa: the comparison of a zonotope with '" + type + "' is not supported");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool Zonotope::representsa(const std::string &type, Tol tol_arg) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(std::find(std::begin(kTypes), std::end(kTypes), type) != std::end(kTypes),
-               Error::wrong_value,
-               [&] { return "representsa: '" + type + "' is not a type of set that CORA knows"; });
-    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "representsa");
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(type, tol_arg, c_, elem_rank_);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
+
     // a matrix zonotope as the zonotope of its stacked matrices (CORA's matZonotope.representsa)
-    if (elem_rank_ == 2) {
-        CORA_CHECK(c_.ndim() == 2, Error::not_supported,
-                   [] { return std::string("representsa: not supported for a batch of sets"); });
-        return stacked().representsa(type, tol);
-    }
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported, [] {
-        return std::string("representsa: it supports a single zonotope, not a batch");
-    });
-    CORA_CHECK(type != "conHyperplane" && type != "ellipsoid" && type != "polygon",
-               Error::not_supported, [&] {
-                   return "representsa: the comparison of a zonotope with '" + type +
-                          "' is not supported";
-               });
-    // end of input checks ---
+    if (elem_rank_ == 2) return stacked().representsa(type, tol);
 
     // CORA judges the zonotope without its zero generators
     const Zonotope Z = compact("zeros", machine_eps(c_.dtype()));

@@ -34,9 +34,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::tensor_multiplication(const Tensor &M, const TensorLists &list) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) priv_check_tensor_multiplication(*this, M, list, "tensor_multiplication");
-    // end of input checks ---
 
     return priv_tensor_multiplication(*this, M, list);
 }

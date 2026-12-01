@@ -30,24 +30,44 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::ellipsoid are wrong.
+void aux_check_inputs(const std::string &method) {
+    if (!(method == "outer" || method == "outer:min-vol" || method == "inner"))
+        CORA_FAIL(Error::wrong_value,
+                  "ellipsoid: the method must be outer, outer:min-vol or inner, got '" + method +
+                      "'");
+}
+
+/// Raises if the inputs of Polytope::ellipsoid are wrong.
+void aux_check_late(const std::string &method) {
+    if (!(method == "outer"))
+        CORA_FAIL(Error::not_supported,
+                  "ellipsoid: '" + method +
+                      "' is a semidefinite program, which has no solver here");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Ellipsoid Polytope::ellipsoid(const std::string &method) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(method == "outer" || method == "outer:min-vol" || method == "inner",
-               Error::wrong_value, [&] {
-                   return "ellipsoid: the method must be outer, outer:min-vol or inner, got '" +
-                          method + "'";
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method);
+
     const Tensor &like = is_h_rep() ? A_ : V_;
     // a single, bounded set; the empty set has the empty ellipsoid
     priv_require_enclosable(*this, "ellipsoid", "an ellipsoid");
     if (representsa("emptySet", machine_eps(like.dtype()))) return Ellipsoid::empty(dim());
-    CORA_CHECK(method == "outer", Error::not_supported, [&] {
-        return "ellipsoid: '" + method + "' is a semidefinite program, which has no solver here";
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(method);
 
     return Ellipsoid::enclose_points(
         priv_points_tensor(like, dim(), priv_polytope_vertices(*this)));
