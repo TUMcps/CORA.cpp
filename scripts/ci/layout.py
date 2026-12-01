@@ -27,6 +27,8 @@ import os
 import re
 import tokenize
 
+import syntax_forms
+
 
 def language(path):
     """'cpp' for .cpp and .h files, 'py' for .py files, else None."""
@@ -944,6 +946,7 @@ def check_file(path, lines):
         check_imports(path, lines, issues)
     if lang == "cpp" and path.endswith(".h"):
         issues.extend(check_header_sections(path, lines))
+    issues += syntax_forms.check_file(path, lines)
     return issues
 
 
