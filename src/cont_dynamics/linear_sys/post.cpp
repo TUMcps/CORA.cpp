@@ -44,20 +44,30 @@ Zonotope aux_box_sum(const Zonotope &a, const Zonotope &b, const Zonotope &c, co
     return (a.interval() + b.interval() + c.interval() - shift).zonotope();
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::post are wrong.
+void aux_check_inputs(const LinearSys &self) {
+    if (!(self.A().ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("post: it supports a single system, not a batch of matrices A"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 ReachStep LinearSys::post(const ReachState &state, const alg::LinearReach &alg) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const StepAlgorithm o = priv_step_algorithm("post", alg);
     if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
+
     if (checks.on()) validate_step("post", state.homogeneous, o.time_step, o.taylor_terms);
-    CORA_CHECK(A().ndim() == 2, Error::not_supported, [] {
-        return std::string("post: it supports a single system, not a batch of matrices A");
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(*this);
 
     TaylorLinSys taylor(A());
     const Tensor e_at = taylor.e_adt(o.time_step);

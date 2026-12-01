@@ -83,6 +83,36 @@ Interval aux_horner(const Interval &A, const Tensor &a, int64_t N) {
     return horner.plus(aux_remainder(A, a, N));
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of expm_taylor_horner_scaling are wrong.
+void aux_check_inputs(const Interval &A, int64_t max_order, int64_t style,
+                      int64_t scaling_exponent) {
+    mat_exp::check_series_input(A, max_order, style, scaling_exponent, false);
+}
+
+/// Raises if the inputs of check_series_input are wrong.
+void aux_check_inputs(const Interval &A, int64_t style, bool allow_expm, int64_t max_order,
+                      int64_t scaling_exponent) {
+    if (!(A.inf().size(-2) == A.inf().size(-1)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "expm: the matrix must be square, got the shape " + shape_text(A.inf().shape()));
+    // the styles of CORA's switch: 4 only where expm is one of them
+    if (!(style == 0 || style == 1 || style == 2 || (allow_expm && style == 4)))
+        CORA_FAIL(Error::wrong_value,
+                  "expm: the style must be 0 (Taylor), 1 (Horner), 2 (scaling)" +
+                      std::string(allow_expm ? " or 4 (expm)" : "") + ", got " +
+                      std::to_string(style));
+    // Horner divides by the order
+    const int64_t lowest = style == 1 || style == 2 ? 1 : 0;
+    if (!(max_order >= lowest))
+        CORA_FAIL(Error::wrong_value, "expm: the order must be at least " + std::to_string(lowest) +
+                                          ", got " + std::to_string(max_order));
+    if (!(scaling_exponent >= 0 && scaling_exponent <= 20))
+        CORA_FAIL(Error::wrong_value, "expm: the scaling exponent must be in 0..20, got " +
+                                          std::to_string(scaling_exponent));
+}
+
 } // namespace
 
 
@@ -93,9 +123,9 @@ Interval aux_horner(const Interval &A, const Tensor &a, int64_t N) {
 std::optional<Interval> mat_exp::expm_taylor_horner_scaling(const Interval &A, int64_t max_order,
                                                             int64_t style,
                                                             int64_t scaling_exponent) {
-    detail::InputChecks checks; // ---
-    if (checks.on()) mat_exp::check_series_input(A, max_order, style, scaling_exponent, false);
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(A, max_order, style, scaling_exponent);
 
     const Tensor a = A.norm(Tensor::Norm::inf);
     if (style == 0 || style == 1) {
@@ -112,28 +142,9 @@ std::optional<Interval> mat_exp::expm_taylor_horner_scaling(const Interval &A, i
 
 void mat_exp::check_series_input(const Interval &A, int64_t max_order, int64_t style,
                                  int64_t scaling_exponent, bool allow_expm) {
-    detail::Validation checks; // ---
-    CORA_CHECK(A.inf().size(-2) == A.inf().size(-1), Error::dimension_mismatch, [&] {
-        return "expm: the matrix must be square, got the shape " + shape_text(A.inf().shape());
-    });
-    // the styles of CORA's switch: 4 only where expm is one of them
-    CORA_CHECK(style == 0 || style == 1 || style == 2 || (allow_expm && style == 4),
-               Error::wrong_value, [&] {
-                   return "expm: the style must be 0 (Taylor), 1 (Horner), 2 (scaling)" +
-                          std::string(allow_expm ? " or 4 (expm)" : "") + ", got " +
-                          std::to_string(style);
-               });
-    // Horner divides by the order
-    const int64_t lowest = style == 1 || style == 2 ? 1 : 0;
-    CORA_CHECK(max_order >= lowest, Error::wrong_value, [&] {
-        return "expm: the order must be at least " + std::to_string(lowest) + ", got " +
-               std::to_string(max_order);
-    });
-    CORA_CHECK(scaling_exponent >= 0 && scaling_exponent <= 20, Error::wrong_value, [&] {
-        return "expm: the scaling exponent must be in 0..20, got " +
-               std::to_string(scaling_exponent);
-    });
-    // end of input checks ---
+    // check inputs
+    Validation checks;
+    if (checks.on()) aux_check_inputs(A, style, allow_expm, max_order, scaling_exponent);
 }
 
 } // namespace cora

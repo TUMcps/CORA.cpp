@@ -53,22 +53,32 @@ std::vector<double> aux_differences(const std::vector<double> &t) {
     return D;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Trajectory::data_points are wrong.
+void aux_check_inputs(const std::optional<Tensor> &x, int64_t K, int64_t S, bool derivatives,
+                      const std::vector<double> &t) {
+    if (!(x && x->shape()[2] == K && K >= 2))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("data_points: needs the states at two or more time points"));
+    if (!(S == 1))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("data_points: trajectories with more than one realization (n_s > 1)"));
+    if (!(!derivatives || int64_t(t.size()) == K))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("data_points: the derivatives need the time points"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 DataPoints Trajectory::data_points(bool derivatives) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(x_ && x_->shape()[2] == K_ && K_ >= 2, Error::wrong_value, [] {
-        return std::string("data_points: needs the states at two or more time points");
-    });
-    CORA_CHECK(S_ == 1, Error::not_supported, [] {
-        return std::string("data_points: trajectories with more than one realization (n_s > 1)");
-    });
-    CORA_CHECK(!derivatives || int64_t(t_.size()) == K_, Error::wrong_value,
-               [] { return std::string("data_points: the derivatives need the time points"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(x_, K_, S_, derivatives, t_);
 
     const int64_t n = x_->shape()[3], N = M_ * (K_ - 1);
     const Tensor x = x_->reshape(Shape{M_, K_, n});

@@ -39,22 +39,37 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinearSysDT::compute_go are wrong.
+void aux_check_inputs(int64_t K, const Tensor &x0, int64_t n, int64_t m,
+                      const std::optional<Tensor> &u) {
+    if (!(K >= 1))
+        CORA_FAIL(Error::wrong_value, std::string("compute_go: needs at least one time point"));
+    if (!(x0.ndim() == 1 && x0.shape()[0] == n))
+        CORA_FAIL(Error::dimension_mismatch, std::string("compute_go: x0 must be one state (n)"));
+    if (!(m == 0 || (u && ((u->ndim() == 1 && u->shape()[0] == m) ||
+                           (u->ndim() == 2 && u->shape()[0] >= K && u->shape()[1] == m)))))
+        CORA_FAIL(Error::dimension_mismatch, std::string("compute_go: u must be (m) or (K, m)"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 GOModel NonlinearSysDT::compute_go(int64_t steps, const Tensor &x0,
                                    const std::optional<Tensor> &u) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const int64_t n = dim(), m = input_dim(), K = steps;
-    CORA_CHECK(K >= 1, Error::wrong_value,
-               [] { return std::string("compute_go: needs at least one time point"); });
-    CORA_CHECK(x0.ndim() == 1 && x0.shape()[0] == n, Error::dimension_mismatch,
-               [] { return std::string("compute_go: x0 must be one state (n)"); });
-    CORA_CHECK(m == 0 || (u && ((u->ndim() == 1 && u->shape()[0] == m) ||
-                                (u->ndim() == 2 && u->shape()[0] >= K && u->shape()[1] == m))),
-               Error::dimension_mismatch,
-               [] { return std::string("compute_go: u must be (m) or (K, m)"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(K, x0, n, m, u);
 
     // the inputs at every time point, then the run and its Jacobians
     std::optional<Tensor> u_k;

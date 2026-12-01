@@ -33,20 +33,34 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of expm_independent_mixed are wrong.
+void aux_check_inputs(const Interval &A, int64_t intermediate_order, int64_t max_order) {
+    if (!(A.inf().size(-2) == A.inf().size(-1)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "expm_independent_mixed: the matrix must be square, got the shape " +
+                      shape_text(A.inf().shape()));
+    if (!(intermediate_order >= 1 && max_order >= 0))
+        CORA_FAIL(
+            Error::wrong_value,
+            std::string("expm_independent_mixed: needs intermediate_order >= 1, max_order >= 0"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 mat_exp::ExpmMixedResult
 mat_exp::expm_independent_mixed(const Interval &A, int64_t intermediate_order, int64_t max_order) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(A.inf().size(-2) == A.inf().size(-1), Error::dimension_mismatch, [&] {
-        return "expm_independent_mixed: the matrix must be square, got the shape " +
-               shape_text(A.inf().shape());
-    });
-    CORA_CHECK(intermediate_order >= 1 && max_order >= 0, Error::wrong_value, [] {
-        return std::string("expm_independent_mixed: needs intermediate_order >= 1, max_order >= 0");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(A, intermediate_order, max_order);
 
     std::vector<Interval> pow = powers(A, intermediate_order);
     Interval first = priv_identity(A);

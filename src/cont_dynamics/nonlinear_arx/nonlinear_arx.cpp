@@ -35,15 +35,22 @@ namespace cora {
 
 namespace {
 
+/// Raises if the inputs of aux_checked are wrong.
+void aux_check_inputs(int64_t q, int64_t m, int64_t p, double time_step) {
+    if (!(q >= 1 && m >= 0 && p >= 1))
+        CORA_FAIL(
+            Error::wrong_input_in_constructor,
+            std::string("nonlinearARX: needs q >= 1 outputs, m >= 0 inputs and order p >= 1"));
+    if (!(time_step > 0 && std::isfinite(time_step)))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("nonlinearARX: the sampling time must be positive"));
+}
+
 /// The checks of the sizes, before f is called.
 int64_t aux_checked(int64_t q, int64_t m, int64_t p, double time_step) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(q >= 1 && m >= 0 && p >= 1, Error::wrong_input_in_constructor, [] {
-        return std::string("nonlinearARX: needs q >= 1 outputs, m >= 0 inputs and order p >= 1");
-    });
-    CORA_CHECK(time_step > 0 && std::isfinite(time_step), Error::wrong_input_in_constructor,
-               [] { return std::string("nonlinearARX: the sampling time must be positive"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(q, m, p, time_step);
 
     return p * q;
 }

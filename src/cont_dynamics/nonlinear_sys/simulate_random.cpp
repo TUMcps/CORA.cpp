@@ -28,27 +28,40 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinearSys::simulate_random are wrong.
+void aux_check_inputs(const RandomSimulationProblem &problem, int64_t points, int64_t m) {
+    if (!(problem.initial_set.has_value()))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("simulate_random: the problem needs an initial_set"));
+    if (!(points >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "simulate_random: needs at least one point, got " + std::to_string(points));
+    if (!(m > 0 || !problem.input_set))
+        CORA_FAIL(Error::not_supported,
+                  std::string("simulate_random: the system has no inputs; leave input_set empty"));
+    if (!(m == 0 || (problem.input_set && (*problem.input_set)->dim() == m)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "simulate_random: the input_set must be a set of the " + std::to_string(m) +
+                      " inputs");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Tensor> NonlinearSys::simulate_random(const RandomSimulationProblem &problem,
                                                   const alg::NonlinearSimulate &alg, int64_t points,
                                                   Rng &rng) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(problem.initial_set.has_value(), Error::wrong_value,
-               [] { return std::string("simulate_random: the problem needs an initial_set"); });
-    CORA_CHECK(points >= 1, Error::wrong_value, [&] {
-        return "simulate_random: needs at least one point, got " + std::to_string(points);
-    });
-    CORA_CHECK(m_ > 0 || !problem.input_set, Error::not_supported, [] {
-        return std::string("simulate_random: the system has no inputs; leave input_set empty");
-    });
-    CORA_CHECK(m_ == 0 || (problem.input_set && (*problem.input_set)->dim() == m_),
-               Error::dimension_mismatch, [&] {
-                   return "simulate_random: the input_set must be a set of the " +
-                          std::to_string(m_) + " inputs";
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(problem, points, m_);
 
     // the start points, then one constant input per trajectory, as rows (N, n)
     const Tensor x0 = (*problem.initial_set)->rand_point(points, rng);

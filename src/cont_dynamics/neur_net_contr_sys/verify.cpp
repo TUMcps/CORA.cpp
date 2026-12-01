@@ -246,6 +246,30 @@ ClosedLoopVerdict aux_verify(const NeurNetContrSys &sys, const S &X0, const Zono
     return out;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NeurNetContrSys::split_dimension are wrong.
+void aux_check_inputs(const NeurNetContrSys &self, const Interval &box) {
+    // the box must be a single box of the system's dimension
+    if (!(box.elem_rank() == 1 && box.inf().shape() == std::vector<int64_t>({self.dim()})))
+        CORA_FAIL(
+            Error::dimension_mismatch,
+            std::string("split_dimension: the box must be a single box of the system's dimension"));
+}
+
+/// Raises if the inputs of NeurNetContrSys::verify are wrong.
+void aux_check_inputs(int64_t points) {
+    if (!(points >= 1))
+        CORA_FAIL(Error::wrong_value, std::string("verify: needs at least one simulated run"));
+}
+
+/// Raises if the inputs of NeurNetContrSys::verify are wrong.
+void aux_check_inputs_2(int64_t points) {
+    // the same for a zonotope, which is its own set of start points
+    if (!(points >= 1))
+        CORA_FAIL(Error::wrong_value, std::string("verify: needs at least one simulated run"));
+}
+
 } // namespace
 
 
@@ -254,14 +278,9 @@ ClosedLoopVerdict aux_verify(const NeurNetContrSys &sys, const S &X0, const Zono
 // The pieces --------------------------------------------------------------------------------------
 
 int64_t NeurNetContrSys::split_dimension(const Interval &box) const {
-    detail::InputChecks checks; // ---
-    // the box must be a single box of the system's dimension
-    CORA_CHECK(box.elem_rank() == 1 && box.inf().shape() == std::vector<int64_t>({dim()}),
-               Error::dimension_mismatch, [&] {
-                   return std::string(
-                       "split_dimension: the box must be a single box of the system's dimension");
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, box);
 
     // the radius of each dimension times the mean absolute sensitivity of the outputs to it
     const Tensor center = (box.inf() + box.sup()) * 0.5;
@@ -272,8 +291,8 @@ int64_t NeurNetContrSys::split_dimension(const Interval &box) const {
 }
 
 std::vector<Interval> NeurNetContrSys::split_pieces(const Interval &box, int levels) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     // every level cuts each piece in two
     std::vector<Interval> pieces{box};
@@ -295,10 +314,9 @@ ClosedLoopVerdict NeurNetContrSys::verify(const PolyZonotope &X0, const std::opt
                                           double t_final, const ClosedLoopOptions &options,
                                           const TimedSpecifications &specs, int64_t points,
                                           Rng &rng, const VerifySplit &split) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(points >= 1, Error::wrong_value,
-               [] { return std::string("verify: needs at least one simulated run"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(points);
 
     return aux_verify(*this, X0, X0.zonotope(), U, t_final, options, specs, points, rng, split);
 }
@@ -307,11 +325,9 @@ ClosedLoopVerdict NeurNetContrSys::verify(const Zonotope &X0, const std::optiona
                                           double t_final, const ClosedLoopOptions &options,
                                           const TimedSpecifications &specs, int64_t points,
                                           Rng &rng, const VerifySplit &split) const {
-    detail::InputChecks checks; // ---
-    // the same for a zonotope, which is its own set of start points
-    CORA_CHECK(points >= 1, Error::wrong_value,
-               [] { return std::string("verify: needs at least one simulated run"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs_2(points);
 
     return aux_verify(*this, X0, X0, U, t_final, options, specs, points, rng, split);
 }
@@ -320,8 +336,8 @@ ClosedLoopVerdict NeurNetContrSys::verify(const PolyZonotope &X0, const std::opt
                                           double t_final, const ClosedLoopOptions &options,
                                           const TimedSpecification &spec, int64_t points, Rng &rng,
                                           const VerifySplit &split) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     // one specification is a list of one
     return verify(X0, U, t_final, options, TimedSpecifications{spec}, points, rng, split);
@@ -331,8 +347,8 @@ ClosedLoopVerdict NeurNetContrSys::verify(const Zonotope &X0, const std::optiona
                                           double t_final, const ClosedLoopOptions &options,
                                           const TimedSpecification &spec, int64_t points, Rng &rng,
                                           const VerifySplit &split) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     // one specification is a list of one
     return verify(X0, U, t_final, options, TimedSpecifications{spec}, points, rng, split);

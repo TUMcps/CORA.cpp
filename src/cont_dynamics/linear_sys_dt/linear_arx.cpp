@@ -64,21 +64,39 @@ std::vector<double> aux_characteristic(const Tensor &A) {
     return a;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSysDT::linear_arx are wrong.
+void aux_check_inputs(const std::string &method, const std::optional<Tensor> &c,
+                      const std::optional<Tensor> &k) {
+    if (!(method == "observer" || method == "cayley_hamilton"))
+        CORA_FAIL(Error::wrong_value,
+                  "linear_arx: method must be 'observer' or 'cayley_hamilton', got '" + method +
+                      "'");
+    const auto zero = [](const std::optional<Tensor> &v) {
+        return !v || v->abs().max().item() == 0;
+    };
+    if (!(zero(c) && zero(k)))
+        CORA_FAIL(Error::not_supported,
+                  std::string("linear_arx: an ARX model has no offsets c and k"));
+}
+
+/// Raises if the inputs of LinearSysDT::linear_arx are wrong.
+void aux_check_late(int64_t p) {
+    if (!(p > 0))
+        CORA_FAIL(Error::not_supported, std::string("linear_arx: the system is not observable"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 LinearARX LinearSysDT::linear_arx(const std::string &method) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(method == "observer" || method == "cayley_hamilton", Error::wrong_value, [&] {
-        return "linear_arx: method must be 'observer' or 'cayley_hamilton', got '" + method + "'";
-    });
-    const auto zero = [](const std::optional<Tensor> &v) {
-        return !v || v->abs().max().item() == 0;
-    };
-    CORA_CHECK(zero(c_) && zero(k_), Error::not_supported,
-               [] { return std::string("linear_arx: an ARX model has no offsets c and k"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method, c_, k_);
+
     const int64_t n = dim(), q = output_dim(), m = input_dim();
     const Tensor C = C_ ? *C_ : A_.eye_like(n);
     // the input [u; w; v]: E and F the identity where the system has none
@@ -126,9 +144,8 @@ LinearARX LinearSysDT::linear_arx(const std::string &method) const {
                 .detach()
                 .matrix_rank() == n)
             p = k;
-    CORA_CHECK(p > 0, Error::not_supported,
-               [] { return std::string("linear_arx: the system is not observable"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(p);
 
     const Tensor O = Tensor::concat(std::vector<Tensor>(CA.begin(), CA.begin() + p), 0);
     // the Toeplitz matrix of the inputs: block (i, j) = C A^(i-1-j) B' below, D' on the diagonal

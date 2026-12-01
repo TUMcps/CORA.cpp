@@ -40,17 +40,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearARX::compute_go are wrong.
+void aux_check_inputs(int64_t K, int64_t p) {
+    if (!(K >= p))
+        CORA_FAIL(Error::wrong_value,
+                  "compute_go: needs at least the " + std::to_string(p) + " given time points");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 GOModel LinearARX::compute_go(int64_t steps, const std::optional<Tensor> &y0,
                               const std::optional<Tensor> &u) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const int64_t p = order(), q = output_dim(), m = input_dim(), K = steps;
-    CORA_CHECK(K >= p, Error::wrong_value, [&] {
-        return "compute_go: needs at least the " + std::to_string(p) + " given time points";
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(K, p);
 
     // B_0 .. B_p and a zero for the lags without a matrix
     const Tensor Bpad = Tensor::concat({B_bar_, B_bar_.zeros_like(Shape{1, q, m})}, 0);

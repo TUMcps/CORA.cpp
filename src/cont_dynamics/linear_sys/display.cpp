@@ -30,8 +30,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::string LinearSys::display() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     const LinearSys &sys = *this;
     std::string text = "Type: Linear continuous-time time-invariant system\n";

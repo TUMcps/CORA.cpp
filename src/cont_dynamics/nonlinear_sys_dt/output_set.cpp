@@ -35,12 +35,12 @@ namespace cora {
 
 DiscreteStep NonlinearSysDT::output_set(const Zonotope &R, const std::optional<Zonotope> &U,
                                         const alg::DiscreteLinearization &alg) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) {
         validate_sets("output_set", R, U);
         alg.validate();
     }
-    // end of input checks ---
 
     const NonlinearSys &g = output_;
     const int64_t n = dim(), m = input_dim(), r = output_dim();

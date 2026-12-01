@@ -57,19 +57,35 @@ std::vector<double> aux_weights(const std::vector<double> &t, const std::vector<
     return W;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Trajectory::uniform_time_step are wrong.
+void aux_check_inputs(const std::vector<double> &t) {
+    if (!(t.size() >= 2))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("uniform_time_step: needs at least two time points"));
+}
+
+/// Raises if the inputs of Trajectory::uniform_time_step are wrong.
+void aux_check_late(double dt) {
+    if (!(dt > 0 && std::isfinite(dt)))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("uniform_time_step: the time step must be positive"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Trajectory Trajectory::uniform_time_step(std::optional<double> time_step) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(t_.size() >= 2, Error::wrong_value,
-               [] { return std::string("uniform_time_step: needs at least two time points"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(t_);
+
     const double dt = time_step.value_or(time_step_);
-    CORA_CHECK(dt > 0 && std::isfinite(dt), Error::wrong_value,
-               [] { return std::string("uniform_time_step: the time step must be positive"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(dt);
 
     // CORA keeps a trajectory whose steps all equal dt up to eps
     bool uniform = true;

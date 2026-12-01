@@ -68,6 +68,27 @@ TimePowers aux_time_powers(double t_min, double t_max, int order) {
     return t;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::trajectory_error are wrong.
+void aux_check_inputs(const LinearSys &self, int order, double t_min, double t_max,
+                      const std::vector<Tensor> &f, const Zonotope &R0, const Tensor &u,
+                      const Tensor &n) {
+    if (!(self.A().ndim() == 2 && order >= 1 && t_min <= t_max))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("trajectory_error: needs a single system, order >= 1 and "
+                              "t_min <= t_max"));
+    if (!(f.size() == 1 || f.size() == 2))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("trajectory_error: f holds one or two flow values"));
+    const std::vector<int64_t> vec{self.dim()};
+    if (!(R0.dim() == self.dim() && u.shape() == vec && n.shape() == vec && f[0].shape() == vec &&
+          f.back().shape() == vec))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "trajectory_error: R0, f, u and n must match the " + std::to_string(self.dim()) +
+                      " states, with u, n and f of shape (" + std::to_string(self.dim()) + ")");
+}
+
 } // namespace
 
 
@@ -78,22 +99,9 @@ TimePowers aux_time_powers(double t_min, double t_max, int order) {
 TrajectoryError LinearSys::trajectory_error(const std::vector<Tensor> &f, const Tensor &u,
                                             const Zonotope &R0, double t_min, double t_max,
                                             double t_c, int order, const Tensor &n) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(A().ndim() == 2 && order >= 1 && t_min <= t_max, Error::wrong_value, [] {
-        return std::string("trajectory_error: needs a single system, order >= 1 and "
-                           "t_min <= t_max");
-    });
-    CORA_CHECK(f.size() == 1 || f.size() == 2, Error::wrong_value,
-               [] { return std::string("trajectory_error: f holds one or two flow values"); });
-    const std::vector<int64_t> vec{dim()};
-    CORA_CHECK(R0.dim() == dim() && u.shape() == vec && n.shape() == vec && f[0].shape() == vec &&
-                   f.back().shape() == vec,
-               Error::dimension_mismatch, [&] {
-                   return "trajectory_error: R0, f, u and n must match the " +
-                          std::to_string(dim()) + " states, with u, n and f of shape (" +
-                          std::to_string(dim()) + ")";
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, order, t_min, t_max, f, R0, u, n);
 
     // the sets of the expansion: the centered set, the start point and the input as a point
     TaylorLinSys taylor(A());

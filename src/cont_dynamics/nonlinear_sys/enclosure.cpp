@@ -36,10 +36,10 @@ namespace cora {
 
 // One range per component, joined into a column.
 Range NonlinearSys::enclosure(const Range &x, const std::optional<Range> &u) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on())
         validate_point("enclosure", x.lo, u ? std::optional<Tensor>(u->lo) : std::nullopt);
-    // end of input checks ---
 
     std::vector<Tensor> lo, hi;
     for (const Range &r : Expr::enclose(f_, variables(x, u))) {

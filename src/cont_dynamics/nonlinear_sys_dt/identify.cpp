@@ -44,6 +44,23 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinearSysDT::identify are wrong.
+void aux_check_inputs(const std::optional<double> &time_step, const Trajectory &trajectories) {
+    if (!(!time_step || (*time_step > 0 && std::isfinite(*time_step))))
+        CORA_FAIL(Error::wrong_value, std::string("identify: time_step must be positive"));
+    if (!(trajectories.x() && trajectories.num_steps() >= 2))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("identify: needs states at two or more time points"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -51,16 +68,14 @@ NonlinearSysDT NonlinearSysDT::identify(const Trajectory &trajectories,
                                         const alg::NonlinearIdentify &alg,
                                         const IdentifyBasis &basis,
                                         std::optional<double> time_step) {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) {
         std::visit([](const auto &a) { a.validate(); }, alg);
         basis.validate();
     }
-    CORA_CHECK(!time_step || (*time_step > 0 && std::isfinite(*time_step)), Error::wrong_value,
-               [] { return std::string("identify: time_step must be positive"); });
-    CORA_CHECK(trajectories.x() && trajectories.num_steps() >= 2, Error::wrong_value,
-               [] { return std::string("identify: needs states at two or more time points"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(time_step, trajectories);
 
     // the data points of the resampled trajectories against the next states
     const Trajectory T = trajectories.uniform_time_step(time_step);

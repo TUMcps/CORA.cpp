@@ -48,21 +48,34 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinearSys::identify are wrong.
+void aux_check_inputs(const Trajectory &trajectories) {
+    if (!(trajectories.x() && trajectories.num_steps() >= 2 && !trajectories.t().empty()))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("identify: needs states and times at two or more points"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 NonlinearSys NonlinearSys::identify(const Trajectory &trajectories,
                                     const alg::NonlinearIdentify &alg, const IdentifyBasis &basis) {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) {
         std::visit([](const auto &a) { a.validate(); }, alg);
         basis.validate();
     }
-    CORA_CHECK(trajectories.x() && trajectories.num_steps() >= 2 && !trajectories.t().empty(),
-               Error::wrong_value, [] {
-                   return std::string("identify: needs states and times at two or more points");
-               });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(trajectories);
 
     // the derivatives from the data as measured, the runs on a uniform grid
     const DataPoints points = trajectories.data_points(true);

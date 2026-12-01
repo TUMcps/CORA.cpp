@@ -82,6 +82,26 @@ CORA_FROM_NUMBERS Tensor aux_jordan(Rng &rng, int64_t n, double real_low, double
     return Tensor::block_diag(blocks);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::generate_random are wrong.
+void aux_check_inputs(const std::optional<int64_t> &state_dimension,
+                      const std::optional<int64_t> &input_dimension,
+                      const std::optional<int64_t> &output_dimension,
+                      const std::optional<Interval> &real_interval,
+                      const std::optional<Interval> &imaginary_interval) {
+    if (!((!state_dimension || *state_dimension >= 1) &&
+          (!input_dimension || *input_dimension >= 1) &&
+          (!output_dimension || *output_dimension >= 1)))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("generate_random: the dimensions must be at least 1"));
+    if (!((!real_interval || real_interval->dim() == 1) &&
+          (!imaginary_interval || imaginary_interval->dim() == 1)))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("generate_random: real_interval and imaginary_interval "
+                              "must be boxes of one dimension"));
+}
+
 } // namespace
 
 
@@ -94,19 +114,11 @@ LinearSys LinearSys::generate_random(Rng &rng, std::optional<int64_t> state_dime
                                      std::optional<int64_t> output_dimension,
                                      const std::optional<Interval> &real_interval,
                                      const std::optional<Interval> &imaginary_interval) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK((!state_dimension || *state_dimension >= 1) &&
-                   (!input_dimension || *input_dimension >= 1) &&
-                   (!output_dimension || *output_dimension >= 1),
-               Error::wrong_value,
-               [] { return std::string("generate_random: the dimensions must be at least 1"); });
-    CORA_CHECK((!real_interval || real_interval->dim() == 1) &&
-                   (!imaginary_interval || imaginary_interval->dim() == 1),
-               Error::wrong_value, [] {
-                   return std::string("generate_random: real_interval and imaginary_interval "
-                                      "must be boxes of one dimension");
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on())
+        aux_check_inputs(state_dimension, input_dimension, output_dimension, real_interval,
+                         imaginary_interval);
 
     const int64_t n = state_dimension ? *state_dimension : aux_integer(rng, 4, 10);
     const int64_t m = input_dimension ? *input_dimension : aux_integer(rng, 1, 3);

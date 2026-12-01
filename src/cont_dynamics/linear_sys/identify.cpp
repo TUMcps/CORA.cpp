@@ -71,19 +71,26 @@ Discretized aux_discretize(const Tensor &theta, double dt) {
     return d;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::identify are wrong.
+void aux_check_inputs(const Trajectory &trajectories) {
+    if (!(trajectories.x() && trajectories.num_steps() >= 2 && !trajectories.t().empty()))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("identify: needs states and times at two or more points"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 LinearFit LinearSys::identify(const Trajectory &trajectories, const alg::LinearIdentify &alg) {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
-    CORA_CHECK(trajectories.x() && trajectories.num_steps() >= 2 && !trajectories.t().empty(),
-               Error::wrong_value, [] {
-                   return std::string("identify: needs states and times at two or more points");
-               });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(trajectories);
 
     // the candidates from the data as measured, their errors on a uniform grid
     const DataPoints points = trajectories.data_points(true);

@@ -37,10 +37,10 @@ namespace cora {
 // The constant zeros of the Hessian are skipped: most entries of a typical system.
 std::vector<std::optional<Range>>
 NonlinearSys::hessian_enclosure(const Range &x, const std::optional<Range> &u) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on())
         validate_point("hessian_enclosure", x.lo, u ? std::optional<Tensor>(u->lo) : std::nullopt);
-    // end of input checks ---
 
     return Expr::enclose_nonzero(hessian_, variables(x, u));
 }

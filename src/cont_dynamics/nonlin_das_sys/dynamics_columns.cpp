@@ -31,13 +31,27 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinDASys::dynamics_columns are wrong.
+void aux_check_inputs(const Tensor &x, const Tensor &y, const Tensor &u, int64_t n, int64_t p,
+                      int64_t m) {
+    priv_validate_points("dynamics", x, y, u, n, p, m, -1);
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor NonlinDASys::dynamics_columns(const Tensor &x, const Tensor &y, const Tensor &u) const {
-    detail::InputChecks checks; // ---
-    if (checks.on()) priv_validate_points("dynamics", x, y, u, n_, p_, m_, -1);
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(x, y, u, n_, p_, m_);
 
     return Tensor::concat(Expr::eval_tensor(f_, variables(x, y, u)), -1).matrix_transpose();
 }

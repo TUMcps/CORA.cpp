@@ -36,9 +36,9 @@ namespace cora {
 
 Tensor NonlinDASys::consistent_initial_state(const Tensor &x0, const Tensor &y0,
                                              const Tensor &u0) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) validate_state("consistent_initial_state", x0, y0);
-    // end of input checks ---
 
     // Newton's method runs on CORA's columns
     return newton_algebraic(x0.expand_dims(-1), y0.expand_dims(-1), u0.expand_dims(-1), true)

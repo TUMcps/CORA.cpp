@@ -39,20 +39,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of exponential_remainder are wrong.
+void aux_check_inputs(const Interval &A, int64_t max_order) {
+    if (!(A.inf().size(-2) == A.inf().size(-1)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "exponential_remainder: the matrix must be square, got the shape " +
+                      shape_text(A.inf().shape()));
+    if (!(max_order >= 0))
+        CORA_FAIL(Error::wrong_value, "exponential_remainder: the order must be nonnegative, got " +
+                                          std::to_string(max_order));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval mat_exp::exponential_remainder(const Interval &A, int64_t max_order) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(A.inf().size(-2) == A.inf().size(-1), Error::dimension_mismatch, [&] {
-        return "exponential_remainder: the matrix must be square, got the shape " +
-               shape_text(A.inf().shape());
-    });
-    CORA_CHECK(max_order >= 0, Error::wrong_value, [&] {
-        return "exponential_remainder: the order must be nonnegative, got " +
-               std::to_string(max_order);
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(A, max_order);
 
     const Tensor M = A.abs().sup();
     // CORALean's float definition, e^M by scaling and squaring; no halvings is unbounded

@@ -25,19 +25,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::output_set are wrong.
+void aux_check_inputs(const LinearSys &self, const ReachSet &R) {
+    for (const auto *sets : {&R.time_interval, &R.time_point})
+        for (const Zonotope &Z : *sets)
+            if (!(Z.dim() == self.dim()))
+                CORA_FAIL(Error::dimension_mismatch,
+                          "output_set: the reachable sets need the dimension " +
+                              std::to_string(self.dim()) + " of the states, got " +
+                              std::to_string(Z.dim()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ReachSet LinearSys::output_set(const ReachSet &R) const {
-    detail::InputChecks checks; // ---
-    if (checks.on())
-        for (const auto *sets : {&R.time_interval, &R.time_point})
-            for (const Zonotope &Z : *sets)
-                CORA_CHECK(Z.dim() == dim(), Error::dimension_mismatch, [&] {
-                    return "output_set: the reachable sets need the dimension " +
-                           std::to_string(dim()) + " of the states, got " + std::to_string(Z.dim());
-                });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, R);
 
     if (!C_) return R;
 

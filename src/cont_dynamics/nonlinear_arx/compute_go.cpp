@@ -39,20 +39,42 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinearARX::compute_go are wrong.
+void aux_check_inputs(int64_t K, int64_t p) {
+    if (!(K >= p))
+        CORA_FAIL(Error::wrong_value,
+                  "compute_go: needs at least the " + std::to_string(p) + " given time points");
+}
+
+/// Raises if the inputs of NonlinearARX::compute_go are wrong.
+void aux_check_late(const Tensor &Y0) {
+    if (!(Y0.shape()[0] == 1))
+        CORA_FAIL(Error::dimension_mismatch, std::string("compute_go: one run: y0 must be (p, q)"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 GOModel NonlinearARX::compute_go(int64_t steps, const Tensor &y0,
                                  const std::optional<Tensor> &u) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const int64_t p = p_, q = output_dim(), m = m_, K = steps, n = p * q;
-    CORA_CHECK(K >= p, Error::wrong_value, [&] {
-        return "compute_go: needs at least the " + std::to_string(p) + " given time points";
-    });
+
+    if (checks.on()) aux_check_inputs(K, p);
+
     const Tensor Y0 = priv_arx_initial(y0, p, q);
-    CORA_CHECK(Y0.shape()[0] == 1, Error::dimension_mismatch,
-               [] { return std::string("compute_go: one run: y0 must be (p, q)"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(Y0);
 
     const std::optional<Tensor> U =
         m > 0 ? std::optional<Tensor>(priv_arx_inputs(u, Y0, 1, K, m, false)) : std::nullopt;

@@ -34,31 +34,44 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinParamSys::init_reach are wrong.
+void aux_check_inputs(const LinParamSys &self, const Zonotope &R_init,
+                      const std::optional<Tensor> &B, const Zonotope &U, const Tensor &u_trans) {
+    // the initial set in the state space, the inputs of the columns of B
+    if (!(R_init.center().expand_dims(-1).shape() == std::vector<int64_t>({self.dim(), 1}) &&
+          R_init.generators().ndim() == 2))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "init_reach: R_init must be one zonotope of the dimension " +
+                      std::to_string(self.dim()) + ", got the center " +
+                      shape_text(R_init.center().expand_dims(-1).shape()));
+    const int64_t m = B ? self.input_dim() : U.dim();
+    if (!(U.dim() == m && U.center().ndim() == 1 && u_trans.shape() == std::vector<int64_t>({m})))
+        CORA_FAIL(Error::dimension_mismatch, "init_reach: U and u_trans (m) need the " +
+                                                 std::to_string(m) + " columns of B, got " +
+                                                 std::to_string(U.dim()) + " and the shape " +
+                                                 shape_text(u_trans.shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 LinParamStep LinParamSys::init_reach(const Zonotope &R_init, const Zonotope &U,
                                      const Tensor &u_trans, const alg::LinParamReach &alg) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const auto &a = std::get<alg::LinParamStandard>(alg);
     if (checks.on()) a.validate();
-    // the initial set in the state space, the inputs of the columns of B
-    CORA_CHECK(R_init.center().expand_dims(-1).shape() == std::vector<int64_t>({dim(), 1}) &&
-                   R_init.generators().ndim() == 2,
-               Error::dimension_mismatch, [&] {
-                   return "init_reach: R_init must be one zonotope of the dimension " +
-                          std::to_string(dim()) + ", got the center " +
-                          shape_text(R_init.center().expand_dims(-1).shape());
-               });
-    const int64_t m = B_ ? input_dim() : U.dim();
-    CORA_CHECK(U.dim() == m && U.center().ndim() == 1 &&
-                   u_trans.shape() == std::vector<int64_t>({m}),
-               Error::dimension_mismatch, [&] {
-                   return "init_reach: U and u_trans (m) need the " + std::to_string(m) +
-                          " columns of B, got " + std::to_string(U.dim()) + " and the shape " +
-                          shape_text(u_trans.shape());
-               });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(*this, R_init, B_, U, u_trans);
 
     LinParamMappings mappings = priv_mappings(*this, U, u_trans, a);
     const Zonotope curvature = mappings.correction * R_init;

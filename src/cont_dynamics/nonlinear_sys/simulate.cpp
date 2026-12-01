@@ -45,6 +45,37 @@ Tensor aux_runge_kutta(const Slope &f, const Tensor &x, double h) {
     return x + (k1 + k2 * 2.0 + k3 * 2.0 + k4) * (h / 6);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinearSys::simulate are wrong.
+void aux_check_inputs(const Tensor &points, int64_t n) {
+    if (!(points.defined() && points.shape().size() == 2 && points.shape()[1] == n))
+        CORA_FAIL(Error::not_supported,
+                  "simulate: the start points of a nonlinear system are rows (N, " +
+                      std::to_string(n) + "); batches are not supported");
+}
+
+/// Raises if the inputs of NonlinearSys::simulate are wrong.
+void aux_check_late(int64_t m, const std::optional<Tensor> &input, const Tensor &points) {
+    if (!(m > 0 || !input))
+        CORA_FAIL(Error::not_supported,
+                  std::string("simulate: the system has no inputs; leave input empty"));
+    if (!(m == 0 || (input && input->defined() &&
+                     ((input->shape().size() == 1 && input->shape()[0] == m) ||
+                      (input->shape().size() == 2 && input->shape()[1] == m &&
+                       (input->shape()[0] == 1 || input->shape()[0] == points.shape()[0]))))))
+        CORA_FAIL(Error::dimension_mismatch, "simulate: the input must be rows (N, " +
+                                                 std::to_string(m) + ") or one vector (" +
+                                                 std::to_string(m) + ")");
+}
+
+/// Raises if the inputs of NonlinearSys::simulate are wrong.
+void aux_check_late(const SimulationProblem &problem) {
+    if (!(problem.t_final > 0 && problem.t_final < 1e300))
+        CORA_FAIL(Error::wrong_value, "simulate: t_final must be positive and finite, got " +
+                                          std::to_string(problem.t_final));
+}
+
 } // namespace
 
 
@@ -52,38 +83,29 @@ Tensor aux_runge_kutta(const Slope &f, const Tensor &x, double h) {
 
 std::vector<Tensor> NonlinearSys::simulate(const SimulationProblem &problem,
                                            const alg::NonlinearSimulate &alg) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     // rows of start points, an input of the inputs, a positive horizon
     const Tensor &points = problem.initial_state;
-    CORA_CHECK(points.defined() && points.shape().size() == 2 && points.shape()[1] == n_,
-               Error::not_supported, [&] {
-                   return "simulate: the start points of a nonlinear system are rows (N, " +
-                          std::to_string(n_) + "); batches are not supported";
-               });
+
+    if (checks.on()) aux_check_inputs(points, n_);
+
     const std::optional<Tensor> &input = problem.input;
-    CORA_CHECK(m_ > 0 || !input, Error::not_supported,
-               [] { return std::string("simulate: the system has no inputs; leave input empty"); });
-    CORA_CHECK(m_ == 0 || (input && input->defined() &&
-                           ((input->shape().size() == 1 && input->shape()[0] == m_) ||
-                            (input->shape().size() == 2 && input->shape()[1] == m_ &&
-                             (input->shape()[0] == 1 || input->shape()[0] == points.shape()[0])))),
-               Error::dimension_mismatch, [&] {
-                   return "simulate: the input must be rows (N, " + std::to_string(m_) +
-                          ") or one vector (" + std::to_string(m_) + ")";
-               });
+
+    if (checks.on()) aux_check_late(m_, input, points);
+
     // the recursion runs on the columns of CORA, and gives rows back
     const Tensor x0 = points.matrix_transpose();
     const std::optional<Tensor> u =
         !input ? std::nullopt
                : std::optional<Tensor>(input->shape().size() == 1 ? input->expand_dims(-1)
                                                                   : input->matrix_transpose());
-    CORA_CHECK(problem.t_final > 0 && problem.t_final < 1e300, Error::wrong_value, [&] {
-        return "simulate: t_final must be positive and finite, got " +
-               std::to_string(problem.t_final);
-    });
+
+    if (checks.on()) aux_check_late(problem);
+
     // the options, then every step
     if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
-    // end of input checks ---
 
     // every step of time_step in substeps no longer than max_step
     const alg::RungeKutta4 &options = std::get<alg::RungeKutta4>(alg);

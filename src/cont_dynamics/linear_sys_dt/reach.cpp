@@ -38,35 +38,55 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSysDT::reach are wrong.
+void aux_check_inputs(const LinearSysDT &self, const DiscreteProblem &problem,
+                      const std::optional<Tensor> &B, const std::optional<Tensor> &E) {
+    if (!(problem.initial_set && problem.initial_set->dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("reach: the initial set of the states is required"));
+    if (!(!problem.input_set || (B && problem.input_set->dim() == self.input_dim())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("reach: U needs B and the input dimension"));
+    if (!(!problem.disturbance_set ||
+          (E && problem.disturbance_set->dim() == self.disturbance_dim())))
+        CORA_FAIL(Error::dimension_mismatch, std::string("reach: W needs E and its dimension"));
+    // the horizon and the options of the algorithm
+    if (!(problem.t_final > 0))
+        CORA_FAIL(Error::wrong_value, std::string("reach: t_final must be positive"));
+}
+
+/// Raises if the inputs of LinearSysDT::reach are wrong.
+void aux_check_late(const DiscreteProblem &problem, int64_t m, int64_t steps) {
+    if (!(!problem.input || (problem.input->shape().back() == m &&
+                             (problem.input->ndim() == 1 || problem.input->shape()[0] >= steps))))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("reach: input must be (m) or one row per step"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ReachSetDT LinearSysDT::reach(const DiscreteProblem &problem,
                               const alg::LinearDiscreteReach &alg) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(problem.initial_set && problem.initial_set->dim() == dim(),
-               Error::dimension_mismatch,
-               [] { return std::string("reach: the initial set of the states is required"); });
-    CORA_CHECK(!problem.input_set || (B_ && problem.input_set->dim() == input_dim()),
-               Error::dimension_mismatch,
-               [] { return std::string("reach: U needs B and the input dimension"); });
-    CORA_CHECK(!problem.disturbance_set ||
-                   (E_ && problem.disturbance_set->dim() == disturbance_dim()),
-               Error::dimension_mismatch,
-               [] { return std::string("reach: W needs E and its dimension"); });
-    // the horizon and the options of the algorithm
-    CORA_CHECK(problem.t_final > 0, Error::wrong_value,
-               [] { return std::string("reach: t_final must be positive"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, problem, B_, E_);
+
     if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
+
     const int order = std::get<alg::DiscreteStandard>(alg).zonotope_order;
     const int64_t steps = priv_steps(*this, problem.t_final, "reach");
     const int64_t m = input_dim();
-    CORA_CHECK(!problem.input ||
-                   (problem.input->shape().back() == m &&
-                    (problem.input->ndim() == 1 || problem.input->shape()[0] >= steps)),
-               Error::dimension_mismatch,
-               [] { return std::string("reach: input must be (m) or one row per step"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(problem, m, steps);
 
     // the uncertain input of step k mapped by B, with the constant offset
     const auto input_of = [&](int64_t k) -> std::optional<Zonotope> {

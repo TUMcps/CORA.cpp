@@ -24,6 +24,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cont_dynamics/linear_sys/mat_exp/private/priv_check_expm.h"
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_factorial.h"
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_from_interval_matrix.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
@@ -35,15 +36,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope mat_exp::expm_independent(const Zonotope &A, int64_t max_order) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(A.center().size(-2) == A.center().size(-1), Error::dimension_mismatch, [&] {
-        return "expm_independent: the matrix zonotope must be square, got the shape " +
-               shape_text(A.center().shape());
-    });
-    CORA_CHECK(max_order >= 0, Error::wrong_value, [&] {
-        return "expm_independent: the order must be nonnegative, got " + std::to_string(max_order);
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) priv_check_expm(A, max_order, "expm_independent");
 
     Zonotope sum = matrix_power(A, 0), power = matrix_power(A, 0);
     for (int64_t i = 1; i <= max_order; ++i) {

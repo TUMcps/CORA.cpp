@@ -31,14 +31,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinDASys::hessian_enclosure are wrong.
+void aux_check_inputs(const Range &x, const Range &y, const Range &u, int64_t n, int64_t p,
+                      int64_t m) {
+    priv_validate_points("hessian_enclosure", x.lo, y.lo, u.lo, n, p, m, 1);
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 // The symmetric second derivatives of the rows of f then g, each pair of variables derived once.
 DaeHessians NonlinDASys::hessian_enclosure(const Range &x, const Range &y, const Range &u) const {
-    detail::InputChecks checks; // ---
-    if (checks.on()) priv_validate_points("hessian_enclosure", x.lo, y.lo, u.lo, n_, p_, m_, 1);
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(x, y, u, n_, p_, m_);
 
     const int64_t d = n_ + p_ + m_, rows = n_ + p_;
     // derived on first use: only the systems whose remainder is evaluated pay for them

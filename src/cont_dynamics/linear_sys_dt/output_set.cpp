@@ -32,18 +32,33 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSysDT::output_set are wrong.
+void aux_check_inputs(const LinearSysDT &self, const Zonotope &R, const DiscreteProblem &problem,
+                      const std::optional<Tensor> &F) {
+    if (!(R.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("output_set: R must be a set of the states"));
+    if (!(!problem.noise_set || (F && problem.noise_set->dim() == self.noise_dim())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("output_set: V needs F and its dimension"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope LinearSysDT::output_set(const Zonotope &R, const DiscreteProblem &problem,
                                  int64_t step) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(R.dim() == dim(), Error::dimension_mismatch,
-               [] { return std::string("output_set: R must be a set of the states"); });
-    CORA_CHECK(!problem.noise_set || (F_ && problem.noise_set->dim() == noise_dim()),
-               Error::dimension_mismatch,
-               [] { return std::string("output_set: V needs F and its dimension"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, R, problem, F_);
 
     Zonotope Y = C_ ? R.linear_map(*C_) : R;
     if (D_) {

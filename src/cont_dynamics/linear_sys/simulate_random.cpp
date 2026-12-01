@@ -30,19 +30,33 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::simulate_random are wrong.
+void aux_check_inputs(const RandomSimulationProblem &problem, int64_t points) {
+    if (!(problem.initial_set.has_value()))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("simulate_random: the problem needs an initial_set"));
+    if (!(points >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "simulate_random: needs at least one point, got " + std::to_string(points));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Tensor> LinearSys::simulate_random(const RandomSimulationProblem &problem,
                                                const alg::LinearSimulate &alg, int64_t points,
                                                Rng &rng) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(problem.initial_set.has_value(), Error::wrong_value,
-               [] { return std::string("simulate_random: the problem needs an initial_set"); });
-    CORA_CHECK(points >= 1, Error::wrong_value, [&] {
-        return "simulate_random: needs at least one point, got " + std::to_string(points);
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(problem, points);
 
     // the points as the rows (N, n) of the simulation
     const Tensor x0 = (*problem.initial_set)->rand_point(points, rng);

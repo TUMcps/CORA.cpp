@@ -32,42 +32,62 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinearSysDT::simulate are wrong.
+void aux_check_inputs(const NonlinearSysDT &self, const Tensor &x0, int64_t m,
+                      const DiscreteSimulationProblem &problem) {
+    if (!(x0.defined() && x0.shape().size() == 2 && x0.shape()[1] == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "simulate: the start points must be rows (N, " +
+                                                 std::to_string(self.dim()) + ")");
+    if (!(m > 0 || (!problem.input && !problem.input_signal)))
+        CORA_FAIL(Error::not_supported,
+                  std::string("simulate: the system has no inputs; leave input empty"));
+    if (!(!(problem.input && problem.input_signal)))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("simulate: give input or input_signal, not both"));
+    if (!(problem.t_final > 0 && problem.t_final < 1e300))
+        CORA_FAIL(Error::wrong_value, "simulate: t_final must be positive and finite, got " +
+                                          std::to_string(problem.t_final));
+}
+
+/// Raises if the inputs of NonlinearSysDT::simulate are wrong.
+void aux_check_late(int steps, double time_step, const DiscreteSimulationProblem &problem) {
+    if (!(std::abs(steps * time_step - problem.t_final) <= numerics::kStepCount * time_step))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("simulate: the final time has to be a multiple of the "
+                              "sampling time"));
+    const std::size_t needed = std::size_t(steps) + (problem.with_output ? 1 : 0);
+    if (!(!problem.input_signal || problem.input_signal->size() == needed))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "simulate: input_signal must hold one input per " +
+                      std::string(problem.with_output ? "time point" : "step") + " (" +
+                      std::to_string(needed) + ")");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 DiscreteTrajectory NonlinearSysDT::simulate(const DiscreteSimulationProblem &problem) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const Tensor &x0 = problem.initial_state;
     const int64_t m = input_dim();
-    CORA_CHECK(x0.defined() && x0.shape().size() == 2 && x0.shape()[1] == dim(),
-               Error::dimension_mismatch, [&] {
-                   return "simulate: the start points must be rows (N, " + std::to_string(dim()) +
-                          ")";
-               });
-    CORA_CHECK(m > 0 || (!problem.input && !problem.input_signal), Error::not_supported,
-               [] { return std::string("simulate: the system has no inputs; leave input empty"); });
-    CORA_CHECK(!(problem.input && problem.input_signal), Error::wrong_value,
-               [] { return std::string("simulate: give input or input_signal, not both"); });
-    CORA_CHECK(problem.t_final > 0 && problem.t_final < 1e300, Error::wrong_value, [&] {
-        return "simulate: t_final must be positive and finite, got " +
-               std::to_string(problem.t_final);
-    });
+
+    if (checks.on()) aux_check_inputs(*this, x0, m, problem);
+
     // the final time is a multiple of the sampling time
     const int steps =
         static_cast<int>(std::floor(problem.t_final / time_step_ + numerics::kStepCount));
-    CORA_CHECK(std::abs(steps * time_step_ - problem.t_final) <= numerics::kStepCount * time_step_,
-               Error::wrong_value, [] {
-                   return std::string("simulate: the final time has to be a multiple of the "
-                                      "sampling time");
-               });
-    const std::size_t needed = std::size_t(steps) + (problem.with_output ? 1 : 0);
-    CORA_CHECK(!problem.input_signal || problem.input_signal->size() == needed,
-               Error::dimension_mismatch, [&] {
-                   return "simulate: input_signal must hold one input per " +
-                          std::string(problem.with_output ? "time point" : "step") + " (" +
-                          std::to_string(needed) + ")";
-               });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(steps, time_step_, problem);
 
     // the input at step k: the signal's, the constant one, or 0
     const auto input_at = [&](int k) -> std::optional<Tensor> {

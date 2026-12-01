@@ -35,9 +35,9 @@ namespace cora {
 
 HomogeneousSolution LinearSys::homogeneous_solution(const Zonotope &X, double time_step,
                                                     int taylor_terms) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) validate_step("homogeneous_solution", X, time_step, taylor_terms);
-    // end of input checks ---
 
     TaylorLinSys taylor(A());
     // the whole state is one block

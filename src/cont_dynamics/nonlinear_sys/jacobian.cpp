@@ -36,9 +36,9 @@ namespace cora {
 
 // The point and the input are vectors; the Jacobians of the columns are those of the point.
 Jacobians NonlinearSys::jacobian(const Tensor &x, const std::optional<Tensor> &u) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) validate_vectors("jacobian", x, u);
-    // end of input checks ---
 
     // the point is one column of CORA's evaluation
     return jacobian_columns(x.expand_dims(-1),

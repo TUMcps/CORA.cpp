@@ -134,6 +134,35 @@ mat_exp::ExpmOneParamResult aux_expm(const Zonotope &A, double r, int64_t N, con
             std::move(constant_input)};
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of expm_one_param are wrong.
+void aux_check_inputs(const Zonotope &A, int64_t max_order,
+                      const std::optional<Zonotope> &u_trans) {
+    // a square set with one generator, an order, and an input that fits
+    if (!(A.center().size(-2) == A.center().size(-1)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "expm_one_param: the matrix zonotope must be square, got " +
+                      std::to_string(A.center().size(-2)) + " x " +
+                      std::to_string(A.center().size(-1)));
+    if (!(A.nr_generators() == 1))
+        CORA_FAIL(Error::wrong_value,
+                  "expm_one_param: the matrix zonotope needs exactly one generator, got " +
+                      std::to_string(A.nr_generators()));
+    if (!(max_order >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "expm_one_param: the order must be at least 1, got " + std::to_string(max_order));
+    // an input of the dimension of the matrices, with at most one generator
+    if (!(!u_trans || u_trans->dim() == A.center().size(-2)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "expm_one_param: the input needs " + std::to_string(A.center().size(-2)) +
+                      " dimensions, got " + std::to_string(u_trans->dim()));
+    if (!(!u_trans || u_trans->nr_generators() <= 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("expm_one_param: an input with more than one generator is not "
+                              "supported, as in CORA the set it gives is meant for one"));
+}
+
 } // namespace
 
 
@@ -141,29 +170,9 @@ mat_exp::ExpmOneParamResult aux_expm(const Zonotope &A, double r, int64_t N, con
 
 mat_exp::ExpmOneParamResult mat_exp::expm_one_param(const Zonotope &A, double r, int64_t max_order,
                                                     const std::optional<Zonotope> &u_trans) {
-    detail::InputChecks checks; // ---
-    // a square set with one generator, an order, and an input that fits
-    CORA_CHECK(A.center().size(-2) == A.center().size(-1), Error::dimension_mismatch, [&] {
-        return "expm_one_param: the matrix zonotope must be square, got " +
-               std::to_string(A.center().size(-2)) + " x " + std::to_string(A.center().size(-1));
-    });
-    CORA_CHECK(A.nr_generators() == 1, Error::wrong_value, [&] {
-        return "expm_one_param: the matrix zonotope needs exactly one generator, got " +
-               std::to_string(A.nr_generators());
-    });
-    CORA_CHECK(max_order >= 1, Error::wrong_value, [&] {
-        return "expm_one_param: the order must be at least 1, got " + std::to_string(max_order);
-    });
-    // an input of the dimension of the matrices, with at most one generator
-    CORA_CHECK(!u_trans || u_trans->dim() == A.center().size(-2), Error::dimension_mismatch, [&] {
-        return "expm_one_param: the input needs " + std::to_string(A.center().size(-2)) +
-               " dimensions, got " + std::to_string(u_trans->dim());
-    });
-    CORA_CHECK(!u_trans || u_trans->nr_generators() <= 1, Error::not_supported, [] {
-        return std::string("expm_one_param: an input with more than one generator is not "
-                           "supported, as in CORA the set it gives is meant for one");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(A, max_order, u_trans);
 
     // without an input the series is the matrix exponential only
     return aux_expm(A, r, max_order, u_trans ? &*u_trans : nullptr);

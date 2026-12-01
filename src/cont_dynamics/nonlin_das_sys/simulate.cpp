@@ -33,25 +33,46 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinDASys::simulate are wrong.
+void aux_check_inputs(int64_t m, const Tensor &u) {
+    if (!(m == 0 || (u.defined() && u.shape() == std::vector<int64_t>({m}))))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "simulate: the input must be a vector (" + std::to_string(m) + ")");
+}
+
+/// Raises if the inputs of NonlinDASys::simulate are wrong.
+void aux_check_late(double t_final) {
+    if (!(t_final > 0 && t_final < 1e300))
+        CORA_FAIL(Error::wrong_value,
+                  "simulate: t_final must be positive and finite, got " + std::to_string(t_final));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 DaeTrajectory NonlinDASys::simulate(const Tensor &x0, const Tensor &y_guess, const Tensor &u,
                                     double t_final, const alg::NonlinearSimulate &alg) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(m_ == 0 || (u.defined() && u.shape() == std::vector<int64_t>({m_})),
-               Error::dimension_mismatch,
-               [&] { return "simulate: the input must be a vector (" + std::to_string(m_) + ")"; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(m_, u);
+
     // the recursion runs on the columns of CORA
     const Tensor x0_col = x0.defined() ? x0.expand_dims(-1) : x0;
     const Tensor y_col = y_guess.defined() ? y_guess.expand_dims(-1) : y_guess;
     const Tensor u_col = u.defined() ? u.expand_dims(-1) : u;
     if (checks.on()) validate_state("simulate", x0, y_guess);
-    CORA_CHECK(t_final > 0 && t_final < 1e300, Error::wrong_value, [&] {
-        return "simulate: t_final must be positive and finite, got " + std::to_string(t_final);
-    });
+
+    if (checks.on()) aux_check_late(t_final);
+
     if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
-    // end of input checks ---
 
     // every sample step in substeps no longer than max_step
     const alg::RungeKutta4 &options = std::get<alg::RungeKutta4>(alg);

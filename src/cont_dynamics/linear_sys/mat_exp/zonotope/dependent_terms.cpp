@@ -49,18 +49,25 @@ Tensor aux_pair_products(const Tensor &G) {
     return Gi.matmul(Gj) + Gj.matmul(Gi);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of dependent_terms are wrong.
+void aux_check_inputs(const Zonotope &A) {
+    if (!(A.center().size(-2) == A.center().size(-1)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "dependent_terms: the matrix zonotope must be square, got the shape " +
+                      shape_text(A.center().shape()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 std::pair<Zonotope, Zonotope> mat_exp::dependent_terms(const Zonotope &A, double r) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(A.center().size(-2) == A.center().size(-1), Error::dimension_mismatch, [&] {
-        return "dependent_terms: the matrix zonotope must be square, got the shape " +
-               shape_text(A.center().shape());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(A);
 
     const int64_t h = A.nr_generators();
     const double r_squared = r * r;

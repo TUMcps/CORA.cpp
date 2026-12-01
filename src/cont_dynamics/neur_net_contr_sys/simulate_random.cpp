@@ -33,6 +33,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if there is no point, or the fraction of vertices is not in [0, 1].
+void aux_check_inputs(int64_t points, double fraction_vertices) {
+    if (!(points >= 1 && fraction_vertices >= 0 && fraction_vertices <= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "simulate_random: needs at least one point and a fraction in [0, 1], got " +
+                      std::to_string(points) + " and " + std::to_string(fraction_vertices));
+}
+
+/// Raises if the system has external inputs but no set of them is given.
+void aux_check_input_set(const std::optional<Zonotope> &U) {
+    if (!(U.has_value()))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("simulate_random: the system has external inputs; give their set"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -41,26 +64,22 @@ ClosedLoopTrajectories NeurNetContrSys::simulate_random(const Zonotope &X0,
                                                         double t_final, double time_step,
                                                         int64_t points, double fraction_vertices,
                                                         Rng &rng) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(points >= 1 && fraction_vertices >= 0 && fraction_vertices <= 1, Error::wrong_value,
-               [&] {
-                   return "simulate_random: needs at least one point and a fraction in [0, 1], "
-                          "got " +
-                          std::to_string(points) + " and " + std::to_string(fraction_vertices);
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(points, fraction_vertices);
+
     // corners first, then inner points
     const int64_t corners = static_cast<int64_t>(std::round(fraction_vertices * double(points)));
     std::vector<Tensor> starts;
     if (corners > 0) starts.push_back(X0.rand_point(corners, rng, "extreme"));
     if (points > corners) starts.push_back(X0.rand_point(points - corners, rng, "standard"));
+
+    // the inputs from their set
     std::optional<Tensor> u;
     if (num_external_inputs() > 0) {
-        CORA_CHECK(U.has_value(), Error::wrong_value, [] {
-            return std::string("simulate_random: the system has external inputs; give their set");
-        });
+        if (checks.on()) aux_check_input_set(U);
         u = U->rand_point(points, rng, "standard");
     }
-    // end of input checks ---
 
     // the points as the rows (N, n) of the simulation
     return simulate(Tensor::concat(starts, -2), u, t_final, time_step);

@@ -34,24 +34,38 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::input_solution are wrong.
+void aux_check_inputs(const std::optional<Tensor> &B, const Zonotope &U, double time_step,
+                      int taylor_terms) {
+    if (!(B.has_value()))
+        CORA_FAIL(Error::wrong_value, std::string("input_solution: needs B; use LinearSys(A, B)"));
+    if (!(U.center().shape() == Shape{B->shape().back()}))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "input_solution: U must be one zonotope of the dimension " +
+                      std::to_string(B->shape().back()) + " of the columns of B, got the center " +
+                      shape_text(U.center().shape()));
+    if (!(time_step > 0 && taylor_terms >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "input_solution: needs time_step > 0 and taylor_terms >= 1, got " +
+                      std::to_string(time_step) + " and " + std::to_string(taylor_terms));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 InputSolution LinearSys::input_solution(const Zonotope &U, double time_step,
                                         int taylor_terms) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(B_.has_value(), Error::wrong_value,
-               [] { return std::string("input_solution: needs B; use LinearSys(A, B)"); });
-    CORA_CHECK(U.center().shape() == Shape{B_->shape().back()}, Error::dimension_mismatch, [&] {
-        return "input_solution: U must be one zonotope of the dimension " +
-               std::to_string(B_->shape().back()) + " of the columns of B, got the center " +
-               shape_text(U.center().shape());
-    });
-    CORA_CHECK(time_step > 0 && taylor_terms >= 1, Error::wrong_value, [&] {
-        return "input_solution: needs time_step > 0 and taylor_terms >= 1, got " +
-               std::to_string(time_step) + " and " + std::to_string(taylor_terms);
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(B_, U, time_step, taylor_terms);
 
     const Tensor &A = this->A();
     // the generators of B U0 as columns, and the constant input B c

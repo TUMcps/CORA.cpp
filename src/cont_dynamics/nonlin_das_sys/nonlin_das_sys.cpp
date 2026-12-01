@@ -25,18 +25,44 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinDASys::NonlinDASys are wrong.
+void aux_check_inputs(int64_t n, int64_t m, int64_t p) {
+    if (!(n >= 1 && m >= 0 && p >= 1))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "NonlinDASys: needs at least one state and one algebraic variable and m >= 0 "
+                  "inputs, got n = " +
+                      std::to_string(n) + ", m = " + std::to_string(m) +
+                      ", p = " + std::to_string(p));
+}
+
+/// Raises if the inputs of NonlinDASys::NonlinDASys are wrong.
+void aux_check_late(const std::vector<Expr> &f_, int64_t n, const std::vector<Expr> &g_,
+                    int64_t p) {
+    if (!(static_cast<int64_t>(f_.size()) == n && static_cast<int64_t>(g_.size()) == p))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "NonlinDASys: f returned " + std::to_string(f_.size()) + " components for " +
+                      std::to_string(n) + " states and g " + std::to_string(g_.size()) + " for " +
+                      std::to_string(p) + " constraints");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 NonlinDASys::NonlinDASys(const DaeDynamics &f, const DaeDynamics &g, int64_t n, int64_t m,
                          int64_t p)
     : n_(n), m_(m), p_(p), second_(std::make_shared<Second>()) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(n >= 1 && m >= 0 && p >= 1, Error::wrong_input_in_constructor, [&] {
-        return "NonlinDASys: needs at least one state and one algebraic variable and m >= 0 "
-               "inputs, got n = " +
-               std::to_string(n) + ", m = " + std::to_string(m) + ", p = " + std::to_string(p);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(n, m, p);
+
     // the symbolic states, algebraic variables and inputs, and f and g on them
     std::vector<Expr> x, y, u;
     for (int64_t i = 0; i < n; ++i) x.push_back(Expr::var(int(i)));
@@ -44,13 +70,8 @@ NonlinDASys::NonlinDASys(const DaeDynamics &f, const DaeDynamics &g, int64_t n, 
     for (int64_t i = 0; i < m; ++i) u.push_back(Expr::var(int(n + p + i)));
     f_ = f(x, y, u);
     g_ = g(x, y, u);
-    CORA_CHECK(static_cast<int64_t>(f_.size()) == n && static_cast<int64_t>(g_.size()) == p,
-               Error::wrong_input_in_constructor, [&] {
-                   return "NonlinDASys: f returned " + std::to_string(f_.size()) +
-                          " components for " + std::to_string(n) + " states and g " +
-                          std::to_string(g_.size()) + " for " + std::to_string(p) + " constraints";
-               });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(f_, n, g_, p);
 
     // the Jacobian of (f, g) over z, row-major
     const int64_t d = n + p + m;

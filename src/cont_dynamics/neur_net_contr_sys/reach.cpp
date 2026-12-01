@@ -134,23 +134,31 @@ PolyNonlinearStep aux_next(const NonlinearSys &sys, const PolyNonlinearStep &ste
 
 // The loop ----------------------------------------------------------------------------------------
 
+/// Raises if the horizon is not positive and finite, the initial set has another dimension than
+/// the system, or the input set is given without inputs or missing with them.
+template <class S>
+void aux_check_inputs(const NeurNetContrSys &sys, const S &X0, const std::optional<Zonotope> &U,
+                      double t_final) {
+    if (!(t_final > 0 && t_final < 1e300))
+        CORA_FAIL(Error::wrong_value,
+                  "reach: t_final must be positive and finite, got " + std::to_string(t_final));
+    if (!(X0.dim() == sys.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "reach: the initial set has the dimension " +
+                                                 std::to_string(X0.dim()) + ", the system " +
+                                                 std::to_string(sys.dim()));
+    if (!(bool(U) == (sys.num_external_inputs() > 0)))
+        CORA_FAIL(Error::wrong_value,
+                  "reach: the system has " + std::to_string(sys.num_external_inputs()) +
+                      " external inputs; the input set must be given exactly then");
+}
+
 /// The checks of the problem, for either kind of set.
 template <class S>
 void aux_validate(const NeurNetContrSys &sys, const S &X0, const std::optional<Zonotope> &U,
                   double t_final, const ClosedLoopOptions &options) {
-    detail::Validation checks; // ---
-    CORA_CHECK(t_final > 0 && t_final < 1e300, Error::wrong_value, [&] {
-        return "reach: t_final must be positive and finite, got " + std::to_string(t_final);
-    });
-    CORA_CHECK(X0.dim() == sys.dim(), Error::dimension_mismatch, [&] {
-        return "reach: the initial set has the dimension " + std::to_string(X0.dim()) +
-               ", the system " + std::to_string(sys.dim());
-    });
-    CORA_CHECK(bool(U) == (sys.num_external_inputs() > 0), Error::wrong_value, [&] {
-        return "reach: the system has " + std::to_string(sys.num_external_inputs()) +
-               " external inputs; the input set must be given exactly then";
-    });
-    // end of input checks ---
+    // check inputs
+    Validation checks;
+    if (checks.on()) aux_check_inputs(sys, X0, U, t_final);
 
     options.plant.validate();
 }
@@ -221,8 +229,8 @@ ClosedLoopReach<Zonotope>
 NeurNetContrSys::reach(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
                        const ClosedLoopOptions &options,
                        const std::optional<TimedSpecification> &spec) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     // one specification or none is a list of at most one
     return reach(X0, U, t_final, options,
@@ -233,8 +241,8 @@ ClosedLoopReach<PolyZonotope>
 NeurNetContrSys::reach(const PolyZonotope &X0, const std::optional<Zonotope> &U, double t_final,
                        const ClosedLoopOptions &options,
                        const std::optional<TimedSpecification> &spec) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     // one specification or none is a list of at most one
     return reach(X0, U, t_final, options,
@@ -247,8 +255,8 @@ ClosedLoopReach<Zonotope> NeurNetContrSys::reach(const Zonotope &X0,
                                                  const std::optional<Zonotope> &U, double t_final,
                                                  const ClosedLoopOptions &options,
                                                  const TimedSpecifications &specs) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return aux_reach<Zonotope, NonlinearStep>(*this, X0, U, t_final, options, specs);
 }
@@ -256,8 +264,8 @@ ClosedLoopReach<Zonotope> NeurNetContrSys::reach(const Zonotope &X0,
 ClosedLoopReach<PolyZonotope>
 NeurNetContrSys::reach(const PolyZonotope &X0, const std::optional<Zonotope> &U, double t_final,
                        const ClosedLoopOptions &options, const TimedSpecifications &specs) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return aux_reach<PolyZonotope, PolyNonlinearStep>(*this, X0, U, t_final, options, specs);
 }

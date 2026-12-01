@@ -36,8 +36,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 NonlinearSysDT NonlinearARX::nonlinear_sys_dt() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     const int64_t q = output_dim();
     const InputDynamics f = fun_;

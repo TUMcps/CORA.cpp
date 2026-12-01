@@ -31,15 +31,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinDASys::jacobian_columns are wrong.
+void aux_check_inputs(const Tensor &x, const Tensor &y, const Tensor &u, int64_t n, int64_t p,
+                      int64_t m) {
+    priv_validate_points("jacobian", x, y, u, n, p, m, 1);
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 // The blocks of the Jacobian over z = (x, y, u): rows f then g, columns x, y, then u.
 DaeJacobians NonlinDASys::jacobian_columns(const Tensor &x, const Tensor &y,
                                            const Tensor &u) const {
-    detail::InputChecks checks; // ---
-    if (checks.on()) priv_validate_points("jacobian", x, y, u, n_, p_, m_, 1);
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(x, y, u, n_, p_, m_);
 
     const int64_t d = n_ + p_ + m_;
     // the rows of f and of g, then the blocks of each

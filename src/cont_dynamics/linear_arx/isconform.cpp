@@ -39,16 +39,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearARX::isconform are wrong.
+void aux_check_inputs(const DiscreteProblem &problem) {
+    if (!(!std::isinf(problem.t_final)))
+        CORA_FAIL(Error::not_supported,
+                  std::string("isconform: the infinite horizon needs states (LinearSysDT)"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ConformCheck LinearARX::isconform(const Trajectory &test_suite, const DiscreteProblem &problem,
                                   Tol tol) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(!std::isinf(problem.t_final), Error::not_supported, [] {
-        return std::string("isconform: the infinite horizon needs states (LinearSysDT)");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(problem);
 
     const ConformSuite s = priv_arx_conform_suite(test_suite, problem, order(), output_dim(),
                                                   input_dim(), time_step_, A_bar_, "isconform");

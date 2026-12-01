@@ -46,20 +46,35 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearARX::identify are wrong.
+void aux_check_inputs(int64_t order, const std::optional<double> &time_step,
+                      const Trajectory &trajectories) {
+    if (!(order >= 1))
+        CORA_FAIL(Error::wrong_value, std::string("identify: the order p must be >= 1"));
+    if (!(!time_step || (*time_step > 0 && std::isfinite(*time_step))))
+        CORA_FAIL(Error::wrong_value, std::string("identify: time_step must be positive"));
+    if (!(trajectories.u() && trajectories.u()->shape()[2] > 0))
+        CORA_FAIL(Error::wrong_value, std::string("identify: a linear ARX model needs inputs"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 LinearARX LinearARX::identify(const Trajectory &trajectories, const alg::LinearIdentify &alg,
                               int64_t order, std::optional<double> time_step) {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
-    CORA_CHECK(order >= 1, Error::wrong_value,
-               [] { return std::string("identify: the order p must be >= 1"); });
-    CORA_CHECK(!time_step || (*time_step > 0 && std::isfinite(*time_step)), Error::wrong_value,
-               [] { return std::string("identify: time_step must be positive"); });
-    CORA_CHECK(trajectories.u() && trajectories.u()->shape()[2] > 0, Error::wrong_value,
-               [] { return std::string("identify: a linear ARX model needs inputs"); });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(order, time_step, trajectories);
 
     const Trajectory T = trajectories.uniform_time_step(time_step);
     const PrivData data = priv_data(T, true);

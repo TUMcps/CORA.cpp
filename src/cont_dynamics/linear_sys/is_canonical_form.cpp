@@ -32,8 +32,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool LinearSys::is_canonical_form() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     // the input matrix is n x n, so the system has as many inputs as states
     if (!B_ || !priv_is_identity(*B_) || B_->shape()[0] != dim()) return false;

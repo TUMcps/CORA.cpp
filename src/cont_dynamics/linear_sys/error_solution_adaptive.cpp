@@ -44,6 +44,25 @@ Tensor aux_radius(const Zonotope &Z) { return Z.generators().abs().sum(-2).expan
 /// The value of r (n, 1) at the coordinate where `at` (1, 1) points.
 double aux_entry(const Tensor &r, const Tensor &at) { return r.take_along_axis(at, -2).item(); }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::error_solution_adaptive are wrong.
+void aux_check_inputs(const LinearSys &self, const std::optional<Zonotope> &Vstat, double zeta_tabs,
+                      const std::optional<int> &taylor_terms) {
+    if (!(!Vstat || Vstat->dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("error_solution_adaptive: Vstat must have the dimension of A"));
+    if (!(zeta_tabs >= 0 && zeta_tabs < 1 && (!taylor_terms || *taylor_terms >= 2)))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("error_solution_adaptive: needs zeta_tabs in [0, 1) and "
+                              "taylor_terms of at least 2"));
+    if (!(self.A().ndim() == 2))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("error_solution_adaptive: it supports a single system, not a batch of "
+                        "matrices A"));
+}
+
 } // namespace
 
 
@@ -53,21 +72,11 @@ Zonotope LinearSys::error_solution_adaptive(const Zonotope &Vdyn,
                                             const std::optional<Zonotope> &Vstat, double time_step,
                                             double zeta_tabs,
                                             std::optional<int> taylor_terms) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) validate_step("error_solution_adaptive", Vdyn, time_step, 1);
-    CORA_CHECK(!Vstat || Vstat->dim() == dim(), Error::dimension_mismatch, [&] {
-        return std::string("error_solution_adaptive: Vstat must have the dimension of A");
-    });
-    CORA_CHECK(zeta_tabs >= 0 && zeta_tabs < 1 && (!taylor_terms || *taylor_terms >= 2),
-               Error::wrong_value, [] {
-                   return std::string("error_solution_adaptive: needs zeta_tabs in [0, 1) and "
-                                      "taylor_terms of at least 2");
-               });
-    CORA_CHECK(A().ndim() == 2, Error::not_supported, [] {
-        return std::string("error_solution_adaptive: it supports a single system, not a batch of "
-                           "matrices A");
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(*this, Vstat, zeta_tabs, taylor_terms);
 
     TaylorLinSys taylor(A());
     const Tensor Aabs = A().abs();

@@ -31,17 +31,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinearSys::linearize are wrong.
+void aux_check_inputs(double time_step) {
+    if (!(time_step > 0 && time_step < 1e300))
+        CORA_FAIL(Error::wrong_value, "linearize: time_step must be positive and finite, got " +
+                                          std::to_string(time_step));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Linearized NonlinearSys::linearize(const Zonotope &R, const std::optional<Zonotope> &U,
                                    double time_step) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
     if (checks.on()) validate_sets("linearize", R, U);
-    CORA_CHECK(time_step > 0 && time_step < 1e300, Error::wrong_value, [&] {
-        return "linearize: time_step must be positive and finite, got " + std::to_string(time_step);
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_inputs(time_step);
 
     return linearize_impl(R.center(), U, time_step);
 }

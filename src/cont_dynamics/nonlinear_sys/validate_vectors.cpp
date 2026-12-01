@@ -32,25 +32,36 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinearSys::validate_vectors are wrong.
+void aux_check_inputs(const Tensor &x, int64_t n, const char *op, int64_t m,
+                      const std::optional<Tensor> &u) {
+    // the point and the input are vectors
+    if (!(x.defined() && x.shape() == std::vector<int64_t>({n})))
+        CORA_FAIL(Error::dimension_mismatch, std::string(op) + ": the point must be a vector (" +
+                                                 std::to_string(n) + "), got the shape " +
+                                                 (x.defined() ? shape_text(x.shape()) : "none"));
+    // the input is needed exactly when the system has inputs
+    if (!(m == 0 || (u && u->defined() && u->shape() == std::vector<int64_t>({m}))))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string(op) + ": the input must be a vector (" + std::to_string(m) + ")");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 void NonlinearSys::validate_vectors(const char *op, const Tensor &x,
                                     const std::optional<Tensor> &u) const {
-    detail::Validation checks; // ---
-    // the point and the input are vectors
-    CORA_CHECK(x.defined() && x.shape() == std::vector<int64_t>({n_}), Error::dimension_mismatch,
-               [&] {
-                   return std::string(op) + ": the point must be a vector (" + std::to_string(n_) +
-                          "), got the shape " + (x.defined() ? shape_text(x.shape()) : "none");
-               });
-    // the input is needed exactly when the system has inputs
-    CORA_CHECK(m_ == 0 || (u && u->defined() && u->shape() == std::vector<int64_t>({m_})),
-               Error::dimension_mismatch, [&] {
-                   return std::string(op) + ": the input must be a vector (" + std::to_string(m_) +
-                          ")";
-               });
-    // end of input checks ---
+    // check inputs
+    Validation checks;
+    if (checks.on()) aux_check_inputs(x, n_, op, m_, u);
 }
 
 } // namespace cora
