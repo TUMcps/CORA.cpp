@@ -24,7 +24,7 @@ Syntax:   X0 = cora.Zonotope(c, G)             c (..., n), G (..., m, n): one se
 Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 Written:       01-October-2026
 Last update:   21-November-2026
-               30-November-2026 (training)
+               30-November-2026 (training, reinforcement learning)
                30-November-2026 (conformance)
 Reviewed:      ---
 """
@@ -152,13 +152,25 @@ from .tensor import (
 # the losses of training and CORA's backward passes need libtorch
 try:
     from ._cora import (
+        Agent,  # noqa: F401  exported by _TORCH_ONLY
+        CtrlEnvironment,  # noqa: F401  exported by _TORCH_ONLY
+        DdpgAgent,  # noqa: F401  exported by _TORCH_ONLY
+        Environment,  # noqa: F401  exported by _TORCH_ONLY
         Loss,  # noqa: F401  exported by _TORCH_ONLY
+        ReplayBuffer,  # noqa: F401  exported by _TORCH_ONLY
+        Td3Agent,  # noqa: F401  exported by _TORCH_ONLY
+        compare_agents,  # noqa: F401  exported by _TORCH_ONLY
         evaluate_interval_batch_custom,  # noqa: F401  exported by _TORCH_ONLY
         evaluate_zonotope_batch_custom,  # noqa: F401  exported by _TORCH_ONLY
         make_loss,  # noqa: F401  exported by _TORCH_ONLY
+        td_target,  # noqa: F401  exported by _TORCH_ONLY
+        volume_loss,  # noqa: F401  exported by _TORCH_ONLY
     )
+    from .gymnasium_adapter import GymEnvironment  # noqa: F401  exported by _TORCH_ONLY
     _TORCH_ONLY = ["Loss", "make_loss", "evaluate_zonotope_batch_custom",
-                   "evaluate_interval_batch_custom"]
+                   "evaluate_interval_batch_custom",
+                   "Agent", "CtrlEnvironment", "DdpgAgent", "Environment", "GymEnvironment",
+                   "ReplayBuffer", "Td3Agent", "compare_agents", "td_target", "volume_loss"]
 except ImportError:  # a build without libtorch
     _TORCH_ONLY = []
 

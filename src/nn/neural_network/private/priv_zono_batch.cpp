@@ -20,7 +20,7 @@
 // CORA authors: Lukas Koller, Tobias Ladner
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   23-November-2026
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "nn/neural_network/private/priv_zono_batch.h"
@@ -104,15 +104,14 @@ PrivLine aux_bounds_line(Activation activation, const Tensor &l, const Tensor &u
     const Tensor one = l.ones_like();
     const Tensor m = Tensor::where(equal, aux_derivative(activation, center),
                                    (f(u) - f(l)).divide(Tensor::where(equal, one, width)));
-    const Tensor xu = aux_extreme_point(activation, m);
-    // the least and the largest f(x) - m x over the candidates inside [l, u]
-    Tensor lo = l.full_like(l.shape(), kInf), hi = l.full_like(l.shape(), -kInf);
-    for (const Tensor &x : {xu.negative(), xu, l, u}) {
-        const Tensor d = f(x) - m.multiply(x);
-        const Tensor inside = x.greater_equal(l).multiply(x.less_equal(u));
-        lo = Tensor::where(inside, lo.minimum(d), lo);
-        hi = Tensor::where(inside, hi.maximum(d), hi);
-    }
+    // f(x) - m x is stationary in xu: its root stays out of autograd
+    const Tensor xu = aux_extreme_point(activation, m).detach();
+    // the least and the largest f(x) - m x over the candidates inside [l, u], the four at once
+    const Tensor X = Tensor::stack({xu.negative(), xu, l, u}, 0);
+    const Tensor D = f(X) - m.multiply(X);
+    const Tensor inside = X.greater_equal(l).multiply(X.less_equal(u));
+    const Tensor lo = Tensor::where(inside, D, D.full_like(D.shape(), kInf)).min(0);
+    const Tensor hi = Tensor::where(inside, D, D.full_like(D.shape(), -kInf)).max(0);
     return {m, (hi + lo) * 0.5, (hi - lo) * 0.5};
 }
 
@@ -164,16 +163,18 @@ struct LineJacobian {
     Tensor m_l, m_u, o_l, o_u, r_l, r_u;
 };
 
-/// A ReLU's line (both methods): exact outside the crossing, else m = u / (u - l) and the offset
-/// and radius -u l / (2 (u - l)).
+/// A ReLU's line: m = u / w, offset and radius -u l / (2 w), w = u - l; derivatives in p = u / w,
+/// n = -l / w (dm/dl = p / w, do/dl = -p^2 / 2, ...) avoid w^2, which underflows in float32;
+/// w is floored at the dtype's least normal so that 1 / w stays finite.
 LineJacobian aux_relu_jacobian(const Tensor &l, const Tensor &u) {
     const Tensor zero = l.zeros_like();
     const Tensor cross = u.greater(zero).multiply(l.less(zero));
-    const Tensor w2 = (u - l).maximum(numerics::kTiny).square();
-    const Tensor m_l = Tensor::where(cross, u.divide(w2), zero);
-    const Tensor m_u = Tensor::where(cross, l.negative().divide(w2), zero);
-    const Tensor o_l = Tensor::where(cross, u.square().divide(w2) * -0.5, zero);
-    const Tensor o_u = Tensor::where(cross, l.square().divide(w2) * 0.5, zero);
+    const Tensor w = Tensor::where(cross, u - l, l.ones_like()).maximum(least_normal(l.dtype()));
+    const Tensor p = u.divide(w), n = l.negative().divide(w);
+    const Tensor m_l = Tensor::where(cross, p.divide(w), zero);
+    const Tensor m_u = Tensor::where(cross, n.divide(w), zero);
+    const Tensor o_l = Tensor::where(cross, p.square() * -0.5, zero);
+    const Tensor o_u = Tensor::where(cross, n.square() * 0.5, zero);
     return {m_l, m_u, o_l, o_u, o_l, o_u};
 }
 

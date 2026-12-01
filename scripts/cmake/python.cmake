@@ -78,6 +78,8 @@ if(python_ok)
   target_link_libraries(_cora PRIVATE cora Python3::Module)
   target_include_directories(_cora PRIVATE "${CMAKE_SOURCE_DIR}/src")
   if(python_torch)
+    # the agents and environments of reinforcement learning are written on torch tensors
+    target_sources(_cora PRIVATE "${CMAKE_SOURCE_DIR}/src/global/python/bindings_rl.cpp")
     target_compile_definitions(_cora PRIVATE CORACPP_PYTHON_TORCH)
     target_link_directories(_cora PRIVATE "${CORACPP_TORCH_LIB}")
     target_link_libraries(_cora PRIVATE torch_python)

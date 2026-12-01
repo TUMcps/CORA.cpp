@@ -1,0 +1,71 @@
+// actor - the policy network of an agent: parameters, target, optimizer and its training step
+//
+// An Actor holds the network as the parameters of a torch module (NeuralNetworkModule), a target
+// copy that follows it by soft updates, and torch's optimizer from the options. act() evaluates
+// the observations (B, n) on the device; train() takes one optimizer step on actor_loss against a
+// critic: only the actor's parameters get gradients. CORA's actor keeps the network and an
+// optimizer object that writes the weights through fields of its layers; here they are torch's.
+//
+// Syntax:   Actor actor(nn, options, tensor_options);   a = actor.act(obs);
+//           RlLoss l = actor.train(critic, state, noise);   actor.update_target(tau);
+// Inputs:   nn - a dense chain, options - ActorOptions, tensor_options - dtype and device
+// Outputs:  a - the actions (B, m)
+//           l - the loss of the step
+// See also: cora/nn/rl/critic.h, cora/nn/rl/losses.h, cora/nn/train/module.h
+// References: none (the plumbing of reinforcement learning, see cora/nn/rl/options.h)
+//
+// CORA: nn/rl/@actor/actor.m
+// CORA: nn/rl/@actor/train.m
+// CORA authors: Manuel Wendl
+// Authors:       Claude Sonnet 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+#pragma once
+
+#include "cora/nn/rl/critic.h"
+#include "cora/nn/rl/losses.h"
+#include "cora/nn/train/optimizer.h"
+
+#include <memory>
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+namespace cora {
+
+class Actor {
+  public:
+    Actor(const NeuralNetwork &nn, const ActorOptions &options,
+          const torch::TensorOptions &tensor_options);
+    /// The actions (B, m) of the network, or of its target, at the observations (B, n); no graph.
+    torch::Tensor act(const torch::Tensor &observation) const;
+    torch::Tensor act_target(const torch::Tensor &observation) const;
+    /// The network on the parameters now (differentiable in them), and on the target's.
+    NeuralNetwork network() const { return module_->network(); }
+    NeuralNetwork target_network() const { return target_->network(); }
+    /// Whether the last layer has an activation (CORA then clamps the actions to [-1, 1]).
+    bool bounded() const;
+    /// The generators of the action sets of a batch over the noise (q, with the errors).
+    int64_t action_generators(const Noise &noise) const;
+    /// One optimizer step of the loss against `critic` on the observations.
+    RlLoss train(const Critic &critic, const torch::Tensor &state, const Noise &noise);
+    /// The target follows the network: tau network + (1 - tau) target.
+    void update_target(double tau);
+    NeuralNetworkModule &module() { return module_; }
+    const NeuralNetworkModule &module() const { return module_; }
+    const ActorOptions &options() const { return options_; }
+    /// A factor on the weights eta of the sizes of the sets (a ramp over the training; 1: none).
+    void set_weight_scale(double scale) { weight_scale_ = scale; }
+    torch::optim::Optimizer &optimizer() { return *optimizer_; }
+
+  private:
+    NeuralNetworkModule module_, target_;
+    ActorOptions options_;
+    double weight_scale_ = 1.0;
+    std::unique_ptr<torch::optim::Optimizer> optimizer_;
+};
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

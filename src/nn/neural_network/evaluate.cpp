@@ -48,7 +48,7 @@
 // CORA authors: Tobias Ladner, Sebastian Sigl, Lukas Koller
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   23-November-2026
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 #include "cora/global/tensor/tolerance.h"
@@ -168,7 +168,10 @@ Line aux_line_singh(Activation activation, const Tensor &l, const Tensor &u) {
     case Activation::relu: {
         // exact if l >= 0 or u <= 0, else slope u / (u - l); half the gap to relu is the line
         const Tensor negative = u.less_equal(zero), positive = zero.less_equal(l);
-        const Tensor secant = u.divide((u - l).maximum(numerics::kTiny)).minimum(1.0).maximum(0.0);
+        // denominator 1 where stable (no 0 / 0), else at least the least normal (finite u / den^2)
+        const Tensor cross = u.greater(zero).multiply(l.less(zero));
+        const Tensor den = Tensor::where(cross, (u - l).maximum(least_normal(l.dtype())), one);
+        const Tensor secant = u.divide(den).minimum(1.0).maximum(0.0);
         const Tensor slope = Tensor::where(negative, zero, Tensor::where(positive, one, secant));
         const Tensor gap = (u - slope.multiply(u)).maximum(slope.multiply(l).negative()) * 0.5;
         return {slope, gap, gap};
