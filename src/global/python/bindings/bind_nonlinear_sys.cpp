@@ -170,9 +170,9 @@ void bind_nonlinear_sys(py::module_ &m) {
             "reach",
             [](const py::object &self, const py::args &args, const py::kwargs &kwargs) {
                 const NonlinearSys &sys = py::cast<const NonlinearSys &>(self);
-                return run_with_kwargs<ReachProblem, alg::NonlinearReach>(
+                return run_with_kwargs<ReachProblem<>, alg::NonlinearReach>(
                     self, "reach", args, kwargs, {},
-                    [&](const ReachProblem &p, const alg::NonlinearReach &a) {
+                    [&](const ReachProblem<> &p, const alg::NonlinearReach &a) {
                         // reach of a nonlinear system with keyword arguments
                         return py::cast(sys.reach(p, a));
                     });

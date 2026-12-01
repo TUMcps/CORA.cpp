@@ -152,18 +152,18 @@ void bind_hybrid(py::module_ &m) {
             "c", [](const Location &L) { return values(L.c()); }, "The offset c of a linear flow")
         .def_property_readonly("dim", &Location::dim, "The number of states");
     // the results: one branch per visit of a location
-    py::class_<LocationReachSet>(m, "LocationReachSet", "The sets of one visit of a location.")
-        .def_readonly("location", &LocationReachSet::location, "The location, 0-based")
-        .def_readonly("parent", &LocationReachSet::parent, "The branch that jumped here, -1 none")
+    py::class_<ReachSet<Set>>(m, "LocationReachSet", "The sets of one visit of a location.")
+        .def_readonly("location", &ReachSet<Set>::location, "The location, 0-based")
+        .def_readonly("parent", &ReachSet<Set>::parent, "The branch that jumped here, -1 none")
         .def_property_readonly(
-            "time_point", [](const LocationReachSet &R) { return hybrid_sets(R.time_point); },
+            "time_point", [](const ReachSet<Set> &R) { return hybrid_sets(R.time_point); },
             "The sets at the step times")
         .def_property_readonly(
-            "time_interval", [](const LocationReachSet &R) { return hybrid_sets(R.time_interval); },
+            "time_interval", [](const ReachSet<Set> &R) { return hybrid_sets(R.time_interval); },
             "The sets over the steps")
-        .def_readonly("time_point_times", &LocationReachSet::time_point_times,
+        .def_readonly("time_point_times", &ReachSet<Set>::time_point_times,
                       "The times [lower, upper] of the time-point sets")
-        .def_readonly("time_interval_times", &LocationReachSet::time_interval_times,
+        .def_readonly("time_interval_times", &ReachSet<Set>::time_interval_times,
                       "The times [lower, upper] of the time-interval sets");
     py::class_<HybridReachSet>(m, "HybridReachSet", "The branches of reach and its verdict.")
         .def_readonly("branches", &HybridReachSet::branches, "One per visit of a location")
@@ -240,8 +240,8 @@ void bind_hybrid(py::module_ &m) {
                     p.start_location = py::cast<int64_t>(start_location);
                 else
                     p.start_locations = py::cast<std::vector<int64_t>>(start_location);
-                const HybridSimulation r = HA.simulate(p);
-                return py::make_tuple(r.runs, values(r.locations));
+                const Trajectory r = HA.simulate(p);
+                return py::make_tuple(r, values(*r.locations()));
             },
             py::arg("initial_state"), py::arg("t_final"), py::arg("start_location") = 0,
             py::arg("t_start") = 0.0, py::arg("input") = py::none(), py::arg("time_step") = 0.01,

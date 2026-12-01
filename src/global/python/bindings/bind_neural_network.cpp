@@ -173,7 +173,7 @@ TimedSpecifications timed_specifications(const py::kwargs &kwargs) {
 
 /// The sets of a closed-loop reach as a dict.
 template <class S>
-py::dict closed_loop_dict(const ClosedLoopReach<S> &R) {
+py::dict closed_loop_dict(const ReachSet<S> &R) {
     // the sets and times as lists, the state of the run as flags
     py::dict out;
     out["time_interval"] = py::cast(R.time_interval);
@@ -825,11 +825,11 @@ void bind_neural_network(py::module_ &m) {
             "simulate",
             [](const NeurNetContrSys &sys, const py::object &x0, double t_final, double time_step,
                const py::object &u) {
-                const ClosedLoopTrajectories T = sys.simulate(
+                const Trajectory T = sys.simulate(
                     point_of(x0, "x0"),
                     u.is_none() ? std::nullopt : std::optional<Tensor>(point_of(u, "u")), t_final,
                     time_step);
-                return py::make_tuple(py::cast(T.time), stack_time(T.x));
+                return py::make_tuple(py::cast(T.t()), stack_time(T));
             },
             py::arg("x0"), py::arg("t_final"), py::arg("time_step"), py::arg("u") = py::none(),
             "The times and the states (steps + 1, N, n) of the runs from the rows x0 (N, n)")

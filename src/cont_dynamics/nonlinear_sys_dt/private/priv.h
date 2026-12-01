@@ -3,7 +3,7 @@
 // Not for callers of the class: post and reach use them.
 //
 // Syntax:
-//           DiscreteStep s = priv_lin_reach(sys, R, U, alg);
+//           auto [X, error] = priv_lin_reach(sys, R, U, alg);
 //
 // See also: nonlinear_sys_dt.h, reach.cpp
 
@@ -31,9 +31,9 @@ std::optional<Zonotope> priv_input_set(const NonlinearSysDT &sys, const Tensor &
 
 /// One step from R (CORA's linReach): linearized at the center of R and of U, plus the error of
 /// the tensor order, reduced to zonotope_order; the set and the error.
-DiscreteStep priv_lin_reach(const NonlinearSysDT &sys, const Zonotope &R,
-                            const std::optional<Zonotope> &U,
-                            const alg::DiscreteLinearization &alg);
+std::pair<Zonotope, Zonotope> priv_lin_reach(const NonlinearSysDT &sys, const Zonotope &R,
+                                             const std::optional<Zonotope> &U,
+                                             const alg::DiscreteLinearization &alg);
 
 /// The linearization error of the step map over Rdelta (relative to the center of R) and the
 /// centered input set U0 (CORA's priv_linError_mixed_noInt, tensor order 2, and

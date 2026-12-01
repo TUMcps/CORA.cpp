@@ -20,13 +20,6 @@
 
 /// The differential-algebraic systems: f(x, y, u) and g(x, y, u) as symbolic expressions.
 void bind_nonlin_das_sys(py::module_ &m) {
-    py::class_<DaeReachSet>(m, "DaeReachSet",
-                            "The reachable sets of a differential-algebraic system.")
-        .def_readonly("time_step", &DaeReachSet::time_step, "the step between the sets")
-        .def_readonly("time_interval", &DaeReachSet::time_interval, "the states over each step")
-        .def_readonly("time_point", &DaeReachSet::time_point, "the states at each step time")
-        .def_readonly("algebraic", &DaeReachSet::algebraic,
-                      "the algebraic variables over each step");
     py::class_<NonlinDASys>(m, "NonlinDASys",
                             "The system x' = f(x, y, u), 0 = g(x, y, u), index 1.")
         .def(py::init([](const py::function &f, const py::function &g, int64_t dim, int64_t inputs,
@@ -76,13 +69,13 @@ void bind_nonlin_das_sys(py::module_ &m) {
             [](const py::object &self, const py::args &args, const py::kwargs &kwargs) {
                 // the problem and the algorithm from the keywords
                 const NonlinDASys &sys = py::cast<const NonlinDASys &>(self);
-                return run_with_kwargs<DaeReachProblem, alg::DaeReach>(
+                return run_with_kwargs<ReachProblem<>, alg::DaeReach>(
                     self, "reach", args, kwargs, {},
-                    [&](const DaeReachProblem &p, const alg::DaeReach &a) {
+                    [&](const ReachProblem<> &p, const alg::DaeReach &a) {
                         return py::cast(sys.reach(p, a));
                     });
             },
-            "reach(initial_set=X0, input_set=U, u_trans=u (m, steps), y0_guess=y0, t_start=0, "
+            "reach(initial_set=X0, input_set=U, input=u (steps, m), y0_guess=y0, t_start=0, "
             "t_final=T, time_step=dt, taylor_terms=4, zonotope_order=50, error_order=3, "
             "max_error_x, max_error_y): the reachable sets")
         .def(
@@ -90,10 +83,13 @@ void bind_nonlin_das_sys(py::module_ &m) {
             [](const NonlinDASys &sys, const py::object &x0, const py::object &y_guess,
                double t_final, double time_step, const py::object &u, double max_step) {
                 // the Runge-Kutta samples of x and y
-                const DaeTrajectory T = sys.simulate(
+                const Trajectory T = sys.simulate(
                     point_of(x0, "x0"), point_of(y_guess, "y_guess"), point_of(u, "u"), t_final,
                     alg::RungeKutta4{.time_step = time_step, .max_step = max_step});
-                return py::make_tuple(matrix(T.x), matrix(T.y));
+                const auto flat = [&](const Tensor &a) {
+                    return matrix(a.reshape(Shape{a.shape()[2], a.shape()[3]}));
+                };
+                return py::make_tuple(flat(*T.x()), flat(*T.y()));
             },
             py::arg("x0"), py::arg("y_guess"), py::arg("t_final"), py::arg("time_step"),
             py::arg("u") = py::list(), py::arg("max_step") = 1e-3,

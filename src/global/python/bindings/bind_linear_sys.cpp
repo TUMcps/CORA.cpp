@@ -138,12 +138,12 @@ void bind_linear_sys(py::module_ &m) {
             "reach",
             [](const py::object &self, const py::args &args, const py::kwargs &kwargs) {
                 const LinearSys &sys = py::cast<const LinearSys &>(self);
-                return run_with_kwargs<ReachProblem, alg::LinearReach>(
+                return run_with_kwargs<ReachProblem<>, alg::LinearReach>(
                     self, "reach", args, kwargs, {},
-                    [&](const ReachProblem &p, const alg::LinearReach &a) {
+                    [&](const ReachProblem<> &p, const alg::LinearReach &a) {
                         return py::cast(sys.reach(p, a));
                     },
-                    [&](const ReachProblem &p) { sys.validate(p); });
+                    [&](const ReachProblem<> &p) { sys.validate(p); });
             },
             "reach(initial_set=X0, t_final=T, alg='standard', time_step=dt, taylor_terms=10, "
             "zonotope_order=50, input_set=U): the reachable sets; alg 'standard' or "
@@ -158,7 +158,7 @@ void bind_linear_sys(py::module_ &m) {
                 return run_with_kwargs<SimulationProblem, alg::LinearSimulate>(
                     self, "simulate", args, kwargs, {},
                     [&](const SimulationProblem &p, const alg::LinearSimulate &a) {
-                        return stack_time(sys.simulate(p, a));
+                        return stack_time(sys.simulate(p, a), p.initial_state);
                     });
             },
             "simulate(initial_state=x0 (..., N, n), t_final=T, time_step=dt, input=u (N, m) or "
@@ -335,9 +335,9 @@ void bind_linear_sys(py::module_ &m) {
                 const LinearSys &sys = py::cast<const LinearSys &>(self);
                 const std::vector<Specification> specs =
                     py::cast<std::vector<Specification>>(required(kwargs, "specs", "verify"));
-                return run_with_kwargs<ReachProblem, alg::LinearVerify>(
+                return run_with_kwargs<ReachProblem<>, alg::LinearVerify>(
                     self, "verify", args, kwargs, {"specs"},
-                    [&](const ReachProblem &p, const alg::LinearVerify &a) {
+                    [&](const ReachProblem<> &p, const alg::LinearVerify &a) {
                         return py::cast(sys.verify(p, specs, a));
                     });
             },

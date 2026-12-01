@@ -68,7 +68,7 @@ Tensor aux_limit(const std::vector<double> &limit, const Tensor &like, int64_t n
 DaeStep priv_dae_lin_reach(const NonlinDASys &sys, const Zonotope &R, const Tensor &y0,
                            const Tensor &error_x, const Tensor &error_y,
                            const std::optional<Zonotope> &U, const Tensor &u_trans,
-                           const std::optional<DaeDecomposition> &decomposition,
+                           const DaeDecomposition *decomposition,
                            const alg::DaeLinearization &alg) {
     const double dt = alg.time_step;
     const int eta = alg.taylor_terms;

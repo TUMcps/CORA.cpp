@@ -153,7 +153,7 @@ make_verify(const NonlinearSys &plant, const std::string &net, double dt, const 
     return [=](Rng &rng) {
         const NeurNetContrSys sys(plant, load_network(net), dt);
         if (cora::bench::env_flag("CORACPP_BENCHMARK_VERBOSE")) {
-            const ClosedLoopReach<S> R = sys.reach(X0, U, t_final, options);
+            const ReachSet<S> R = sys.reach(X0, U, t_final, options);
             for (std::size_t k = 0; k < R.time_point.size(); ++k) {
                 const Interval box = R.time_point[k].interval();
                 std::cerr << "  t = " << R.time[k] << ": inf";

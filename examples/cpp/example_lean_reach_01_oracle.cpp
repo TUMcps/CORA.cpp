@@ -54,7 +54,7 @@ int main() {
     const int taylor_terms = 8, zonotope_order = 10;
 
     // CORA.cpp's own result, in double without a rounding-error account
-    const ReachSet ref =
+    const ReachSet<> ref =
         LinearSys(A).reach({.initial_set = X0, .t_final = t_final},
                            alg::Standard{.time_step = time_step, .taylor_terms = taylor_terms});
     const Interval last = ref.time_point.back().interval();

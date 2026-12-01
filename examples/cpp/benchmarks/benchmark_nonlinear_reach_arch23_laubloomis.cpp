@@ -77,7 +77,7 @@ bool aux_run(const std::string &name) {
     std::size_t sets = 0;
     // W001 and W005: the adaptive linearization of the script
     if (name == "LALO20_W001" || name == "LALO20_W005") {
-        const ReachSet R =
+        const ReachSet<> R =
             sys.reach({.initial_set = aux_start(name == "LALO20_W001" ? 0.01 : 0.05),
                        .input_set = U,
                        .t_final = 20},
@@ -89,10 +89,10 @@ bool aux_run(const std::string &name) {
         limit = 5;
         const char *shorter = std::getenv("CORACPP_LALO20_W01_T_FINAL");
         shortened = shorter != nullptr;
-        const PolyReachSet R = sys.reach({.initial_set = PolyZonotope(aux_start(0.1)),
-                                          .input_set = U,
-                                          .t_final = shortened ? std::atof(shorter) : 20},
-                                         alg::PolynomializationAdaptive{});
+        const ReachSet<PolyZonotope> R = sys.reach({.initial_set = PolyZonotope(aux_start(0.1)),
+                                                    .input_set = U,
+                                                    .t_final = shortened ? std::atof(shorter) : 20},
+                                                   alg::PolynomializationAdaptive{});
         x4 = aux_x4(R);
         sets = R.time_interval.size();
     } else {

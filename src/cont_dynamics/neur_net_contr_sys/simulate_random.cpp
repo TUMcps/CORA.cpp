@@ -36,11 +36,9 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-ClosedLoopTrajectories NeurNetContrSys::simulate_random(const Zonotope &X0,
-                                                        const std::optional<Zonotope> &U,
-                                                        double t_final, double time_step,
-                                                        int64_t points, double fraction_vertices,
-                                                        Rng &rng) const {
+Trajectory NeurNetContrSys::simulate_random(const Zonotope &X0, const std::optional<Zonotope> &U,
+                                            double t_final, double time_step, int64_t points,
+                                            double fraction_vertices, Rng &rng) const {
     detail::Entry entry;
     CORA_CHECK(points >= 1 && fraction_vertices >= 0 && fraction_vertices <= 1, Error::wrong_value,
                [&] {

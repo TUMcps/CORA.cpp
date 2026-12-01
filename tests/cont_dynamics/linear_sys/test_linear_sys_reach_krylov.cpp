@@ -62,7 +62,8 @@ void flow_in_one_dimension() {
     const LinearSys sys(Tensor({{-1.0}}), Tensor({{0.0}}));
     const Zonotope R0(Tensor({1.0}), Tensor({{0.5}}));
     const double dt = 0.1;
-    const ReachSet R = sys.reach({.initial_set = R0, .t_final = 1.0}, alg::Krylov{.time_step = dt});
+    const ReachSet<> R =
+        sys.reach({.initial_set = R0, .t_final = 1.0}, alg::Krylov{.time_step = dt});
     check(R.time_point.size() == 11 && R.time_interval.size() == 10, "krylov: 10 steps");
     for (size_t k = 0; k < R.time_point.size(); ++k) {
         const double e = std::exp(-double(k) * dt);
@@ -82,11 +83,12 @@ void flow_in_one_dimension() {
 void callback_receives_the_time_intervals() {
     const LinearSys sys(heat_grid(3), Tensor::zeros({27, 1}), Tensor::eye(27));
     const Zonotope R0(Tensor::ones({27}), Tensor::eye(27) * 0.1);
-    const ReachProblem problem{.initial_set = R0, .t_final = 0.3};
+    const ReachProblem<> problem{.initial_set = R0, .t_final = 0.3};
     const alg::Krylov krylov{.time_step = 0.1, .zonotope_order = 2};
-    const ReachSet kept = sys.reach(problem, krylov);
+    const ReachSet<> kept = sys.reach(problem, krylov);
     std::vector<Zonotope> seen;
-    const ReachSet none = sys.reach(problem, krylov, [&](const Zonotope &Z) { seen.push_back(Z); });
+    const ReachSet<> none =
+        sys.reach(problem, krylov, [&](const Zonotope &Z) { seen.push_back(Z); });
     check(none.time_interval.empty() && none.time_point.empty(), "krylov callback: nothing stored");
     check(seen.size() == kept.time_interval.size(), "krylov callback: one set per step");
     for (size_t k = 0; k < seen.size(); ++k) {
@@ -110,9 +112,9 @@ void agrees_with_standard() {
     const Tensor B = Tensor::zeros({n, 1});
     const LinearSys sparse(A, B, tensor_of(C)), dense(A.dense(), B, tensor_of(C));
     const alg::Krylov krylov{.time_step = 0.05, .zonotope_order = 200};
-    const ReachSet Rk = sparse.reach({.initial_set = R0, .t_final = 1.0}, krylov);
-    const ReachSet Rd = dense.reach({.initial_set = R0, .t_final = 1.0}, krylov);
-    const ReachSet Rs = dense.output_set(
+    const ReachSet<> Rk = sparse.reach({.initial_set = R0, .t_final = 1.0}, krylov);
+    const ReachSet<> Rd = dense.reach({.initial_set = R0, .t_final = 1.0}, krylov);
+    const ReachSet<> Rs = dense.output_set(
         dense.reach({.initial_set = R0, .t_final = 1.0}, alg::Standard{.time_step = 0.05}));
     // the largest gap to the standard algorithm, and between the sparse and the dense A
     double worst = 0, same = 0;
@@ -143,8 +145,8 @@ void encloses_trajectories() {
     const Zonotope U(Tensor({0.7}), Tensor::zeros({0, 1}));
     const double dt = 0.1;
     const LinearSys sys(S, tensor_of(B), tensor_of(C));
-    const ReachSet R = sys.reach({.initial_set = R0, .input_set = U, .t_final = 1.0},
-                                 alg::Krylov{.time_step = dt});
+    const ReachSet<> R = sys.reach({.initial_set = R0, .input_set = U, .t_final = 1.0},
+                                   alg::Krylov{.time_step = dt});
     const Eigen::MatrixXd c0 = host_matrix(R0.center().data(), n, 1),
                           g0 = host_matrix(R0.generators().matrix_transpose().data(), n, 2);
     // the flow of the integrator system [A B u; 0 0] carries the constant input
@@ -181,7 +183,7 @@ void restarted_windows_enclose_trajectories() {
     const Zonotope R0 = Zonotope::generate_random(rng, n, std::nullopt, 2);
     const double dt = 0.5, t_final = 20.0;
     const LinearSys sys(tensor_of(A), Tensor::zeros({n, 1}));
-    const ReachSet R =
+    const ReachSet<> R =
         sys.reach({.initial_set = R0, .t_final = t_final},
                   alg::Krylov{.time_step = dt, .krylov_error = 1e-8, .krylov_step = 5});
     const Eigen::MatrixXd c0 = host_matrix(R0.center().data(), n, 1),
@@ -206,7 +208,7 @@ void restarted_windows_enclose_trajectories() {
 void checks_and_their_switch() {
     const LinearSys sys(heat_grid(2), Tensor::zeros({8, 1}));
     const Zonotope R0(Tensor::ones({8}), Tensor::zeros({0, 8}));
-    const ReachProblem problem{.initial_set = R0, .t_final = 0.2};
+    const ReachProblem<> problem{.initial_set = R0, .t_final = 0.2};
     // the options: a time step, a positive step of the order, a nonnegative error
     check(test::raises([&] { sys.reach(problem, alg::Krylov{}); }, Error::wrong_value),
           "krylov: no time step");

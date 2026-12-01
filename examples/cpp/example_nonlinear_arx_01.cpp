@@ -78,17 +78,17 @@ int main(int argc, char **argv) {
 
     const Zonotope Y0(Tensor({0.5, -0.2}), Tensor::eye(2) * 0.05);
     const Zonotope U(Tensor::zeros({1}), Tensor::eye(1) * 0.1);
-    const DiscreteProblem problem{.initial_set = Y0, .input_set = U, .t_final = 1.0};
-    const ReachSetDT R = opt.reach(problem, alg::DiscreteLinearization{});
-    std::cout << "the last output set: radius " << R.outputs.back().generators().abs().sum().item()
-              << "\n";
+    const ReachProblem<> problem{.initial_set = Y0, .input_set = U, .t_final = 1.0};
+    const ReachSet<> R = opt.reach(problem, alg::DiscreteLinearization{});
+    std::cout << "the last output set: radius "
+              << R.time_point.back().generators().abs().sum().item() << "\n";
     // runs of the true model from the initial set under inputs from U
     const Tensor ys = *truth
                            .simulate(Y0.rand_point(samples, rng).reshape(Shape{samples, 2, 1}), 1.0,
                                      U.rand_point(samples * 11, rng).reshape(Shape{samples, 11, 1}))
                            .y();
     const Tensor last = ys.slice(2, 10, 11).reshape(Shape{samples, 1});
-    const Tensor inside = R.outputs.back().contains(last, "exact", 1e-6).tensor();
+    const Tensor inside = R.time_point.back().contains(last, "exact", 1e-6).tensor();
     std::cout << "runs of the true model in the last set: " << inside.sum().item() << " of "
               << samples << "\n";
 

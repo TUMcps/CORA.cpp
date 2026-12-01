@@ -219,7 +219,7 @@ bool aux_run(const std::string &name) {
     std::vector<std::vector<Zonotope>> R;
     for (std::size_t i = 0; i < c.u.size(); ++i) {
         const double T = c.t[i + 1] - c.t[i];
-        const ReachSet Ri =
+        const ReachSet<> Ri =
             aux_controlled_car(c.K[i], c.u[i])
                 .reach({.initial_set = X, .input_set = U, .t_final = T},
                        alg::Linearization{.time_step = T / 20,

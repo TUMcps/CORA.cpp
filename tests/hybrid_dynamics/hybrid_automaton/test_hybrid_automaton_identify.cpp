@@ -50,13 +50,13 @@ double aux_error(const HybridAutomaton &HA, const Tensor &x, const std::optional
         std::optional<Tensor> um;
         if (u) um = u->slice(0, m, m + 1).squeeze(0);
         const int64_t l = HA.best_initial_location(run, dt, um);
-        const HybridSimulation s =
+        const Trajectory s =
             HA.simulate({.initial_state = run.slice(0, 0, 1).squeeze(0),
                          .start_location = l,
                          .t_final = seconds,
                          .input = um ? std::optional<Tensor>(um->slice(0, 0, K - 1)) : std::nullopt,
                          .time_step = dt});
-        const Tensor diff = s.runs.x()->reshape(Shape{K, x.shape()[2]}) - run.slice(0, 0, K);
+        const Tensor diff = s.x()->reshape(Shape{K, x.shape()[2]}) - run.slice(0, 0, K);
         total += diff.square().sum(1).sqrt().sum().item();
     }
     return total / double(M * K);
@@ -102,12 +102,12 @@ void finds_the_room_heating(const std::string &b) {
         const double a = x0[std::size_t(2 * m)], c = x0[std::size_t(2 * m + 1)];
         const int64_t start = (a < 21 ? 0 : 1) + (c < 21 ? 0 : 2);
         const Tensor um = (Tensor::ones({600, 1}) * u[std::size_t(m)]);
-        const HybridSimulation s = truth.simulate({.initial_state = test::vec({a, c}),
-                                                   .start_location = start,
-                                                   .t_final = 6,
-                                                   .input = um,
-                                                   .time_step = 0.01});
-        xs.push_back(s.runs.x()->reshape(Shape{601, 2}));
+        const Trajectory s = truth.simulate({.initial_state = test::vec({a, c}),
+                                             .start_location = start,
+                                             .t_final = 6,
+                                             .input = um,
+                                             .time_step = 0.01});
+        xs.push_back(s.x()->reshape(Shape{601, 2}));
         us.push_back(um);
     }
     const Tensor x = Tensor::stack(xs, 0), uu = Tensor::stack(us, 0);
@@ -133,19 +133,19 @@ void the_best_initial_location(const std::string &b) {
     // in the hysteresis band both "on" and "off" hold the start; the run of "off" falls
     const HybridAutomaton HA = test::hybrid::room_heating();
     const Tensor u = (Tensor::ones({100, 1}) * 10.0);
-    const HybridSimulation s = HA.simulate({.initial_state = test::vec({20.5, 20.5}),
-                                            .start_location = 3,
-                                            .t_final = 1,
-                                            .input = u,
-                                            .time_step = 0.01});
-    const Tensor run = s.runs.x()->reshape(Shape{101, 2});
+    const Trajectory s = HA.simulate({.initial_state = test::vec({20.5, 20.5}),
+                                      .start_location = 3,
+                                      .t_final = 1,
+                                      .input = u,
+                                      .time_step = 0.01});
+    const Tensor run = s.x()->reshape(Shape{101, 2});
     check(HA.best_initial_location(run, 0.01, u) == 3, b + ": off");
-    const HybridSimulation t = HA.simulate({.initial_state = test::vec({20.5, 20.5}),
-                                            .start_location = 0,
-                                            .t_final = 1,
-                                            .input = u,
-                                            .time_step = 0.01});
-    check(HA.best_initial_location(t.runs.x()->reshape(Shape{101, 2}), 0.01, u) == 0, b + ": on");
+    const Trajectory t = HA.simulate({.initial_state = test::vec({20.5, 20.5}),
+                                      .start_location = 0,
+                                      .t_final = 1,
+                                      .input = u,
+                                      .time_step = 0.01});
+    check(HA.best_initial_location(t.x()->reshape(Shape{101, 2}), 0.01, u) == 0, b + ": on");
 }
 
 /// Wrong data are refused.

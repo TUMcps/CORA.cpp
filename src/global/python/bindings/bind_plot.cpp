@@ -178,7 +178,7 @@ void bind_plot(py::module_ &m) {
             "Draws a set, projected onto the one, two or three dimensions dims")
         .def(
             "plot",
-            [](Figure &fig, const ReachSet &R, const std::vector<int64_t> &dims,
+            [](Figure &fig, const ReachSet<> &R, const std::vector<int64_t> &dims,
                const py::kwargs &kwargs) { plot(fig, R, dims, options_of(kwargs)); },
             py::arg("obj"), py::arg("dims"), "Draws the reachable sets, projected onto dims")
         .def(
@@ -202,7 +202,7 @@ void bind_plot(py::module_ &m) {
             py::arg("obj"), py::arg("dims"), "Draws points (N, n) or simulations (steps, N, n)")
         .def(
             "plot_over_time",
-            [](Figure &fig, const ReachSet &R, int64_t dim, const py::kwargs &kwargs) {
+            [](Figure &fig, const ReachSet<> &R, int64_t dim, const py::kwargs &kwargs) {
                 plot_over_time(fig, R, dim, options_of(kwargs));
             },
             py::arg("obj"), py::arg("dim"), "Draws a dimension of a reachable set over time")

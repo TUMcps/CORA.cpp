@@ -83,16 +83,17 @@ int main(int argc, char **argv) {
 
     // the first p outputs of a run known to 0.01, inputs in [-1, 1]
     const Tensor first = y.slice(0, 0, 1).reshape(Shape{K, 1}).slice(0, 0, p).reshape(Shape{p});
-    const DiscreteProblem problem{.initial_set = Zonotope(first, Tensor::eye(p) * 0.01),
-                                  .input_set = Zonotope(Tensor::zeros({1}), Tensor::eye(1)),
-                                  .t_final = double(K - 1) * 0.1};
-    const ReachSetDT R = opt.reach(problem);
-    std::cout << "the last output set has " << R.outputs.back().nr_generators()
-              << " generators, radius " << R.outputs.back().generators().abs().sum().item() << "\n";
+    const ReachProblem<> problem{.initial_set = Zonotope(first, Tensor::eye(p) * 0.01),
+                                 .input_set = Zonotope(Tensor::zeros({1}), Tensor::eye(1)),
+                                 .t_final = double(K - 1) * 0.1};
+    const ReachSet<> R = opt.reach(problem);
+    std::cout << "the last output set has " << R.time_point.back().nr_generators()
+              << " generators, radius " << R.time_point.back().generators().abs().sum().item()
+              << "\n";
     // the measured outputs of the first run lie in the sets
     int64_t inside = 0;
     for (int64_t k = 0; k < K; ++k)
-        inside += R.outputs[std::size_t(k)]
+        inside += R.time_point[std::size_t(k)]
                           .contains(y.slice(0, 0, 1).reshape(Shape{K, 1}).slice(0, k, k + 1),
                                     "exact", 1e-6)
                           .all()

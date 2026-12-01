@@ -53,7 +53,7 @@ namespace {
 
 /// Corollary 1 of [1]: x(1) - (A x(0) + B u(0) + c) in E W and y(0) - (C x(0) + D u(0) + k) in F V.
 ConformCheck aux_infinite_horizon(const LinearSysDT &sys, const Trajectory &suite,
-                                  const DiscreteProblem &problem, Tol tol) {
+                                  const ReachProblem<> &problem, Tol tol) {
     if (!suite.x() || suite.x()->shape()[2] < 2 || !suite.y())
         CORA_FAIL(Error::wrong_value, "isconform: an infinite horizon needs the measured states "
                                       "at two time points and the outputs");
@@ -97,7 +97,7 @@ ConformCheck aux_infinite_horizon(const LinearSysDT &sys, const Trajectory &suit
 
 // ===========================================  MAIN  =========================================== //
 
-ConformCheck LinearSysDT::isconform(const Trajectory &test_suite, const DiscreteProblem &problem,
+ConformCheck LinearSysDT::isconform(const Trajectory &test_suite, const ReachProblem<> &problem,
                                     Tol tol) const {
     detail::Entry entry;
     if (std::isinf(problem.t_final)) return aux_infinite_horizon(*this, test_suite, problem, tol);

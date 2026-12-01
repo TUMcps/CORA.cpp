@@ -57,8 +57,8 @@ int main() {
 
     // the model: the pendulum linearized at the origin
     const LinearSys model(Tensor({{0.0, 1.0}, {-1.0, -0.2}}));
-    const ReachSet R = model.reach({.initial_set = X0, .t_final = t_final},
-                                   alg::Standard{.time_step = time_step, .taylor_terms = 6});
+    const ReachSet<> R = model.reach({.initial_set = X0, .t_final = t_final},
+                                     alg::Standard{.time_step = time_step, .taylor_terms = 6});
 
 
     // Conformal Prediction --------------------------------------------------------------------
@@ -67,8 +67,10 @@ int main() {
     const auto measure = [&](int64_t count, uint64_t seed) {
         cora::Rng rng(seed);
         std::vector<Tensor> trajectories =
-            pendulum.simulate({.initial_state = X0.rand_point(count, rng), .t_final = t_final},
-                              alg::RungeKutta4{.time_step = time_step});
+            pendulum
+                .simulate({.initial_state = X0.rand_point(count, rng), .t_final = t_final},
+                          alg::RungeKutta4{.time_step = time_step})
+                .points();
         std::vector<double> jitter(2 * count);
         for (Tensor &x : trajectories) {
             rng.normal(jitter.data(), jitter.size(), noise);

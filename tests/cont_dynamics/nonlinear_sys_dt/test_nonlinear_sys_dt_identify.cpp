@@ -54,11 +54,10 @@ Trajectory aux_runs(const NonlinearSysDT &sys, Rng &rng, double noise, int64_t M
         for (int64_t k = 0; k + 1 < K; ++k) signal.push_back(u->slice(1, k, k + 1).squeeze(1));
     }
     // the runs, and the noise on the measured states
-    DiscreteSimulationProblem problem{x0, std::nullopt, std::nullopt,
-                                      double(K - 1) * sys.time_step()};
+    SimulationProblem problem{.initial_state = x0, .t_final = double(K - 1) * sys.time_step()};
     if (m > 0) problem.input_signal = signal;
-    const DiscreteTrajectory run = sys.simulate(problem);
-    Tensor x = Tensor::stack(run.x, 1).expand_dims(1);
+    const Trajectory run = sys.simulate(problem);
+    Tensor x = *run.x();
     if (noise > 0)
         x = x + Zonotope(Tensor::zeros({n}), Tensor::eye(n) * noise)
                     .rand_point(M * K, rng)
@@ -121,9 +120,10 @@ void the_fit_is_no_worse(const std::string &b) {
         std::vector<Tensor> signal;
         signal.reserve(19);
         for (int64_t k = 0; k < 19; ++k) signal.push_back(T.u()->slice(1, k, k + 1).squeeze(1));
-        const DiscreteTrajectory run =
-            sys.simulate({T.initial_state(), std::nullopt, signal, 19 * sys.time_step()});
-        return (Tensor::stack(run.x, 1).expand_dims(1) - *T.x()).square().sum().item();
+        const Trajectory run = sys.simulate({.initial_state = T.initial_state(),
+                                             .t_final = 19 * sys.time_step(),
+                                             .input_signal = signal});
+        return (*run.x() - *T.x()).square().sum().item();
     };
     const IdentifyBasis quad{.kind = "quad"};
     const NonlinearSysDT dmd = NonlinearSysDT::identify(T, alg::Dmd{}, quad);

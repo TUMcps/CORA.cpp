@@ -75,11 +75,11 @@ int main(int argc, char **argv) {
         std::vector<Tensor> signal;
         signal.reserve(std::size_t(K));
         for (int64_t k = 0; k < K; ++k) signal.push_back(us.slice(1, k, k + 1).squeeze(1));
-        const DiscreteTrajectory run = sys.simulate({.initial_state = xs,
-                                                     .input_signal = signal,
-                                                     .t_final = double(K - 1) * dt,
-                                                     .with_output = true});
-        samples.push_back(Tensor::stack(run.y, 1)); // (M, K, 2)
+        const Trajectory run = sys.simulate({.initial_state = xs,
+                                             .t_final = double(K - 1) * dt,
+                                             .input_signal = signal,
+                                             .with_output = true});
+        samples.push_back(run.y()->squeeze(1)); // (M, K, 2)
     }
     // test cases 3 and 11 corrupted: an offset on every measurement
     std::vector<double> offset(static_cast<std::size_t>(M * 2), 0.0);
@@ -94,7 +94,7 @@ int main(int argc, char **argv) {
     // Conformance Synthesis -------------------------------------------------------------------
 
     // the estimate: unit boxes of the initial states and the input
-    DiscreteProblem estimate;
+    ReachProblem<> estimate;
     estimate.initial_set = Zonotope(Tensor::zeros({2}), Tensor::eye(2));
     estimate.input_set = Zonotope(Tensor::zeros({1}), Tensor::eye(1));
     const auto run = [&](const std::string &what, const alg::ConformWhite &options) {

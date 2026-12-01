@@ -44,9 +44,9 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-ReachSet priv_reach_wrappingfree(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
-                                 int steps) {
-    ReachSet R;
+ReachSet<> priv_reach_wrappingfree(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
+                                   int steps) {
+    ReachSet<> R;
     const Zonotope R0 = X0.linear_combination(X0.linear_map(e_adt)).plus(X0.linear_map(F));
 
     Tensor e_akdt = e_adt.eye_like(); // e^{A k dt}, starting at k = 0
@@ -58,9 +58,9 @@ ReachSet priv_reach_wrappingfree(const Zonotope &X0, const Tensor &e_adt, const 
     return R;
 }
 
-ReachSet priv_reach_wrappingfree(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
-                                 const InputSolution &in, int steps) {
-    ReachSet R;
+ReachSet<> priv_reach_wrappingfree(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
+                                   const InputSolution &in, int steps) {
+    ReachSet<> R;
     const Zonotope X =
         X0.linear_map(e_adt.eye_like()); // the identity map broadcasts a batch of sets
     if (steps < 1) return {{}, {X}};

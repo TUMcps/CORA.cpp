@@ -131,24 +131,25 @@ ClosedLoopVerdict aux_docking_run(Rng &rng, bool polygon) {
     out.simulations = 20;
     if (const char *env = std::getenv("CORACPP_AINNCS_POINTS")) out.simulations = std::atoi(env);
     // the random runs, the constraint at every sample
-    const ClosedLoopTrajectories traj = sys.simulate_random(
-        X0.zonotope(), std::nullopt, 40.0, options.plant.time_step, out.simulations, 0.5, rng);
+    const Trajectory traj = sys.simulate_random(X0.zonotope(), std::nullopt, 40.0,
+                                                options.plant.time_step, out.simulations, 0.5, rng);
     // the smallest margin of the constraint over the samples is printed in verbose mode
     const bool verbose = cora::bench::env_flag("CORACPP_BENCHMARK_VERBOSE");
     double worst = 1e9, worst_time = 0;
-    for (std::size_t k = 0; k < traj.x.size(); ++k) {
-        const std::vector<double> x = traj.x[k].data();
-        const std::size_t N = std::size_t(traj.x[k].shape()[0]); // rows (N, 4)
+    for (std::size_t k = 0; k < std::size_t(traj.num_steps()); ++k) {
+        const Tensor points = traj.points_at(int64_t(k)); // rows (N, 4)
+        const std::vector<double> x = points.data();
+        const std::size_t N = std::size_t(points.shape()[0]);
         for (std::size_t j = 0; j < N; ++j) {
             if (verbose) {
                 const double margin = 0.2 + 2 * n * std::hypot(x[4 * j], x[4 * j + 1]) -
                                       std::hypot(x[4 * j + 2], x[4 * j + 3]);
-                if (margin < worst) worst = margin, worst_time = traj.time[k];
+                if (margin < worst) worst = margin, worst_time = traj.t()[k];
             }
             // a sample outside the constraint is a violation
             if (!aux_docking_point_safe({x[4 * j], x[4 * j + 1], x[4 * j + 2], x[4 * j + 3]}, n)) {
                 out.verdict = Verdict::falsified;
-                out.violation_time = traj.time[k];
+                out.violation_time = traj.t()[k];
                 return out;
             }
         }
@@ -171,7 +172,7 @@ ClosedLoopVerdict aux_docking_run(Rng &rng, bool polygon) {
         return out;
     }
     // the reach, and the check of the sets over the steps
-    const ClosedLoopReach<PolyZonotope> R = sys.reach(X0, std::nullopt, 40.0, options);
+    const ReachSet<PolyZonotope> R = sys.reach(X0, std::nullopt, 40.0, options);
     out.time_reached = R.time.back();
     out.exploded = R.exploded;
     out.verdict = Verdict::verified;

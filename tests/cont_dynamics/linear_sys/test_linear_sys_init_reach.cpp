@@ -28,7 +28,7 @@ const alg::WrappingFree kWrappingFree{.time_step = kStep, .taylor_terms = kTerms
 /// Without an input the first step is the enclosure of reach: the same boxes.
 void the_first_step_is_that_of_reach(const std::string &b) {
     const LinearSys sys(diagonal());
-    const ReachSet R = sys.reach({.initial_set = initial_set(), .t_final = kStep}, kStandard);
+    const ReachSet<> R = sys.reach({.initial_set = initial_set(), .t_final = kStep}, kStandard);
     for (const alg::LinearReach &a :
          {alg::LinearReach(kStandard), alg::LinearReach(kWrappingFree)}) {
         const ReachStep s = sys.init_reach(initial_set(), std::nullopt, std::nullopt, a);

@@ -158,9 +158,10 @@ dimensions first:
   axis never broadcasts;
 - the scalar results (volume, norms, `ball_radius`, distances, support values) have the batch
   shape (...);
-- `simulate` (initial states and inputs as rows, the trajectories (..., N, n)), the constant
+- `simulate` (initial states and inputs as rows; the `Trajectory` of one run per start point, whose
+  `points_at(k)` are the points (N, n) at time k), the constant
   input u of a reach step, the expansion points of `linearize` and the dynamics at points are in
-  this layout, and so are the problem fields (`u_trans`, `y0_guess`, `v_gen`), the constant c of a
+  this layout, and so are the problem fields (`input`, `y0_guess`, `v_gen`), the constant c of a
   `LinParamSys`, a `LinearReset` and a `Location`, and `LinearReset::evaluate`; no public API takes
   columns (n, 1). A matrix argument (B, A, the matrix of a Kronecker product) is a matrix
   (rows, cols), and a vector is refused for it (`matrix_of` in Python);

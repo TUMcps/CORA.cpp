@@ -35,7 +35,7 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-ConformSuite priv_arx_conform_suite(const Trajectory &suite, const DiscreteProblem &problem,
+ConformSuite priv_arx_conform_suite(const Trajectory &suite, const ReachProblem<> &problem,
                                     int64_t p, int64_t q, int64_t m, double time_step,
                                     const Tensor &like, const char *op) {
     const std::string name = op;

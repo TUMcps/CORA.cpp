@@ -33,6 +33,7 @@
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/global/expr.h"
 
@@ -102,23 +103,6 @@ struct PolyNonlinearStep {
     Tensor error;
 };
 
-/// What reach is asked with a polynomial zonotope as the initial set (CORA's params with R0 a
-/// polyZonotope).
-struct PolyReachProblem {
-    std::optional<PolyZonotope> initial_set = std::nullopt; ///< the initial set X0, required
-    std::optional<Zonotope> input_set = std::nullopt;       ///< the input set U; none: no input
-    double t_final = 0;                                     ///< the time horizon, positive
-};
-
-/// The reachable sets of PolyReachProblem: time_interval[k] encloses the states over
-/// [k*time_step, (k+1)*time_step], time_point[k] those at k*time_step.
-struct PolyReachSet {
-    std::vector<PolyZonotope> time_interval, time_point;
-    double time_step = 0;     ///< the fixed step size; 0 for an adaptive algorithm
-    std::vector<double> time; ///< the times of the time_point sets (the adaptive algorithms only)
-};
-
-
 // The System --------------------------------------------------------------------------------------
 
 class NonlinearSys {
@@ -179,7 +163,7 @@ class NonlinearSys {
                          double time_step) const;
 
     /// The reachable sets from problem.initial_set with the input set problem.input_set.
-    ReachSet reach(const ReachProblem &problem, const alg::NonlinearReach &alg) const;
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::NonlinearReach &alg) const;
 
     /// The first step of reach from R0 (CORA's initReach); post continues from it.
     NonlinearStep init_reach(const Zonotope &R0, const std::optional<Zonotope> &U,
@@ -192,13 +176,14 @@ class NonlinearSys {
     /// The reachable sets from a polynomial zonotope with alg "poly" (CORA's reach with R0 a
     /// polyZonotope): tensor order 3, the Hessian at the expansion point as a polynomial zonotope;
     /// or with alg "lin", which keeps the dependency through the linear part only.
-    PolyReachSet reach(const PolyReachProblem &problem, const alg::PolyNonlinearReach &alg) const;
+    ReachSet<PolyZonotope> reach(const ReachProblem<PolyZonotope> &problem,
+                                 const alg::PolyNonlinearReach &alg) const;
 
     /// The same with CORA's alg "poly-adaptive" (CORALean's repaired version): the step size and
     /// the horizon are tuned from the abstraction error, the sets of the steps have the step times
     /// in `time`.
-    PolyReachSet reach(const PolyReachProblem &problem,
-                       const alg::PolynomializationAdaptive &alg) const;
+    ReachSet<PolyZonotope> reach(const ReachProblem<PolyZonotope> &problem,
+                                 const alg::PolynomializationAdaptive &alg) const;
 
     /// The first step of that reach (CORA's initReach); post continues from it.
     PolyNonlinearStep init_reach(const PolyZonotope &R0, const std::optional<Zonotope> &U,
@@ -219,17 +204,19 @@ class NonlinearSys {
                               double time_step) const;
 
     /// Trajectories from the points initial_state (N, n) at the times k*time_step, k = 0..steps,
-    /// each (N, n), with the constant input `input` (N, m) or (m).
-    std::vector<Tensor> simulate(const SimulationProblem &problem,
-                                 const alg::NonlinearSimulate &alg) const;
+    /// with the constant input `input` (N, m) or (m); one trajectory per start point.
+    Trajectory simulate(const SimulationProblem &problem, const alg::NonlinearSimulate &alg) const;
 
     /// simulate from `points` random points of initial_set (any set), each with a constant random
     /// input of input_set; rng makes them repeatable.
-    std::vector<Tensor> simulate_random(const RandomSimulationProblem &problem,
-                                        const alg::NonlinearSimulate &alg, int64_t points,
-                                        Rng &rng) const;
+    Trajectory simulate_random(const RandomSimulationProblem &problem,
+                               const alg::NonlinearSimulate &alg, int64_t points, Rng &rng) const;
 
   private:
+    /// The points of simulate per time point, each (N, n).
+    std::vector<Tensor> simulate_points(const SimulationProblem &problem,
+                                        const alg::NonlinearSimulate &alg) const;
+
     /// dynamics on the columns of CORA: x (n, N) and u (m, N) or (m, 1), giving (n, N).
     Tensor dynamics_columns(const Tensor &x, const std::optional<Tensor> &u) const;
 

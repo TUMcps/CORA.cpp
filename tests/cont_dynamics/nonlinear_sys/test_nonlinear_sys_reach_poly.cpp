@@ -50,7 +50,8 @@ alg::Polynomialization options(double dt) {
 }
 
 /// How often a trajectory point lies outside the box of the set over its step.
-int outside(const PolyReachSet &R, const std::vector<Tensor> &x, double dt, double sim_dt) {
+int outside(const ReachSet<PolyZonotope> &R, const std::vector<Tensor> &x, double dt,
+            double sim_dt) {
     int count = 0;
     for (std::size_t k = 0; k < x.size(); ++k) {
         const auto step =
@@ -76,13 +77,13 @@ void a_linear_system_stays_close(const std::string &b) {
         },
         2, 1);
     const Zonotope X0(Tensor({1.0, 0.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
-    const PolyReachSet R = sys.reach(
+    const ReachSet<PolyZonotope> R = sys.reach(
         {.initial_set = PolyZonotope(X0), .t_final = 1.0},
         alg::PolyNonlinearReach{alg::Polynomialization{
             .time_step = 0.05, .taylor_terms = 8, .error_order = 5, .intermediate_order = 10}});
-    const ReachSet lin = LinearSys(Tensor({{-0.1, 1.0}, {-1.0, -0.1}}))
-                             .reach({.initial_set = X0, .t_final = 1.0},
-                                    alg::Standard{.time_step = 0.05, .taylor_terms = 8});
+    const ReachSet<> lin = LinearSys(Tensor({{-0.1, 1.0}, {-1.0, -0.1}}))
+                               .reach({.initial_set = X0, .t_final = 1.0},
+                                      alg::Standard{.time_step = 0.05, .taylor_terms = 8});
     check(R.time_interval.size() == 20 && R.time_point.size() == 21, b + ": 20 steps");
     const std::vector<double> a = R.time_point.back().interval().sup().data();
     const std::vector<double> c = lin.time_point.back().interval().sup().data();
@@ -95,14 +96,16 @@ void simulations_stay_in_the_enclosures(const std::string &b) {
     const double dt = 0.01, sim_dt = 0.002;
     const NonlinearSys sys = van_der_pol();
     const Zonotope U(Tensor({0.0}), Tensor({{0.1}}));
-    const PolyReachSet R = sys.reach({.initial_set = start(), .input_set = U, .t_final = 1.5},
-                                     alg::PolyNonlinearReach{options(dt)});
+    const ReachSet<PolyZonotope> R =
+        sys.reach({.initial_set = start(), .input_set = U, .t_final = 1.5},
+                  alg::PolyNonlinearReach{options(dt)});
     cora::Rng rng(1);
     const Tensor x0 = start().rand_point(25, rng); // rows (N, n)
     for (const double u : {-0.1, 0.0, 0.1}) {
         const std::vector<Tensor> x =
             sys.simulate({.initial_state = x0, .input = test::vec({u}), .t_final = 1.5},
-                         alg::RungeKutta4{.time_step = sim_dt});
+                         alg::RungeKutta4{.time_step = sim_dt})
+                .points();
         check(outside(R, x, dt, sim_dt) == 0,
               b + ": points left the enclosure, input " + std::to_string(u));
     }

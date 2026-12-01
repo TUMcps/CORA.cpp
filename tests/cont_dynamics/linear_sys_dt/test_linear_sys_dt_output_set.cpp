@@ -30,7 +30,7 @@ void by_hand(const std::string &b) {
                           Tensor({{1.0, 1.0}}), Tensor({{2.0}}), test::vec({0.5}), std::nullopt,
                           Tensor({{1.0}}), 0.1);
     const Zonotope R(test::vec({0.0, 0.0}), Tensor::eye(2));
-    DiscreteProblem P;
+    ReachProblem<> P;
     P.input_set = Zonotope(test::vec({0.0}), Tensor({{0.1}}));
     P.noise_set = Zonotope(test::vec({0.0}), Tensor({{0.05}}));
     P.input = Tensor({{1.0}, {3.0}});
@@ -42,7 +42,7 @@ void by_hand(const std::string &b) {
           b + ": k = 1");
     // the identity output keeps the set
     const LinearSysDT plain(Tensor::eye(2), 0.1);
-    check(test::close(plain.output_set(R, DiscreteProblem{}).generators(), R.generators(), 0),
+    check(test::close(plain.output_set(R, ReachProblem<>{}).generators(), R.generators(), 0),
           b + ": y = x");
     check(test::raises([&] { sys.output_set(Zonotope(test::vec({0.0}), Tensor({{1.0}})), P); },
                        Error::dimension_mismatch),

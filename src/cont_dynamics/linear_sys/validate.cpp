@@ -30,8 +30,9 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-void LinearSys::validate(const ReachProblem &problem) const {
+void LinearSys::validate(const ReachProblem<> &problem) const {
     detail::Validation entry;
+    if (entry.check()) reject_unused("reach", problem, Uses::nothing);
     // the initial set of the system's dimension and a positive, finite horizon
     CORA_CHECK(problem.initial_set.has_value(), Error::wrong_value,
                [] { return std::string("reach: the problem needs an initial_set"); });

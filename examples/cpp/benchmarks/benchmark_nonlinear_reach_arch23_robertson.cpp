@@ -60,7 +60,7 @@ NonlinearSys aux_robertson(double beta, double gamma) {
 }
 
 /// The first step sizes, the first and last boxes and the step sizes, to compare with MATLAB.
-void aux_print_details(const ReachSet &R) {
+void aux_print_details(const ReachSet<> &R) {
     std::cerr.precision(17);
     std::cerr << "    first steps:";
     for (std::size_t k = 0; k < 4 && k + 1 < R.time.size(); ++k)
@@ -97,7 +97,7 @@ bool aux_run(const std::string &name) {
     const auto start = std::chrono::steady_clock::now();
     alg::LinearizationAdaptive alg = c->alg;
     alg.linear_step = cora::bench::linear_step();
-    const ReachSet R = sys.reach({.initial_set = X0, .input_set = U, .t_final = 40}, alg);
+    const ReachSet<> R = sys.reach({.initial_set = X0, .input_set = U, .t_final = 40}, alg);
     const std::chrono::duration<double> wall = std::chrono::steady_clock::now() - start;
 
     // the width of s = x + y + z: 2 rad of the interval sum of the last set over a step

@@ -48,8 +48,8 @@ Trajectory aux_points_suite() {
 }
 
 /// The estimate of the points suite: R0 and U the unit boxes.
-DiscreteProblem aux_points_estimate() {
-    DiscreteProblem P;
+ReachProblem<> aux_points_estimate() {
+    ReachProblem<> P;
     P.initial_set = Zonotope(Tensor::zeros({4}), Tensor::eye(4));
     P.input_set = Zonotope(Tensor::zeros({4}), Tensor::eye(4));
     return P;
@@ -108,7 +108,7 @@ void the_recursion_matches_matlab_cora(const std::string &b) {
 void the_outliers_match_matlab_cora(const std::string &b) {
     const LinearSysDT sys = test::conform::pedestrian();
     const Trajectory suite = aux_points_suite();
-    const DiscreteProblem P = aux_points_estimate();
+    const ReachProblem<> P = aux_points_estimate();
     const ConformResult none = sys.conform(suite, P, alg::ConformWhite{.constraints = "gen"});
     check(test::close(none.cost.item(), ref::B_none_fval, 1e-6), b + ": the cost without");
     const ConformResult rmse =
@@ -136,7 +136,7 @@ void the_outliers_match_matlab_cora(const std::string &b) {
 void rotations_raise_the_cost(const std::string &b) {
     const LinearSysDT sys = test::conform::pedestrian();
     const Trajectory suite = test::conform::pedestrian_suite();
-    const DiscreteProblem P = test::conform::estimate(4, 4);
+    const ReachProblem<> P = test::conform::estimate(4, 4);
     const double plain = sys.conform(suite, P).cost.item();
     const ConformResult r = sys.conform(suite, P, alg::ConformWhite{.num_rotations = 3});
     check(r.cost.item() > plain, b + ": a higher cost");
@@ -190,7 +190,7 @@ void classes_are_reached(const std::string &b) {
 void wrong_options_are_refused(const std::string &b) {
     const LinearSysDT sys = test::conform::pedestrian();
     const Trajectory suite = test::conform::pedestrian_suite();
-    const DiscreteProblem P = test::conform::estimate(4, 4);
+    const ReachProblem<> P = test::conform::estimate(4, 4);
     const auto refused = [&](const alg::ConformWhite &a, Error::Id id) {
         return test::raises([&] { sys.conform(suite, P, a); }, id);
     };

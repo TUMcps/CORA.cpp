@@ -83,12 +83,17 @@ class LinearSysDT {
                         const std::optional<Tensor> &w = std::nullopt,
                         const std::optional<Tensor> &v = std::nullopt) const;
 
-    /// The reachable states and outputs at the multiples of the sampling time (CORA's reach,
-    /// linAlg "standard"): from problem.initial_set under u_nom + U, W and V.
-    ReachSetDT reach(const DiscreteProblem &problem, const alg::LinearDiscreteReach &alg) const;
+    /// The reachable states at the multiples of the sampling time (CORA's reach, linAlg
+    /// "standard"): time_point, from problem.initial_set under u_nom + U and W; the outputs,
+    /// under V, are output_set(R, problem).
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::LinearDiscreteReach &alg) const;
+
+    /// The outputs of the reachable states R: time_point[k] = output_set(R.time_point[k], problem,
+    /// k) (CORA's outputSet at every time point).
+    ReachSet<> output_set(const ReachSet<> &R, const ReachProblem<> &problem) const;
 
     /// The outputs C R + D (U + u) + k + F V of the states R at step `step` (CORA's outputSet).
-    Zonotope output_set(const Zonotope &R, const DiscreteProblem &problem, int64_t step = 0) const;
+    Zonotope output_set(const Zonotope &R, const ReachProblem<> &problem, int64_t step = 0) const;
 
     /// The GO matrices of `steps` time points and, given the nominal initial states x0 (M, n) and
     /// inputs u (M, K_u, m), the nominal run (CORA's computeGO).
@@ -102,7 +107,7 @@ class LinearSysDT {
 
     /// Reachset conformance synthesis (CORA's conform, white box): the sets of problem scaled and
     /// moved so that the reachable outputs hold every measurement of the test suite at least cost.
-    ConformResult conform(const Trajectory &test_suite, const DiscreteProblem &problem,
+    ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Conform &alg = alg::ConformWhite{}) const;
 
     /// The equivalent linear ARX model of the input [u; w; v] (CORA's linearARX): "observer" of the
@@ -113,7 +118,7 @@ class LinearSysDT {
     /// Reachset conformance checking (CORA's isconform "dyn"): whether every measurement lies in
     /// its reachable output set, up to tol (default: the repository tolerance); t_final infinity
     /// checks every horizon by Corollary 1 of [Liu et al.], which needs the measured states.
-    ConformCheck isconform(const Trajectory &test_suite, const DiscreteProblem &problem,
+    ConformCheck isconform(const Trajectory &test_suite, const ReachProblem<> &problem,
                            Tol tol = std::nullopt) const;
 
   private:

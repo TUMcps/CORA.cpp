@@ -6,12 +6,13 @@
 // zonotope_order (post). The constant input of step k is row k of u_trans.
 //
 // Syntax:
-//           DaeReachSet R = sys.reach(problem, alg::DaeLinearization{.time_step = 0.005});
+//           ReachSet<> R = sys.reach(problem, alg::DaeLinearization{.time_step = 0.005});
 //           DaeStep s = sys.init_reach(problem, alg);   s = sys.post(s, problem, u_trans, alg);
 //
 // Inputs:
-//           problem - initial_set, input_set, u_trans, y0_guess, t_start, t_final, decomposition
-//           alg - alg::DaeLinearization (time_step, taylor_terms, zonotope_order, error_order, ...)
+//           problem - initial_set, input_set, input (the constant inputs), y0_guess, t_start,
+//           t_final alg - alg::DaeLinearization (time_step, taylor_terms, zonotope_order,
+//           error_order, ...) decomposition - a pointer to the subsystems, or none
 //
 // Outputs:
 //           R - time_interval[k] encloses the states over [t_start + k dt, t_start + (k+1) dt]
@@ -89,7 +90,8 @@ void aux_validate_decomposition(const NonlinDASys &sys, const DaeDecomposition &
 }
 
 /// The checks of a reach problem against the system.
-void aux_validate_problem(const NonlinDASys &sys, const DaeReachProblem &problem) {
+void aux_validate_problem(const NonlinDASys &sys, const ReachProblem<> &problem,
+                          const DaeDecomposition *decomposition) {
     detail::Validation entry;
     const int64_t n = sys.dim(), p = sys.constraint_dim(), m = sys.input_dim();
     // what the problem needs, then the shapes of its sets
@@ -118,27 +120,27 @@ void aux_validate_problem(const NonlinDASys &sys, const DaeReachProblem &problem
                    return "reach: the input set must be one zonotope of the " + std::to_string(m) +
                           " inputs (the system has " + (m == 0 ? "none" : "them") + ")";
                });
-    CORA_CHECK(!problem.u_trans ||
-                   (m > 0 && (problem.u_trans->ndim() == 1 || problem.u_trans->ndim() == 2) &&
-                    problem.u_trans->shape().back() == m),
+    CORA_CHECK(!problem.input ||
+                   (m > 0 && (problem.input->ndim() == 1 || problem.input->ndim() == 2) &&
+                    problem.input->shape().back() == m),
                Error::dimension_mismatch, [&] {
-                   return "reach: u_trans must be one input (" + std::to_string(m) +
+                   return "reach: input must be one input (" + std::to_string(m) +
                           ") or one row per step (K, " + std::to_string(m) + ")";
                });
     // the decomposition against the whole system
-    if (problem.decomposition) aux_validate_decomposition(sys, *problem.decomposition);
+    if (decomposition) aux_validate_decomposition(sys, *decomposition);
 }
 
 /// The constant input of step k (0-based): row k of u_trans, the one input of a vector, or 0.
-Tensor aux_u_trans(const DaeReachProblem &problem, const Tensor &like, int64_t m, int k) {
-    if (!problem.u_trans) return like.zeros_like({m});
-    if (problem.u_trans->ndim() == 1) return *problem.u_trans;
-    const int64_t steps = problem.u_trans->shape()[0];
+Tensor aux_u_trans(const ReachProblem<> &problem, const Tensor &like, int64_t m, int k) {
+    if (!problem.input) return like.zeros_like({m});
+    if (problem.input->ndim() == 1) return *problem.input;
+    const int64_t steps = problem.input->shape()[0];
     if (k >= steps && steps != 1)
-        CORA_FAIL(Error::dimension_mismatch, "reach: u_trans has " + std::to_string(steps) +
+        CORA_FAIL(Error::dimension_mismatch, "reach: input has " + std::to_string(steps) +
                                                  " rows, one per step, and step " +
                                                  std::to_string(k + 1) + " has none");
-    return problem.u_trans->slice(-2, steps == 1 ? 0 : k, steps == 1 ? 1 : k + 1).squeeze(-2);
+    return problem.input->slice(-2, steps == 1 ? 0 : k, steps == 1 ? 1 : k + 1).squeeze(-2);
 }
 
 } // namespace
@@ -149,10 +151,12 @@ Tensor aux_u_trans(const DaeReachProblem &problem, const Tensor &like, int64_t m
 // The steps ---------------------------------------------------------------------------------------
 
 // The first step: y consistent with the center of the initial set, the errors 0.
-DaeStep NonlinDASys::init_reach(const DaeReachProblem &problem, const alg::DaeReach &alg) const {
+DaeStep NonlinDASys::init_reach(const ReachProblem<> &problem, const alg::DaeReach &alg,
+                                const DaeDecomposition *decomposition) const {
     detail::Entry entry;
     if (entry.check()) {
-        aux_validate_problem(*this, problem);
+        aux_validate_problem(*this, problem, decomposition);
+        reject_unused("reach", problem, Uses::input | Uses::y0_guess | Uses::t_start);
         std::visit([](const auto &a) { a.validate(); }, alg);
     }
     const alg::DaeLinearization &options = std::get<alg::DaeLinearization>(alg);
@@ -162,16 +166,16 @@ DaeStep NonlinDASys::init_reach(const DaeReachProblem &problem, const alg::DaeRe
     const Tensor y0 =
         consistent_initial_state(R0.center(), *problem.y0_guess, u_star).expand_dims(-1);
     return priv_dae_lin_reach(*this, R0, y0, R0.center().expand_dims(-1).zeros_like(),
-                              y0.zeros_like(), problem.input_set, u_trans, problem.decomposition,
-                              options);
+                              y0.zeros_like(), problem.input_set, u_trans, decomposition, options);
 }
 
 // CORA's post reduces the sets that initReach returns, and keeps the errors.
-DaeStep NonlinDASys::post(const DaeStep &step, const DaeReachProblem &problem,
-                          const Tensor &u_trans, const alg::DaeReach &alg) const {
+DaeStep NonlinDASys::post(const DaeStep &step, const ReachProblem<> &problem, const Tensor &u_trans,
+                          const alg::DaeReach &alg, const DaeDecomposition *decomposition) const {
     detail::Entry entry;
     if (entry.check()) {
-        aux_validate_problem(*this, problem);
+        aux_validate_problem(*this, problem, decomposition);
+        reject_unused("reach", problem, Uses::input | Uses::y0_guess | Uses::t_start);
         std::visit([](const auto &a) { a.validate(); }, alg);
         CORA_CHECK(
             step.error_x.defined() && step.error_x.shape() == std::vector<int64_t>({n_, 1}) &&
@@ -185,7 +189,7 @@ DaeStep NonlinDASys::post(const DaeStep &step, const DaeReachProblem &problem,
     const alg::DaeLinearization &options = std::get<alg::DaeLinearization>(alg);
     DaeStep next = priv_dae_lin_reach(
         *this, step.time_point, step.algebraic.center().expand_dims(-1), step.error_x, step.error_y,
-        problem.input_set, u_trans, problem.decomposition, options);
+        problem.input_set, u_trans, decomposition, options);
     next.time_point = next.time_point.reduce(options.zonotope_order);
     next.time_interval = next.time_interval.reduce(options.zonotope_order);
     return next;
@@ -195,26 +199,29 @@ DaeStep NonlinDASys::post(const DaeStep &step, const DaeReachProblem &problem,
 // The reachable sets ------------------------------------------------------------------------------
 
 // The start set, the first step, then the step after each one.
-DaeReachSet NonlinDASys::reach(const DaeReachProblem &problem, const alg::DaeReach &alg) const {
+ReachSet<> NonlinDASys::reach(const ReachProblem<> &problem, const alg::DaeReach &alg,
+                              const DaeDecomposition *decomposition) const {
     detail::Entry entry;
     // the problem and the options
     if (entry.check()) {
-        aux_validate_problem(*this, problem);
+        aux_validate_problem(*this, problem, decomposition);
+        reject_unused("reach", problem, Uses::input | Uses::y0_guess | Uses::t_start);
         std::visit([](const auto &a) { a.validate(); }, alg);
     }
     const double time_step = std::get<alg::DaeLinearization>(alg).time_step;
     const int steps = priv_num_steps(problem.t_final - problem.t_start, time_step);
     // the start set, then the sets of each step
-    DaeReachSet R;
+    ReachSet<> R;
     R.time_step = time_step;
     R.time_point.push_back(*problem.initial_set);
-    DaeStep step = init_reach(problem, alg);
+    DaeStep step = init_reach(problem, alg, decomposition);
     for (int k = 1; k <= steps; ++k) {
         R.time_interval.push_back(step.time_interval);
         R.time_point.push_back(step.time_point);
         R.algebraic.push_back(step.algebraic);
         if (k < steps)
-            step = post(step, problem, aux_u_trans(problem, step.time_point.center(), m_, k), alg);
+            step = post(step, problem, aux_u_trans(problem, step.time_point.center(), m_, k), alg,
+                        decomposition);
     }
     return R;
 }

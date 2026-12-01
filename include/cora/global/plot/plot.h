@@ -117,12 +117,14 @@ void plot(Figure &fig, const ContSet &S, const PlotDims &dims = {0, 1},
           const PlotOptions &options = {});
 
 /// The time-interval sets of R (two dimensions, one region; three, their faces).
-void plot(Figure &fig, const ReachSet &R, const PlotDims &dims = {0, 1},
+template <class S>
+void plot(Figure &fig, const ReachSet<S> &R, const PlotDims &dims = {0, 1},
           const PlotOptions &options = {});
 
 /// The dimension `dim` of R over time: each set is a box from its time interval and its range,
 /// the time-point sets are vertical lines. Needs R.time_step.
-void plot_over_time(Figure &fig, const ReachSet &R, int64_t dim = 0,
+template <class S>
+void plot_over_time(Figure &fig, const ReachSet<S> &R, int64_t dim = 0,
                     const PlotOptions &options = {});
 
 /// The dimension `dim` of trajectories as `LinearSys::simulate` returns them over time, with
@@ -148,6 +150,11 @@ void plot(Figure &fig, const std::vector<Tensor> &x, const PlotDims &dims = {0, 
 void plot(Figure &fig, const Tensor &points, const PlotDims &dims = {0, 1},
           const PlotOptions &options = {});
 
+// The trajectories of simulate, as the points per time point.
+inline void plot(Figure &fig, const Trajectory &T, const PlotDims &dims = {0, 1},
+                 const PlotOptions &options = {}) {
+    plot(fig, T.points(), dims, options);
+}
 
 // Without Dimensions ------------------------------------------------------------------------------
 
@@ -155,7 +162,8 @@ void plot(Figure &fig, const Tensor &points, const PlotDims &dims = {0, 1},
 inline void plot(Figure &fig, const ContSet &S, const PlotOptions &options) {
     plot(fig, S, {0, 1}, options);
 }
-inline void plot(Figure &fig, const ReachSet &R, const PlotOptions &options) {
+template <class S>
+inline void plot(Figure &fig, const ReachSet<S> &R, const PlotOptions &options) {
     plot(fig, R, {0, 1}, options);
 }
 inline void plot(Figure &fig, const Specification &spec, const PlotOptions &options) {
@@ -175,7 +183,8 @@ inline void plot(Figure &fig, const Tensor &points, const PlotOptions &options) 
 inline void plot(const ContSet &S, const PlotDims &dims = {0, 1}, const PlotOptions &options = {}) {
     plot(figure(), S, dims, options);
 }
-inline void plot(const ReachSet &R, const PlotDims &dims = {0, 1},
+template <class S>
+inline void plot(const ReachSet<S> &R, const PlotDims &dims = {0, 1},
                  const PlotOptions &options = {}) {
     plot(figure(), R, dims, options);
 }
@@ -191,20 +200,32 @@ inline void plot(const Tensor &points, const PlotDims &dims = {0, 1},
                  const PlotOptions &options = {}) {
     plot(figure(), points, dims, options);
 }
-// The same without dimensions.
+// The same without dimensions: the sets, the reachable sets and the trajectories.
 inline void plot(const ContSet &S, const PlotOptions &options) { plot(figure(), S, options); }
-inline void plot(const ReachSet &R, const PlotOptions &options) { plot(figure(), R, options); }
+template <class S>
+inline void plot(const ReachSet<S> &R, const PlotOptions &options) {
+    plot(figure(), R, options);
+}
 inline void plot(const Specification &spec, const PlotOptions &options) {
     plot(figure(), spec, options);
 }
+// Simulations as the points per time point, and as points.
 inline void plot(const std::vector<Tensor> &x, const PlotOptions &options) {
     plot(figure(), x, options);
 }
 inline void plot(const Tensor &points, const PlotOptions &options) {
     plot(figure(), points, options);
 }
+inline void plot(const Trajectory &T, const PlotDims &dims = {0, 1},
+                 const PlotOptions &options = {}) {
+    plot(figure(), T, dims, options);
+}
+inline void plot(const Trajectory &T, const PlotOptions &options) {
+    plot(figure(), T, {0, 1}, options);
+}
 // Over time, and random points, likewise.
-inline void plot_over_time(const ReachSet &R, int64_t dim = 0, const PlotOptions &options = {}) {
+template <class S>
+inline void plot_over_time(const ReachSet<S> &R, int64_t dim = 0, const PlotOptions &options = {}) {
     plot_over_time(figure(), R, dim, options);
 }
 inline void plot_rand_point(const ContSet &S, const PlotDims &dims, int64_t N, Rng &rng,

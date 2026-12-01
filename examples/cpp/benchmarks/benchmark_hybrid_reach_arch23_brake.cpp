@@ -62,12 +62,12 @@ bool aux_brkdc01() {
     const LinearSys sys(aux_A(0), column({0, 0, 0, 0}));
     const Tensor resetA = matrix(4, 4, {1, 0, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0, -T_sample, 0, 1});
     const Tensor resetc = vec({0, 0, x0, T_sample * x0});
-    ReachProblem problem{Zonotope(vec({0, 0, 0, 0}), Tensor::zeros({0, 4})), std::nullopt,
-                         T_sample};
+    ReachProblem<> problem{Zonotope(vec({0, 0, 0, 0}), Tensor::zeros({0, 4})), std::nullopt,
+                           T_sample};
     const alg::Standard a{T_sample / 5, 5, 20};
     std::vector<Set> sets;
     for (int k = 0; k < 1000; ++k) {
-        const ReachSet Rk = sys.reach(problem, a);
+        const ReachSet<> Rk = sys.reach(problem, a);
         sets.insert(sets.end(), Rk.time_interval.begin(), Rk.time_interval.end());
         problem.initial_set = Rk.time_point.back().linear_map(resetA) + resetc;
     }
@@ -148,7 +148,7 @@ bool aux_brknp01() {
     const HybridReachSet &Rs = *reached;
     // the period t of each branch; the last set below x0 sets t_max
     double t_max = 0, t = 0;
-    for (const LocationReachSet &branch : Rs.branches) {
+    for (const ReachSet<Set> &branch : Rs.branches) {
         for (const Set &S : branch.time_interval) {
             const double sup_x = S->project({1})->interval().sup().item();
             if (sup_x < x0) {

@@ -71,7 +71,7 @@ for alg in ("dmd", "opt"):
 # the first p outputs of the first run known to 0.01, inputs in [-1, 1]
 Y0 = Zonotope(Tensor(y[0, 0, :p, 0]), 0.01 * eye(p))
 R = fit.reach(Y0, (K - 1) * 0.1, input_set=Zonotope(Tensor([0.0]), eye(1)))
-inside = sum(bool(np.all(R.outputs[k].contains(y[0, 0, k][None], tol=1e-6))) for k in range(K))
+inside = sum(bool(np.all(R.time_point[k].contains(y[0, 0, k][None], tol=1e-6))) for k in range(K))
 print(f"measured outputs in their sets: {inside} of {K}")
 
 
@@ -79,7 +79,7 @@ print(f"measured outputs in their sets: {inside} of {K}")
 
 t = np.arange(K) * 0.1
 bounds = np.array([[-Y.support_function(Tensor([-1.0])), Y.support_function(Tensor([1.0]))]
-                   for Y in R.outputs], dtype=float).reshape(K, 2)
+                   for Y in R.time_point], dtype=float).reshape(K, 2)
 plt.fill_between(t, bounds[:, 0], bounds[:, 1], color="0.85", label="Reachable outputs")
 plt.plot(t, y[0, 0, :, 0], ".", color="tab:red", label="Measured outputs")
 plt.xlabel("t")

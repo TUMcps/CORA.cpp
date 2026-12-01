@@ -202,6 +202,24 @@ inline py::object stack_time(const std::vector<Tensor> &points) {
     return py::module_::import("numpy").attr("stack")(all);
 }
 
+/// The points of the trajectories of simulate (K, N, n) as one array (the shape of `start` is that
+/// of the start points, whose leading dimensions simulate flattened).
+inline py::object stack_time(const Trajectory &T, const Tensor &start) {
+    std::vector<Tensor> points;
+    points.reserve(std::size_t(T.num_steps()));
+    for (int64_t k = 0; k < T.num_steps(); ++k)
+        points.push_back(T.points_at(k).reshape(Shape(start.shape())));
+    return stack_time(points);
+}
+
+/// The same for the points of simulate_random, rows (N, n).
+inline py::object stack_time(const Trajectory &T) {
+    std::vector<Tensor> points;
+    points.reserve(std::size_t(T.num_steps()));
+    for (int64_t k = 0; k < T.num_steps(); ++k) points.push_back(T.points_at(k));
+    return stack_time(points);
+}
+
 /// The algorithm name kwargs give (popped from it), else `fallback`.
 inline std::string pop_alg(py::dict &kwargs, const std::string &fallback) {
     if (!kwargs.contains("alg")) return fallback;
@@ -310,15 +328,14 @@ inline py::object optional_values(const std::optional<Tensor> &t) {
     return t ? values(*t) : py::object(py::none());
 }
 
-/// The uncertain sets of a discrete-time linear system, from keywords.
-inline DiscreteProblem discrete_problem(const std::optional<Zonotope> &initial_set,
-                                        const std::optional<Zonotope> &input_set,
-                                        const std::optional<Zonotope> &disturbance_set,
-                                        const std::optional<Zonotope> &noise_set,
-                                        const py::object &input, double t_final) {
-    return DiscreteProblem{
-        initial_set, input_set, disturbance_set, noise_set, optional_array(input, "input"),
-        t_final};
+/// The problem of reach, from keywords.
+inline ReachProblem<> reach_problem(const std::optional<Zonotope> &initial_set,
+                                    const std::optional<Zonotope> &input_set,
+                                    const std::optional<Zonotope> &disturbance_set,
+                                    const std::optional<Zonotope> &noise_set,
+                                    const py::object &input, double t_final) {
+    return ReachProblem<>{initial_set,     input_set, t_final,
+                          disturbance_set, noise_set, optional_array(input, "input")};
 }
 
 /// The time points of a simulation (steps, N, n) from torch or numpy as one Tensor (N, n) each.

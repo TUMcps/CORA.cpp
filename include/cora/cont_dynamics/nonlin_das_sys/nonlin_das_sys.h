@@ -10,7 +10,7 @@
 //
 // Syntax:
 //           NonlinDASys sys(f, g, n, m, p);   (f and g on the symbolic x, y and u)
-//           DaeReachSet R = sys.reach({.initial_set = X0, .y0_guess = y0, .t_final = 1},
+//           ReachSet<> R = sys.reach({.initial_set = X0, .y0_guess = y0, .t_final = 1},
 //           alg::DaeLinearization{.time_step = 0.01});
 //
 // Operations:
@@ -35,6 +35,7 @@
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/expr.h"
 
 #include <functional>
@@ -82,20 +83,7 @@ struct DaeStep {
     Tensor error_x, error_y;
 };
 
-/// The reachable sets: time_interval[k] and algebraic[k] over [t_start + k*time_step, t_start +
-/// (k+1)*time_step], time_point[k] at t_start + k*time_step.
-struct DaeReachSet {
-    std::vector<Zonotope> time_interval, time_point, algebraic;
-    double time_step = 0;
-};
-
-/// What simulate returns: the states x (K+1, n) and the algebraic variables y (K+1, p) at the
-/// sample times.
-struct DaeTrajectory {
-    Tensor x, y;
-};
-
-struct DaeReachProblem; // after the class: it holds a decomposition into systems
+struct DaeDecomposition; // after the class: it holds a decomposition into systems
 
 
 // The System --------------------------------------------------------------------------------------
@@ -137,22 +125,25 @@ class NonlinDASys {
                             const Tensor &u_trans, double time_step) const;
 
     /// The reachable sets from problem.initial_set with the piecewise constant inputs
-    /// problem.u_trans (one row per step) and the input set problem.input_set.
-    DaeReachSet reach(const DaeReachProblem &problem, const alg::DaeReach &alg) const;
+    /// problem.input (a row per step), the input set and the guess y0_guess; the Lagrange remainder
+    /// of a decomposition (CORA's options.index) is that of its parts. `algebraic` is per step.
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::DaeReach &alg,
+                     const DaeDecomposition *decomposition = nullptr) const;
 
     /// The first step of reach from R0 (CORA's initReach); post continues from it.
-    DaeStep init_reach(const DaeReachProblem &problem, const alg::DaeReach &alg) const;
+    DaeStep init_reach(const ReachProblem<> &problem, const alg::DaeReach &alg,
+                       const DaeDecomposition *decomposition = nullptr) const;
 
     /// The step after `step` (CORA's post) with the input u_trans: as init_reach, then both sets
     /// are reduced.
-    DaeStep post(const DaeStep &step, const DaeReachProblem &problem, const Tensor &u_trans,
-                 const alg::DaeReach &alg) const;
+    DaeStep post(const DaeStep &step, const ReachProblem<> &problem, const Tensor &u_trans,
+                 const alg::DaeReach &alg, const DaeDecomposition *decomposition = nullptr) const;
 
     /// A trajectory from the state x0 with the algebraic variables made consistent from y_guess,
     /// under the constant input u (vectors n, p, m): the classical Runge-Kutta method, y solved at
-    /// every stage.
-    DaeTrajectory simulate(const Tensor &x0, const Tensor &y_guess, const Tensor &u, double t_final,
-                           const alg::NonlinearSimulate &alg) const;
+    /// every stage. The Trajectory holds the states x and, as y, the algebraic variables.
+    Trajectory simulate(const Tensor &x0, const Tensor &y_guess, const Tensor &u, double t_final,
+                        const alg::NonlinearSimulate &alg) const;
 
   private:
     /// The variables of the expressions: the entries of x, then y, then u.
@@ -195,27 +186,6 @@ struct DaeSubsystem {
 struct DaeDecomposition {
     std::vector<DaeSubsystem> subsystems;
     Tensor v_gen; ///< the constant voltages (nv) the inputs of Uv read (CORA's options.Vgen)
-};
-
-/// What reach is asked (CORA's params of nonlinDASys).
-struct DaeReachProblem {
-    std::optional<Zonotope> initial_set = std::nullopt; ///< the initial set X0 (R0), required
-    std::optional<Zonotope> input_set = std::nullopt;   ///< the set U of the input; none: {0}
-    std::optional<Tensor> u_trans = std::nullopt;  ///< the constant inputs: rows (K, m) or one (m)
-    std::optional<Tensor> y0_guess = std::nullopt; ///< the guess of y at the start (p), required
-    double t_start = 0;                            ///< the start time (CORA's tStart)
-    double t_final = 0;                            ///< the end time, above t_start (CORA's tFinal)
-    std::optional<DaeDecomposition> decomposition = std::nullopt; ///< none: the whole system
-
-    /// The fields Python fills by keyword; the decomposition is built in C++ only.
-    static constexpr auto fields() {
-        return std::make_tuple(field("initial_set", &DaeReachProblem::initial_set),
-                               field("input_set", &DaeReachProblem::input_set),
-                               field("u_trans", &DaeReachProblem::u_trans),
-                               field("y0_guess", &DaeReachProblem::y0_guess),
-                               field("t_start", &DaeReachProblem::t_start),
-                               field("t_final", &DaeReachProblem::t_final));
-    }
 };
 
 } // namespace cora

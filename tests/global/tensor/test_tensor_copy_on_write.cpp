@@ -80,8 +80,8 @@ void the_standard_reach_allocates_a_fixed_number_per_step() {
     long long counts[2];
     for (int k = 0; k < 2; ++k) {
         const long long before = aux_allocations.load();
-        const ReachSet R = sys.reach({.initial_set = X0, .t_final = 2.0 * (k + 1)},
-                                     alg::Standard{.time_step = 0.02, .taylor_terms = 4});
+        const ReachSet<> R = sys.reach({.initial_set = X0, .t_final = 2.0 * (k + 1)},
+                                       alg::Standard{.time_step = 0.02, .taylor_terms = 4});
         counts[k] = aux_allocations.load() - before;
     }
     // 100 more steps. A set is 3 allocations (two tensors; a 5-entry center inline): 2 sets a step

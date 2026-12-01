@@ -48,7 +48,7 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-ConformResult LinearSysDT::conform(const Trajectory &test_suite, const DiscreteProblem &problem,
+ConformResult LinearSysDT::conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                                    const alg::Conform &alg) const {
     detail::Entry entry;
     if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);

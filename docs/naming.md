@@ -264,10 +264,10 @@ changed, and the reasons are listed below.
 | `options.alg = 'lin'` (nonlinearSys) | `alg::Linearization{...}` | `alg="linearization"` |
 | `options.tensorOrder`, `options.errorOrder`, `options.intermediateOrder` | `alg::Linearization::tensor_order`, `error_order`, `intermediate_order` (also `alg::HybridStandard`) | `tensor_order`, `error_order`, `intermediate_order` |
 | `options.alg = 'lin-adaptive'` (nonlinearSys), `options.redFactor` | `alg::LinearizationAdaptive{...}`: `zeta_z` (`redFactor`), `decr_factor`, `zeta_phi`, `zeta_k`, `taylor_terms`, `zonotope_order` | `alg="linearization_adaptive"`, the same names |
-| `options.alg = 'poly-adaptive'` (nonlinearSys), `options.polyZono.maxDepGenOrder`, `maxPolyZonoRatio` | `alg::PolynomializationAdaptive{...}`: `zeta_z` (`redFactor`), `decr_factor`, `zeta_phi`, `d_h_used` (`dHused`), `taylor_terms`, `max_dep_gen_order`, `max_poly_zono_ratio`; C++ only (`NonlinearSys::reach` with a `PolyReachProblem`) | none |
+| `options.alg = 'poly-adaptive'` (nonlinearSys), `options.polyZono.maxDepGenOrder`, `maxPolyZonoRatio` | `alg::PolynomializationAdaptive{...}`: `zeta_z` (`redFactor`), `decr_factor`, `zeta_phi`, `d_h_used` (`dHused`), `taylor_terms`, `max_dep_gen_order`, `max_poly_zono_ratio`; C++ only (`NonlinearSys::reach` with a `ReachProblem<PolyZonotope>`) | none |
 | `R.timeInterval.time`, `R.timePoint.time` (adaptive step sizes) | `R.time`: the step times t_0, ..., t_K | `R.time` |
 | `nonlinearSys(fun)` with `fun(x, u)`; `[A, B] = jacobian(x, u)` | `NonlinearSys(f, n, m)`, `Jacobians{A, B}` | `NonlinearSys(f, dim, inputs=m)` |
-| `reachSet` | `ReachSet` | `cora.ReachSet` |
+| `reachSet` | `ReachSet<S>` (`ReachSet<>` for zonotopes) | `cora.ReachSet` |
 | `R.timeInterval.set` | `R.time_interval` | `R.time_interval` |
 | `R.timePoint.set` | `R.time_point` | `R.time_point` |
 | `[res, fals, savedata]` of verify | `VerifyResult{verified, falsification, ...}` | `cora.VerifyResult` |
@@ -323,7 +323,8 @@ changed, and the reasons are listed below.
     case) on every class, as it is the name users know.
   - `timeInt` is `time_interval`, `tComp` is `computation_time`, `nrSteps` is `num_steps` and
     `fals` is `falsification`, for the same reason.
-  - `Reach` is `ReachSet`, as CORA's `reachSet`.
+  - `Reach` is `ReachSet`, as CORA's `reachSet`: one template `ReachSet<S>` for every system and
+    set class, and `Trajectory` for every `simulate` (see CONTRIBUTING.md, Design principles).
   - `R0`/`x0`/`U`/`u` are `initial_set`/`initial_state`/`input_set`/`input` as keywords. They stay
     as local variable names in the code, as the formulas write them.
 - **Kept against the rule:**

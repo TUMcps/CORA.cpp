@@ -84,14 +84,14 @@ int main(int argc, char **argv) {
     start = std::chrono::steady_clock::now();
     const torch::Tensor Ag = to_torch(fit.A_bar()).detach().clone().requires_grad_(true);
     const LinearARX model(from_torch(Ag), fit.B_bar(), 0.1);
-    const DiscreteProblem problem{
+    const ReachProblem<> problem{
         .initial_set = Zonotope(from_torch(torch::tensor({1.0, 2.0, -1.0, 0.5}, gpu)),
                                 from_torch(0.1 * torch::eye(4, gpu))),
         .input_set =
             Zonotope(from_torch(torch::zeros({1}, gpu)), from_torch(torch::ones({1, 1}, gpu))),
         .t_final = double(K - 1) * 0.1};
     torch::Tensor size = torch::zeros({}, gpu);
-    for (const Zonotope &Y : model.reach(problem).outputs)
+    for (const Zonotope &Y : model.reach(problem).time_point)
         size = size + to_torch(Y.generators()).abs().sum();
     size.backward();
     std::cout << "size of the sets " << size.item<double>() << ", its gradient by A_1 "

@@ -39,8 +39,8 @@ class LinearArx(unittest.TestCase):
         Y0 = cora.Zonotope(cora.Tensor([1.0, 2.0, -1.0, 0.5]), 0.1 * cora.eye(4))
         U = cora.Zonotope(cora.Tensor([0.05]), 0.1 * cora.eye(1))
         R = sys.reach(Y0, 0.9, input_set=U, input=u)
-        self.assertEqual(len(R.outputs), 10)
-        self.assertTrue(np.all(R.outputs[9].contains(y[9][None], tol=1e-9)))
+        self.assertEqual(len(R.time_point), 10)
+        self.assertTrue(np.all(R.time_point[9].contains(y[9][None], tol=1e-9)))
         self.assertEqual((sys.order, sys.output_dim, sys.input_dim, sys.dim), (2, 2, 1, 4))
 
     # identify recovers the model
@@ -82,7 +82,7 @@ class LinearArx(unittest.TestCase):
                 U = cora.Zonotope(torch.zeros(1, dtype=torch.float64),
                                   torch.ones(1, 1, dtype=torch.float64))
                 R = sys.reach(Y0, 0.5, input_set=U)
-                return sum(torch.as_tensor(Y.generators).abs().sum() for Y in R.outputs)
+                return sum(torch.as_tensor(Y.generators).abs().sum() for Y in R.time_point)
 
         # autograd against central differences
         A = torch.tensor([[[-0.4, 0.6], [0.6, -0.4]], [[0.1, 0.0], [0.2, -0.5]]],

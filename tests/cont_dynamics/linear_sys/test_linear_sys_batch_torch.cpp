@@ -36,14 +36,14 @@ Zonotope make_set(const torch::Tensor &c, const torch::Tensor &G) {
     return {from_torch(c), from_torch(G.transpose(-1, -2))}; // generators as rows
 }
 
-ReachSet run(const torch::Tensor &A, const torch::Tensor &c, const torch::Tensor &G,
-             const std::string &a) {
+ReachSet<> run(const torch::Tensor &A, const torch::Tensor &c, const torch::Tensor &G,
+               const std::string &a) {
     return LinearSys(from_torch(A))
         .reach({.initial_set = make_set(c, G), .t_final = 1.0}, test::lin::algorithm(a, 0.1, 8));
 }
 
 /// Whether member `b` of `batched` is `single`, for every step, centre and generators.
-bool member_is(const ReachSet &batched, int64_t b, const ReachSet &single) {
+bool member_is(const ReachSet<> &batched, int64_t b, const ReachSet<> &single) {
     for (std::size_t k = 0; k < single.time_interval.size(); ++k) {
         if (max_diff(to_torch(batched.time_interval[k].center())[b],
                      to_torch(single.time_interval[k].center())) > 1e-12 ||
@@ -67,9 +67,9 @@ void batches(const torch::TensorOptions &opts, const std::string &where) {
     for (const std::string &algorithm : kAlgorithms) {
         // the algorithms run on one system, on a batch and on both
         const std::string what = where + ": " + name(algorithm);
-        const ReachSet sets = run(A, cs, Gs, algorithm);
-        const ReachSet systems = run(As, cs[0], Gs[0], algorithm);
-        const ReachSet both = run(As, cs, Gs, algorithm);
+        const ReachSet<> sets = run(A, cs, Gs, algorithm);
+        const ReachSet<> systems = run(As, cs[0], Gs[0], algorithm);
+        const ReachSet<> both = run(As, cs, Gs, algorithm);
         for (int64_t b = 0; b < S; ++b) {
             check(member_is(sets, b, run(A, cs[b], Gs[b], algorithm)),
                   what + ": a batch of sets, member " + std::to_string(b));
@@ -85,11 +85,11 @@ void batches(const torch::TensorOptions &opts, const std::string &where) {
 void shapes(const torch::TensorOptions &opts, const std::string &where) {
     const int64_t n = 2, m = 3;
     const torch::Tensor A = torch::randn({n, n}, opts) * 0.5;
-    const ReachSet grid =
+    const ReachSet<> grid =
         run(A, torch::randn({2, 3, n}, opts), torch::randn({2, 3, n, m}, opts), "standard");
     check(to_torch(grid.time_interval[0].center()).sizes().vec() == std::vector<int64_t>({2, 3, n}),
           where + ": two batch dimensions");
-    const ReachSet one =
+    const ReachSet<> one =
         run(A, torch::randn({1, n}, opts), torch::randn({1, n, m}, opts), "standard");
     check(to_torch(one.time_point[0].center()).size(0) == 1, where + ": a batch of one");
 }

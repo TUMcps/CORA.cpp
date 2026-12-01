@@ -38,8 +38,8 @@ inline Trajectory pedestrian_suite() {
 }
 
 /// The sets of the estimate: unit generators and a diagonal one (CORA's tests).
-inline DiscreteProblem estimate(int64_t n, int64_t m) {
-    DiscreteProblem P;
+inline ReachProblem<> estimate(int64_t n, int64_t m) {
+    ReachProblem<> P;
     const auto shape = [](int64_t d) {
         return Zonotope(Tensor::zeros({d}),
                         Tensor::concat({Tensor::eye(d), Tensor::ones({1, d})}, 0));

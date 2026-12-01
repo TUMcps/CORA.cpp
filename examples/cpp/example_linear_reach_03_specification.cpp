@@ -65,7 +65,7 @@ int main() {
 
     // Reachability Analysis -------------------------------------------------------------------
 
-    const ReachSet R =
+    const ReachSet<> R =
         sys.reach({.initial_set = R0, .t_final = t_final},
                   alg::Standard{.time_step = time_step, .taylor_terms = taylor_terms});
 

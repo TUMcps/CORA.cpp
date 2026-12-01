@@ -50,8 +50,8 @@ inline Trajectory points(const std::vector<double> &u, const std::vector<double>
 }
 
 /// The estimate of the reference: R0 = zonotope([0 I]), U = zonotope([0 1]).
-inline DiscreteProblem estimate() {
-    DiscreteProblem P;
+inline ReachProblem<> estimate() {
+    ReachProblem<> P;
     P.initial_set = Zonotope(Tensor::zeros({2}), Tensor::eye(2));
     P.input_set = Zonotope(Tensor::zeros({1}), Tensor::ones({1, 1}));
     return P;

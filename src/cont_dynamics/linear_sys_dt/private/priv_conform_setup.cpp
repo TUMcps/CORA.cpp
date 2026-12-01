@@ -78,7 +78,7 @@ Tensor aux_inputs(const Trajectory &suite, const Tensor &like, int64_t M, int64_
 
 // The Suite ---------------------------------------------------------------------------------------
 
-ConformSuite priv_conform_suite(const Trajectory &suite, const DiscreteProblem &problem,
+ConformSuite priv_conform_suite(const Trajectory &suite, const ReachProblem<> &problem,
                                 const ConformDims &dims, const Tensor &like, const char *op,
                                 const std::optional<Tensor> &x0) {
     const std::string name = op;
@@ -135,7 +135,7 @@ ConformSuite priv_conform_suite(const Trajectory &suite, const DiscreteProblem &
 // The Augmented Problem ---------------------------------------------------------------------------
 
 ConformSetup priv_conform_setup(const LinearSysDT &sys, const Trajectory &suite,
-                                const DiscreteProblem &problem, const char *op) {
+                                const ReachProblem<> &problem, const char *op) {
     const int64_t n = sys.dim(), p = sys.output_dim(), m = sys.input_dim();
     // W and V: their matrices, or the identity when the system has none
     const Tensor &A = sys.A();
@@ -204,7 +204,7 @@ ConformData priv_conform_data(const ConformSetup &s) {
 
 // The Conformant Sets -----------------------------------------------------------------------------
 
-ConformResult priv_conform_result(const DiscreteProblem &problem, const ConformSuite &s,
+ConformResult priv_conform_result(const ReachProblem<> &problem, const ConformSuite &s,
                                   const ConformData &data, const ConformSolution &solution) {
     ConformResult result;
     result.sets = problem;

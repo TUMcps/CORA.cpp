@@ -152,7 +152,7 @@ struct Instance {
     std::string benchmark, label;
     alg::LinearVerify alg;
     std::unique_ptr<LinearSys> sys;
-    std::unique_ptr<ReachProblem> params;
+    std::unique_ptr<ReachProblem<>> params;
     std::vector<Specification> specs;
     Json expected;
 };
@@ -270,9 +270,9 @@ inline Instance load_instance(const std::string &name) {
         throw std::runtime_error("benchmark data: unknown verifyAlg " + verify_alg);
     inst.sys = std::make_unique<LinearSys>(read_tensor(mat, bin, "A"), read_tensor(mat, bin, "B"),
                                            read_tensor(mat, bin, "C"));
-    inst.params = std::make_unique<ReachProblem>(ReachProblem{read_zonotope(mat, bin, "R0c", "R0G"),
-                                                              read_zonotope(mat, bin, "Uc", "UG"),
-                                                              meta["tFinal"].number});
+    inst.params = std::make_unique<ReachProblem<>>(
+        ReachProblem<>{read_zonotope(mat, bin, "R0c", "R0G"), read_zonotope(mat, bin, "Uc", "UG"),
+                       meta["tFinal"].number});
     for (const Json &spec : meta["specs"].array) inst.specs.push_back(read_spec(spec));
     inst.expected = meta["expected"];
     return inst;

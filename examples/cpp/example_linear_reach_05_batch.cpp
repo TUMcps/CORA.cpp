@@ -62,7 +62,7 @@ int main() {
 
     // Reachability Analysis -------------------------------------------------------------------
 
-    const ReachSet R =
+    const ReachSet<> R =
         sys.reach({.initial_set = batch_r0, .t_final = t_final},
                   alg::Standard{.time_step = time_step, .taylor_terms = taylor_terms});
 
@@ -80,7 +80,7 @@ int main() {
 
     // Each member of the batch is what the set gives on its own.
     for (std::size_t b = 0; b < singles.size(); ++b) {
-        const ReachSet Rb =
+        const ReachSet<> Rb =
             sys.reach({.initial_set = singles[b], .t_final = t_final},
                       alg::Standard{.time_step = time_step, .taylor_terms = taylor_terms});
         const double gap =

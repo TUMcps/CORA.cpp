@@ -60,10 +60,10 @@ int main() {
     // Reachability Analysis -------------------------------------------------------------------
 
     const auto timer_val = std::chrono::steady_clock::now();
-    const ReachSet R = vdp.reach({.initial_set = R0, .t_final = t_final},
-                                 alg::Linearization{.time_step = time_step,
-                                                    .taylor_terms = taylor_terms,
-                                                    .zonotope_order = zonotope_order});
+    const ReachSet<> R = vdp.reach({.initial_set = R0, .t_final = t_final},
+                                   alg::Linearization{.time_step = time_step,
+                                                      .taylor_terms = taylor_terms,
+                                                      .zonotope_order = zonotope_order});
     const std::chrono::duration<double> computation_time =
         std::chrono::steady_clock::now() - timer_val;
 
@@ -73,8 +73,10 @@ int main() {
     // Simulation ------------------------------------------------------------------------------
 
     cora::Rng rng(0);
-    const std::vector<Tensor> traj = vdp.simulate_random(
-        {.initial_set = R0, .t_final = t_final}, alg::RungeKutta4{.time_step = time_step}, 10, rng);
+    const std::vector<Tensor> traj =
+        vdp.simulate_random({.initial_set = R0, .t_final = t_final},
+                            alg::RungeKutta4{.time_step = time_step}, 10, rng)
+            .points();
 
 
     // Evaluation ------------------------------------------------------------------------------

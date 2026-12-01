@@ -63,7 +63,8 @@ bool aux_normal_ok(const SpecRow &h, int64_t p) {
 
 // ===========================================  MAIN  =========================================== //
 
-VerifyResult LinearSys::verify(const ReachProblem &problem, const std::vector<Specification> &specs,
+VerifyResult LinearSys::verify(const ReachProblem<> &problem,
+                               const std::vector<Specification> &specs,
                                const alg::LinearVerify &alg) const {
     detail::Entry entry;
     std::visit([](const auto &a) { a.validate(); }, alg);

@@ -221,7 +221,7 @@ Parts aux_composed(const DaeLinearized &lin, const Zonotope &R, const Zonotope &
 
 DaeError priv_dae_lin_error(const NonlinDASys &sys, const DaeLinearized &lin, const Zonotope &R,
                             const Zonotope &V_y, const std::optional<Zonotope> &U0,
-                            const std::optional<DaeDecomposition> &decomposition,
+                            const DaeDecomposition *decomposition,
                             const alg::DaeLinearization &alg) {
     // the algebraic set: the part that depends on R, and the rest
     const Tensor minus_F_inv = lin.F_inv * -1.0;

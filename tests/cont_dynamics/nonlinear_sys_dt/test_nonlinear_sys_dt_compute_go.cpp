@@ -58,12 +58,11 @@ void the_model_is_the_first_order(const std::string &b) {
         std::vector<Tensor> signal;
         signal.reserve(5);
         for (int64_t k = 0; k < 5; ++k) signal.push_back((u + du).slice(0, k, k + 1));
-        const DiscreteTrajectory run =
-            sys.simulate({.initial_state = (x0 + dx).reshape(Shape{1, 2}),
-                          .input_signal = signal,
-                          .t_final = 0.4,
-                          .with_output = true});
-        const Tensor y = Tensor::stack(run.y, 0).squeeze(1); // (5, 2)
+        const Trajectory run = sys.simulate({.initial_state = (x0 + dx).reshape(Shape{1, 2}),
+                                             .t_final = 0.4,
+                                             .input_signal = signal,
+                                             .with_output = true});
+        const Tensor y = run.y()->reshape(Shape{5, 2}); // (5, 2)
         const Tensor lin = *G.y + G.C.matmul(dx.reshape(Shape{2, 1})).squeeze(-1).expand_dims(0) +
                            G.D.matmul(du.slice(0, 0, 5).reshape(Shape{1, 5, 1, 1}))
                                .sum(1)

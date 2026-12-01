@@ -74,9 +74,13 @@ std::vector<Tensor> aux_with_input(const Tensor &A, const Tensor &B, const Tenso
 
 // ===========================================  MAIN  =========================================== //
 
-std::vector<Tensor> LinearSys::simulate(const SimulationProblem &problem,
-                                        const alg::LinearSimulate &alg) const {
+std::vector<Tensor> LinearSys::simulate_points(const SimulationProblem &problem,
+                                               const alg::LinearSimulate &alg) const {
     detail::Entry entry;
+    // the other discrete-time fields have no meaning for a flow
+    CORA_CHECK(!problem.input_signal && !problem.with_output, Error::not_supported, [] {
+        return std::string("simulate: input_signal and with_output are for discrete-time systems");
+    });
     // the start points, the horizon and the algorithm
     const Tensor &points = problem.initial_state;
     CORA_CHECK(points.defined() && points.shape().size() >= 2 && points.shape().back() == dim(),
@@ -116,6 +120,12 @@ std::vector<Tensor> LinearSys::simulate(const SimulationProblem &problem,
     // one column per trajectory, or one for all
     const Tensor u_columns = u.shape().size() == 1 ? u.expand_dims(-1) : u.matrix_transpose();
     return rows(aux_with_input(A(), *B_, x0, u_columns, time_step, steps));
+}
+
+Trajectory LinearSys::simulate(const SimulationProblem &problem,
+                               const alg::LinearSimulate &alg) const {
+    const std::vector<Tensor> points = simulate_points(problem, alg);
+    return Trajectory::from_points(points, {}, std::get<alg::Exact>(alg).time_step);
 }
 
 } // namespace cora

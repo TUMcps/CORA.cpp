@@ -78,7 +78,7 @@ class LinParamSys {
     /// The reachable sets from problem.initial_set over the steps of t_final / time_step, for
     /// every u(t) in problem.input_set (needs B) if there is one. time_point is empty if the
     /// algorithm does not compute it.
-    ReachSet reach(const ReachProblem &problem, const alg::LinParamReach &alg) const;
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::LinParamReach &alg) const;
 
     /// The first step from R_init for the inputs in U plus the constant u_trans (m); U should
     /// hold the origin, as reach makes it (CORA's initReach).

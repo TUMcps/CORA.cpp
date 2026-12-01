@@ -45,9 +45,7 @@ from ._cora import (
     ConPolyZono,
     ContSet,
     ConZonotope,
-    DaeReachSet,
     DataPoints,
-    DiscreteProblem,
     Ellipsoid,
     EmptySet,
     Expr,
@@ -176,11 +174,14 @@ try:
 except ImportError:  # a build without libtorch
     _TORCH_ONLY = []
 
+# The problem of reach is one type; the discrete-time systems took it as DiscreteProblem.
+DiscreteProblem = ReachProblem
+
 # An example prints its CORA START block here and its CORA END block on exit.
 banner.install(current_backend)
 
 __all__ = [
-    "CORAError", "CORAWarning", "Capsule", "ConPolyZono", "ConZonotope", "ContSet", "DaeReachSet",
+    "CORAError", "CORAWarning", "Capsule", "ConPolyZono", "ConZonotope", "ContSet",
     "Ellipsoid", "EmptySet", "Expr",
     "Falsification", "Figure", "Fullspace", "HybridAutomaton", "HybridReachSet", "Interval",
     "LevelSet", "LinParamSys", "LinearReset", "LinearSys", "Location",

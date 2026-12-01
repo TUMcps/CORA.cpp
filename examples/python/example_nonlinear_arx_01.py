@@ -69,7 +69,7 @@ U = Zonotope(Tensor([0.0]), 0.1 * eye(1))
 R = fit.reach(Y0, 1.0, input_set=U)
 runs = np.asarray(truth.simulate(0.05 * rng.uniform(-1, 1, (samples, 2, 1)) + [[0.5], [-0.2]],
                                  1.0, 0.1 * rng.uniform(-1, 1, (samples, 11, 1))).y)[:, 0, :, 0]
-inside = np.asarray(R.outputs[-1].contains(runs[:, -1:], tol=1e-6)).sum()
+inside = np.asarray(R.time_point[-1].contains(runs[:, -1:], tol=1e-6)).sum()
 print(f"runs of the true model in the last set: {inside} of {samples}")
 
 
@@ -77,7 +77,7 @@ print(f"runs of the true model in the last set: {inside} of {samples}")
 
 t = np.arange(11) * 0.1
 bounds = np.array([[-Y.support_function(Tensor([-1.0])), Y.support_function(Tensor([1.0]))]
-                   for Y in R.outputs], dtype=float).reshape(11, 2)
+                   for Y in R.time_point], dtype=float).reshape(11, 2)
 plt.fill_between(t, bounds[:, 0], bounds[:, 1], color="0.85", label="Reachable outputs")
 plt.plot(t, runs[:50].T, color="tab:red", linewidth=0.5)
 plt.xlabel("t")

@@ -60,12 +60,13 @@ class Reach(unittest.TestCase):
         U = cora.Zonotope(cora.Tensor([0.0]), 0.2 * cora.eye(1))
         u_nom = np.array([[1.0], [0.0], [-1.0], [0.5]])
         R = sys.reach(X0, 0.3, input_set=U, input=u_nom)
+        Y = sys.output_set(R, input_set=U, input=u_nom)
         rng = np.random.default_rng(1)
         x0 = np.array([1.0, 0.0]) + 0.1 * rng.uniform(-1, 1, (30, 2))
         u = u_nom[None] + 0.2 * rng.uniform(-1, 1, (30, 4, 1))
         y = np.asarray(sys.simulate(x0, 0.3, u=u).y)
         for k in range(4):
-            self.assertTrue(np.all(R.outputs[k].contains(y[:, 0, k], tol=1e-9)))
+            self.assertTrue(np.all(Y.time_point[k].contains(y[:, 0, k], tol=1e-9)))
         go = sys.compute_go(4, x0=x0, u=u)
         np.testing.assert_allclose(np.asarray(go["y"]), y[:, 0], atol=1e-12)
 

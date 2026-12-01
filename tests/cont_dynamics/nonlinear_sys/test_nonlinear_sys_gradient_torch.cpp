@@ -44,7 +44,7 @@ NonlinearSys van_der_pol() {
 /// The support along d of every set of the reachable tube, summed.
 torch::Tensor reach_loss(const torch::Tensor &c, const torch::Tensor &G, const torch::Tensor &d,
                          const alg::Linearization &algorithm) {
-    const ReachSet R = van_der_pol().reach(
+    const ReachSet<> R = van_der_pol().reach(
         {.initial_set = Zonotope(from_torch(c), from_torch(G.transpose(-1, -2))), .t_final = 0.2},
         algorithm);
     const Tensor direction = from_torch(d);
@@ -61,6 +61,7 @@ torch::Tensor simulate_loss(const torch::Tensor &x0) {
     return to_torch(van_der_pol()
                         .simulate({.initial_state = from_torch(x0), .t_final = 0.5},
                                   alg::RungeKutta4{.time_step = 0.05})
+                        .points()
                         .back())
         .sum();
 }

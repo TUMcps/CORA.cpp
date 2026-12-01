@@ -52,9 +52,10 @@ Zonotope aux_block(const Zonotope &Z, int64_t a, int64_t b) {
 
 // ===========================================  MAIN  =========================================== //
 
-ReachSetDT NonlinearARX::reach(const DiscreteProblem &problem,
+ReachSet<> NonlinearARX::reach(const ReachProblem<> &problem,
                                const alg::DiscreteLinearization &alg) const {
     detail::Entry entry;
+    if (entry.check()) reject_unused("reach", problem, Uses::input);
     const int64_t p = p_, q = output_dim(), m = m_, n = p * q;
     CORA_CHECK(problem.initial_set && problem.initial_set->dim() == n, Error::dimension_mismatch,
                [&] {
@@ -102,12 +103,12 @@ ReachSetDT NonlinearARX::reach(const DiscreteProblem &problem,
     Zonotope R = Y0;
     for (int64_t j = 0; j < p && m > 0; ++j) R = R.cart_prod(input_at(j));
     // the given outputs, then one post per step
-    ReachSetDT out;
+    ReachSet<> out;
     out.time_step = time_step_;
-    for (int64_t k = 0; k < p; ++k) out.outputs.push_back(aux_block(Y0, k * q, (k + 1) * q));
+    for (int64_t k = 0; k < p; ++k) out.time_point.push_back(aux_block(Y0, k * q, (k + 1) * q));
     for (int64_t k = p; k < K; ++k) {
-        R = sys.post(R, m > 0 ? std::optional<Zonotope>(input_at(k)) : std::nullopt, alg).set;
-        out.outputs.push_back(aux_block(R, n - q, n));
+        R = sys.post(R, m > 0 ? std::optional<Zonotope>(input_at(k)) : std::nullopt, alg).first;
+        out.time_point.push_back(aux_block(R, n - q, n));
     }
     return out;
 }

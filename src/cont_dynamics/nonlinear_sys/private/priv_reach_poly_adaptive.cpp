@@ -10,7 +10,7 @@
 // stands in for it (docs/cora-differences.md).
 //
 // Syntax:
-//           PolyReachSet R = priv_reach_poly_adaptive(sys, problem, alg);
+//           ReachSet<PolyZonotope> R = priv_reach_poly_adaptive(sys, problem, alg);
 //
 // Inputs:
 //           problem - the initial set (one polynomial zonotope), the input set, t_final
@@ -57,8 +57,9 @@ bool aux_third_order_empty(const NonlinearSys &sys, const PolyZonotope &X0,
 
 // ===========================================  MAIN  =========================================== //
 
-PolyReachSet priv_reach_poly_adaptive(const NonlinearSys &sys, const PolyReachProblem &problem,
-                                      const alg::PolynomializationAdaptive &alg) {
+ReachSet<PolyZonotope> priv_reach_poly_adaptive(const NonlinearSys &sys,
+                                                const ReachProblem<PolyZonotope> &problem,
+                                                const alg::PolynomializationAdaptive &alg) {
     const PolyZonotope &X0 = *problem.initial_set;
     const int64_t n = sys.dim(), m = sys.input_dim();
     std::optional<Zonotope> U = problem.input_set;
@@ -67,7 +68,7 @@ PolyReachSet priv_reach_poly_adaptive(const NonlinearSys &sys, const PolyReachPr
 
     // the state before the first step (linReachPolyAdaptiveInit)
     PolyAdaptiveState st(X0, n, 0.0);
-    PolyReachSet R;
+    ReachSet<PolyZonotope> R;
     R.time_point.push_back(X0);
     R.time.push_back(0.0);
 

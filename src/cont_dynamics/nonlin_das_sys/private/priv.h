@@ -40,7 +40,7 @@ struct DaeError {
 /// _comp with a decomposition).
 DaeError priv_dae_lin_error(const NonlinDASys &sys, const DaeLinearized &lin, const Zonotope &R,
                             const Zonotope &V_y, const std::optional<Zonotope> &U0,
-                            const std::optional<DaeDecomposition> &decomposition,
+                            const DaeDecomposition *decomposition,
                             const alg::DaeLinearization &alg);
 
 /// One step from R with the errors of the step before (CORA's linReach of nonlinDASys): the sets
@@ -49,8 +49,7 @@ DaeError priv_dae_lin_error(const NonlinDASys &sys, const DaeLinearized &lin, co
 DaeStep priv_dae_lin_reach(const NonlinDASys &sys, const Zonotope &R, const Tensor &y0,
                            const Tensor &error_x, const Tensor &error_y,
                            const std::optional<Zonotope> &U, const Tensor &u_trans,
-                           const std::optional<DaeDecomposition> &decomposition,
-                           const alg::DaeLinearization &alg);
+                           const DaeDecomposition *decomposition, const alg::DaeLinearization &alg);
 
 } // namespace cora
 
