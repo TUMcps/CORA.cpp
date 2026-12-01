@@ -249,7 +249,8 @@ changed, and the reasons are listed below.
 | `params.R0` | `ReachProblem::initial_set` | keyword `initial_set` (or the first argument) |
 | `params.U` | `ReachProblem::input_set` | keyword `input_set` |
 | `params.x0` | `SimulationProblem::initial_state` | keyword `initial_state` (or the first argument) |
-| `params.u` | `SimulationProblem::input` | keyword `input` |
+| `params.u` | `SimulationProblem::input` (`input_signal`: one input per step, discrete time) | keyword `input` |
+| `params.W`, `params.V`, `params.uTransVec` | `ReachProblem::disturbance_set`, `noise_set`, `input` | the same keywords |
 | `params.tFinal` | `t_final` | `t_final` |
 | `options.timeStep` | `alg::Standard::time_step`, ... | `time_step` |
 | `options.taylorTerms` | `taylor_terms` | `taylor_terms` |

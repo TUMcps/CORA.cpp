@@ -52,6 +52,15 @@ class Simulate(unittest.TestCase):
 
 class Reach(unittest.TestCase):
     # runs lie in the sets
+    def test_the_problem_is_the_one_of_every_system(self):
+        # the discrete-time systems take the ReachProblem (once DiscreteProblem)
+        U = cora.Zonotope(cora.Tensor([0.0]), 0.2 * cora.eye(1))
+        problem = cora.ReachProblem(input_set=U, input=[[1.0], [2.0]], t_final=0.3)
+        self.assertIs(cora.DiscreteProblem, cora.ReachProblem)
+        np.testing.assert_allclose(np.asarray(problem.input), [[1.0], [2.0]])
+        self.assertIsNone(problem.y0_guess)
+        self.assertEqual(problem.t_start, 0.0)
+
     def test_runs_lie_in_the_sets(self):
         # random runs under U, the nominal input u_nom, lie in the reachable outputs
         sys = cora.LinearSysDT([[0.9, 0.2], [-0.2, 0.9]], 0.1, B=[[0.1], [0.2]],

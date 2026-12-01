@@ -47,6 +47,9 @@ class NonlinDASys(unittest.TestCase):
                                   y0_guess=np.array([0.0]), t_final=1.0, time_step=0.05,
                                   taylor_terms=6)
         self.assertEqual(len(R.time_interval), 20)
+        # the algebraic variables are a field of the one ReachSet; a flow has no errors
+        self.assertEqual(len(R.algebraic), 20)
+        self.assertEqual(len(R.error), 0)
         for k in range(1, 21):
             t = 0.05 * k
             exact = np.exp(-t / 2) + 0.4 * (1 - np.exp(-t / 2))

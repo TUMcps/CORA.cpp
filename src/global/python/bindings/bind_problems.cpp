@@ -56,6 +56,13 @@ void bind_problems(py::module_ &m) {
         .def_readonly("input_set", &ReachProblem<>::input_set, "The input set U, or None")
         .def_readonly("disturbance_set", &ReachProblem<>::disturbance_set, "W, or None")
         .def_readonly("noise_set", &ReachProblem<>::noise_set, "V, or None")
+        .def_property_readonly(
+            "input", [](const ReachProblem<> &p) { return optional_values(p.input); },
+            "The nominal input (m) or one row per step, or None")
+        .def_property_readonly(
+            "y0_guess", [](const ReachProblem<> &p) { return optional_values(p.y0_guess); },
+            "The guess of the algebraic variables, or None")
+        .def_readonly("t_start", &ReachProblem<>::t_start, "The start time")
         .def_readonly("t_final", &ReachProblem<>::t_final, "The final time");
 
     py::class_<Falsification>(m, "Falsification", "A trajectory that violates a specification.")

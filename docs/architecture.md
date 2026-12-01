@@ -119,6 +119,14 @@ defaults, a `name` and a `validate()`:
 The operations of a system take a `std::variant` of the structs it supports (`alg::LinearReach`,
 ...). The problem (`ReachProblem`, `SimulationProblem`, `RandomSimulationProblem`) is a separate
 struct, as CORA separates `params` from `options`.
+- One `ReachProblem<S>` serves every system, and a system refuses the fields it does not use
+  (`reject_unused`): `initial_set`, `input_set` and `t_final` everywhere; `disturbance_set`,
+  `noise_set` and `input` (the nominal input) for `LinearSysDT` (`input` also for the ARX models
+  and `NonlinDASys`, `noise_set` also for `LinearARX`); `y0_guess` and `t_start` for `NonlinDASys`.
+  `ReachProblem<PolyZonotope>` is the problem of a polynomial zonotope as the initial set. The
+  problems of `HybridAutomaton` and `NeurNetContrSys` stay their own (locations, a specification
+  per window).
+- One `ReachSet<S>` is every `reach`; one `Trajectory` is every `simulate` (see CONTRIBUTING.md).
 - Each struct declares its fields once (`static constexpr auto fields()`). Python builds the
   problem and the algorithm from keyword arguments through these lists. An unknown keyword is
   refused with the closest name ("did you mean 't_final'?").
