@@ -56,6 +56,14 @@ CLASS_ROOTS = ("src/",)
 EXEMPT = ("src/global/backend/", "src/global/oracle/", "src/global/plot/", "src/global/python/")  # CLASS_EXEMPT in
 # tests/global/test_coding_conventions.py gives each one its reason
 
+# the groups whose class folders stand one level deeper (NESTED_GROUPS of the convention check)
+NESTED_GROUPS = ("src/nn/rl/",)
+
+
+def in_class_folder(parts):
+    """Whether a path (split at /) is a file directly in a class folder (one level deeper in a nested group)."""
+    return len(parts) == (5 if "/".join(parts[:3]) + "/" in NESTED_GROUPS else 4)
+
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -72,7 +80,7 @@ def main(argv=None):
     for name in tracked("src"):
         parts = name.split("/")
         covered = name.startswith(CLASS_ROOTS) and not name.startswith(EXEMPT)
-        if name.endswith(".cpp") and covered and len(parts) == 4 and parts[-1][:-4] != parts[-2]:
+        if name.endswith(".cpp") and covered and in_class_folder(parts) and parts[-1][:-4] != parts[-2]:
             OPERATIONS.setdefault(parts[-1][:-4], set()).add(parts[-2])
     folders = args.folders or (class_folders() if args.all else [])
     status = 0
@@ -118,9 +126,9 @@ def class_folders():
     found = []
     for name in names.stdout.split("\n"):
         parts = name.split("/")
-        if name.endswith(".cpp") and name.startswith(CLASS_ROOTS) and not name.startswith(EXEMPT) and len(parts) == 4 \
-                and parts[-1][:-4] == parts[-2] and "private" not in parts:
-            found.append("/".join(parts[:3]))
+        if name.endswith(".cpp") and name.startswith(CLASS_ROOTS) and not name.startswith(EXEMPT) \
+                and in_class_folder(parts) and parts[-1][:-4] == parts[-2] and "private" not in parts:
+            found.append("/".join(parts[:-1]))
     return found
 
 
@@ -434,7 +442,7 @@ class Plan:
         out = []
         listing = subprocess.run(["git", "ls-files", self.folder], capture_output=True, text=True, cwd=ROOT).stdout
         for path in listing.split("\n"):
-            if not path.endswith(".cpp") or path.count("/") != 3 or path.endswith(f"/{self.cls}.cpp") \
+            if not path.endswith(".cpp") or not in_class_folder(path.split("/")) or path.endswith(f"/{self.cls}.cpp") \
                     or path.endswith("/operators.cpp") or "/private/" in path:
                 continue
             try:

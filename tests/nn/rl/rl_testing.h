@@ -1,16 +1,18 @@
 // rl_testing - what the tests of reinforcement learning share
 //
-// Devices, networks of fixed or seeded weights, and a tiny environment (a point on a line).
+// Devices, networks of fixed or seeded weights, a tiny environment (a point on a line), and the
+// small agents, transitions and control environment of the tests of one operation each.
 //
 // Syntax:
 //           for (const std::string &device : rl_test::devices()) { ... }
 //           rl_test::LineEnv env(device, 1);   NeuralNetwork a = rl_test::formula_network(...);
+//           cora::DdpgAgent agent(rl_test::small_actor(2, 1), rl_test::small_critic(3), o);
 //
 // See also: test_rl_agent_torch.cpp
 
-// Authors:       Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   01-December-2026
 // Reviewed:      ---
 
 #pragma once
@@ -24,6 +26,7 @@
 
 #include <torch/torch.h>
 
+#include <algorithm>
 #include <cmath>
 #include <vector>
 
@@ -99,6 +102,88 @@ class LineEnv : public cora::Environment {
     torch::Generator generator_;
     torch::Tensor x_;
 };
+
+/// The dtype and device of the tests of one operation: float64 on the CPU.
+inline torch::TensorOptions cpu64() { return torch::TensorOptions().dtype(torch::kFloat64); }
+
+/// A seeded actor (n -> 8 -> m, relu and tanh) in float64 on the CPU.
+inline cora::NeuralNetwork small_actor(int64_t n, int64_t m, uint64_t seed = 2) {
+    return random_network({n, 8, m}, {cora::Activation::relu, cora::Activation::tanh}, seed,
+                          cpu64());
+}
+
+/// A seeded critic (inputs -> 8 -> 1, relu and identity) in float64 on the CPU.
+inline cora::NeuralNetwork small_critic(int64_t inputs, uint64_t seed = 3) {
+    return random_network({inputs, 8, 1}, {cora::Activation::relu, cora::Activation::identity},
+                          seed, cpu64());
+}
+
+/// The options of a small DDPG agent on the CPU: a batch of 4 from a buffer of 64.
+inline cora::DdpgOptions small_options() {
+    cora::DdpgOptions o;
+    o.batch_size = 4, o.buffer_size = 64, o.gamma = 0.9, o.tau = 0.05, o.device = "cpu";
+    o.noise.radius = 0.05;
+    o.exploration.type = cora::Exploration::Type::gaussian;
+    o.exploration.scale = 0.3;
+    return o;
+}
+
+/// The same options with a set-based actor and critic.
+inline cora::DdpgOptions set_options() {
+    cora::DdpgOptions o = small_options();
+    o.actor.method = cora::SetActor{};
+    o.critic.method = cora::SetCritic{};
+    return o;
+}
+
+/// N transitions of states (N, n) and actions (N, m) drawn from torch's seeded generator.
+inline cora::ReplayTransition transitions(int64_t N, int64_t n, int64_t m) {
+    torch::manual_seed(4);
+    const auto o = cpu64();
+    return {torch::rand({N, n}, o), torch::rand({N, m}, o) * 2.0 - 1.0, torch::rand({N}, o),
+            torch::rand({N, n}, o), torch::zeros({N}, o)};
+}
+
+/// CORA's Quadrocopter 1D (x1' = x2, x2' = (u + 1) / (2 m) - g) for three steps of 0.1, with
+/// CORA's rewards and collision, and the worst case of the reward over a reachable set.
+inline cora::CtrlEnvironment quad_env(bool with_sets = true) {
+    using cora::Expr;
+    const double mass = 0.05, g = 9.81;
+    cora::EnvOptions o;
+    o.x0_inf = {-4.0, 0.0};
+    o.x0_sup = {4.0, 0.0};
+    o.dt = 0.1, o.time_step = 0.05, o.max_step = 0.05, o.max_steps = 3, o.device = "cpu";
+    o.reach.time_step = 0.05;
+    // the plant, the reward at the end of a step and the collision at any time
+    cora::CtrlEnvironment env(
+        cora::NonlinearSys(
+            [=](const std::vector<Expr> &x, const std::vector<Expr> &u) {
+                return std::vector<Expr>{x[1], (u[0] + 1.0) / (2 * mass) - g};
+            },
+            2, 1),
+        [](const torch::Tensor &x, const torch::Tensor &) {
+            return -(x.select(1, x.size(1) - 1).abs() * torch::tensor({1.0, 0.01}, x.options()))
+                        .sum(1);
+        },
+        [](const torch::Tensor &x) { return (x.slice(2, 0, 2).abs() < 0.05).all(2).all(1); }, o);
+    if (!with_sets) return env;
+    // the reward and the collision of the set-valued steps
+    env.set_set_functions(
+        [](const cora::ReachSet &R) {
+            // the worst case of w x over the last set, w = (1, 0.01, 0)
+            const cora::Zonotope &Z = R.time_point.back();
+            const torch::TensorOptions on = cora::to_torch(Z.center()).options();
+            const double upper =
+                Z.support_function(cora::from_torch(torch::tensor({1.0, 0.01, 0.0}, on))).item();
+            const double lower =
+                -Z.support_function(cora::from_torch(torch::tensor({-1.0, -0.01, 0.0}, on))).item();
+            return -std::max(std::abs(lower), std::abs(upper));
+        },
+        [](const cora::ReachSet &R) {
+            return cora::to_torch(R.time_point.front().center()).norm().item<double>() < 0.05;
+        });
+    return env;
+}
 
 } // namespace rl_test
 

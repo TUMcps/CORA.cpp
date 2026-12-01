@@ -1,0 +1,48 @@
+// actor - the constructor of Actor
+//
+// The network becomes the parameters of a torch module of the agent's dtype and device, the
+// target a copy of it, and the optimizer is torch's of the options.
+//
+// Syntax:
+//           Actor actor(nn, options, tensor_options);
+//
+// Inputs:
+//           nn - a dense chain (n -> m)
+//           options - ActorOptions
+//           tensor_options - dtype and device
+//
+// Outputs:
+//           actor - the actor
+//
+// See also: cora/nn/rl/actor.h, cora/nn/rl/critic.h
+//
+// References: none (the plumbing of reinforcement learning, see cora/nn/rl/options.h)
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   01-December-2026
+// Reviewed:      ---
+
+// CORA authors: Manuel Wendl
+// CORA: nn/rl/@actor/actor.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/nn/rl/actor.h"
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+Actor::Actor(const NeuralNetwork &nn, const ActorOptions &options,
+             const torch::TensorOptions &tensor_options)
+    : module_(cast_network(nn, tensor_options)), target_(cast_network(nn, tensor_options)),
+      options_(options), optimizer_(make_optimizer(module_->parameters(), options.optim)) {
+    module_->to(tensor_options.device());
+    target_->to(tensor_options.device());
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //
