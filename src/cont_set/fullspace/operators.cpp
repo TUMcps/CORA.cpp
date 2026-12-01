@@ -14,7 +14,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 // ========================================  operator*  ======================================= //
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
@@ -24,7 +24,7 @@ Set operator*(double s, const Fullspace &S) { return static_cast<const ContSet &
 
 
 // ========================================  operator*  ======================================= //
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
