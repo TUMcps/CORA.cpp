@@ -84,6 +84,7 @@ def main(argv=None):
     if stray:
         print(f"helpers that no binding uses (kept in bindings.h): {stray}")
         shared += [c for c in helpers if id(c) in {id(x) for x in helpers if id(x) not in users}]
+    # the files: the shared header, one source per binding, the shortened bindings.cpp
     files = {}
     files[f"{FOLDER}/bindings/bindings.h"] = header(top, author, prelude, shared, calls)
     for name in calls:
