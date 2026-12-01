@@ -264,20 +264,7 @@ class Capsule : public ContSet {
     Tensor rand_point_impl(int64_t N, Rng &rng, const std::string &type) const;
 };
 
-/// M * C, as CORA writes it.
-Capsule operator*(const Tensor &M, const Capsule &C);
-
 /// C + S sums, and a point v translates, as CORA's plus; C - v translates by -v.
-Capsule operator+(const Capsule &C, const Capsule &S);
-Capsule operator+(const Capsule &C, const Interval &I);
-Capsule operator+(const Capsule &C, const Zonotope &Z);
-Capsule operator+(const Capsule &C, const Tensor &v);
-Capsule operator+(const Tensor &v, const Capsule &C);
-Capsule operator-(const Capsule &C, const Tensor &v);
-
-/// The set scaled by the number s from either side (ContSet::times), in its own class.
-Capsule operator*(double s, const Capsule &S);
-Capsule operator*(const Capsule &S, double s);
 
 } // namespace cora
 

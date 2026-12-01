@@ -163,9 +163,6 @@ class Polygon : public ContSet {
     friend Polygon priv_polygon(std::vector<Polytope> pieces, const Tensor &like);
 };
 
-/// M * pgon, the image under the matrix M (2, 2).
-Set operator*(const Tensor &M, const Polygon &P);
-
 } // namespace cora
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

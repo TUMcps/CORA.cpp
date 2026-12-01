@@ -507,8 +507,6 @@ class Zonotope : public ContSet {
 };
 
 // Operators: M * Z and matmul(M, Z) map (M @ Z), matmul(Z, M) is Z @ M; see the file docstring.
-Zonotope operator*(const Tensor &M, const Zonotope &Z);
-Zonotope operator*(const Interval &M, const Zonotope &Z);
 inline Zonotope matmul(const Tensor &M, const Zonotope &Z) { return Z.linear_map(M); }
 inline Zonotope matmul(const Zonotope &Z, const Tensor &M) { return Z.matmul_right(M); }
 Zonotope operator*(const Zonotope &A, const Zonotope &B);
@@ -516,12 +514,7 @@ inline Zonotope matmul(const Zonotope &A, const Zonotope &B) { return A.matmul(B
 Zonotope operator*(const Zonotope &A, const Tensor &M);
 Zonotope operator*(double s, const Zonotope &Z);
 Zonotope operator*(const Zonotope &Z, double s);
-Zonotope operator+(const Zonotope &Z, const Zonotope &Z2);
-Zonotope operator+(const Zonotope &Z, const Interval &I);
 Zonotope operator+(const Interval &I, const Zonotope &Z);
-Zonotope operator+(const Zonotope &Z, const Tensor &v);
-Zonotope operator+(const Tensor &v, const Zonotope &Z);
-Zonotope operator-(const Zonotope &Z, const Tensor &v);
 /// -Z as CORA's uminus: centre and generators negated, like ContSet::uminus.
 Zonotope operator-(const Zonotope &Z);
 

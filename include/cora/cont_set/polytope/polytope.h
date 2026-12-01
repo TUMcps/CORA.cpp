@@ -466,15 +466,7 @@ class Polytope : public ContSet {
 };
 
 // Operators, as CORA writes them: M * P maps, P + S sums, P - v shifts.
-Polytope operator*(const Tensor &M, const Polytope &P);
-Polytope operator+(const Polytope &P, const Polytope &S);
-Polytope operator+(const Polytope &P, const Tensor &v);
-Polytope operator+(const Tensor &v, const Polytope &P);
 Polytope operator-(const Polytope &P, const Tensor &v);
-
-/// The set scaled by the number s from either side (ContSet::times), in its own class.
-Polytope operator*(double s, const Polytope &S);
-Polytope operator*(const Polytope &S, double s);
 
 } // namespace cora
 

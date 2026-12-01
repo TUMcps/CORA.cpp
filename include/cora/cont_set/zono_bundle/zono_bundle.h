@@ -246,19 +246,6 @@ class ZonoBundle : public ContSet {
     Set enclose_impl(const ContSet &S2) const override;
 };
 
-/// M * ZB maps, ZB + S sums, a point v translates; ZB - v translates by -v.
-ZonoBundle operator*(const Tensor &M, const ZonoBundle &ZB);
-ZonoBundle operator+(const ZonoBundle &ZB, const ZonoBundle &S);
-ZonoBundle operator+(const ZonoBundle &ZB, const Zonotope &Z);
-ZonoBundle operator+(const ZonoBundle &ZB, const Interval &I);
-ZonoBundle operator+(const ZonoBundle &ZB, const Tensor &v);
-ZonoBundle operator+(const Tensor &v, const ZonoBundle &ZB);
-ZonoBundle operator-(const ZonoBundle &ZB, const Tensor &v);
-
-/// The set scaled by the number s from either side (ContSet::times), in its own class.
-ZonoBundle operator*(double s, const ZonoBundle &S);
-ZonoBundle operator*(const ZonoBundle &S, double s);
-
 } // namespace cora
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

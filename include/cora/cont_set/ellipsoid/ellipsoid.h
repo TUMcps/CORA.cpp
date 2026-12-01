@@ -309,17 +309,6 @@ class Ellipsoid : public ContSet {
     Tensor rand_point_impl(int64_t N, Rng &rng, const std::string &type) const;
 };
 
-/// M * E maps, E + S sums (the default mode of plus), a point v translates; E - v translates by -v.
-Ellipsoid operator*(const Tensor &M, const Ellipsoid &E);
-Ellipsoid operator+(const Ellipsoid &E, const Ellipsoid &S);
-Ellipsoid operator+(const Ellipsoid &E, const Tensor &v);
-Ellipsoid operator+(const Tensor &v, const Ellipsoid &E);
-Ellipsoid operator-(const Ellipsoid &E, const Tensor &v);
-
-/// The set scaled by the number s from either side (ContSet::times), in its own class.
-Ellipsoid operator*(double s, const Ellipsoid &S);
-Ellipsoid operator*(const Ellipsoid &S, double s);
-
 } // namespace cora
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

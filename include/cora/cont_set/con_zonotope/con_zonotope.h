@@ -438,19 +438,8 @@ class ConZonotope : public ContSet {
 };
 
 // Operators, as CORA writes them: M * cz maps, s * cz scales, cz + S sums, a point v translates.
-ConZonotope operator*(const Tensor &M, const ConZonotope &cz);
-ConZonotope operator+(const ConZonotope &cz, const ConZonotope &S);
-ConZonotope operator+(const ConZonotope &cz, const Zonotope &Z);
 ConZonotope operator+(const Zonotope &Z, const ConZonotope &cz);
-ConZonotope operator+(const ConZonotope &cz, const Interval &I);
 ConZonotope operator+(const Interval &I, const ConZonotope &cz);
-ConZonotope operator+(const ConZonotope &cz, const Tensor &v);
-ConZonotope operator+(const Tensor &v, const ConZonotope &cz);
-ConZonotope operator-(const ConZonotope &cz, const Tensor &v);
-
-/// The set scaled by the number s from either side (ContSet::times), in its own class.
-ConZonotope operator*(double s, const ConZonotope &S);
-ConZonotope operator*(const ConZonotope &S, double s);
 
 } // namespace cora
 

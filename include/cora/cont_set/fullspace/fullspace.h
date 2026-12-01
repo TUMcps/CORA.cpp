@@ -149,9 +149,6 @@ class Fullspace : public detail::DimensionSet {
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
 };
 
-/// The image of the whole space under a matrix, as CORA writes M * F.
-Set operator*(const Tensor &M, const Fullspace &F);
-
 /// The set scaled by the number s from either side (ContSet::times), in its own class.
 Set operator*(double s, const Fullspace &S);
 Set operator*(const Fullspace &S, double s);

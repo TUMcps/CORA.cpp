@@ -14,26 +14,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 // ========================================  operator*  ======================================= //
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       03-November-2026
-// Last update:   19-November-2026
-// Reviewed:      ---
-
-// Operators, as CORA writes them: a matrix or a number times the empty set.
-EmptySet operator*(const Tensor &M, const EmptySet &E) { return E.linear_map(M); }
-
-
-// ========================================  operator*  ======================================= //
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       03-November-2026
-// Last update:   19-November-2026
-// Reviewed:      ---
-
-EmptySet operator*(const Interval &M, const EmptySet &E) { return E.linear_map(M); }
-
-
-// ========================================  operator*  ======================================= //
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

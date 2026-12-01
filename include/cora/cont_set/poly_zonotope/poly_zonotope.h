@@ -367,20 +367,6 @@ class PolyZonotope : public ContSet {
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
 };
 
-/// M * PZ maps, PZ + S sums, a point v translates; PZ - v translates by -v.
-PolyZonotope operator*(const Tensor &M, const PolyZonotope &PZ);
-PolyZonotope operator*(const Interval &M, const PolyZonotope &PZ);
-PolyZonotope operator+(const PolyZonotope &PZ, const PolyZonotope &S);
-PolyZonotope operator+(const PolyZonotope &PZ, const Zonotope &Z);
-PolyZonotope operator+(const PolyZonotope &PZ, const Interval &I);
-PolyZonotope operator+(const PolyZonotope &PZ, const Tensor &v);
-PolyZonotope operator+(const Tensor &v, const PolyZonotope &PZ);
-PolyZonotope operator-(const PolyZonotope &PZ, const Tensor &v);
-
-/// The set scaled by the number s from either side (ContSet::times), in its own class.
-PolyZonotope operator*(double s, const PolyZonotope &S);
-PolyZonotope operator*(const PolyZonotope &S, double s);
-
 } // namespace cora
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //
