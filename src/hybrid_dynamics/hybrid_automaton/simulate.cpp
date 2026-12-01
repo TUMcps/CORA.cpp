@@ -127,6 +127,56 @@ void aux_check_late(const std::optional<Tensor> &u, int64_t K) {
                   "simulate: the input needs one row per step (" + std::to_string(K) + ")");
 }
 
+// The steps ---------------------------------------------------------------------------------------
+
+/// The states of the runs and the locations at every time point of the runs, step by step.
+struct Runs {
+    std::vector<Tensor> states;
+    std::vector<double> locations;
+};
+
+/// The runs one after the other, each step by step: a run that ends stays NaN, its location -1.
+Runs aux_runs(const HybridAutomaton &HA, const Tensor &X0, const std::vector<int64_t> &starts,
+              const HybridSimulationProblem &problem, int64_t K) {
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const int64_t M = X0.shape()[0], n = HA.dim();
+    Runs out;
+    for (int64_t r = 0; r < M; ++r) {
+        Tensor x = X0.slice(0, r, r + 1).squeeze(0);
+        int64_t loc = starts[std::size_t(r)];
+        bool alive = true;
+        std::vector<Tensor> points{x};
+        out.locations.push_back(double(loc));
+        // a step of the size h, the last one up to the final time
+        for (int64_t k = 0; k < K; ++k) {
+            const double h = std::min(problem.time_step, problem.t_final - problem.t_start -
+                                                             double(k) * problem.time_step);
+            alive = alive && aux_step(HA, x, loc, aux_input(problem.input, r, k), h);
+            points.push_back(alive ? x : x.full_like(Shape{n}, nan));
+            out.locations.push_back(alive ? double(loc) : -1.0);
+        }
+        out.states.push_back(Tensor::stack(points, 0));
+    }
+    return out;
+}
+
+/// The inputs of every step of the M runs: one signal for all, one per run, or a table.
+std::optional<Tensor> aux_inputs(const std::optional<Tensor> &u, int64_t M, int64_t K) {
+    if (!u) return std::nullopt;
+    const int64_t m = u->shape().back();
+    return u->ndim() == 1   ? u->reshape(Shape{1, 1, m}).broadcast_to(Shape{M, K, m})
+           : u->ndim() == 2 ? u->slice(0, 0, K).expand_dims(0).broadcast_to(Shape{M, K, m})
+                            : u->slice(1, 0, K);
+}
+
+/// The time points of the runs: the steps, the last one at the final time.
+std::vector<double> aux_times(const HybridSimulationProblem &problem, int64_t K) {
+    std::vector<double> t;
+    for (int64_t k = 0; k <= K; ++k)
+        t.push_back(std::min(problem.t_final, problem.t_start + double(k) * problem.time_step));
+    return t;
+}
+
 } // namespace
 
 
@@ -136,58 +186,28 @@ HybridSimulation HybridAutomaton::simulate(const HybridSimulationProblem &proble
     // check inputs
     InputChecks checks;
 
+    // 1. the runs and their start locations
     const Tensor &x0 = problem.initial_state;
-    const int64_t n = dim(), L = int64_t(locations_.size());
-
-    if (checks.on()) aux_check_inputs(x0, n, problem);
-
-    // the runs and their start locations
+    if (checks.on()) aux_check_inputs(x0, dim(), problem);
     const Tensor X0 = x0.ndim() == 1 ? x0.expand_dims(0) : x0;
     const int64_t M = X0.shape()[0];
     std::vector<int64_t> starts = problem.start_locations;
     if (starts.empty()) starts.assign(std::size_t(M), problem.start_location);
+    if (checks.on()) aux_check_late(starts, M, int64_t(locations_.size()));
 
-    if (checks.on()) aux_check_late(starts, M, L);
-
+    // 2. the number of steps, and the inputs of every step
     const int64_t K = int64_t(
         std::ceil((problem.t_final - problem.t_start) / problem.time_step - numerics::kStepCount));
-    const std::optional<Tensor> &u = problem.input;
+    if (checks.on()) aux_check_late(problem.input, K);
 
-    if (checks.on()) aux_check_late(u, K);
+    // 3. the runs one after the other, each step by step
+    const Runs runs = aux_runs(*this, X0, starts, problem, K);
 
-    // the runs one after the other, each step by step
-    const double nan = std::numeric_limits<double>::quiet_NaN();
-    std::vector<Tensor> runs;
-    std::vector<double> locations;
-    for (int64_t r = 0; r < M; ++r) {
-        Tensor x = X0.slice(0, r, r + 1).squeeze(0);
-        int64_t loc = starts[std::size_t(r)];
-        bool alive = true;
-        std::vector<Tensor> points{x};
-        locations.push_back(double(loc));
-        for (int64_t k = 0; k < K; ++k) {
-            const double h = std::min(problem.time_step, problem.t_final - problem.t_start -
-                                                             double(k) * problem.time_step);
-            alive = alive && aux_step(*this, x, loc, aux_input(u, r, k), h);
-            points.push_back(alive ? x : x.full_like(Shape{n}, nan));
-            locations.push_back(alive ? double(loc) : -1.0);
-        }
-        runs.push_back(Tensor::stack(points, 0));
-    }
-    // the runs as a trajectory: the states (M, 1, K + 1, n) and the inputs of every step
-    std::optional<Tensor> U;
-    if (u) {
-        const int64_t m = u->shape().back();
-        U = u->ndim() == 1   ? u->reshape(Shape{1, 1, m}).broadcast_to(Shape{M, K, m})
-            : u->ndim() == 2 ? u->slice(0, 0, K).expand_dims(0).broadcast_to(Shape{M, K, m})
-                             : u->slice(1, 0, K);
-    }
-    std::vector<double> t;
-    for (int64_t k = 0; k <= K; ++k)
-        t.push_back(std::min(problem.t_final, problem.t_start + double(k) * problem.time_step));
-    HybridSimulation out{Trajectory(U, Tensor::stack(runs, 0).expand_dims(1), std::nullopt, t),
-                         Tensor::like(X0, locations, {M, K + 1})};
-    return out;
+    // 4. the runs as a trajectory: the states (M, 1, K + 1, n) and the inputs of every step
+    return {Trajectory(aux_inputs(problem.input, M, K),
+                       Tensor::stack(runs.states, 0).expand_dims(1), std::nullopt,
+                       aux_times(problem, K)),
+            Tensor::like(X0, runs.locations, {M, K + 1})};
 }
 
 } // namespace cora

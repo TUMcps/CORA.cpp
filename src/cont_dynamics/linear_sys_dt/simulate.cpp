@@ -65,6 +65,77 @@ void aux_check_length(int64_t length, int64_t K, int64_t steps, bool has_D) {
                                                  " without D)");
 }
 
+// The steps ---------------------------------------------------------------------------------------
+
+/// The signals of every time point: the input (one per step gets a zero for the last output), the
+/// disturbance (per step) and the noise (per time point).
+struct Signals {
+    std::optional<Tensor> u, w, v;
+};
+
+/// The matrices of the system.
+struct Matrices {
+    const Tensor &A;
+    const std::optional<Tensor> &B, &C, &D, &E, &F, &c, &k;
+};
+
+/// Raises if the input has neither K time points nor one per step (without a feedthrough D).
+void aux_check_signal_length(const std::optional<Tensor> &u, int64_t steps, bool has_D) {
+    if (!u) return;
+    const int64_t K = steps + 1;
+    aux_check_length(u->ndim() == 1 ? K : u->shape()[u->ndim() - 2], K, steps, has_D);
+}
+
+/// The signals of the given inputs of M realizations over the steps.
+Signals aux_signals(const LinearSysDT &sys, int64_t M, int64_t steps,
+                    const std::optional<Tensor> &u, const std::optional<Tensor> &w,
+                    const std::optional<Tensor> &v) {
+    const int64_t K = steps + 1;
+    Signals s;
+    if (u) {
+        const int64_t length = u->ndim() == 1 ? K : u->shape()[u->ndim() - 2];
+        s.u = priv_signal(*u, M, length, sys.input_dim(), "u");
+        if (length == steps)
+            s.u = Tensor::concat({*s.u, s.u->zeros_like(Shape{M, 1, sys.input_dim()})}, 1);
+    }
+    if (w) s.w = priv_signal(*w, M, steps, sys.disturbance_dim(), "w");
+    if (v) s.v = priv_signal(*v, M, K, sys.noise_dim(), "v");
+    return s;
+}
+
+/// The signal at time point i of the realizations: rows.
+Tensor aux_at(const std::optional<Tensor> &s, int64_t i) {
+    return s->slice(1, i, i + 1).squeeze(1);
+}
+
+/// The output at time point i of the states x, rows times the transposed matrices.
+Tensor aux_output(const Matrices &m, const Signals &sig, const Tensor &x, int64_t i) {
+    Tensor y = m.C ? x.matmul(m.C->matrix_transpose()) : x;
+    if (m.D && sig.u) y = y + aux_at(sig.u, i).matmul(m.D->matrix_transpose());
+    if (m.k) y = y + *m.k;
+    if (sig.v) y = y + aux_at(sig.v, i).matmul(m.F->matrix_transpose());
+    return y;
+}
+
+/// The trajectory of the states and outputs at the steps + 1 time points, stacked along axis 1,
+/// then the realization axis comes in front of it.
+Trajectory aux_run(const Matrices &m, const Tensor &x0, const Signals &sig, int64_t steps,
+                   double time_step) {
+    std::vector<Tensor> xs{x0}, ys{aux_output(m, sig, x0, 0)};
+    Tensor x = x0;
+    for (int64_t i = 0; i < steps; ++i) {
+        x = x.matmul(m.A.matrix_transpose());
+        if (m.B && sig.u) x = x + aux_at(sig.u, i).matmul(m.B->matrix_transpose());
+        if (m.c) x = x + *m.c;
+        if (sig.w) x = x + aux_at(sig.w, i).matmul(m.E->matrix_transpose());
+        xs.push_back(x);
+        ys.push_back(aux_output(m, sig, x, i + 1));
+    }
+    const Tensor X = Tensor::stack(xs, 1).expand_dims(1);
+    const Tensor Y = Tensor::stack(ys, 1).expand_dims(1);
+    return Trajectory(sig.u, X, Y, {}, time_step);
+}
+
 } // namespace
 
 
@@ -78,49 +149,14 @@ Trajectory LinearSysDT::simulate(const Tensor &x0, double t_final, const std::op
     if (checks.on())
         aux_check_inputs(x0, dim(), u, input_dim(), w, E_.has_value(), v, F_.has_value());
 
-    // the steps and the sizes of the signals
+    // 1. the steps, and the signals of every time point
     const int64_t steps = priv_steps(*this, t_final, "simulate");
-    const int64_t M = x0.shape()[0], K = steps + 1;
+    if (checks.on()) aux_check_signal_length(u, steps, D_.has_value());
+    const Signals signals = aux_signals(*this, x0.shape()[0], steps, u, w, v);
 
-    // the input of each time point: one per step gets a zero for the last output
-    std::optional<Tensor> uk;
-    if (u) {
-        const int64_t length = u->ndim() == 1 ? K : u->shape()[u->ndim() - 2];
-        if (checks.on()) aux_check_length(length, K, steps, D_.has_value());
-        uk = priv_signal(*u, M, length, input_dim(), "u");
-        if (length == steps)
-            uk = Tensor::concat({*uk, uk->zeros_like(Shape{M, 1, input_dim()})}, 1);
-    }
-
-    const std::optional<Tensor> wk =
-        w ? std::optional<Tensor>(priv_signal(*w, M, steps, disturbance_dim(), "w")) : std::nullopt;
-    const std::optional<Tensor> vk =
-        v ? std::optional<Tensor>(priv_signal(*v, M, K, noise_dim(), "v")) : std::nullopt;
-    // the state and output at time point i, rows times the transposed matrices
-    const auto at = [](const std::optional<Tensor> &s, int64_t i) {
-        return s->slice(1, i, i + 1).squeeze(1);
-    };
-    const auto output = [&](const Tensor &x, int64_t i) {
-        Tensor y = C_ ? x.matmul(C_->matrix_transpose()) : x;
-        if (D_ && uk) y = y + at(uk, i).matmul(D_->matrix_transpose());
-        if (k_) y = y + *k_;
-        if (vk) y = y + at(vk, i).matmul(F_->matrix_transpose());
-        return y;
-    };
-    std::vector<Tensor> xs{x0}, ys{output(x0, 0)};
-    Tensor x = x0;
-    for (int64_t i = 0; i < steps; ++i) {
-        x = x.matmul(A_.matrix_transpose());
-        if (B_ && uk) x = x + at(uk, i).matmul(B_->matrix_transpose());
-        if (c_) x = x + *c_;
-        if (wk) x = x + at(wk, i).matmul(E_->matrix_transpose());
-        xs.push_back(x);
-        ys.push_back(output(x, i + 1));
-    }
-    // the time points stack along axis 1, then the realization axis comes in front of it
-    const Tensor X = Tensor::stack(xs, 1).expand_dims(1);
-    const Tensor Y = Tensor::stack(ys, 1).expand_dims(1);
-    return Trajectory(uk, X, Y, {}, time_step_);
+    // 2. the states and outputs at every time point
+    const Matrices matrices{A_, B_, C_, D_, E_, F_, c_, k_};
+    return aux_run(matrices, x0, signals, steps, time_step_);
 }
 
 } // namespace cora

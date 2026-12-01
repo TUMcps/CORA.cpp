@@ -44,6 +44,61 @@ namespace cora {
 
 namespace {
 
+// The steps ---------------------------------------------------------------------------------------
+
+/// The coefficients C and D of the outputs of every time point: the recursion of the model on the
+/// coefficients, all inputs j at once.
+GOModel aux_output_coefficients(const Tensor &A_bar, const Tensor &B_bar, int64_t K, int64_t p,
+                                int64_t q, int64_t m) {
+    // B_0 .. B_p and a zero for the lags without a matrix
+    const Tensor Bpad = Tensor::concat({B_bar, B_bar.zeros_like(Shape{1, q, m})}, 0);
+    const Tensor eye = A_bar.eye_like(p * q);
+    std::vector<Tensor> C, D;
+    for (int64_t k = 0; k < K; ++k) {
+        if (k < p) {
+            C.push_back(eye.slice(0, k * q, (k + 1) * q));
+            D.push_back(A_bar.zeros_like(Shape{K, q, m}));
+            continue;
+        }
+        // the recursion of the model on the coefficients, all inputs j at once
+        std::vector<int64_t> lag;
+        lag.reserve(std::size_t(K));
+        for (int64_t j = 0; j < K; ++j) lag.push_back(k - j >= 0 && k - j <= p ? k - j : p + 1);
+        Tensor Ck = A_bar.slice(0, 0, 1).squeeze(0).matmul(C[std::size_t(k - 1)]);
+        Tensor Dk =
+            Bpad.take(lag, 0) + A_bar.slice(0, 0, 1).squeeze(0).matmul(D[std::size_t(k - 1)]);
+        for (int64_t i = 2; i <= p; ++i) {
+            const Tensor Ai = A_bar.slice(0, i - 1, i).squeeze(0);
+            Ck = Ck + Ai.matmul(C[std::size_t(k - i)]);
+            Dk = Dk + Ai.matmul(D[std::size_t(k - i)]);
+        }
+        C.push_back(Ck);
+        D.push_back(Dk);
+    }
+    GOModel G;
+    G.C = Tensor::stack(C, 0);
+    G.D = Tensor::stack(D, 0);
+    return G;
+}
+
+/// The window of the last p outputs, from time point p - 1 on: the matrices A and B of the model.
+void aux_window(GOModel &G, const Tensor &A_bar, int64_t K, int64_t p, int64_t q, int64_t m) {
+    const Tensor eye = A_bar.eye_like(p * q);
+    std::vector<Tensor> A, B;
+    for (int64_t k = 0; k < K; ++k) {
+        if (k + 1 < p) {
+            A.push_back(eye.zeros_like());
+            B.push_back(A_bar.zeros_like(Shape{K, p * q, m}));
+            continue;
+        }
+        A.push_back(G.C.slice(0, k + 1 - p, k + 1).reshape(Shape{p * q, p * q}));
+        B.push_back(
+            G.D.slice(0, k + 1 - p, k + 1).permute_dims({1, 0, 2, 3}).reshape(Shape{K, p * q, m}));
+    }
+    G.A = Tensor::stack(A, 0);
+    G.B = Tensor::stack(B, 0);
+}
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearARX::compute_go are wrong.
@@ -63,52 +118,15 @@ GOModel LinearARX::compute_go(int64_t steps, const std::optional<Tensor> &y0,
     // check inputs
     InputChecks checks;
 
+    // 1. the sizes: order, outputs, inputs, time points
     const int64_t p = order(), q = output_dim(), m = input_dim(), K = steps;
-
     if (checks.on()) aux_check_inputs(K, p);
 
-    // B_0 .. B_p and a zero for the lags without a matrix
-    const Tensor Bpad = Tensor::concat({B_bar_, B_bar_.zeros_like(Shape{1, q, m})}, 0);
-    const Tensor eye = A_bar_.eye_like(p * q);
-    std::vector<Tensor> C, D;
-    for (int64_t k = 0; k < K; ++k) {
-        if (k < p) {
-            C.push_back(eye.slice(0, k * q, (k + 1) * q));
-            D.push_back(A_bar_.zeros_like(Shape{K, q, m}));
-            continue;
-        }
-        // the recursion of the model on the coefficients, all inputs j at once
-        std::vector<int64_t> lag;
-        lag.reserve(std::size_t(K));
-        for (int64_t j = 0; j < K; ++j) lag.push_back(k - j >= 0 && k - j <= p ? k - j : p + 1);
-        Tensor Ck = A_bar_.slice(0, 0, 1).squeeze(0).matmul(C[std::size_t(k - 1)]);
-        Tensor Dk =
-            Bpad.take(lag, 0) + A_bar_.slice(0, 0, 1).squeeze(0).matmul(D[std::size_t(k - 1)]);
-        for (int64_t i = 2; i <= p; ++i) {
-            const Tensor Ai = A_bar_.slice(0, i - 1, i).squeeze(0);
-            Ck = Ck + Ai.matmul(C[std::size_t(k - i)]);
-            Dk = Dk + Ai.matmul(D[std::size_t(k - i)]);
-        }
-        C.push_back(Ck);
-        D.push_back(Dk);
-    }
-    GOModel G;
-    G.C = Tensor::stack(C, 0);
-    G.D = Tensor::stack(D, 0);
-    // the window of the last p outputs, from time point p - 1 on
-    std::vector<Tensor> A, B;
-    for (int64_t k = 0; k < K; ++k) {
-        if (k + 1 < p) {
-            A.push_back(eye.zeros_like());
-            B.push_back(A_bar_.zeros_like(Shape{K, p * q, m}));
-            continue;
-        }
-        A.push_back(G.C.slice(0, k + 1 - p, k + 1).reshape(Shape{p * q, p * q}));
-        B.push_back(
-            G.D.slice(0, k + 1 - p, k + 1).permute_dims({1, 0, 2, 3}).reshape(Shape{K, p * q, m}));
-    }
-    G.A = Tensor::stack(A, 0);
-    G.B = Tensor::stack(B, 0);
+    // 2. the coefficients of the outputs, and the window of the last p outputs
+    GOModel G = aux_output_coefficients(A_bar_, B_bar_, K, p, q, m);
+    aux_window(G, A_bar_, K, p, q, m);
+
+    // 3. the nominal trajectory of the initial output, if given
     if (!y0) return G;
     const Trajectory run = simulate(*y0, double(K - 1) * time_step_, u);
     G.y = run.y()->squeeze(1);

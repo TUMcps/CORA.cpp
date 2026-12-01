@@ -74,6 +74,55 @@ void aux_check_late(int64_t K, int64_t p, const DiscreteProblem &problem, int64_
                   std::string("reach: input must be (m) or one row per time point"));
 }
 
+// The steps ---------------------------------------------------------------------------------------
+
+/// The input set of time point k: u_nom(k) + U, a point without U.
+Zonotope aux_input_at(const DiscreteProblem &problem, int64_t m, int64_t k) {
+    const Tensor like = problem.initial_set->center();
+    Tensor u = problem.input ? *problem.input : like.zeros_like(Shape{m});
+    if (u.ndim() == 2) u = u.slice(0, k, k + 1).squeeze(0);
+    if (problem.input_set) return *problem.input_set + u;
+    return Zonotope(u, like.zeros_like(Shape{0, m}));
+}
+
+/// The state-space form [window; u(k-p..k-1)] with the input u(k) of the dynamics f.
+InputDynamics aux_state_space(const InputDynamics &f, int64_t n, int64_t q, int64_t m) {
+    return [f, n, q, m](const std::vector<Expr> &s, const std::vector<Expr> &u) {
+        const std::vector<Expr> window(s.begin(), s.begin() + n);
+        std::vector<Expr> inputs(s.begin() + n, s.end());
+        inputs.insert(inputs.end(), u.begin(), u.end());
+        const std::vector<Expr> y = f(window, inputs);
+        std::vector<Expr> next(window.begin() + q, window.end());
+        next.insert(next.end(), y.begin(), y.end());
+        next.insert(next.end(), inputs.begin() + m, inputs.end());
+        return next;
+    };
+}
+
+/// The initial set of the state-space form: the window and the inputs of the first p time points.
+Zonotope aux_initial_state(const DiscreteProblem &problem, int64_t p, int64_t m) {
+    Zonotope R = *problem.initial_set;
+    for (int64_t j = 0; j < p && m > 0; ++j) R = R.cart_prod(aux_input_at(problem, m, j));
+    return R;
+}
+
+/// The output sets: the given outputs of the first p time points, then one post per step.
+ReachSetDT aux_outputs(const NonlinearSysDT &sys, Zonotope R, const DiscreteProblem &problem,
+                       const alg::DiscreteLinearization &alg, int64_t K, int64_t p, int64_t q,
+                       int64_t m) {
+    const Zonotope &Y0 = *problem.initial_set;
+    ReachSetDT out;
+    out.time_step = sys.time_step();
+    for (int64_t k = 0; k < p; ++k) out.outputs.push_back(aux_block(Y0, k * q, (k + 1) * q));
+    for (int64_t k = p; k < K; ++k) {
+        R = sys.post(R, m > 0 ? std::optional<Zonotope>(aux_input_at(problem, m, k)) : std::nullopt,
+                     alg)
+                .set;
+        out.outputs.push_back(aux_block(R, p * q - q, p * q));
+    }
+    return out;
+}
+
 } // namespace
 
 
@@ -84,51 +133,19 @@ ReachSetDT NonlinearARX::reach(const DiscreteProblem &problem,
     // check inputs
     InputChecks checks;
 
+    // 1. the sizes, and the number of time points
     const int64_t p = p_, q = output_dim(), m = m_, n = p * q;
-
     if (checks.on()) aux_check_inputs(problem, n, m);
-
     if (checks.on()) alg.validate();
-
     const int64_t K = priv_steps(time_step_, problem.t_final, "reach") + 1;
-
     if (checks.on()) aux_check_late(K, p, problem, m);
 
-    const Zonotope &Y0 = *problem.initial_set;
-    const Tensor like = Y0.center();
-    // the input set of time point k: u_nom(k) + U, a point without U
-    const auto input_at = [&](int64_t k) {
-        Tensor u = problem.input ? *problem.input : like.zeros_like(Shape{m});
-        if (u.ndim() == 2) u = u.slice(0, k, k + 1).squeeze(0);
-        if (problem.input_set) return *problem.input_set + u;
-        return Zonotope(u, like.zeros_like(Shape{0, m}));
-    };
-    // the state-space form [window; u(k-p..k-1)] with the input u(k)
-    const InputDynamics f = fun_;
-    const InputDynamics step = [f, n, q, m](const std::vector<Expr> &s,
-                                            const std::vector<Expr> &u) {
-        const std::vector<Expr> window(s.begin(), s.begin() + n);
-        std::vector<Expr> inputs(s.begin() + n, s.end());
-        inputs.insert(inputs.end(), u.begin(), u.end());
-        const std::vector<Expr> y = f(window, inputs);
-        std::vector<Expr> next(window.begin() + q, window.end());
-        next.insert(next.end(), y.begin(), y.end());
-        next.insert(next.end(), inputs.begin() + m, inputs.end());
-        return next;
-    };
-    // its initial set holds the window and the inputs of the first p time points
-    const NonlinearSysDT sys(step, n + p * m, m, time_step_);
-    Zonotope R = Y0;
-    for (int64_t j = 0; j < p && m > 0; ++j) R = R.cart_prod(input_at(j));
-    // the given outputs, then one post per step
-    ReachSetDT out;
-    out.time_step = time_step_;
-    for (int64_t k = 0; k < p; ++k) out.outputs.push_back(aux_block(Y0, k * q, (k + 1) * q));
-    for (int64_t k = p; k < K; ++k) {
-        R = sys.post(R, m > 0 ? std::optional<Zonotope>(input_at(k)) : std::nullopt, alg).set;
-        out.outputs.push_back(aux_block(R, n - q, n));
-    }
-    return out;
+    // 2. the state-space form [window; u(k-p..k-1)] and its initial set
+    const NonlinearSysDT sys(aux_state_space(fun_, n, q, m), n + p * m, m, time_step_);
+    const Zonotope R = aux_initial_state(problem, p, m);
+
+    // 3. the given outputs, then one post per step
+    return aux_outputs(sys, R, problem, alg, K, p, q, m);
 }
 
 } // namespace cora
