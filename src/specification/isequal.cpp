@@ -33,8 +33,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Specification::isequal(const Specification &other, Tol tol) const {
-    detail::InputChecks checks;          // ---
-    resolve_tol(checks, tol, "isequal"); // refuses a negative tolerance
+    detail::InputChecks checks; // ---
+    // refuses a negative tolerance
+    resolve_tol(checks, tol, "isequal");
     CORA_CHECK(type_ != SpecType::custom && other.type_ != SpecType::custom, Error::not_supported,
                [] { return std::string("isequal: custom predicates cannot be compared"); });
     // two logic specifications are the same when their formulas are, and the window and locations

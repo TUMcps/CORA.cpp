@@ -196,21 +196,16 @@ Bounds aux_union(const Tensor &c, const Tensor &G, const Tensor &dr, const Tenso
             aux_reduce(s.bu, false)};
 }
 
-} // namespace
+/// The leading axes of t before its `rank` element axes.
+std::vector<int64_t> aux_batch(const Tensor &t, std::size_t rank) {
+    return std::vector<int64_t>(t.shape().begin(), t.shape().end() - std::ptrdiff_t(rank));
+}
 
-
-// ===========================================  MAIN  =========================================== //
-
-ConZonotope::Bounds
-ConZonotope::approximate_bounds(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b,
-                                const std::optional<Tensor> &dr_arg, int num_union_const,
-                                const std::optional<BoundsOptions> &options_arg) {
-    detail::InputChecks checks; // ---
-    const BoundsOptions options = options_arg.value_or(BoundsOptions{});
-    // the leading axes before the `rank` element axes
-    const auto batch = [](const Tensor &t, std::size_t rank) {
-        return std::vector<int64_t>(t.shape().begin(), t.shape().end() - std::ptrdiff_t(rank));
-    };
+/// The input checks: the shapes of the parts fit each other, and the options are known.
+void aux_check_inputs(const detail::InputChecks &checks, const Tensor &c, const Tensor &G,
+                      const Tensor &A, const Tensor &b, const std::optional<Tensor> &dr_arg,
+                      int num_union_const, const ConZonotope::BoundsOptions &options) {
+    if (!checks.on()) return;
     CORA_CHECK(c.ndim() >= 1 && G.ndim() >= 2 && A.ndim() >= 2 && b.ndim() >= 1,
                Error::dimension_mismatch, [&] {
                    return "approximate_bounds: c (..., n), G (..., m, n), A (..., p, q) and b "
@@ -219,13 +214,14 @@ ConZonotope::approximate_bounds(const Tensor &c, const Tensor &G, const Tensor &
                           shape_text(A.shape()) + " and " + shape_text(b.shape());
                });
     // the sets share one batch shape
-    CORA_CHECK(
-        batch(c, 1) == batch(G, 2) && batch(c, 1) == batch(A, 2) && batch(c, 1) == batch(b, 1) &&
-            (!dr_arg || (batch(*dr_arg, 1) == batch(c, 1) && is_vector(*dr_arg, c.shape().back()))),
-        Error::dimension_mismatch, [] {
-            return std::string("approximate_bounds: the sets need one batch shape and dr a "
-                               "vector of the dimension");
-        });
+    CORA_CHECK(aux_batch(c, 1) == aux_batch(G, 2) && aux_batch(c, 1) == aux_batch(A, 2) &&
+                   aux_batch(c, 1) == aux_batch(b, 1) &&
+                   (!dr_arg || (aux_batch(*dr_arg, 1) == aux_batch(c, 1) &&
+                                is_vector(*dr_arg, c.shape().back()))),
+               Error::dimension_mismatch, [] {
+                   return std::string("approximate_bounds: the sets need one batch shape and dr a "
+                                      "vector of the dimension");
+               });
     // the shapes of the parts fit each other
     CORA_CHECK(G.shape().back() == c.shape().back() &&
                    A.shape().back() >= G.shape()[G.ndim() - 2] &&
@@ -259,12 +255,27 @@ ConZonotope::approximate_bounds(const Tensor &c, const Tensor &G, const Tensor &
                });
     CORA_CHECK(options.max_iter >= 0, Error::wrong_value,
                [] { return std::string("approximate_bounds: max_iter must be nonnegative"); });
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+ConZonotope::Bounds
+ConZonotope::approximate_bounds(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b,
+                                const std::optional<Tensor> &dr_arg, int num_union_const,
+                                const std::optional<BoundsOptions> &options_arg) {
+    detail::InputChecks checks; // ---
+    const BoundsOptions options = options_arg.value_or(BoundsOptions{});
+    aux_check_inputs(checks, c, G, A, b, dr_arg, num_union_const, options);
     // end of input checks ---
 
     // the batch as one axis
-    const std::vector<int64_t> lead = batch(c, 1);
+    const std::vector<int64_t> lead = aux_batch(c, 1);
     int64_t B = 1;
     for (const int64_t d : lead) B *= d;
+    const int64_t p = A.shape()[A.ndim() - 2];
     const int64_t n = c.shape().back(), m = G.shape()[G.ndim() - 2], q = A.shape().back();
     const auto shaped = [&](const Tensor &t, int64_t rows, int64_t cols) {
         return t.reshape({B, rows, cols});

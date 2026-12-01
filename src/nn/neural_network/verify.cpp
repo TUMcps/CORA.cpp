@@ -218,20 +218,13 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
     return result;
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-// The entry ---------------------------------------------------------------------------------------
-
-NnVerifyResult NeuralNetwork::verify(const NnProperty &property, double timeout,
-                                     const NnVerifyOptions &options,
-                                     const ConfirmFn &confirm) const {
-    detail::InputChecks checks; // ---
-    const double start = now_seconds();
+/// The input checks of verify: the activations the verifier knows, the shapes of the property and
+/// the timeout; n_in and n_out are the input and output dimensions of the network.
+void aux_check_inputs(const detail::InputChecks &checks, const std::vector<Activation> &activations,
+                      const NnProperty &property, double timeout, int64_t n_in, int64_t n_out) {
+    if (!checks.on()) return;
     // the activations of this port's layers beyond VNN-COMP's: sets and points only
-    for (const Activation a : activations_)
+    for (const Activation a : activations)
         CORA_CHECK(a != Activation::softplus && a != Activation::root &&
                        a != Activation::inv_sqrt_root && a != Activation::group_sort,
                    Error::not_supported, [] {
@@ -240,18 +233,18 @@ NnVerifyResult NeuralNetwork::verify(const NnProperty &property, double timeout,
                    });
     // the boxes have the input dimension, the polytopes the output dimension
     CORA_CHECK(property.lo.ndim() == 2 && property.lo.shape() == property.hi.shape() &&
-                   property.lo.shape()[1] == input_dim() && property.lo.shape()[0] > 0,
+                   property.lo.shape()[1] == n_in && property.lo.shape()[0] > 0,
                Error::dimension_mismatch, [&] {
-                   return "verify: the boxes must be (C, " + std::to_string(input_dim()) +
-                          "), got " + shape_text(property.lo.shape()) + " and " +
+                   return "verify: the boxes must be (C, " + std::to_string(n_in) + "), got " +
+                          shape_text(property.lo.shape()) + " and " +
                           shape_text(property.hi.shape());
                });
-    CORA_CHECK(property.A.ndim() == 3 && property.A.shape()[2] == output_dim() &&
-                   property.b.ndim() == 2 && property.b.shape()[0] == property.A.shape()[0] &&
+    CORA_CHECK(property.A.ndim() == 3 && property.A.shape()[2] == n_out && property.b.ndim() == 2 &&
+                   property.b.shape()[0] == property.A.shape()[0] &&
                    property.b.shape()[1] == property.A.shape()[1] &&
                    int64_t(property.poly_case.size()) == property.A.shape()[0],
                Error::dimension_mismatch, [&] {
-                   return "verify: the polytopes must be A (P, K, " + std::to_string(output_dim()) +
+                   return "verify: the polytopes must be A (P, K, " + std::to_string(n_out) +
                           ") and b (P, K) with a case each, got " + shape_text(property.A.shape()) +
                           " and " + shape_text(property.b.shape());
                });
@@ -264,6 +257,21 @@ NnVerifyResult NeuralNetwork::verify(const NnProperty &property, double timeout,
         });
     CORA_CHECK(timeout >= 0 && !std::isnan(timeout), Error::wrong_value,
                [] { return std::string("verify: the timeout must not be negative"); });
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// The entry ---------------------------------------------------------------------------------------
+
+NnVerifyResult NeuralNetwork::verify(const NnProperty &property, double timeout,
+                                     const NnVerifyOptions &options,
+                                     const ConfirmFn &confirm) const {
+    detail::InputChecks checks; // ---
+    const double start = now_seconds();
+    aux_check_inputs(checks, activations_, property, timeout, input_dim(), output_dim());
     // end of input checks ---
 
     options.validate();
