@@ -35,7 +35,7 @@ namespace cora {
 LinParamSys::LinParamSys(Zonotope A, std::optional<Tensor> B, std::optional<Tensor> c,
                          ParamType type)
     : A_(std::move(A)), B_(std::move(B)), type_(type) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // one square set of matrices, B with its rows and c a column of them
     CORA_CHECK(A_.center().ndim() == 2 && A_.elem_rank() == 2 &&
                    A_.center().size(-2) == A_.center().size(-1) && A_.center().size(-1) > 0,
@@ -55,6 +55,8 @@ LinParamSys::LinParamSys(Zonotope A, std::optional<Tensor> B, std::optional<Tens
                    return "LinParamSys: c must be a vector (n) with the " + std::to_string(n) +
                           " rows of A, got the shape " + shape_text(c->shape());
                });
+    // end of input checks ---
+
     c_ = c ? *c : A_.center().zeros_like({n});
 }
 

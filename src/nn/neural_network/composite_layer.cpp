@@ -97,7 +97,7 @@ std::vector<int64_t> aux_embedding(const std::vector<int64_t> &shape,
 CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::composite_layer(
     const std::vector<Block> &branches, Aggregation aggregation, int64_t input_size,
     const std::vector<std::vector<int64_t>> &output_shapes, int64_t concat_dim, int64_t previous) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!branches.empty() && input_size >= 1 &&
                    (output_shapes.empty() || output_shapes.size() == branches.size()),
                Error::wrong_input_in_constructor, [&] {
@@ -188,6 +188,8 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::composite_layer(
             }
         }
     }
+    // end of input checks ---
+
     // the aggregation is the last layer, with the identity as activation
     block.layers.push_back(join);
     block.activations.push_back(Activation::identity);

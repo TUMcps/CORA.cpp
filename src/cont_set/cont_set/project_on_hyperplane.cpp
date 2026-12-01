@@ -36,7 +36,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set ContSet::project_on_hyperplane(const Tensor &c, const Tensor &d) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(is_vector(c, dim()), Error::dimension_mismatch, [&] {
         return "project_on_hyperplane: the normal must be a vector of the set's dimension " +
                std::to_string(dim()) + ", got the shape " + shape_text(c.shape());
@@ -54,7 +54,9 @@ Set ContSet::project_on_hyperplane(const Tensor &c, const Tensor &d) const {
     // the constraint with a unit normal, as normalizeConstraints
     const Tensor unit = column.divide(length), offset = at.divide(length);
     const Tensor A = unit.eye_like(dim()) - unit.matmul(unit.matrix_transpose());
-    entry.release();
+    checks.hand_over();
+    // end of input checks ---
+
     return linear_map_impl(A)->translate_impl(unit.multiply(offset).squeeze(-1));
 }
 

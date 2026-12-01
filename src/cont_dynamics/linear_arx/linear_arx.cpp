@@ -38,7 +38,7 @@ namespace cora {
 
 LinearARX::LinearARX(Tensor A_bar, Tensor B_bar, double time_step)
     : A_bar_(std::move(A_bar)), B_bar_(std::move(B_bar)), time_step_(time_step) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(A_bar_.defined() && A_bar_.ndim() == 3 && A_bar_.shape()[0] >= 1 &&
                    A_bar_.shape()[1] == A_bar_.shape()[2],
                Error::wrong_input_in_constructor,
@@ -51,6 +51,7 @@ LinearARX::LinearARX(Tensor A_bar, Tensor B_bar, double time_step)
                [] { return std::string("linearARX: B_bar must be (p + 1, q, m) with m >= 1"); });
     CORA_CHECK(time_step_ > 0 && std::isfinite(time_step_), Error::wrong_input_in_constructor,
                [] { return std::string("linearARX: the sampling time must be positive"); });
+    // end of input checks ---
 }
 
 } // namespace cora

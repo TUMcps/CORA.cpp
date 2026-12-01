@@ -82,7 +82,7 @@ std::optional<Tensor> aux_join(const std::vector<Trajectory> &parts,
 // ===========================================  MAIN  =========================================== //
 
 Trajectory Trajectory::concat(const std::vector<Trajectory> &parts) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!parts.empty(), Error::wrong_value,
                [] { return std::string("concat: give at least one trajectory"); });
     const Trajectory *longest = &parts.front();
@@ -92,6 +92,8 @@ Trajectory Trajectory::concat(const std::vector<Trajectory> &parts) {
                    [] { return std::string("concat: the parts must share the sampling time"); });
         if (T.num_steps() > longest->num_steps()) longest = &T;
     }
+    // end of input checks ---
+
     const int64_t K = longest->num_steps();
     // the time axis is 1 for the inputs and 2 for the states and outputs
     std::optional<Tensor> u = aux_join(parts, &Trajectory::u, 1, K, "u");

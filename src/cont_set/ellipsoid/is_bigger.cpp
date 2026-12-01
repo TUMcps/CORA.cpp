@@ -55,9 +55,10 @@ bool aux_loewner(const Tensor &Q1, const Tensor &Q2, double tol) {
 // ===========================================  MAIN  =========================================== //
 
 bool Ellipsoid::is_bigger(const Ellipsoid &E2) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = priv_pair_refusal(*this, E2, "is_bigger");
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(priv_pair_refusal(*this, E2, "is_bigger"));
+    // end of input checks ---
+
     const double tol = std::min(tol_, E2.tol());
     if (is_full_dim()) return aux_loewner(Q_, E2.Q(), tol);
     if (E2.is_full_dim()) return false;

@@ -31,10 +31,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS Polytope Polytope::empty(int64_t n) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n >= 0, Error::wrong_value, [&] {
         return "empty: the dimension must be nonnegative, got " + std::to_string(n);
     });
+    // end of input checks ---
+
     const int64_t rows = std::min<int64_t>(n, 1);
     return Polytope(Parts{Tensor::zeros({rows, n}), Tensor::zeros({rows}) - 1.0,
                           Tensor::zeros({0, n}), Tensor::zeros({0}), Tensor::zeros({0, n}),

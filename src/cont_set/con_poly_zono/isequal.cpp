@@ -50,8 +50,10 @@ bool aux_close(const Tensor &a, const Tensor &b, double tol) {
 // ===========================================  MAIN  =========================================== //
 
 bool ConPolyZono::isequal(const ConPolyZono &S, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c().dtype(), "isequal");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, c().dtype(), "isequal");
+    // end of input checks ---
+
     // the structure, then every number, field by field
     if (exponents() != S.exponents() || constraint_exponents() != S.constraint_exponents())
         return false;

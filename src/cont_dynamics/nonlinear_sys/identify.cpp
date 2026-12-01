@@ -53,8 +53,8 @@ namespace cora {
 
 NonlinearSys NonlinearSys::identify(const Trajectory &trajectories,
                                     const alg::NonlinearIdentify &alg, const IdentifyBasis &basis) {
-    detail::Entry entry;
-    if (entry.check()) {
+    detail::InputChecks checks; // ---
+    if (checks.on()) {
         std::visit([](const auto &a) { a.validate(); }, alg);
         basis.validate();
     }
@@ -62,6 +62,8 @@ NonlinearSys NonlinearSys::identify(const Trajectory &trajectories,
                Error::wrong_value, [] {
                    return std::string("identify: needs states and times at two or more points");
                });
+    // end of input checks ---
+
     // the derivatives from the data as measured, the runs on a uniform grid
     const DataPoints points = trajectories.data_points(true);
     const Trajectory T = trajectories.uniform_time_step();

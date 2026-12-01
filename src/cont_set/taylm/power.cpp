@@ -34,9 +34,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Taylm Taylm::power(int n) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n >= 0, Error::wrong_value,
                [&] { return "power: the exponent must be nonnegative, got " + std::to_string(n); });
+    // end of input checks ---
+
     Taylm result = constant(1.0, vars_, max_order_), base = *this;
     // binary exponentiation, one multiplication per bit
     for (int k = n; k > 0; k >>= 1) {

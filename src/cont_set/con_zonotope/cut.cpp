@@ -68,13 +68,15 @@ std::pair<Vec, Vec> aux_rows(const Polytope::Constraints &H) {
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope::Cut ConZonotope::cut(const Polytope &P) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(P.dim() == dim(), Error::dimension_mismatch, [&] {
         return "cut: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(P.dim());
     });
     CORA_CHECK(c_.ndim() == 1, Error::not_supported,
                [] { return std::string("cut: a single set, not a batch"); });
+    // end of input checks ---
+
     const int64_t n = dim(), h = G_.size(-2);
     const auto [a, r] = aux_rows(P.constraints());
     const Vec c = c_.expand_dims(-1).data(), G = G_.matrix_transpose().data();
@@ -98,11 +100,13 @@ ConZonotope::Cut ConZonotope::cut(const Polytope &P) const {
 }
 
 ConZonotope::Cut ConZonotope::Cut::linear_map(const Tensor &M) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(M.ndim() == 2 && M.shape()[1] == c.shape().back(), Error::dimension_mismatch, [&] {
         return "linear_map: the matrix needs " + std::to_string(c.shape().back()) +
                " columns, got the shape " + shape_text(M.shape());
     });
+    // end of input checks ---
+
     // the center and the generator rows map, the rows on the factors stay
     const auto [c2, G2] = Tensor::zonotope_linear_map(M, c, G);
     return {c2, G2, A, b, C, d};

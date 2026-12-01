@@ -60,10 +60,12 @@ bool aux_separated(const Piece &p, const Piece &q) {
 // ===========================================  MAIN  =========================================== //
 
 bool Polygon::is_intersecting(const Polygon &S, Tol tol) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!tol || *tol == 0, Error::not_supported, [] {
         return std::string("is_intersecting: only tol = 0 is supported, as in CORALean");
     });
+    // end of input checks ---
+
     const std::vector<Piece> A = priv_hosts(*this), B = priv_hosts(S);
     for (const Piece &p : A)
         for (const Piece &q : B)

@@ -36,12 +36,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::select_cols(const std::vector<int64_t> &cols) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const int64_t n = dim();
     CORA_CHECK(std::all_of(cols.begin(), cols.end(), [n](int64_t j) { return j >= 0 && j < n; }),
                Error::wrong_value, [&] {
                    return "select_cols: the positions must be in [0, " + std::to_string(n) + ")";
                });
+    // end of input checks ---
+
     const Constraints C = constraints();
     return Polytope(
         Parts{select_columns(C.A, cols), C.b, select_columns(C.Ae, cols), C.be, Tensor(), empty_});

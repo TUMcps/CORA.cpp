@@ -90,7 +90,7 @@ Tensor aux_gram_volume(const Tensor &G, const Tensor &skip) {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::volume(const std::string &method, int order) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(
         method == "exact" || method == "reduce" || method == "alamo", Error::wrong_value, [&] {
             return "volume: the method must be 'exact', 'reduce' or 'alamo', got '" + method + "'";
@@ -104,6 +104,8 @@ Tensor Zonotope::volume(const std::string &method, int order) const {
         return std::string("volume: the method 'reduce' needs the order reduction 'pca', which "
                            "reduce does not have");
     });
+    // end of input checks ---
+
     const int64_t n = dim(), m = nr_generators();
     // the volume of each member (...), computed as CORA's (..., 1, 1)
     Shape shape = c_.expand_dims(-1).shape();

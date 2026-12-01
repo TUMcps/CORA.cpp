@@ -32,10 +32,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS ConZonotope ConZonotope::empty(int64_t n) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n >= 0, Error::wrong_value, [&] {
         return "empty: the dimension must be nonnegative, got " + std::to_string(n);
     });
+    // end of input checks ---
+
     // the factor polytope {x in R^0 | 0 = 1}
     return {Tensor::zeros({n}), Tensor::zeros({0, n}),
             Polytope::equalities(Tensor::ones({1, 0}), Tensor::ones({1}))};

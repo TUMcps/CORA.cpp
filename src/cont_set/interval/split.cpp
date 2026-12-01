@@ -44,7 +44,7 @@ Tensor aux_replace(const Tensor &x, const Tensor &c, int64_t n) {
 // ===========================================  MAIN  =========================================== //
 
 std::pair<Interval, Interval> Interval::split(int64_t n) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(elem_rank_ == 1, Error::wrong_value, [&] {
         return "split: the interval must not be an n-d array with n > 1, got the shape " +
                shape_text(inf_.shape());
@@ -53,6 +53,8 @@ std::pair<Interval, Interval> Interval::split(int64_t n) const {
         return "split: the coordinate must be in [0, " + std::to_string(dim()) + "), got " +
                std::to_string(n);
     });
+    // end of input checks ---
+
     const Tensor m = center();
     return {with(inf_, aux_replace(sup_, m, n)), with(aux_replace(inf_, m, n), sup_)};
 }

@@ -10,13 +10,13 @@ operation file says which CORA file it implements (`// CORA: <path>.m`) or why C
 (`// CORA.cpp only: ...`). `tests/global/test_coding_conventions.py` checks the style and the tag.
 
 **A checked boundary around an unchecked core.** Every public operation is a non-virtual entry
-point. It begins with `detail::Entry entry;`, checks its input with `CORA_CHECK`, and then calls
+point. It begins with `detail::InputChecks checks; // ---`, checks its input with `CORA_CHECK`, and then calls
 the unchecked implementation. For a set operation that is the protected virtual
 `<operation>_impl`, which corresponds to CORA's `supportFunc_` behind `supportFunc`.
-- `detail::Entry` counts the public entries active on the thread. Only the outermost one checks,
+- `detail::InputChecks` counts the public entries active on the thread. Only the outermost one checks,
   so an operation that the library calls from inside another one never validates again (CORA's
   `and`/`and_` split). A generic entry (`ContSet::enclose`, `detail::dispatch`) that has checked
-  what it owns calls `entry.release()` before it hands over to the class, so the class's own entry
+  what it owns calls `checks.hand_over()` before it hands over to the class, so the class's own entry
   is outermost and checks as for a direct call; with the checks off nothing checks, and the input
   is trusted.
 - `CORA_CHECK(cond, Error::id, [&] { return message; })` builds its message only on failure.

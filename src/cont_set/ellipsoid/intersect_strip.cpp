@@ -173,17 +173,19 @@ detail::Refusal aux_refusal(const Ellipsoid &E, const Tensor &C, const Tensor &y
 
 Ellipsoid::StripResult Ellipsoid::intersect_strip(const Tensor &C, double phi, const Tensor &y,
                                                   double sigma_sq_prev) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     detail::Refusal refusal = aux_refusal(*this, C, y, sigma_sq_prev);
     if (!refusal && !std::isfinite(phi))
         refusal = std::pair{Error::wrong_value, std::string("intersect_strip: phi must be finite")};
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // end of input checks ---
+
     return aux_gollamudi(*this, C, phi, y, sigma_sq_prev);
 }
 
 Ellipsoid::StripResult Ellipsoid::intersect_strip(const Tensor &C, const StripMeasurement &sys,
                                                   const Tensor &y, double sigma_sq_prev) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the measurement model is checked with the strip
     detail::Refusal refusal = aux_refusal(*this, C, y, sigma_sq_prev);
     const int64_t m = C.defined() && C.ndim() == 2 ? C.shape()[0] : 0;
@@ -195,6 +197,8 @@ Ellipsoid::StripResult Ellipsoid::intersect_strip(const Tensor &C, const StripMe
             std::pair{Error::wrong_value, "intersect_strip: V and bar_V must be matrices (" +
                                               std::to_string(m) + ", " + std::to_string(m) + ")"};
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // end of input checks ---
+
     return aux_liu(*this, C, sys, y, sigma_sq_prev);
 }
 

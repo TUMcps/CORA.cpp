@@ -141,7 +141,7 @@ mat_exp::ExpmOneParamResult aux_expm(const Zonotope &A, double r, int64_t N, con
 
 mat_exp::ExpmOneParamResult mat_exp::expm_one_param(const Zonotope &A, double r, int64_t max_order,
                                                     const std::optional<Zonotope> &u_trans) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // a square set with one generator, an order, and an input that fits
     CORA_CHECK(A.center().size(-2) == A.center().size(-1), Error::dimension_mismatch, [&] {
         return "expm_one_param: the matrix zonotope must be square, got " +
@@ -163,6 +163,8 @@ mat_exp::ExpmOneParamResult mat_exp::expm_one_param(const Zonotope &A, double r,
         return std::string("expm_one_param: an input with more than one generator is not "
                            "supported, as in CORA the set it gives is meant for one");
     });
+    // end of input checks ---
+
     // without an input the series is the matrix exponential only
     return aux_expm(A, r, max_order, u_trans ? &*u_trans : nullptr);
 }

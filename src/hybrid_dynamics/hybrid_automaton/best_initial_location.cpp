@@ -40,12 +40,14 @@ namespace cora {
 
 int64_t HybridAutomaton::best_initial_location(const Tensor &x, double time_step,
                                                const std::optional<Tensor> &u) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(x.ndim() == 2 && x.shape()[1] == dim() && x.shape()[0] >= 1,
                Error::dimension_mismatch,
                [] { return std::string("best_initial_location: x must be (K, n)"); });
     CORA_CHECK(time_step > 0, Error::wrong_value,
                [] { return std::string("best_initial_location: time_step must be > 0"); });
+    // end of input checks ---
+
     const int64_t K = x.shape()[0];
     const Tensor x0 = x.slice(0, 0, 1).squeeze(0);
     double best = std::numeric_limits<double>::infinity();

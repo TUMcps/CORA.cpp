@@ -39,12 +39,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope ConZonotope::con_intersect(const ConZonotope &cz2, const Tensor &M) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(M.ndim() >= 2 && M.shape().back() == dim() && M.shape()[M.ndim() - 2] == cz2.dim(),
                Error::dimension_mismatch, [&] {
                    return "con_intersect: M must be (" + std::to_string(cz2.dim()) + ", " +
                           std::to_string(dim()) + "), got the shape " + shape_text(M.shape());
                });
+    // end of input checks ---
+
     // the agreement of M c + M G x with the second set
     const auto [Mc, MG] = Tensor::zonotope_linear_map(M, c_, G_);
     return priv_agreement(*this, cz2, Mc, MG);

@@ -33,11 +33,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 const Expr &LevelSet::gradient(int64_t i, int64_t j) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(i >= 0 && i < num_equations() && j >= 0 && j < dim(), Error::wrong_value, [&] {
         return "gradient: the constraint " + std::to_string(i) + " and state " + std::to_string(j) +
                " must lie in " + std::to_string(num_equations()) + " x " + std::to_string(dim());
     });
+    // end of input checks ---
+
     return grad_[std::size_t(i)][std::size_t(j)];
 }
 

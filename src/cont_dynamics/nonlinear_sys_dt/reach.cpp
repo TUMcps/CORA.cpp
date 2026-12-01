@@ -40,7 +40,7 @@ namespace cora {
 
 void NonlinearSysDT::validate_sets(const char *op, const Zonotope &R,
                                    const std::optional<Zonotope> &U) const {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     // one zonotope of the states and, if any, one of the inputs
     CORA_CHECK(R.center().shape() == std::vector<int64_t>({dim()}), Error::not_supported, [&] {
         return std::string(op) +
@@ -56,32 +56,37 @@ void NonlinearSysDT::validate_sets(const char *op, const Zonotope &R,
                    return std::string(op) + ": the input set must be one zonotope of the " +
                           std::to_string(input_dim()) + " inputs";
                });
+    // end of input checks ---
 }
 
 DiscreteStep NonlinearSysDT::post(const Zonotope &R, const std::optional<Zonotope> &U,
                                   const alg::DiscreteLinearization &alg) const {
     // the checks, then the step of linReach
-    detail::Entry entry;
-    if (entry.check()) {
+    detail::InputChecks checks; // ---
+    if (checks.on()) {
         validate_sets("post", R, U);
         alg.validate();
     }
+    // end of input checks ---
+
     return priv_lin_reach(*this, R, U, alg);
 }
 
 ReachSetDT NonlinearSysDT::reach(const ReachProblem &problem,
                                  const alg::DiscreteLinearization &alg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(problem.initial_set.has_value(), Error::wrong_value,
                [] { return std::string("reach: the initial set is required"); });
     const Zonotope &X0 = *problem.initial_set;
-    if (entry.check()) {
+    if (checks.on()) {
         validate_sets("reach", X0, problem.input_set);
         alg.validate();
     }
     CORA_CHECK(problem.t_final > 0 && problem.t_final < 1e300, Error::wrong_value, [&] {
         return "reach: t_final must be positive and finite, got " + std::to_string(problem.t_final);
     });
+    // end of input checks ---
+
     // the times 0, dt, ..., as MATLAB's colon
     const int steps =
         static_cast<int>(std::floor(problem.t_final / time_step_ + numerics::kStepCount));

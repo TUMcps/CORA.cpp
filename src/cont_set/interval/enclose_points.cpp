@@ -30,11 +30,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::enclose_points(const Tensor &points) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(points.ndim() >= 2 && points.size(-2) >= 1, Error::wrong_value, [&] {
         return "enclose_points: give at least one point, as rows (..., N, n), got the shape " +
                shape_text(points.shape());
     });
+    // end of input checks ---
+
     return {points.min(-2), points.max(-2)};
 }
 

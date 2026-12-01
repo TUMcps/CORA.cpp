@@ -33,27 +33,33 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::max(const ContSet &Y) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(Y.dim() == dim(), Error::dimension_mismatch, [&] {
         return "max: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(Y.dim());
     });
+    // end of input checks ---
+
     const Interval box = Y.interval();
     return with(inf_.maximum(box.inf()), sup_.maximum(box.sup()));
 }
 
 Interval Interval::max(const Tensor &Y) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(Y.numel() == 1 || priv_fits_elements(Y, *this), Error::dimension_mismatch, [&] {
         return "max: the array must be a number or a point of the shape " +
                shape_text(elem_shape()) + " of the interval, got the shape " +
                shape_text(Y.shape());
     });
+    // end of input checks ---
+
     return with(inf_.maximum(Y), sup_.maximum(Y));
 }
 
 Tensor Interval::max() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     // the largest value of the box in each entry is its supremum
     return sup_;
 }

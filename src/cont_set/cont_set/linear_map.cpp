@@ -33,12 +33,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set ContSet::linear_map(const Tensor &M) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(M.ndim() >= 2 && M.size(-1) == dim(), Error::dimension_mismatch, [&] {
         return "linear_map: the matrix needs " + std::to_string(dim()) +
                " columns, the dimension of the set, got the shape " + shape_text(M.shape());
     });
-    entry.release();
+    checks.hand_over();
+    // end of input checks ---
+
     return linear_map_impl(M);
 }
 

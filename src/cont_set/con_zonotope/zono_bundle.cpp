@@ -65,9 +65,11 @@ Zonotope aux_slab(const Tensor &like, const std::vector<double> &a, double lower
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ConZonotope::zono_bundle() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(c_.ndim() == 1, Error::not_supported,
                [] { return std::string("zono_bundle: it supports a single set, not a batch"); });
+    // end of input checks ---
+
     if (A().shape()[A().ndim() - 2] == 0) return ZonoBundle::from(Zonotope(c_, G_));
     if (priv_is_empty(priv_host_con_zonotope(*this))) return ZonoBundle::empty(dim());
     const int64_t m = A().shape()[1];

@@ -93,8 +93,10 @@ Interval aux_horner(const Interval &A, const Tensor &a, int64_t N) {
 std::optional<Interval> mat_exp::expm_taylor_horner_scaling(const Interval &A, int64_t max_order,
                                                             int64_t style,
                                                             int64_t scaling_exponent) {
-    detail::Entry entry;
-    if (entry.check()) mat_exp::check_series_input(A, max_order, style, scaling_exponent, false);
+    detail::InputChecks checks; // ---
+    if (checks.on()) mat_exp::check_series_input(A, max_order, style, scaling_exponent, false);
+    // end of input checks ---
+
     const Tensor a = A.norm(Tensor::Norm::inf);
     if (style == 0 || style == 1) {
         if (!aux_converges(a, max_order)) return std::nullopt;
@@ -110,7 +112,7 @@ std::optional<Interval> mat_exp::expm_taylor_horner_scaling(const Interval &A, i
 
 void mat_exp::check_series_input(const Interval &A, int64_t max_order, int64_t style,
                                  int64_t scaling_exponent, bool allow_expm) {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     CORA_CHECK(A.inf().size(-2) == A.inf().size(-1), Error::dimension_mismatch, [&] {
         return "expm: the matrix must be square, got the shape " + shape_text(A.inf().shape());
     });
@@ -131,6 +133,7 @@ void mat_exp::check_series_input(const Interval &A, int64_t max_order, int64_t s
         return "expm: the scaling exponent must be in 0..20, got " +
                std::to_string(scaling_exponent);
     });
+    // end of input checks ---
 }
 
 } // namespace cora

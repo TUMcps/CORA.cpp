@@ -52,13 +52,15 @@ Tensor aux_under(const Tensor &hi, const Tensor &x, double tol) {
 // ===========================================  MAIN  =========================================== //
 
 Mask Interval::contains(const Tensor &p, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, inf_.dtype(), "contains");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, inf_.dtype(), "contains");
     // a point of a box, or a matrix of an interval matrix
     CORA_CHECK(priv_fits_elements(p, *this), Error::dimension_mismatch, [&] {
         return "contains: the point must have the shape " + shape_text(elem_shape()) +
                " of the elements, got " + shape_text(p.shape());
     });
+    // end of input checks ---
+
     // the bounds and the points broadcast to one shape (a batch of boxes, or of points)
     const Tensor zero = p.zeros_like() + inf_.zeros_like();
     const Tensor x = p + zero;
@@ -68,11 +70,12 @@ Mask Interval::contains(const Tensor &p, Tol tol_arg) const {
 }
 
 Mask Interval::contains(const Tensor &p, const std::string &method, Tol tol) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(method == "exact" || method == "approx", Error::wrong_value, [&] {
         return "contains: the method must be 'exact' or 'approx', got '" + method + "'";
     });
-    return contains(p, resolve_tol(entry, tol, inf_.dtype(), "contains"));
+    return contains(p, resolve_tol(checks, tol, inf_.dtype(), "contains"));
+    // end of input checks ---
 }
 
 } // namespace cora

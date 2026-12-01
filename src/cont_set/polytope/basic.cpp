@@ -37,8 +37,10 @@ std::string aux_no_halfspaces() {
 
 // the halfspace form exists only if it is held; the vertices of the vertex form likewise
 const Tensor &Polytope::A() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(is_h_rep(), Error::special_error, aux_no_halfspaces);
+    // end of input checks ---
+
     return A_;
 }
 
@@ -50,8 +52,10 @@ const Tensor &Polytope::A() const {
 // Reviewed:      ---
 
 const Tensor &Polytope::b() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(is_h_rep(), Error::special_error, aux_no_halfspaces);
+    // end of input checks ---
+
     return b_;
 }
 
@@ -63,8 +67,10 @@ const Tensor &Polytope::b() const {
 // Reviewed:      ---
 
 const Tensor &Polytope::Ae() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(is_h_rep(), Error::special_error, aux_no_halfspaces);
+    // end of input checks ---
+
     return Ae_;
 }
 
@@ -77,8 +83,10 @@ const Tensor &Polytope::Ae() const {
 
 // the offset of the equalities, and then the vertices
 const Tensor &Polytope::be() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(is_h_rep(), Error::special_error, aux_no_halfspaces);
+    // end of input checks ---
+
     return be_;
 }
 

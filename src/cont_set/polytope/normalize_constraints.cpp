@@ -67,13 +67,15 @@ std::pair<Tensor, Tensor> aux_by_length(const Tensor &A, const Tensor &b) {
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::normalize_constraints(const std::string &type) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(is_h_rep(), Error::special_error, [] {
         return std::string("Halfspace representation not computed... nothing to normalize!");
     });
     CORA_CHECK(type == "b" || type == "be" || type == "A" || type == "Ae", Error::wrong_value, [&] {
         return "normalize_constraints: the type must be b, be, A or Ae, got '" + type + "'";
     });
+    // end of input checks ---
+
     Parts parts;
     parts.empty = empty_;
     parts.V = V_;

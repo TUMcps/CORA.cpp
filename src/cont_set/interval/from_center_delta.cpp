@@ -33,7 +33,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::from_center_delta(const Tensor &center, const Tensor &delta) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(center.defined() && delta.defined() && center.ndim() >= 2 &&
                    center.shape() == delta.shape(),
                Error::wrong_input_in_constructor, [&] {
@@ -44,6 +44,8 @@ Interval Interval::from_center_delta(const Tensor &center, const Tensor &delta) 
                                      shape_text(delta.shape())
                                : std::string(", got an undefined tensor"));
                });
+    // end of input checks ---
+
     // the delta is a radius up to its sign
     const Tensor R = delta.abs();
     return matrix(center - R, center + R);

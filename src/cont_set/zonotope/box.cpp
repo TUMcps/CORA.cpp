@@ -29,9 +29,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::box() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(elem_rank_ == 1, Error::not_supported,
                [] { return std::string("box: not for a matrix zonotope"); });
+    // end of input checks ---
+
     // the radius, summed over the generators, as one axis generator per dimension
     return {c_, G_.abs_sum_rows().diag()};
 }

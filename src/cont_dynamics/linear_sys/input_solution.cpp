@@ -39,7 +39,7 @@ namespace cora {
 
 InputSolution LinearSys::input_solution(const Zonotope &U, double time_step,
                                         int taylor_terms) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(B_.has_value(), Error::wrong_value,
                [] { return std::string("input_solution: needs B; use LinearSys(A, B)"); });
     CORA_CHECK(U.center().shape() == Shape{B_->shape().back()}, Error::dimension_mismatch, [&] {
@@ -51,6 +51,8 @@ InputSolution LinearSys::input_solution(const Zonotope &U, double time_step,
         return "input_solution: needs time_step > 0 and taylor_terms >= 1, got " +
                std::to_string(time_step) + " and " + std::to_string(taylor_terms);
     });
+    // end of input checks ---
+
     const Tensor &A = this->A();
     // the generators of B U0 as columns, and the constant input B c
     const Tensor BG = B_->matmul(U.generators().matrix_transpose());

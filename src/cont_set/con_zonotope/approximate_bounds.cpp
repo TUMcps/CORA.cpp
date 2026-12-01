@@ -205,7 +205,7 @@ ConZonotope::Bounds
 ConZonotope::approximate_bounds(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b,
                                 const std::optional<Tensor> &dr_arg, int num_union_const,
                                 const std::optional<BoundsOptions> &options_arg) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const BoundsOptions options = options_arg.value_or(BoundsOptions{});
     // the leading axes before the `rank` element axes
     const auto batch = [](const Tensor &t, std::size_t rank) {
@@ -259,6 +259,7 @@ ConZonotope::approximate_bounds(const Tensor &c, const Tensor &G, const Tensor &
                });
     CORA_CHECK(options.max_iter >= 0, Error::wrong_value,
                [] { return std::string("approximate_bounds: max_iter must be nonnegative"); });
+    // end of input checks ---
 
     // the batch as one axis
     const std::vector<int64_t> lead = batch(c, 1);

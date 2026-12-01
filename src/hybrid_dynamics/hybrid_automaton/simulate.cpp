@@ -105,7 +105,7 @@ std::optional<Tensor> aux_input(const std::optional<Tensor> &u, int64_t r, int64
 // ===========================================  MAIN  =========================================== //
 
 HybridSimulation HybridAutomaton::simulate(const HybridSimulationProblem &problem) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const Tensor &x0 = problem.initial_state;
     const int64_t n = dim(), L = int64_t(locations_.size());
     CORA_CHECK(x0.defined() && (x0.ndim() == 1 || x0.ndim() == 2) && x0.shape().back() == n,
@@ -130,6 +130,8 @@ HybridSimulation HybridAutomaton::simulate(const HybridSimulationProblem &proble
     CORA_CHECK(
         !u || u->ndim() == 1 || u->shape()[u->ndim() - 2] >= K, Error::dimension_mismatch,
         [&] { return "simulate: the input needs one row per step (" + std::to_string(K) + ")"; });
+    // end of input checks ---
+
     // the runs one after the other, each step by step
     const double nan = std::numeric_limits<double>::quiet_NaN();
     std::vector<Tensor> runs;

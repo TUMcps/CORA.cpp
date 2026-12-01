@@ -63,12 +63,14 @@ std::vector<double> aux_weights(const std::vector<double> &t, const std::vector<
 // ===========================================  MAIN  =========================================== //
 
 Trajectory Trajectory::uniform_time_step(std::optional<double> time_step) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(t_.size() >= 2, Error::wrong_value,
                [] { return std::string("uniform_time_step: needs at least two time points"); });
     const double dt = time_step.value_or(time_step_);
     CORA_CHECK(dt > 0 && std::isfinite(dt), Error::wrong_value,
                [] { return std::string("uniform_time_step: the time step must be positive"); });
+    // end of input checks ---
+
     // CORA keeps a trajectory whose steps all equal dt up to eps
     bool uniform = true;
     for (std::size_t i = 1; i < t_.size(); ++i)

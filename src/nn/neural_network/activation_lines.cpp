@@ -126,7 +126,9 @@ std::pair<Tensor, Tensor> aux_band(Activation a, const Tensor &m, const Tensor &
 
 Tensor priv_regression_slope(const Tensor &l, const Tensor &u,
                              const std::function<Tensor(const Tensor &)> &middle) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     constexpr int64_t kPoints = 20;
     const Tensor zero = l.zeros_like(), one = l.ones_like();
     std::vector<double> index(kPoints), weight(kPoints);
@@ -147,11 +149,13 @@ Tensor priv_regression_slope(const Tensor &l, const Tensor &u,
 
 PrivLine priv_monotone_line(Activation activation, const Tensor &l, const Tensor &u,
                             bool regression) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(activation == Activation::softplus || activation == Activation::root ||
                    activation == Activation::inv_sqrt_root,
                Error::wrong_value,
                [] { return std::string("priv_monotone_line: softplus, root or inv_sqrt_root"); });
+    // end of input checks ---
+
     const Tensor zero = l.zeros_like();
     // the domains: root takes x >= 0, inv_sqrt_root x > 0
     const Tensor inside = activation == Activation::root ? l.greater_equal(zero) : l.greater(zero);

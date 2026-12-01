@@ -36,10 +36,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::compact(const std::optional<std::string> &method, Tol tol) const {
-    detail::Entry entry;
-    (void)resolve_tol(entry, tol, c().dtype(), "compact");
+    detail::InputChecks checks; // ---
+    (void)resolve_tol(checks, tol, c().dtype(), "compact");
     CORA_CHECK(!method || *method == "all", Error::no_specific_alg,
                [&] { return "compact: the method must be \"all\", got \"" + *method + "\""; });
+    // end of input checks ---
+
     const PolyZonotope P = poly_.compact_gens();
     const PolyLevelSet C = cons_.compact();
     // the factors some generator or monomial reads, in their order

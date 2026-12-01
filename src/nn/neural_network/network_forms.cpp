@@ -83,7 +83,7 @@ Tensor aux_matrix(const NeuralNetwork::Layer &layer) {
 std::vector<int64_t>
 NeuralNetwork::input_neuron_order(const std::string &method, const Tensor &x,
                                   const std::vector<int64_t> &input_size) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the method and the sizes
     CORA_CHECK(method == "in-order" || method == "snake" || method == "sensitivity",
                Error::wrong_value, [&] {
@@ -99,6 +99,8 @@ NeuralNetwork::input_neuron_order(const std::string &method, const Tensor &x,
                });
     CORA_CHECK(method != "snake" || !input_size.empty(), Error::wrong_value,
                [] { return std::string("input_neuron_order: a snake needs the input size"); });
+    // end of input checks ---
+
     // the pixels in order, or the snake's
     const int64_t pixels = input_size.empty() ? input_dim() : input_size[1] * input_size[2];
     std::vector<int64_t> order(static_cast<std::size_t>(pixels));
@@ -119,10 +121,12 @@ NeuralNetwork::input_neuron_order(const std::string &method, const Tensor &x,
 // The normal form ---------------------------------------------------------------------------------
 
 NeuralNetwork NeuralNetwork::normal_form() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(is_chain(), Error::not_supported, [] {
         return std::string("normal_form: the layers must be a chain (no residuals or skips)");
     });
+    // end of input checks ---
+
     std::vector<Layer> layers;
     std::vector<Activation> activations;
     // the linear layers merged so far (none: the next layer starts a new one)

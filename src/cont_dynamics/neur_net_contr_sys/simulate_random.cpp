@@ -41,7 +41,7 @@ ClosedLoopTrajectories NeurNetContrSys::simulate_random(const Zonotope &X0,
                                                         double t_final, double time_step,
                                                         int64_t points, double fraction_vertices,
                                                         Rng &rng) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(points >= 1 && fraction_vertices >= 0 && fraction_vertices <= 1, Error::wrong_value,
                [&] {
                    return "simulate_random: needs at least one point and a fraction in [0, 1], "
@@ -60,6 +60,8 @@ ClosedLoopTrajectories NeurNetContrSys::simulate_random(const Zonotope &X0,
         });
         u = U->rand_point(points, rng, "standard");
     }
+    // end of input checks ---
+
     // the points as the rows (N, n) of the simulation
     return simulate(Tensor::concat(starts, -2), u, t_final, time_step);
 }

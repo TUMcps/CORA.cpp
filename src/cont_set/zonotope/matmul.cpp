@@ -77,7 +77,7 @@ Zonotope aux_of_vectors(const Tensor &C, const Tensor &G, const Tensor &c, const
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::matmul(const Zonotope &B) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(elem_rank_ == 2 && B.elem_rank_ <= 2, Error::not_supported, [] {
         return std::string("matmul: a matrix zonotope times a matrix or a vector zonotope");
     });
@@ -95,6 +95,8 @@ Zonotope Zonotope::matmul(const Zonotope &B) const {
         return "matmul: the batches differ, " + shape_text(c_.shape()) + " and " +
                shape_text(B.c_.shape());
     });
+    // end of input checks ---
+
     return B.elem_rank_ == 2 ? aux_of_matrices(c_, G_, B.c_, B.G_)
                              : aux_of_vectors(c_, G_, B.c_, B.G_);
 }

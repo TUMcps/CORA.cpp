@@ -115,7 +115,7 @@ Zonotope aux_in_frame(const Tensor &points, const Tensor &U) {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::enclose_points(const Tensor &points, const Tensor &U) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const Refusal refusal = aux_refusal(points);
     CORA_CHECK(!refusal, refusal->first, [&] { return "enclose_points: " + refusal->second; });
     const int64_t n = points.shape()[1];
@@ -125,17 +125,21 @@ Zonotope Zonotope::enclose_points(const Tensor &points, const Tensor &U) {
                    return "enclose_points: the frame must be a matrix (" + std::to_string(n) +
                           ", " + std::to_string(n) + "), got the shape " + shape_text(U.shape());
                });
+    // end of input checks ---
+
     return aux_in_frame(points.matrix_transpose(), U);
 }
 
 Zonotope Zonotope::enclose_points(const Tensor &points, const std::string &method) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const Refusal refusal = aux_refusal(points);
     CORA_CHECK(!refusal, refusal->first, [&] { return "enclose_points: " + refusal->second; });
     // the two methods CORA has
     CORA_CHECK(method == "maiga" || method == "stursberg", Error::wrong_value, [&] {
         return "enclose_points: the method must be 'maiga' or 'stursberg', got '" + method + "'";
     });
+    // end of input checks ---
+
     // the algorithms run on CORA's columns (n, N)
     const Tensor columns = points.matrix_transpose();
     if (method == "stursberg") {

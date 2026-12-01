@@ -33,7 +33,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::underapproximate() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const int64_t n = dim(), m = nr_generators();
     if (m <= n) return underapproximate(G_);
     // more generators than dimensions: the nested dominant_directions does not check
@@ -54,16 +54,20 @@ Tensor Zonotope::underapproximate() const {
                "than the " +
                std::to_string(n) + " dimensions of the zonotope";
     });
+    // end of input checks ---
+
     // the dominant directions are columns (n, n); the directions here are rows
     return underapproximate(dominant_directions().matrix_transpose());
 }
 
 Tensor Zonotope::underapproximate(const Tensor &S_rows) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S_rows.ndim() == 2 && S_rows.shape()[1] == dim(), Error::dimension_mismatch, [&] {
         return "underapproximate: the directions must be a matrix (k, " + std::to_string(dim()) +
                "), one per row, got the shape " + shape_text(S_rows.shape());
     });
+    // end of input checks ---
+
     // CORA's columns of the directions (n, k)
     const Tensor S = S_rows.matrix_transpose();
     // sign(s_i' g_j) for every direction and generator, (..., k, m)

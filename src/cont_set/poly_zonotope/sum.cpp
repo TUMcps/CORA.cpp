@@ -39,12 +39,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::sum(const std::vector<PolyZonotope> &list) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     for (const PolyZonotope &S : list)
         CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
             return "sum: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                    std::to_string(S.dim());
         });
+    // end of input checks ---
+
     // the identifiers of all summands, sorted
     std::vector<int64_t> id = id_;
     for (const PolyZonotope &S : list) id = priv_merge_ids(id, S.id_).id;

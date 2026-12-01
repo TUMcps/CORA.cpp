@@ -76,7 +76,7 @@ std::vector<Tensor> aux_with_input(const Tensor &A, const Tensor &B, const Tenso
 
 std::vector<Tensor> LinearSys::simulate(const SimulationProblem &problem,
                                         const alg::LinearSimulate &alg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the start points, the horizon and the algorithm
     const Tensor &points = problem.initial_state;
     CORA_CHECK(points.defined() && points.shape().size() >= 2 && points.shape().back() == dim(),
@@ -91,7 +91,7 @@ std::vector<Tensor> LinearSys::simulate(const SimulationProblem &problem,
         return "simulate: t_final must be positive and finite, got " +
                std::to_string(problem.t_final);
     });
-    if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);
+    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
     const double time_step = std::get<alg::Exact>(alg).time_step;
     const int steps = priv_num_steps(problem.t_final, time_step);
     const auto rows = [](std::vector<Tensor> columns) {
@@ -113,6 +113,8 @@ std::vector<Tensor> LinearSys::simulate(const SimulationProblem &problem,
                           std::to_string(m) + " and N = " + std::to_string(x0.shape().back()) +
                           ", got " + (u.defined() ? shape_text(u.shape()) : std::string("(none)"));
                });
+    // end of input checks ---
+
     // one column per trajectory, or one for all
     const Tensor u_columns = u.shape().size() == 1 ? u.expand_dims(-1) : u.matrix_transpose();
     return rows(aux_with_input(A(), *B_, x0, u_columns, time_step, steps));

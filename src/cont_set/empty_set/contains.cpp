@@ -33,22 +33,26 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool EmptySet::contains(const ContSet &S, Tol tol_arg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S.dim() == n_, Error::dimension_mismatch, [&] {
         return "contains: the sets differ in dimension, " + std::to_string(n_) + " and " +
                std::to_string(S.dim());
     });
-    resolve_tol(entry, tol_arg, S.center().dtype(), "contains"); // checks tol; relaxes nothing
+    resolve_tol(checks, tol_arg, S.center().dtype(), "contains"); // checks tol; relaxes nothing
+    // end of input checks ---
+
     return priv_is_empty_set(S);
 }
 
 bool EmptySet::contains(const Tensor &p, Tol tol_arg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(is_vector(p, n_), Error::dimension_mismatch, [&] {
         return "contains: the points must be (..., " + std::to_string(n_) +
                "), one per row, got the shape " + shape_text(p.shape());
     });
-    resolve_tol(entry, tol_arg, p.dtype(), "contains"); // checks tol; relaxes nothing
+    resolve_tol(checks, tol_arg, p.dtype(), "contains"); // checks tol; relaxes nothing
+    // end of input checks ---
+
     // only no point at all, (..., 0, n), is in the empty set
     return p.numel() == 0;
 }

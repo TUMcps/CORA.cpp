@@ -62,13 +62,14 @@ struct IdentifyBasis {
     std::optional<InputDynamics> phi = std::nullopt; ///< the templates of the user
 
     void validate() const {
-        detail::Validation entry;
+        detail::Validation checks; // ---
         CORA_CHECK(phi || kind == "quad" || kind == "cubic" || kind == "trig" || kind == "all",
                    Error::wrong_value, [&] {
                        return "identify: basis.kind must be 'quad', 'cubic', 'trig' or 'all', "
                               "got '" +
                               kind + "'";
                    });
+        // end of input checks ---
     }
 };
 

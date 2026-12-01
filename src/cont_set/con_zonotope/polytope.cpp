@@ -39,9 +39,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polytope ConZonotope::polytope() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(c_.ndim() == 1, Error::not_supported,
                [] { return std::string("polytope: it supports a single set, not a batch"); });
+    // end of input checks ---
+
     // the facets of the lifted zonotope, cut at 0 in the constraint coordinates
     const Zonotope lifted = Zonotope(
         (Tensor::concat({c_.expand_dims(-1), priv_b_column(*this) * -1.0}, -2)).squeeze(-1),

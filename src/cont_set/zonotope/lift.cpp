@@ -35,12 +35,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::lift(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const detail::LiftPlan plan = detail::lift_plan(dim(), N, dims);
     // lift_impl comes here after the generic checks, which do not see the permutation: always fail
     if (plan.refusal) CORA_FAIL(plan.refusal->first, plan.refusal->second);
     CORA_CHECK(elem_rank_ == 1, Error::not_supported,
                [] { return std::string("lift: not for a matrix zonotope"); });
+    // end of input checks ---
+
     return {c_.take(plan.source, -1), G_.take(plan.source, -1)};
 }
 

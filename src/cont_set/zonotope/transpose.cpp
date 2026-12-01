@@ -29,9 +29,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::transpose() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(elem_rank_ == 2, Error::not_supported,
                [] { return std::string("transpose: a matrix zonotope (Zonotope::matrix)"); });
+    // end of input checks ---
+
     return matrix(c_.matrix_transpose(), G_.matrix_transpose());
 }
 

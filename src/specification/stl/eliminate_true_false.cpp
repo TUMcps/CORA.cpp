@@ -29,7 +29,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Stl Stl::eliminate_true_false() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     // an identified sub-formula stays as it is
     if (id() != 0) return *this;
     const auto is = [](const Stl &p, StlKind k) { return p.kind() == k; };

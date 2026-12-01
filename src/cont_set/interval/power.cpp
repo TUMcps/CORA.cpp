@@ -123,17 +123,21 @@ Bounds aux_hull_power(const std::vector<Tensor> &bases, const std::vector<Tensor
 // Numbers as exponents ----------------------------------------------------------------------------
 
 Interval Interval::power(double exponent) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     return power(inf_.full_like({1}, exponent));
 }
 
 Interval Interval::power(const Tensor &exponent) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const bool scalar_base = inf_.numel() == 1;
     CORA_CHECK(scalar_base || aux_fits(exponent, *this), Error::dimension_mismatch, [&] {
         return "power: the exponents " + shape_text(exponent.shape()) +
                " must be one number or match the bounds " + shape_text(inf_.shape());
     });
+    // end of input checks ---
+
     if (is_empty()) return *this;
     const auto [lo, hi] = aux_numeric_power(inf_, sup_, exponent);
     priv_check_nan("power", lo, hi, "base >= 0");
@@ -143,7 +147,7 @@ Interval Interval::power(const Tensor &exponent) const {
 // Boxes as exponents ------------------------------------------------------------------------------
 
 Interval Interval::power(const Tensor &base, const Interval &exponent) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the base is one number or has the shape of the exponents
     CORA_CHECK(aux_fits(base, exponent) || exponent.inf().numel() == 1, Error::dimension_mismatch,
                [&] {
@@ -154,11 +158,13 @@ Interval Interval::power(const Tensor &base, const Interval &exponent) {
     // the hull of the powers at the two ends of the exponent
     const auto [lo, hi] = aux_hull_power({base}, {exponent.inf(), exponent.sup()});
     priv_check_nan("power", lo, hi, "base >= 0");
+    // end of input checks ---
+
     return exponent.with(lo, hi);
 }
 
 Interval Interval::power(const Interval &exponent) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(priv_broadcastable(inf_.shape(), exponent.inf().shape()), Error::dimension_mismatch,
                [&] {
                    return "power: the bounds " + shape_text(inf_.shape()) + " and the exponents " +
@@ -166,6 +172,8 @@ Interval Interval::power(const Interval &exponent) const {
                });
     const auto [lo, hi] = aux_hull_power({inf_, sup_}, {exponent.inf(), exponent.sup()});
     priv_check_nan("power", lo, hi, "base >= 0");
+    // end of input checks ---
+
     return with(lo, hi);
 }
 

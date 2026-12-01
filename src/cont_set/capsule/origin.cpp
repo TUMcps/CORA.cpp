@@ -29,10 +29,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS Capsule Capsule::origin(int64_t n) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n >= 1, Error::wrong_value, [&] {
         return "origin: the dimension must be a positive integer, got " + std::to_string(n);
     });
+    // end of input checks ---
+
     return {Tensor::zeros({n}), Tensor::zeros({n}), 0.0};
 }
 

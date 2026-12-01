@@ -29,9 +29,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS ZonoBundle ZonoBundle::origin(int64_t n) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n >= 1, Error::wrong_value,
                [&] { return "origin: the dimension must be positive, got " + std::to_string(n); });
+    // end of input checks ---
+
     return ZonoBundle({Zonotope::origin(n)});
 }
 

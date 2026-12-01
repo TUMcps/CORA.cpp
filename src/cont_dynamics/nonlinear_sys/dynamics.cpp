@@ -36,7 +36,7 @@ namespace cora {
 
 // The rows of the points run through the columns of CORA: a transpose is exact.
 Tensor NonlinearSys::dynamics(const Tensor &x, const std::optional<Tensor> &u) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(x.defined() && (x.shape().size() == 1 || x.shape().size() == 2) &&
                    x.shape().back() == n_,
                Error::dimension_mismatch, [&] {
@@ -51,6 +51,8 @@ Tensor NonlinearSys::dynamics(const Tensor &x, const std::optional<Tensor> &u) c
                    return "dynamics: the inputs must be rows (N, " + std::to_string(m_) +
                           ") or a vector (" + std::to_string(m_) + ")";
                });
+    // end of input checks ---
+
     // a vector is one column, the rows of a matrix its columns
     const bool vector = x.shape().size() == 1;
     const auto columns = [](const Tensor &t) {

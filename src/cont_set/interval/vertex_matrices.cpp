@@ -52,13 +52,15 @@ Tensor aux_corners(const Interval &v, int64_t n) {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Tensor> Interval::vertex_matrices() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const int64_t rows = dim(1), cols = dim(2), n = rows * cols;
     CORA_CHECK(n <= kMaxCornerCoordinates, Error::not_supported, [&] {
         return "vertex_matrices: " + std::to_string(n) + " entries give 2^" + std::to_string(n) +
                " vertices, at most " + std::to_string(kMaxCornerCoordinates) +
                " entries are supported";
     });
+    // end of input checks ---
+
     return cora::vertex_matrices(aux_corners(priv_vec(*this), n), rows, cols);
 }
 

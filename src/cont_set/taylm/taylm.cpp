@@ -43,21 +43,25 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Taylm Taylm::constant(double c, int64_t vars, int max_order) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     priv_check_order(max_order, "Taylm::constant");
     CORA_CHECK(vars >= 0, Error::wrong_value, [] {
         return std::string("Taylm::constant: the number of variables must be nonnegative");
     });
+    // end of input checks ---
+
     Taylm t(vars, max_order);
     if (c != 0.0) t.terms_[Monomial(std::size_t(vars), 0)] = c;
     return t;
 }
 
 Taylm Taylm::from_range(double lo, double hi, int64_t vars, int max_order) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(lo <= hi, Error::wrong_value, [] {
         return std::string("Taylm::from_range: the lower bound must not exceed the upper one");
     });
+    // end of input checks ---
+
     // the midpoint is exact, the half-width is the remainder
     Taylm t = constant(0.5 * (lo + hi), vars, max_order);
     t.rem_lo_ = -0.5 * (hi - lo);

@@ -34,7 +34,7 @@ namespace cora {
 
 Transition::Transition(Region guard, LinearReset reset, int64_t target)
     : guard_(std::move(guard)), reset_(std::move(reset)), target_(target) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the guard lives where the reset starts, and the target is a location number
     CORA_CHECK(
         region_dim(guard_) == reset_.pre_state_dim(), Error::wrong_input_in_constructor, [&] {
@@ -45,6 +45,7 @@ Transition::Transition(Region guard, LinearReset reset, int64_t target)
         return "Transition: the target must be a location number from 0, got " +
                std::to_string(target_);
     });
+    // end of input checks ---
 }
 
 Transition::Transition(const Interval &guard, LinearReset reset, int64_t target)

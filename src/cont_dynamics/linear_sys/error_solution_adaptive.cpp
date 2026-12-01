@@ -53,8 +53,8 @@ Zonotope LinearSys::error_solution_adaptive(const Zonotope &Vdyn,
                                             const std::optional<Zonotope> &Vstat, double time_step,
                                             double zeta_tabs,
                                             std::optional<int> taylor_terms) const {
-    detail::Entry entry;
-    if (entry.check()) validate_step("error_solution_adaptive", Vdyn, time_step, 1);
+    detail::InputChecks checks; // ---
+    if (checks.on()) validate_step("error_solution_adaptive", Vdyn, time_step, 1);
     CORA_CHECK(!Vstat || Vstat->dim() == dim(), Error::dimension_mismatch, [&] {
         return std::string("error_solution_adaptive: Vstat must have the dimension of A");
     });
@@ -67,6 +67,8 @@ Zonotope LinearSys::error_solution_adaptive(const Zonotope &Vdyn,
         return std::string("error_solution_adaptive: it supports a single system, not a batch of "
                            "matrices A");
     });
+    // end of input checks ---
+
     TaylorLinSys taylor(A());
     const Tensor Aabs = A().abs();
     // the series so far: the sum of the terms, the powers of |A| of the remainder, the radii

@@ -33,10 +33,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS Capsule Capsule::empty(int64_t n) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n >= 0, Error::wrong_value, [&] {
         return "empty: the dimension must be nonnegative, got " + std::to_string(n);
     });
+    // end of input checks ---
+
     return {Unchecked{}, Tensor::zeros({n, 1}), Tensor::zeros({n, 1}), Tensor::zeros({1, 1}),
             EmptyMask::all_members()};
 }

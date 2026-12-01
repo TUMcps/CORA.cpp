@@ -132,27 +132,31 @@ bool aux_contains_points(const ConZonotope &cz, const Tensor &P, double tol) {
 // ===========================================  MAIN  =========================================== //
 
 bool ConZonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "contains");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "contains");
     const detail::Refusal refusal = aux_points_refusal(*this, p, method);
     CORA_CHECK(!refusal, refusal->first, [&] { return "contains: " + refusal->second; });
+    // end of input checks ---
+
     // the test runs on CORA's columns (n, N)
     const int64_t n = dim();
     return aux_contains_points(*this, p.reshape({p.numel() / n, n}).matrix_transpose(), tol);
 }
 
 bool ConZonotope::contains(const Zonotope &S, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "contains");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "contains");
     const detail::Refusal refusal = aux_zonotope_refusal(*this, S, method);
     CORA_CHECK(!refusal, refusal->first, [&] { return "contains: " + refusal->second; });
+    // end of input checks ---
+
     // a convex set holds a zonotope exactly if it holds its corners
     return aux_contains_points(*this, S.compact().corners().matrix_transpose(), tol);
 }
 
 bool ConZonotope::contains(const Interval &I, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "contains");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "contains");
     CORA_CHECK(I.elem_rank() == 1, Error::dimension_mismatch, [&] {
         return "contains: the interval must be a box with column bounds, got the shape " +
                shape_text(I.inf().shape());
@@ -161,6 +165,8 @@ bool ConZonotope::contains(const Interval &I, const std::string &method, Tol tol
     const Zonotope Z = I.zonotope();
     const detail::Refusal refusal = aux_zonotope_refusal(*this, Z, method);
     CORA_CHECK(!refusal, refusal->first, [&] { return "contains: " + refusal->second; });
+    // end of input checks ---
+
     return aux_contains_points(*this, Z.compact().corners().matrix_transpose(), tol);
 }
 

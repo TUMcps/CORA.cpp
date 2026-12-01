@@ -32,12 +32,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<std::vector<Point3>> ContSet::vertices_3d() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(dim() == 3 && !priv_is_matrix_set(*this), Error::not_supported, [&] {
         return "vertices_3d: needs a three-dimensional set of vectors, this one has " +
                std::to_string(dim()) + " dimensions; project it first, e.g. S.project({0, 1, 2})";
     });
-    entry.release();
+    checks.hand_over();
+    // end of input checks ---
+
     return vertices_3d_impl();
 }
 

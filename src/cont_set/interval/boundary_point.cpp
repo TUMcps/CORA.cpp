@@ -58,7 +58,7 @@ Tensor aux_step_to_bound(const Interval &I, const Tensor &dir, const Tensor &sta
 // ===========================================  MAIN  =========================================== //
 
 Tensor Interval::boundary_point(const Tensor &dir, const std::optional<Tensor> &start_point) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(elem_rank_ == 1 && is_vector(dir, dim()), Error::dimension_mismatch, [&] {
         return "boundary_point: dir must be a vector of the dimension " + std::to_string(dim()) +
                " of the interval, got the shape " + shape_text(dir.shape());
@@ -78,6 +78,8 @@ Tensor Interval::boundary_point(const Tensor &dir, const std::optional<Tensor> &
     CORA_CHECK(contains(start), Error::wrong_value, [] {
         return std::string("boundary_point: the start point must be contained in the interval");
     });
+    // end of input checks ---
+
     // the step to the nearest bound along dir
     const Tensor step = aux_step_to_bound(*this, dir, start).min(-1, true);
     const double kInf = std::numeric_limits<double>::infinity();

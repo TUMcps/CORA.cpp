@@ -67,10 +67,11 @@ std::string aux_problem(int64_t N, const std::vector<int64_t> &dims, int64_t n) 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::project_high_dim(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const std::string problem = aux_problem(N, dims, dim());
     CORA_CHECK(problem.empty() && elem_rank_ == 1, Error::wrong_value,
                [&] { return "project_high_dim: " + problem; });
+    // end of input checks ---
 
     return {aux_embed(c_, N, dims), aux_embed(G_, N, dims)};
 }

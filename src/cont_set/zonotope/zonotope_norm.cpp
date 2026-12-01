@@ -64,17 +64,21 @@ ZonotopeNorm aux_solve(const Zonotope &Z, const Tensor &p) {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::zonotope_norm(const Tensor &p) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const Refusal refusal = aux_refusal(*this, p);
     CORA_CHECK(!refusal, refusal->first, [&] { return "zonotope_norm: " + refusal->second; });
+    // end of input checks ---
+
     return Tensor::like(G_, {aux_solve(*this, p).value}, {});
 }
 
 std::pair<Tensor, Tensor> Zonotope::zonotope_norm_minimizer(const Tensor &p) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const Refusal refusal = aux_refusal(*this, p);
     CORA_CHECK(!refusal, refusal->first,
                [&] { return "zonotope_norm_minimizer: " + refusal->second; });
+    // end of input checks ---
+
     const ZonotopeNorm solution = aux_solve(*this, p);
     const double tol = resolve_tol(Tol{}, c_.dtype());
     if (within_tol(c_.expand_dims(-1), c_.expand_dims(-1).zeros_like(), tol)

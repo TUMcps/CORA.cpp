@@ -37,9 +37,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polytope Zonotope::simplex() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(c_.ndim() == 1, Error::not_supported,
                [] { return std::string("simplex: it supports a single zonotope, not a batch"); });
+    // end of input checks ---
+
     const int64_t n = dim();
     // the basis orthogonal to the ones vector: column j of its remainder is vertex j of a simplex
     const Rows B = gram_schmidt(Row(std::size_t(n + 1), 1.0));

@@ -43,11 +43,13 @@ Tensor aux_padded(const Tensor &M, int64_t k) {
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::pad_left(int64_t k) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(k >= 0, Error::wrong_value, [&] {
         return "pad_left: the number of new coordinates must be nonnegative, got " +
                std::to_string(k);
     });
+    // end of input checks ---
+
     const Constraints C = constraints();
     return Polytope(Parts{aux_padded(C.A, k), C.b, aux_padded(C.Ae, k), C.be, Tensor(), empty_});
 }

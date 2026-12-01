@@ -36,8 +36,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 mat_exp::ExpmResult mat_exp::expm_independent(const Interval &A, int64_t max_order) {
-    detail::Entry entry;
-    if (entry.check()) mat_exp::check_square_order("expm_independent", A, max_order);
+    detail::InputChecks checks; // ---
+    if (checks.on()) mat_exp::check_square_order("expm_independent", A, max_order);
+    // end of input checks ---
+
     // CORA starts the powers at [A]^1 = A and the sum at the identity [A]^0
     return priv_expm_series(A, priv_identity(A), 1, A, 1, max_order);
 }
@@ -45,10 +47,12 @@ mat_exp::ExpmResult mat_exp::expm_independent(const Interval &A, int64_t max_ord
 mat_exp::ExpmResult mat_exp::expm_independent(const Interval &A, int64_t max_order,
                                               int64_t initial_order,
                                               const Interval &initial_power) {
-    detail::Entry entry;
-    if (entry.check())
+    detail::InputChecks checks; // ---
+    if (checks.on())
         mat_exp::check_continued_input("expm_independent", A, max_order, initial_order,
                                        initial_power);
+    // end of input checks ---
+
     return priv_expm_continued(A, max_order, initial_order, initial_power);
 }
 

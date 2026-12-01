@@ -35,11 +35,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Polygon::contains(const Tensor &p, Tol tol) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(p.defined() && p.ndim() >= 1 && p.size(-1) == 2, Error::dimension_mismatch,
                [&] { return std::string("contains: the points must be (..., 2)"); });
     CORA_CHECK(!tol || *tol == 0, Error::not_supported,
                [] { return std::string("contains: only tol = 0 is supported, as in CORALean"); });
+    // end of input checks ---
+
     const std::vector<Piece> hosts = priv_hosts(*this);
     const std::vector<double> x = p.data();
     // every point in some piece

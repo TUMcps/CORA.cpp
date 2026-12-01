@@ -93,7 +93,9 @@ void aux_walk(const Stl &phi, const Time &time, Collected &out) {
 // ===========================================  MAIN  =========================================== //
 
 StlTimes Stl::get_times() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     Collected out;
     aux_walk(*this, Time{true, 0.0, StlInterval()}, out);
     // both lists get the length of the longer one

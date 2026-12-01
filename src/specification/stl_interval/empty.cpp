@@ -29,9 +29,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 StlInterval StlInterval::empty(int64_t n) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n == 1, Error::wrong_value,
                [] { return std::string("empty: STL intervals are always one-dimensional"); });
+    // end of input checks ---
+
     return {};
 }
 

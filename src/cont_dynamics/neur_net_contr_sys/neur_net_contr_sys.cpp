@@ -30,7 +30,7 @@ namespace {
 /// The checks of the constructor, then the plant with the m controlled inputs as states of zero
 /// derivative; the external inputs stay.
 NonlinearSys aux_closed_loop(const NonlinearSys &plant, const NeuralNetwork &nn, double dt) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the sampling time, and the sizes of the network and the plant
     CORA_CHECK(dt > 0 && dt < 1e300, Error::wrong_input_in_constructor, [&] {
         return "NeurNetContrSys: the sampling time must be positive, got " + std::to_string(dt);
@@ -43,6 +43,8 @@ NonlinearSys aux_closed_loop(const NonlinearSys &plant, const NeuralNetwork &nn,
         return "NeurNetContrSys: the network gives " + std::to_string(nn.output_dim()) +
                " outputs, the plant takes " + std::to_string(plant.input_dim()) + " inputs";
     });
+    // end of input checks ---
+
     // the plant's expressions already index the extended system, so only the zeros are added
     const int64_t m = nn.output_dim();
     return {[&](const std::vector<Expr> &, const std::vector<Expr> &) {

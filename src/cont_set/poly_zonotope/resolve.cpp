@@ -41,7 +41,7 @@ namespace cora {
 
 PolyZonotope PolyZonotope::resolve(const Tensor &x,
                                    const std::optional<std::vector<int64_t>> &ids) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const std::vector<int64_t> id = ids ? *ids : id_;
     CORA_CHECK(x.ndim() == 1 && x.shape()[0] == int64_t(id.size()), Error::wrong_value, [] {
         return std::string("resolve: the length of ids should match the length of x");
@@ -50,6 +50,8 @@ PolyZonotope PolyZonotope::resolve(const Tensor &x,
         std::set<int64_t>(id.begin(), id.end()).size() == id.size() &&
             std::all_of(id.begin(), id.end(), [&](int64_t v) { return priv_find_id(id_, v) >= 0; }),
         Error::wrong_value, [] { return std::string("resolve: invalid ids"); });
+    // end of input checks ---
+
     // the factors in ascending order of their identifier, each scaled in turn as get_subset does
     std::vector<std::size_t> order(id.size());
     for (std::size_t k = 0; k < order.size(); ++k) order[k] = k;

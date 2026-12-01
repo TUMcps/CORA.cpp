@@ -42,10 +42,10 @@ Polytope aux_member(const Zonotope &Z) { return Z.polytope(); }
 // ===========================================  MAIN  =========================================== //
 
 Polytope ZonoBundle::polytope() const {
-    detail::Entry entry;
-    const detail::Refusal refusal =
-        priv_batch_refusal(Z_.front().center().expand_dims(-1), "polytope");
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(priv_batch_refusal(Z_.front().center().expand_dims(-1), "polytope"));
+    // end of input checks ---
+
     Polytope P = aux_member(Z_.front());
     for (std::size_t i = 1; i < Z_.size(); ++i) P = P.intersect(aux_member(Z_[i]));
     return P;

@@ -34,9 +34,11 @@ namespace cora {
 // Unbounded minus unbounded stays unbounded, where CORA gets NaN (docs/cora-differences.md).
 StlInterval StlInterval::minkowski_difference(const StlInterval &sub,
                                               const std::string &type) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(type == "exact" || type == "inner", Error::wrong_value,
                [] { return std::string("minkowski_difference: type is 'exact' or 'inner'"); });
+    // end of input checks ---
+
     if (sub.empty_) return {0, std::numeric_limits<double>::infinity(), true, false};
     if (empty_) return {};
     if (!std::isinf(upper_) && std::isinf(sub.upper_)) return {}; // finite - inf: nothing is left

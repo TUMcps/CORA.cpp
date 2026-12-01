@@ -56,9 +56,10 @@ namespace {
 
 /// A single set of the class `what` (its center (n)): a batch is refused.
 void aux_single(const Tensor &center, const char *what) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(center.ndim() == 1, Error::dimension_mismatch,
                [&] { return std::string(what) + ": a ConPolyZono is a single set, not a batch"; });
+    // end of input checks ---
 }
 
 } // namespace
@@ -74,11 +75,12 @@ ConPolyZono::ConPolyZono(Tensor c, Tensor G, Exponents E, Tensor A, Tensor b, Ex
 
 ConPolyZono::ConPolyZono(PolyZonotope poly, PolyLevelSet cons)
     : ContSet(kClassId), poly_(std::move(poly)), cons_(std::move(cons)) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(cons_.num_vars() == poly_.num_factors(), Error::wrong_input_in_constructor, [&] {
         return "ConPolyZono: the constraint is on " + std::to_string(cons_.num_vars()) +
                " factors, the set has " + std::to_string(poly_.num_factors());
     });
+    // end of input checks ---
 }
 
 // a zonotope: its generators dependent, the identity exponents, no constraint

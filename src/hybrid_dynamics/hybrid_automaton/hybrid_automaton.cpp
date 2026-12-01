@@ -31,7 +31,7 @@ namespace cora {
 
 HybridAutomaton::HybridAutomaton(std::string name, std::vector<Location> locations)
     : name_(std::move(name)), locations_(std::move(locations)) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!locations_.empty(), Error::wrong_input_in_constructor,
                [] { return std::string("HybridAutomaton: give at least one location"); });
     // the locations share the state, and every target is one of them
@@ -47,6 +47,7 @@ HybridAutomaton::HybridAutomaton(std::string name, std::vector<Location> locatio
                        std::to_string(t.target()) + ", but there are " + std::to_string(count);
             });
     }
+    // end of input checks ---
 }
 
 } // namespace cora

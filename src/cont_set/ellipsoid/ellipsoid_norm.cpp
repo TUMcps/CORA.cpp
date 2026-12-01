@@ -39,13 +39,15 @@ namespace cora {
 
 // the rows are the columns of the kernel (CORA's layout), the result its 1 x 1 matrices
 Tensor Ellipsoid::ellipsoid_norm(const Tensor &p) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!priv_is_empty(*this), Error::empty_set,
                [] { return std::string("ellipsoid_norm: the ellipsoid is empty"); });
     CORA_CHECK(p.defined() && is_vector(p, dim()), Error::wrong_value, [&] {
         return "ellipsoid_norm: p must be a vector (..., " + std::to_string(dim()) +
                "), got the shape " + (p.defined() ? shape_text(p.shape()) : "()");
     });
+    // end of input checks ---
+
     return priv_ellipsoid_norm(*this, p.expand_dims(-1)).squeeze(-1).squeeze(-1);
 }
 

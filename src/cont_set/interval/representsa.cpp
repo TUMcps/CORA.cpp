@@ -69,12 +69,14 @@ bool aux_count_is(const Tensor &mask, Tensor::Binary op, double s) {
 // ===========================================  MAIN  =========================================== //
 
 bool Interval::representsa(const std::string &type, Tol tol_arg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(priv_is_set_type(type), Error::wrong_value,
                [&] { return "representsa: '" + type + "' is not a type of set that CORA knows"; });
     CORA_CHECK(type != "polygon", Error::not_supported,
                [] { return std::string("representsa: the type 'polygon' is not supported"); });
-    const double tol = resolve_tol(entry, tol_arg, inf_.dtype(), "representsa");
+    const double tol = resolve_tol(checks, tol_arg, inf_.dtype(), "representsa");
+    // end of input checks ---
+
     if (is_empty()) return !aux_empty_is_not(type);
     // an interval matrix is the box of its entries
     if (elem_rank_ == 2) return priv_vec(*this).representsa(type, tol);

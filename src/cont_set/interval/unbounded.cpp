@@ -29,10 +29,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS Interval Interval::unbounded(int64_t n) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n >= 0, Error::wrong_value, [&] {
         return "unbounded: the dimension must be nonnegative, got " + std::to_string(n);
     });
+    // end of input checks ---
+
     const double kInf = std::numeric_limits<double>::infinity();
     return {Tensor::from_data(std::vector<double>(n, -kInf), {n}),
             Tensor::from_data(std::vector<double>(n, kInf), {n})};

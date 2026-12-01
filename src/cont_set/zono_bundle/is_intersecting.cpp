@@ -56,45 +56,52 @@ detail::Refusal aux_refusal(const ZonoBundle &bundle, const Tensor &other,
 
 bool ZonoBundle::is_intersecting(const ZonoBundle &S, const std::string &method,
                                  Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, Z_.front().center().dtype(), "is_intersecting");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "is_intersecting");
     // the operand's first member is the shape to compare with
     const Tensor other = (S.zonotopes().front()).center().expand_dims(-1);
     detail::Refusal r = priv_operand_refusal(*this, S.dim(), other, "is_intersecting");
     if (!r) r = aux_refusal(*this, other, method);
     CORA_CHECK(!r, r->first, [&] { return r->second; });
+    // end of input checks ---
+
     if (method == "approx") return interval().is_intersecting(S.interval(), tol).all();
     return !priv_bundle_is_empty(intersect(S));
 }
 
 bool ZonoBundle::is_intersecting(const Zonotope &Z, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, Z_.front().center().dtype(), "is_intersecting");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "is_intersecting");
     detail::Refusal r =
         priv_operand_refusal(*this, Z.dim(), Z.center().expand_dims(-1), "is_intersecting");
     if (!r) r = aux_refusal(*this, Z.center().expand_dims(-1), method);
     CORA_CHECK(!r, r->first, [&] { return r->second; });
+    // end of input checks ---
+
     // the boxes, or the emptiness of the bundle of both
     if (method == "approx") return interval().is_intersecting(Z.interval(), tol).all();
     return !priv_bundle_is_empty(intersect(Z));
 }
 
 bool ZonoBundle::is_intersecting(const Interval &I, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, Z_.front().center().dtype(), "is_intersecting");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "is_intersecting");
     detail::Refusal r =
         priv_operand_refusal(*this, I.dim(), I.inf().expand_dims(-1), "is_intersecting");
     if (!r) r = aux_refusal(*this, I.inf().expand_dims(-1), method);
     CORA_CHECK(!r, r->first, [&] { return r->second; });
+    // end of input checks ---
+
     if (method == "approx") return interval().is_intersecting(I, tol).all();
     // the empty box meets nothing; else as for a zonotope
     return !I.is_empty() && !priv_bundle_is_empty(intersect(I));
 }
 
 bool ZonoBundle::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const detail::Refusal r = aux_refusal(*this, Z_.front().center().expand_dims(-1), method);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(*this, Z_.front().center().expand_dims(-1), method));
+    // end of input checks ---
+
     // CORA tests the points with contains_, whatever the method
     return contains(p, "exact", tol_arg);
 }

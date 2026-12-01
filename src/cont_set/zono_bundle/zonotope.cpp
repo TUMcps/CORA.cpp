@@ -32,10 +32,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope ZonoBundle::zonotope() const {
-    detail::Entry entry;
-    const detail::Refusal refusal =
-        priv_batch_refusal(Z_.front().center().expand_dims(-1), "zonotope");
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(priv_batch_refusal(Z_.front().center().expand_dims(-1), "zonotope"));
+    // end of input checks ---
+
     // the index of the least volume is a host decision; the member itself is returned unchanged
     std::size_t best = 0;
     double least = 0.0;

@@ -73,7 +73,7 @@ Tensor aux_volumes(const Tensor &P, const Tensor &G) {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::dominant_directions(std::optional<int> length1, std::optional<int> length2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const int64_t n = dim();
     const int filter_length1 = length1.value_or(int(n) + 5);
     const int filter_length2 = length2.value_or(int(n) + 3);
@@ -96,6 +96,7 @@ Tensor Zonotope::dominant_directions(std::optional<int> length1, std::optional<i
                "fewer than the " +
                std::to_string(n) + " dimensions of the zonotope";
     });
+    // end of input checks ---
 
     // the longest generators, longest first (priv_lengthFilter)
     const int64_t keep = std::min<int64_t>(filter_length1, count);

@@ -49,18 +49,22 @@ Refusal aux_refusal(const Tensor &G) {
 // ===========================================  MAIN  =========================================== //
 
 bool Zonotope::is_full_dim(Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, G_.dtype(), "is_full_dim");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, G_.dtype(), "is_full_dim");
     const Refusal refusal = aux_refusal(G_);
     CORA_CHECK(!refusal, refusal->first, [&] { return "is_full_dim: " + refusal->second; });
+    // end of input checks ---
+
     return nr_generators() > 0 && G_.matrix_rank(tol) == dim();
 }
 
 std::pair<bool, Tensor> Zonotope::is_full_dim_subspace(Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, G_.dtype(), "is_full_dim");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, G_.dtype(), "is_full_dim");
     const Refusal refusal = aux_refusal(G_);
     CORA_CHECK(!refusal, refusal->first, [&] { return "is_full_dim: " + refusal->second; });
+    // end of input checks ---
+
     const int64_t n = dim();
     if (nr_generators() == 0) return {n == 0, G_.zeros_like({n, 0})};
     const int64_t rank = G_.matrix_rank(tol);

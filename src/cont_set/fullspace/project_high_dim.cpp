@@ -34,13 +34,15 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Fullspace Fullspace::project_high_dim(int64_t N, const std::vector<int64_t> &proj) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(lift_refusal(N, proj, "project_high_dim").empty(), Error::wrong_value,
                [&] { return lift_refusal(N, proj, "project_high_dim"); });
     CORA_CHECK(N == n_, Error::not_defined, [] {
         return std::string("project_high_dim: the new dimensions cannot be bounded at 0 for the "
                            "whole space (see lift)");
     });
+    // end of input checks ---
+
     return *this;
 }
 

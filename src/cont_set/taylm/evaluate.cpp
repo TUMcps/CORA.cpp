@@ -150,13 +150,15 @@ Taylm aux_eval(const Expr &e, const std::vector<Taylm> &x, Memo &memo) {
 // The entry ---------------------------------------------------------------------------------------
 
 Taylm Taylm::evaluate(const Expr &f, const std::vector<Taylm> &x) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!x.empty(), Error::wrong_value,
                [] { return std::string("Taylm::evaluate: at least one model is needed"); });
     for (const Taylm &t : x)
         CORA_CHECK(t.num_vars() == x.front().num_vars(), Error::dimension_mismatch, [] {
             return std::string("Taylm::evaluate: the models must range over the same variables");
         });
+    // end of input checks ---
+
     Memo memo;
     return aux_eval(f, x, memo);
 }

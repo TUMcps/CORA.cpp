@@ -89,7 +89,7 @@ Zonotope aux_intersect(const Zonotope &Z1, const Zonotope &Z2, const std::string
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::intersect(const Zonotope &Z2, const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(Z2.dim() == dim(), Error::dimension_mismatch, [&] {
         return "intersect: the zonotopes differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(Z2.dim());
@@ -97,11 +97,13 @@ Zonotope Zonotope::intersect(const Zonotope &Z2, const std::string &method) cons
     CORA_CHECK(method == "conZonotope" || method == "averaging", Error::wrong_value, [&] {
         return "intersect: the method must be 'conZonotope' or 'averaging', got '" + method + "'";
     });
+    // end of input checks ---
+
     return aux_intersect(*this, Z2, method);
 }
 
 Zonotope Zonotope::intersect(const Interval &I, const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(I.dim() == dim() && I.elem_rank() == 1, Error::dimension_mismatch, [&] {
         return "intersect: the interval must be a box of the dimension " + std::to_string(dim()) +
                " of the zonotope, got bounds of the shape " + shape_text(I.inf().shape());
@@ -109,6 +111,8 @@ Zonotope Zonotope::intersect(const Interval &I, const std::string &method) const
     CORA_CHECK(method == "conZonotope" || method == "averaging", Error::wrong_value, [&] {
         return "intersect: the method must be 'conZonotope' or 'averaging', got '" + method + "'";
     });
+    // end of input checks ---
+
     // the box as a zonotope is intersected with this one by the method
     return aux_intersect(*this, I.zonotope(), method);
 }

@@ -64,18 +64,20 @@ Zonotope aux_blocks(const Zonotope &Z1, const Zonotope &Z2) {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::cart_prod(const Zonotope &Z2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(elem_rank_ == 1 && Z2.elem_rank() == 1 &&
                    aux_batch(c_, 1) == aux_batch(Z2.center(), 1),
                Error::dimension_mismatch, [&] {
                    return "cart_prod: the zonotopes must have the same batch shape, got " +
                           shape_text(c_.shape()) + " and " + shape_text(Z2.center().shape());
                });
+    // end of input checks ---
+
     return aux_blocks(*this, Z2);
 }
 
 Zonotope Zonotope::cart_prod(const Interval &I) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // a box of column bounds, as its zonotope
     CORA_CHECK(elem_rank_ == 1 && I.elem_rank() == 1 && aux_batch(c_, 1) == aux_batch(I.inf(), 1),
                Error::dimension_mismatch, [&] {
@@ -83,26 +85,32 @@ Zonotope Zonotope::cart_prod(const Interval &I) const {
                           "zonotope, got the shape " +
                           shape_text(I.inf().shape());
                });
+    // end of input checks ---
+
     return aux_blocks(*this, I.zonotope());
 }
 
 Zonotope Zonotope::cart_prod(const Tensor &p) const {
     // the product with a point
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // a point (..., n2); the product adds its coordinates
     CORA_CHECK(elem_rank_ == 1 && p.ndim() >= 1, Error::dimension_mismatch, [&] {
         return "cart_prod: the point must be a vector (n), got the shape " + shape_text(p.shape());
     });
+    // end of input checks ---
+
     const int64_t n2 = p.size(-1);
     // the point has no generators: its entries of every generator are zero
     return {Tensor::concat({c_, p}, -1), Tensor::concat({G_, aux_zeros(G_, G_.size(-2), n2)}, -1)};
 }
 
 Zonotope Zonotope::cart_prod(const Tensor &p, const Zonotope &Z) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(Z.elem_rank() == 1 && p.ndim() >= 1, Error::dimension_mismatch, [&] {
         return "cart_prod: the point must be a vector (n), got the shape " + shape_text(p.shape());
     });
+    // end of input checks ---
+
     const int64_t n1 = p.size(-1);
     // the point has no generators: its entries of every generator are zero
     return {Tensor::concat({p, Z.center()}, -1),

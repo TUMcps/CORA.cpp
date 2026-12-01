@@ -36,13 +36,15 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Interval::zonotope() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!is_empty(), Error::not_supported,
                [] { return std::string("zonotope: the empty interval has no zonotope here"); });
     CORA_CHECK(elem_rank_ == 1, Error::wrong_value, [&] {
         return "zonotope: the interval must not be an n-d array with n > 1, got the shape " +
                shape_text(inf_.shape());
     });
+    // end of input checks ---
+
     const Tensor c = center();
     const Tensor r = (sup_ - c).maximum(c - inf_);
     // the axes with a radius (in some member of a batch), by their index

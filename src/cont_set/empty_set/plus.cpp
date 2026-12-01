@@ -31,21 +31,25 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 EmptySet EmptySet::plus(const ContSet &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S.dim() == n_, Error::dimension_mismatch, [&] {
         return "plus: the sets differ in dimension, " + std::to_string(n_) + " and " +
                std::to_string(S.dim());
     });
+    // end of input checks ---
+
     return *this;
 }
 
 EmptySet EmptySet::plus(const Tensor &v) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(is_vector(v, n_), Error::dimension_mismatch, [&] {
         return "plus: the point must be a vector of the dimension " + std::to_string(n_) +
 
                " of the set, got the shape " + shape_text(v.shape());
     });
+    // end of input checks ---
+
     return *this;
 }
 

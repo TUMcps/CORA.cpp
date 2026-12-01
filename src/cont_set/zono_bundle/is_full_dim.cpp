@@ -32,11 +32,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool ZonoBundle::is_full_dim(Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, Z_.front().center().dtype(), "is_full_dim");
-    const detail::Refusal batch =
-        priv_batch_refusal(Z_.front().center().expand_dims(-1), "is_full_dim");
-    CORA_CHECK(!batch, batch->first, [&] { return batch->second; });
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "is_full_dim");
+    CORA_CHECK_REFUSAL(priv_batch_refusal(Z_.front().center().expand_dims(-1), "is_full_dim"));
+    // end of input checks ---
+
     for (const Zonotope &Z : Z_)
         if (!Z.is_full_dim(tol)) return false;
     return con_zonotope().is_full_dim(tol);

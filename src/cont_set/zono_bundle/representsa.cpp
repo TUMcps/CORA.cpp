@@ -39,19 +39,19 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool ZonoBundle::representsa(const std::string &type, Tol tol_arg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(priv_is_set_type(type), Error::wrong_value,
                [&] { return "representsa: '" + type + "' is not a type of set that CORA knows"; });
-    const double tol = resolve_tol(entry, tol_arg, Z_.front().center().dtype(), "representsa");
-    const detail::Refusal refusal =
-        priv_batch_refusal(Z_.front().center().expand_dims(-1), "representsa");
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    const double tol = resolve_tol(checks, tol_arg, Z_.front().center().dtype(), "representsa");
+    CORA_CHECK_REFUSAL(priv_batch_refusal(Z_.front().center().expand_dims(-1), "representsa"));
     CORA_CHECK(!priv_type_in(type, {"point", "zonotope", "capsule", "ellipsoid", "conHyperplane",
                                     "parallelotope", "polygon"}),
                Error::not_supported, [&] {
                    return "representsa: the comparison of a zonotope bundle with '" + type +
                           "' is not supported";
                });
+    // end of input checks ---
+
     if (priv_type_in(type, {"halfspace", "hyperplane", "probZonotope", "fullspace"})) return false;
     if (type == "origin" || type == "emptySet") return con_zonotope().representsa(type, tol);
     if (type != "interval") return true;

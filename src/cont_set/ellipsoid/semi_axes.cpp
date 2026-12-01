@@ -34,10 +34,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Ellipsoid::semi_axes(int64_t i) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(i >= 1 && i <= dim(), Error::wrong_value, [&] {
         return "semi_axes: i must be in 1.." + std::to_string(dim()) + ", got " + std::to_string(i);
     });
+    // end of input checks ---
+
     if (priv_is_empty(*this)) return q_.zeros_like({0});
     // the eigenvalues ascend: the last i, reversed (eigh gives them as a column (..., n, 1))
     const Tensor values = Q_.eigh().first;

@@ -39,7 +39,7 @@ namespace cora {
 
 Trajectory NonlinearARX::simulate(const Tensor &y0, double t_final,
                                   const std::optional<Tensor> &u) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const int64_t p = p_, q = output_dim(), m = m_;
     const int64_t K = priv_steps(time_step_, t_final, "simulate") + 1;
     CORA_CHECK(K >= p, Error::wrong_value, [&] {
@@ -47,6 +47,8 @@ Trajectory NonlinearARX::simulate(const Tensor &y0, double t_final,
     });
     CORA_CHECK(!u || m > 0, Error::not_supported,
                [] { return std::string("simulate: the model has no inputs"); });
+    // end of input checks ---
+
     // the first outputs and the inputs of every run, then the recursion
     const Tensor Y0 = priv_arx_initial(y0, p, q);
     const int64_t M = Y0.shape()[0];

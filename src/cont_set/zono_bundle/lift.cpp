@@ -33,9 +33,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ZonoBundle::lift(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::Entry entry;
-    const detail::Refusal r = detail::project_high_dim_refusal(dim(), N, dims, "lift");
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(detail::project_high_dim_refusal(dim(), N, dims, "lift"));
+    // end of input checks ---
+
     std::vector<Zonotope> lifted;
     lifted.reserve(Z_.size());
     for (const Zonotope &Z : Z_) lifted.push_back(Z.lift(N, dims));

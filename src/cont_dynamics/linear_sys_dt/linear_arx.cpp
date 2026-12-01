@@ -70,7 +70,7 @@ std::vector<double> aux_characteristic(const Tensor &A) {
 // ===========================================  MAIN  =========================================== //
 
 LinearARX LinearSysDT::linear_arx(const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(method == "observer" || method == "cayley_hamilton", Error::wrong_value, [&] {
         return "linear_arx: method must be 'observer' or 'cayley_hamilton', got '" + method + "'";
     });
@@ -128,6 +128,8 @@ LinearARX LinearSysDT::linear_arx(const std::string &method) const {
             p = k;
     CORA_CHECK(p > 0, Error::not_supported,
                [] { return std::string("linear_arx: the system is not observable"); });
+    // end of input checks ---
+
     const Tensor O = Tensor::concat(std::vector<Tensor>(CA.begin(), CA.begin() + p), 0);
     // the Toeplitz matrix of the inputs: block (i, j) = C A^(i-1-j) B' below, D' on the diagonal
     std::vector<Tensor> rows;

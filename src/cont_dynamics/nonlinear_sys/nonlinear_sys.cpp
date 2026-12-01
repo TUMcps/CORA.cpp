@@ -41,7 +41,7 @@ NonlinearSys::NonlinearSys(const InputDynamics &f, int64_t n, int64_t m)
 
 NonlinearSys::NonlinearSys(const InputDynamics &f, int64_t n, int64_t m, int64_t r)
     : n_(n), m_(m), r_(r), third_(std::make_shared<ThirdOrder>()) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n >= 1 && m >= 0 && r >= 1, Error::wrong_input_in_constructor, [&] {
         return "NonlinearSys: needs at least one state, m >= 0 inputs and one component, got n = " +
                std::to_string(n) + ", m = " + std::to_string(m) + ", r = " + std::to_string(r);
@@ -56,6 +56,8 @@ NonlinearSys::NonlinearSys(const InputDynamics &f, int64_t n, int64_t m, int64_t
                " components for a system of dimension " + std::to_string(n) +
                (r == n ? "" : " with " + std::to_string(r) + " components");
     });
+    // end of input checks ---
+
     // Row-major over z = (x, u): the Jacobian (i, j) and its symmetric Hessian (i, j, k).
     const int64_t d = n + m;
     hessian_.assign(std::size_t(r * d * d), Expr(0.0));

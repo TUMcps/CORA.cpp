@@ -54,8 +54,10 @@ bool aux_same(const std::optional<Tensor> &a, const std::optional<Tensor> &b, do
 // ===========================================  MAIN  =========================================== //
 
 bool LinearSys::isequal(const LinearSys &other, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, A().dtype(), "isequal");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, A().dtype(), "isequal");
+    // end of input checks ---
+
     // an absent output matrix is the identity
     const auto output = [](const LinearSys &s) {
         return s.C_ ? s.C_ : std::optional(s.A().eye_like());

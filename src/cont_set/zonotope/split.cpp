@@ -86,17 +86,21 @@ std::pair<Zonotope, Zonotope> aux_cut(const Tensor &c, const Tensor &G, const Te
 // By coordinate or generator ----------------------------------------------------------------------
 
 std::pair<Zonotope, Zonotope> Zonotope::split(int64_t N) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(N >= 0 && N < dim(), Error::wrong_value, [&] {
         return "split: the coordinate " + std::to_string(N) + " is not in [0, " +
                std::to_string(dim()) + ")";
     });
+    // end of input checks ---
+
     // the halves of the box, which has a generator for every coordinate
     return priv_split_generator(aux_box(*this), N);
 }
 
 std::vector<std::pair<Zonotope, Zonotope>> Zonotope::split() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     const Zonotope box = aux_box(*this);
     std::vector<std::pair<Zonotope, Zonotope>> pieces;
     pieces.reserve(dim());
@@ -105,7 +109,7 @@ std::vector<std::pair<Zonotope, Zonotope>> Zonotope::split() const {
 }
 
 std::pair<Zonotope, Zonotope> Zonotope::split(int64_t N, int max_order) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(max_order >= 1, Error::wrong_value, [&] {
         return "split: max_order must be at least 1, got " + std::to_string(max_order);
     });
@@ -115,13 +119,15 @@ std::pair<Zonotope, Zonotope> Zonotope::split(int64_t N, int max_order) const {
         return "split: the generator " + std::to_string(N) + " is not in [0, " +
                std::to_string(reduced.nr_generators()) + ") of the reduced zonotope";
     });
+    // end of input checks ---
+
     return priv_split_generator(reduced, N);
 }
 
 // By a plane --------------------------------------------------------------------------------------
 
 std::pair<Zonotope, Zonotope> Zonotope::split(const Tensor &dir) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(c_.ndim() == 1, Error::not_supported, [] {
         return std::string("split: a split by a direction supports a single zonotope");
     });
@@ -133,13 +139,15 @@ std::pair<Zonotope, Zonotope> Zonotope::split(const Tensor &dir) const {
     });
     CORA_CHECK(dir.abs().sum().item() > 0, Error::wrong_value,
                [] { return std::string("split: dir must not be zero"); });
+    // end of input checks ---
+
     // CORA's column of the direction
     const auto [rest, new_gen] = aux_decompose(G_, aux_unit(dir.expand_dims(-1)));
     return aux_cut(c_, rest, new_gen, 0.0);
 }
 
 std::pair<Zonotope, Zonotope> Zonotope::split(const Tensor &orig_dir, const Tensor &aux_dir) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(orig_dir.ndim() == 1 && is_vector(orig_dir, dim()) && aux_dir.ndim() == 1 &&
                    is_vector(aux_dir, dim()),
                Error::dimension_mismatch, [&] {
@@ -158,11 +166,13 @@ std::pair<Zonotope, Zonotope> Zonotope::split(const Tensor &orig_dir, const Tens
     const Tensor perpendicular = aux - orig.multiply(part).divide(length);
     CORA_CHECK(perpendicular.abs().sum().item() > 0, Error::wrong_value,
                [] { return std::string("split: aux_dir must not be parallel to orig_dir"); });
+    // end of input checks ---
+
     return split(perpendicular.squeeze(-1));
 }
 
 std::vector<Zonotope> Zonotope::split(const Tensor &a, double d) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(c_.ndim() == 1, Error::not_supported, [] {
         return std::string("split: a split by a halfspace supports a single zonotope");
     });
@@ -174,6 +184,8 @@ std::vector<Zonotope> Zonotope::split(const Tensor &a, double d) const {
     });
     CORA_CHECK(a.abs().sum().item() > 0, Error::wrong_value,
                [] { return std::string("split: a must not be zero"); });
+    // end of input checks ---
+
     // the plane's position along the new generator, in its units
     const Tensor column = a.expand_dims(-1);
     const auto [rest, new_gen] = aux_decompose(G_, aux_unit(column));

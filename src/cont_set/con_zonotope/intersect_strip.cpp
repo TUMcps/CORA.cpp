@@ -99,10 +99,12 @@ detail::Refusal aux_method_refusal(const ConZonotope &cz, const Tensor &C,
 
 ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                                          const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     Refusal refusal = priv_strip_refusal(dim(), C, phi, y);
     if (!refusal) refusal = aux_method_refusal(*this, C, method);
     CORA_CHECK(!refusal, refusal->first, [&] { return "intersect_strip: " + refusal->second; });
+    // end of input checks ---
+
     const Zonotope Z = Zonotope(c_, G_).intersect_strip(C, phi, y, method);
     // CORA's 'bravo' returns the zonotope around the strip, without the constraints
     if (method == "bravo") return ConZonotope(Z);
@@ -111,11 +113,13 @@ ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, con
 
 ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                                          const Tensor &lambda) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // a given gain: any matrix of the right size gives an enclosure
     Refusal refusal = priv_strip_refusal(dim(), C, phi, y);
     if (!refusal) refusal = priv_gain_refusal(dim(), C, lambda);
     CORA_CHECK(!refusal, refusal->first, [&] { return "intersect_strip: " + refusal->second; });
+    // end of input checks ---
+
     // CORALean's order: c + L (y - C c), G - L (C G) and L diag(phi), not (I - L C) G
     const Zonotope image = Zonotope(c_, G_).linear_map(C);
     const Tensor shifted =
@@ -129,11 +133,13 @@ ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, con
 
 ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                                          const StripObserver &aux) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the gain of "wang-FRad" from the observer's matrices
     Refusal refusal = priv_strip_refusal(dim(), C, phi, y);
     if (!refusal) refusal = priv_observer_refusal(dim(), aux);
     CORA_CHECK(!refusal, refusal->first, [&] { return "intersect_strip: " + refusal->second; });
+    // end of input checks ---
+
     return aux_with_strips(*this, Zonotope(c_, G_).intersect_strip(C, phi, y, aux), C, phi, y);
 }
 

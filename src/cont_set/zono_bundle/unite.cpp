@@ -33,31 +33,37 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ZonoBundle::unite(const ZonoBundle &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the union is taken on the constrained zonotopes and converted back
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "unite: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(S.dim());
     });
+    // end of input checks ---
+
     return con_zonotope().unite(S.con_zonotope()).zono_bundle();
 }
 
 ZonoBundle ZonoBundle::unite(const Zonotope &Z) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(Z.dim() == dim(), Error::dimension_mismatch, [&] {
         return "unite: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(Z.dim());
     });
+    // end of input checks ---
+
     // a zonotope is its constrained zonotope without constraints
     return con_zonotope().unite(Z).zono_bundle();
 }
 
 ZonoBundle ZonoBundle::unite(const Interval &I) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(I.dim() == dim(), Error::dimension_mismatch, [&] {
         return "unite: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(I.dim());
     });
+    // end of input checks ---
+
     // the box is a zonotope as well
     return con_zonotope().unite(I).zono_bundle();
 }

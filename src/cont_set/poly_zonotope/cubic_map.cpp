@@ -66,7 +66,7 @@ Tensor aux_output(const Tensor &Zext, const std::vector<Tensor> &Ti,
 
 PolyZonotope PolyZonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
                                      const std::vector<std::vector<int64_t>> &ind) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const int64_t n = dim();
     CORA_CHECK(!T.empty(), Error::wrong_value,
                [] { return std::string("cubic_map: T needs at least one output"); });
@@ -93,6 +93,7 @@ PolyZonotope PolyZonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
         for (const int64_t k : list)
             CORA_CHECK(k >= 0 && k < n, Error::wrong_value,
                        [] { return std::string("cubic_map: ind outside the matrices"); });
+    // end of input checks ---
 
     // The exact image -----------------------------------------------------------------------------
     // the exact image of the dependent set, one output after the other

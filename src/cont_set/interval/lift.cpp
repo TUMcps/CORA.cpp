@@ -36,9 +36,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::lift(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::Entry entry;
-    const detail::Refusal r = detail::project_high_dim_refusal(dim(), N, dims, "lift");
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(detail::project_high_dim_refusal(dim(), N, dims, "lift"));
+    // end of input checks ---
+
     if (is_empty())
         CORA_FAIL(Error::not_supported, "lift: the operation is not supported for empty intervals");
     const double kInf = std::numeric_limits<double>::infinity();

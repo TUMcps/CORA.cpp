@@ -37,7 +37,7 @@ namespace {
 
 /// The checks of B (n, m) and C (p, n) against the n states.
 void aux_check_input_output(const Tensor &B, const std::optional<Tensor> &C, int64_t n) {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     CORA_CHECK(B.shape().size() == 2 && B.shape()[0] == n, Error::wrong_input_in_constructor, [&] {
         return "LinearSys: B must be a matrix (n, m) with the n = " + std::to_string(n) +
                " rows of A, got the shape " + shape_text(B.shape());
@@ -47,6 +47,7 @@ void aux_check_input_output(const Tensor &B, const std::optional<Tensor> &C, int
                    return "LinearSys: C must be a matrix (p, n) with the n = " + std::to_string(n) +
                           " columns of A, got the shape " + shape_text(C->shape());
                });
+    // end of input checks ---
 }
 
 /// Whether A is a square matrix (..., n, n).
@@ -62,32 +63,37 @@ bool aux_square(const Tensor &A) {
 
 /// x' = A x: A square.
 LinearSys::LinearSys(Tensor A) : A_(std::move(A)) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(A_.defined() && aux_square(A_), Error::wrong_input_in_constructor, [&] {
         return "LinearSys: A must be a square matrix (..., n, n), got the shape " +
                shape_text(A_.shape());
     });
+    // end of input checks ---
 }
 
 LinearSys::LinearSys(Tensor A, Tensor B, std::optional<Tensor> C)
     : A_(std::move(A)), B_(std::move(B)), C_(std::move(C)) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // A square, B with the rows of A, C with its columns
     CORA_CHECK(A_.defined() && aux_square(A_), Error::wrong_input_in_constructor, [&] {
         return "LinearSys: A must be a square matrix (..., n, n), got the shape " +
                shape_text(A_.shape());
     });
+    // end of input checks ---
+
     aux_check_input_output(*B_, C_, dim());
 }
 
 LinearSys::LinearSys(SparseMatrix A, Tensor B, std::optional<Tensor> C)
     : A_sparse_(std::make_shared<const SparseMatrix>(std::move(A))),
       dense_A_(std::make_shared<DenseA>()), B_(std::move(B)), C_(std::move(C)) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(A_sparse_->rows() == A_sparse_->cols(), Error::wrong_input_in_constructor, [&] {
         return "LinearSys: A must be square, got " + std::to_string(A_sparse_->rows()) + " x " +
                std::to_string(A_sparse_->cols());
     });
+    // end of input checks ---
+
     aux_check_input_output(*B_, C_, dim());
 }
 

@@ -43,7 +43,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ZonotopeBatch NeuralNetwork::reduce_generators(const ZonotopeBatch &Z, int64_t max_gens) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(Z.c.ndim() == 2 && Z.G.ndim() == 3 && Z.G.shape()[0] == Z.c.shape()[0] &&
                    Z.G.shape()[2] == Z.c.shape()[1],
                Error::dimension_mismatch, [&] {
@@ -56,6 +56,8 @@ ZonotopeBatch NeuralNetwork::reduce_generators(const ZonotopeBatch &Z, int64_t m
         return "reduce_generators: max_gens must be at least the dimension " + std::to_string(n) +
                ", got " + std::to_string(max_gens);
     });
+    // end of input checks ---
+
     const int64_t keep = max_gens - n;
     if (q <= keep) return Z;
     // the generators by ascending length: the first `keep` stay, the rest become a box

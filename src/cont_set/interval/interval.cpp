@@ -53,7 +53,7 @@ Interval Interval::matrix(Tensor inf, Tensor sup) {
 Interval::Interval(Tensor inf, Tensor sup, int elem_rank, EmptyMask empty)
     : ContSet(kClassId, std::move(empty)), inf_(std::move(inf)), sup_(std::move(sup)),
       elem_rank_(elem_rank) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // tensors of one shape with the element axes
     CORA_CHECK(inf_.defined() && sup_.defined(), Error::wrong_input_in_constructor,
                [] { return std::string("Interval: the bounds must be tensors"); });
@@ -69,6 +69,7 @@ Interval::Interval(Tensor inf, Tensor sup, int elem_rank, EmptyMask empty)
         return std::string(
             "Interval: the lower bound exceeds the upper one somewhere; give inf <= sup");
     });
+    // end of input checks ---
 }
 
 } // namespace cora

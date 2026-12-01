@@ -33,7 +33,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 NonlinearSys LinearSys::nonlinear_sys() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(A_.ndim() == 2, Error::not_supported, [] {
         return std::string("nonlinear_sys: it supports a single system, not a batch of "
                            "matrices A");
@@ -46,6 +46,8 @@ NonlinearSys LinearSys::nonlinear_sys() const {
         return std::string("nonlinear_sys: an output matrix C other than the identity does not "
                            "convert; NonlinearSys has no output map");
     });
+    // end of input checks ---
+
     const int64_t n = dim();
     const std::vector<double> a = A_.data();
     // f_i(x) = sum_j A_ij x_j on the symbolic states

@@ -78,7 +78,7 @@ Exponents aux_exponents(const Exponents &Eext) {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::quad_map(const std::vector<Tensor> &Q) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!Q.empty(), Error::wrong_value,
                [] { return std::string("quad_map: Q needs at least one matrix"); });
     for (const Tensor &Qi : Q)
@@ -87,6 +87,8 @@ PolyZonotope PolyZonotope::quad_map(const std::vector<Tensor> &Q) const {
                        return "quad_map: every matrix must be (" + std::to_string(dim()) + ", " +
                               std::to_string(dim()) + "), got " + shape_text(Qi.shape());
                    });
+    // end of input checks ---
+
     const auto m = int64_t(Q.size());
     const bool independent = GI_.shape()[0] > 0;
     // no dependent part: the quadratic map of the zonotope (c, GI)

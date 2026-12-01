@@ -29,9 +29,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 StlInterval StlInterval::to_left() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!empty_, Error::empty_set,
                [] { return std::string("to_left: the interval is empty"); });
+    // end of input checks ---
+
     return {0, lower_, true, !lc_};
 }
 

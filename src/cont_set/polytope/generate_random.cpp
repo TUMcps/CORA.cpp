@@ -253,7 +253,7 @@ CORA_FROM_NUMBERS Polytope Polytope::generate_random(Rng &rng, std::optional<int
                                                      std::optional<int64_t> nr_constraints,
                                                      std::optional<bool> is_degenerate,
                                                      std::optional<bool> is_bounded) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!dimension || *dimension >= 1, Error::wrong_value, [&] {
         return "generate_random: the dimension must be a positive integer, got " +
                std::to_string(*dimension);
@@ -262,6 +262,8 @@ CORA_FROM_NUMBERS Polytope Polytope::generate_random(Rng &rng, std::optional<int
         return "generate_random: the number of constraints must be a positive integer, got " +
                std::to_string(*nr_constraints);
     });
+    // end of input checks ---
+
     aux_check_consistency(dimension, nr_constraints, is_degenerate, is_bounded);
     const Options o = aux_options(rng, dimension, nr_constraints, is_degenerate, is_bounded);
     Rows2 r = o.bounded ? aux_bounded(rng, o) : aux_unbounded(rng, o);

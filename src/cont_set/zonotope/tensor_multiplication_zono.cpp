@@ -32,7 +32,7 @@ namespace cora {
 Zonotope Zonotope::tensor_multiplication_zono(const Tensor &M_center,
                                               const std::vector<Tensor> &M_generators,
                                               const TensorLists &list) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const Refusal refusal = priv_tensor_multiplication_refusal(*this, M_center, list);
     CORA_CHECK(!refusal, refusal->first,
                [&] { return "tensor_multiplication_zono: " + refusal->second; });
@@ -41,6 +41,8 @@ Zonotope Zonotope::tensor_multiplication_zono(const Tensor &M_center,
         CORA_CHECK(!generator, generator->first,
                    [&] { return "tensor_multiplication_zono: a generator: " + generator->second; });
     }
+    // end of input checks ---
+
     Zonotope result = priv_tensor_multiplication(*this, M_center, list);
     for (const Tensor &M : M_generators)
         result = result.plus(priv_tensor_multiplication(*this, M, list));

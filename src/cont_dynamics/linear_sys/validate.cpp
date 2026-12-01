@@ -31,7 +31,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 void LinearSys::validate(const ReachProblem &problem) const {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     // the initial set of the system's dimension and a positive, finite horizon
     CORA_CHECK(problem.initial_set.has_value(), Error::wrong_value,
                [] { return std::string("reach: the problem needs an initial_set"); });
@@ -55,6 +55,7 @@ void LinearSys::validate(const ReachProblem &problem) const {
                Error::not_supported, [] {
                    return std::string("reach: with an input set, one system and one initial set");
                });
+    // end of input checks ---
 }
 
 } // namespace cora

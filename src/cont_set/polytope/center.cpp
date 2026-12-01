@@ -140,10 +140,12 @@ Tensor aux_center_chebyshev(const Polytope &P) {
 Tensor Polytope::center_impl() const { return center("chebyshev"); }
 
 Tensor Polytope::center(const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(method == "chebyshev" || method == "avg", Error::wrong_value, [&] {
         return "center: the method must be 'chebyshev' or 'avg', got '" + method + "'";
     });
+    // end of input checks ---
+
     const Tensor &like = is_h_rep() ? A_ : V_;
     const int64_t n = dim();
     // R^n has the origin as its center, a set without vertices none

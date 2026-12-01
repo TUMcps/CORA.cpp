@@ -72,7 +72,9 @@ PrivApprox aux_fit(Activation a, double l, double u, int order) {
 // The merge buckets -------------------------------------------------------------------------------
 
 CORA_FROM_NUMBERS std::vector<double> NeuralNetwork::merge_buckets(Activation activation) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     // the activation at the two infinities (NaN, as sqrt(-inf) is for MATLAB's complex inf, too)
     const Tensor limits = Tensor::from_data({-kInfinity, kInfinity}, {2});
     std::vector<double> buckets;
@@ -87,7 +89,7 @@ std::vector<RegionPoly>
 NeuralNetwork::find_region_polys(Activation activation, double tol, int order, double l_max,
                                  double u_max, const std::vector<double> &p_start, double d_start,
                                  const std::vector<double> &p_end, double d_end) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(tol > 0 && order >= 1 && l_max < u_max && d_start >= 0 && d_end >= 0 &&
                    !p_start.empty() && !p_end.empty(),
                Error::wrong_value, [&] {
@@ -95,6 +97,8 @@ NeuralNetwork::find_region_polys(Activation activation, double tol, int order, d
                           "outer polynomials, got tol = " +
                           std::to_string(tol) + ", order = " + std::to_string(order);
                });
+    // end of input checks ---
+
     if (d_start > tol) warn("CORA:nn", "findRegionPolys: dStart > tol.");
     if (d_end > tol) warn("CORA:nn", "findRegionPolys: dEnd > tol.");
     std::vector<RegionPoly> regions{{-kInfinity, l_max, p_start, d_start}};

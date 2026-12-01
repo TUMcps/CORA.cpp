@@ -36,9 +36,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::pair<PolyZonotope, PolyZonotope> PolyZonotope::split_longest_gen() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(num_dependent() > 0, Error::wrong_value,
                [] { return std::string("split_longest_gen: the set has no dependent generator"); });
+    // end of input checks ---
+
     // the longest generator by the sum of squares of its entries
     const int64_t n = dim(), h = num_dependent();
     const std::vector<double> G = G_.data();

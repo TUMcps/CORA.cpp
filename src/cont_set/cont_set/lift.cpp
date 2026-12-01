@@ -70,15 +70,16 @@ LiftPlan lift_plan(int64_t n, int64_t N, const std::vector<int64_t> &dims) {
 
 
 Set ContSet::lift(int64_t N, const std::optional<std::vector<int64_t>> &proj) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     std::vector<int64_t> positions(dim());
     if (proj)
         positions = *proj;
     else
         std::iota(positions.begin(), positions.end(), int64_t{0});
-    const detail::Refusal r = detail::project_high_dim_refusal(dim(), N, positions, "lift");
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
-    entry.release();
+    CORA_CHECK_REFUSAL(detail::project_high_dim_refusal(dim(), N, positions, "lift"));
+    checks.hand_over();
+    // end of input checks ---
+
     return lift_impl(N, positions);
 }
 

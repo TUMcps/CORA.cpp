@@ -75,12 +75,14 @@ bool aux_box_holds(CompOp op, double lo, double hi, double tol) {
 // ===========================================  MAIN  =========================================== //
 
 bool LevelSet::contains(const Tensor &points, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, points.dtype(), "contains");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, points.dtype(), "contains");
     CORA_CHECK(is_vector(points, dim()), Error::dimension_mismatch, [&] {
         return "contains: the points must be (..., " + std::to_string(dim()) +
                "), one per row, got the shape " + shape_text(points.shape());
     });
+    // end of input checks ---
+
     // the values per point (rows) and constraint (columns), row-major
     const std::vector<double> v = fun_han(points).data();
     const std::size_t m = eq_.size(), count = m == 0 ? 0 : v.size() / m;
@@ -91,13 +93,15 @@ bool LevelSet::contains(const Tensor &points, Tol tol_arg) const {
 }
 
 bool LevelSet::contains(const Interval &I, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, I.inf().dtype(), "contains");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, I.inf().dtype(), "contains");
     CORA_CHECK(I.elem_rank() == 1 && I.inf().ndim() == 1 && I.dim() == dim(),
                Error::dimension_mismatch, [&] {
                    return "contains: the box must be a single box of " + std::to_string(dim()) +
                           " states";
                });
+    // end of input checks ---
+
     if (I.is_empty()) return true;
     // the values of the constraints over the box, per row
     const Interval F = fun_han(I);

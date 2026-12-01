@@ -29,10 +29,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS Ellipsoid Ellipsoid::empty(int64_t n) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n >= 0, Error::wrong_value, [&] {
         return "empty: the dimension must be nonnegative, got " + std::to_string(n);
     });
+    // end of input checks ---
+
     Ellipsoid E(Tensor::zeros({n}), Tensor::zeros({n, n}));
     E.empty_ = EmptyMask::all_members();
     return E;

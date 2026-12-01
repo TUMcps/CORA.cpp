@@ -52,7 +52,7 @@ Tensor aux_rotate_rows(const Tensor &M, const Tensor &R, const std::vector<int64
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::rotate(const std::vector<int64_t> &dims, double angle) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(dims.size() == 2 && dims[0] != dims[1], Error::wrong_value,
                [] { return std::string("rotate: dims must be two different states"); });
     for (const int64_t d : dims)
@@ -62,6 +62,8 @@ Zonotope Zonotope::rotate(const std::vector<int64_t> &dims, double angle) const 
         });
     CORA_CHECK(!std::isnan(angle), Error::wrong_value,
                [] { return std::string("rotate: the angle must not be NaN"); });
+    // end of input checks ---
+
     const double cosine = std::cos(angle), sine = std::sin(angle);
     const Tensor R = Tensor::like(c_, {cosine, -sine, sine, cosine}, {2, 2});
     return {aux_rotate_rows(c_.expand_dims(-2), R, dims).squeeze(-2), aux_rotate_rows(G_, R, dims)};

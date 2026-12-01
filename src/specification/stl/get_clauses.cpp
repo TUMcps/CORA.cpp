@@ -45,9 +45,11 @@ void aux_split(const Stl &phi, StlKind kind, std::vector<Stl> &list) {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Stl> Stl::get_clauses(const std::string &type) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(type == "cnf" || type == "dnf", Error::wrong_value,
                [] { return std::string("get_clauses: the type must be \"cnf\" or \"dnf\""); });
+    // end of input checks ---
+
     std::vector<Stl> list;
     aux_split(*this, type == "cnf" ? StlKind::and_ : StlKind::or_, list);
     return list;

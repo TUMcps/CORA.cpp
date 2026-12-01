@@ -296,7 +296,7 @@ Chain aux_compression_chain(const Tensor &like, int64_t n) {
 
 ReducedNetwork NeuralNetwork::compute_reduced_network(const Zonotope &X,
                                                       const ReduceOptions &options) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(X.dim() == input_dim() && X.center().ndim() == 1, Error::dimension_mismatch, [&] {
         return "compute_reduced_network: the set must be a single zonotope of dimension " +
                std::to_string(input_dim()) + ", got dimension " + std::to_string(X.dim());
@@ -369,6 +369,8 @@ ReducedNetwork NeuralNetwork::compute_reduced_network(const Zonotope &X,
         }
         S = aux_reduce(c, S, plain, tol, rate);
     }
+    // end of input checks ---
+
     // the network of the reduced layers
     std::vector<Layer> layers;
     layers.reserve(c.size());

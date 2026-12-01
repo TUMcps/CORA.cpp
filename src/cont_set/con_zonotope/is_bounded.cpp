@@ -29,7 +29,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool ConZonotope::is_bounded() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     return true;
 }
 

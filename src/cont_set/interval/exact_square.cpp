@@ -40,10 +40,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::exact_square() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(dim(1) == dim(2), Error::dimension_mismatch, [&] {
         return "exact_square: the matrix must be square, got the shape " + shape_text(inf_.shape());
     });
+    // end of input checks ---
+
     // a box of one coordinate is the 1 x 1 matrix
     if (elem_rank_ == 1) {
         const Interval square = matrix(inf_matrix(), sup_matrix()).exact_square();

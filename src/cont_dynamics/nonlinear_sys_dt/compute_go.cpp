@@ -44,7 +44,7 @@ namespace cora {
 
 GOModel NonlinearSysDT::compute_go(int64_t steps, const Tensor &x0,
                                    const std::optional<Tensor> &u) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const int64_t n = dim(), m = input_dim(), K = steps;
     CORA_CHECK(K >= 1, Error::wrong_value,
                [] { return std::string("compute_go: needs at least one time point"); });
@@ -54,6 +54,8 @@ GOModel NonlinearSysDT::compute_go(int64_t steps, const Tensor &x0,
                                 (u->ndim() == 2 && u->shape()[0] >= K && u->shape()[1] == m))),
                Error::dimension_mismatch,
                [] { return std::string("compute_go: u must be (m) or (K, m)"); });
+    // end of input checks ---
+
     // the inputs at every time point, then the run and its Jacobians
     std::optional<Tensor> u_k;
     if (m > 0)

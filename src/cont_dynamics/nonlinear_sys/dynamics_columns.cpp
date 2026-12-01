@@ -37,7 +37,7 @@ namespace cora {
 
 // f at the columns of x: every variable is a column of N numbers, evaluated elementwise.
 Tensor NonlinearSys::dynamics_columns(const Tensor &x, const std::optional<Tensor> &u) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(priv_is_matrix(x, n_, -1), Error::dimension_mismatch, [&] {
         return "dynamics: the points must be columns (" + std::to_string(n_) + ", N), got " +
                (x.defined() ? shape_text(x.shape()) : std::string("none"));
@@ -48,6 +48,8 @@ Tensor NonlinearSys::dynamics_columns(const Tensor &x, const std::optional<Tenso
                    return "dynamics: the inputs must be columns (" + std::to_string(m_) +
                           ", N) or one column (" + std::to_string(m_) + ", 1)";
                });
+    // end of input checks ---
+
     return Tensor::concat(Expr::eval_tensor(f_, variables(x, u)), -1).matrix_transpose();
 }
 

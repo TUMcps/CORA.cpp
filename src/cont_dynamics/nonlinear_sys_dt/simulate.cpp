@@ -36,7 +36,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 DiscreteTrajectory NonlinearSysDT::simulate(const DiscreteSimulationProblem &problem) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const Tensor &x0 = problem.initial_state;
     const int64_t m = input_dim();
     CORA_CHECK(x0.defined() && x0.shape().size() == 2 && x0.shape()[1] == dim(),
@@ -67,6 +67,8 @@ DiscreteTrajectory NonlinearSysDT::simulate(const DiscreteSimulationProblem &pro
                           std::string(problem.with_output ? "time point" : "step") + " (" +
                           std::to_string(needed) + ")";
                });
+    // end of input checks ---
+
     // the input at step k: the signal's, the constant one, or 0
     const auto input_at = [&](int k) -> std::optional<Tensor> {
         if (m == 0) return std::nullopt;

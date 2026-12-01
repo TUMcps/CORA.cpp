@@ -68,7 +68,7 @@ Tensor aux_basis(const Tensor &g, const Tensor &eye) {
 // ===========================================  MAIN  =========================================== //
 
 Polytope Capsule::polytope(const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(
         method == "exact" || method == "outer" || method == "inner", Error::wrong_value, [&] {
             return "polytope: the method must be 'exact', 'outer' or 'inner', got '" + method + "'";
@@ -105,6 +105,8 @@ Polytope Capsule::polytope(const std::string &method) const {
                [] { return std::string("polytope: a capsule is no polytope, use 'outer'"); });
     CORA_CHECK(method != "inner", Error::not_supported,
                [] { return std::string("polytope: the method 'inner' is not supported"); });
+    // end of input checks ---
+
     // the support values a'c + |a'g| + r |a| of the rows, in this order as CORALean's boundDotUp
     const Tensor length = priv_norm(A.matrix_transpose()).reshape({2 * n, 1});
     return {A, (A.matmul(cc()) + A.matmul(gc()).abs() + rc().multiply(length)).squeeze(-1)};

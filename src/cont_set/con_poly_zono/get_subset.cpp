@@ -35,13 +35,15 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::get_subset(int64_t id, const Interval &val) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const int64_t k = priv_find_id(ids(), id);
     CORA_CHECK(k >= 0, Error::wrong_value, [&] {
         return "get_subset: " + std::to_string(id) + " is not an identifier of the set";
     });
     CORA_CHECK(!val.is_empty() && val.inf().numel() == 1, Error::wrong_value,
                [] { return std::string("get_subset: val must be one nonempty interval"); });
+    // end of input checks ---
+
     // the center and the radius of the box
     const double lo = val.inf().item(), hi = val.sup().item();
     const double cen = (hi + lo) * 0.5, rad = (hi - lo) * 0.5;

@@ -36,7 +36,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::dependent() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     const int64_t p = int64_t(ids().size()), q = independent_generators().shape()[0];
     const PolyZonotope P(c(), Tensor::concat({generators(), independent_generators()}, 0),
                          c().zeros_like({0, dim()}),
@@ -46,9 +48,11 @@ ConPolyZono ConPolyZono::dependent() const {
 }
 
 ConPolyZono ConPolyZono::intersect(const ConPolyZono &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch,
                [] { return std::string("intersect: the sets differ in dimension"); });
+    // end of input checks ---
+
     const ConPolyZono a = dependent(), b = S.dependent();
     const int64_t p1 = int64_t(a.ids().size()), p2 = int64_t(b.ids().size());
     const int64_t h2 = b.generators().shape()[0];

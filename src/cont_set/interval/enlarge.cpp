@@ -68,22 +68,26 @@ std::pair<Tensor, Tensor> aux_enlarge(const Interval &I, const Tensor &factor) {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::enlarge(const Tensor &factor) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(aux_fits(factor, *this), Error::dimension_mismatch, [&] {
         return "enlarge: the factor must be a number or of the shape of the elements " +
                shape_text(elem_shape()) + ", got " + shape_text(factor.shape());
     });
     CORA_CHECK(!(factor.min().item() < 0), Error::wrong_value,
                [] { return std::string("enlarge: the factor must be nonnegative"); });
+    // end of input checks ---
+
     auto [lo, hi] = aux_enlarge(*this, factor);
     return with(std::move(lo), std::move(hi));
 }
 
 Interval Interval::enlarge(double factor) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!(factor < 0), Error::wrong_value, [&] {
         return "enlarge: the factor must be nonnegative, got " + std::to_string(factor);
     });
+    // end of input checks ---
+
     auto [lo, hi] = aux_enlarge(*this, inf_.full_like({1}, factor));
     return with(std::move(lo), std::move(hi));
 }

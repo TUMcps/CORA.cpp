@@ -43,7 +43,7 @@ CORA_FROM_NUMBERS Tensor aux_zero_vector(int64_t n) { return Tensor::zeros({n});
 
 /// The invariant and every guard and reset of the dimension of the flow.
 void aux_validate(const Location &loc) {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     const int64_t n = loc.dim();
     CORA_CHECK(region_dim(loc.invariant()) == n, Error::wrong_input_in_constructor, [&] {
         return "Location: the invariant has the dimension " +
@@ -55,6 +55,7 @@ void aux_validate(const Location &loc) {
                        return "Location: every guard and reset must have the dimension " +
                               std::to_string(n) + " of the flow";
                    });
+    // end of input checks ---
 }
 
 } // namespace
@@ -66,7 +67,7 @@ Location::Location(std::string name, Region invariant, std::vector<Transition> t
                    LinearSys flow, std::optional<Tensor> c)
     : name_(std::move(name)), invariant_(std::move(invariant)),
       transitions_(std::move(transitions)), flow_(std::move(flow)) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // one flow without an output map, and c of its states
     const auto &sys = std::get<LinearSys>(flow_);
     const int64_t n = sys.dim();
@@ -78,6 +79,8 @@ Location::Location(std::string name, Region invariant, std::vector<Transition> t
         return "Location: c must be a vector (" + std::to_string(n) + "), got the shape " +
                shape_text(c_.shape());
     });
+    // end of input checks ---
+
     aux_validate(*this);
 }
 
@@ -86,7 +89,9 @@ Location::Location(std::string name, Region invariant, std::vector<Transition> t
     : name_(std::move(name)), invariant_(std::move(invariant)),
       transitions_(std::move(transitions)), flow_(std::move(flow)),
       c_(std::get<LinParamSys>(flow_).c()) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     // the system checked its c; the invariant and the guards remain
     aux_validate(*this);
 }
@@ -96,7 +101,9 @@ Location::Location(std::string name, Region invariant, std::vector<Transition> t
     : name_(std::move(name)), invariant_(std::move(invariant)),
       transitions_(std::move(transitions)), flow_(std::move(flow)),
       c_(aux_zero_vector(std::get<NonlinearSys>(flow_).dim())) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     aux_validate(*this);
 }
 

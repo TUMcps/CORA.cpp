@@ -38,10 +38,11 @@ namespace cora {
 
 // the factor polytope {x | A x = b} of checked data: the equalities, no inequality rows
 Polytope ConZonotope::factor_polytope_of(const Tensor &c, const Tensor &G, Tensor A, Tensor b) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the checks of the data, which an operation's own sets skip
-    const detail::Refusal refusal = entry.check() ? priv_refusal(c, G, A, b) : std::nullopt;
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    CORA_CHECK_REFUSAL(priv_refusal(c, G, A, b));
+    // end of input checks ---
+
     return Polytope::equalities(std::move(A), std::move(b));
 }
 

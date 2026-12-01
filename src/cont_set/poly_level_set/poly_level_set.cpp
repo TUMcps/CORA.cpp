@@ -42,7 +42,7 @@ namespace cora {
 
 PolyLevelSet::PolyLevelSet(Tensor A, Tensor b, Exponents R, int64_t p)
     : A_(std::move(A)), b_(std::move(b)), R_(std::move(R)), p_(p) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(A_.ndim() == 2 && b_.ndim() == 1 && b_.shape()[0] == A_.shape()[0] &&
                    A_.shape()[1] == int64_t(R_.size()),
                Error::wrong_input_in_constructor, [&] {
@@ -54,6 +54,7 @@ PolyLevelSet::PolyLevelSet(Tensor A, Tensor b, Exponents R, int64_t p)
         CORA_CHECK(int64_t(col.size()) == p_, Error::wrong_input_in_constructor, [&] {
             return "PolyLevelSet: every exponent column needs " + std::to_string(p_) + " entries";
         });
+    // end of input checks ---
 }
 
 PolyLevelSet PolyLevelSet::none(const Tensor &like, int64_t p) {

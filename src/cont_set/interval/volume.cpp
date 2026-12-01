@@ -35,7 +35,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Interval::volume() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     // an interval matrix is the box of its entries, stacked column by column
     const Interval box = elem_rank_ == 2 ? priv_vec(*this) : *this;
     const Tensor width = box.sup_ - box.inf_;

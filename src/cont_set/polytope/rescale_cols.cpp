@@ -47,7 +47,7 @@ Tensor aux_offsets(const Tensor &M, const Tensor &o, const Tensor &mid) {
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::rescale_cols(const Tensor &mid, const Tensor &rad) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const int64_t n = dim();
     CORA_CHECK(mid.defined() && rad.defined() && is_vector(mid, n) && is_vector(rad, n),
                Error::dimension_mismatch, [&] {
@@ -56,6 +56,8 @@ Polytope Polytope::rescale_cols(const Tensor &mid, const Tensor &rad) const {
                           (mid.defined() ? shape_text(mid.shape()) : std::string("()")) + " and " +
                           (rad.defined() ? shape_text(rad.shape()) : std::string("()"));
                });
+    // end of input checks ---
+
     const Constraints C = constraints();
     const Polytope scaled = scale_cols(rad);
     return Polytope(Parts{scaled.A_, aux_offsets(C.A, C.b, mid), scaled.Ae_,

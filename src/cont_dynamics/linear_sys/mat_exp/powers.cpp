@@ -39,7 +39,7 @@ std::vector<Interval> mat_exp::powers(const Interval &A, int64_t m) { return pow
 
 std::vector<Interval> mat_exp::powers(const Interval &A, int64_t max_order, int64_t initial_order,
                                       const Interval &initial_power) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(initial_order >= 1, Error::wrong_value, [&] {
         return "powers: the initial order must be at least 1, got " + std::to_string(initial_order);
     });
@@ -51,6 +51,8 @@ std::vector<Interval> mat_exp::powers(const Interval &A, int64_t max_order, int6
                           shape_text(A.inf().shape()) + " and " +
                           shape_text(initial_power.inf().shape());
                });
+    // end of input checks ---
+
     std::vector<Interval> pow{initial_power};
     for (int64_t order = initial_order + 1; order <= max_order; ++order)
         pow.push_back(pow.back().matmul(A));

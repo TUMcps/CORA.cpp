@@ -115,45 +115,50 @@ ConZonotope aux_unite(const ConZonotope &cz, const std::vector<ConZonotope> &oth
 // Overloads ---------------------------------------------------------------------------------------
 ConZonotope ConZonotope::unite(const std::vector<ConZonotope> &others, const std::string &method,
                                std::optional<int> order) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, others, method, order);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(*this, others, method, order));
+    // end of input checks ---
+
     return aux_unite(*this, others);
 }
 
 ConZonotope ConZonotope::unite(const ConZonotope &S, const std::string &method,
                                std::optional<int> order) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, {S}, method, order);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(*this, {S}, method, order));
+    // end of input checks ---
+
     return aux_unite(*this, {S});
 }
 
 // a zonotope is a set without constraints
 ConZonotope ConZonotope::unite(const Zonotope &Z, const std::string &method,
                                std::optional<int> order) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, {ConZonotope(Z)}, method, order);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(*this, {ConZonotope(Z)}, method, order));
+    // end of input checks ---
+
     return aux_unite(*this, {ConZonotope(Z)});
 }
 
 // and so is a box
 ConZonotope ConZonotope::unite(const Interval &I, const std::string &method,
                                std::optional<int> order) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, {ConZonotope(I)}, method, order);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(*this, {ConZonotope(I)}, method, order));
+    // end of input checks ---
+
     return aux_unite(*this, {ConZonotope(I)});
 }
 
 // a point is a set without generators
 ConZonotope ConZonotope::unite(const Tensor &p, const std::string &method,
                                std::optional<int> order) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const ConZonotope S(p, zeros_block(p.expand_dims(-1), 0, p.size(-1)));
-    const detail::Refusal refusal = aux_refusal(*this, {S}, method, order);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    CORA_CHECK_REFUSAL(aux_refusal(*this, {S}, method, order));
+    // end of input checks ---
+
     return aux_unite(*this, {S});
 }
 

@@ -33,12 +33,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Outline> ContSet::vertices() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(dim() == 2 && !priv_is_matrix_set(*this), Error::not_supported, [&] {
         return "vertices: needs a two-dimensional set of vectors, this one has " +
                std::to_string(dim()) + " dimensions; project it first, e.g. S.project({0, 1})";
     });
-    entry.release();
+    checks.hand_over();
+    // end of input checks ---
+
     return vertices_impl();
 }
 

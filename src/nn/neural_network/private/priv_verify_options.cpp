@@ -66,7 +66,9 @@ void aux_at_least(const std::string &field, double value, double least) {
 // The check of the options ------------------------------------------------------------------------
 
 void NnVerifyOptions::validate() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     // the strategies by the registries' names
     aux_one_of("falsification_method", falsification_method, attack_names());
     aux_one_of("bounding_method", bounding_method, bounding_names());
@@ -202,7 +204,9 @@ void NnVerifyOptions::validate() const {
 // CORA's presets ----------------------------------------------------------------------------------
 
 NnVerifyOptions cora_vnncomp_options(const std::string &category) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     const std::string name = std::regex_replace(category, std::regex("[_-](20[0-9][0-9])$"), "");
     const double inf = std::numeric_limits<double>::infinity();
     NnVerifyOptions o;
@@ -268,7 +272,9 @@ NnVerifyOptions cora_vnncomp_options(const std::string &category) {
 // The soundness attack ----------------------------------------------------------------------------
 
 NnVerifyOptions vnncomp_options(const std::string &category) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     const std::string name = std::regex_replace(category, std::regex("[_-](20[0-9][0-9])$"), "");
     // CORA's preset, then Phase 2's bounds as measured on the dev sets (docs/nn_verification.md)
     NnVerifyOptions o = cora_vnncomp_options(category);

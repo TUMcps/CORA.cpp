@@ -52,7 +52,7 @@ std::vector<double> aux_uniform(Rng &rng, int64_t count, double low, double high
 CORA_FROM_NUMBERS Interval Interval::generate_random(Rng &rng, std::optional<int64_t> dimension,
                                                      const std::optional<Tensor> &center,
                                                      const std::optional<Tensor> &max_radius) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!dimension || *dimension >= 1, Error::wrong_value, [&] {
         return "generate_random: the dimension must be at least 1, got " +
                std::to_string(*dimension);
@@ -84,6 +84,8 @@ CORA_FROM_NUMBERS Interval Interval::generate_random(Rng &rng, std::optional<int
                "dimension " +
                std::to_string(n);
     });
+    // end of input checks ---
+
     // the radius, symmetric to keep the center
     const Tensor radius = (r * 0.5).multiply(draw(0.0, 1.0));
     return {c - radius, c + radius};

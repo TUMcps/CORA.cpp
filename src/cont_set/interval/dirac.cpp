@@ -47,10 +47,12 @@ Tensor aux_where(const Tensor &mask, double value) {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::dirac(int64_t n) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n >= 0, Error::wrong_value, [&] {
         return "dirac: the order of the derivative must be nonnegative, got " + std::to_string(n);
     });
+    // end of input checks ---
+
     const double kInf = std::numeric_limits<double>::infinity();
     const Tensor s = inf_.sign() + sup_.sign();
     const Tensor zero = s.zeros_like();

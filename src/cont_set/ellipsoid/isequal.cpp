@@ -38,9 +38,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Ellipsoid::isequal(const Ellipsoid &S, Tol tol_arg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const double tol =
-        resolve_tol(entry, tol_arg ? tol_arg : Tol(std::min(tol_, S.tol_)), Q_.dtype(), "isequal");
+        resolve_tol(checks, tol_arg ? tol_arg : Tol(std::min(tol_, S.tol_)), Q_.dtype(), "isequal");
+    // end of input checks ---
+
     if (dim() != S.dim()) return false;
     // empty and nonempty differ; two empty ellipsoids are equal
     if (priv_is_empty(*this) || priv_is_empty(S)) return priv_is_empty(*this) && priv_is_empty(S);

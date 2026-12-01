@@ -67,28 +67,32 @@ detail::Refusal aux_refusal(const ConZonotope &cz, const ConZonotope &S,
 // ===========================================  MAIN  =========================================== //
 
 bool ConZonotope::is_intersecting(const ConZonotope &S, const std::string &method, Tol tol) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // CORA compares the sets without a tolerance; it is only checked
-    static_cast<void>(resolve_tol(entry, tol, c_.dtype(), "is_intersecting"));
+    static_cast<void>(resolve_tol(checks, tol, c_.dtype(), "is_intersecting"));
     const detail::Refusal refusal = aux_refusal(*this, S, method);
     CORA_CHECK(!refusal, refusal->first, [&] { return "is_intersecting: " + refusal->second; });
+    // end of input checks ---
+
     return aux_meets(*this, S, method);
 }
 
 // a zonotope is a set without constraints
 bool ConZonotope::is_intersecting(const Zonotope &Z, const std::string &method, Tol tol) const {
-    detail::Entry entry;
-    static_cast<void>(resolve_tol(entry, tol, c_.dtype(), "is_intersecting"));
+    detail::InputChecks checks; // ---
+    static_cast<void>(resolve_tol(checks, tol, c_.dtype(), "is_intersecting"));
     const ConZonotope S(Z);
     const detail::Refusal refusal = aux_refusal(*this, S, method);
     CORA_CHECK(!refusal, refusal->first, [&] { return "is_intersecting: " + refusal->second; });
+    // end of input checks ---
+
     return aux_meets(*this, S, method);
 }
 
 // a box is a set without constraints; an empty box meets nothing
 bool ConZonotope::is_intersecting(const Interval &I, const std::string &method, Tol tol) const {
-    detail::Entry entry;
-    static_cast<void>(resolve_tol(entry, tol, c_.dtype(), "is_intersecting"));
+    detail::InputChecks checks; // ---
+    static_cast<void>(resolve_tol(checks, tol, c_.dtype(), "is_intersecting"));
     CORA_CHECK(I.elem_rank() == 1, Error::dimension_mismatch, [&] {
         return "is_intersecting: the interval must be a box with column bounds, got the shape " +
                shape_text(I.inf().shape());
@@ -97,15 +101,19 @@ bool ConZonotope::is_intersecting(const Interval &I, const std::string &method, 
     const ConZonotope S(I);
     const detail::Refusal refusal = aux_refusal(*this, S, method);
     CORA_CHECK(!refusal, refusal->first, [&] { return "is_intersecting: " + refusal->second; });
+    // end of input checks ---
+
     return aux_meets(*this, S, method);
 }
 
 bool ConZonotope::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "is_intersecting");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "is_intersecting");
     // points are in the set or not: both types decide by containment, after the checks on p
     const Refusal refusal = priv_intersecting_points_refusal(method, c_, p);
     CORA_CHECK(!refusal, refusal->first, [&] { return "is_intersecting: " + refusal->second; });
+    // end of input checks ---
+
     return contains(p, "exact", tol);
 }
 

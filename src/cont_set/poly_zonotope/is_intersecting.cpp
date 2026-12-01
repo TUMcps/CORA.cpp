@@ -37,12 +37,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool PolyZonotope::is_intersecting(const Polytope &P, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "is_intersecting");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "is_intersecting");
     CORA_CHECK(P.dim() == dim(), Error::dimension_mismatch, [&] {
         return "is_intersecting: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(P.dim());
     });
+    // end of input checks ---
+
     // the range of every row a'x over the enclosing zonotope: the box of its image A Z
     const Zonotope Z = zonotope();
     const auto range = [&](const Tensor &A) {

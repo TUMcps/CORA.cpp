@@ -34,7 +34,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::exact_plus(const ConPolyZono &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch,
                [] { return std::string("exact_plus: the sets differ in dimension"); });
     CORA_CHECK(S.ids() == ids(), Error::wrong_value, [] {
@@ -46,6 +46,8 @@ ConPolyZono ConPolyZono::exact_plus(const ConPolyZono &S) const {
     CORA_CHECK(other.isequal(ConPolyZono(poly_, cons_), 0.0), Error::wrong_value, [] {
         return std::string("exact_plus: only defined for sets with identical constraints");
     });
+    // end of input checks ---
+
     // the exponents of both on the same factors, side by side
     Exponents E = exponents();
     E.insert(E.end(), S.exponents().begin(), S.exponents().end());

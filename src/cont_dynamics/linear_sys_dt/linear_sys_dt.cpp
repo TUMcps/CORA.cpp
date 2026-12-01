@@ -67,7 +67,7 @@ LinearSysDT::LinearSysDT(Tensor A, std::optional<Tensor> B, std::optional<Tensor
     : A_(std::move(A)), B_(std::move(B)), c_(aux_vector(std::move(c))), C_(std::move(C)),
       D_(std::move(D)), k_(aux_vector(std::move(k))), E_(std::move(E)), F_(std::move(F)),
       time_step_(time_step) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const auto fail = [](const std::string &what) {
         return [what] { return "linearSysDT: " + what; };
     };
@@ -96,6 +96,7 @@ LinearSysDT::LinearSysDT(Tensor A, std::optional<Tensor> B, std::optional<Tensor
                fail("the offset k must be a vector of the output dimension"));
     CORA_CHECK(!F_ || (F_->ndim() == 2 && F_->shape()[0] == p), Error::wrong_input_in_constructor,
                fail("F must have the rows of C"));
+    // end of input checks ---
 }
 
 } // namespace cora

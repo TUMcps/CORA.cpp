@@ -37,7 +37,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::tan() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     constexpr double kInf = std::numeric_limits<double>::infinity();
     const Tensor lo = inf_.tan(), hi = sup_.tan();
     const Tensor no_pole = (sup_ - inf_)

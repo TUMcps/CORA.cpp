@@ -48,7 +48,7 @@ namespace cora {
 
 ZonotopeBatch NeuralNetwork::evaluate_zonotope_batch(const Tensor &c, const Tensor &G,
                                                      const ZonotopeBatchOptions &options) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(c.ndim() == 2 && G.ndim() == 3 && c.shape()[1] == input_dim() &&
                    G.shape()[0] == c.shape()[0] && G.shape()[2] == input_dim(),
                Error::dimension_mismatch, [&] {
@@ -57,6 +57,8 @@ ZonotopeBatch NeuralNetwork::evaluate_zonotope_batch(const Tensor &c, const Tens
                           std::to_string(input_dim()) + "), got " + shape_text(c.shape()) +
                           " and " + shape_text(G.shape());
                });
+    // end of input checks ---
+
     const ZonoNet zono = priv_batch_net(*this, G.shape()[1], options);
     const ZonoPropagation out = zono.forward(c, Tensor(), G, Tensor(), nullptr, false);
     return {out.c, out.G, out.dr};

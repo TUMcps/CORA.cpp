@@ -33,14 +33,18 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ZonoBundle::from(const Zonotope &Z) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     return ZonoBundle({Z});
 }
 
 ZonoBundle ZonoBundle::from(const Interval &I) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!I.is_empty(), Error::not_supported,
                [] { return std::string("from: the empty box has no zonotope"); });
+    // end of input checks ---
+
     return ZonoBundle({I.zonotope()});
 }
 

@@ -37,7 +37,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::intersect(const Interval &I2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(I2.dim() == dim(), Error::dimension_mismatch, [&] {
         return "intersect: the intervals differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(I2.dim());
@@ -52,6 +52,8 @@ Interval Interval::intersect(const Interval &I2) const {
     CORA_CHECK(meet.min().item() != 0, Error::not_supported, [] {
         return std::string("intersect: the members of a batch must all meet or all be disjoint");
     });
+    // end of input checks ---
+
     return {lb.minimum(ub), lb.maximum(ub), elem_rank_, empty_.either(I2.empty_)};
 }
 

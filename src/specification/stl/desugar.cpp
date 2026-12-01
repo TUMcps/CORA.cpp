@@ -29,7 +29,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Stl Stl::desugar() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     switch (kind()) {
     case StlKind::until:
         return lhs().desugar().until(rhs().desugar(), interval());

@@ -29,7 +29,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::generator_length() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     // a row (..., 1, m), one length per generator
     return G_.vector_norm(Tensor::Norm::two, -1).expand_dims(-2);
 }

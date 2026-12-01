@@ -33,7 +33,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::pair<std::optional<LevelSet>, std::optional<LevelSet>> LevelSet::split_equality() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     std::vector<Expr> eq_part, ineq_part;
     std::vector<CompOp> eq_ops, ineq_ops;
     // each constraint goes to the part of its comparison

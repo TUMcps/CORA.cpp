@@ -34,16 +34,20 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::enclose(const Polytope &P2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(P2.dim() == dim(), Error::dimension_mismatch, [&] {
         return "enclose: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(P2.dim());
     });
+    // end of input checks ---
+
     return convex_hull(P2);
 }
 
 Polytope Polytope::enclose(const Tensor &, const Polytope &) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     CORA_FAIL(Error::not_supported, "enclose: the form enclose(M, Pplus) needs the image M P and "
                                     "the sum with Pplus of polytopes, which are not ported yet");
 }

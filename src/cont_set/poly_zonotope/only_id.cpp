@@ -38,13 +38,15 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::pair<PolyZonotope, PolyZonotope> PolyZonotope::only_id(const std::vector<int64_t> &ids) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(std::set<int64_t>(ids.begin(), ids.end()).size() == ids.size(), Error::wrong_value,
                [] { return std::string("only_id: ids must not contain duplicates"); });
     CORA_CHECK(
         std::all_of(ids.begin(), ids.end(), [&](int64_t v) { return priv_find_id(id_, v) >= 0; }),
         Error::wrong_value,
         [] { return std::string("only_id: ids must only contain identifiers of the set"); });
+    // end of input checks ---
+
     // the factors in ids, in the order of the set
     std::vector<bool> inside(id_.size(), false);
     std::vector<int64_t> id_in;

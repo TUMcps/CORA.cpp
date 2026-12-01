@@ -37,12 +37,14 @@ namespace cora {
 
 Zonotope LinearSysDT::output_set(const Zonotope &R, const DiscreteProblem &problem,
                                  int64_t step) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(R.dim() == dim(), Error::dimension_mismatch,
                [] { return std::string("output_set: R must be a set of the states"); });
     CORA_CHECK(!problem.noise_set || (F_ && problem.noise_set->dim() == noise_dim()),
                Error::dimension_mismatch,
                [] { return std::string("output_set: V needs F and its dimension"); });
+    // end of input checks ---
+
     Zonotope Y = C_ ? R.linear_map(*C_) : R;
     if (D_) {
         // the uncertain input around the nominal one of this step (past the last row: the last)

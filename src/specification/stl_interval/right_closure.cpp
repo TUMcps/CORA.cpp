@@ -31,7 +31,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 StlInterval StlInterval::right_closure() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     if (empty_ || std::isinf(upper_)) return *this;
     return {lower_, upper_, lc_, true};
 }

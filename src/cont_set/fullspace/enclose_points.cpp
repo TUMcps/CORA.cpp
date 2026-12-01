@@ -30,11 +30,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Fullspace Fullspace::enclose_points(const Tensor &points) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(points.ndim() >= 2, Error::wrong_value, [&] {
         return "enclose_points: give the points as rows (..., N, n), got the shape " +
                shape_text(points.shape());
     });
+    // end of input checks ---
+
     return Fullspace(points.size(-1));
 }
 

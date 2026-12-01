@@ -41,7 +41,7 @@ namespace cora {
 /// The checks of the points of an evaluation: the columns x, y and the inputs u.
 void priv_validate_points(const char *op, const Tensor &x, const Tensor &y, const Tensor &u,
                           int64_t n, int64_t p, int64_t m, int64_t columns) {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     CORA_CHECK(priv_is_matrix(x, n, columns), Error::dimension_mismatch, [&] {
         return std::string(op) + ": the states must be columns (" + std::to_string(n) + ", " +
                (columns < 0 ? "N" : "1") + ")";
@@ -57,6 +57,7 @@ void priv_validate_points(const char *op, const Tensor &x, const Tensor &y, cons
                    return std::string(op) + ": the inputs must be columns (" + std::to_string(m) +
                           ", N) or one column (" + std::to_string(m) + ", 1)";
                });
+    // end of input checks ---
 }
 
 } // namespace cora

@@ -41,7 +41,7 @@ namespace cora {
 Trajectory LinearSysDT::simulate(const Tensor &x0, double t_final, const std::optional<Tensor> &u,
                                  const std::optional<Tensor> &w,
                                  const std::optional<Tensor> &v) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(
         x0.defined() && x0.ndim() == 2 && x0.shape()[1] == dim(), Error::dimension_mismatch, [&] {
             return "simulate: the initial states must be rows (M, " + std::to_string(dim()) + ")";
@@ -66,6 +66,8 @@ Trajectory LinearSysDT::simulate(const Tensor &x0, double t_final, const std::op
         if (length == steps)
             uk = Tensor::concat({*uk, uk->zeros_like(Shape{M, 1, input_dim()})}, 1);
     }
+    // end of input checks ---
+
     const std::optional<Tensor> wk =
         w ? std::optional<Tensor>(priv_signal(*w, M, steps, disturbance_dim(), "w")) : std::nullopt;
     const std::optional<Tensor> vk =

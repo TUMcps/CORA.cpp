@@ -34,9 +34,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::cart_prod(const ConPolyZono &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(dim() > 0 && S.dim() > 0, Error::wrong_value,
                [] { return std::string("cart_prod: a set of no dimension has no product"); });
+    // end of input checks ---
+
     const int64_t p1 = int64_t(ids().size()), p2 = int64_t(S.ids().size());
     return priv_set(Tensor::concat({c(), S.c()}, 0), priv_block_rows(generators(), S.generators()),
                     priv_block_rows(independent_generators(), S.independent_generators()),

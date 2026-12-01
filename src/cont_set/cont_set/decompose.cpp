@@ -34,7 +34,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Set> ContSet::decompose(const std::vector<std::array<int64_t, 2>> &blocks) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!blocks.empty(), Error::wrong_value,
                [] { return std::string("decompose: name at least one block, e.g. {{0, 1}}"); });
     for (const std::array<int64_t, 2> &block : blocks)
@@ -44,6 +44,8 @@ std::vector<Set> ContSet::decompose(const std::vector<std::array<int64_t, 2>> &b
                               std::to_string(block[1]) + "} must satisfy 0 <= first <= last < " +
                               std::to_string(dim());
                    });
+    // end of input checks ---
+
     std::vector<Set> parts;
     for (const std::array<int64_t, 2> &block : blocks) {
         std::vector<int64_t> dims;

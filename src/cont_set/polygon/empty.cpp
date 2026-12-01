@@ -31,9 +31,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polygon Polygon::empty(int64_t n) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n == 2, Error::wrong_value,
                [&] { return "empty: a polygon is two-dimensional, got n = " + std::to_string(n); });
+    // end of input checks ---
+
     return Polygon(std::vector<Polytope>{});
 }
 

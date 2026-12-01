@@ -37,7 +37,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Capsule::volume() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     const double n = static_cast<double>(dim());
     // the volumes of the unit balls of n and n - 1 dimensions
     const double unit = std::pow(std::numbers::pi, n / 2) / std::tgamma(n / 2 + 1);

@@ -54,19 +54,20 @@ Ellipsoid aux_point(const Ellipsoid &like, const Tensor &p) {
 // ===========================================  MAIN  =========================================== //
 
 Ellipsoid Ellipsoid::intersect(const Tensor &p) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(p.defined() && is_vector(p, dim()) && p.ndim() == 1, Error::dimension_mismatch, [&] {
         return "intersect: the point must be a vector (" + std::to_string(dim()) + ")";
     });
-    const detail::Refusal refusal = priv_unbatched_refusal(*this, "intersect");
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    CORA_CHECK_REFUSAL(priv_unbatched_refusal(*this, "intersect"));
+    // end of input checks ---
+
     // the machine epsilon is CORA's tolerance of this test
     if (contains(p, "exact", machine_eps(Q_.dtype())).all()) return aux_point(*this, p);
     return empty(dim());
 }
 
 Ellipsoid Ellipsoid::intersect(const Ellipsoid &S, const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "intersect: the ellipsoids differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(S.dim());
@@ -77,6 +78,8 @@ Ellipsoid Ellipsoid::intersect(const Ellipsoid &S, const std::string &method) co
     detail::Refusal refusal = priv_unbatched_refusal(*this, "intersect");
     if (!refusal) refusal = priv_unbatched_refusal(S, "intersect");
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // end of input checks ---
+
     if (priv_is_empty(*this) || priv_is_empty(S)) return empty(dim());
     const double eps = machine_eps(Q_.dtype());
     // a point intersects an ellipsoid in itself or in nothing

@@ -36,18 +36,20 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Zonotope> mat_exp::powers(const Zonotope &A, int64_t max_order) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(A.center().size(-2) == A.center().size(-1), Error::dimension_mismatch, [&] {
         return "powers: the matrix zonotope must be square, got the shape " +
                shape_text(A.center().shape());
     });
+    // end of input checks ---
+
     return powers(A, max_order, 1, A);
 }
 
 // the form with an initial power checks that it is a square set of the same size
 std::vector<Zonotope> mat_exp::powers(const Zonotope &A, int64_t max_order, int64_t initial_order,
                                       const Zonotope &initial_power) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(A.center().size(-2) == A.center().size(-1) &&
                    initial_power.center().size(-2) == A.center().size(-2) &&
                    initial_power.center().size(-1) == A.center().size(-1),
@@ -60,6 +62,8 @@ std::vector<Zonotope> mat_exp::powers(const Zonotope &A, int64_t max_order, int6
     CORA_CHECK(initial_order >= 1, Error::wrong_value, [&] {
         return "powers: the initial order must be at least 1, got " + std::to_string(initial_order);
     });
+    // end of input checks ---
+
     // each power is the previous one times A from the right, as CORA's loop
     std::vector<Zonotope> result{initial_power};
     for (int64_t order = initial_order + 1; order <= max_order; ++order)

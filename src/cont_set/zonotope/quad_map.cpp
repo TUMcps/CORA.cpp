@@ -85,9 +85,11 @@ Zonotope aux_outputs(const Tensor &like, int64_t width, const std::vector<Tensor
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::quad_map(const std::vector<Tensor> &Q) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const std::string problem = priv_quad_map_problem(Q, dim());
     CORA_CHECK(problem.empty(), Error::dimension_mismatch, [&] { return "quad_map: " + problem; });
+    // end of input checks ---
+
     // M = [c G]' Q [c G] for every output; the squares and mixed terms are its entries
     const Tensor full_t = aux_full_rows(*this), full = full_t.matrix_transpose();
     const int64_t N = nr_generators();
@@ -97,13 +99,15 @@ Zonotope Zonotope::quad_map(const std::vector<Tensor> &Q) const {
 }
 
 Zonotope Zonotope::quad_map(const Zonotope &Z2, const std::vector<Tensor> &Q) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const std::string problem = priv_quad_map_problem(Q, dim());
     CORA_CHECK(problem.empty(), Error::dimension_mismatch, [&] { return "quad_map: " + problem; });
     CORA_CHECK(Z2.dim() == dim(), Error::dimension_mismatch, [&] {
         return "quad_map: the zonotopes differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(Z2.dim());
     });
+    // end of input checks ---
+
     // M = [c G]' Q [c2 G2] for every output; its entries in column-major order are the products
     const Tensor full_t = aux_full_rows(*this), full = full_t.matrix_transpose(),
                  full2 = aux_full_rows(Z2).matrix_transpose();

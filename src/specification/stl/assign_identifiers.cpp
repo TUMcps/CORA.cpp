@@ -56,7 +56,9 @@ Stl aux_number(const Stl &phi, std::vector<Stl> &list) {
 // ===========================================  MAIN  =========================================== //
 
 std::pair<Stl, std::vector<Stl>> Stl::assign_identifiers() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     std::vector<Stl> list;
     Stl res = aux_number(*this, list);
     return {res, list};

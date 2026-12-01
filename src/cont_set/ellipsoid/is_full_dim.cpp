@@ -32,8 +32,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Ellipsoid::is_full_dim(Tol tol) const {
-    detail::Entry entry;
-    const double t = tol ? resolve_tol(entry, tol, Q_.dtype(), "is_full_dim") : tol_;
+    detail::InputChecks checks; // ---
+    const double t = tol ? resolve_tol(checks, tol, Q_.dtype(), "is_full_dim") : tol_;
+    // end of input checks ---
+
     if (priv_is_empty(*this)) return false;
     const Tensor full = priv_rank(Q_, t).equal(Q_.ones_like({1, 1}) * double(dim()));
     return full.reshape({full.numel()}).all(0).item() != 0.0;

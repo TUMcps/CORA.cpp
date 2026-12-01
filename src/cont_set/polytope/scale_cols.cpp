@@ -33,11 +33,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::scale_cols(const Tensor &d) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(d.defined() && is_vector(d, dim()), Error::dimension_mismatch, [&] {
         return "scale_cols: the scales must be a vector (..., " + std::to_string(dim()) +
                "), got the shape " + (d.defined() ? shape_text(d.shape()) : std::string("()"));
     });
+    // end of input checks ---
+
     const Constraints C = constraints();
     // the scales as a row, one per column
     const Tensor row = d.expand_dims(-2);

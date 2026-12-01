@@ -32,9 +32,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Stl Stl::until(const Stl &other, const StlInterval &time) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!time.is_empty_object(), Error::wrong_value,
                [] { return std::string("until: the time window must not be empty"); });
+    // end of input checks ---
+
     return priv_temporal(StlKind::until, *this, &other, time);
 }
 

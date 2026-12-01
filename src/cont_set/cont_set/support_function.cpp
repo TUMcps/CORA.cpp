@@ -35,13 +35,15 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor ContSet::support_function(const Tensor &d) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(is_vector(d, dim()), Error::dimension_mismatch, [&] {
         return "support_function: the direction must be a vector of the set's dimension " +
 
                std::to_string(dim()) + ", got the shape " + shape_text(d.shape());
     });
-    entry.release();
+    checks.hand_over();
+    // end of input checks ---
+
     return support_function_impl(d);
 }
 

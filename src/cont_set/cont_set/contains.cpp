@@ -30,10 +30,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool contains(const ContSet &S1, const ContSet &S2, Tol tol) {
-    detail::Entry entry;
-    const detail::Refusal r = detail::refusal(BinaryOp::contains, S1, S2, tol);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
-    entry.release();
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(detail::refusal(BinaryOp::contains, S1, S2, tol));
+    checks.hand_over();
+    // end of input checks ---
+
     return detail::contains_impl(S1, S2, tol);
 }
 

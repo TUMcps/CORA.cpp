@@ -42,7 +42,7 @@ namespace cora {
 
 Zonotope Ellipsoid::zonotope(const std::string &method,
                              std::optional<int64_t> number_of_generators) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(method == "outer:box" || method == "outer:norm" || method == "outer:norm_bnd" ||
                    method == "inner:box" || method == "inner:norm" || method == "inner:norm_bnd",
                Error::wrong_value, [&] { return "zonotope: unknown method '" + method + "'"; });
@@ -56,6 +56,8 @@ Zonotope Ellipsoid::zonotope(const std::string &method,
     });
     CORA_CHECK(Q_.ndim() == 2, Error::not_supported,
                [] { return std::string("zonotope: it supports a single ellipsoid, not a batch"); });
+    // end of input checks ---
+
     const Tensor G = priv_range_factor(*this);
     const int64_t rank = G.shape().back(), n = dim();
     if (rank == 0) return Zonotope(q_, G.matrix_transpose());

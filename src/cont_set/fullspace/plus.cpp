@@ -36,13 +36,15 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set Fullspace::plus(const ContSet &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n_ > 0 || S.class_id() == ClassId::empty_set, Error::not_supported,
                [] { return std::string("plus: the Minkowski sum of R^0 is not supported"); });
     CORA_CHECK(S.dim() == n_, Error::dimension_mismatch, [&] {
         return "plus: the sets differ in dimension, " + std::to_string(n_) + " and " +
                std::to_string(S.dim());
     });
+    // end of input checks ---
+
     if (priv_represents_empty(S)) return Set(EmptySet(n_));
     return Set(*this);
 }

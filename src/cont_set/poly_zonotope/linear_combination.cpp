@@ -41,11 +41,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::linear_combination(const PolyZonotope &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "linear_combination: the sets differ in dimension, " + std::to_string(dim()) +
                " and " + std::to_string(S.dim());
     });
+    // end of input checks ---
+
     const std::size_t p1 = id_.size(), p2 = S.id_.size(), p = p1 + p2 + 1;
     const int64_t h1 = num_dependent(), h2 = S.num_dependent();
     // half of every generator, the second set's negated in the block that carries t
@@ -77,12 +79,16 @@ PolyZonotope PolyZonotope::linear_combination(const PolyZonotope &S) const {
 }
 
 PolyZonotope PolyZonotope::linear_combination(const Zonotope &Z) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     return linear_combination(PolyZonotope(Z));
 }
 
 PolyZonotope PolyZonotope::linear_combination(const Interval &I) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     return linear_combination(PolyZonotope(I));
 }
 

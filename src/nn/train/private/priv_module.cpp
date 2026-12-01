@@ -32,7 +32,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 NeuralNetworkModuleImpl::NeuralNetworkModuleImpl(const NeuralNetwork &nn) : structure_(nn) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     if (!(nn.is_dense() && nn.is_chain()))
         CORA_FAIL(Error::not_supported,
                   "NeuralNetworkModule: the network must be dense layers in a chain");

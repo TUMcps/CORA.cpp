@@ -54,7 +54,7 @@ std::string aux_point_message(const Tensor &p) {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::cart_prod(const Interval &I2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // an empty operand is neutral
     if (is_empty()) return I2;
     if (I2.is_empty()) return *this;
@@ -64,19 +64,25 @@ Interval Interval::cart_prod(const Interval &I2) const {
                "got the bounds " +
                shape_text(inf_.shape()) + " and " + shape_text(I2.inf().shape());
     });
+    // end of input checks ---
+
     return priv_join({*this, I2}, dim);
 }
 
 Interval Interval::cart_prod(const Tensor &p) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(p.ndim() >= 1, Error::dimension_mismatch, [&] { return aux_point_message(p); });
+    // end of input checks ---
+
     // the point is the degenerate box [p, p]
     return cart_prod(Interval(p, p));
 }
 
 Interval Interval::cart_prod(const Tensor &p, const Interval &I) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(p.ndim() >= 1, Error::dimension_mismatch, [&] { return aux_point_message(p); });
+    // end of input checks ---
+
     // the point is the degenerate box [p, p]
     return Interval(p, p).cart_prod(I);
 }

@@ -33,11 +33,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::plus(const Interval &I2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(I2.dim() == dim(), Error::dimension_mismatch, [&] {
         return "plus: the intervals differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(I2.dim());
     });
+    // end of input checks ---
+
     return {inf_ + I2.inf(), sup_ + I2.sup(), std::max(elem_rank_, I2.elem_rank_),
             empty_.either(I2.empty_)};
 }

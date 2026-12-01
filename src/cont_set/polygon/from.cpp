@@ -33,7 +33,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polygon Polygon::from(const ContSet &S) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S.dim() == 2, Error::dimension_mismatch, [&] {
         return "from: a polygon is two-dimensional, the set has dimension " +
                std::to_string(S.dim());
@@ -42,6 +42,8 @@ Polygon Polygon::from(const ContSet &S) {
     const std::vector<Outline> outlines = S.vertices();
     CORA_CHECK(outlines.size() <= 1, Error::not_supported,
                [] { return std::string("from: the set must be a single set, not a batch"); });
+    // end of input checks ---
+
     // the outline as a boundary
     const Tensor like = S.interval().inf().zeros_like({0, 2});
     std::vector<Piece> pieces;

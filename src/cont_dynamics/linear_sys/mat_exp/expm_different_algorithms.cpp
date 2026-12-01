@@ -38,8 +38,10 @@ namespace cora {
 std::optional<Interval> mat_exp::expm_different_algorithms(const Interval &A, int64_t max_order,
                                                            int64_t style,
                                                            int64_t scaling_exponent) {
-    detail::Entry entry;
-    if (entry.check()) mat_exp::check_series_input(A, max_order, style, scaling_exponent, true);
+    detail::InputChecks checks; // ---
+    if (checks.on()) mat_exp::check_series_input(A, max_order, style, scaling_exponent, true);
+    // end of input checks ---
+
     if (style == 4) return expm(A, 1.0, max_order).enclosure;
     return expm_taylor_horner_scaling(A, max_order, style, scaling_exponent);
 }

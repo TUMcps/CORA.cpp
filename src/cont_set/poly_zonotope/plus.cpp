@@ -34,11 +34,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::plus(const Zonotope &Z) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // a single set of the dimension of this one
     CORA_CHECK(Z.dim() == dim() && Z.center().ndim() == 1, Error::dimension_mismatch, [&] {
         return "plus: the zonotope must be a single set of the dimension " + std::to_string(dim());
     });
+    // end of input checks ---
+
     return {c_ + Z.center(),     G_, Tensor::concat({GI_, Z.generators()}, -2), E_, id_,
             detail::Normalized{}};
 }
@@ -47,20 +49,24 @@ PolyZonotope PolyZonotope::plus(const Zonotope &Z) const {
 PolyZonotope PolyZonotope::plus(const Interval &I) const { return plus(I.zonotope()); }
 
 PolyZonotope PolyZonotope::plus(const Tensor &v) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // a point moves the center
     CORA_CHECK(v.ndim() == 1 && v.shape()[0] == dim(), Error::dimension_mismatch, [&] {
         return "plus: the point must be a vector of the dimension " + std::to_string(dim());
     });
+    // end of input checks ---
+
     return {c_ + v, G_, GI_, E_, id_, detail::Normalized{}};
 }
 
 PolyZonotope PolyZonotope::plus(const PolyZonotope &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "plus: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(S.dim());
     });
+    // end of input checks ---
+
     // the factors of S get the identifiers above those of this set, as blkdiag of the exponents
     const int64_t shift = id_.empty() ? 0 : *std::max_element(id_.begin(), id_.end());
     std::vector<int64_t> id = id_;

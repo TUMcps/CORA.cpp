@@ -36,8 +36,10 @@ namespace cora {
 
 // The symmetric second derivatives of the rows of f then g, each pair of variables derived once.
 DaeHessians NonlinDASys::hessian_enclosure(const Range &x, const Range &y, const Range &u) const {
-    detail::Entry entry;
-    if (entry.check()) priv_validate_points("hessian_enclosure", x.lo, y.lo, u.lo, n_, p_, m_, 1);
+    detail::InputChecks checks; // ---
+    if (checks.on()) priv_validate_points("hessian_enclosure", x.lo, y.lo, u.lo, n_, p_, m_, 1);
+    // end of input checks ---
+
     const int64_t d = n_ + p_ + m_, rows = n_ + p_;
     // derived on first use: only the systems whose remainder is evaluated pay for them
     std::call_once(second_->once, [&] {

@@ -35,12 +35,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor ContSet::norm(Tensor::Norm type, const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(
         method == "exact" || method == "ub" || method == "ub_convex", Error::wrong_value, [&] {
             return "norm: the method must be 'exact', 'ub' or 'ub_convex', got '" + method + "'";
         });
-    entry.release();
+    checks.hand_over();
+    // end of input checks ---
+
     return norm_impl(type, method);
 }
 

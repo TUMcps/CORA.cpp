@@ -34,18 +34,22 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set ContSet::enlarge(const Tensor &factor) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(is_vector(factor, dim()) || factor.numel() == 1, Error::dimension_mismatch, [&] {
         return "enlarge: the factor must be a number or a vector of the set's dimension " +
                std::to_string(dim()) + ", got the shape " + shape_text(factor.shape());
     });
-    entry.release();
+    checks.hand_over();
+    // end of input checks ---
+
     return enlarge_impl(factor);
 }
 
 Set ContSet::enlarge(double factor) const {
-    detail::Entry entry;
-    entry.release();
+    detail::InputChecks checks; // ---
+    checks.hand_over();
+    // end of input checks ---
+
     return enlarge_impl(center_impl().full_like({1}, factor));
 }
 

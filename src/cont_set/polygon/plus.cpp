@@ -50,7 +50,9 @@ std::vector<Polytope> aux_shifted(const std::vector<Polytope> &pieces, const Ten
 // ===========================================  MAIN  =========================================== //
 
 Polygon Polygon::plus(const Polygon &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     std::vector<Polytope> pieces;
     for (const Polytope &P : pieces_)
         for (const Polytope &Q : S.pieces_) {
@@ -63,9 +65,11 @@ Polygon Polygon::plus(const Polygon &S) const {
 }
 
 Polygon Polygon::plus(const Tensor &p) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(p.defined() && p.numel() == 2, Error::dimension_mismatch,
                [&] { return std::string("plus: the point must have two entries"); });
+    // end of input checks ---
+
     return priv_polygon(aux_shifted(pieces_, p), like_);
 }
 

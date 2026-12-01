@@ -31,11 +31,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 int64_t Zonotope::rank(Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, G_.dtype(), "rank");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, G_.dtype(), "rank");
     CORA_CHECK(G_.ndim() == 2, Error::not_supported, [] {
         return std::string("rank: a rank per zonotope: it supports a single zonotope, not a batch");
     });
+    // end of input checks ---
+
     return nr_generators() == 0 ? 0 : G_.matrix_rank(tol);
 }
 

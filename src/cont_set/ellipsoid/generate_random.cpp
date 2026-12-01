@@ -46,7 +46,7 @@ namespace cora {
 CORA_FROM_NUMBERS Ellipsoid Ellipsoid::generate_random(Rng &rng, std::optional<int64_t> dimension,
                                                        const std::optional<Tensor> &center,
                                                        bool is_degenerate) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!dimension || *dimension >= 1, Error::wrong_value, [&] {
         return "generate_random: the dimension must be at least 1, got " +
                std::to_string(*dimension);
@@ -56,6 +56,8 @@ CORA_FROM_NUMBERS Ellipsoid Ellipsoid::generate_random(Rng &rng, std::optional<i
     CORA_CHECK(!(dimension && center) || center->shape()[0] == *dimension,
                Error::dimension_mismatch,
                [] { return std::string("generate_random: the center and the dimension differ"); });
+    // end of input checks ---
+
     constexpr int64_t kMaxDimension = 30; // CORA's maxdim
     const int64_t n = dimension ? *dimension
                       : center  ? center->shape()[0]
@@ -73,7 +75,7 @@ CORA_FROM_NUMBERS Ellipsoid Ellipsoid::generate_random(Rng &rng, std::optional<i
     std::vector<double> s = usv[1].data();
     const double largest = s.front(),
                  smallest =
-                     std::sqrt(resolve_tol(entry, std::nullopt, S.dtype(), "generate_random")) *
+                     std::sqrt(resolve_tol(checks, std::nullopt, S.dtype(), "generate_random")) *
                      largest;
     std::vector<double> u(s.size());
     rng.uniform(u.data(), u.size(), 0.0, 1.0);

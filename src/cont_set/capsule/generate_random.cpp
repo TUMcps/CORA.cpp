@@ -40,7 +40,7 @@ namespace cora {
 CORA_FROM_NUMBERS Capsule Capsule::generate_random(Rng &rng, std::optional<int64_t> dimension,
                                                    const std::optional<Tensor> &center,
                                                    std::optional<double> radius) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!dimension || *dimension >= 1, Error::wrong_value, [&] {
         return "generate_random: the dimension must be at least 1, got " +
                std::to_string(*dimension);
@@ -55,6 +55,8 @@ CORA_FROM_NUMBERS Capsule Capsule::generate_random(Rng &rng, std::optional<int64
     CORA_CHECK(!radius || *radius >= 0.0, Error::wrong_value, [&] {
         return "generate_random: the radius must be nonnegative, got " + format_number(*radius);
     });
+    // end of input checks ---
+
     // c = 5 randn(n, 1), r = 5 rand, g = rand(n, 1), in the order of CORA
     std::vector<double> c(static_cast<std::size_t>(n)), g(c.size()), r(1);
     if (!center) rng.normal(c.data(), c.size(), 5.0);

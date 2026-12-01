@@ -102,13 +102,13 @@ detail::Refusal aux_refusal(const Tensor &q, const Tensor &Q, double tol) {
 
 Ellipsoid::Ellipsoid(Tensor q, Tensor Q, Tol tol)
     : ContSet(kClassId), Q_(std::move(Q)), q_(std::move(q)), tol_(0.0) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(Q_.defined() && q_.defined(), Error::wrong_input_in_constructor, [] {
         return std::string("Ellipsoid: the shape matrix and the center must be tensors");
     });
-    tol_ = resolve_tol(entry, tol, Q_.dtype(), "Ellipsoid");
-    const detail::Refusal refusal = aux_refusal(q_, Q_, tol_);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    tol_ = resolve_tol(checks, tol, Q_.dtype(), "Ellipsoid");
+    CORA_CHECK_REFUSAL(aux_refusal(q_, Q_, tol_));
+    // end of input checks ---
 }
 
 Ellipsoid::Ellipsoid(const Tensor &Q, Tol tol) : Ellipsoid(aux_default_center(Q), Q, tol) {}
@@ -117,7 +117,7 @@ Ellipsoid::Ellipsoid(const Tensor &Q, Tol tol) : Ellipsoid(aux_default_center(Q)
 
 Ellipsoid::Ellipsoid(const Interval &I, const std::string &method)
     : Ellipsoid(Ellipsoid::empty(0)) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // only the method "outer" is available, and only for a nonempty box
     CORA_CHECK(method == "outer" || method == "inner", Error::wrong_value, [&] {
         return "Ellipsoid: the method must be 'outer' or 'inner', got '" + method + "'";
@@ -137,13 +137,15 @@ Ellipsoid::Ellipsoid(const Interval &I, const std::string &method)
         return std::string(
             "Ellipsoid: a box with a flat edge needs the minimum volume enclosing ellipsoid");
     });
+    // end of input checks ---
+
     const double n = static_cast<double>(I.dim());
     *this = Ellipsoid(I.center(), widened.expand_dims(-1).square().diag() * n);
 }
 
 Ellipsoid::Ellipsoid(const Zonotope &Z, const std::string &method)
     : Ellipsoid(Ellipsoid::empty(0)) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(method == "outer:exact" || method == "outer:norm" || method == "outer:norm_bnd" ||
                    method == "inner:exact" || method == "inner:norm",
                Error::wrong_value, [&] { return "Ellipsoid: unknown method '" + method + "'"; });
@@ -162,6 +164,8 @@ Ellipsoid::Ellipsoid(const Zonotope &Z, const std::string &method)
         return std::string(
             "Ellipsoid: only a zonotope of n independent generators converts without an SDP");
     });
+    // end of input checks ---
+
     // the ellipsoid through the corners is n times larger than the inscribed one
     const double factor = method.rfind("outer", 0) == 0 ? static_cast<double>(n) : 1.0;
     *this = Ellipsoid(c, G.matrix_transpose().matmul(G) * factor);

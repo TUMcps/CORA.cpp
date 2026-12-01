@@ -39,7 +39,7 @@ namespace cora {
 
 mat_exp::ExpmMixedResult mat_exp::expm_mixed(const Interval &A, double r,
                                              int64_t intermediate_order, int64_t max_order) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(A.inf().size(-2) == A.inf().size(-1), Error::dimension_mismatch, [&] {
         return "expm_mixed: the matrix must be square, got the shape " +
                shape_text(A.inf().shape());
@@ -49,6 +49,8 @@ mat_exp::ExpmMixedResult mat_exp::expm_mixed(const Interval &A, double r,
     CORA_CHECK(intermediate_order >= 2, Error::wrong_value, [] {
         return std::string("expm_mixed: the intermediate order is too low, give at least 2");
     });
+    // end of input checks ---
+
     // the first part sums the terms to the intermediate order, without a remainder
     const auto [square, H] = dependent_terms(A * (1.0 / r), r);
     std::vector<Interval> powers{A, square};

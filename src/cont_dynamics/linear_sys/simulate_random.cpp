@@ -36,12 +36,14 @@ namespace cora {
 std::vector<Tensor> LinearSys::simulate_random(const RandomSimulationProblem &problem,
                                                const alg::LinearSimulate &alg, int64_t points,
                                                Rng &rng) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(problem.initial_set.has_value(), Error::wrong_value,
                [] { return std::string("simulate_random: the problem needs an initial_set"); });
     CORA_CHECK(points >= 1, Error::wrong_value, [&] {
         return "simulate_random: needs at least one point, got " + std::to_string(points);
     });
+    // end of input checks ---
+
     // the points as the rows (N, n) of the simulation
     const Tensor x0 = (*problem.initial_set)->rand_point(points, rng);
     std::optional<Tensor> u;

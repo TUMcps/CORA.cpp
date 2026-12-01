@@ -39,10 +39,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::reduce(int order) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(order >= 1, Error::wrong_value, [&] {
         return "reduce: the order must be at least 1, got " + std::to_string(order);
     });
+    // end of input checks ---
+
     const int64_t n = dim(), h = num_dependent(), q = GI_.shape()[0], m = h + q;
     PolyZonotope out = *this;
     // too many generators: the shortest ones are enclosed by a zonotope

@@ -101,9 +101,9 @@ Capsule::Capsule(Unchecked, const Tensor &c, const Tensor &g, const Tensor &r, E
 
 Capsule::Capsule(const Tensor &c, const Tensor &g, Tensor r)
     : ContSet(kClassId), c_(c), g_(g), r_(std::move(r)) {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(c_, g_, r_);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(c_, g_, r_));
+    // end of input checks ---
 }
 
 Capsule::Capsule(const Tensor &c, const Tensor &g, double r)
@@ -116,12 +116,14 @@ Capsule::Capsule(const Tensor &c) : Capsule(c, c.defined() ? c.zeros_like() : Te
 // From the other sets -----------------------------------------------------------------------------
 
 Capsule::Capsule(const Interval &I) : ContSet(kClassId) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!I.is_empty(), Error::empty_set,
                [] { return std::string("Capsule: the box is empty"); });
     CORA_CHECK(I.elem_rank() == 1, Error::not_supported, [] {
         return std::string("Capsule: the box must be a vector, not an interval matrix");
     });
+    // end of input checks ---
+
     const Tensor rad = I.half_width().expand_dims(-1); // a column, as the capsule's algorithms
     const int64_t n = rad.shape()[rad.ndim() - 2];
     // the first widest edge: one-hot over the rows
@@ -136,10 +138,12 @@ Capsule::Capsule(const Interval &I) : ContSet(kClassId) {
 
 // B' Z, its box as a capsule, rotated back by B; B is orthogonal, so the radius stays
 Capsule::Capsule(const Zonotope &Z) : ContSet(kClassId) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(Z.center().ndim() == 1, Error::not_supported, [] {
         return std::string("Capsule: a zonotope converts one at a time, not as a batch");
     });
+    // end of input checks ---
+
     const int64_t n = Z.dim();
     // B: the left singular vectors of [-G, G], completed to n columns
     const Tensor G = Z.generators().matrix_transpose();

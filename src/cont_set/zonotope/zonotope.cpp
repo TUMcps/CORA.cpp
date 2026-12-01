@@ -53,7 +53,7 @@ Zonotope Zonotope::matrix(Tensor C, Tensor G) { return {std::move(C), std::move(
 
 Zonotope::Zonotope(Tensor c, Tensor G, int64_t elem_rank)
     : ContSet(kClassId), c_(std::move(c)), G_(std::move(G)), elem_rank_(elem_rank) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(c_.defined() && G_.defined(), Error::wrong_input_in_constructor, [] {
         return std::string("Zonotope: the center and the generators must be tensors");
     });
@@ -68,6 +68,7 @@ Zonotope::Zonotope(Tensor c, Tensor G, int64_t elem_rank)
                    shape_text(c_.shape()) + ", one generator per row, got the shape " +
                    shape_text(G_.shape());
         });
+    // end of input checks ---
 }
 
 } // namespace cora

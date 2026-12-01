@@ -2,7 +2,7 @@
 //
 // Every set class derives from it; code that needs only what it offers (a specification, a
 // plot, a simulation) takes any set. An operation has a public, non-virtual entry point here
-// that checks its input once (detail::Entry, CORA_CHECK) and calls the class's protected
+// that checks its input once (detail::InputChecks, CORA_CHECK) and calls the class's protected
 // `<operation>_impl`, which checks nothing: CORA's supportFunc and supportFunc_. Sets are
 // immutable values: an operation returns a new set. They run on every Tensor backend and
 // batch wherever the backend does; a point is (..., n), N points are (..., N, n) (#163).

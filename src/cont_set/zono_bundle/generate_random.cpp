@@ -38,7 +38,7 @@ namespace cora {
 
 CORA_FROM_NUMBERS ZonoBundle ZonoBundle::generate_random(Rng &rng, std::optional<int64_t> dimension,
                                                          std::optional<int64_t> nr_zonotopes) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!dimension || *dimension >= 1, Error::wrong_value, [&] {
         return "generate_random: the dimension must be at least 1, got " +
                std::to_string(*dimension);
@@ -47,6 +47,8 @@ CORA_FROM_NUMBERS ZonoBundle ZonoBundle::generate_random(Rng &rng, std::optional
         return "generate_random: nr_zonotopes must be at least 1, got " +
                std::to_string(*nr_zonotopes);
     });
+    // end of input checks ---
+
     const int64_t n = dimension ? *dimension : priv_random_dimension(rng);
     // CORA: 1 + randi(4) zonotopes
     double draw = 0.0;

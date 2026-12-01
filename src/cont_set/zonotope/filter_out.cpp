@@ -36,7 +36,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<int64_t> Zonotope::filter_out(const std::vector<Zonotope> &Zs) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!Zs.empty(), Error::wrong_value,
                [] { return std::string("filter_out: the list of zonotopes must not be empty"); });
     for (const Zonotope &Z : Zs)
@@ -44,6 +44,8 @@ std::vector<int64_t> Zonotope::filter_out(const std::vector<Zonotope> &Zs) {
             return "filter_out: the zonotopes must be single sets of one dimension, got " +
                    shape_text(Z.center().shape());
         });
+    // end of input checks ---
+
     std::vector<int64_t> kept;
     // a cell stays unless another one contains it
     for (std::size_t i = 0; i < Zs.size(); ++i) {

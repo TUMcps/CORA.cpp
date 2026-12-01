@@ -37,7 +37,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Ellipsoid::rand_point(int64_t N, Rng &rng, const std::string &type) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the count and the type are checked here, the sampling is rand_point_impl
     CORA_CHECK(N >= 0, Error::wrong_value, [&] {
         return "rand_point: the number of points must be nonnegative, got " + std::to_string(N);
@@ -47,6 +47,8 @@ Tensor Ellipsoid::rand_point(int64_t N, Rng &rng, const std::string &type) const
                    return "rand_point: unknown type '" + type +
                           "'; use \"standard\", \"uniform\" or \"extreme\"";
                });
+    // end of input checks ---
+
     return rand_point_impl(N, rng, type);
 }
 

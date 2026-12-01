@@ -41,7 +41,7 @@ namespace cora {
 SparseMatrix::SparseMatrix(int64_t rows, int64_t cols, const std::vector<int64_t> &i,
                            const std::vector<int64_t> &j, const std::vector<double> &v)
     : rows_(rows), cols_(cols) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(rows >= 0 && cols >= 0 && i.size() == j.size() && i.size() == v.size(),
                Error::wrong_input_in_constructor, [&] {
                    return "SparseMatrix: the size must be nonnegative and i, j, v of one length, "
@@ -57,6 +57,8 @@ SparseMatrix::SparseMatrix(int64_t rows, int64_t cols, const std::vector<int64_t
                               ") is outside the size (" + std::to_string(rows) + ", " +
                               std::to_string(cols) + ")";
                    });
+    // end of input checks ---
+
     // the entries by row, then column; equal coordinates keep their order and are summed
     std::vector<size_t> order(i.size());
     std::iota(order.begin(), order.end(), size_t{0});
@@ -77,12 +79,14 @@ SparseMatrix::SparseMatrix(int64_t rows, int64_t cols, const std::vector<int64_t
 }
 
 SparseMatrix SparseMatrix::from_dense(const Tensor &M) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // a single matrix, read on the host
     CORA_CHECK(M.ndim() == 2, Error::dimension_mismatch, [&] {
         return "SparseMatrix::from_dense: a single matrix is needed, got " +
                std::to_string(M.ndim()) + " dimensions";
     });
+    // end of input checks ---
+
     const int64_t rows = M.shape()[0], cols = M.shape()[1];
     const std::vector<double> data = M.data();
     std::vector<int64_t> i, j;

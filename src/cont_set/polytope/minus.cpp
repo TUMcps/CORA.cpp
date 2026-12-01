@@ -34,12 +34,14 @@ namespace cora {
 
 // shifting by -v is adding the negated vector: the same numbers as subtracting
 Polytope Polytope::minus(const Tensor &v) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the checks of plus are off inside this entry
     CORA_CHECK(v.defined() && is_vector(v, dim()), Error::dimension_mismatch, [&] {
         return "minus: the point must be a vector (..., " + std::to_string(dim()) +
                "), got the shape " + (v.defined() ? shape_text(v.shape()) : std::string("()"));
     });
+    // end of input checks ---
+
     return plus(-v);
 }
 

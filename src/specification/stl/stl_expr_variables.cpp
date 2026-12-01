@@ -37,9 +37,11 @@ namespace cora {
 
 // The variables name1, ..., namen, numbered from 1 as CORA names them.
 std::vector<StlExpr> StlExpr::variables(const std::string &name, int64_t n) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!name.empty() && n >= 1, Error::wrong_input_in_constructor,
                [] { return std::string("stl: the name must be non-empty and n at least 1"); });
+    // end of input checks ---
+
     std::vector<StlExpr> out;
     out.reserve(static_cast<std::size_t>(n));
     for (int64_t i = 0; i < n; ++i) out.push_back(variable(name + std::to_string(i + 1), i));

@@ -67,11 +67,13 @@ detail::Refusal aux_count_refusal(const ZonoBundle &bundle, const ZonoBundle &S)
 // Bundles and zonotopes ---------------------------------------------------------------------------
 
 ZonoBundle ZonoBundle::enclose(const ZonoBundle &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     detail::Refusal r = priv_operand_refusal(
         *this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1), "enclose");
     if (!r) r = aux_count_refusal(*this, S);
     CORA_CHECK(!r, r->first, [&] { return r->second; });
+    // end of input checks ---
+
     // member i of the result encloses member i of both bundles
     std::vector<Zonotope> hulls;
     hulls.reserve(Z_.size());
@@ -80,10 +82,10 @@ ZonoBundle ZonoBundle::enclose(const ZonoBundle &S) const {
 }
 
 ZonoBundle ZonoBundle::enclose(const Zonotope &Z) const {
-    detail::Entry entry;
-    const detail::Refusal r =
-        priv_operand_refusal(*this, Z.dim(), Z.center().expand_dims(-1), "enclose");
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(priv_operand_refusal(*this, Z.dim(), Z.center().expand_dims(-1), "enclose"));
+    // end of input checks ---
+
     // the zonotope is enclosed with every member
     std::vector<Zonotope> hulls;
     hulls.reserve(Z_.size());
@@ -94,11 +96,13 @@ ZonoBundle ZonoBundle::enclose(const Zonotope &Z) const {
 // With a map and a shift --------------------------------------------------------------------------
 
 ZonoBundle ZonoBundle::enclose(const Tensor &M, const Zonotope &Zplus) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     detail::Refusal r =
         priv_operand_refusal(*this, Zplus.dim(), Zplus.center().expand_dims(-1), "enclose");
     if (!r) r = aux_matrix_refusal(*this, M);
     CORA_CHECK(!r, r->first, [&] { return r->second; });
+    // end of input checks ---
+
     // member i of the second set is M Z_i + Zplus
     std::vector<Zonotope> hulls;
     hulls.reserve(Z_.size());
@@ -107,7 +111,7 @@ ZonoBundle ZonoBundle::enclose(const Tensor &M, const Zonotope &Zplus) const {
 }
 
 ZonoBundle ZonoBundle::enclose(const Tensor &M, const ZonoBundle &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     detail::Refusal r = priv_operand_refusal(
         *this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1), "enclose");
     if (!r) r = aux_matrix_refusal(*this, M);
@@ -116,6 +120,8 @@ ZonoBundle ZonoBundle::enclose(const Tensor &M, const ZonoBundle &S) const {
     const Interval box = S.interval();
     CORA_CHECK(!box.is_empty(), Error::not_supported,
                [] { return std::string("enclose: the second bundle is empty"); });
+    // end of input checks ---
+
     const Zonotope around = box.zonotope();
     // then it is a zonotope shift
     std::vector<Zonotope> hulls;

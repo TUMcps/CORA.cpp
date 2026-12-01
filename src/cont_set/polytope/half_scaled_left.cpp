@@ -35,11 +35,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::half_scaled_left(int64_t k) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(k >= 0, Error::wrong_value, [&] {
         return "half_scaled_left: the coordinates of the other set must be nonnegative, got " +
                std::to_string(k);
     });
+    // end of input checks ---
+
     const Constraints H = priv_half_scaled(constraints(), k, true);
     // the set at w = -1 is a cone, which holds 0: no empty flag
     return Polytope(Parts{H.A, H.b, H.Ae, H.be, Tensor(), EmptyMask()});

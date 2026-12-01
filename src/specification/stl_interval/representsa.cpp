@@ -35,12 +35,14 @@ namespace cora {
 
 // CORA forwards the other types to the closed Interval; those are Error::not_supported here.
 bool StlInterval::representsa(const std::string &type, Tol tol) const {
-    detail::Entry entry;
-    const double tl = resolve_tol(entry, tol, "representsa");
+    detail::InputChecks checks; // ---
+    const double tl = resolve_tol(checks, tol, "representsa");
     if (type == "emptySet") return empty_;
     if (type == "stlInterval") return true;
     CORA_CHECK(type == "point" || type == "origin", Error::not_supported,
                [&] { return "representsa: the type '" + type + "' is not supported"; });
+    // end of input checks ---
+
     if (empty_) return false;
     if (!(lc_ && rc_)) return false; // a half-open interval is not a closed set
     if (type == "origin") return within_tol(lower_, 0.0, tl) && within_tol(upper_, 0.0, tl);

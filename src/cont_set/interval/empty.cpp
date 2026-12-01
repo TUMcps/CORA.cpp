@@ -29,10 +29,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS Interval Interval::empty(int64_t n) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n >= 0, Error::wrong_value, [&] {
         return "empty: the dimension must be nonnegative, got " + std::to_string(n);
     });
+    // end of input checks ---
+
     // the bounds keep the dimension; the mask says the set is empty
     const Tensor zero = Tensor::zeros({n});
     return {zero, zero, 1, EmptyMask::all_members()};

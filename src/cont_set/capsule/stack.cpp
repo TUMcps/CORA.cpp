@@ -32,7 +32,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Capsule Capsule::stack(const std::vector<Capsule> &Cs) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!Cs.empty(), Error::wrong_value,
                [] { return std::string("stack: give at least one capsule"); });
     for (const Capsule &C : Cs)
@@ -40,6 +40,8 @@ Capsule Capsule::stack(const std::vector<Capsule> &Cs) {
             return "stack: the capsules must have one shape, got the centers " +
                    shape_text(Cs[0].c().shape()) + " and " + shape_text(C.c().shape());
         });
+    // end of input checks ---
+
     // the parts and the masks of the members, stacked along a new first axis
     std::vector<Tensor> cs, gs, rs;
     std::vector<EmptyMask> masks;

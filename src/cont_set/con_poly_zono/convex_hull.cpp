@@ -63,9 +63,11 @@ Exponents aux_exponents(const Exponents &E, int64_t p, int64_t a) {
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::convex_hull(const ConPolyZono &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch,
                [] { return std::string("convex_hull: the sets differ in dimension"); });
+    // end of input checks ---
+
     const ConPolyZono X = dependent().linear_combination(S.dependent());
     const int64_t a = dim() + 1, p = int64_t(X.ids().size()), n = dim();
     // a c, summed from the last copy (CORALean's nsmulDown)

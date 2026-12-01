@@ -48,14 +48,15 @@ namespace {
 // ===========================================  MAIN  =========================================== //
 
 Ellipsoid Ellipsoid::enclose(const Ellipsoid &E2) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = priv_pair_refusal(*this, E2, "enclose");
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(priv_pair_refusal(*this, E2, "enclose"));
+    // end of input checks ---
+
     aux_no_sdp_solver();
 }
 
 Ellipsoid Ellipsoid::enclose(const Tensor &M, const Ellipsoid &Eplus) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(M.defined() && M.ndim() == 2 && M.shape()[0] == dim() && M.shape()[1] == Eplus.dim(),
                Error::wrong_value, [&] {
                    return "enclose: M must be a matrix (" + std::to_string(dim()) + ", " +
@@ -70,6 +71,8 @@ Ellipsoid Ellipsoid::enclose(const Tensor &M, const Ellipsoid &Eplus) const {
                        priv_congruence(M, Eplus.Q()), Eplus.tol());
     refusal = priv_pair_refusal(*this, E2, "enclose");
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // end of input checks ---
+
     aux_no_sdp_solver();
 }
 

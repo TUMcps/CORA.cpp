@@ -40,12 +40,14 @@ namespace cora {
 
 Trajectory LinearARX::simulate(const Tensor &y0, double t_final,
                                const std::optional<Tensor> &u) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const int64_t p = order(), q = output_dim(), m = input_dim();
     const int64_t K = priv_steps(time_step_, t_final, "simulate") + 1;
     CORA_CHECK(K >= p, Error::wrong_value, [&] {
         return "simulate: the horizon must hold the " + std::to_string(p) + " given outputs";
     });
+    // end of input checks ---
+
     const Tensor Y0 = priv_arx_initial(y0, p, q);
     const int64_t M = Y0.shape()[0];
     // the inputs of the time points: one per step only if B_0 = 0, as CORA

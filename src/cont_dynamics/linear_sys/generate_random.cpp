@@ -94,7 +94,7 @@ LinearSys LinearSys::generate_random(Rng &rng, std::optional<int64_t> state_dime
                                      std::optional<int64_t> output_dimension,
                                      const std::optional<Interval> &real_interval,
                                      const std::optional<Interval> &imaginary_interval) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK((!state_dimension || *state_dimension >= 1) &&
                    (!input_dimension || *input_dimension >= 1) &&
                    (!output_dimension || *output_dimension >= 1),
@@ -106,6 +106,8 @@ LinearSys LinearSys::generate_random(Rng &rng, std::optional<int64_t> state_dime
                    return std::string("generate_random: real_interval and imaginary_interval "
                                       "must be boxes of one dimension");
                });
+    // end of input checks ---
+
     const int64_t n = state_dimension ? *state_dimension : aux_integer(rng, 4, 10);
     const int64_t m = input_dimension ? *input_dimension : aux_integer(rng, 1, 3);
     const int64_t p = output_dimension ? *output_dimension : aux_integer(rng, 1, 2);

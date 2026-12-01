@@ -74,7 +74,7 @@ CORA_FROM_NUMBERS Zonotope Zonotope::generate_random(Rng &rng, std::optional<int
                                                      const std::optional<Tensor> &center,
                                                      std::optional<int64_t> nr_generators,
                                                      const std::string &distribution) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!dimension || *dimension >= 1, Error::wrong_value, [&] {
         return "generate_random: the dimension must be at least 1, got " +
                std::to_string(*dimension);
@@ -101,6 +101,8 @@ CORA_FROM_NUMBERS Zonotope Zonotope::generate_random(Rng &rng, std::optional<int
     CORA_CHECK(!center || center->shape() == vector, Error::wrong_value, [&] {
         return "generate_random: the center must be a vector of the dimension " + std::to_string(n);
     });
+    // end of input checks ---
+
     const int64_t m = nr_generators ? *nr_generators : 2 * n;
     std::vector<double> c(n);
     if (!center) rng.normal(c.data(), c.size(), 10.0);

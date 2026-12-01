@@ -60,9 +60,11 @@ std::vector<int64_t> aux_linear_positions(const std::array<int64_t, 3> &m, int s
 
 ConZonotope ConZonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
                                    const std::vector<std::vector<int64_t>> &ind) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const std::string problem = priv_cubic_map_problem(T, ind, dim());
     CORA_CHECK(problem.empty(), Error::wrong_value, [&] { return "cubic_map: " + problem; });
+    // end of input checks ---
+
     const Zonotope Z = Zonotope(c_, G_).cubic_map(T, ind);
     // the monomials of the factors alone are the first generators, the others are free
     return {Z.center(), Z.generators(), F_.pad_left(Z.nr_generators() - G_.size(-2))};
@@ -71,13 +73,15 @@ ConZonotope ConZonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
 ConZonotope ConZonotope::cubic_map(const ConZonotope &cz2, const ConZonotope &cz3,
                                    const std::vector<std::vector<Tensor>> &T,
                                    const std::vector<std::vector<int64_t>> &ind) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const std::string problem = priv_cubic_map_problem(T, ind, dim());
     CORA_CHECK(problem.empty(), Error::wrong_value, [&] { return "cubic_map: " + problem; });
     CORA_CHECK(cz2.dim() == dim() && cz3.dim() == dim(), Error::dimension_mismatch, [&] {
         return "cubic_map: the sets differ in dimension, " + std::to_string(dim()) + ", " +
                std::to_string(cz2.dim()) + " and " + std::to_string(cz3.dim());
     });
+    // end of input checks ---
+
     // the map of the three sets without their constraints
     const Zonotope Z = Zonotope(c_, G_).cubic_map(Zonotope(cz2.c(), cz2.generators()),
                                                   Zonotope(cz3.c(), cz3.generators()), T, ind);

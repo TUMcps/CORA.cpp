@@ -68,11 +68,13 @@ Bounds aux_monomial_range(const Taylm::Monomial &m) {
 // Products ----------------------------------------------------------------------------------------
 
 Taylm Taylm::times(const Taylm &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(vars_ == S.vars_, Error::dimension_mismatch, [&] {
         return "times: the models have " + std::to_string(vars_) + " and " +
                std::to_string(S.vars_) + " variables";
     });
+    // end of input checks ---
+
     Taylm out(vars_, max_order_);
     // the cross terms of the remainders with the bounds of the other polynomial part
     const auto [p_lo, p_hi] = polynomial_bounds();
@@ -99,7 +101,9 @@ Taylm Taylm::times(const Taylm &S) const {
 }
 
 Taylm Taylm::times(double s) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     Taylm out = *this;
     for (auto &term : out.terms_) term.second *= s;
     // s [lo, hi] is [s lo, s hi] or its swap
@@ -112,7 +116,9 @@ Taylm Taylm::times(double s) const {
 // The bound of the polynomial part ----------------------------------------------------------------
 
 std::array<double, 2> Taylm::polynomial_bounds() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     Bounds sum = {0.0, 0.0};
     for (const auto &[m, c] : terms_) {
         sum = sum + detail::times_zero_inf(aux_monomial_range(m), {c, c});

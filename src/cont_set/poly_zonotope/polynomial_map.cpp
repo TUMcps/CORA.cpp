@@ -55,7 +55,7 @@ PolyZonotope aux_tidy(const PolyZonotope &S) {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::polynomial_map(const Tensor &coeff, const Exponents &E) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const int64_t n = dim();
     CORA_CHECK(coeff.ndim() == 2 && coeff.shape()[1] == int64_t(E.size()), Error::wrong_value, [&] {
         return "polynomial_map: coeff must have one column per term (" + std::to_string(E.size()) +
@@ -70,6 +70,8 @@ PolyZonotope PolyZonotope::polynomial_map(const Tensor &coeff, const Exponents &
                    Error::wrong_value,
                    [] { return std::string("polynomial_map: the exponents must be nonnegative"); });
     }
+    // end of input checks ---
+
     const int64_t m = coeff.shape()[0];
     const PolyZonotope D = priv_absorb_rounding(*this);
     // the constant: the coefficients of the terms of exponent 0, added up

@@ -33,7 +33,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Polytope> Polygon::triangulation() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     std::vector<Polytope> triangles;
     for (const Piece &part : priv_disjoint(priv_hosts(*this)))
         for (std::size_t i = 1; i + 1 < part.size(); ++i)

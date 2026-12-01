@@ -63,10 +63,11 @@ Refusal project_high_dim_refusal(int64_t n, int64_t N, const std::vector<int64_t
 
 
 Set ContSet::project_high_dim(int64_t N, const std::vector<int64_t> &proj) const {
-    detail::Entry entry;
-    const detail::Refusal r = detail::project_high_dim_refusal(dim(), N, proj);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
-    entry.release();
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(detail::project_high_dim_refusal(dim(), N, proj));
+    checks.hand_over();
+    // end of input checks ---
+
     return project_high_dim_impl(N, proj);
 }
 

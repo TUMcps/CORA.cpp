@@ -30,7 +30,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::string LinearSys::display() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     const LinearSys &sys = *this;
     std::string text = "Type: Linear continuous-time time-invariant system\n";
     text += sys.B() ? "State-space equation: x' = Ax + Bu\n" : "State-space equation: x' = Ax\n";

@@ -37,7 +37,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Capsule Capsule::lift(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     const detail::LiftPlan plan = detail::lift_plan(dim(), N, dims);
     // lift_impl comes here after the generic checks, which do not see the permutation: always fail
     if (plan.refusal) CORA_FAIL(plan.refusal->first, plan.refusal->second);

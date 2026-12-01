@@ -67,17 +67,20 @@ std::pair<ZonoBundle, ZonoBundle> aux_split_dim(const ZonoBundle &bundle, const 
 // ===========================================  MAIN  =========================================== //
 
 std::pair<ZonoBundle, ZonoBundle> ZonoBundle::split(int64_t N) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     detail::Refusal refusal = priv_coordinate_refusal(N, dim(), "split");
     if (!refusal) refusal = aux_refusal(*this);
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // end of input checks ---
+
     return aux_split_dim(*this, interval(), N);
 }
 
 std::vector<std::pair<ZonoBundle, ZonoBundle>> ZonoBundle::split() const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(*this));
+    // end of input checks ---
+
     std::vector<std::pair<ZonoBundle, ZonoBundle>> pieces;
     pieces.reserve(static_cast<std::size_t>(dim()));
     // the pair of each coordinate, each cut from the box of the bundle

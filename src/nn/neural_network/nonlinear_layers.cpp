@@ -94,16 +94,20 @@ CORA_FROM_NUMBERS Layer aux_round_conv(const std::vector<std::vector<double>> &r
 // Exp and softmax ---------------------------------------------------------------------------------
 
 CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::exp_layer(int64_t n, int64_t previous) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     Layer layer = Layer::identity(n);
     layer.source = previous;
     return {{layer}, {Activation::exp}};
 }
 
 CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::softmax_layer(int64_t n, int64_t previous) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n >= 1, Error::wrong_input_in_constructor,
                [] { return std::string("Layer softmax_layer: the input needs a value"); });
+    // end of input checks ---
+
     // exp(x_t - x_q) for every pair (t, q) at output t * n + q: the gather of x_t, and x_q times -1
     std::vector<int64_t> it, iq;
     for (int64_t t = 0; t < n; ++t)
@@ -126,13 +130,15 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::softmax_layer(int64_t n, i
 
 CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::softplus_layer(int64_t n, double sharpness,
                                                                      int64_t previous) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // n values and a positive sharpness
     CORA_CHECK(n >= 1 && sharpness > 0 && std::isfinite(sharpness),
                Error::wrong_input_in_constructor, [&] {
                    return "Layer softplus_layer: n >= 1 and a finite sharpness > 0, got n = " +
                           std::to_string(n) + " and k = " + std::to_string(sharpness);
                });
+    // end of input checks ---
+
     // sharpness 1 is the activation itself; else (1 / k) log(1 + e^(k x)) as CORA computes it
     if (sharpness == 1.0) {
         Layer layer = Layer::identity(n);
@@ -149,7 +155,9 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::softplus_layer(int64_t n, 
 }
 
 CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::root_layer(int64_t n, int64_t previous) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     // the identity map with the root activation
     Layer layer = Layer::identity(n);
     layer.source = previous;
@@ -158,7 +166,9 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::root_layer(int64_t n, int6
 
 CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::inv_sqrt_root_layer(int64_t n,
                                                                           int64_t previous) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     // the identity map with the inverse square root activation
     Layer layer = Layer::identity(n);
     layer.source = previous;
@@ -167,11 +177,13 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::inv_sqrt_root_layer(int64_
 
 CORA_FROM_NUMBERS NeuralNetwork::Block
 NeuralNetwork::group_sort_layer(int64_t n, int64_t group_size, int64_t previous) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n >= 1 && group_size >= 1, Error::wrong_input_in_constructor, [&] {
         return "Layer group_sort_layer: n >= 1 and a group size >= 1, got " + std::to_string(n) +
                " and " + std::to_string(group_size);
     });
+    // end of input checks ---
+
     // the identity map with the group sort activation of the group size
     Layer layer = Layer::identity(n);
     layer.source = previous;
@@ -185,7 +197,7 @@ CORA_FROM_NUMBERS NeuralNetwork::Block
 NeuralNetwork::max_pool2d_layer(const std::array<int64_t, 2> &pool,
                                 const std::vector<int64_t> &input,
                                 const std::array<int64_t, 2> &stride_, int64_t previous) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(input.size() == 3 && pool[0] >= 1 && pool[1] >= 1 && input[1] >= pool[0] &&
                    input[2] >= pool[1],
                Error::wrong_input_in_constructor, [&] {
@@ -193,6 +205,8 @@ NeuralNetwork::max_pool2d_layer(const std::array<int64_t, 2> &pool,
                           "height, width), got " +
                           shape_text(input);
                });
+    // end of input checks ---
+
     const std::array<int64_t, 2> stride = stride_[0] > 0 ? stride_ : pool;
     const int64_t channels = input[0];
     const int64_t ho = (input[1] - pool[0]) / stride[0] + 1,

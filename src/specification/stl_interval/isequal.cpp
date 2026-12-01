@@ -32,8 +32,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool StlInterval::isequal(const StlInterval &other, Tol tol) const {
-    detail::Entry entry;
-    const double tl = resolve_tol(entry, tol, "isequal");
+    detail::InputChecks checks; // ---
+    const double tl = resolve_tol(checks, tol, "isequal");
+    // end of input checks ---
+
     if (empty_ || other.empty_) return empty_ && other.empty_;
     return within_tol(lower_, other.lower_, tl) && within_tol(upper_, other.upper_, tl) &&
            lc_ == other.lc_ && rc_ == other.rc_;

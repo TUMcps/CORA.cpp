@@ -33,7 +33,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 double Polygon::volume() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     double area = 0;
     for (const Piece &part : priv_disjoint(priv_hosts(*this))) area += priv_area(part);
     return area;

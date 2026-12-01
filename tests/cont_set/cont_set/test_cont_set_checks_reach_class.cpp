@@ -40,8 +40,9 @@ std::set<std::string> &seen() {
 /// Whether an entry opened here would check; records the hook if so.
 void aux_record(const std::string &hook) {
     // an entry opened inside a hook is outermost exactly if the caller released its own
-    cora::detail::Entry entry;
-    if (entry.check()) seen().insert(hook);
+    cora::detail::InputChecks checks; // ---
+    if (checks.on()) seen().insert(hook);
+    // end of input checks ---
 }
 
 /// A set whose every hook records whether the class would check.
@@ -233,12 +234,13 @@ void checks_off_and_depth() {
     }
     check(seen().empty(), "the checks off: no hook checks");
     {
-        cora::detail::Entry entry;
-        entry.release();
-        entry.release();
+        cora::detail::InputChecks checks; // ---
+        checks.hand_over();
+        checks.hand_over();
+        // end of input checks ---
     }
-    cora::detail::Entry again;
-    check(again.check(), "after a released entry the next one is the outermost");
+    cora::detail::InputChecks again;
+    check(again.on(), "after a released entry the next one is the outermost");
 }
 
 } // namespace

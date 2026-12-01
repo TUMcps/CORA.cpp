@@ -34,11 +34,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::exact_plus(const PolyZonotope &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "exact_plus: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(S.dim());
     });
+    // end of input checks ---
+
     // both exponent matrices over the union of the identifiers
     const MergedIds ids = priv_merge_ids(id_, S.id_);
     Exponents E = priv_extend_exponents(E_, ids.position1, ids.id.size());

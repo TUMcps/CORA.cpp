@@ -101,7 +101,7 @@ Polytope aux_decomposed(const Polytope &P, const Tensor &M, int64_t r) {
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::linear_map(const Tensor &M) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(M.defined() && M.ndim() >= 2 && M.shape().back() == dim(), Error::dimension_mismatch,
                [&] {
                    return "linear_map: the matrix needs " + std::to_string(dim()) +
@@ -122,6 +122,8 @@ Polytope Polytope::linear_map(const Tensor &M) const {
         return std::string("linear_map: the image of halfspaces by a non-invertible matrix "
                            "supports a single set and matrix, not a batch");
     });
+    // end of input checks ---
+
     const int64_t r = M.matrix_rank();
     if (priv_is_fullspace(*this) && r == m) return inf(m);
     return aux_decomposed(*this, M, r);

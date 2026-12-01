@@ -214,9 +214,11 @@ std::optional<ConZonotope::CertWeights> aux_dual(const Host &H, const LinProgRes
 // The multipliers and the boxes -------------------------------------------------------------------
 
 std::optional<ConZonotope::Certificate> ConZonotope::Cut::certificate() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(c.ndim() == 1, Error::not_supported,
                [] { return std::string("certificate: a single set, not a batch"); });
+    // end of input checks ---
+
     const Host H = aux_host_cut(*this);
     // both ends of every coordinate, from a program each; the programs differ in their cost only
     std::vector<LinProgResult> solved;
@@ -242,7 +244,7 @@ std::optional<ConZonotope::Certificate> ConZonotope::Cut::certificate() const {
 }
 
 Interval ConZonotope::Cut::interval_cert(const Certificate &w) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(c.ndim() == 1, Error::not_supported,
                [] { return std::string("interval_cert: a single set, not a batch"); });
     const Host H = aux_host_cut(*this);
@@ -262,18 +264,24 @@ Interval ConZonotope::Cut::interval_cert(const Certificate &w) const {
                                   " values for the rows and " + std::to_string(H.p) +
                                   " for each half of the equalities";
                        });
+    // end of input checks ---
+
     // the bounds at the multipliers
     return aux_box(H, w, c);
 }
 
 Interval ConZonotope::Cut::interval_cert() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     const std::optional<Certificate> w = certificate();
     return w ? interval_cert(*w) : Interval::empty(c.shape()[0]);
 }
 
 Interval ConZonotope::Cut::interval_cert_tight(int passes) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     // the two boxes, empty if either is
     const Interval cert = interval_cert(), tight = interval_tight(passes);
     if (cert.is_empty() || tight.is_empty()) return Interval::empty(c.shape()[0]);

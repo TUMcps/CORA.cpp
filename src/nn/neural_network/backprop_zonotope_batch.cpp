@@ -61,7 +61,7 @@ ZonotopeBatch aux_backprop_zono(const NeuralNetwork &nn, const Tensor &c, const 
                                 const Tensor &grad_c, const Tensor &grad_gen, const Tensor &grad_dr,
                                 const ZonotopeBatchOptions &options, bool exact,
                                 WeightGradients *weights) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     if (weights)
         CORA_CHECK(nn.is_dense() && nn.is_chain(), Error::not_supported, [] {
             return std::string(
@@ -88,6 +88,8 @@ ZonotopeBatch aux_backprop_zono(const NeuralNetwork &nn, const Tensor &c, const 
                           " (and the radius's, if an error has no generator), got " +
                           shape_text(grad_c.shape()) + " and " + shape_text(grad_gen.shape());
                });
+    // end of input checks ---
+
     // a radius without a gradient has gradient 0
     const Tensor g_dr =
         out.dr.defined() ? (grad_dr.defined() ? grad_dr : out.dr.zeros_like()) : Tensor();

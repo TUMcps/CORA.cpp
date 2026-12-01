@@ -31,9 +31,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool ContSet::is_full_dim(Tol tol) const {
-    detail::Entry entry;
-    static_cast<void>(resolve_tol(entry, tol, center_impl().dtype(), "is_full_dim"));
-    entry.release();
+    detail::InputChecks checks; // ---
+    static_cast<void>(resolve_tol(checks, tol, center_impl().dtype(), "is_full_dim"));
+    checks.hand_over();
+    // end of input checks ---
+
     return is_full_dim_impl(tol);
 }
 

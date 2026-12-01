@@ -33,7 +33,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::divide(double d) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const double kInf = std::numeric_limits<double>::infinity();
     if (d == 0)
         return with(inf_.full_like(inf_.shape(), -kInf), sup_.full_like(sup_.shape(), kInf));
@@ -41,6 +41,8 @@ Interval Interval::divide(double d) const {
     CORA_CHECK(q1.isnan().maximum(q2.isnan()).max().item() == 0, Error::out_of_domain, [] {
         return std::string("divide: a quotient is NaN (validDomain inf ~= 0 && sup ~= 0)");
     });
+    // end of input checks ---
+
     return with(q1.minimum(q2), q1.maximum(q2));
 }
 

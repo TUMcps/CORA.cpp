@@ -32,11 +32,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::convex_hull(const Interval &I2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(I2.dim() == dim(), Error::dimension_mismatch, [&] {
         return "convex_hull: the intervals differ in dimension, " + std::to_string(dim()) +
                " and " + std::to_string(I2.dim());
     });
+    // end of input checks ---
+
     if (is_empty()) return I2;
     if (I2.is_empty()) return *this;
     return {inf_.minimum(I2.inf()), sup_.maximum(I2.sup()), elem_rank_, empty_.both(I2.empty_)};

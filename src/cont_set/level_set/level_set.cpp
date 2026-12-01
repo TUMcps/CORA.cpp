@@ -76,9 +76,11 @@ std::string aux_refusal(const std::vector<Expr> &eq, int64_t n, std::size_t ops)
 
 LevelSet::LevelSet(std::vector<Expr> eq, int64_t n, std::vector<CompOp> ops)
     : DimensionSet(kClassId, n), eq_(std::move(eq)), ops_(std::move(ops)) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const std::string why = aux_refusal(eq_, n, ops_.size());
     CORA_CHECK(why.empty(), Error::wrong_input_in_constructor, [&] { return "LevelSet: " + why; });
+    // end of input checks ---
+
     // d f_i / d x_j for every pair
     for (const Expr &f : eq_) {
         std::vector<Expr> row;

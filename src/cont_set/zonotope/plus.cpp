@@ -53,7 +53,7 @@ bool aux_is_point(const Tensor &v, const Zonotope &Z) {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::plus(const Zonotope &Z2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(Z2.dim() == dim(), Error::dimension_mismatch, [&] {
         return "plus: the zonotopes differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(Z2.dim());
@@ -63,6 +63,8 @@ Zonotope Zonotope::plus(const Zonotope &Z2) const {
                    return "plus: the elements differ in shape, " + shape_text(elem_shape()) +
                           " and " + shape_text(Z2.elem_shape());
                });
+    // end of input checks ---
+
     // the batch dims broadcast; the generators join along their own axis
     const Tensor c = c_ + Z2.center();
     const int64_t axis = c.ndim() - elem_rank_;
@@ -77,12 +79,14 @@ Zonotope Zonotope::plus(const Zonotope &Z2) const {
 
 
 Zonotope Zonotope::plus(const Interval &I) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(
         elem_rank_ == 1 && I.dim() == dim() && I.elem_rank() == 1, Error::dimension_mismatch, [&] {
             return "plus: the interval must be a box of the dimension " + std::to_string(dim()) +
                    " of the zonotope, got bounds of the shape " + shape_text(I.inf().shape());
         });
+    // end of input checks ---
+
     // the box as a zonotope: its center, and its radius as one generator per axis
     return {c_ + I.center(), Tensor::concat({G_, I.half_width().expand_dims(-1).diag()}, -2)};
 }
@@ -90,11 +94,13 @@ Zonotope Zonotope::plus(const Interval &I) const {
 Set Zonotope::translate_impl(const Tensor &v) const { return *this + v; }
 
 Zonotope Zonotope::plus(const Tensor &v) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(aux_is_point(v, *this), Error::dimension_mismatch, [&] {
         return std::string("plus: the point must be (..., ") + shape_text(elem_shape()).substr(1) +
                ", got the shape " + shape_text(v.shape());
     });
+    // end of input checks ---
+
     return {c_ + v, G_, elem_rank_};
 }
 

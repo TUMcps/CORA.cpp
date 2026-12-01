@@ -113,7 +113,9 @@ bool aux_same(const Vec &a, const Vec &b) {
 // ===========================================  MAIN  =========================================== //
 
 Interval ConZonotope::Cut::interval_tight(int passes) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     const int64_t n = c.shape()[0], h = G.shape()[0];
     const Rows rows = aux_rows(*this);
     // the passes from the unit box; a pass that changes nothing is the last
@@ -146,12 +148,14 @@ Interval ConZonotope::Cut::interval_tight(int passes) const {
 }
 
 Interval ConZonotope::interval_tight(int passes) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(c_.ndim() == 1, Error::not_supported,
                [] { return std::string("interval_tight: a single set, not a batch"); });
     CORA_CHECK(passes >= 0, Error::wrong_value, [&] {
         return "interval_tight: passes must be nonnegative, got " + std::to_string(passes);
     });
+    // end of input checks ---
+
     // the set as a cut without rows of its own
     return Cut{
         c_, G_, A(), b(), zeros_block(c_.expand_dims(-1), 0, G_.size(-2)), c_.zeros_like({0})}

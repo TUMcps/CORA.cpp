@@ -87,11 +87,13 @@ CORA_FROM_NUMBERS Tensor aux_draw(Rng &rng, const std::vector<int64_t> &shape, b
 // Random ------------------------------------------------------------------------------------------
 
 NeuralNetwork NeuralNetwork::random(const RandomOptions &options) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(
         options.inputs >= 0 && options.outputs >= 0 && options.layers >= 0 && options.hidden >= 0,
         Error::wrong_value,
         [] { return std::string("NeuralNetwork::random: the sizes are positive, or 0 to draw"); });
+    // end of input checks ---
+
     // the sizes not given, drawn in CORA's order
     Rng rng(options.seed);
     const int64_t inputs = options.inputs ? options.inputs : aux_randi(rng, 1, 5);
@@ -115,7 +117,7 @@ NeuralNetwork NeuralNetwork::random(const RandomOptions &options) {
 
 NeuralNetwork NeuralNetwork::init_weights(const std::string &method, uint64_t seed,
                                           const std::vector<int64_t> &which) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(method == "glorot" || method == "shi", Error::wrong_value, [&] {
         return "init_weights: the method is 'glorot' or 'shi', got '" + method + "'";
     });
@@ -128,6 +130,8 @@ NeuralNetwork NeuralNetwork::init_weights(const std::string &method, uint64_t se
         });
         redraw[std::size_t(k)] = true;
     }
+    // end of input checks ---
+
     // a dense layer's weights by the method, its biases 0
     Rng rng(seed);
     std::vector<Layer> layers = layers_;
@@ -147,7 +151,9 @@ NeuralNetwork NeuralNetwork::init_weights(const std::string &method, uint64_t se
 // CastWeights -------------------------------------------------------------------------------------
 
 NeuralNetwork NeuralNetwork::to(DType dtype, const std::string &device) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     // every layer's weights, the activations stay
     std::vector<Layer> layers;
     layers.reserve(layers_.size());

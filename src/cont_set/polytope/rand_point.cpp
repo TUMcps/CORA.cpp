@@ -145,7 +145,7 @@ Tensor Polytope::rand_point_impl(int64_t N, Rng &rng) const {
 }
 
 Tensor Polytope::rand_point(int64_t N, Rng &rng, const std::string &type) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the count and the type are checked before the set is read
     CORA_CHECK(N >= 1, Error::wrong_value, [&] {
         return "rand_point: the number of points must be a positive integer, got " +
@@ -184,6 +184,8 @@ Tensor Polytope::rand_point(int64_t N, Rng &rng, const std::string &type) const 
         });
         return aux_matrix(like, n, aux_hit_and_run(host, N, rng));
     }
+    // end of input checks ---
+
     Rows points;
     for (int64_t k = 0; k < N; ++k)
         points.push_back(type == "standard" ? aux_standard(host, bounded, rng)

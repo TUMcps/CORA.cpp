@@ -35,8 +35,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Capsule::isequal(const Capsule &S, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, cc().dtype(), "isequal");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "isequal");
+    // end of input checks ---
+
     if (S.dim() != dim()) return false;
     const auto agree = [&](const Tensor &a, const Tensor &b) {
         return within_tol(a, b, tol).min(-2, true);

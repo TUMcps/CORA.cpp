@@ -31,10 +31,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::sum(std::optional<int> dim) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const int along = dim.value_or(this->dim(1) == 1 ? 2 : 1);
     CORA_CHECK(along == 1 || along == 2, Error::wrong_value,
                [] { return std::string("sum: the second argument must be either 1 or 2"); });
+    // end of input checks ---
+
     const int axis = along == 1 ? -2 : -1;
     return from_matrix(inf_matrix().sum(axis, true), sup_matrix().sum(axis, true));
 }

@@ -35,11 +35,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Capsule Capsule::convex_hull(const Capsule &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "convex_hull: the capsules differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(S.dim());
     });
+    // end of input checks ---
+
     // g is half the difference of the centers, as CORALean computes it, not c - (c + S.c) / 2
     const Tensor c = cc().add(S.cc()) / 2.0, g = cc().subtract(S.cc()) / 2.0;
     const Tensor reach = priv_norm(gc()).add(rc()), reach2 = priv_norm(S.gc()).add(S.rc());

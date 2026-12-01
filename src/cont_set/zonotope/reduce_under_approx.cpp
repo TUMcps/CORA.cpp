@@ -156,7 +156,7 @@ bool aux_unsupported(const std::string &method) {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::reduce_under_approx(const std::string &method, double order) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // a method of CORA, then one this port has; an order; a single zonotope
     CORA_CHECK(method == "yang" || method == "raghuraman" || method == "kochdumper" ||
                    method == "sum" || aux_unsupported(method),
@@ -195,6 +195,8 @@ Zonotope Zonotope::reduce_under_approx(const std::string &method, double order) 
         return "reduce_under_approx: the order " + format_number(order) +
                " leaves no generator for the sum";
     });
+    // end of input checks ---
+
     const auto [big, small] = aux_by_length(Z.generators().matrix_transpose(), kept);
     const Tensor merged = small.multiply(small.slice(-2, 0, 1).sign()).sum(-1, true);
     return Zonotope(Z.center(),

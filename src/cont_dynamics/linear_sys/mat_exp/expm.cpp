@@ -52,42 +52,49 @@ mat_exp::ExpmResult aux_dependent_series(const Interval &A, double r, int64_t ma
 // ===========================================  MAIN  =========================================== //
 
 mat_exp::ExpmResult mat_exp::expm(const Interval &A, int64_t max_order) {
-    detail::Entry entry;
-    if (entry.check()) mat_exp::check_square_order("expm", A, max_order);
+    detail::InputChecks checks; // ---
+    if (checks.on()) mat_exp::check_square_order("expm", A, max_order);
+    // end of input checks ---
+
     return aux_dependent_series(A, 1.0, max_order);
 }
 
 mat_exp::ExpmResult mat_exp::expm(const Interval &A, double r, int64_t max_order) {
-    detail::Entry entry;
-    if (entry.check()) mat_exp::check_square_order("expm", A, max_order);
+    detail::InputChecks checks; // ---
+    if (checks.on()) mat_exp::check_square_order("expm", A, max_order);
     // r divides the matrix
     CORA_CHECK(r != 0, Error::wrong_value,
                [] { return std::string("expm: the step must be nonzero, it divides the matrix"); });
+    // end of input checks ---
+
     return aux_dependent_series(A, r, max_order);
 }
 
 // the series continued from a power the caller has computed
 mat_exp::ExpmResult mat_exp::expm(const Interval &A, double, int64_t max_order,
                                   int64_t initial_order, const Interval &initial_power) {
-    detail::Entry entry;
-    if (entry.check())
+    detail::InputChecks checks; // ---
+    if (checks.on())
         mat_exp::check_continued_input("expm", A, max_order, initial_order, initial_power);
+    // end of input checks ---
+
     return priv_expm_continued(A, max_order, initial_order, initial_power);
 }
 
 void mat_exp::check_square_order(const std::string &name, const Interval &A, int64_t max_order) {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     CORA_CHECK(A.inf().size(-2) == A.inf().size(-1), Error::dimension_mismatch, [&] {
         return name + ": the matrix must be square, got the shape " + shape_text(A.inf().shape());
     });
     CORA_CHECK(max_order >= 0, Error::wrong_value, [&] {
         return name + ": the order must be nonnegative, got " + std::to_string(max_order);
     });
+    // end of input checks ---
 }
 
 void mat_exp::check_continued_input(const std::string &name, const Interval &A, int64_t max_order,
                                     int64_t initial_order, const Interval &initial_power) {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     // the matrix and the power it continues from are square and of one size
     CORA_CHECK(
         A.inf().size(-2) == A.inf().size(-1) && initial_power.inf().size(-2) == A.inf().size(-2) &&
@@ -98,6 +105,7 @@ void mat_exp::check_continued_input(const std::string &name, const Interval &A, 
         });
     CORA_CHECK(initial_order >= 0 && max_order >= 0, Error::wrong_value,
                [&] { return name + ": the orders must be nonnegative"; });
+    // end of input checks ---
 }
 
 } // namespace cora

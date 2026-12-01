@@ -61,7 +61,7 @@ int64_t aux_random_size(Rng &rng) {
 CORA_FROM_NUMBERS Interval Interval::generate_random_matrix(
     Rng &rng, std::optional<std::array<int64_t, 2>> dimension, const std::optional<Tensor> &center,
     const std::optional<Tensor> &max_radius) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(
         !dimension || (dimension->at(0) >= 1 && dimension->at(1) >= 1), Error::wrong_value, [] {
             return std::string("generate_random_matrix: the dimension needs rows, columns >= 1");
@@ -87,6 +87,8 @@ CORA_FROM_NUMBERS Interval Interval::generate_random_matrix(
                "got " +
                shape_text(c.shape()) + " and " + shape_text(r.shape());
     });
+    // end of input checks ---
+
     return from_center_delta(c, r);
 }
 

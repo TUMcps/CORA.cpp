@@ -38,7 +38,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Ellipsoid::volume() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     const Shape batch(std::vector<int64_t>(q_.shape().begin(), q_.shape().end() - 1));
     if (priv_is_empty(*this)) return q_.zeros_like(batch);
     const double n = static_cast<double>(dim());

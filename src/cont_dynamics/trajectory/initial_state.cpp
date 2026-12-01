@@ -36,9 +36,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Trajectory::initial_state() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(x_.has_value(), Error::empty_property,
                [] { return std::string("trajectory: the states x are not given"); });
+    // end of input checks ---
+
     return x_->slice(1, 0, 1).slice(2, 0, 1).reshape(Shape{M_, x_->shape()[3]});
 }
 

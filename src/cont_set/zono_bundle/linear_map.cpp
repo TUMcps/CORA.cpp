@@ -51,11 +51,13 @@ ZonoBundle aux_mapped(const std::vector<Zonotope> &members, const Tensor &M) {
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ZonoBundle::linear_map(const Tensor &M) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(M.ndim() >= 2 && M.shape().back() == dim(), Error::dimension_mismatch, [&] {
         return "linear_map: the matrix needs " + std::to_string(dim()) +
                " columns (the dimension of the set), got the shape " + shape_text(M.shape());
     });
+    // end of input checks ---
+
     return aux_mapped(Z_, M);
 }
 

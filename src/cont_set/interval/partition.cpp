@@ -57,7 +57,7 @@ std::pair<std::vector<double>, std::vector<double>> aux_fractions(int64_t splits
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Interval> Interval::partition(int64_t splits) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(splits >= 1, Error::wrong_value, [&] {
         return "partition: the number of splits must be positive, got " + std::to_string(splits);
     });
@@ -73,6 +73,8 @@ std::vector<Interval> Interval::partition(int64_t splits) const {
         });
         count *= splits;
     }
+    // end of input checks ---
+
     const auto [smaller, larger] = aux_fractions(splits);
     const Tensor width = sup_ - inf_;
     std::vector<Interval> pieces;

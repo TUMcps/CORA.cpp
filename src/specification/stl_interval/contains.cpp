@@ -32,16 +32,20 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool StlInterval::contains(double t, Tol tol) const {
-    detail::Entry entry;
-    const double tl = resolve_tol(entry, tol, "contains");
+    detail::InputChecks checks; // ---
+    const double tl = resolve_tol(checks, tol, "contains");
+    // end of input checks ---
+
     if (empty_) return false;
     return (lower_ < t && t < upper_) || (lc_ && within_tol(lower_, t, tl)) ||
            (rc_ && within_tol(upper_, t, tl));
 }
 
 bool StlInterval::contains(const StlInterval &S, Tol tol) const {
-    detail::Entry entry;
-    const double tl = resolve_tol(entry, tol, "contains");
+    detail::InputChecks checks; // ---
+    const double tl = resolve_tol(checks, tol, "contains");
+    // end of input checks ---
+
     if (empty_) return S.empty_;
     if (S.empty_) return true;
     const bool upper_included =

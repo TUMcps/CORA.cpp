@@ -45,7 +45,7 @@ namespace cora {
 // The Jacobian ------------------------------------------------------------------------------------
 
 Tensor NeuralNetwork::sensitivity(const Tensor &x) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(x.shape() == std::vector<int64_t>({input_dim()}), Error::dimension_mismatch, [&] {
         return "sensitivity: the point must be a vector (" + std::to_string(input_dim()) +
                "), got the shape " + shape_text(x.shape());
@@ -53,6 +53,8 @@ Tensor NeuralNetwork::sensitivity(const Tensor &x) const {
     CORA_CHECK(is_dense() && is_chain(), Error::not_supported, [] {
         return std::string("sensitivity: the layers must be a chain of matrices (Layer::dense)");
     });
+    // end of input checks ---
+
     // the forward pass: each layer's pre-activation z_k and the derivative of its activation there
     std::vector<Tensor> slopes;
     slopes.reserve(layers_.size());

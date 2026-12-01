@@ -37,7 +37,7 @@ NeuralNetwork::NeuralNetwork(std::vector<Layer> layers)
 
 NeuralNetwork::NeuralNetwork(std::vector<Layer> layers, std::vector<Activation> activations)
     : layers_(std::move(layers)), activations_(std::move(activations)) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // at least one layer, one activation each, and matching sizes
     CORA_CHECK(!layers_.empty(), Error::wrong_input_in_constructor,
                [] { return std::string("NeuralNetwork: give at least one layer"); });
@@ -130,6 +130,7 @@ NeuralNetwork::NeuralNetwork(std::vector<Layer> layers, std::vector<Activation> 
         CORA_CHECK(read[k], Error::wrong_input_in_constructor, [&] {
             return "NeuralNetwork: no later layer reads the output of layer " + std::to_string(k);
         });
+    // end of input checks ---
 }
 
 } // namespace cora

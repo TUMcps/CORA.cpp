@@ -32,21 +32,25 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::unite(const Interval &I2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(I2.dim() == dim(), Error::dimension_mismatch, [&] {
         return "unite: the intervals differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(I2.dim());
     });
+    // end of input checks ---
+
     // CORA's convHull_ ends in or: one code path
     return convex_hull(I2);
 }
 
 Interval Interval::unite(const Tensor &p) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(priv_fits_elements(p, *this), Error::dimension_mismatch, [&] {
         return "unite: the point must have the shape " + shape_text(elem_shape()) +
                " of the elements of the interval, got the shape " + shape_text(p.shape());
     });
+    // end of input checks ---
+
     return convex_hull(Interval(p, p, elem_rank_, {}));
 }
 

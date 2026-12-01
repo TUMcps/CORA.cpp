@@ -77,7 +77,7 @@ double aux_norm(const std::vector<double> &v) {
 // The reduction -----------------------------------------------------------------------------------
 
 Zonotope Zonotope::reduce_adaptive(double diag_percent) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(diag_percent >= 0 && diag_percent < 1e300, Error::wrong_value, [&] {
         return "reduce_adaptive: diag_percent must be nonnegative and finite, got " +
                std::to_string(diag_percent);
@@ -85,6 +85,8 @@ Zonotope Zonotope::reduce_adaptive(double diag_percent) const {
     CORA_CHECK(c_.ndim() == 1 && G_.ndim() == 2, Error::not_supported, [] {
         return std::string("reduce_adaptive: a batch of zonotopes is not supported");
     });
+    // end of input checks ---
+
     const int64_t n = dim(), h = nr_generators();
     // entry i of generator j is at j n + i (the generator rows)
     const std::vector<double> g = G_.data();

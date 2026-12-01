@@ -70,7 +70,7 @@ double aux_initial_spread(const Tensor &x) {
 Trajectory::Trajectory(std::optional<Tensor> u, std::optional<Tensor> x, std::optional<Tensor> y,
                        std::vector<double> t, std::optional<double> time_step, std::string name)
     : t_(std::move(t)), name_(std::move(name)) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(u || x || y, Error::wrong_input_in_constructor,
                [] { return std::string("trajectory: give at least one of u, x and y"); });
     if (u) u_ = aux_batched(*u, 3, "u");
@@ -104,7 +104,7 @@ Trajectory::Trajectory(std::optional<Tensor> u, std::optional<Tensor> x, std::op
     } else {
         time_step_ = time_step.value_or(0.0);
     }
-    if (!entry.check()) return;
+    if (!checks.on()) return;
     // CORA's checks of the formats
     CORA_CHECK(!u_ || (u_->shape()[1] == K_ || u_->shape()[1] == K_ - 1),
                Error::wrong_input_in_constructor,
@@ -130,6 +130,7 @@ Trajectory::Trajectory(std::optional<Tensor> u, std::optional<Tensor> x, std::op
     for (std::size_t i = 0; i < t_.size(); ++i)
         CORA_CHECK(t_[i] >= 0 && (i == 0 || t_[i] >= t_[i - 1]), Error::wrong_input_in_constructor,
                    [] { return std::string("trajectory: t must be nonnegative and increasing"); });
+    // end of input checks ---
 }
 
 } // namespace cora

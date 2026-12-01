@@ -32,11 +32,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor LevelSet::fun_han(const Tensor &x) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(is_vector(x, dim()), Error::dimension_mismatch, [&] {
         return "fun_han: the points must be (..., " + std::to_string(dim()) +
                "), one per row, got the shape " + shape_text(x.shape());
     });
+    // end of input checks ---
+
     // one tensor per state, all of one shape, then one entry per constraint
     std::vector<Tensor> state;
     state.reserve(std::size_t(dim()));
@@ -45,13 +47,15 @@ Tensor LevelSet::fun_han(const Tensor &x) const {
 }
 
 Interval LevelSet::fun_han(const Interval &I) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the bounds of the box as the ranges of the states
     CORA_CHECK(I.elem_rank() == 1 && I.inf().shape() == std::vector<int64_t>({dim()}),
                Error::dimension_mismatch, [&] {
                    return "fun_han: the box must be a single box of " + std::to_string(dim()) +
                           " states";
                });
+    // end of input checks ---
+
     // each state a range (1, 1), as the expressions take them
     const Tensor inf = I.inf().expand_dims(-1), sup = I.sup().expand_dims(-1);
     std::vector<Range> state;

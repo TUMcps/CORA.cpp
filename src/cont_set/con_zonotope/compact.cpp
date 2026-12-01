@@ -38,13 +38,15 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope ConZonotope::compact(const std::optional<std::string> &method_arg, Tol tol_arg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const std::string method = method_arg.value_or("zeros");
-    static_cast<void>(resolve_tol(entry, tol_arg, c_.dtype(), "compact"));
+    static_cast<void>(resolve_tol(checks, tol_arg, c_.dtype(), "compact"));
     CORA_CHECK(
         method == "zeros" || method == "all" || method == "aligned", Error::wrong_value, [&] {
             return "compact: the method must be 'zeros', 'all' or 'aligned', got '" + method + "'";
         });
+    // end of input checks ---
+
     // 'all' is 'zeros' in CORA
     if (method == "aligned") return *this;
     return priv_compact(*this);

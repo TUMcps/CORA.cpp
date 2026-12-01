@@ -81,48 +81,55 @@ ConZonotope aux_product(const ConZonotope &cz1, const ConZonotope &cz2) {
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope ConZonotope::cart_prod(const ConZonotope &S) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, S);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(*this, S));
+    // end of input checks ---
+
     return aux_product(*this, S);
 }
 
 ConZonotope ConZonotope::cart_prod(const Zonotope &Z) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const ConZonotope S(Z);
-    const detail::Refusal refusal = aux_refusal(*this, S);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    CORA_CHECK_REFUSAL(aux_refusal(*this, S));
+    // end of input checks ---
+
     return aux_product(*this, S);
 }
 
 ConZonotope ConZonotope::cart_prod(const Interval &I) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const ConZonotope S(I);
-    const detail::Refusal refusal = aux_refusal(*this, S);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    CORA_CHECK_REFUSAL(aux_refusal(*this, S));
+    // end of input checks ---
+
     return aux_product(*this, S);
 }
 
 // the point is refused before the product is formed
 ConZonotope ConZonotope::cart_prod(const Tensor &p) const {
     // the refusal of a point and of the dimensions comes before the product
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     detail::Refusal refusal = aux_point_refusal(p);
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
     // a point has no generators
     const ConZonotope S = aux_point(p);
     refusal = aux_refusal(*this, S);
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // end of input checks ---
+
     return aux_product(*this, S);
 }
 
 ConZonotope ConZonotope::cart_prod(const Tensor &p, const ConZonotope &cz) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     detail::Refusal refusal = aux_point_refusal(p);
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
     const ConZonotope S = aux_point(p);
     refusal = aux_refusal(S, cz);
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // end of input checks ---
+
     return aux_product(S, cz);
 }
 

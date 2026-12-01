@@ -42,19 +42,22 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Ellipsoid Ellipsoid::mink_diff(const Tensor &v) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(v.defined() && is_vector(v, dim()), Error::dimension_mismatch, [&] {
         return "mink_diff: the vector must be (..., " + std::to_string(dim()) +
                "), got the shape " + (v.defined() ? shape_text(v.shape()) : "()");
     });
+    // end of input checks ---
+
     if (priv_is_empty(*this)) return *this;
     return {q_ - v, Q_, tol_};
 }
 
 Ellipsoid Ellipsoid::mink_diff(const Ellipsoid &S2) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = priv_pair_refusal(*this, S2, "mink_diff");
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(priv_pair_refusal(*this, S2, "mink_diff"));
+    // end of input checks ---
+
     const double tol = std::min(tol_, S2.tol_);
     const int64_t rank1 = static_cast<int64_t>(priv_rank(Q_, tol_).item()),
                   rank2 = static_cast<int64_t>(priv_rank(S2.Q_, S2.tol_).item());

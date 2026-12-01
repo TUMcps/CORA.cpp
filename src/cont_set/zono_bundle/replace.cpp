@@ -31,14 +31,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ZonoBundle::replace(int64_t index, const Zonotope &Z) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(index >= 0 && index < parallel_sets(), Error::wrong_value, [&] {
         return "replace: the index " + std::to_string(index) + " is not in [0, " +
                std::to_string(parallel_sets()) + ")";
     });
-    const detail::Refusal refusal =
-        priv_operand_refusal(*this, Z.dim(), Z.center().expand_dims(-1), "replace");
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    CORA_CHECK_REFUSAL(priv_operand_refusal(*this, Z.dim(), Z.center().expand_dims(-1), "replace"));
+    // end of input checks ---
+
     std::vector<Zonotope> members = Z_;
     members[std::size_t(index)] = Z;
     return ZonoBundle(std::move(members));

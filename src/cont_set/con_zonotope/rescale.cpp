@@ -149,7 +149,7 @@ bool aux_iterate(const std::vector<double> &M, int64_t p, int64_t m, std::vector
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope ConZonotope::rescale(const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(method == "exact" || method == "iter", Error::wrong_value, [&] {
         return "rescale: the method must be 'exact' or 'iter', got '" + method + "'";
     });
@@ -162,6 +162,7 @@ ConZonotope ConZonotope::rescale(const std::string &method) const {
                [] { return std::string("rescale: the set is empty"); });
     CORA_CHECK(A().numel() != 0, Error::special_error,
                [] { return std::string("rescale: no constraints left!"); });
+    // end of input checks ---
 
     // Rescaling -----------------------------------------------------------------------------------
     // the ranges of the factors, of a set whose generators and constraints may be permuted

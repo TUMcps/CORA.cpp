@@ -39,12 +39,14 @@ namespace cora {
 
 ConstantSolution LinearSys::particular_solution_constant(const Zonotope &U, double time_step,
                                                          int taylor_terms) const {
-    detail::Entry entry;
-    if (entry.check()) validate_step("particular_solution_constant", U, time_step, taylor_terms);
+    detail::InputChecks checks; // ---
+    if (checks.on()) validate_step("particular_solution_constant", U, time_step, taylor_terms);
     CORA_CHECK(A().ndim() == 2, Error::not_supported, [] {
         return std::string("particular_solution_constant: it supports a single system, not a "
                            "batch of matrices A");
     });
+    // end of input checks ---
+
     TaylorLinSys taylor(A());
     BlockConstant P =
         priv_particular_constant(*this, taylor, priv_one_block(dim()), U, time_step, taylor_terms);

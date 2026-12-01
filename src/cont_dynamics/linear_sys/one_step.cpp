@@ -40,8 +40,8 @@ namespace cora {
 
 OneStep LinearSys::one_step(const Zonotope &X, const Zonotope &U, const Tensor &u, double time_step,
                             int taylor_terms) const {
-    detail::Entry entry;
-    if (entry.check()) validate_step("one_step", X, time_step, taylor_terms);
+    detail::InputChecks checks; // ---
+    if (checks.on()) validate_step("one_step", X, time_step, taylor_terms);
     // the input set and the constant input live in the state space
     CORA_CHECK(U.dim() == dim() && u.shape() == std::vector<int64_t>({dim()}),
                Error::dimension_mismatch, [&] {
@@ -52,6 +52,8 @@ OneStep LinearSys::one_step(const Zonotope &X, const Zonotope &U, const Tensor &
     CORA_CHECK(A().ndim() == 2, Error::not_supported, [] {
         return std::string("one_step: it supports a single system, not a batch of matrices A");
     });
+    // end of input checks ---
+
     // the powers of A are shared by the solutions; the constant input is a point set
     TaylorLinSys taylor(A());
     const Zonotope point(u, u.zeros_like({0, dim()}));

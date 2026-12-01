@@ -106,40 +106,46 @@ Polytope aux_product(const Polytope &P1, const Polytope &P2) {
 // With a polytope ---------------------------------------------------------------------------------
 
 Polytope Polytope::cart_prod(const Polytope &P2) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, P2);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(*this, P2));
+    // end of input checks ---
+
     return aux_product(*this, P2);
 }
 
 Polytope Polytope::cart_prod(const Interval &I) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // a box is the polytope of its bounds
     const Polytope P2 = priv_polytope_of_interval(I);
-    const detail::Refusal refusal = aux_refusal(*this, P2);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    CORA_CHECK_REFUSAL(aux_refusal(*this, P2));
+    // end of input checks ---
+
     return aux_product(*this, P2);
 }
 
 // With a point ------------------------------------------------------------------------------------
 
 Polytope Polytope::cart_prod(const Tensor &p) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     detail::Refusal refusal = aux_point_refusal(p);
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
     const Polytope P2 = aux_point(p);
     refusal = aux_refusal(*this, P2);
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // end of input checks ---
+
     return aux_product(*this, P2);
 }
 
 Polytope Polytope::cart_prod(const Tensor &p, const Polytope &P) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     detail::Refusal refusal = aux_point_refusal(p);
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
     const Polytope P1 = aux_point(p);
     refusal = aux_refusal(P1, P);
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // end of input checks ---
+
     return aux_product(P1, P);
 }
 

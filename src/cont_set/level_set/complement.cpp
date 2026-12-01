@@ -33,11 +33,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 LevelSet LevelSet::complement() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(num_equations() == 1 && ops_.front() != CompOp::eq, Error::not_supported, [] {
         return std::string("complement: only a single constraint with '<' or '<=' has a "
                            "complement");
     });
+    // end of input checks ---
+
     // the sign of f flips and the strictness swaps
     return {-eq_.front(), dim(), ops_.front() == CompOp::le ? CompOp::lt : CompOp::le};
 }

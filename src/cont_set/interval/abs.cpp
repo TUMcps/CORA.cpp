@@ -30,7 +30,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::abs() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     return with(inf_.maximum(-sup_).maximum(0.0), (-inf_).maximum(sup_));
 }
 

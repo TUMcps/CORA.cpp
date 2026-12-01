@@ -30,8 +30,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::atanh() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     priv_check_domain("atanh", *this, -1, 1);
+    // end of input checks ---
+
     return with(inf_.atanh(), sup_.atanh());
 }
 

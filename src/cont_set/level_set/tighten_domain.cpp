@@ -300,7 +300,7 @@ class Contractor {
 // The checks and the contraction ------------------------------------------------------------------
 
 std::optional<Interval> LevelSet::tighten_domain(const Interval &I, const std::string &type) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(type == "forwardBackward" || type == "split" || type == "taylor" || type == "linear",
                Error::wrong_value, [&] {
                    return "tighten_domain: the type must be forwardBackward, split, taylor or "
@@ -319,6 +319,8 @@ std::optional<Interval> LevelSet::tighten_domain(const Interval &I, const std::s
                    return "tighten_domain: the box must be a single nonempty box of " +
                           std::to_string(dim()) + " states";
                });
+    // end of input checks ---
+
     // the box as host intervals
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
     std::vector<Iv> box;

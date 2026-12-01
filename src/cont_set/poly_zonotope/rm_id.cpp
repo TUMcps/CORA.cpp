@@ -36,11 +36,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::rm_id(const std::vector<int64_t> &ids) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(
         std::all_of(ids.begin(), ids.end(), [&](int64_t v) { return priv_find_id(id_, v) >= 0; }),
         Error::wrong_value,
         [] { return std::string("rm_id: ids must only contain identifiers of the set"); });
+    // end of input checks ---
+
     std::vector<std::size_t> keep;
     for (std::size_t i = 0; i < id_.size(); ++i)
         if (std::find(ids.begin(), ids.end(), id_[i]) == ids.end()) keep.push_back(i);

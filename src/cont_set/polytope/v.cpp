@@ -33,11 +33,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 const Tensor &Polytope::V() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(is_v_rep(), Error::special_error, [] {
         return std::string("The vertex representation is not available. "
                            "Call the function 'vertices'.");
     });
+    // end of input checks ---
+
     return V_;
 }
 

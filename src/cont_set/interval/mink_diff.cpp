@@ -60,25 +60,29 @@ Interval aux_box_or_empty(const Interval &I, const Tensor &lower, const Tensor &
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::mink_diff(const Interval &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "mink_diff: the intervals differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(S.dim());
     });
+    // end of input checks ---
+
     return aux_box_or_empty(*this, inf_ - S.inf(), sup_ - S.sup());
 }
 
 Interval Interval::mink_diff(const Tensor &p) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(elem_rank_ == 1 && is_vector(p, dim()), Error::dimension_mismatch, [&] {
         return "mink_diff: the point must be a vector of the dimension " + std::to_string(dim()) +
                " of the interval, got the shape " + shape_text(p.shape());
     });
+    // end of input checks ---
+
     return minus(p);
 }
 
 Interval Interval::mink_diff(const ContSet &S, const std::optional<std::string> &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // CORA raises for these as for the other operands
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "mink_diff: the sets differ in dimension, " + std::to_string(dim()) + " and " +
@@ -90,6 +94,8 @@ Interval Interval::mink_diff(const ContSet &S, const std::optional<std::string> 
     // there is no exact algorithm for a set that is no box
     CORA_CHECK(!method || *method != "exact", Error::no_exact_alg,
                [&] { return "mink_diff: there is no exact algorithm for a " + S.class_name(); });
+    // end of input checks ---
+
     // the support function of S along +-e_i bounds coordinate i of the difference
     const Tensor axes = inf_.eye_like(dim());
     std::vector<Tensor> up, down;

@@ -36,7 +36,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Polytope> Polytope::set_difference(const Polytope &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "set_difference: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(S.dim());
@@ -53,6 +53,8 @@ std::vector<Polytope> Polytope::set_difference(const Polytope &S) const {
         return std::string("set_difference: only full-dimensional operands are supported (CORA's "
                            "lower-dimensional branches are not ported)");
     });
+    // end of input checks ---
+
     const Constraints C1 = P1.constraints(), C2 = P2.constraints();
     std::vector<Polytope> pieces;
     // piece i: beyond row i of S, inside rows 0..i-1 of S and the rows of P

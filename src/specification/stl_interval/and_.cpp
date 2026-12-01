@@ -31,7 +31,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 StlInterval StlInterval::and_(const StlInterval &other) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     if (empty_ || other.empty_) return {};
     const double lb = std::max(lower_, other.lower_);
     const double ub = std::min(upper_, other.upper_);

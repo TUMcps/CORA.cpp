@@ -37,7 +37,7 @@ namespace cora {
 
 void NonlinearSys::validate_vectors(const char *op, const Tensor &x,
                                     const std::optional<Tensor> &u) const {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     // the point and the input are vectors
     CORA_CHECK(x.defined() && x.shape() == std::vector<int64_t>({n_}), Error::dimension_mismatch,
                [&] {
@@ -50,6 +50,7 @@ void NonlinearSys::validate_vectors(const char *op, const Tensor &x,
                    return std::string(op) + ": the input must be a vector (" + std::to_string(m_) +
                           ")";
                });
+    // end of input checks ---
 }
 
 } // namespace cora

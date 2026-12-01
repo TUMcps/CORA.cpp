@@ -34,9 +34,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::linear_combination(const ConPolyZono &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch,
                [] { return std::string("linear_combination: the sets differ in dimension"); });
+    // end of input checks ---
+
     return {poly_.linear_combination(S.poly_), cons_.cart_prod(S.cons_).pad_vars(1)};
 }
 

@@ -33,11 +33,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::pair<Zonotope, Zonotope> Zonotope::split_longest_gen() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(G_.ndim() == 2, Error::not_supported, [] {
         return std::string("split_longest_gen: a generator per zonotope: it supports a single "
                            "zonotope, not a batch");
     });
+    // end of input checks ---
+
     if (nr_generators() == 0) return {*this, *this};
     const Tensor length = G_.detach().square().sum(-1); // the choice carries no gradient
 

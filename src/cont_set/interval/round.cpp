@@ -35,13 +35,15 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::round(int64_t digits, const std::string &type) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(digits >= 0, Error::wrong_value, [&] {
         return "round: the number of digits must be nonnegative, got " + std::to_string(digits);
     });
     CORA_CHECK(type == "decimals" || type == "significant", Error::wrong_value, [&] {
         return "round: the type must be 'decimals' or 'significant', got '" + type + "'";
     });
+    // end of input checks ---
+
     if (type == "significant")
         CORA_FAIL(Error::not_supported, "round: the type 'significant' is not supported");
     if (digits == 0) return with(inf_.round(), sup_.round());

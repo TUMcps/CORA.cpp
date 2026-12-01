@@ -42,10 +42,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool ConZonotope::representsa(const std::string &type, Tol tol_arg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(priv_is_set_type(type), Error::wrong_value,
                [&] { return "representsa: '" + type + "' is not a type of set that CORA knows"; });
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "representsa");
+    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "representsa");
     CORA_CHECK(c_.ndim() == 1, Error::not_supported,
                [] { return std::string("representsa: it supports a single set, not a batch"); });
     CORA_CHECK(type != "conHyperplane" && type != "capsule" && type != "ellipsoid" &&
@@ -54,6 +54,8 @@ bool ConZonotope::representsa(const std::string &type, Tol tol_arg) const {
                    return "representsa: the comparison of a constrained zonotope with '" + type +
                           "' is not supported";
                });
+    // end of input checks ---
+
     if (type == "halfspace" || type == "probZonotope" || type == "fullspace") return false;
     if (type == "emptySet") return priv_is_empty(priv_host_con_zonotope(*this));
     if (type == "origin" || type == "point") return interval().representsa(type, tol);

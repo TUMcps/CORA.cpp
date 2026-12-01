@@ -35,7 +35,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Ellipsoid::distance(const Tensor &p) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(p.defined() && is_vector(p, dim()), Error::dimension_mismatch, [&] {
         return "distance: the points must be (..., " + std::to_string(dim()) +
                "), one per row, got the shape " + (p.defined() ? shape_text(p.shape()) : "()");
@@ -44,6 +44,8 @@ Tensor Ellipsoid::distance(const Tensor &p) const {
                [] { return std::string("distance: the ellipsoid is empty"); });
     CORA_CHECK(Q_.ndim() == 2, Error::not_supported,
                [] { return std::string("distance: it supports a single ellipsoid, not a batch"); });
+    // end of input checks ---
+
     // in the basis of Q, the squared deviations weigh 1 / s_i, or 1 / tol where s_i counts as 0
     const std::array<Tensor, 3> usv = Q_.svd();
     const Tensor &s = usv[1];

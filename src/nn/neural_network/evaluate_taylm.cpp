@@ -104,7 +104,7 @@ Taylm aux_neuron(Activation activation, const Taylm &x, int order, const NnOptio
 
 std::vector<Taylm> NeuralNetwork::evaluate_taylm(const std::vector<Taylm> &x,
                                                  const NnOptions &options) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(int64_t(x.size()) == input_dim(), Error::dimension_mismatch, [&] {
         return "evaluate_taylm: " + std::to_string(x.size()) + " models, the network takes " +
                std::to_string(input_dim());
@@ -116,6 +116,8 @@ std::vector<Taylm> NeuralNetwork::evaluate_taylm(const std::vector<Taylm> &x,
         CORA_CHECK(t.num_vars() == x[0].num_vars(), Error::dimension_mismatch, [] {
             return std::string("evaluate_taylm: the models must be over the same variables");
         });
+    // end of input checks ---
+
     // the layers in turn: the map, then the activation of each neuron
     std::vector<Taylm> h = x;
     for (std::size_t k = 0; k < layers_.size(); ++k) {

@@ -33,10 +33,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor mat_exp::expm_norm_infinity(const Interval &A, double t) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(t >= 0, Error::wrong_value, [&] {
         return "expm_norm_infinity: the time must be nonnegative, got " + std::to_string(t);
     });
+    // end of input checks ---
+
     const Tensor C = A.center(), S = A.half_width();
     const Tensor norm_c = C.matrix_norm(Tensor::Norm::inf);
     const Tensor norm_s = S.matrix_norm(Tensor::Norm::inf);

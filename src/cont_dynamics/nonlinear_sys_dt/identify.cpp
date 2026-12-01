@@ -51,8 +51,8 @@ NonlinearSysDT NonlinearSysDT::identify(const Trajectory &trajectories,
                                         const alg::NonlinearIdentify &alg,
                                         const IdentifyBasis &basis,
                                         std::optional<double> time_step) {
-    detail::Entry entry;
-    if (entry.check()) {
+    detail::InputChecks checks; // ---
+    if (checks.on()) {
         std::visit([](const auto &a) { a.validate(); }, alg);
         basis.validate();
     }
@@ -60,6 +60,8 @@ NonlinearSysDT NonlinearSysDT::identify(const Trajectory &trajectories,
                [] { return std::string("identify: time_step must be positive"); });
     CORA_CHECK(trajectories.x() && trajectories.num_steps() >= 2, Error::wrong_value,
                [] { return std::string("identify: needs states at two or more time points"); });
+    // end of input checks ---
+
     // the data points of the resampled trajectories against the next states
     const Trajectory T = trajectories.uniform_time_step(time_step);
     const PrivData data = priv_data(T, false);

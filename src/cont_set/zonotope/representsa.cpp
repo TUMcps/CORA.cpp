@@ -57,11 +57,11 @@ bool aux_all(const Tensor &mask) { return mask.numel() == 0 || mask.min().item()
 // ===========================================  MAIN  =========================================== //
 
 bool Zonotope::representsa(const std::string &type, Tol tol_arg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(std::find(std::begin(kTypes), std::end(kTypes), type) != std::end(kTypes),
                Error::wrong_value,
                [&] { return "representsa: '" + type + "' is not a type of set that CORA knows"; });
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "representsa");
+    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "representsa");
     // a matrix zonotope as the zonotope of its stacked matrices (CORA's matZonotope.representsa)
     if (elem_rank_ == 2) {
         CORA_CHECK(c_.ndim() == 2, Error::not_supported,
@@ -76,6 +76,8 @@ bool Zonotope::representsa(const std::string &type, Tol tol_arg) const {
                    return "representsa: the comparison of a zonotope with '" + type +
                           "' is not supported";
                });
+    // end of input checks ---
+
     // CORA judges the zonotope without its zero generators
     const Zonotope Z = compact("zeros", machine_eps(c_.dtype()));
     const int64_t n = Z.dim(), gens = Z.nr_generators();

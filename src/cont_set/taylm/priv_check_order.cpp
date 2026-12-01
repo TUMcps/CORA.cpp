@@ -31,11 +31,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 void priv_check_order(int max_order, const char *operation) {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     CORA_CHECK(max_order >= 1, Error::wrong_value, [&] {
         return std::string(operation) + ": max_order must be at least 1, got " +
                std::to_string(max_order);
     });
+    // end of input checks ---
 }
 
 } // namespace cora

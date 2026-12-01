@@ -89,7 +89,7 @@ Tensor aux_nonzero_rows(const Tensor &GI) {
 
 PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Exponents E, std::vector<int64_t> id)
     : ContSet(kClassId), c_(std::move(c)), GI_(std::move(GI)), id_(std::move(id)) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the tensors, then the shapes of the center and of both generator matrices
     CORA_CHECK(c_.defined() && G.defined() && GI_.defined(), Error::wrong_input_in_constructor, [] {
         return std::string("PolyZonotope: the center and the generators must be tensors");
@@ -120,6 +120,8 @@ PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Exponents E, std::vect
                    Error::wrong_input_in_constructor,
                    [] { return std::string("PolyZonotope: the exponents must be nonnegative"); });
     }
+    // end of input checks ---
+
     // equal exponents add, zero generators go
     MergedColumns merged = priv_merge_columns(G, E);
     G_ = std::move(merged.G);

@@ -33,9 +33,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::cart_prod(const Zonotope &Z) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(Z.center().ndim() == 1, Error::dimension_mismatch,
                [] { return std::string("cart_prod: the zonotope must be a single set"); });
+    // end of input checks ---
+
     const int64_t n = dim(), n2 = Z.dim(), q = GI_.shape()[0], q2 = Z.nr_generators();
     // zeros after the dependent generators; the independent ones on the block diagonal
     const Tensor G = Tensor::concat({G_, G_.zeros_like({G_.shape()[0], n2})}, -1);

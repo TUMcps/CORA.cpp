@@ -33,7 +33,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Polygon::is_convex() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     const std::vector<Piece> hosts = priv_hosts(*this);
     if (hosts.empty()) return true;
     for (const Piece &p : hosts) {

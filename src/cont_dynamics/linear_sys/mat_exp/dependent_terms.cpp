@@ -62,11 +62,13 @@ std::pair<Tensor, Tensor> aux_quadratic_range(const Tensor &a, const Tensor &b, 
 // ===========================================  MAIN  =========================================== //
 
 std::pair<Interval, Interval> mat_exp::dependent_terms(const Interval &A, double r) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(A.inf().size(-2) == A.inf().size(-1), Error::dimension_mismatch, [&] {
         return "dependent_terms: the matrix must be square, got the shape " +
                shape_text(A.inf().shape());
     });
+    // end of input checks ---
+
     const Tensor &lo = A.inf(), &hi = A.sup();
     const Tensor scalar_r = lo.full_like({1, 1}, r);
     const Tensor half_r_squared = lo.full_like({1, 1}, 0.5 * (r * r));

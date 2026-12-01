@@ -49,10 +49,12 @@ namespace cora {
 
 ConformResult NonlinearARX::conform(const Trajectory &test_suite, const DiscreteProblem &problem,
                                     const alg::Conform &alg) const {
-    detail::Entry entry;
-    if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);
+    detail::InputChecks checks; // ---
+    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
     CORA_CHECK(problem.t_final >= 0, Error::wrong_value,
                [] { return std::string("conform: t_final must be >= 0 (0: the whole suite)"); });
+    // end of input checks ---
+
     const int64_t p = order(), q = output_dim(), m = input_dim();
     // the backend of the data (a suite without outputs is refused below)
     const Tensor like = test_suite.y() ? *test_suite.y() : Tensor();

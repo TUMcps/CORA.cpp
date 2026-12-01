@@ -70,11 +70,13 @@ Exponents aux_with_row(const Exponents &E, int value, std::size_t count) {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::enclose(const PolyZonotope &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "enclose: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(S.dim());
     });
+    // end of input checks ---
+
     const int64_t new_id =
         (id_.empty() && S.id_.empty())
             ? 1

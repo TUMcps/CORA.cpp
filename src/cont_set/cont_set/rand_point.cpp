@@ -33,11 +33,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor ContSet::rand_point(int64_t N, Rng &rng) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(N >= 0, Error::wrong_value, [&] {
         return "rand_point: the number of points must be nonnegative, got " + std::to_string(N);
     });
-    entry.release();
+    checks.hand_over();
+    // end of input checks ---
+
     return rand_point_impl(N, rng);
 }
 

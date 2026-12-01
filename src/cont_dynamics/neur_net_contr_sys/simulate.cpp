@@ -55,7 +55,7 @@ std::vector<double> aux_grid(double t0, double t1, double h) {
 
 ClosedLoopTrajectories NeurNetContrSys::simulate(const Tensor &x0, const std::optional<Tensor> &u,
                                                  double t_final, double time_step) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the start points, the horizon and the external input
     const int64_t n_ext = num_external_inputs();
     CORA_CHECK(x0.defined() && x0.shape().size() == 2 && x0.shape()[1] == dim(),
@@ -76,6 +76,8 @@ ClosedLoopTrajectories NeurNetContrSys::simulate(const Tensor &x0, const std::op
             return "simulate: the external input must be rows (N, " + std::to_string(n_ext) +
                    ") or one vector, exactly when the system " + "has external inputs";
         });
+    // end of input checks ---
+
     // the runs: the output of a period is held, and the period is cut to the sampling
     const int64_t N = x0.shape()[0];
     ClosedLoopTrajectories out;

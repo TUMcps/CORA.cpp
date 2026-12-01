@@ -33,8 +33,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Mask Interval::is_full_dim(Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, inf_.dtype(), "is_full_dim");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, inf_.dtype(), "is_full_dim");
+    // end of input checks ---
+
     const Tensor r = half_width();
     // no radius within tol of zero, and not empty
     const Tensor wide = r.ones_like() - within_tol(r, r.zeros_like(), tol);

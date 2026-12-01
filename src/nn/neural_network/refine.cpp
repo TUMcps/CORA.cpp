@@ -77,7 +77,9 @@ struct Candidate {
 // RefinableLayers ---------------------------------------------------------------------------------
 
 std::vector<int64_t> NeuralNetwork::refinable_layers() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     // the layers with a nonlinear activation
     std::vector<int64_t> out;
     for (std::size_t k = 0; k < activations_.size(); ++k)
@@ -89,7 +91,9 @@ std::vector<int64_t> NeuralNetwork::refinable_layers() const {
 
 std::vector<std::vector<int>>
 NeuralNetwork::order_pattern(const std::vector<std::vector<int>> &orders) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     // the orders of each refinable layer's neurons
     std::vector<std::vector<int>> out;
     for (const int64_t k : refinable_layers())
@@ -105,10 +109,12 @@ std::vector<std::vector<int>>
 NeuralNetwork::refine(const std::vector<std::vector<int>> &orders,
                       const std::vector<std::vector<double>> &heuristic,
                       const RefineOptions &options) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(options.max_order >= 1, Error::wrong_value, [&] {
         return "refine: max_order must be at least 1, got " + std::to_string(options.max_order);
     });
+    // end of input checks ---
+
     // the orders of every neuron, and the heuristic of the refinable layers
     std::vector<std::vector<int>> out;
     out.reserve(layers_.size());

@@ -132,7 +132,7 @@ Bools aux_recursive(const Stl &phi, const StlTrace &tr) {
 // ===========================================  MAIN  =========================================== //
 
 bool Stl::model_check_trace(const Tensor &x, const std::vector<double> &t) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const StlTrace tr = priv_trace(*this, x, t, "model_check_trace");
     // only uniformly sampled traces
     if (tr.m >= 2) {
@@ -145,6 +145,8 @@ bool Stl::model_check_trace(const Tensor &x, const std::vector<double> &t) const
             return std::string("model_check_trace: only uniformly sampled traces are supported");
         });
     }
+    // end of input checks ---
+
     return aux_recursive(*this, tr)[0] != 0;
 }
 

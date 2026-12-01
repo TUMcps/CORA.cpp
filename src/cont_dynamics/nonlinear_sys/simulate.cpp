@@ -52,7 +52,7 @@ Tensor aux_runge_kutta(const Slope &f, const Tensor &x, double h) {
 
 std::vector<Tensor> NonlinearSys::simulate(const SimulationProblem &problem,
                                            const alg::NonlinearSimulate &alg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // rows of start points, an input of the inputs, a positive horizon
     const Tensor &points = problem.initial_state;
     CORA_CHECK(points.defined() && points.shape().size() == 2 && points.shape()[1] == n_,
@@ -82,7 +82,9 @@ std::vector<Tensor> NonlinearSys::simulate(const SimulationProblem &problem,
                std::to_string(problem.t_final);
     });
     // the options, then every step
-    if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);
+    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
+    // end of input checks ---
+
     // every step of time_step in substeps no longer than max_step
     const alg::RungeKutta4 &options = std::get<alg::RungeKutta4>(alg);
     const double time_step = options.time_step;

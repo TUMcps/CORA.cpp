@@ -33,12 +33,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::from_interval_matrix(const Interval &A) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // an empty interval has no members, a matrix zonotope always has its center
     CORA_CHECK(!A.is_empty(), Error::not_supported, [&] {
         return "from_interval_matrix: the empty interval of the shape " +
                shape_text(A.inf().shape()) + " has no matrix zonotope";
     });
+    // end of input checks ---
+
     // the radius is the larger distance from the center to a bound, as the center absorbs rounding
     const Tensor C = A.center();
     const Tensor r = (A.inf() - C).abs().maximum((A.sup() - C).abs());

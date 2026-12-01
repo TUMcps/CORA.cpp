@@ -43,11 +43,13 @@ double aux_absolute(double a) { return a <= -a ? -a : a; }
 // ===========================================  MAIN  =========================================== //
 
 double SparseMatrix::quad_bound_up() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(rows_ == cols_, Error::dimension_mismatch, [&] {
         return "SparseMatrix::quad_bound_up: a square matrix is needed, got " +
                std::to_string(rows_) + " x " + std::to_string(cols_);
     });
+    // end of input checks ---
+
     const SparseMatrix T = transpose();
     double bound = 0.0;
     for (int64_t i = rows_; i-- > 0;) {

@@ -40,7 +40,7 @@ namespace cora {
 
 std::pair<Zonotope, Tensor> Zonotope::enclose_many(const std::vector<Zonotope> &Zs,
                                                    const Tensor &direction) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!Zs.empty(), Error::wrong_value,
                [] { return std::string("enclose_many: at least one zonotope is needed"); });
     const int64_t n = Zs.front().dim();
@@ -58,6 +58,7 @@ std::pair<Zonotope, Tensor> Zonotope::enclose_many(const std::vector<Zonotope> &
     const Tensor length = column.vector_norm(Tensor::Norm::two, -2, true);
     CORA_CHECK(length.detach().item() > 0, Error::wrong_value,
                [] { return std::string("enclose_many: the direction must not be zero"); });
+    // end of input checks ---
 
     // the frame: the direction, then the standard axes by growing alignment, without the last
     const Tensor new_gen = column.divide(length);

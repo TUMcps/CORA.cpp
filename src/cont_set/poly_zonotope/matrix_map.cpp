@@ -58,7 +58,7 @@ Tensor aux_products(const Tensor &A, const Tensor &B, int64_t n, int64_t k, int6
 
 PolyZonotope PolyZonotope::matrix_map(const PolyZonotope &S, int64_t n, int64_t k,
                                       int64_t m) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n >= 0 && k >= 0 && m >= 0 && dim() == n * k, Error::wrong_value, [&] {
         return "matrix_map: the dimension of the first set must be n * k = " +
                std::to_string(n * k) + ", it is " + std::to_string(dim());
@@ -67,6 +67,8 @@ PolyZonotope PolyZonotope::matrix_map(const PolyZonotope &S, int64_t n, int64_t 
         return "matrix_map: the dimension of the second set must be k * m = " +
                std::to_string(k * m) + ", it is " + std::to_string(S.dim());
     });
+    // end of input checks ---
+
     // both exponent matrices over the union of the identifiers
     const MergedIds ids = priv_merge_ids(id_, S.id_);
     const Exponents E1 = priv_extended_exponents(

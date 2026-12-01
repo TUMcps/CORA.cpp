@@ -31,12 +31,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS ZonoBundle ZonoBundle::empty(int64_t n) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n >= 1, Error::wrong_value, [&] {
         return "empty: the dimension must be at least 1 (two disjoint points need a coordinate), "
                "got " +
                std::to_string(n);
     });
+    // end of input checks ---
+
     std::vector<double> axis(std::size_t(n), 0.0);
     axis[0] = 1.0;
     const Tensor no_generators = Tensor::zeros({n, 0});

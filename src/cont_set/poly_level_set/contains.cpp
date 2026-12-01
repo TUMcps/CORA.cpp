@@ -36,9 +36,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool PolyLevelSet::contains(const Tensor &x, Tol tol) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the box [-1, 1]^p, then the rows
-    const double t = resolve_tol(entry, tol, x.dtype(), "contains");
+    const double t = resolve_tol(checks, tol, x.dtype(), "contains");
+    // end of input checks ---
+
     if (x.numel() > 0 && x.abs().max().item() > 1.0 + t) return false;
     return num_rows() == 0 || level_set().contains(x, tol);
 }

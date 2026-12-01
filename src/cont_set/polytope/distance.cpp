@@ -56,13 +56,14 @@ detail::Refusal aux_refusal(const Polytope &P) {
 // ===========================================  MAIN  =========================================== //
 
 double Polytope::distance(const Polytope &S) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(*this));
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "distance: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(S.dim());
     });
+    // end of input checks ---
+
     if (priv_polytope_is_empty(*this) || priv_polytope_is_empty(S)) return kInf;
     if (is_intersecting(S, "exact", numerics::kPolytopeDistance)) return 0.0;
     // the origin against {x - y | x in P, y in S}
@@ -73,14 +74,15 @@ double Polytope::distance(const Polytope &S) const {
 }
 
 Tensor Polytope::distance(const Tensor &points) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(*this));
     CORA_CHECK(points.defined() && is_vector(points, dim()), Error::dimension_mismatch, [&] {
         return "distance: the points must be (..., " + std::to_string(dim()) +
                "), one per row, got the shape " +
                shape_text(points.defined() ? points.shape() : Shape{});
     });
+    // end of input checks ---
+
     // zero for a point in the set, else the least-distance program; none for the empty set
     const Tensor &like = is_h_rep() ? A_ : V_;
     const std::vector<int64_t> batch(points.shape().begin(), points.shape().end() - 1);

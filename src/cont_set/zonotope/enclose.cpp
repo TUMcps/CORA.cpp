@@ -34,13 +34,15 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::enclose(const Zonotope &Z2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(Z2.dim() == dim(), Error::dimension_mismatch, [&] {
         return "enclose: the zonotopes differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(Z2.dim());
     });
     CORA_CHECK(elem_rank_ == 1 && Z2.elem_rank() == 1, Error::not_supported,
                [] { return std::string("enclose: not for a matrix zonotope"); });
+    // end of input checks ---
+
     const Tensor &G2 = Z2.generators();
     const int64_t m = G_.size(-2), m2 = G2.size(-2);
 
@@ -57,13 +59,15 @@ Zonotope Zonotope::enclose(const Zonotope &Z2) const {
 }
 
 Zonotope Zonotope::enclose(const Tensor &M, const Zonotope &Zplus) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the second zonotope of CORA's three-argument form must lie in the space of the first
     CORA_CHECK(M.size(-2) == dim() && M.size(-1) == dim() && Zplus.dim() == dim(),
                Error::dimension_mismatch, [&] {
                    return "enclose: M must be square of the dimension " + std::to_string(dim()) +
                           " of the zonotope, and Zplus of the same dimension";
                });
+    // end of input checks ---
+
     return enclose(linear_map(M) + Zplus);
 }
 

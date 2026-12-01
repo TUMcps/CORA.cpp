@@ -41,7 +41,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::part_zonotope(const std::vector<int64_t> &ids) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const std::size_t p = id_.size();
     std::vector<bool> chosen(p, false);
     for (const int64_t id : ids) {
@@ -51,6 +51,8 @@ PolyZonotope PolyZonotope::part_zonotope(const std::vector<int64_t> &ids) const 
         });
         chosen[std::size_t(at)] = true;
     }
+    // end of input checks ---
+
     // the pattern of every generator in the chosen factors
     const int64_t h = num_dependent();
     std::vector<std::vector<int>> pattern(std::size_t(h), std::vector<int>(p, 0));

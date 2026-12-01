@@ -59,7 +59,7 @@ std::vector<double> aux_differences(const std::vector<double> &t) {
 // ===========================================  MAIN  =========================================== //
 
 DataPoints Trajectory::data_points(bool derivatives) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(x_ && x_->shape()[2] == K_ && K_ >= 2, Error::wrong_value, [] {
         return std::string("data_points: needs the states at two or more time points");
     });
@@ -68,6 +68,8 @@ DataPoints Trajectory::data_points(bool derivatives) const {
     });
     CORA_CHECK(!derivatives || int64_t(t_.size()) == K_, Error::wrong_value,
                [] { return std::string("data_points: the derivatives need the time points"); });
+    // end of input checks ---
+
     const int64_t n = x_->shape()[3], N = M_ * (K_ - 1);
     const Tensor x = x_->reshape(Shape{M_, K_, n});
     DataPoints P;

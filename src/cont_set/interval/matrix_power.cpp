@@ -37,7 +37,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::matrix_power(int64_t exponent) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(dim(1) == dim(2), Error::dimension_mismatch, [&] {
         return "matrix_power: the base must be a square matrix, got the shape " +
                shape_text(inf_.shape());
@@ -45,6 +45,8 @@ Interval Interval::matrix_power(int64_t exponent) const {
     CORA_CHECK(exponent >= 0, Error::wrong_value, [&] {
         return "matrix_power: the exponent must be nonnegative, got " + std::to_string(exponent);
     });
+    // end of input checks ---
+
     if (exponent == 0) {
         const Tensor identity = inf_.eye_like(dim(2)) + inf_matrix().zeros_like();
         return from_matrix(identity, identity);

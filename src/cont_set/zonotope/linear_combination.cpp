@@ -32,7 +32,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::linear_combination(const Zonotope &Z2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(elem_rank_ == 1 && Z2.elem_rank() == 1 && Z2.center().shape() == c_.shape() &&
                    Z2.generators().shape() == G_.shape(),
 
@@ -42,6 +42,8 @@ Zonotope Zonotope::linear_combination(const Zonotope &Z2) const {
                           "), got " + shape_text(Z2.center().shape()) + " and " +
                           shape_text(Z2.generators().shape());
                });
+    // end of input checks ---
+
     // the shared part of matching generators, how far apart they are, the distance of the centers
     auto [c, G] = Tensor::zonotope_linear_combination(c_, G_, Z2.center(), Z2.generators());
     return {std::move(c), std::move(G)};

@@ -65,8 +65,8 @@ bool aux_overlap_exact(const Zonotope &Z, const Zonotope &S, double tol) {
 // ===========================================  MAIN  =========================================== //
 
 bool Zonotope::is_intersecting(const Zonotope &S, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "is_intersecting");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "is_intersecting");
     // two zonotopes: a program on the sum, or the boxes around them
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "is_intersecting: the zonotopes differ in dimension, " + std::to_string(dim()) +
@@ -75,33 +75,39 @@ bool Zonotope::is_intersecting(const Zonotope &S, const std::string &method, Tol
     const Refusal refusal =
         priv_intersecting_refusal(method, c_.expand_dims(-1), S.center().expand_dims(-1));
     CORA_CHECK(!refusal, refusal->first, [&] { return "is_intersecting: " + refusal->second; });
+    // end of input checks ---
+
     return method == "exact" ? aux_overlap_exact(*this, S, tol)
                              : aux_boxes_overlap(*this, S.interval(), tol);
 }
 
 bool Zonotope::is_intersecting(const Interval &I, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // a box is the zonotope of its axes
     CORA_CHECK(I.dim() == dim() && I.elem_rank() == 1, Error::dimension_mismatch, [&] {
         return "is_intersecting: the interval must be a box of the dimension " +
                std::to_string(dim()) + " of the zonotope, got bounds of the shape " +
                shape_text(I.inf().shape());
     });
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "is_intersecting");
+    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "is_intersecting");
     const Refusal refusal =
         priv_intersecting_refusal(method, c_.expand_dims(-1), I.inf().expand_dims(-1));
     CORA_CHECK(!refusal, refusal->first, [&] { return "is_intersecting: " + refusal->second; });
+    // end of input checks ---
+
     if (I.is_empty()) return false;
     return method == "exact" ? aux_overlap_exact(*this, I.zonotope(), tol)
                              : aux_boxes_overlap(*this, I, tol);
 }
 
 Mask Zonotope::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "is_intersecting");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "is_intersecting");
     // points are in the set or not: both types decide by containment
     const Refusal refusal = priv_intersecting_points_refusal(method, c_, p);
     CORA_CHECK(!refusal, refusal->first, [&] { return "is_intersecting: " + refusal->second; });
+    // end of input checks ---
+
     return contains(p, "exact", tol);
 }
 

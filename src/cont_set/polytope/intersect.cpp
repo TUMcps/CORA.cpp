@@ -71,29 +71,33 @@ Polytope aux_intersect(const Polytope &P, const Polytope &S) {
 // The intersections -------------------------------------------------------------------------------
 
 Polytope Polytope::intersect(const Polytope &S) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, S);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(*this, S));
+    // end of input checks ---
+
     return aux_intersect(*this, S);
 }
 
 Polytope Polytope::intersect(const Interval &I) const {
     // a box is the polytope of its bounds
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const Polytope S = priv_polytope_of_interval(I);
-    const detail::Refusal refusal = aux_refusal(*this, S);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    CORA_CHECK_REFUSAL(aux_refusal(*this, S));
+    // end of input checks ---
+
     return aux_intersect(*this, S);
 }
 
 Polytope Polytope::intersect(const Tensor &p, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, aux_data(*this).dtype(), "intersect");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, aux_data(*this).dtype(), "intersect");
     const bool point = p.defined() && p.ndim() == 1 && p.size(-1) == dim();
     CORA_CHECK(point, Error::dimension_mismatch, [&] {
         return "intersect: the point must be a vector (" + std::to_string(dim()) +
                "), got the shape " + (p.defined() ? shape_text(p.shape()) : std::string("()"));
     });
+    // end of input checks ---
+
     // the intersection with a point is the point if it is in the set, else nothing
     if (contains(p, "exact", tol)) return Polytope(p.expand_dims(0));
     return empty(dim());

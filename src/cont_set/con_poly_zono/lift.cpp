@@ -51,7 +51,7 @@ ConPolyZono aux_take(const ConPolyZono &S, const std::vector<int64_t> &idx) {
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::lift(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     std::vector<int64_t> sorted = dims;
     std::sort(sorted.begin(), sorted.end());
     bool perm = N == dim() && int64_t(dims.size()) == N;
@@ -60,6 +60,8 @@ ConPolyZono ConPolyZono::lift(int64_t N, const std::vector<int64_t> &dims) const
         return std::string("lift: only a permutation of the coordinates (N = n), as CORALean's "
                            "reindex");
     });
+    // end of input checks ---
+
     // the inverse permutation: position dims[i] reads state i
     std::vector<int64_t> inv(dims.size());
     for (std::size_t i = 0; i < dims.size(); ++i) inv[std::size_t(dims[i])] = int64_t(i);

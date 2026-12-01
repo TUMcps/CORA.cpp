@@ -59,26 +59,29 @@ detail::Refusal aux_refusal(const ZonoBundle &bundle, int64_t n, const Tensor &l
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ZonoBundle::plus(const Zonotope &Z) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, Z.dim(), Z.center().expand_dims(-1));
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(*this, Z.dim(), Z.center().expand_dims(-1)));
+    // end of input checks ---
+
     return aux_plus_each(Z_, Z);
 }
 
 ZonoBundle ZonoBundle::plus(const Interval &I) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, I.dim(), I.inf().expand_dims(-1));
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(*this, I.dim(), I.inf().expand_dims(-1)));
+    // end of input checks ---
+
     // the empty box has no points to add
     if (I.is_empty()) return empty(dim());
     return aux_plus_each(Z_, I.zonotope());
 }
 
 ZonoBundle ZonoBundle::plus(const ZonoBundle &S) const {
-    detail::Entry entry;
-    const detail::Refusal refusal =
-        aux_refusal(*this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1));
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(
+        aux_refusal(*this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1)));
+    // end of input checks ---
+
     std::vector<Zonotope> sums;
     sums.reserve(Z_.size() * S.zonotopes().size());
     // the pair (i, j) has the index i k2 + j, as the product of the two index sets
@@ -88,11 +91,12 @@ ZonoBundle ZonoBundle::plus(const ZonoBundle &S) const {
 }
 
 ZonoBundle ZonoBundle::plus(const Tensor &v) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(is_vector(v, dim()), Error::dimension_mismatch, [&] {
         return "plus: the point must be a vector of " + std::to_string(dim()) +
                " entries, got the shape " + shape_text(v.shape());
     });
+    // end of input checks ---
 
     std::vector<Zonotope> moved;
     moved.reserve(Z_.size());

@@ -37,8 +37,10 @@ namespace cora {
 // The blocks of the Jacobian over z = (x, y, u): rows f then g, columns x, y, then u.
 DaeJacobians NonlinDASys::jacobian_columns(const Tensor &x, const Tensor &y,
                                            const Tensor &u) const {
-    detail::Entry entry;
-    if (entry.check()) priv_validate_points("jacobian", x, y, u, n_, p_, m_, 1);
+    detail::InputChecks checks; // ---
+    if (checks.on()) priv_validate_points("jacobian", x, y, u, n_, p_, m_, 1);
+    // end of input checks ---
+
     const int64_t d = n_ + p_ + m_;
     // the rows of f and of g, then the blocks of each
     const Tensor J = Expr::eval_matrix(jacobian_, 0, n_ + p_, d, variables(x, y, u), x);

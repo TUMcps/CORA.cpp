@@ -36,11 +36,13 @@ namespace cora {
 
 Linearized NonlinearSys::linearize(const Zonotope &R, const std::optional<Zonotope> &U,
                                    double time_step) const {
-    detail::Entry entry;
-    if (entry.check()) validate_sets("linearize", R, U);
+    detail::InputChecks checks; // ---
+    if (checks.on()) validate_sets("linearize", R, U);
     CORA_CHECK(time_step > 0 && time_step < 1e300, Error::wrong_value, [&] {
         return "linearize: time_step must be positive and finite, got " + std::to_string(time_step);
     });
+    // end of input checks ---
+
     return linearize_impl(R.center(), U, time_step);
 }
 

@@ -55,10 +55,11 @@ detail::Refusal aux_refusal(const Polytope::Constraints &C1, const Polytope::Con
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::stack_rows(const Polytope &P2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const Constraints C1 = constraints(), C2 = P2.constraints();
-    const detail::Refusal refusal = entry.check() ? aux_refusal(C1, C2) : std::nullopt;
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    CORA_CHECK_REFUSAL(aux_refusal(C1, C2));
+    // end of input checks ---
+
     return Polytope(Parts{Tensor::concat({C1.A, C2.A}, -2), Tensor::concat({C1.b, C2.b}, -1),
                           Tensor::concat({C1.Ae, C2.Ae}, -2), Tensor::concat({C1.be, C2.be}, -1),
                           Tensor(), empty_.either(P2.empty_mask())});

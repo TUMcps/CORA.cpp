@@ -32,7 +32,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::cat(int dim, const std::vector<Interval> &Is) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(dim >= 1, Error::wrong_value,
                [&] { return "cat: dim must be positive, got " + std::to_string(dim); });
     CORA_CHECK(dim <= 2, Error::not_supported, [&] {
@@ -48,6 +48,8 @@ Interval Interval::cat(int dim, const std::vector<Interval> &Is) {
                    ", got the shapes " + shape_text(Is[0].inf().shape()) + " and " +
                    shape_text(I.inf().shape());
         });
+    // end of input checks ---
+
     return priv_join(Is, dim);
 }
 

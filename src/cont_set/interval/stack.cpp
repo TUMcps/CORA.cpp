@@ -30,7 +30,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::stack(const std::vector<Interval> &Is) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!Is.empty(), Error::wrong_value,
                [] { return std::string("stack: give at least one interval"); });
     for (const Interval &I : Is)
@@ -40,6 +40,8 @@ Interval Interval::stack(const std::vector<Interval> &Is) {
                               shape_text(Is[0].inf().shape()) + " and " +
                               shape_text(I.inf().shape());
                    });
+    // end of input checks ---
+
     // the bounds and the masks of the members, stacked along a new first axis
     std::vector<Tensor> infs, sups;
     std::vector<EmptyMask> masks;

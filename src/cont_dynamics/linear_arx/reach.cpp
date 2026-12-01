@@ -42,7 +42,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ReachSetDT LinearARX::reach(const DiscreteProblem &problem) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const int64_t p = order(), q = output_dim(), m = input_dim();
     CORA_CHECK(problem.initial_set && problem.initial_set->dim() == p * q,
                Error::dimension_mismatch, [&] {
@@ -63,6 +63,8 @@ ReachSetDT LinearARX::reach(const DiscreteProblem &problem) const {
                                   (problem.input->ndim() == 1 || problem.input->shape()[0] >= K)),
                Error::dimension_mismatch,
                [] { return std::string("reach: input must be (m) or one row per time point"); });
+    // end of input checks ---
+
     // the model with the inputs [u; v] and the input set U x V
     const Zonotope &Y0 = *problem.initial_set;
     const Tensor like = Y0.center();

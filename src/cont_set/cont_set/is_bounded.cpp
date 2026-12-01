@@ -30,8 +30,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool ContSet::is_bounded() const {
-    detail::Entry entry;
-    entry.release();
+    detail::InputChecks checks; // ---
+    checks.hand_over();
+    // end of input checks ---
+
     return is_bounded_impl();
 }
 

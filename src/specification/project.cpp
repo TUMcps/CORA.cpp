@@ -29,10 +29,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Specification Specification::project(const std::vector<int64_t> &dims) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(type_ != SpecType::custom && type_ != SpecType::logic, Error::not_supported,
                [] { return std::string("project: only a set specification can be projected"); });
-    entry.release(); // the set checks its dimensions
+    checks.hand_over(); // the set checks its dimensions
+    // end of input checks ---
+
     Specification out = *this;
     out.set_ = set_->get().project(dims);
     return out;
@@ -40,8 +42,10 @@ Specification Specification::project(const std::vector<int64_t> &dims) const {
 
 std::vector<Specification> project(const std::vector<Specification> &specs,
                                    const std::vector<int64_t> &dims) {
-    detail::Entry entry;
-    entry.release();
+    detail::InputChecks checks; // ---
+    checks.hand_over();
+    // end of input checks ---
+
     std::vector<Specification> out;
     out.reserve(specs.size());
     for (const Specification &spec : specs) out.push_back(spec.project(dims));

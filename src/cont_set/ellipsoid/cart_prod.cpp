@@ -119,16 +119,18 @@ Interval aux_boxes(const Ellipsoid &E1, const Ellipsoid &E2) {
 // Entries -----------------------------------------------------------------------------------------
 
 Ellipsoid Ellipsoid::cart_prod(const Ellipsoid &S, const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the method and the operands are checked before the boxes are formed
     detail::Refusal refusal = aux_mode_refusal(method);
     if (!refusal) refusal = aux_operand_refusal(*this, S);
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // end of input checks ---
+
     return aux_of_box(aux_boxes(*this, S));
 }
 
 Ellipsoid Ellipsoid::cart_prod(const Tensor &p, const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     detail::Refusal refusal = aux_mode_refusal(method);
     if (!refusal) refusal = aux_point_refusal(p);
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
@@ -136,11 +138,13 @@ Ellipsoid Ellipsoid::cart_prod(const Tensor &p, const std::string &method) const
     const Ellipsoid point = aux_point(p);
     refusal = aux_operand_refusal(*this, point);
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // end of input checks ---
+
     return aux_with_point(*this, point, false);
 }
 
 Ellipsoid Ellipsoid::cart_prod(const Tensor &p, const Ellipsoid &E, const std::string &method) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     detail::Refusal refusal = aux_mode_refusal(method);
     if (!refusal) refusal = aux_point_refusal(p);
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
@@ -148,6 +152,8 @@ Ellipsoid Ellipsoid::cart_prod(const Tensor &p, const Ellipsoid &E, const std::s
     const Ellipsoid point = aux_point(p);
     refusal = aux_operand_refusal(point, E);
     CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // end of input checks ---
+
     return aux_with_point(E, point, true);
 }
 

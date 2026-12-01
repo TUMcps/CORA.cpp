@@ -31,10 +31,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::reduce(int order) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(order >= 1, Error::wrong_value, [&] {
         return "reduce: the zonotope order must be at least 1, got " + std::to_string(order);
     });
+    // end of input checks ---
+
     return *this;
 }
 

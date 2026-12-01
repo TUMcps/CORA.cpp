@@ -29,7 +29,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::transpose() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     // a box is a column, its transpose a row
     return {inf_matrix().matrix_transpose(), sup_matrix().matrix_transpose(), 2, empty_};
 }

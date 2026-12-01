@@ -36,10 +36,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Capsule Capsule::enclose_points(const Tensor &rows) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(rows.defined() && rows.ndim() >= 2, Error::wrong_value, [&] {
         return std::string("enclose_points: the points must be a matrix (..., N, n) of rows");
     });
+    // end of input checks ---
+
     // CORA's columns (..., n, N)
     const Tensor points = rows.matrix_transpose();
     std::vector<int64_t> column_shape = points.shape(), radius_shape = column_shape;

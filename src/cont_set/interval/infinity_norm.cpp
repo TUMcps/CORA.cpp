@@ -31,7 +31,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Interval::infinity_norm() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     return abs().sup_matrix().matrix_norm(Tensor::Norm::inf).squeeze(-1).squeeze(-1);
 }
 

@@ -82,9 +82,11 @@ std::vector<double> aux_radius(const std::vector<double> &g, const std::vector<i
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::reduce(int order) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(order >= 1, Error::wrong_value,
                [] { return std::string("reduce: the order must be at least 1"); });
+    // end of input checks ---
+
     const ConPolyZono X = compact();
     const int64_t n = dim(), h = X.generators().shape()[0],
                   q = X.independent_generators().shape()[0];

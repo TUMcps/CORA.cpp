@@ -41,7 +41,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Interval::norm(Tensor::Norm type, const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(
         method == "exact" || method == "ub" || method == "ub_convex", Error::wrong_value, [&] {
             return "norm: the method must be 'exact', 'ub' or 'ub_convex', got '" + method + "'";
@@ -51,6 +51,8 @@ Tensor Interval::norm(Tensor::Norm type, const std::string &method) const {
         return std::string("norm: the 2-norm of an interval matrix is not supported, "
                            "use 1, Inf or 'fro'");
     });
+    // end of input checks ---
+
     if (is_empty()) return inf_.full_like(batch_shape(), -std::numeric_limits<double>::infinity());
     if (type != Tensor::Norm::two) {
         // the matrix norm of the bounds as matrices (a box is a column)

@@ -37,12 +37,14 @@ namespace {
 
 /// The checks of the sizes, before f is called.
 int64_t aux_checked(int64_t q, int64_t m, int64_t p, double time_step) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(q >= 1 && m >= 0 && p >= 1, Error::wrong_input_in_constructor, [] {
         return std::string("nonlinearARX: needs q >= 1 outputs, m >= 0 inputs and order p >= 1");
     });
     CORA_CHECK(time_step > 0 && std::isfinite(time_step), Error::wrong_input_in_constructor,
                [] { return std::string("nonlinearARX: the sampling time must be positive"); });
+    // end of input checks ---
+
     return p * q;
 }
 

@@ -46,12 +46,14 @@ namespace cora {
 
 LinearSysDT LinearSysDT::identify(const Trajectory &trajectories, const alg::LinearIdentify &alg,
                                   std::optional<double> time_step) {
-    detail::Entry entry;
-    if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);
+    detail::InputChecks checks; // ---
+    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
     CORA_CHECK(trajectories.x() && trajectories.num_steps() >= 2, Error::wrong_value,
                [] { return std::string("identify: needs states at two or more time points"); });
     CORA_CHECK(!time_step || (*time_step > 0 && std::isfinite(*time_step)), Error::wrong_value,
                [] { return std::string("identify: time_step must be positive"); });
+    // end of input checks ---
+
     const Trajectory T = trajectories.uniform_time_step(time_step);
     const DataPoints points = T.data_points(false);
     const Tensor candidates = priv_dmd_candidates(points.x, points.x_next, points.u);

@@ -35,7 +35,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::exact_plus(const Zonotope &Z2, std::optional<int64_t> k) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(Z2.dim() == dim() && elem_rank_ == 1 && Z2.elem_rank() == 1,
                Error::dimension_mismatch, [&] {
                    return "exact_plus: the zonotopes differ in dimension, " +
@@ -43,6 +43,8 @@ Zonotope Zonotope::exact_plus(const Zonotope &Z2, std::optional<int64_t> k) cons
                });
     CORA_CHECK(!k || *k >= 0, Error::wrong_value,
                [&] { return "exact_plus: k must be nonnegative, got " + std::to_string(*k); });
+    // end of input checks ---
+
     const Tensor &G2 = Z2.generators();
     const int64_t m = G_.size(-2), m2 = G2.size(-2);
     const int64_t shared = std::min({m, m2, k.value_or(std::min(m, m2))});

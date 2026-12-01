@@ -184,8 +184,8 @@ Mask aux_contains_matrices(const Zonotope &Z, const Tensor &M, const std::string
 // ===========================================  MAIN  =========================================== //
 
 Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "contains");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "contains");
     // matrices in a matrix zonotope: one set, matrices of its shape, CORA's types
     if (elem_rank_ == 2) {
         CORA_CHECK(method == "exact" || method == "approx", Error::wrong_value, [&] {
@@ -211,6 +211,8 @@ Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
     });
     const auto refusal = aux_refusal(c_.ndim() != 1, method, true);
     CORA_CHECK(!refusal, refusal->first, [&] { return "contains: " + refusal->second; });
+    // end of input checks ---
+
     Shape batch = p.shape();
     batch.pop_back();
     const std::vector<double> flags =
@@ -219,8 +221,8 @@ Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
 }
 
 bool Zonotope::contains(const Zonotope &S, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "contains");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "contains");
     // the dimensions, then the batch and the method
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "contains: the zonotopes differ in dimension, " + std::to_string(dim()) + " and " +
@@ -228,12 +230,14 @@ bool Zonotope::contains(const Zonotope &S, const std::string &method, Tol tol_ar
     });
     const auto refusal = aux_refusal(c_.ndim() != 1 || S.center().ndim() != 1, method, false);
     CORA_CHECK(!refusal, refusal->first, [&] { return "contains: " + refusal->second; });
+    // end of input checks ---
+
     return aux_contains_zonotope(*this, S, method, tol);
 }
 
 bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "contains");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "contains");
     CORA_CHECK(I.dim() == dim() && I.elem_rank() == 1, Error::dimension_mismatch, [&] {
         return "contains: the interval must be a box of the dimension " + std::to_string(dim()) +
                " of the zonotope, got bounds of the shape " + shape_text(I.inf().shape());
@@ -241,6 +245,8 @@ bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_ar
     const auto refusal = aux_refusal(c_.ndim() != 1 || I.inf().ndim() != 1, method, false);
 
     CORA_CHECK(!refusal, refusal->first, [&] { return "contains: " + refusal->second; });
+    // end of input checks ---
+
     // a box is the zonotope of its axes
     return aux_contains_zonotope(*this, I.zonotope(), method, tol);
 }

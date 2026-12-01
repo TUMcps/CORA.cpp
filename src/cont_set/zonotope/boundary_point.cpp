@@ -75,7 +75,7 @@ Tensor aux_from_center(const Zonotope &Z, const Tensor &dir) {
 Tensor Zonotope::boundary_point(const Tensor &dir) const { return aux_from_center(*this, dir); }
 
 Tensor Zonotope::boundary_point(const Tensor &dir, const Tensor &start) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(c_.ndim() == 1, Error::not_supported, [] {
         return std::string("boundary_point: a linear program per zonotope; it supports a single "
                            "zonotope, not a batch");
@@ -97,6 +97,7 @@ Tensor Zonotope::boundary_point(const Tensor &dir, const Tensor &start) const {
     CORA_CHECK(contains(start, "exact"), Error::wrong_value, [] {
         return std::string("boundary_point: start has to be a point of the zonotope");
     });
+    // end of input checks ---
 
     // in one dimension the zonotope is the segment c +- sum |G|
     const Tensor &c = c_;

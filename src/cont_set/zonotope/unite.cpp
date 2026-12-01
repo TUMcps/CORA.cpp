@@ -92,7 +92,7 @@ Zonotope aux_parallelotope(const std::vector<Zonotope> &Zs) {
 /// the checks run once and under the one entry.
 Zonotope aux_unite(const Zonotope &Z, std::vector<Zonotope> Zs, const Interval *box,
                    const std::string &method, std::optional<int> order) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the method and its options first, then the operands
     CORA_CHECK(method == "linprog" || method == "tedrake" || method == "iterative" ||
                    method == "althoff" || method == "parallelotope",
@@ -123,6 +123,8 @@ Zonotope aux_unite(const Zonotope &Z, std::vector<Zonotope> Zs, const Interval *
         });
         all.push_back(Z2);
     }
+    // end of input checks ---
+
     if (all.size() == 1) return Z;
     if (method == "iterative") return aux_iterative(all);
     if (method == "parallelotope") return aux_parallelotope(all);

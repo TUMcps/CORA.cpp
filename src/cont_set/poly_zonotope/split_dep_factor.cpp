@@ -91,11 +91,13 @@ CORA_FROM_NUMBERS PolyZonotope aux_assemble(const PolyZonotope &base, const Colu
 // The halves --------------------------------------------------------------------------------------
 
 std::pair<PolyZonotope, PolyZonotope> PolyZonotope::split_dep_factor(int64_t id) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const auto it = std::find(id_.begin(), id_.end(), id);
     CORA_CHECK(it != id_.end(), Error::wrong_value, [&] {
         return "split_dep_factor: the identifier " + std::to_string(id) + " is not a factor";
     });
+    // end of input checks ---
+
     const auto row = std::size_t(it - id_.begin());
     // the generators as columns of n numbers
     const int64_t n = dim(), h = num_dependent();

@@ -35,11 +35,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::pair<Zonotope, Zonotope> Zonotope::split_first_gen() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(G_.ndim() == 2, Error::not_supported, [] {
         return std::string("split_first_gen: a generator per zonotope: it supports a single "
                            "zonotope, not a batch");
     });
+    // end of input checks ---
+
     if (nr_generators() == 0) return {*this, *this};
     // the choice is made on detached values and carries no gradient
     const Tensor values = G_.detach();

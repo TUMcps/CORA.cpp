@@ -50,10 +50,12 @@ namespace cora {
 
 ConformResult LinearSysDT::conform(const Trajectory &test_suite, const DiscreteProblem &problem,
                                    const alg::Conform &alg) const {
-    detail::Entry entry;
-    if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);
+    detail::InputChecks checks; // ---
+    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
     CORA_CHECK(problem.t_final >= 0, Error::wrong_value,
                [] { return std::string("conform: t_final must be >= 0 (0: the whole suite)"); });
+    // end of input checks ---
+
     const ConformSetup setup = priv_conform_setup(*this, test_suite, problem, "conform");
     const ConformData data = priv_conform_data(setup);
     return std::visit(

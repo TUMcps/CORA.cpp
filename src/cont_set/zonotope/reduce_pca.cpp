@@ -49,9 +49,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::reduce_pca() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(c_.ndim() == 1 && G_.ndim() == 2, Error::not_supported,
                [] { return std::string("reduce_pca: not for a batch of zonotopes"); });
+    // end of input checks ---
+
     // the nonzero generators; with at most n of them nothing is reduced
     const std::vector<double> size = G_.abs().sum(-1).data();
     std::vector<int64_t> keep;

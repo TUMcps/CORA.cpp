@@ -37,16 +37,20 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::convex_hull() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     return linear_combination(*this);
 }
 
 PolyZonotope PolyZonotope::convex_hull(const PolyZonotope &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "convex_hull: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(S.dim());
     });
+    // end of input checks ---
+
     // the chords of the dependent parts with themselves, then with each other
     const PolyZonotope hull =
         no_indep()
@@ -59,12 +63,16 @@ PolyZonotope PolyZonotope::convex_hull(const PolyZonotope &S) const {
 }
 
 PolyZonotope PolyZonotope::convex_hull(const Zonotope &Z) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     return convex_hull(PolyZonotope(Z));
 }
 
 PolyZonotope PolyZonotope::convex_hull(const Interval &I) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     return convex_hull(PolyZonotope(I));
 }
 

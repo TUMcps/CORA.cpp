@@ -37,7 +37,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::linear_map(const Tensor &M) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const int64_t inner = elem_rank_ == 1 ? dim() : c_.size(-2);
     CORA_CHECK(M.shape().size() >= 2 && M.shape().back() == inner, Error::dimension_mismatch, [&] {
         return "linear_map: the matrix needs " + std::to_string(inner) +
@@ -45,6 +45,8 @@ Zonotope Zonotope::linear_map(const Tensor &M) const {
     });
     CORA_CHECK(elem_rank_ <= 2, Error::not_supported,
                [] { return std::string("linear_map: elements of rank 1 or 2 only"); });
+    // end of input checks ---
+
     if (elem_rank_ == 2) {
         // M X for every matrix X: the plain products, the batch dims of M broadcast
         return {M.matmul(c_), M.expand_dims(-3).matmul(G_), 2};
@@ -54,13 +56,15 @@ Zonotope Zonotope::linear_map(const Tensor &M) const {
 }
 
 Zonotope Zonotope::matmul_right(const Tensor &M) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(M.shape().size() >= 2 && M.size(-2) == c_.size(-1) && elem_rank_ <= 2,
                Error::dimension_mismatch, [&] {
                    return "matmul: the matrix needs " + std::to_string(c_.size(-1)) +
                           " rows (the last element dim of Z), got the shape " +
                           shape_text(M.shape());
                });
+    // end of input checks ---
+
     if (elem_rank_ == 2) return {c_.matmul(M), G_.matmul(M.expand_dims(-3)), 2};
     // x @ M = M' x for every point x
     auto [c, G] = Tensor::zonotope_linear_map(M.matrix_transpose(), c_, G_);
@@ -68,7 +72,7 @@ Zonotope Zonotope::matmul_right(const Tensor &M) const {
 }
 
 Zonotope Zonotope::linear_map(const Interval &I) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(elem_rank_ == 1, Error::not_supported,
                [] { return std::string("linear_map: an interval matrix maps a vector zonotope"); });
 
@@ -77,6 +81,8 @@ Zonotope Zonotope::linear_map(const Interval &I) const {
             return "linear_map: the interval matrix needs " + std::to_string(dim()) +
                    " columns (the dimension of Z), got the shape " + shape_text(I.inf().shape());
         });
+    // end of input checks ---
+
     // The center matrix maps Z; the radius adds one axis-aligned generator per dimension.
     auto [c, G] = Tensor::zonotope_interval_map(I.inf(), I.sup(), c_, G_);
     return {std::move(c), std::move(G)};

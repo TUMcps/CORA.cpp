@@ -44,7 +44,7 @@ namespace cora {
 
 GOModel NonlinearARX::compute_go(int64_t steps, const Tensor &y0,
                                  const std::optional<Tensor> &u) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const int64_t p = p_, q = output_dim(), m = m_, K = steps, n = p * q;
     CORA_CHECK(K >= p, Error::wrong_value, [&] {
         return "compute_go: needs at least the " + std::to_string(p) + " given time points";
@@ -52,6 +52,8 @@ GOModel NonlinearARX::compute_go(int64_t steps, const Tensor &y0,
     const Tensor Y0 = priv_arx_initial(y0, p, q);
     CORA_CHECK(Y0.shape()[0] == 1, Error::dimension_mismatch,
                [] { return std::string("compute_go: one run: y0 must be (p, q)"); });
+    // end of input checks ---
+
     const std::optional<Tensor> U =
         m > 0 ? std::optional<Tensor>(priv_arx_inputs(u, Y0, 1, K, m, false)) : std::nullopt;
     const Tensor I = Y0.eye_like(n);

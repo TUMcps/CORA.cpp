@@ -1,7 +1,7 @@
 // validate_step - the checks that every step operation of linear_sys shares
 //
 // Syntax:
-//           if (entry.check()) validate_step("one_step", X, time_step, taylor_terms);
+//           if (checks.on()) validate_step("one_step", X, time_step, taylor_terms);
 //
 // Inputs:
 //           op - name of the operation, for the message
@@ -32,7 +32,7 @@ namespace cora {
 
 void LinearSys::validate_step(const char *op, const Zonotope &X, double time_step,
                               int taylor_terms) const {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     // the set lives in the state space, the step has a size and the series has terms
     CORA_CHECK(X.dim() == dim(), Error::dimension_mismatch, [&] {
         return std::string(op) + ": the set must have the dimension " + std::to_string(dim()) +
@@ -42,6 +42,7 @@ void LinearSys::validate_step(const char *op, const Zonotope &X, double time_ste
         return std::string(op) + ": needs time_step > 0 and taylor_terms >= 1, got " +
                std::to_string(time_step) + " and " + std::to_string(taylor_terms);
     });
+    // end of input checks ---
 }
 
 } // namespace cora

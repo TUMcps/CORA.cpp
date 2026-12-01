@@ -30,8 +30,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Fullspace::contains(const ContSet &S, Tol tol) const {
-    detail::Entry entry;
-    static_cast<void>(resolve_tol(entry, tol, "contains"));
+    detail::InputChecks checks; // ---
+    static_cast<void>(resolve_tol(checks, tol, "contains"));
     CORA_CHECK(S.dim() == n_, Error::dimension_mismatch, [&] {
         return "contains: the sets differ in dimension, " + std::to_string(n_) + " and " +
                std::to_string(S.dim());
@@ -39,6 +39,8 @@ bool Fullspace::contains(const ContSet &S, Tol tol) const {
     CORA_CHECK(n_ > 0, Error::not_supported, [] {
         return std::string("contains: the containment check for R^0 is not supported");
     });
+    // end of input checks ---
+
     return true;
 }
 

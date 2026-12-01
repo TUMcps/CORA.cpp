@@ -47,10 +47,12 @@ namespace cora {
 
 ConformResult LinearARX::conform(const Trajectory &test_suite, const DiscreteProblem &problem,
                                  const alg::Conform &alg) const {
-    detail::Entry entry;
-    if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);
+    detail::InputChecks checks; // ---
+    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
     CORA_CHECK(problem.t_final >= 0, Error::wrong_value,
                [] { return std::string("conform: t_final must be >= 0 (0: the whole suite)"); });
+    // end of input checks ---
+
     const ConformSuite s = priv_arx_conform_suite(test_suite, problem, order(), output_dim(),
                                                   input_dim(), time_step_, A_bar_, "conform");
     const ConformData data = priv_arx_conform_data(*this, s);

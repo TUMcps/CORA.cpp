@@ -93,16 +93,17 @@ ConZonotope aux_enclosure(const ConZonotope &cz, const ConZonotope &cz2) {
 // Same constraints --------------------------------------------------------------------------------
 
 ConZonotope ConZonotope::enclose(const ConZonotope &cz2) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, cz2);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(*this, cz2));
+    // end of input checks ---
+
     return aux_enclosure(*this, cz2);
 }
 
 // Linear image ------------------------------------------------------------------------------------
 
 ConZonotope ConZonotope::enclose(const Tensor &M, const ConZonotope &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(M.ndim() >= 2 && M.shape().back() == dim() && M.shape()[M.ndim() - 2] == S.dim(),
                Error::dimension_mismatch, [&] {
                    return "enclose: M must be (" + std::to_string(S.dim()) + ", " +
@@ -110,13 +111,14 @@ ConZonotope ConZonotope::enclose(const Tensor &M, const ConZonotope &S) const {
                });
     // the second set is M this + S
     const ConZonotope image = priv_minkowski_sum(priv_affine_image(*this, M, std::nullopt), S);
-    const detail::Refusal refusal = aux_refusal(*this, image);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    CORA_CHECK_REFUSAL(aux_refusal(*this, image));
+    // end of input checks ---
+
     return aux_enclosure(*this, image);
 }
 
 ConZonotope ConZonotope::enclose(const Tensor &M, const Tensor &t) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(M.ndim() >= 2 && M.shape().back() == dim() && is_vector(t, M.shape()[M.ndim() - 2]),
                Error::dimension_mismatch, [&] {
                    return "enclose: M must be (k, " + std::to_string(dim()) +
@@ -124,8 +126,9 @@ ConZonotope ConZonotope::enclose(const Tensor &M, const Tensor &t) const {
                           " and " + shape_text(t.shape());
                });
     const ConZonotope image = priv_affine_image(*this, M, t);
-    const detail::Refusal refusal = aux_refusal(*this, image);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    CORA_CHECK_REFUSAL(aux_refusal(*this, image));
+    // end of input checks ---
+
     return aux_enclosure(*this, image);
 }
 

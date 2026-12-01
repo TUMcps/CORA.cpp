@@ -50,12 +50,13 @@ std::string aux_column_message(const Tensor &x, int64_t n, const std::string &wh
 
 void NonlinearSys::validate_point(const char *op, const Tensor &x,
                                   const std::optional<Tensor> &u) const {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     CORA_CHECK(priv_is_matrix(x, n_, 1), Error::dimension_mismatch,
                [&] { return aux_column_message(x, n_, std::string(op) + ": the point"); });
     CORA_CHECK(m_ == 0 || (u && priv_is_matrix(*u, m_, 1)), Error::dimension_mismatch, [&] {
         return std::string(op) + ": the input must be a column (" + std::to_string(m_) + ", 1)";
     });
+    // end of input checks ---
 }
 
 } // namespace cora

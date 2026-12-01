@@ -138,9 +138,11 @@ PolyZonotope aux_finish(const PolyZonotope &set, State &s) {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::get_subset(const std::vector<int64_t> &ids, const Tensor &val) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(val.ndim() == 1 && val.shape()[0] >= int64_t(ids.size()), Error::wrong_value,
                [] { return std::string("get_subset: val needs one value per identifier"); });
+    // end of input checks ---
+
     State s{G_, E_};
     // one factor after the other, as CORA does
     for (std::size_t i = 0; i < ids.size(); ++i)
@@ -149,12 +151,14 @@ PolyZonotope PolyZonotope::get_subset(const std::vector<int64_t> &ids, const Ten
 }
 
 PolyZonotope PolyZonotope::get_subset(const std::vector<int64_t> &ids, const Interval &val) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!val.is_empty(), Error::wrong_value,
                [] { return std::string("get_subset: val should not be empty"); });
     CORA_CHECK(val.inf().ndim() == 1 && val.inf().shape()[0] >= int64_t(ids.size()),
                Error::wrong_value,
                [] { return std::string("get_subset: val needs one box per identifier"); });
+    // end of input checks ---
+
     // the center and the radius of every box
     const Tensor center = val.center(), radius = (val.sup() - val.inf()) * 0.5;
     State s{G_, E_};

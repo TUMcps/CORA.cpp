@@ -119,7 +119,7 @@ Tensor aux_wopt(const Tensor &G) {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::hausdorff_distance_to_box(const std::optional<std::string> &chosen) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const std::string method = chosen.value_or(dim() <= 3 ? "exact" : "naive");
     CORA_CHECK(method == "exact" || method == "naive" || method == "ell" || method == "wgreedy" ||
                    method == "wopt",
@@ -132,6 +132,8 @@ Tensor Zonotope::hausdorff_distance_to_box(const std::optional<std::string> &cho
         return std::string("hausdorff_distance_to_box: method 'ell' (a row reduced echelon form "
                            "for the parallelepipeds) is not supported");
     });
+    // end of input checks ---
+
     // each method on the generators as columns, (..., 1, 1) as (...); naive: the box's ball radius
     const auto value = [](const Tensor &t) { return t.squeeze(-1).squeeze(-1); };
     if (method == "exact") return value(aux_exact(G_.matrix_transpose()));

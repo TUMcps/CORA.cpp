@@ -113,38 +113,43 @@ ConZonotope aux_intersection(const ConZonotope &cz, const Polytope &P) {
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope ConZonotope::intersect(const ConZonotope &S) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, S);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(*this, S));
+    // end of input checks ---
+
     return aux_intersection(*this, S);
 }
 
 // a zonotope and a box enter as constrained zonotopes without constraints
 ConZonotope ConZonotope::intersect(const Zonotope &Z) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const ConZonotope S(Z);
-    const detail::Refusal refusal = aux_refusal(*this, S);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    CORA_CHECK_REFUSAL(aux_refusal(*this, S));
+    // end of input checks ---
+
     return aux_intersection(*this, S);
 }
 
 ConZonotope ConZonotope::intersect(const Interval &I) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const ConZonotope S(I);
-    const detail::Refusal refusal = aux_refusal(*this, S);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    CORA_CHECK_REFUSAL(aux_refusal(*this, S));
+    // end of input checks ---
+
     return aux_intersection(*this, S);
 }
 
 // a polytope: one set of its dimension
 ConZonotope ConZonotope::intersect(const Polytope &P) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(P.dim() == dim(), Error::dimension_mismatch, [&] {
         return "intersect: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(P.dim());
     });
     CORA_CHECK(c_.ndim() == 1, Error::not_supported,
                [] { return std::string("intersect: with a polytope, a single set, not a batch"); });
+    // end of input checks ---
+
     return aux_intersection(*this, P);
 }
 

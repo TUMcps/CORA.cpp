@@ -120,8 +120,8 @@ ReachSet aux_reach_krylov(const LinearSys &sys, const ReachProblem &problem, con
 // ===========================================  MAIN  =========================================== //
 
 ReachSet LinearSys::reach(const ReachProblem &problem, const alg::LinearReach &alg) const {
-    detail::Entry entry;
-    if (entry.check()) {
+    detail::InputChecks checks; // ---
+    if (checks.on()) {
         validate(problem);
         std::visit([](const auto &a) { a.validate(); }, alg);
         if (const auto *a = std::get_if<alg::Decomposition>(&alg))
@@ -131,6 +131,8 @@ ReachSet LinearSys::reach(const ReachProblem &problem, const alg::LinearReach &a
                        std::to_string(a->partition.back()[1]);
             });
     }
+    // end of input checks ---
+
     ReachSet R = aux_reach(*this, problem, alg);
     R.time_step = std::visit([](const auto &a) { return a.time_step; }, alg);
     return R;
@@ -139,9 +141,9 @@ ReachSet LinearSys::reach(const ReachProblem &problem, const alg::LinearReach &a
 // Krylov ------------------------------------------------------------------------------------------
 
 ReachSet LinearSys::reach(const ReachProblem &problem, const alg::Krylov &alg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the problem and the options; then the steps, keeping every set
-    if (entry.check()) {
+    if (checks.on()) {
         validate(problem);
         alg.validate();
     }
@@ -149,14 +151,16 @@ ReachSet LinearSys::reach(const ReachProblem &problem, const alg::Krylov &alg) c
                Error::not_supported, [] {
                    return std::string("reach: alg::Krylov takes a single system and initial set");
                });
+    // end of input checks ---
+
     return aux_reach_krylov(*this, problem, alg, nullptr);
 }
 
 ReachSet LinearSys::reach(const ReachProblem &problem, const alg::Krylov &alg,
                           const std::function<void(const Zonotope &)> &on_time_interval) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the problem and the options; then the steps, handing each set to on_time_interval
-    if (entry.check()) {
+    if (checks.on()) {
         validate(problem);
         alg.validate();
     }
@@ -164,6 +168,8 @@ ReachSet LinearSys::reach(const ReachProblem &problem, const alg::Krylov &alg,
                Error::not_supported, [] {
                    return std::string("reach: alg::Krylov takes a single system and initial set");
                });
+    // end of input checks ---
+
     return aux_reach_krylov(*this, problem, alg, on_time_interval);
 }
 

@@ -56,7 +56,7 @@ int64_t aux_uniform_index(Rng &rng, int64_t count) {
 
 CORA_FROM_NUMBERS Set ContSet::generate_random(Rng &rng, std::optional<int64_t> dimension,
                                                const std::vector<std::string> &admissible) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!admissible.empty(), Error::wrong_value,
                [] { return std::string("generate_random: name at least one admissible class"); });
     CORA_CHECK(!dimension || *dimension >= 1, Error::wrong_value, [&] {
@@ -68,6 +68,8 @@ CORA_FROM_NUMBERS Set ContSet::generate_random(Rng &rng, std::optional<int64_t> 
             return "generate_random: the class '" + name +
                    "' is not implemented; admissible are 'interval' and 'zonotope'";
         });
+    // end of input checks ---
+
     const std::string &name = admissible[static_cast<std::size_t>(
         aux_uniform_index(rng, static_cast<int64_t>(admissible.size())))];
     const int64_t dim = dimension ? *dimension : priv_random_dimension(rng);

@@ -230,7 +230,7 @@ Zonotope aux_subtrahend_of_box(const Interval &I) {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::mink_diff(const Zonotope &subtrahend, const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the dimension, the method, then the batch
     CORA_CHECK(subtrahend.dim() == dim(), Error::dimension_mismatch, [&] {
         return "mink_diff: the zonotopes differ in dimension, " + std::to_string(dim()) + " and " +
@@ -242,11 +242,13 @@ Zonotope Zonotope::mink_diff(const Zonotope &subtrahend, const std::string &meth
         return std::string("mink_diff: facets of one zonotope at a time; it supports single "
                            "zonotopes, not a batch");
     });
+    // end of input checks ---
+
     return aux_mink_diff(*this, subtrahend, method);
 }
 
 Zonotope Zonotope::mink_diff(const Interval &subtrahend, const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // a box is enclosed by a zonotope
     CORA_CHECK(subtrahend.dim() == dim() && subtrahend.elem_rank() == 1 &&
                    subtrahend.inf().ndim() == 1,
@@ -262,11 +264,13 @@ Zonotope Zonotope::mink_diff(const Interval &subtrahend, const std::string &meth
     });
     CORA_CHECK(!subtrahend.is_empty(), Error::empty_set,
                [] { return std::string("mink_diff: the subtrahend is the empty set"); });
+    // end of input checks ---
+
     return aux_mink_diff(*this, aux_subtrahend_of_box(subtrahend), method);
 }
 
 Zonotope Zonotope::mink_diff(const Tensor &p, const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // a point shifts the center whatever the method
     CORA_CHECK(p.ndim() == 1 && p.shape()[0] == dim(), Error::dimension_mismatch, [&] {
         return "mink_diff: the point must be a vector (" + std::to_string(dim()) +
@@ -274,6 +278,8 @@ Zonotope Zonotope::mink_diff(const Tensor &p, const std::string &method) const {
     });
     const Refusal refusal = aux_refusal(method);
     CORA_CHECK(!refusal, refusal->first, [&] { return "mink_diff: " + refusal->second; });
+    // end of input checks ---
+
     return *this - p;
 }
 

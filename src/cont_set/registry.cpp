@@ -684,20 +684,22 @@ Refusal refusal(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol) {
 
 Set dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2) {
     // the checked entry of an operation without an unchecked form of its own
-    detail::Entry entry;
-    const Refusal r = refusal(op, S1, S2);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(refusal(op, S1, S2));
     // the class's own operation is then the outermost, as for a direct call: it checks too
-    entry.release();
+    checks.hand_over();
+    // end of input checks ---
+
     return lookup(op, S1, S2);
 }
 
 bool dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol) {
     // the same for a predicate
-    detail::Entry entry;
-    const Refusal r = refusal(op, S1, S2, tol);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
-    entry.release();
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(refusal(op, S1, S2, tol));
+    checks.hand_over();
+    // end of input checks ---
+
     return lookup(op, S1, S2, tol);
 }
 

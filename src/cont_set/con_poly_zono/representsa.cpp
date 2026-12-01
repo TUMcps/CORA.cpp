@@ -35,8 +35,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool ConPolyZono::representsa(const std::string &type, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c().dtype(), "representsa");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, c().dtype(), "representsa");
+    // end of input checks ---
+
     // a point: no generator in either block
     if (type == "point")
         return generators().shape()[0] == 0 && independent_generators().shape()[0] == 0;

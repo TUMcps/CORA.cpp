@@ -47,18 +47,20 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Ellipsoid Ellipsoid::plus(const Tensor &v) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(v.defined() && is_vector(v, dim()), Error::dimension_mismatch, [&] {
         return "plus: the vector must be (..., " + std::to_string(dim()) + "), got the shape " +
                (v.defined() ? shape_text(v.shape()) : "()");
     });
+    // end of input checks ---
+
     // the sum with an empty set is empty
     if (priv_is_empty(*this)) return *this;
     return {q_ + v, Q_, tol_};
 }
 
 Ellipsoid Ellipsoid::plus(const Ellipsoid &S, const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(method == "outer" || method == "outer:halder" || method == "inner",
                Error::wrong_value, [&] {
                    return "plus: the method must be 'outer', 'outer:halder' or 'inner', got '" +
@@ -103,6 +105,8 @@ Ellipsoid Ellipsoid::plus(const Ellipsoid &S, const std::string &method) const {
     }
     CORA_CHECK(next > 0.0 && !within_tol(next, 0.0, tol), Error::special_error,
                [] { return std::string("plus: the weight of Halder is almost zero"); });
+    // end of input checks ---
+
     return {q_ + S.q_, Q_ * (1.0 + 1.0 / next) + S.Q_ * (1.0 + next), tol};
 }
 

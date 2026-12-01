@@ -35,10 +35,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split_dep_factor(int64_t id) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(priv_find_id(ids(), id) >= 0, Error::wrong_value, [&] {
         return "split_dep_factor: " + std::to_string(id) + " is not an identifier of the set";
     });
+    // end of input checks ---
+
     const Tensor lo = c().full_like({1}, -1.0), mid = c().zeros_like({1}), hi = c().ones_like({1});
     return {get_subset(id, Interval(lo, mid)), get_subset(id, Interval(mid, hi))};
 }

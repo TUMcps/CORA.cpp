@@ -84,9 +84,9 @@ bool aux_apply(const std::string &method, HostH &H, double tol) {
 // The compaction ----------------------------------------------------------------------------------
 
 Polytope Polytope::compact(const std::optional<std::string> &method_arg, Tol tol_arg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const std::string method = method_arg.value_or("all");
-    const double tol = resolve_tol(entry, tol_arg, (is_h_rep() ? A_ : V_).dtype(), "compact");
+    const double tol = resolve_tol(checks, tol_arg, (is_h_rep() ? A_ : V_).dtype(), "compact");
     CORA_CHECK(std::find(std::begin(kMethods), std::end(kMethods), method) != std::end(kMethods),
                Error::wrong_value, [&] {
                    return "compact: the method must be 'all', 'A', 'Ae', 'aligned', 'zeros', "
@@ -105,6 +105,8 @@ Polytope Polytope::compact(const std::optional<std::string> &method_arg, Tol tol
                             : V_.take(priv_extreme_points(points), -2);
         return out;
     }
+    // end of input checks ---
+
     const int64_t n = dim();
     HostH H = priv_host_h(constraints());
     priv_normalize_rows(H);

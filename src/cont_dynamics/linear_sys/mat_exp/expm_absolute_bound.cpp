@@ -56,7 +56,7 @@ bool aux_spectral_radius_below_one(const Tensor &B, const Tensor &I) {
 // ===========================================  MAIN  =========================================== //
 
 Tensor mat_exp::expm_absolute_bound(const Interval &A, double t) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(A.inf().size(-2) == A.inf().size(-1), Error::dimension_mismatch, [&] {
         return "expm_absolute_bound: the matrix must be square, got the shape " +
                shape_text(A.inf().shape());
@@ -71,6 +71,8 @@ Tensor mat_exp::expm_absolute_bound(const Interval &A, double t) {
     CORA_CHECK(aux_spectral_radius_below_one(B2, I), Error::wrong_value, [&] {
         return "expm_absolute_bound: the spectral radius of (|C| + S) t / 2 must be below 1";
     });
+    // end of input checks ---
+
     // x -> B1 x, y -> C21 x + B2 y, z -> y + z: the sums of the x and y sequences
     const Tensor Y = (I - B1).solve(abs_C * t);
     return (I - B2).solve(C21.matmul(Y) + S * t);

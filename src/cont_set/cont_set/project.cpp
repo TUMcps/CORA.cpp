@@ -33,7 +33,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set ContSet::project(const std::vector<int64_t> &dims) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // only a box is projected here as a matrix: a matrix zonotope refuses in its own project
     CORA_CHECK(id_ != ClassId::interval || !priv_is_matrix_set(*this), Error::not_supported, [] {
         return std::string("project: needs a set of vectors, not an interval matrix");
@@ -45,7 +45,9 @@ Set ContSet::project(const std::vector<int64_t> &dims) const {
             return "project: the dimension " + std::to_string(d) + " is outside 0.." +
                    std::to_string(dim() - 1) + " (dimensions are 0-based)";
         });
-    entry.release();
+    checks.hand_over();
+    // end of input checks ---
+
     return project_impl(dims);
 }
 

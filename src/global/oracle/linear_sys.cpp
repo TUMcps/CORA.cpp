@@ -82,9 +82,10 @@ void aux_weight_fields(std::vector<Operand> &fields, const std::optional<VerifyW
 // Construction ------------------------------------------------------------------------------------
 
 LinearSys::LinearSys(const cora::Tensor &A) : A_(Tensor::from(A)) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(A_.rows() == A_.cols(), Error::wrong_input_in_constructor,
                [] { return std::string("lean::LinearSys: the dynamics matrix must be square"); });
+    // end of input checks ---
 }
 
 LinearSys::LinearSys(const cora::Tensor &A, const std::optional<cora::Tensor> &B,
@@ -104,8 +105,8 @@ Reply LinearSys::ask_system(const char *op, std::initializer_list<Operand> more)
 }
 
 ReachSet LinearSys::reach(const Zonotope &X0, double t_final, const alg::Standard &alg) const {
-    detail::Entry entry;
-    if (entry.check()) alg.validate();
+    detail::InputChecks checks; // ---
+    if (checks.on()) alg.validate();
     const double time_step = alg.time_step;
     const int taylor_terms = alg.taylor_terms, zonotope_order = alg.zonotope_order;
     CORA_CHECK(X0.center().dtype() == A_.dtype(), Error::wrong_value, [] {
@@ -116,6 +117,8 @@ ReachSet LinearSys::reach(const Zonotope &X0, double t_final, const alg::Standar
         t_final > 0 && std::abs(steps - std::round(steps)) <= numerics::kStepCount * steps,
         Error::wrong_value,
         [] { return std::string("lean reach: t_final must be a positive multiple of time_step"); });
+    // end of input checks ---
+
     // the times are exact doubles, not values of the dtype
     const Reply r = ask("linearSysReach", {{"A", A_},
                                            {"X0", X0},
@@ -129,8 +132,8 @@ ReachSet LinearSys::reach(const Zonotope &X0, double t_final, const alg::Standar
 
 ReachSet LinearSys::reach(const Zonotope &X0, const Zonotope &U, double t_final,
                           const alg::Standard &alg) const {
-    detail::Entry entry;
-    if (entry.check()) alg.validate();
+    detail::InputChecks checks; // ---
+    if (checks.on()) alg.validate();
     CORA_CHECK(B_.has_value(), Error::wrong_value,
                [] { return std::string("lean reach: an input set needs the matrix B"); });
     const double steps = t_final / alg.time_step;
@@ -138,6 +141,8 @@ ReachSet LinearSys::reach(const Zonotope &X0, const Zonotope &U, double t_final,
         t_final > 0 && std::abs(steps - std::round(steps)) <= numerics::kStepCount * steps,
         Error::wrong_value,
         [] { return std::string("lean reach: t_final must be a positive multiple of time_step"); });
+    // end of input checks ---
+
     // the times are exact doubles; the start time is 0
     const Reply r = ask_system("linearSys.reach", {{"X0", X0},
                                                    {"U", U},

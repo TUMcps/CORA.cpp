@@ -30,9 +30,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 EmptySet EmptySet::lift(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(lift_refusal(N, dims).empty(), Error::wrong_value,
                [&] { return lift_refusal(N, dims); });
+    // end of input checks ---
+
     return EmptySet(N);
 }
 

@@ -38,8 +38,8 @@ namespace cora {
 
 AffineSolution LinearSys::affine_solution(const Zonotope &X, const Tensor &u, double time_step,
                                           int taylor_terms) const {
-    detail::Entry entry;
-    if (entry.check()) validate_step("affine_solution", X, time_step, taylor_terms);
+    detail::InputChecks checks; // ---
+    if (checks.on()) validate_step("affine_solution", X, time_step, taylor_terms);
     CORA_CHECK(u.shape() == std::vector<int64_t>({dim()}), Error::dimension_mismatch, [&] {
         return "affine_solution: u must be a vector (" + std::to_string(dim()) + "), got " +
                shape_text(u.shape());
@@ -48,6 +48,8 @@ AffineSolution LinearSys::affine_solution(const Zonotope &X, const Tensor &u, do
         return std::string("affine_solution: it supports a single system, not a batch of "
                            "matrices A");
     });
+    // end of input checks ---
+
     TaylorLinSys taylor(A());
     const Blocks blocks = priv_one_block(dim());
     const BlockSets Xb{X};

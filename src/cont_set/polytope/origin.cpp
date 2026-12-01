@@ -32,10 +32,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS Polytope Polytope::origin(int64_t n) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n >= 1, Error::wrong_value, [&] {
         return "origin: the dimension must be a positive integer, got " + std::to_string(n);
     });
+    // end of input checks ---
+
     return Polytope(Parts{Tensor::zeros({0, n}), Tensor::zeros({0}), Tensor::eye(n),
                           Tensor::zeros({n}), Tensor::zeros({1, n})});
 }

@@ -170,13 +170,15 @@ bool aux_is_origin(const Polytope &P, double tol) {
 // ===========================================  MAIN  =========================================== //
 
 bool Polytope::representsa(const std::string &type, Tol tol_arg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(priv_is_set_type(type), Error::wrong_value,
                [&] { return "representsa: '" + type + "' is not a type of set that CORA knows"; });
-    const double tol = resolve_tol(entry, tol_arg, (is_h_rep() ? A_ : V_).dtype(), "representsa");
+    const double tol = resolve_tol(checks, tol_arg, (is_h_rep() ? A_ : V_).dtype(), "representsa");
     CORA_CHECK(type != "zonotope" && type != "parallelotope", Error::not_supported, [&] {
         return "representsa: the comparison of a polytope with '" + type + "' is not supported";
     });
+    // end of input checks ---
+
     if (aux_empty_object(*this)) return aux_empty_object_answer(*this, type);
     // the types that every set answers alike
     if (type == "polytope" || type == "convexSet" || type == "levelSet") return true;

@@ -37,21 +37,25 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::times(const Interval &I2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(priv_broadcastable(inf_.shape(), I2.inf().shape()), Error::dimension_mismatch, [&] {
         return "times: the shapes " + shape_text(inf_.shape()) + " and " +
                shape_text(I2.inf().shape()) + " do not broadcast";
     });
+    // end of input checks ---
+
     const auto [lo, hi] = priv_times(inf_, sup_, I2.inf(), I2.sup());
     return {lo, hi, std::max(elem_rank_, I2.elem_rank_), empty_.either(I2.empty_)};
 }
 
 Interval Interval::times(const Tensor &factor) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(priv_broadcastable(inf_.shape(), factor.shape()), Error::dimension_mismatch, [&] {
         return "times: the shapes " + shape_text(inf_.shape()) + " and " +
                shape_text(factor.shape()) + " do not broadcast";
     });
+    // end of input checks ---
+
     const auto [lo, hi] = priv_times(inf_, sup_, factor, factor);
     return with(lo, hi);
 }

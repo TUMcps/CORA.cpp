@@ -38,21 +38,25 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::matmul(const Interval &B) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(dim(2) == B.dim(1), Error::dimension_mismatch, [&] {
         return "matmul: the inner dimensions differ, " + shape_text(inf_.shape()) + " times " +
                shape_text(B.inf_.shape());
     });
+    // end of input checks ---
+
     return priv_matmul(*this, B);
 }
 
 // a matrix of numbers on the right; on the left it is linear_map
 Interval Interval::matmul(const Tensor &M) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(M.ndim() >= 2 && M.size(-2) == dim(2), Error::dimension_mismatch, [&] {
         return "matmul: the matrix needs " + std::to_string(dim(2)) + " rows, got the shape " +
                shape_text(M.shape());
     });
+    // end of input checks ---
+
     auto [lo, hi] = Tensor::interval_matmul(inf_matrix(), sup_matrix(), M);
     return from_matrix(std::move(lo), std::move(hi));
 }

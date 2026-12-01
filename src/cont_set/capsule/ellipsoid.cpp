@@ -38,7 +38,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Ellipsoid Capsule::ellipsoid(const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(method == "exact" || method == "outer" || method == "inner", Error::wrong_value,
                [&] {
                    return "ellipsoid: the method must be 'exact', 'outer' or 'inner', got '" +
@@ -57,6 +57,8 @@ Ellipsoid Capsule::ellipsoid(const std::string &method) const {
         CORA_FAIL(Error::not_supported, "ellipsoid: the method '" + method +
                                             "' needs the union of two ellipsoids (an SDP)");
     }
+    // end of input checks ---
+
     return {c_, rc().square().multiply(c_.eye_like(dim()))};
 }
 

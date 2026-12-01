@@ -31,7 +31,7 @@ namespace cora {
 NonlinDASys::NonlinDASys(const DaeDynamics &f, const DaeDynamics &g, int64_t n, int64_t m,
                          int64_t p)
     : n_(n), m_(m), p_(p), second_(std::make_shared<Second>()) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n >= 1 && m >= 0 && p >= 1, Error::wrong_input_in_constructor, [&] {
         return "NonlinDASys: needs at least one state and one algebraic variable and m >= 0 "
                "inputs, got n = " +
@@ -50,6 +50,8 @@ NonlinDASys::NonlinDASys(const DaeDynamics &f, const DaeDynamics &g, int64_t n, 
                           " components for " + std::to_string(n) + " states and g " +
                           std::to_string(g_.size()) + " for " + std::to_string(p) + " constraints";
                });
+    // end of input checks ---
+
     // the Jacobian of (f, g) over z, row-major
     const int64_t d = n + p + m;
     for (const std::vector<Expr> *rows : {&f_, &g_})

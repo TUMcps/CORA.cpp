@@ -35,23 +35,27 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::linear_map(const Tensor &M) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(M.ndim() == 2 && M.shape()[1] == dim(), Error::dimension_mismatch, [&] {
         return "linear_map: the matrix needs " + std::to_string(dim()) +
                " columns, got the shape " + shape_text(M.shape());
     });
+    // end of input checks ---
+
     // on the rows: c M' and G M', GI M'
     const auto [c, G] = Tensor::zonotope_linear_map(M, c_, G_);
     return {c, G, GI_.matmul(M.matrix_transpose()), E_, id_, detail::Normalized{}};
 }
 
 PolyZonotope PolyZonotope::linear_map(const Interval &M) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(M.elem_rank() == 2 && M.inf().ndim() == 2 && M.inf().shape()[1] == dim(),
                Error::dimension_mismatch, [&] {
                    return "linear_map: the interval matrix needs " + std::to_string(dim()) +
                           " columns, got " + shape_text(M.inf().shape());
                });
+    // end of input checks ---
+
     // the center and radius of the matrix; the largest |x| of the set, |center| + rad of its box
     const Tensor Mc = (M.sup() + M.inf()) * 0.5, R = M.half_width();
     const Interval box = interval();

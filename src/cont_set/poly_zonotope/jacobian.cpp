@@ -39,7 +39,7 @@ namespace cora {
 
 std::vector<PolyZonotope>
 PolyZonotope::jacobian(const std::optional<std::vector<int64_t>> &ids) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     std::vector<int64_t> chosen = id_;
     if (ids) chosen = *ids;
     std::vector<PolyZonotope> out;
@@ -64,6 +64,8 @@ PolyZonotope::jacobian(const std::optional<std::vector<int64_t>> &ids) const {
         out.emplace_back(c_.zeros_like(), G, GI_.zeros_like({0, dim()}), std::move(E), id_,
                          detail::Verbatim{});
     }
+    // end of input checks ---
+
     return out;
 }
 

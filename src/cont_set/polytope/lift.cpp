@@ -55,9 +55,10 @@ detail::Refusal aux_refusal(int64_t n, int64_t N, const std::vector<int64_t> &di
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::lift(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(dim(), N, dims, "lift");
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(dim(), N, dims, "lift"));
+    // end of input checks ---
+
     // the vertices of a set that does not grow are permuted
     if (is_v_rep() && N == dim()) return Polytope(priv_place(V_, N, dims, -1));
     const Constraints C = constraints();

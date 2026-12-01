@@ -34,11 +34,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Ellipsoid Ellipsoid::linear_map(const Tensor &M) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(M.defined() && M.ndim() >= 2 && M.size(-1) == dim(), Error::dimension_mismatch, [&] {
         return "linear_map: the matrix needs " + std::to_string(dim()) +
                " columns (the dimension of E), got the shape " + shape_text(M.shape());
     });
+    // end of input checks ---
+
     if (priv_is_empty(*this)) return Ellipsoid::empty(M.size(-2));
     return {M.matmul(q_.expand_dims(-1)).squeeze(-1), priv_congruence(M, Q_), tol_};
 }

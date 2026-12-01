@@ -49,8 +49,8 @@ namespace cora {
 NonlinearARX NonlinearARX::identify(const Trajectory &trajectories,
                                     const alg::NonlinearIdentify &alg, int64_t order,
                                     const IdentifyBasis &basis, std::optional<double> time_step) {
-    detail::Entry entry;
-    if (entry.check()) {
+    detail::InputChecks checks; // ---
+    if (checks.on()) {
         std::visit([](const auto &a) { a.validate(); }, alg);
         basis.validate();
     }
@@ -58,6 +58,8 @@ NonlinearARX NonlinearARX::identify(const Trajectory &trajectories,
                [] { return std::string("identify: the order p must be >= 1"); });
     CORA_CHECK(!time_step || (*time_step > 0 && std::isfinite(*time_step)), Error::wrong_value,
                [] { return std::string("identify: time_step must be positive"); });
+    // end of input checks ---
+
     const Trajectory T = trajectories.uniform_time_step(time_step);
     const PrivData data = priv_data(T, true);
     const int64_t p = order, q = data.x.shape()[2], m = data.u ? data.u->shape()[2] : 0;

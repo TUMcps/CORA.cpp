@@ -68,7 +68,7 @@ std::vector<Polytope> aux_safe_to_unsafe(const std::vector<Set> &sets) {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Specification> inverse(const std::vector<Specification> &specs) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     std::vector<Set> safe, unsafe;
     for (const Specification &spec : specs) {
         CORA_CHECK(!spec.time(), Error::not_supported, [] {
@@ -85,7 +85,9 @@ std::vector<Specification> inverse(const std::vector<Specification> &specs) {
     });
     CORA_CHECK(!safe.empty() || !unsafe.empty(), Error::not_supported,
                [] { return std::string("inverse: give at least one specification"); });
-    entry.release(); // the polytope operations check their operands
+    checks.hand_over(); // the polytope operations check their operands
+    // end of input checks ---
+
     if (!safe.empty()) {
         // all the safe sets hold on their intersection: one unsafe set
         Polytope P = priv_polytope_of(safe[0]);

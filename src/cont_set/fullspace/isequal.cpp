@@ -33,8 +33,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Fullspace::isequal(const ContSet &S, Tol tol) const {
-    detail::Entry entry;
-    static_cast<void>(resolve_tol(entry, tol, "isequal"));
+    detail::InputChecks checks; // ---
+    static_cast<void>(resolve_tol(checks, tol, "isequal"));
+    // end of input checks ---
+
     if (S.dim() != n_) return false;
     if (S.class_id() == ClassId::fullspace) return true;
     if (S.class_id() != ClassId::interval) return false;

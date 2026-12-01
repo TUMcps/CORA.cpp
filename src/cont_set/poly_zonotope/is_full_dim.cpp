@@ -84,8 +84,10 @@ double aux_dot(std::size_t m, const std::function<double(std::size_t)> &a,
 // ===========================================  MAIN  =========================================== //
 
 bool PolyZonotope::is_full_dim(Tol tol_arg) const {
-    detail::Entry entry;
-    static_cast<void>(resolve_tol(entry, tol_arg, c_.dtype(), "is_full_dim"));
+    detail::InputChecks checks; // ---
+    static_cast<void>(resolve_tol(checks, tol_arg, c_.dtype(), "is_full_dim"));
+    // end of input checks ---
+
     const std::size_t n = std::size_t(dim()), q = std::size_t(GI_.shape()[0]);
     if (q == 0 || n == 0) return n == 0;
     // G = GI' (n x q) of CORALean, as rows of the host

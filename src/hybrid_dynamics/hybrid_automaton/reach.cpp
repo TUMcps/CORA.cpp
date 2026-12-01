@@ -57,7 +57,7 @@ struct Pending {
 /// The checks of the problem, the algorithm and the specifications against the automaton.
 void aux_validate(const HybridAutomaton &HA, const HybridReachProblem &p,
                   const alg::HybridStandard &a, const std::vector<HybridSpecification> &specs) {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     const int64_t n = HA.dim(), count = int64_t(HA.locations().size());
     // exactly one initial set, of the dimension, and the algorithm that goes with its class
     CORA_CHECK(p.initial_set.has_value() != p.initial_poly_set.has_value(), Error::wrong_value, [] {
@@ -114,6 +114,7 @@ void aux_validate(const HybridAutomaton &HA, const HybridReachProblem &p,
                 return "reach: a specification names the location " + std::to_string(loc) +
                        ", but there are " + std::to_string(count);
             });
+    // end of input checks ---
 }
 
 // The specifications per location -----------------------------------------------------------------
@@ -137,12 +138,14 @@ std::vector<Specification> aux_specs_of(const std::vector<HybridSpecification> &
 HybridReachSet HybridAutomaton::reach(const HybridReachProblem &problem,
                                       const alg::HybridReach &alg,
                                       const std::vector<HybridSpecification> &specs) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const auto &a = std::get<alg::HybridStandard>(alg);
-    if (entry.check()) {
+    if (checks.on()) {
         a.validate();
         aux_validate(*this, problem, a, specs);
     }
+    // end of input checks ---
+
     HybridReachSet out;
     std::deque<Pending> queue{
         {problem.initial_poly_set ? Set(*problem.initial_poly_set) : Set(*problem.initial_set),

@@ -34,7 +34,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Ellipsoid Polytope::ellipsoid(const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(method == "outer" || method == "outer:min-vol" || method == "inner",
                Error::wrong_value, [&] {
                    return "ellipsoid: the method must be outer, outer:min-vol or inner, got '" +
@@ -47,6 +47,8 @@ Ellipsoid Polytope::ellipsoid(const std::string &method) const {
     CORA_CHECK(method == "outer", Error::not_supported, [&] {
         return "ellipsoid: '" + method + "' is a semidefinite program, which has no solver here";
     });
+    // end of input checks ---
+
     return Ellipsoid::enclose_points(
         priv_points_tensor(like, dim(), priv_polytope_vertices(*this)));
 }

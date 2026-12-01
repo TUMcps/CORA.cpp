@@ -50,7 +50,7 @@ bool aux_has_shape(const Tensor &M, int64_t rows, int64_t columns) {
 /// and that every state and every constraint is owned by some subsystem (an unowned row would have
 /// no remainder).
 void aux_validate_decomposition(const NonlinDASys &sys, const DaeDecomposition &dec) {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     const int64_t n = sys.dim(), p = sys.constraint_dim(), m = sys.input_dim();
     // the subsystems and the voltages
     CORA_CHECK(!dec.subsystems.empty() && dec.v_gen.defined() && dec.v_gen.ndim() == 1,
@@ -87,11 +87,12 @@ void aux_validate_decomposition(const NonlinDASys &sys, const DaeDecomposition &
         CORA_CHECK(v > 0, Error::wrong_value, [] {
             return std::string("reach: a constraint of the system is owned by no subsystem");
         });
+    // end of input checks ---
 }
 
 /// The checks of a reach problem against the system.
 void aux_validate_problem(const NonlinDASys &sys, const DaeReachProblem &problem) {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     const int64_t n = sys.dim(), p = sys.constraint_dim(), m = sys.input_dim();
     // what the problem needs, then the shapes of its sets
     CORA_CHECK(
@@ -126,6 +127,8 @@ void aux_validate_problem(const NonlinDASys &sys, const DaeReachProblem &problem
                    return "reach: u_trans must be one input (" + std::to_string(m) +
                           ") or one row per step (K, " + std::to_string(m) + ")";
                });
+    // end of input checks ---
+
     // the decomposition against the whole system
     if (problem.decomposition) aux_validate_decomposition(sys, *problem.decomposition);
 }
@@ -151,11 +154,13 @@ Tensor aux_u_trans(const DaeReachProblem &problem, const Tensor &like, int64_t m
 
 // The first step: y consistent with the center of the initial set, the errors 0.
 DaeStep NonlinDASys::init_reach(const DaeReachProblem &problem, const alg::DaeReach &alg) const {
-    detail::Entry entry;
-    if (entry.check()) {
+    detail::InputChecks checks; // ---
+    if (checks.on()) {
         aux_validate_problem(*this, problem);
         std::visit([](const auto &a) { a.validate(); }, alg);
     }
+    // end of input checks ---
+
     const alg::DaeLinearization &options = std::get<alg::DaeLinearization>(alg);
     const Zonotope &R0 = *problem.initial_set;
     const Tensor u_trans = aux_u_trans(problem, R0.center(), m_, 0);
@@ -170,8 +175,8 @@ DaeStep NonlinDASys::init_reach(const DaeReachProblem &problem, const alg::DaeRe
 // CORA's post reduces the sets that initReach returns, and keeps the errors.
 DaeStep NonlinDASys::post(const DaeStep &step, const DaeReachProblem &problem,
                           const Tensor &u_trans, const alg::DaeReach &alg) const {
-    detail::Entry entry;
-    if (entry.check()) {
+    detail::InputChecks checks; // ---
+    if (checks.on()) {
         aux_validate_problem(*this, problem);
         std::visit([](const auto &a) { a.validate(); }, alg);
         CORA_CHECK(
@@ -182,6 +187,8 @@ DaeStep NonlinDASys::post(const DaeStep &step, const DaeReachProblem &problem,
                        ", 1) and (" + std::to_string(p_) + ", 1)";
             });
     }
+    // end of input checks ---
+
     // the step from the end of the one before, then both sets are reduced
     const alg::DaeLinearization &options = std::get<alg::DaeLinearization>(alg);
     DaeStep next = priv_dae_lin_reach(
@@ -196,12 +203,14 @@ DaeStep NonlinDASys::post(const DaeStep &step, const DaeReachProblem &problem,
 
 // The start set, the first step, then the step after each one.
 DaeReachSet NonlinDASys::reach(const DaeReachProblem &problem, const alg::DaeReach &alg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the problem and the options
-    if (entry.check()) {
+    if (checks.on()) {
         aux_validate_problem(*this, problem);
         std::visit([](const auto &a) { a.validate(); }, alg);
     }
+    // end of input checks ---
+
     const double time_step = std::get<alg::DaeLinearization>(alg).time_step;
     const int steps = priv_num_steps(problem.t_final - problem.t_start, time_step);
     // the start set, then the sets of each step

@@ -63,11 +63,11 @@ Solution aux_input_sum(const LinearSys &sys, TaylorLinSys &taylor, const std::op
 ReachStep LinearSys::init_reach(const Zonotope &R_init, const std::optional<Zonotope> &U,
                                 const std::optional<Tensor> &u_trans,
                                 const alg::LinearReach &alg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the algorithm first, then its options and the arguments against the system
     const StepAlgorithm o = priv_step_algorithm("init_reach", alg);
-    if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);
-    if (entry.check()) validate_step("init_reach", R_init, o.time_step, o.taylor_terms);
+    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
+    if (checks.on()) validate_step("init_reach", R_init, o.time_step, o.taylor_terms);
     CORA_CHECK(!(U || u_trans) || B_.has_value(), Error::wrong_value,
                [] { return std::string("init_reach: an input needs B; use LinearSys(A, B)"); });
     CORA_CHECK((!U || U->dim() == B_->shape().back()) &&
@@ -79,6 +79,8 @@ ReachStep LinearSys::init_reach(const Zonotope &R_init, const std::optional<Zono
     CORA_CHECK(A().ndim() == 2, Error::not_supported, [] {
         return std::string("init_reach: it supports a single system, not a batch of matrices A");
     });
+    // end of input checks ---
+
     // the matrices of the step: the remainder and curvature of the series, and e^{A dt}
     TaylorLinSys taylor(A());
     const double dt = o.time_step;

@@ -30,11 +30,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set EmptySet::convex_hull(const Set &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S->dim() == n_, Error::dimension_mismatch, [&] {
         return "convex_hull: the sets differ in dimension, " + std::to_string(n_) + " and " +
                std::to_string(S->dim());
     });
+    // end of input checks ---
+
     return S;
 }
 

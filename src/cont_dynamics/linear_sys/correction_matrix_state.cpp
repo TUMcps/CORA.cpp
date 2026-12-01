@@ -51,7 +51,7 @@ Tensor aux_remainder(const Tensor &Aabs, double time_step, const Tensor &series)
 // ===========================================  MAIN  =========================================== //
 
 Interval LinearSys::correction_matrix_state(double time_step, int taylor_terms) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(time_step > 0, Error::wrong_value, [&] {
         return "correction matrix: time_step must be positive, got " + std::to_string(time_step);
     });
@@ -59,6 +59,8 @@ Interval LinearSys::correction_matrix_state(double time_step, int taylor_terms) 
         return "correction matrix: taylor_terms must be at least 1, got " +
                std::to_string(taylor_terms);
     });
+    // end of input checks ---
+
     // CORALean's taylorMatricesFloat (or the entrywise matrices when asked for)
     if (const auto c = priv_taylor_corrections(A(), time_step, taylor_terms)) return c->F;
     const Tensor Aabs = A().abs();

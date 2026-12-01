@@ -84,7 +84,7 @@ Polygon::Polygon(Unchecked, std::vector<Polytope> pieces, Tensor like)
     : ContSet(kClassId), pieces_(std::move(pieces)), like_(std::move(like)) {}
 
 Polygon::Polygon(const std::vector<Polytope> &pieces) : ContSet(kClassId) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     for (const Polytope &P : pieces) {
         CORA_CHECK(P.dim() == 2, Error::dimension_mismatch, [&] {
             return "polygon: every piece must be two-dimensional, got one of dimension " +
@@ -96,6 +96,8 @@ Polygon::Polygon(const std::vector<Polytope> &pieces) : ContSet(kClassId) {
         CORA_CHECK(P.is_bounded(), Error::wrong_input_in_constructor,
                    [] { return std::string("polygon: every piece must be bounded"); });
     }
+    // end of input checks ---
+
     // the pieces in vertex form
     pieces_.reserve(pieces.size());
     for (const Polytope &P : pieces) pieces_.push_back(aux_vertex_piece(P));
@@ -104,7 +106,7 @@ Polygon::Polygon(const std::vector<Polytope> &pieces) : ContSet(kClassId) {
 }
 
 Polygon::Polygon(const Tensor &V) : ContSet(kClassId) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(V.defined() && V.ndim() == 2 && V.size(-1) == 2, Error::wrong_input_in_constructor,
                [&] { return "polygon: the boundary must be a matrix (p, 2), one vertex per row"; });
     const std::vector<double> data = V.data();
@@ -122,6 +124,8 @@ Polygon::Polygon(const Tensor &V) : ContSet(kClassId) {
             CORA_CHECK(i == j || !aux_inside(regions[j], split[i]), Error::not_supported, [] {
                 return std::string("polygon: a region inside another (a hole) is not supported");
             });
+    // end of input checks ---
+
     for (const std::vector<Piece> &pieces : split)
         for (const Piece &piece : pieces) pieces_.push_back(priv_piece(piece, like_));
 }

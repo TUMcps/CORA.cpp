@@ -38,7 +38,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set Fullspace::linear_map(const Tensor &M) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const bool scalar = M.numel() == 1;
     CORA_CHECK(M.ndim() == 2 && (scalar || M.size(-1) == n_), Error::dimension_mismatch, [&] {
         return "linear_map: the matrix must have " + std::to_string(n_) +
@@ -46,6 +46,8 @@ Set Fullspace::linear_map(const Tensor &M) const {
     });
     CORA_CHECK(n_ > 0, Error::not_supported,
                [] { return std::string("linear_map: the linear map of R^0 is not supported"); });
+    // end of input checks ---
+
     if (scalar) {
         if (!within_tol(M.item(), 0.0, machine_eps(M.dtype()))) return *this;
         const Tensor origin = M.zeros_like({n_});
@@ -62,7 +64,9 @@ Set Fullspace::linear_map(const Tensor &M) const {
 }
 
 Set Fullspace::linear_map(const Interval &) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     CORA_FAIL(Error::noops, "linear_map: the product of an interval matrix and the whole space "
                             "is not implemented (CORA: CORA:noops)");
 }

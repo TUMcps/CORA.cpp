@@ -36,11 +36,13 @@ namespace cora {
 
 std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split(int64_t d,
                                                        const std::optional<Interval> &I) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(d >= 0 && d < dim(), Error::wrong_value, [&] {
         return "split: the coordinate " + std::to_string(d) + " is not one of the " +
                std::to_string(dim()) + " dimensions";
     });
+    // end of input checks ---
+
     const Interval box = I ? *I : interval();
     // the middle of side d, as the new upper and lower end
     const std::vector<double> lo = box.inf().data(), hi = box.sup().data();

@@ -33,7 +33,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Polygon::representsa(const std::string &type, Tol) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     if (type == "polygon") return true;
     if (type == "emptySet") {
         for (const Polytope &P : pieces_)

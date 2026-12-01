@@ -36,11 +36,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::enclose_points(const Tensor &points) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(points.defined() && points.ndim() == 2, Error::wrong_value, [&] {
         return "enclose_points: the points must be a matrix (N, n), one per row, got the shape " +
                (points.defined() ? shape_text(points.shape()) : std::string("of an empty tensor"));
     });
+    // end of input checks ---
+
     const Rows cloud = priv_host_points(points);
     if (cloud.size() <= 1) return Polytope(points);
     return Polytope(points.take(priv_extreme_points(cloud), -2));

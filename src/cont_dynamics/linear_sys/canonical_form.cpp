@@ -35,7 +35,7 @@ namespace cora {
 
 CanonicalForm LinearSys::canonical_form(const Zonotope &U,
                                         const std::optional<Tensor> &u_vec) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(B_.has_value(), Error::wrong_value,
                [] { return std::string("canonical_form: needs B; use LinearSys(A, B)"); });
     CORA_CHECK(U.dim() == B_->shape().back(), Error::dimension_mismatch, [&] {
@@ -48,6 +48,8 @@ CanonicalForm LinearSys::canonical_form(const Zonotope &U,
                    return "canonical_form: u_vec must be a matrix (m, steps) with m = " +
                           std::to_string(U.dim()) + " rows, got " + shape_text(u_vec->shape());
                });
+    // end of input checks ---
+
     const Tensor &B = *B_;
     // the center of U (a column of the input) moves to the constant input, the rest stays
     const Tensor center = U.center().expand_dims(-1);

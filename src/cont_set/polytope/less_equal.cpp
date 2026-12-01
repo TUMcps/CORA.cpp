@@ -63,9 +63,9 @@ bool aux_contains_vertices(const ContSet &S, const Polytope &P, double tol) {
 // ===========================================  MAIN  =========================================== //
 
 bool Polytope::less_equal(const ContSet &S, Tol tol_arg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const Tensor &like = is_h_rep() ? A_ : V_;
-    const double tol = resolve_tol(entry, tol_arg, like.dtype(), "less_equal");
+    const double tol = resolve_tol(checks, tol_arg, like.dtype(), "less_equal");
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "less_equal: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(S.dim());
@@ -73,6 +73,8 @@ bool Polytope::less_equal(const ContSet &S, Tol tol_arg) const {
     CORA_CHECK(like.ndim() == 2, Error::not_supported, [] {
         return std::string("less_equal: it supports a single polytope, not a batch");
     });
+    // end of input checks ---
+
     // the whole space holds every set, the empty set only the empty set
     if (S.class_id() == ClassId::fullspace) return true;
     if (S.class_id() == ClassId::empty_set) return priv_polytope_is_empty(*this);

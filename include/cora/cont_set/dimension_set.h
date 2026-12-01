@@ -32,11 +32,12 @@ class DimensionSet : public ContSet {
   protected:
     /// A set of class id in n >= 0 dimensions (Error::wrong_input_in_constructor otherwise).
     DimensionSet(ClassId id, int64_t n) : ContSet(id), n_(n) {
-        detail::Entry entry;
+        detail::InputChecks checks; // ---
         CORA_CHECK(n >= 0, Error::wrong_input_in_constructor, [&] {
             return std::string(::cora::class_name(id)) +
                    ": the dimension must be a nonnegative integer, got " + std::to_string(n);
         });
+        // end of input checks ---
     }
 
     /// Why lift(N, dims) is refused ("" if it is not): it needs N >= n and one position per

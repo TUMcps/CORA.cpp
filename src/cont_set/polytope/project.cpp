@@ -38,7 +38,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::project(const std::vector<int64_t> &dims) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!dims.empty(), Error::wrong_value,
                [] { return std::string("project: name at least one dimension, e.g. {0, 1}"); });
     for (const int64_t d : dims)
@@ -58,6 +58,8 @@ Polytope Polytope::project(const std::vector<int64_t> &dims) const {
                    return std::string("project: a repeated dimension is not supported for "
                                       "halfspaces");
                });
+    // end of input checks ---
+
     const std::optional<HostH> projected = priv_project_h(priv_host_h(constraints()), dims);
     if (!projected) return empty(int64_t(dims.size()));
     const Constraints C = priv_tensors_h(A_, *projected);

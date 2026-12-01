@@ -29,8 +29,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor ContSet::center() const {
-    detail::Entry entry;
-    entry.release();
+    detail::InputChecks checks; // ---
+    checks.hand_over();
+    // end of input checks ---
+
     return center_impl();
 }
 

@@ -32,7 +32,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope mat_exp::expm(const Zonotope &A, int64_t max_order) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(A.center().size(-2) == A.center().size(-1), Error::dimension_mismatch, [&] {
         return "expm: the matrix zonotope must be square, got the shape " +
                shape_text(A.center().shape());
@@ -40,6 +40,8 @@ Zonotope mat_exp::expm(const Zonotope &A, int64_t max_order) {
     CORA_CHECK(max_order >= 0, Error::wrong_value, [&] {
         return "expm: the order must be nonnegative, got " + std::to_string(max_order);
     });
+    // end of input checks ---
+
     return expm_independent(A, max_order);
 }
 

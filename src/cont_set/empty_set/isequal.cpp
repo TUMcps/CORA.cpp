@@ -33,8 +33,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool EmptySet::isequal(const ContSet &S, Tol tol_arg) const {
-    detail::Entry entry;
-    resolve_tol(entry, tol_arg, S.center().dtype(), "isequal"); // checks tol only
+    detail::InputChecks checks;                                  // ---
+    resolve_tol(checks, tol_arg, S.center().dtype(), "isequal"); // checks tol only
+    // end of input checks ---
+
     return S.dim() == n_ && priv_is_empty_set(S);
 }
 

@@ -35,11 +35,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::atan2(const Interval &I2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(I2.inf().shape() == inf_.shape(), Error::dimension_mismatch, [&] {
         return "atan2: the intervals must have one shape, got the bounds " +
                shape_text(inf_.shape()) + " and " + shape_text(I2.inf().shape());
     });
+    // end of input checks ---
+
     const Tensor r1 = inf_.atan2(I2.inf()), r2 = inf_.atan2(I2.sup());
     const Tensor r3 = sup_.atan2(I2.inf()), r4 = sup_.atan2(I2.sup());
     // the corner hull is an enclosure only where the box misses the branch cut

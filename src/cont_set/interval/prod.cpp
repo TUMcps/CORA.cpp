@@ -35,10 +35,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::prod(std::optional<int> dim) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const int along = dim.value_or(this->dim(1) == 1 ? 2 : 1);
     CORA_CHECK(along == 1 || along == 2, Error::wrong_value,
                [] { return std::string("prod: the second argument must be either 1 or 2"); });
+    // end of input checks ---
+
     // columns are rows of the transpose
     const Tensor a = along == 1 ? inf_matrix() : inf_matrix().matrix_transpose();
     const Tensor b = along == 1 ? sup_matrix() : sup_matrix().matrix_transpose();

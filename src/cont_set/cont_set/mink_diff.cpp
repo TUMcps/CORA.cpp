@@ -34,12 +34,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set ContSet::mink_diff(const ContSet &S2, const std::optional<std::string> &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S2.dim() == dim(), Error::dimension_mismatch, [&] {
         return "mink_diff: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(S2.dim());
     });
-    entry.release();
+    checks.hand_over();
+    // end of input checks ---
+
     return mink_diff_impl(S2, method);
 }
 

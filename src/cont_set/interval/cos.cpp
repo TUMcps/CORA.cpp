@@ -51,7 +51,9 @@ Tensor aux_max_cos(const Tensor &lb, const Tensor &ub) {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::cos() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     return with(aux_max_cos(inf_ - kPi, sup_ - kPi).negative(), aux_max_cos(inf_, sup_));
 }
 

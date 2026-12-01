@@ -32,9 +32,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Stl Stl::release(const Stl &other, const StlInterval &time) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!time.is_empty_object(), Error::wrong_value,
                [] { return std::string("release: the time window must not be empty"); });
+    // end of input checks ---
+
     return priv_temporal(StlKind::release, *this, &other, time);
 }
 

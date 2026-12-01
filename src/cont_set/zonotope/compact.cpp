@@ -96,13 +96,15 @@ Tensor aux_delete_aligned(const Tensor &G_rows, double tol) {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::compact(const std::optional<std::string> &method_arg, Tol tol_arg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const std::string method = method_arg.value_or("zeros");
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "compact");
+    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "compact");
     CORA_CHECK(
         method == "zeros" || method == "all" || method == "aligned", Error::wrong_value, [&] {
             return "compact: the method must be 'zeros', 'all' or 'aligned', got '" + method + "'";
         });
+    // end of input checks ---
+
     if (method == "aligned") return *this;
     if (method == "zeros") {
         if (elem_rank_ == 1) return {c_, aux_nonzero_filter(G_, tol)};

@@ -42,9 +42,10 @@ namespace cora {
 
 Zonotope LinearSys::particular_solution_time_varying(const Zonotope &U, double time_step,
                                                      int taylor_terms) const {
-    detail::Entry entry;
-    if (entry.check())
-        validate_step("particular_solution_time_varying", U, time_step, taylor_terms);
+    detail::InputChecks checks; // ---
+    if (checks.on()) validate_step("particular_solution_time_varying", U, time_step, taylor_terms);
+    // end of input checks ---
+
     TaylorLinSys taylor(A());
     return priv_particular_time_varying(*this, taylor, priv_one_block(dim()), U, time_step,
                                         taylor_terms)[0];

@@ -33,7 +33,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::horzcat(const std::vector<Interval> &Is) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!Is.empty(), Error::wrong_value,
                [] { return std::string("horzcat: give at least one interval to join"); });
     for (const Interval &I : Is)
@@ -41,6 +41,8 @@ Interval Interval::horzcat(const std::vector<Interval> &Is) {
             return "horzcat: the bounds must agree in the rows, got the shapes " +
                    shape_text(Is[0].inf().shape()) + " and " + shape_text(I.inf().shape());
         });
+    // end of input checks ---
+
     return priv_join(Is, 2);
 }
 

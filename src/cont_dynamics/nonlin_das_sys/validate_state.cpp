@@ -33,13 +33,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 void NonlinDASys::validate_state(const char *op, const Tensor &x, const Tensor &y) const {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     CORA_CHECK(x.defined() && y.defined() && x.shape() == std::vector<int64_t>({n_}) &&
                    y.shape() == std::vector<int64_t>({p_}),
                Error::dimension_mismatch, [&] {
                    return std::string(op) + ": the state must be a vector (" + std::to_string(n_) +
                           ") and the algebraic variables (" + std::to_string(p_) + ")";
                });
+    // end of input checks ---
 }
 
 } // namespace cora

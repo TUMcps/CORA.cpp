@@ -29,9 +29,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::triu(int64_t K) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(K >= 0, Error::wrong_value,
                [&] { return "triu: K must be nonnegative, got " + std::to_string(K); });
+    // end of input checks ---
+
     return from_matrix(inf_matrix().triu(K), sup_matrix().triu(K));
 }
 

@@ -31,7 +31,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 EmptySet EmptySet::linear_map(const Tensor &M) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(M.ndim() >= 2, Error::dimension_mismatch, [&] {
         return "linear_map: the matrix must have two dimensions, got the shape " +
                shape_text(M.shape());
@@ -41,13 +41,17 @@ EmptySet EmptySet::linear_map(const Tensor &M) const {
         return "linear_map: the matrix needs " + std::to_string(n_) +
                " columns (the dimension of the set), got the shape " + shape_text(M.shape());
     });
+    // end of input checks ---
+
     return EmptySet(M.size(-2));
 }
 
 EmptySet EmptySet::linear_map(const Interval &M) const { return linear_map(M.inf()); }
 
 EmptySet EmptySet::linear_map(double) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     return *this;
 }
 

@@ -36,7 +36,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Tensor> Zonotope::vertex_matrices() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(elem_rank_ == 2, Error::not_supported,
                [] { return std::string("vertex_matrices: a matrix zonotope (Zonotope::matrix)"); });
     const int64_t h = nr_generators(), rows = c_.size(-2), cols = c_.size(-1);
@@ -44,6 +44,8 @@ std::vector<Tensor> Zonotope::vertex_matrices() const {
         return "vertices: " + std::to_string(h) + " generators give 2^" + std::to_string(h) +
                " corners, at most " + std::to_string(kMaxCornerCoordinates) + " are supported";
     });
+    // end of input checks ---
+
     // row k of the signs has +1 where bit h - 1 - j of k is set, else -1: the corner k
     const int64_t K = int64_t(1) << h;
     std::vector<double> signs(static_cast<std::size_t>(K * h));

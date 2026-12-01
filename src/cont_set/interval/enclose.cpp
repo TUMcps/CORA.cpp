@@ -31,11 +31,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::enclose(const Interval &I2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(I2.dim() == dim(), Error::dimension_mismatch, [&] {
         return "enclose: the intervals differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(I2.dim());
     });
+    // end of input checks ---
+
     return convex_hull(I2);
 }
 

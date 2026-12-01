@@ -49,13 +49,15 @@ ZonoBundle aux_reduced(const std::vector<Zonotope> &members, int order) {
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ZonoBundle::reduce(int order, const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(order >= 1, Error::wrong_value, [&] {
         return "reduce: the zonotope order must be at least 1, got " + std::to_string(order);
     });
     CORA_CHECK(method == "girard", Error::not_supported, [&] {
         return "reduce: the method '" + method + "' is not supported; use \"girard\"";
     });
+    // end of input checks ---
+
     return aux_reduced(Z_, order);
 }
 

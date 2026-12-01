@@ -39,9 +39,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ReachSet LinParamSys::reach(const ReachProblem &problem, const alg::LinParamReach &alg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const auto &a = std::get<alg::LinParamStandard>(alg);
-    if (entry.check()) a.validate();
+    if (checks.on()) a.validate();
     // an initial set, a positive horizon of at least one step, an input set of B's columns
     CORA_CHECK(problem.initial_set.has_value(), Error::wrong_value,
                [] { return std::string("reach: the problem needs an initial_set"); });
@@ -55,6 +55,8 @@ ReachSet LinParamSys::reach(const ReachProblem &problem, const alg::LinParamReac
                    return "reach: the input set needs B and its " + std::to_string(input_dim()) +
                           " columns, got the dimension " + std::to_string(problem.input_set->dim());
                });
+    // end of input checks ---
+
     const Zonotope &R0 = *problem.initial_set;
     // the input set without its center, which is the constant input (CORA's uTrans)
     const int64_t m = B_ ? input_dim() : 1;

@@ -228,7 +228,7 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
 NnVerifyResult NeuralNetwork::verify(const NnProperty &property, double timeout,
                                      const NnVerifyOptions &options,
                                      const ConfirmFn &confirm) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const double start = now_seconds();
     // the activations of this port's layers beyond VNN-COMP's: sets and points only
     for (const Activation a : activations_)
@@ -264,6 +264,8 @@ NnVerifyResult NeuralNetwork::verify(const NnProperty &property, double timeout,
         });
     CORA_CHECK(timeout >= 0 && !std::isnan(timeout), Error::wrong_value,
                [] { return std::string("verify: the timeout must not be negative"); });
+    // end of input checks ---
+
     options.validate();
     NnProblem problem(*this, property, options, confirm);
     return aux_verify(problem, start, timeout);

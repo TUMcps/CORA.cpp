@@ -37,7 +37,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Capsule::rand_point(int64_t N, Rng &rng, const std::string &type) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the count and the type are checked here, the sampling is rand_point_impl
     CORA_CHECK(N >= 0, Error::wrong_value, [&] {
         return "rand_point: the number of points must be nonnegative, got " + std::to_string(N);
@@ -45,6 +45,8 @@ Tensor Capsule::rand_point(int64_t N, Rng &rng, const std::string &type) const {
     CORA_CHECK(type == "standard" || type == "extreme", Error::no_specific_alg, [&] {
         return "rand_point: unknown type '" + type + "'; use \"standard\" or \"extreme\"";
     });
+    // end of input checks ---
+
     return rand_point_impl(N, rng, type);
 }
 

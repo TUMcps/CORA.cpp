@@ -48,12 +48,14 @@ namespace cora {
 
 HybridAutomaton HybridAutomaton::identify(const Trajectory &trajectories,
                                           const alg::HybridIdentify &alg) {
-    detail::Entry entry;
-    if (entry.check()) alg.validate();
+    detail::InputChecks checks; // ---
+    if (checks.on()) alg.validate();
     CORA_CHECK(trajectories.x().has_value(), Error::wrong_value,
                [] { return std::string("identify: the trajectories need the states x"); });
     CORA_CHECK(trajectories.num_steps() >= 3, Error::wrong_value,
                [] { return std::string("identify: the trajectories need three time points"); });
+    // end of input checks ---
+
     // the data, the clusters of the local models, then the automaton of the clusters
     const HybridData data = priv_hybrid_data(trajectories, alg.jump_factor);
     const HybridClusters clusters = priv_hybrid_clusters(data, alg);

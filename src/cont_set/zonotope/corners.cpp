@@ -32,12 +32,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::corners() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const int64_t m = nr_generators();
     CORA_CHECK(m <= 30, Error::not_supported, [&] {
         return "corners: " + std::to_string(m) + " generators give 2^" + std::to_string(m) +
                " corners, at most 30 generators are supported";
     });
+    // end of input checks ---
+
     // sign j of corner k is bit j of k; the corners as rows s' G + c' (..., 2^m, n)
     const int64_t count = int64_t{1} << m;
     std::vector<double> signs(std::size_t(m * count));

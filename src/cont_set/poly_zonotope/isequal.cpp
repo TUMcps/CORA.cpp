@@ -125,20 +125,26 @@ bool aux_isequal(const PolyZonotope &P, const PolyZonotope &S, double tol) {
 // ===========================================  MAIN  =========================================== //
 
 bool PolyZonotope::isequal(const PolyZonotope &S, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "isequal");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "isequal");
+    // end of input checks ---
+
     return aux_isequal(*this, S, tol);
 }
 
 bool PolyZonotope::isequal(const Zonotope &Z, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "isequal");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "isequal");
+    // end of input checks ---
+
     return aux_isequal(*this, PolyZonotope(Z), tol);
 }
 
 bool PolyZonotope::isequal(const Interval &I, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "isequal");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, c_.dtype(), "isequal");
+    // end of input checks ---
+
     return !I.is_empty() && aux_isequal(*this, PolyZonotope(I), tol);
 }
 

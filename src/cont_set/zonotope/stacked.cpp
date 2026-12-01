@@ -32,9 +32,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::stacked() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(elem_rank_ == 2, Error::not_supported,
                [] { return std::string("stacked: a matrix zonotope (Zonotope::matrix)"); });
+    // end of input checks ---
+
     // the stacked generators, one per row
     const int64_t h = G_.size(-3);
     return {priv_stack_columns(c_).squeeze(-1), G_.matrix_transpose().reshape(priv_replace_tail(

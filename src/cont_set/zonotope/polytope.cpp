@@ -40,9 +40,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polytope Zonotope::polytope() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(c_.ndim() == 1, Error::not_supported,
                [] { return std::string("polytope: it supports a single zonotope, not a batch"); });
+    // end of input checks ---
+
     const auto [C, d] = priv_zonotope_halfspaces(*this);
     return {C, d.squeeze(-1)};
 }

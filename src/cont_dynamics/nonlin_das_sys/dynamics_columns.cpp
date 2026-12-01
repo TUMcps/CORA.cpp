@@ -35,8 +35,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor NonlinDASys::dynamics_columns(const Tensor &x, const Tensor &y, const Tensor &u) const {
-    detail::Entry entry;
-    if (entry.check()) priv_validate_points("dynamics", x, y, u, n_, p_, m_, -1);
+    detail::InputChecks checks; // ---
+    if (checks.on()) priv_validate_points("dynamics", x, y, u, n_, p_, m_, -1);
+    // end of input checks ---
+
     return Tensor::concat(Expr::eval_tensor(f_, variables(x, y, u)), -1).matrix_transpose();
 }
 

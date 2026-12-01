@@ -35,12 +35,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::reduce(int order, const std::string &method, Rng *rng_arg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(method == "rand", Error::wrong_value,
                [&] { return "reduce: the method must be rand, got '" + method + "'"; });
     CORA_CHECK(order >= 1, Error::wrong_value, [&] {
         return "reduce: the order must be a positive integer, got " + std::to_string(order);
     });
+    // end of input checks ---
+
     // without a generator, a fixed seed gives the same directions every time
     Rng fallback(0);
     Rng &rng = rng_arg ? *rng_arg : fallback;

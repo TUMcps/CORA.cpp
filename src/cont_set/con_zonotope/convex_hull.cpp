@@ -177,45 +177,51 @@ ConZonotope aux_hull(const ConZonotope &cz1, const ConZonotope &cz2, const std::
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope ConZonotope::convex_hull(const ConZonotope &S, const std::string &method) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, S.dim(), method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(*this, S.dim(), method));
+    // end of input checks ---
+
     return aux_hull(*this, S, method);
 }
 
 ConZonotope ConZonotope::convex_hull(const Zonotope &Z, const std::string &method) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, Z.dim(), method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(*this, Z.dim(), method));
+    // end of input checks ---
+
     return aux_hull(*this, ConZonotope(Z), method);
 }
 
 ConZonotope ConZonotope::convex_hull(const Interval &I, const std::string &method) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, I.dim(), method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_refusal(*this, I.dim(), method));
+    // end of input checks ---
+
     return aux_hull(*this, ConZonotope(I), method);
 }
 
 ConZonotope ConZonotope::convex_hull(const Tensor &p, const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the hull of the set and a point
     CORA_CHECK(is_vector(p, dim()), Error::dimension_mismatch, [&] {
         // a point is a set without generators
         return "convex_hull: the point must be a vector (" + std::to_string(dim()) +
                "), got the shape " + shape_text(p.shape());
     });
-    const detail::Refusal refusal = aux_refusal(*this, dim(), method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    CORA_CHECK_REFUSAL(aux_refusal(*this, dim(), method));
+    // end of input checks ---
+
     return aux_hull(*this, ConZonotope(p, zeros_block(p.expand_dims(-1), 0, dim())), method);
 }
 
 ConZonotope ConZonotope::convex_hull(const std::vector<ConZonotope> &others) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     for (const ConZonotope &S : others) {
         const detail::Refusal refusal = aux_refusal(*this, S.dim(), "exact");
         CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
     }
+    // end of input checks ---
+
     std::vector<ConZonotope> sets{*this};
     sets.insert(sets.end(), others.begin(), others.end());
     return aux_many(sets);

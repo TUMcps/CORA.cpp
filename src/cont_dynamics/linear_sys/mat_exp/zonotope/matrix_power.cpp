@@ -33,7 +33,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope mat_exp::matrix_power(const Zonotope &A, int64_t exponent) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(A.center().size(-2) == A.center().size(-1), Error::dimension_mismatch, [&] {
         return "matrix_power: the matrix zonotope must be square, got the shape " +
                shape_text(A.center().shape());
@@ -41,6 +41,8 @@ Zonotope mat_exp::matrix_power(const Zonotope &A, int64_t exponent) {
     CORA_CHECK(exponent >= 0, Error::wrong_value, [&] {
         return "matrix_power: the exponent must be nonnegative, got " + std::to_string(exponent);
     });
+    // end of input checks ---
+
     if (exponent == 0)
         return Zonotope::matrix(A.center().eye_like(A.center().size(-2)) + A.center().zeros_like(),
                                 priv_no_generators(A.center()));

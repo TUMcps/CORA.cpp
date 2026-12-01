@@ -33,7 +33,7 @@ namespace cora {
 
 LinearReset::LinearReset(Tensor A, std::optional<Tensor> B, std::optional<Tensor> c)
     : A_(std::move(A)), B_(std::move(B)), c_(std::move(c)) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // A a matrix, B and c with its rows
     CORA_CHECK(A_.defined() && A_.ndim() == 2, Error::wrong_input_in_constructor, [&] {
         return "LinearReset: A must be a matrix (n+, n), got the shape " + shape_text(A_.shape());
@@ -49,6 +49,7 @@ LinearReset::LinearReset(Tensor A, std::optional<Tensor> B, std::optional<Tensor
                    return "LinearReset: c must be a vector (n+) with the " + std::to_string(rows) +
                           " rows of A, got the shape " + shape_text(c_->shape());
                });
+    // end of input checks ---
 }
 
 } // namespace cora

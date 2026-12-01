@@ -36,13 +36,15 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::replace_id(const std::vector<int64_t> &new_ids) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     return replace_id(id_, new_ids);
 }
 
 PolyZonotope PolyZonotope::replace_id(const std::vector<int64_t> &old_ids,
                                       const std::vector<int64_t> &new_ids) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(old_ids.size() == new_ids.size() &&
                    std::all_of(old_ids.begin(), old_ids.end(),
                                [&](int64_t v) { return priv_find_id(id_, v) >= 0; }),
@@ -50,6 +52,8 @@ PolyZonotope PolyZonotope::replace_id(const std::vector<int64_t> &old_ids,
                    return std::string("replace_id: old_ids and new_ids must have the same length, "
                                       "and old_ids only identifiers of the set");
                });
+    // end of input checks ---
+
     std::vector<int64_t> renamed = id_;
     for (std::size_t i = 0; i < old_ids.size(); ++i)
         renamed[std::size_t(priv_find_id(id_, old_ids[i]))] = new_ids[i];

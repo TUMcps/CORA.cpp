@@ -47,7 +47,7 @@ Tensor aux_pad_generators(const Tensor &G, int64_t m, int axis) {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::stack(const std::vector<Zonotope> &Zs) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!Zs.empty(), Error::wrong_value,
                [] { return std::string("stack: give at least one zonotope"); });
     for (const Zonotope &Z : Zs)
@@ -59,6 +59,8 @@ Zonotope Zonotope::stack(const std::vector<Zonotope> &Zs) {
     for (const Zonotope &Z : Zs)
         CORA_CHECK(Z.elem_rank() == Zs[0].elem_rank(), Error::dimension_mismatch,
                    [] { return std::string("stack: the zonotopes differ in element rank"); });
+    // end of input checks ---
+
     // every member padded to the most generators, on the generator axis
     const int axis = int(Zs[0].center().ndim() - Zs[0].elem_rank());
     int64_t m = 0;

@@ -55,13 +55,15 @@ std::pair<Tensor, Tensor> aux_rows(const Tensor &M, const Tensor &o,
 
 Polytope Polytope::select_rows(const std::vector<int64_t> &rows,
                                const std::vector<int64_t> &eq_rows) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const Constraints C = constraints();
     const int64_t m = C.b.size(-1), me = C.be.size(-1);
     CORA_CHECK(aux_in_range(rows, m) && aux_in_range(eq_rows, me), Error::wrong_value, [&] {
         return "select_rows: the positions must be in [0, " + std::to_string(m) + ") and [0, " +
                std::to_string(me) + ")";
     });
+    // end of input checks ---
+
     auto [A, b] = aux_rows(C.A, C.b, rows);
     auto [Ae, be] = aux_rows(C.Ae, C.be, eq_rows);
     // a dropped row may be the one that makes the set empty

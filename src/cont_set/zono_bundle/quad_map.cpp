@@ -32,9 +32,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ZonoBundle::quad_map(const std::vector<Tensor> &Q) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const std::string problem = priv_quad_map_problem(Q, dim());
     CORA_CHECK(problem.empty(), Error::dimension_mismatch, [&] { return "quad_map: " + problem; });
+    // end of input checks ---
+
     std::vector<Zonotope> mapped;
     mapped.reserve(Z_.size());
     for (const Zonotope &Z : Z_) mapped.push_back(Z.quad_map(Q));

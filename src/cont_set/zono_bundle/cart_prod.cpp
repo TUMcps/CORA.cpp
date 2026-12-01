@@ -55,10 +55,11 @@ ZonoBundle aux_map(const ZonoBundle &bundle, F f) {
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ZonoBundle::cart_prod(const ZonoBundle &S) const {
-    detail::Entry entry;
-    const detail::Refusal r = priv_operand_refusal(
-        *this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1), "cart_prod", false);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(priv_operand_refusal(
+        *this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1), "cart_prod", false));
+    // end of input checks ---
+
     std::vector<Zonotope> pairs;
     for (const Zonotope &A : Z_)
         for (const Zonotope &B : S.zonotopes()) pairs.push_back(A.cart_prod(B));
@@ -66,37 +67,41 @@ ZonoBundle ZonoBundle::cart_prod(const ZonoBundle &S) const {
 }
 
 ZonoBundle ZonoBundle::cart_prod(const Zonotope &Z) const {
-    detail::Entry entry;
-    const detail::Refusal r =
-        priv_operand_refusal(*this, Z.dim(), Z.center().expand_dims(-1), "cart_prod", false);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(
+        priv_operand_refusal(*this, Z.dim(), Z.center().expand_dims(-1), "cart_prod", false));
+    // end of input checks ---
+
     // the zonotope goes behind every member
     return aux_map(*this, [&](const Zonotope &A) { return A.cart_prod(Z); });
 }
 
 ZonoBundle ZonoBundle::cart_prod(const Interval &I) const {
-    detail::Entry entry;
-    const detail::Refusal r =
-        priv_operand_refusal(*this, I.dim(), I.inf().expand_dims(-1), "cart_prod", false);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(
+        priv_operand_refusal(*this, I.dim(), I.inf().expand_dims(-1), "cart_prod", false));
     CORA_CHECK(!I.is_empty(), Error::not_supported,
                [] { return std::string("cart_prod: the empty box has no zonotope"); });
+    // end of input checks ---
+
     // so does the box, as its zonotope
     return aux_map(*this, [&](const Zonotope &A) { return A.cart_prod(I); });
 }
 
 ZonoBundle ZonoBundle::cart_prod(const Tensor &p) const {
-    detail::Entry entry;
-    const detail::Refusal r = aux_point_refusal(p);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_point_refusal(p));
+    // end of input checks ---
+
     // a point adds rows of zeros to the generators of every member
     return aux_map(*this, [&](const Zonotope &A) { return A.cart_prod(p); });
 }
 
 ZonoBundle ZonoBundle::cart_prod(const Tensor &p, const ZonoBundle &bundle) {
-    detail::Entry entry;
-    const detail::Refusal r = aux_point_refusal(p);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(aux_point_refusal(p));
+    // end of input checks ---
+
     // the point goes in front of every member
     return aux_map(bundle, [&](const Zonotope &A) { return Zonotope::cart_prod(p, A); });
 }

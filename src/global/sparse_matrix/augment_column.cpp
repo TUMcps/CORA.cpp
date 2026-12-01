@@ -34,10 +34,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 SparseMatrix SparseMatrix::augment_column(const std::vector<double> &u) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(rows_ == cols_ && int64_t(u.size()) == rows_, Error::dimension_mismatch, [&] {
         return "SparseMatrix::augment_column: a square matrix and a column of its size are needed";
     });
+    // end of input checks ---
+
     SparseMatrix out(0, 0, {}, {}, {});
     out.rows_ = out.cols_ = rows_ + 1;
     out.row_start_.assign(size_t(rows_) + 2, 0);

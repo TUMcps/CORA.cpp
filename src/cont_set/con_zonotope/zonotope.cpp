@@ -100,7 +100,7 @@ Zonotope aux_null_space(const ConZonotope &cz) {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope ConZonotope::zonotope(const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(method == "nullSpace" || method == "reduce", Error::wrong_value, [&] {
         return "zonotope: the method must be 'nullSpace' or 'reduce', got '" + method + "'";
     });
@@ -110,6 +110,8 @@ Zonotope ConZonotope::zonotope(const std::string &method) const {
     CORA_CHECK(!priv_is_empty(priv_host_con_zonotope(*this)), Error::empty_set, [] {
         return std::string("zonotope: the set is empty and CORA.cpp has no empty zonotope");
     });
+    // end of input checks ---
+
     if (method == "nullSpace") return aux_null_space(*this);
     const ConZonotope reduced = reduce(int(G_.size(-2) / dim()) + 1);
     return Zonotope(reduced.c(), reduced.generators());

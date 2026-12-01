@@ -93,21 +93,23 @@ bool Specification::check_in(const ContSet &R, const std::optional<TimeSpan> &ti
 }
 
 bool Specification::check(const ContSet &R) const {
-    detail::Entry entry;
-    return check_in(R, std::nullopt, resolve_tol(entry, std::nullopt, "check"));
+    detail::InputChecks checks; // ---
+    return check_in(R, std::nullopt, resolve_tol(checks, std::nullopt, "check"));
+    // end of input checks ---
 }
 
 bool Specification::check(const ContSet &R, const TimeSpan &time) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(time.first <= time.second, Error::wrong_value,
                [] { return std::string("check: the time window [t0, t1] needs t0 <= t1"); });
-    return check_in(R, time, resolve_tol(entry, std::nullopt, "check"));
+    return check_in(R, time, resolve_tol(checks, std::nullopt, "check"));
+    // end of input checks ---
 }
 
 // Checking points and reachable sets --------------------------------------------------------------
 
 bool Specification::check_points(const Tensor &points, const std::vector<double> &times) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(type_ != SpecType::custom && type_ != SpecType::logic, Error::not_supported, [] {
         return std::string("check_points: only a set specification has a points form");
     });
@@ -120,7 +122,9 @@ bool Specification::check_points(const Tensor &points, const std::vector<double>
     });
     CORA_CHECK(!time_ || !times.empty(), Error::special_error,
                [] { return std::string("check: a timed specification requires a time interval"); });
-    const double tol = resolve_tol(entry, std::nullopt, "check_points");
+    const double tol = resolve_tol(checks, std::nullopt, "check_points");
+    // end of input checks ---
+
     // a point in the window must satisfy the type of the specification
     const Polytope P = priv_polytope_of(*set_);
     const std::vector<double> data = points.data();
@@ -135,8 +139,8 @@ bool Specification::check_points(const Tensor &points, const std::vector<double>
 }
 
 bool Specification::check(const ReachSet &R, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, "check");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, "check");
     const bool intervals = !R.time_interval.empty();
     const std::vector<Zonotope> &sets = intervals ? R.time_interval : R.time_point;
     if (!time_) {
@@ -147,6 +151,8 @@ bool Specification::check(const ReachSet &R, Tol tol_arg) const {
     CORA_CHECK(R.time_step > 0 || !R.time.empty(), Error::special_error, [] {
         return std::string("check: the times of the reach set are unknown (time_step is 0)");
     });
+    // end of input checks ---
+
     // the steps that meet the window, each against the set that stands for it
     const std::size_t K = sets.size();
     const auto time_at = [&](std::size_t j) { return aux_step_time(R, j); };

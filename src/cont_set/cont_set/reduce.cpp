@@ -32,11 +32,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set ContSet::reduce(int order) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(order >= 1, Error::wrong_value, [&] {
         return "reduce: the order must be at least 1, got " + std::to_string(order);
     });
-    entry.release();
+    checks.hand_over();
+    // end of input checks ---
+
     return reduce_impl(order);
 }
 

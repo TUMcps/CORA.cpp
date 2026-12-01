@@ -36,19 +36,23 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set ContSet::times(const Tensor &factor) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(is_vector(factor, dim()) || factor.numel() == 1, Error::dimension_mismatch, [&] {
         return "times: the factor must be a number or a vector of the set's dimension " +
                std::to_string(dim()) + ", got the shape " + shape_text(factor.shape());
     });
     // what the generic entry owns is checked: the class checks the rest
-    entry.release();
+    checks.hand_over();
+    // end of input checks ---
+
     return times_impl(factor);
 }
 
 Set ContSet::times(double factor) const {
-    detail::Entry entry;
-    entry.release();
+    detail::InputChecks checks; // ---
+    checks.hand_over();
+    // end of input checks ---
+
     return times_impl(center_impl().full_like({1}, factor));
 }
 

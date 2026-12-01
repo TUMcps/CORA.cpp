@@ -62,12 +62,14 @@ bool aux_row_may_hold(CompOp op, double lo, double hi, double tol) {
 // ===========================================  MAIN  =========================================== //
 
 bool LevelSet::is_intersecting(const ContSet &S, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, S.interval().inf().dtype(), "is_intersecting");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, S.interval().inf().dtype(), "is_intersecting");
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "is_intersecting: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(S.dim());
     });
+    // end of input checks ---
+
     const Interval I = S.interval();
     if (I.is_empty()) return false;
     const Interval F = fun_han(I);

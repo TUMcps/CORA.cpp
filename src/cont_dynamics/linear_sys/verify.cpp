@@ -66,7 +66,7 @@ bool aux_normal_ok(const SpecRow &h, int64_t p) {
 
 VerifyResult LinearSys::verify(const ReachProblem &problem, const std::vector<Specification> &specs,
                                const alg::LinearVerify &alg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     std::visit([](const auto &a) { a.validate(); }, alg);
     // Checks of the problem -----------------------------------------------------------------------
     // one system, one initial set and one input set of the right dimensions
@@ -125,6 +125,7 @@ VerifyResult LinearSys::verify(const ReachProblem &problem, const std::vector<Sp
                            return std::string("verify: reach_avoid_support_function takes unsafe "
                                               "sets of one halfspace; use reach_avoid_zonotope");
                        });
+    // end of input checks ---
 
     if (const auto *krylov = std::get_if<alg::ReachAvoidKrylov>(&alg))
         return priv_verify_ra_krylov(*this, R0, U, problem.t_final, specs, *krylov);

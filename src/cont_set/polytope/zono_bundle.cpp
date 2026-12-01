@@ -48,7 +48,7 @@ Zonotope aux_strip(const Tensor &V, const Tensor &B) {
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle Polytope::zono_bundle() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const Tensor &like = is_h_rep() ? A_ : V_;
     CORA_CHECK(like.ndim() == 2, Error::not_supported, [] {
         return std::string("zono_bundle: it supports a single polytope, not a batch");
@@ -61,6 +61,8 @@ ZonoBundle Polytope::zono_bundle() const {
     const Rows vertices = priv_polytope_vertices(*this);
     CORA_CHECK(!vertices.empty(), Error::special_error,
                [] { return std::string("The empty set is no zonotope bundle."); });
+    // end of input checks ---
+
     const Tensor V = priv_points_tensor(like, dim(), vertices).matrix_transpose();
     // one strip per row of [A; Ae; -Ae]
     const HostH H = priv_host_h(constraints());

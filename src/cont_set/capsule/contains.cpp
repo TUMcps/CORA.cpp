@@ -72,10 +72,12 @@ Tensor aux_points_inside(const Capsule &C, const Tensor &p, double tol) {
 // ===========================================  MAIN  =========================================== //
 
 Mask Capsule::contains(const Tensor &p, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, cc().dtype(), "contains");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "contains");
     const detail::Refusal refusal = priv_points_refusal(*this, p);
     CORA_CHECK(!refusal, refusal->first, [&] { return "contains: " + refusal->second; });
+    // end of input checks ---
+
     // a point, or N points (..., N, n) per member, as CORA's columns (..., n, N): a flag each
     const Tensor flags =
         aux_points_inside(*this, p.ndim() == 1 ? p.expand_dims(-1) : p.matrix_transpose(), tol)
@@ -84,12 +86,14 @@ Mask Capsule::contains(const Tensor &p, Tol tol_arg) const {
 }
 
 bool Capsule::contains(const Capsule &S, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, cc().dtype(), "contains");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "contains");
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "contains: the capsules differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(S.dim());
     });
+    // end of input checks ---
+
     // the ends of the axis of S, each with the radius of S
     const Tensor ends = Tensor::concat({S.cc().add(S.gc()), S.cc().subtract(S.gc())}, -1);
     const Tensor reach = priv_axis_distance(cc(), gc(), ends).add(S.rc());
@@ -100,17 +104,19 @@ bool Capsule::contains(const Capsule &S, Tol tol_arg) const {
 }
 
 bool Capsule::contains(const Zonotope &Z, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, cc().dtype(), "contains");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "contains");
     const detail::Refusal refusal = aux_zonotope_refusal(*this, Z);
     CORA_CHECK(!refusal, refusal->first, [&] { return "contains: " + refusal->second; });
+    // end of input checks ---
+
     // a convex set holds a zonotope exactly if it holds its corners
     return priv_all(aux_points_inside(*this, Z.compact().corners().matrix_transpose(), tol));
 }
 
 bool Capsule::contains(const Interval &I, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, cc().dtype(), "contains");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "contains");
     CORA_CHECK(I.dim() == dim() && (I.is_empty() || I.elem_rank() == 1), Error::dimension_mismatch,
                [&] {
                    return "contains: the interval must be a box of dimension " +
@@ -122,6 +128,8 @@ bool Capsule::contains(const Interval &I, Tol tol_arg) const {
     const Zonotope Z = I.zonotope();
     const detail::Refusal refusal = aux_zonotope_refusal(*this, Z);
     CORA_CHECK(!refusal, refusal->first, [&] { return "contains: " + refusal->second; });
+    // end of input checks ---
+
     return priv_all(aux_points_inside(*this, Z.compact().corners().matrix_transpose(), tol));
 }
 

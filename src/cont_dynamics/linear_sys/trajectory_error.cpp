@@ -78,7 +78,7 @@ TimePowers aux_time_powers(double t_min, double t_max, int order) {
 TrajectoryError LinearSys::trajectory_error(const std::vector<Tensor> &f, const Tensor &u,
                                             const Zonotope &R0, double t_min, double t_max,
                                             double t_c, int order, const Tensor &n) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(A().ndim() == 2 && order >= 1 && t_min <= t_max, Error::wrong_value, [] {
         return std::string("trajectory_error: needs a single system, order >= 1 and "
                            "t_min <= t_max");
@@ -93,6 +93,8 @@ TrajectoryError LinearSys::trajectory_error(const std::vector<Tensor> &f, const 
                           std::to_string(dim()) + " states, with u, n and f of shape (" +
                           std::to_string(dim()) + ")";
                });
+    // end of input checks ---
+
     // the sets of the expansion: the centered set, the start point and the input as a point
     TaylorLinSys taylor(A());
     const TimePowers t = aux_time_powers(t_min, t_max, order);

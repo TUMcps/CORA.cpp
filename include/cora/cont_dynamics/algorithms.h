@@ -63,26 +63,28 @@ namespace cora::alg {
 
 /// A positive step size, checked with the name of the algorithm in the message.
 inline void validate_time_step(double time_step, const char *name) {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     CORA_CHECK(time_step > 0 && time_step < 1e300, Error::wrong_value, [&] {
         return std::string(name) + ": time_step must be positive and finite, got " +
                std::to_string(time_step) + "; e.g. alg::" + name + "{.time_step = 0.01}";
     });
+    // end of input checks ---
 }
 
 /// An order of at least `least`, checked with its name in the message.
 inline void validate_order(int value, int least, const char *what, const char *name) {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     CORA_CHECK(value >= least, Error::wrong_value, [&] {
         return std::string(name) + ": " + what + " must be at least " + std::to_string(least) +
                ", got " + std::to_string(value);
     });
+    // end of input checks ---
 }
 
 /// A partition of the state into blocks [first, last] (0-based), non-empty.
 inline void validate_partition(const std::vector<std::array<int64_t, 2>> &partition,
                                const char *name) {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     CORA_CHECK(!partition.empty(), Error::wrong_value, [&] {
         return std::string(name) +
                ": partition must list the blocks of the state, e.g. {{0, 1}, {2, 2}}";
@@ -95,6 +97,7 @@ inline void validate_partition(const std::vector<std::array<int64_t, 2>> &partit
         });
         next = block[1] + 1;
     }
+    // end of input checks ---
 }
 
 // Reachability of linear systems ----------------------------------------------------------------
@@ -201,11 +204,12 @@ struct Krylov {
         validate_order(taylor_terms, 1, "taylor_terms", "Krylov");
         validate_order(zonotope_order, 1, "zonotope_order", "Krylov");
         validate_order(krylov_step, 1, "krylov_step", "Krylov");
-        detail::Validation entry;
+        detail::Validation checks; // ---
         CORA_CHECK(krylov_error >= 0 && krylov_error < 1e300, Error::wrong_value, [&] {
             return "Krylov: krylov_error must be nonnegative and finite, got " +
                    std::to_string(krylov_error);
         });
+        // end of input checks ---
     }
 };
 
@@ -277,7 +281,7 @@ struct ReachAvoidKrylov {
                                field("krylov_step", &ReachAvoidKrylov::krylov_step));
     }
     void validate() const {
-        detail::Validation entry;
+        detail::Validation checks; // ---
         CORA_CHECK(time_step >= 0 && time_step < 1e300, Error::wrong_value, [&] {
             return "ReachAvoidKrylov: time_step must be nonnegative, got " +
                    std::to_string(time_step);
@@ -290,6 +294,7 @@ struct ReachAvoidKrylov {
             return "ReachAvoidKrylov: krylov_error must be nonnegative and finite, got " +
                    std::to_string(krylov_error);
         });
+        // end of input checks ---
     }
 };
 
@@ -328,7 +333,7 @@ struct RungeKutta4 {
 /// Taylor order of the linearization error, and the orders the sets of that error are reduced to.
 inline void validate_tensor_orders(int tensor_order, int error_order, int intermediate_order,
                                    const char *name) {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     CORA_CHECK(tensor_order == 2 || tensor_order == 3, Error::wrong_value, [&] {
         return std::string(name) + ": tensor_order must be 2 or 3, got " +
                std::to_string(tensor_order);
@@ -339,6 +344,7 @@ inline void validate_tensor_orders(int tensor_order, int error_order, int interm
         validate_order(intermediate_order, 1, "intermediate_order (needed at tensor_order 3)",
                        name);
     }
+    // end of input checks ---
 }
 
 /// The linear step of a linearization: closed_form (default), CORA's oneStep in CORALean's closed
@@ -409,11 +415,12 @@ struct Polynomialization {
         validate_order(taylor_terms, 1, "taylor_terms", "Polynomialization");
         validate_order(zonotope_order, 1, "zonotope_order", "Polynomialization");
         validate_tensor_orders(tensor_order, error_order, intermediate_order, "Polynomialization");
-        detail::Validation entry;
+        detail::Validation checks; // ---
         CORA_CHECK(tensor_order == 3, Error::not_supported, [] {
             return std::string("Polynomialization: only tensor_order 3 is ported (the Hessian as a "
                                "set); order 2 has no static error and CORA's poly needs order > 2");
         });
+        // end of input checks ---
     }
 };
 
@@ -444,7 +451,7 @@ struct LinearizationAdaptive {
     }
     // every constant lies in the range the algorithm needs it in
     void validate() const {
-        detail::Validation entry;
+        detail::Validation checks; // ---
         CORA_CHECK(zeta_z > 0 && zeta_z < 1 && zeta_k > 0 && zeta_k < 1 && decr_factor > 0 &&
                        decr_factor < 1,
                    Error::wrong_value, [] {
@@ -458,6 +465,7 @@ struct LinearizationAdaptive {
         validate_order(zonotope_order, 1, "zonotope_order", "LinearizationAdaptive");
         CORA_CHECK(fuel >= 1, Error::wrong_value,
                    [] { return std::string("LinearizationAdaptive: fuel must be at least 1"); });
+        // end of input checks ---
     }
 };
 
@@ -489,7 +497,7 @@ struct PolynomializationAdaptive {
     }
     // every constant lies in the range the algorithm needs it in
     void validate() const {
-        detail::Validation entry;
+        detail::Validation checks; // ---
         CORA_CHECK(zeta_z > 0 && zeta_z < 1 && decr_factor > 0 && decr_factor < 1 && d_h_used > 0 &&
                        d_h_used <= 1 && max_poly_zono_ratio > 0,
                    Error::wrong_value, [] {
@@ -505,6 +513,7 @@ struct PolynomializationAdaptive {
         CORA_CHECK(fuel >= 1, Error::wrong_value, [] {
             return std::string("PolynomializationAdaptive: fuel must be at least 1");
         });
+        // end of input checks ---
     }
 };
 
@@ -538,11 +547,12 @@ struct DaeLinearization {
         validate_order(taylor_terms, 1, "taylor_terms", "DaeLinearization");
         validate_order(zonotope_order, 1, "zonotope_order", "DaeLinearization");
         validate_order(error_order, 1, "error_order", "DaeLinearization");
-        detail::Validation entry;
+        detail::Validation checks; // ---
         CORA_CHECK(tensor_order == 2, Error::not_supported, [] {
             return std::string("DaeLinearization: only tensor_order 2 is ported (the Hessian over "
                                "the reachable set); order 3 is CORA's priv_linError_thirdOrder");
         });
+        // end of input checks ---
     }
 };
 
@@ -560,10 +570,11 @@ enum class CutBox { fm, cert, both };
 
 /// The enclosure methods of a guard intersection, one at least.
 inline void validate_enclose(const std::vector<Enclose> &enclose, const char *name) {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     CORA_CHECK(!enclose.empty(), Error::wrong_value, [&] {
         return std::string(name) + ": enclose must name a method, e.g. {Enclose::box}";
     });
+    // end of input checks ---
 }
 
 /// CORA's guardIntersect "zonoGirard": the intersection of each set with the hyperplane of the
@@ -668,7 +679,7 @@ struct HybridStandard {
                                field("error_bound", &HybridStandard::error_bound));
     }
     void validate() const {
-        detail::Validation entry;
+        detail::Validation checks; // ---
         CORA_CHECK(!time_step.empty(), Error::wrong_value, [] {
             return std::string("HybridStandard: time_step must give one step size, or one per "
                                "location, e.g. {.time_step = {0.01}}");
@@ -679,6 +690,8 @@ struct HybridStandard {
         validate_order(zonotope_order, 1, "zonotope_order", "HybridStandard");
         validate_order(intermediate_terms, 2, "intermediate_terms", "HybridStandard");
         validate_tensor_orders(tensor_order, error_order, intermediate_order, "HybridStandard");
+        // end of input checks ---
+
         std::visit([](const auto &g) { g.validate(); }, guard_intersect);
     }
 };
@@ -705,7 +718,7 @@ struct DiscreteLinearization {
             field("compute_output_set", &DiscreteLinearization::compute_output_set));
     }
     void validate() const {
-        detail::Validation entry;
+        detail::Validation checks; // ---
         // the orders of the sets, then the two tensor orders
         validate_order(zonotope_order, 1, "zonotope_order", "DiscreteLinearization");
         validate_order(error_order, 1, "error_order", "DiscreteLinearization");
@@ -717,6 +730,7 @@ struct DiscreteLinearization {
             return "DiscreteLinearization: tensor_order_output must be 2 or 3, got " +
                    std::to_string(tensor_order_output);
         });
+        // end of input checks ---
     }
 };
 
@@ -778,7 +792,7 @@ struct ConformWhite {
             field("num_clusters", &ConformWhite::num_clusters));
     }
     void validate() const {
-        detail::Validation entry;
+        detail::Validation checks; // ---
         // the names: the constraints, the cost, the task, the outliers and the recursion
         const auto one_of = [&](const std::string &value, const std::vector<std::string> &names,
                                 const char *what) {
@@ -814,6 +828,7 @@ struct ConformWhite {
         CORA_CHECK(forgetting > 0 && forgetting_cost >= 0, Error::wrong_value, [] {
             return std::string("ConformWhite: need forgetting > 0 and forgetting_cost >= 0");
         });
+        // end of input checks ---
     }
 };
 
@@ -851,11 +866,12 @@ struct Sparse {
                                field("iterations", &Sparse::iterations));
     }
     void validate() const {
-        detail::Validation entry;
+        detail::Validation checks; // ---
         CORA_CHECK(threshold >= 0 && threshold < std::numeric_limits<double>::infinity(),
                    Error::wrong_value,
                    [] { return std::string("Sparse: the threshold must be >= 0 and finite"); });
         validate_order(iterations, 1, "iterations", "Sparse");
+        // end of input checks ---
     }
 };
 
@@ -905,7 +921,7 @@ struct HybridIdentify {
                                field("seed", &HybridIdentify::seed));
     }
     void validate() const {
-        detail::Validation entry;
+        detail::Validation checks; // ---
         // the counts, then the threshold and the factor of the jumps
         CORA_CHECK(max_locations >= 1 && replicates >= 1 && window >= 0, Error::wrong_value, [] {
             return std::string("HybridIdentify: max_locations and replicates must be >= 1, "
@@ -914,6 +930,7 @@ struct HybridIdentify {
         CORA_CHECK(threshold >= 0 && threshold <= 1 && jump_factor > 1, Error::wrong_value, [] {
             return std::string("HybridIdentify: need 0 <= threshold <= 1 and jump_factor > 1");
         });
+        // end of input checks ---
     }
 };
 

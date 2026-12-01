@@ -53,13 +53,14 @@ Tensor aux_zero_rows(const Tensor &like, int64_t N, const std::vector<int64_t> &
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::project_high_dim(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = detail::project_high_dim_refusal(dim(), N, dims);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    CORA_CHECK_REFUSAL(detail::project_high_dim_refusal(dim(), N, dims));
     std::vector<int64_t> sorted = dims;
     std::sort(sorted.begin(), sorted.end());
     CORA_CHECK(std::adjacent_find(sorted.begin(), sorted.end()) == sorted.end(), Error::wrong_value,
                [] { return std::string("project_high_dim: a position is used twice"); });
+    // end of input checks ---
+
     Parts parts;
     parts.empty = empty_;
     if (is_h_rep()) {

@@ -39,7 +39,7 @@ namespace cora {
 
 mat_exp::ZonotopeExpmMixedResult
 mat_exp::expm_mixed(const Zonotope &A, double r, int64_t intermediate_order, int64_t max_order) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(A.center().size(-2) == A.center().size(-1), Error::dimension_mismatch, [&] {
         return "expm_mixed: the matrix zonotope must be square, got the shape " +
                shape_text(A.center().shape());
@@ -54,6 +54,8 @@ mat_exp::expm_mixed(const Zonotope &A, double r, int64_t intermediate_order, int
     CORA_CHECK(max_order >= 0, Error::wrong_value, [&] {
         return "expm_mixed: the order must be nonnegative, got " + std::to_string(max_order);
     });
+    // end of input checks ---
+
     // the first part sums the terms to the intermediate order, without a remainder
     auto [square, H] = dependent_terms(A * (1.0 / r), r);
     std::vector<Zonotope> zonotope_powers{A, square};

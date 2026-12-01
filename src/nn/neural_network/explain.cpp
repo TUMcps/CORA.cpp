@@ -141,7 +141,7 @@ Abstract aux_abstract(const NeuralNetwork &nn, const Zonotope &X, double rate,
 
 Tensor NeuralNetwork::compute_fgsm_attack(const Tensor &x, const Tensor &t, double epsilon,
                                           const Tensor &mask) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(x.ndim() == 2 && t.ndim() == 2 && x.shape()[1] == input_dim() &&
                    t.shape()[0] == x.shape()[0] && t.shape()[1] == output_dim(),
                Error::dimension_mismatch, [&] {
@@ -152,6 +152,8 @@ Tensor NeuralNetwork::compute_fgsm_attack(const Tensor &x, const Tensor &t, doub
                });
     CORA_CHECK(!mask.defined() || mask.numel() == input_dim(), Error::dimension_mismatch,
                [] { return std::string("compute_fgsm_attack: the mask has one entry per input"); });
+    // end of input checks ---
+
     // the gradient of the loss, whose derivative at the output is softmax(y) - t
     const Tensor grad = backprop(x, evaluate(x).softmax(1) - t);
     // a step of the full radius along the gradient's sign (against it with a negative alpha)
@@ -164,7 +166,7 @@ Tensor NeuralNetwork::compute_fgsm_attack(const Tensor &x, const Tensor &t, doub
 
 CORA_FROM_NUMBERS Explanation NeuralNetwork::explain(const Tensor &x, int64_t label, double epsilon,
                                                      const ExplainOptions &options) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const ExplainOptions &o = options;
     const int64_t m = output_dim();
     // the arguments
@@ -259,6 +261,8 @@ CORA_FROM_NUMBERS Explanation NeuralNetwork::explain(const Tensor &x, int64_t la
                });
     CORA_CHECK(!out.feat_order.empty(), Error::wrong_value,
                [] { return std::string("explain: the feature order is empty"); });
+    // end of input checks ---
+
     out.times.assign(out.feat_order.size(), std::numeric_limits<double>::quiet_NaN());
     NnOptions nno;
     nno.poly_method = PolyMethod::regression;

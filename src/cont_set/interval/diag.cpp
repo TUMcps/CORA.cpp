@@ -68,7 +68,7 @@ Tensor aux_diagonal_column(const Tensor &A, int64_t k) {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::diag(int64_t k) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const Tensor lo = inf_matrix(), hi = sup_matrix();
     const int64_t rows = lo.size(-2), cols = lo.size(-1);
     const bool vector = rows == 1 || cols == 1;
@@ -76,6 +76,8 @@ Interval Interval::diag(int64_t k) const {
         return "diag: the " + std::to_string(k) + "-th diagonal of the bounds " +
                shape_text(inf_.shape()) + " is empty";
     });
+    // end of input checks ---
+
     // a vector gives the matrix, a matrix the box of its diagonal
     if (vector) return {aux_diagonal_matrix(lo, k), aux_diagonal_matrix(hi, k), 2, empty_};
     return {aux_diagonal_column(lo, k).squeeze(-1), aux_diagonal_column(hi, k).squeeze(-1), 1,

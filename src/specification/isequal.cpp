@@ -33,15 +33,17 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Specification::isequal(const Specification &other, Tol tol) const {
-    detail::Entry entry;
-    resolve_tol(entry, tol, "isequal"); // refuses a negative tolerance
+    detail::InputChecks checks;          // ---
+    resolve_tol(checks, tol, "isequal"); // refuses a negative tolerance
     CORA_CHECK(type_ != SpecType::custom && other.type_ != SpecType::custom, Error::not_supported,
                [] { return std::string("isequal: custom predicates cannot be compared"); });
     // two logic specifications are the same when their formulas are, and the window and locations
     if (type_ == SpecType::logic && other.type_ == SpecType::logic)
         return formula_->isequal(*other.formula_) && time_ == other.time_ &&
                locations_ == other.locations_;
-    entry.release(); // the sets check their operands
+    checks.hand_over(); // the sets check their operands
+    // end of input checks ---
+
     if (type_ != other.type_ || time_.has_value() != other.time_.has_value()) return false;
     if (time_ && !(within_tol(time_->first, other.time_->first, tol) &&
                    within_tol(time_->second, other.time_->second, tol)))
@@ -52,8 +54,10 @@ bool Specification::isequal(const Specification &other, Tol tol) const {
 
 bool isequal(const std::vector<Specification> &specs1, const std::vector<Specification> &specs2,
              Tol tol) {
-    detail::Entry entry;
-    entry.release(); // each pair checks its own operands
+    detail::InputChecks checks; // ---
+    checks.hand_over();         // each pair checks its own operands
+    // end of input checks ---
+
     if (specs1.size() != specs2.size()) return false;
     // every specification of the first list has a match of its own in the second
     std::vector<bool> matched(specs2.size(), false);

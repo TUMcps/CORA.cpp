@@ -62,7 +62,7 @@ PolyZonotope aux_image(const LinearReset &reset, const PolyZonotope &X,
 // ===========================================  MAIN  =========================================== //
 
 Set LinearReset::evaluate(const ContSet &X, const std::optional<Zonotope> &U) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // a zonotope or a bundle of the pre-state dimension, and an input set of B's columns
     CORA_CHECK(X.class_id() == ClassId::zonotope || X.class_id() == ClassId::zono_bundle ||
                    X.class_id() == ClassId::poly_zonotope,
@@ -79,6 +79,8 @@ Set LinearReset::evaluate(const ContSet &X, const std::optional<Zonotope> &U) co
         return "evaluate: the input set has the dimension " + std::to_string(U->dim()) +
                ", B has " + std::to_string(input_dim()) + " columns";
     });
+    // end of input checks ---
+
     if (X.class_id() == ClassId::zonotope)
         return aux_image(*this, static_cast<const Zonotope &>(X), U);
     if (X.class_id() == ClassId::poly_zonotope)
@@ -91,7 +93,7 @@ Set LinearReset::evaluate(const ContSet &X, const std::optional<Zonotope> &U) co
 }
 
 Tensor LinearReset::evaluate(const Tensor &x, const std::optional<Tensor> &u) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // points as rows (..., n), the inputs as rows (..., m) or one input (m) for all points
     CORA_CHECK(
         x.ndim() >= 1 && x.shape().back() == pre_state_dim(), Error::dimension_mismatch, [&] {
@@ -103,6 +105,8 @@ Tensor LinearReset::evaluate(const Tensor &x, const std::optional<Tensor> &u) co
                    return "evaluate: the inputs must be rows (..., " + std::to_string(input_dim()) +
                           "), got the shape " + shape_text(u->shape());
                });
+    // end of input checks ---
+
     // CORA's columns inside: one column per point
     Tensor y = A_.matmul(x.expand_dims(-1)).squeeze(-1);
     if (B_ && u) y = y + B_->matmul(u->expand_dims(-1)).squeeze(-1);

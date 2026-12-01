@@ -48,7 +48,7 @@ namespace cora {
 
 GOModel LinearSysDT::compute_go(int64_t steps, const std::optional<Tensor> &x0,
                                 const std::optional<Tensor> &u) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(steps >= 1, Error::wrong_value,
                [] { return std::string("compute_go: needs at least one time point"); });
     CORA_CHECK(!x0 || (x0->ndim() == 2 && x0->shape()[1] == dim()), Error::dimension_mismatch,
@@ -92,6 +92,8 @@ GOModel LinearSysDT::compute_go(int64_t steps, const std::optional<Tensor> &x0,
         !u || (u->ndim() == 3 && u->shape()[0] == M && u->shape()[1] >= K && u->shape()[2] == m),
         Error::dimension_mismatch,
         [] { return std::string("compute_go: u must be (M, K_u, m) with K_u >= K"); });
+    // end of input checks ---
+
     // the input of the last state, which no output reads, repeats the one before
     std::optional<Tensor> input;
     if (u) input = Tensor::concat({u->slice(1, 0, K), u->slice(1, K - 1, K)}, 1);

@@ -30,12 +30,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool EmptySet::is_intersecting(const ContSet &S, Tol tol_arg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S.dim() == n_, Error::dimension_mismatch, [&] {
         return "is_intersecting: the sets differ in dimension, " + std::to_string(n_) + " and " +
                std::to_string(S.dim());
     });
-    resolve_tol(entry, tol_arg, S.center().dtype(), "is_intersecting"); // checks tol only
+    resolve_tol(checks, tol_arg, S.center().dtype(), "is_intersecting"); // checks tol only
+    // end of input checks ---
+
     return false;
 }
 

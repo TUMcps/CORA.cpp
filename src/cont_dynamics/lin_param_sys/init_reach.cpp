@@ -39,9 +39,9 @@ namespace cora {
 
 LinParamStep LinParamSys::init_reach(const Zonotope &R_init, const Zonotope &U,
                                      const Tensor &u_trans, const alg::LinParamReach &alg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const auto &a = std::get<alg::LinParamStandard>(alg);
-    if (entry.check()) a.validate();
+    if (checks.on()) a.validate();
     // the initial set in the state space, the inputs of the columns of B
     CORA_CHECK(R_init.center().expand_dims(-1).shape() == std::vector<int64_t>({dim(), 1}) &&
                    R_init.generators().ndim() == 2,
@@ -58,6 +58,8 @@ LinParamStep LinParamSys::init_reach(const Zonotope &R_init, const Zonotope &U,
                           " columns of B, got " + std::to_string(U.dim()) + " and the shape " +
                           shape_text(u_trans.shape());
                });
+    // end of input checks ---
+
     LinParamMappings mappings = priv_mappings(*this, U, u_trans, a);
     const Zonotope curvature = mappings.correction * R_init;
     return priv_first_step(R_init, curvature, std::move(mappings), a);

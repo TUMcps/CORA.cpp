@@ -36,7 +36,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::reduce_over_domain(const Interval &dom, const std::string &type) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(type == "outer" || type == "inner", Error::wrong_value, [&] {
         return "reduce_over_domain: the type must be outer or inner, got '" + type + "'";
     });
@@ -47,6 +47,8 @@ Polytope Polytope::reduce_over_domain(const Interval &dom, const std::string &ty
         return "reduce_over_domain: the domain must be a box of dimension " +
                std::to_string(dim()) + ", got the shape " + shape_text(dom.inf().shape());
     });
+    // end of input checks ---
+
     // the unit rows, the ranges of their entries and of their offsets
     const Polytope unit = normalize_constraints("A");
     const Interval A(unit.A().min(0), unit.A().max(0));

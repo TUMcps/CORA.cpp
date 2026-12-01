@@ -304,7 +304,7 @@ ConZonotope aux_con_zonotope(Star S, const Tensor &like) {
 
 ConZonotope NeuralNetwork::evaluate_con_zonotope(const ConZonotope &X,
                                                  const NnOptions &options) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(X.dim() == input_dim(), Error::dimension_mismatch, [&] {
         return "evaluate_con_zonotope: the set has the dimension " + std::to_string(X.dim()) +
                ", the network takes " + std::to_string(input_dim());
@@ -322,6 +322,8 @@ ConZonotope NeuralNetwork::evaluate_con_zonotope(const ConZonotope &X,
                 "evaluate_con_zonotope: a constrained zonotope takes identity and ReLU layers "
                 "only (CORA's nnLayerNotSupported)");
         });
+    // end of input checks ---
+
     // the star set through the layers, each ReLU neuron by neuron
     Star S;
     if (!aux_star(X, S)) return ConZonotope::empty(output_dim());

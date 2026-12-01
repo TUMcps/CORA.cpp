@@ -36,9 +36,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::restore_id(const std::vector<int64_t> &ids) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(std::set<int64_t>(ids.begin(), ids.end()).size() == ids.size(), Error::wrong_value,
                [] { return std::string("restore_id: ids must not contain duplicates"); });
+    // end of input checks ---
+
     std::vector<int64_t> id = id_;
     for (const int64_t v : ids)
         if (priv_find_id(id_, v) < 0) id.push_back(v);

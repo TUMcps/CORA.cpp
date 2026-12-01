@@ -64,9 +64,11 @@ Tensor aux_column_sums(const Tensor &A) {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::outer_approx(double tol, const std::vector<int64_t> &ids) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(tol >= 0.0 && !std::isnan(tol), Error::wrong_value,
                [] { return std::string("outer_approx: tol must be nonnegative"); });
+    // end of input checks ---
+
     const int64_t n = dim(), h = num_dependent(), q = GI_.shape()[0];
     // The candidates ---------------------------------------------------------------------------
     // the candidates: dependent generators with a factor outside ids, then the independent ones

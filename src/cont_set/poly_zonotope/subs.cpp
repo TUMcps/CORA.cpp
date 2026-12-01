@@ -74,7 +74,7 @@ Poly aux_multiply(const Poly &a, const Poly &b) {
 
 PolyZonotope PolyZonotope::subs(const PolyZonotope &inner,
                                 const std::optional<std::vector<int64_t>> &ids) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const std::vector<int64_t> idu = ids ? *ids : id_;
     const int64_t nu = inner.dim();
     CORA_CHECK(int64_t(idu.size()) == nu &&
@@ -88,6 +88,8 @@ PolyZonotope PolyZonotope::subs(const PolyZonotope &inner,
                    inner.independent_generators().abs().max().item() == 0.0,
                Error::wrong_value,
                [] { return std::string("subs: inner must not have independent generators"); });
+    // end of input checks ---
+
     if (num_dependent() == 0) return *this;
     // the factors that stay and the factors of inner that are new, then the union of both
     std::vector<int64_t> idr, idp;

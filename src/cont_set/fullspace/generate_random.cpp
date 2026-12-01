@@ -34,11 +34,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Fullspace Fullspace::generate_random(Rng &rng, std::optional<int64_t> dimension) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!dimension || *dimension >= 0, Error::wrong_value, [&] {
         return "generate_random: the dimension must be nonnegative, got " +
                std::to_string(*dimension);
     });
+    // end of input checks ---
+
     return Fullspace(dimension ? *dimension : priv_random_dimension(rng));
 }
 

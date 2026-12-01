@@ -64,11 +64,13 @@ bool aux_fits(const Tensor &n, const Interval &I) {
 // Interval by numbers -----------------------------------------------------------------------------
 
 Interval Interval::rdivide(const Tensor &denominator) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(priv_broadcastable(inf_.shape(), denominator.shape()), Error::special_error, [&] {
         return "rdivide: the input size is wrong, got the bounds " + shape_text(inf_.shape()) +
                " and the denominator " + shape_text(denominator.shape());
     });
+    // end of input checks ---
+
     if (is_empty()) return *this;
     const Tensor q1 = inf_.divide(denominator), q2 = sup_.divide(denominator);
     const Tensor zero = aux_compare(denominator, Tensor::Binary::equal, 0);
@@ -81,12 +83,14 @@ Interval Interval::rdivide(const Tensor &denominator) const {
 // Numbers by interval -----------------------------------------------------------------------------
 
 Interval Interval::rdivide(const Tensor &numerator, const Interval &denominator) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const Tensor &a = denominator.inf(), &b = denominator.sup();
     CORA_CHECK(aux_fits(numerator, denominator), Error::special_error, [&] {
         return "rdivide: the input size is wrong, got the numerator " +
                shape_text(numerator.shape()) + " and the denominator " + shape_text(a.shape());
     });
+    // end of input checks ---
+
     if (denominator.is_empty()) return denominator;
     // a denominator [0, 0] has no quotient (CORA's NaN, which it then overwrites)
     if (aux_compare(a, Tensor::Binary::equal, 0)
@@ -116,12 +120,14 @@ Interval Interval::rdivide(const Tensor &numerator, const Interval &denominator)
 }
 
 Interval Interval::rdivide(const Interval &denominator) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(priv_broadcastable(inf_.shape(), denominator.inf().shape()), Error::special_error,
                [&] {
                    return "rdivide: the input size is wrong, got " + shape_text(inf_.shape()) +
                           " and " + shape_text(denominator.inf().shape());
                });
+    // end of input checks ---
+
     if (is_empty()) return *this;
     if (denominator.is_empty()) return denominator;
     const Interval y = rdivide(denominator.inf().ones_like(), denominator);

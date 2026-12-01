@@ -67,9 +67,11 @@ PolyZonotope aux_stack2(const PolyZonotope &A, const PolyZonotope &B) {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::stack(const std::vector<PolyZonotope> &sets) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!sets.empty(), Error::wrong_value,
                [] { return std::string("stack: at least one set is needed"); });
+    // end of input checks ---
+
     std::optional<PolyZonotope> result;
     for (std::size_t i = 0; i < sets.size(); i += 2) {
         const PolyZonotope pair = i + 1 < sets.size() ? aux_stack2(sets[i], sets[i + 1]) : sets[i];

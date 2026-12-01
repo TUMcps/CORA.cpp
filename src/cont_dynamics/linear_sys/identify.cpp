@@ -77,12 +77,14 @@ Discretized aux_discretize(const Tensor &theta, double dt) {
 // ===========================================  MAIN  =========================================== //
 
 LinearFit LinearSys::identify(const Trajectory &trajectories, const alg::LinearIdentify &alg) {
-    detail::Entry entry;
-    if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);
+    detail::InputChecks checks; // ---
+    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
     CORA_CHECK(trajectories.x() && trajectories.num_steps() >= 2 && !trajectories.t().empty(),
                Error::wrong_value, [] {
                    return std::string("identify: needs states and times at two or more points");
                });
+    // end of input checks ---
+
     // the candidates from the data as measured, their errors on a uniform grid
     const DataPoints points = trajectories.data_points(true);
     const Trajectory T = trajectories.uniform_time_step();

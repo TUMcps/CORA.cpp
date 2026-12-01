@@ -34,12 +34,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set ContSet::enclose(const ContSet &S2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(S2.dim() == dim(), Error::dimension_mismatch, [&] {
         return "enclose: the sets differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(S2.dim());
     });
-    entry.release();
+    checks.hand_over();
+    // end of input checks ---
+
     return enclose_impl(S2);
 }
 

@@ -29,9 +29,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Fullspace Fullspace::inf(int64_t n) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n >= 0, Error::wrong_value,
                [&] { return "inf: the dimension must be nonnegative, got " + std::to_string(n); });
+    // end of input checks ---
+
     return Fullspace(n);
 }
 

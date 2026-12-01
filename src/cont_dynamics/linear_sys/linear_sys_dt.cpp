@@ -41,11 +41,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 LinearSysDT LinearSys::linear_sys_dt(double time_step) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(A().ndim() == 2, Error::not_supported,
                [] { return std::string("linear_sys_dt: a single system, not a batch"); });
     CORA_CHECK(time_step > 0 && std::isfinite(time_step), Error::wrong_value,
                [] { return std::string("linear_sys_dt: time_step must be positive"); });
+    // end of input checks ---
+
     const Tensor &A = this->A();
     const int64_t n = A.shape()[0];
     if (!B_)

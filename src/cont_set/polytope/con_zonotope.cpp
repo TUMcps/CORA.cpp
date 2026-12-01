@@ -70,7 +70,7 @@ ConZonotope aux_around_box(const Tensor &lo, const Tensor &hi, const Tensor &A_a
 
 ConZonotope Polytope::con_zonotope(const std::string &method,
                                    const std::optional<Interval> &box) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(method == "exact:vertices" || method == "exact:supportFunc", Error::wrong_value,
                [&] {
                    return "con_zonotope: the method must be 'exact:vertices' or "
@@ -82,6 +82,8 @@ ConZonotope Polytope::con_zonotope(const std::string &method,
         return "con_zonotope: the box must have the dimension of the polytope, " +
                std::to_string(n);
     });
+    // end of input checks ---
+
     if (priv_is_fullspace(*this)) aux_unbounded();
     if (priv_has_no_vertices(*this)) return ConZonotope::empty(n);
     const Tensor &like = is_h_rep() ? A_ : V_;

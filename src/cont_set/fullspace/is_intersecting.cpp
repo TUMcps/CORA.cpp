@@ -34,7 +34,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Fullspace::is_intersecting(const ContSet &S, Tol tol) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n_ > 0, Error::not_supported, [] {
         return std::string("is_intersecting: the intersection check of R^0 is not supported");
     });
@@ -42,7 +42,9 @@ bool Fullspace::is_intersecting(const ContSet &S, Tol tol) const {
         return "is_intersecting: the sets differ in dimension, " + std::to_string(n_) + " and " +
                std::to_string(S.dim());
     });
-    static_cast<void>(resolve_tol(entry, tol, "is_intersecting"));
+    static_cast<void>(resolve_tol(checks, tol, "is_intersecting"));
+    // end of input checks ---
+
     return !priv_represents_empty(S);
 }
 

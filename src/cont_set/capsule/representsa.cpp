@@ -39,10 +39,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Capsule::representsa(const std::string &type, Tol tol_arg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(priv_is_set_type(type), Error::wrong_value,
                [&] { return "representsa: '" + type + "' is not a type of set that CORA knows"; });
-    const double tol = resolve_tol(entry, tol_arg, cc().dtype(), "representsa");
+    const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "representsa");
     CORA_CHECK(cc().ndim() == 2, Error::not_supported, [] {
         return std::string("representsa: it supports a single capsule, not a batch");
     });
@@ -51,6 +51,8 @@ bool Capsule::representsa(const std::string &type, Tol tol_arg) const {
                    return "representsa: the comparison of a capsule with '" + type +
                           "' is not supported";
                });
+    // end of input checks ---
+
     const int64_t n = dim();
     // the empty capsule is what representsa_emptyObject says
     if (is_empty()) return !priv_type_in(type, {"origin", "point", "fullspace"});

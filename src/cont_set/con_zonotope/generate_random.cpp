@@ -43,7 +43,7 @@ CORA_FROM_NUMBERS ConZonotope ConZonotope::generate_random(Rng &rng,
                                                            const std::optional<Tensor> &center,
                                                            std::optional<int64_t> nr_generators,
                                                            std::optional<int64_t> nr_constraints) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the sizes are checked before anything is drawn
     CORA_CHECK(!dimension || *dimension >= 1, Error::wrong_value, [&] {
         return "generate_random: the dimension must be at least 1, got " +
@@ -57,6 +57,8 @@ CORA_FROM_NUMBERS ConZonotope ConZonotope::generate_random(Rng &rng,
         return "generate_random: nr_constraints must be nonnegative, got " +
                std::to_string(*nr_constraints);
     });
+    // end of input checks ---
+
     const int64_t n =
         dimension ? *dimension : (center ? center->size(-1) : priv_random_dimension(rng));
     const int64_t m = nr_generators ? *nr_generators : 2 * n;

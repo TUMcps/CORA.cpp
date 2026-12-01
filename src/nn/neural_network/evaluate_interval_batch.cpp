@@ -44,7 +44,7 @@ namespace cora {
 
 std::pair<Tensor, Tensor> NeuralNetwork::evaluate_interval_batch(const Tensor &l,
                                                                  const Tensor &u) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(l.shape() == u.shape() && l.ndim() == 2 && l.shape()[1] == input_dim(),
                Error::dimension_mismatch, [&] {
                    return "evaluate_interval_batch: the box is rows (B, " +
@@ -55,6 +55,8 @@ std::pair<Tensor, Tensor> NeuralNetwork::evaluate_interval_batch(const Tensor &l
         return std::string(
             "evaluate_interval_batch: the layers must be a chain (no residuals or skips)");
     });
+    // end of input checks ---
+
     Tensor lo = l, hi = u;
     for (std::size_t k = 0; k < layers_.size(); ++k) {
         // the layer's box: the midpoint through W and b, the radius through |W|

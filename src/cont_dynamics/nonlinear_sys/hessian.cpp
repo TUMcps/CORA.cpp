@@ -35,8 +35,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Tensor> NonlinearSys::hessian(const Tensor &x, const std::optional<Tensor> &u) const {
-    detail::Entry entry;
-    if (entry.check()) validate_vectors("hessian", x, u);
+    detail::InputChecks checks; // ---
+    if (checks.on()) validate_vectors("hessian", x, u);
+    // end of input checks ---
+
     const int64_t d = n_ + m_;
     // the point is one column of CORA's evaluation
     const Tensor xc = x.expand_dims(-1);

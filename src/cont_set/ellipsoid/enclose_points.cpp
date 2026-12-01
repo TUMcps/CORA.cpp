@@ -98,7 +98,7 @@ Ellipsoid aux_full_rank(const Tensor &c, const Tensor &centered, const Tensor &T
 // ===========================================  MAIN  =========================================== //
 
 Ellipsoid Ellipsoid::enclose_points(const Tensor &points_rows, const std::string &method) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(points_rows.defined() && points_rows.ndim() == 2 && points_rows.numel() > 0,
                Error::wrong_value, [] {
                    return std::string("enclose_points: points must be a nonempty matrix (p, n)");
@@ -106,6 +106,8 @@ Ellipsoid Ellipsoid::enclose_points(const Tensor &points_rows, const std::string
     CORA_CHECK(method == "cov" || method == "min-vol", Error::wrong_value, [&] {
         return "enclose_points: the method must be 'cov' or 'min-vol', got '" + method + "'";
     });
+    // end of input checks ---
+
     // the points as CORA's columns (n, p)
     const Tensor points = points_rows.matrix_transpose();
     const int64_t n = points.shape()[0], count = points.shape()[1];

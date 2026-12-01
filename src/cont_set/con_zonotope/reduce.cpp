@@ -43,12 +43,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope ConZonotope::reduce(int order, const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(order >= 1, Error::wrong_value, [&] {
         return "reduce: the order must be at least 1, got " + std::to_string(order);
     });
     CORA_CHECK(method == "girard", Error::not_supported,
                [&] { return "reduce: the method '" + method + "' is not ported; use 'girard'"; });
+    // end of input checks ---
+
     const ConZonotope cz = priv_compact(*this);
     const int64_t n = cz.dim(), p = cz.A().shape()[cz.A().ndim() - 2];
     if (cz.nr_generators() <= order * n + p) return cz;

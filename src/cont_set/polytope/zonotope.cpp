@@ -49,7 +49,7 @@ Tensor aux_sqrtm(const Tensor &Q) {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Polytope::zonotope(const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(
         method == "outer" || method == "inner" || method == "exact", Error::wrong_value,
         [&] { return "zonotope: the method must be exact, outer or inner, got '" + method + "'"; });
@@ -60,6 +60,8 @@ Zonotope Polytope::zonotope(const std::string &method) const {
                [] { return std::string("The empty set is no zonotope."); });
     CORA_CHECK(method == "outer", Error::not_supported,
                [&] { return "zonotope: the method '" + method + "' is not supported"; });
+    // end of input checks ---
+
     const Tensor V =
         priv_points_tensor(like, dim(), priv_polytope_vertices(*this)).matrix_transpose();
     // the axes of the covariance ellipsoid, and the box of the vertices in them

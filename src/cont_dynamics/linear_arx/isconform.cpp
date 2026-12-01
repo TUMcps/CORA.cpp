@@ -44,10 +44,12 @@ namespace cora {
 
 ConformCheck LinearARX::isconform(const Trajectory &test_suite, const DiscreteProblem &problem,
                                   Tol tol) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!std::isinf(problem.t_final), Error::not_supported, [] {
         return std::string("isconform: the infinite horizon needs states (LinearSysDT)");
     });
+    // end of input checks ---
+
     const ConformSuite s = priv_arx_conform_suite(test_suite, problem, order(), output_dim(),
                                                   input_dim(), time_step_, A_bar_, "isconform");
     const ConformData data = priv_arx_conform_data(*this, s);

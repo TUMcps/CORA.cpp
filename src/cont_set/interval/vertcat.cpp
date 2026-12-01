@@ -34,12 +34,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::vertcat(const std::vector<Interval> &Is) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!Is.empty(), Error::wrong_value,
                [] { return std::string("vertcat: give at least one interval to stack"); });
     const auto same_columns = [&](const Interval &I) { return priv_joinable(Is[0], I, 1); };
     CORA_CHECK(std::all_of(Is.begin(), Is.end(), same_columns), Error::dimension_mismatch,
                [] { return std::string("vertcat: the bounds must agree in the columns"); });
+    // end of input checks ---
+
     return priv_join(Is, 1);
 }
 

@@ -38,21 +38,25 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Mask Capsule::is_intersecting(const Tensor &p, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, cc().dtype(), "is_intersecting");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "is_intersecting");
     const detail::Refusal refusal = priv_points_refusal(*this, p);
     CORA_CHECK(!refusal, refusal->first, [&] { return "is_intersecting: " + refusal->second; });
+    // end of input checks ---
+
     // the points of the numeric case are CORA's call of contains_
     return contains(p, tol);
 }
 
 bool Capsule::is_intersecting(const Capsule &S, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, cc().dtype(), "is_intersecting");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, cc().dtype(), "is_intersecting");
     CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
         return "is_intersecting: the capsules differ in dimension, " + std::to_string(dim()) +
                " and " + std::to_string(S.dim());
     });
+    // end of input checks ---
+
     const Tensor distance = priv_segment_distance(cc(), gc(), S.cc(), S.gc());
     const Tensor meet = priv_at_most(distance, rc().add(S.rc()), tol);
     const Tensor present = (1.0 - priv_empty_mask(*this)).multiply(1.0 - priv_empty_mask(S));

@@ -42,7 +42,9 @@ bool aux_bare(const Stl &p) {
 // ===========================================  MAIN  =========================================== //
 
 std::string Stl::to_string() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     const std::string w =
         kind() == StlKind::comparison || kind() == StlKind::true_ || kind() == StlKind::false_
             ? ""

@@ -51,9 +51,11 @@ bool aux_covered(const std::vector<Piece> &A, const std::vector<Piece> &B) {
 // ===========================================  MAIN  =========================================== //
 
 bool Polygon::isequal(const Polygon &S, Tol tol) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(!tol || *tol == 0, Error::not_supported,
                [] { return std::string("isequal: only tol = 0 is supported, as in CORALean"); });
+    // end of input checks ---
+
     const std::vector<Piece> A = priv_hosts(*this), B = priv_hosts(S);
     return aux_covered(A, B) && aux_covered(B, A);
 }

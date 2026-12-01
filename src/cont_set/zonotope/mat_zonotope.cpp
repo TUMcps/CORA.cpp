@@ -31,9 +31,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::mat_zonotope() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(elem_rank_ == 1, Error::not_supported,
                [] { return std::string("mat_zonotope: a vector zonotope"); });
+    // end of input checks ---
+
     // the generators as (..., m, n, 1): one column matrix per generator
     Shape shape = G_.shape();
     shape.push_back(1);

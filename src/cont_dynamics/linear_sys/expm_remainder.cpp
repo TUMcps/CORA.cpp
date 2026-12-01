@@ -39,11 +39,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval LinearSys::expm_remainder(double time_step, int taylor_terms) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(time_step > 0 && taylor_terms >= 1, Error::wrong_value, [&] {
         return "expm_remainder: needs time_step > 0 and taylor_terms >= 1, got " +
                std::to_string(time_step) + " and " + std::to_string(taylor_terms);
     });
+    // end of input checks ---
+
     // CORALean's remainder by scaling and squaring, at the order asked for
     if (const auto c = priv_taylor_corrections(A(), time_step, taylor_terms);
         c && c->order == taylor_terms)

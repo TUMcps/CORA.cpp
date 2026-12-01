@@ -144,13 +144,14 @@ std::optional<bool> aux_degenerate(const Ellipsoid &E, bool s_empty, const Tenso
 // Entries -----------------------------------------------------------------------------------------
 
 Mask Ellipsoid::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, Q_.dtype(), "contains");
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, Q_.dtype(), "contains");
     CORA_CHECK(p.defined() && p.ndim() >= 1, Error::wrong_value, [] {
         return std::string("contains: the points must be (..., n), one point per row");
     });
-    const detail::Refusal refusal = aux_refusal(*this, p.size(-1), method, false);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    CORA_CHECK_REFUSAL(aux_refusal(*this, p.size(-1), method, false));
+    // end of input checks ---
+
     // one flag per point; an empty ellipsoid contains none, and no points violate nothing
     Shape batch = p.shape();
     batch.pop_back();
@@ -176,10 +177,11 @@ Mask Ellipsoid::contains(const Tensor &p, const std::string &method, Tol tol_arg
 }
 
 bool Ellipsoid::contains(const Zonotope &S, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, Q_.dtype(), "contains");
-    const detail::Refusal refusal = aux_refusal(*this, S.dim(), method, true);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, Q_.dtype(), "contains");
+    CORA_CHECK_REFUSAL(aux_refusal(*this, S.dim(), method, true));
+    // end of input checks ---
+
     // a zonotope that is a point is decided as a point
     const Tensor &c = S.center().expand_dims(-1);
     const bool s_point = S.representsa("point");
@@ -189,10 +191,11 @@ bool Ellipsoid::contains(const Zonotope &S, const std::string &method, Tol tol_a
 }
 
 bool Ellipsoid::contains(const Interval &S, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    static_cast<void>(resolve_tol(entry, tol_arg, Q_.dtype(), "contains"));
-    const detail::Refusal refusal = aux_refusal(*this, S.dim(), method, true);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    static_cast<void>(resolve_tol(checks, tol_arg, Q_.dtype(), "contains"));
+    CORA_CHECK_REFUSAL(aux_refusal(*this, S.dim(), method, true));
+    // end of input checks ---
+
     // an empty box is contained anywhere, an unbounded one nowhere (E is bounded)
     if (S.is_empty()) return true;
     if (!S.is_bounded().all()) return false;
@@ -200,13 +203,14 @@ bool Ellipsoid::contains(const Interval &S, const std::string &method, Tol tol_a
 }
 
 bool Ellipsoid::contains(const Ellipsoid &S, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, Q_.dtype(), "contains");
-    const detail::Refusal refusal = aux_refusal(*this, S.dim(), method, true);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    detail::InputChecks checks; // ---
+    const double tol = resolve_tol(checks, tol_arg, Q_.dtype(), "contains");
+    CORA_CHECK_REFUSAL(aux_refusal(*this, S.dim(), method, true));
     CORA_CHECK(S.Q().ndim() == 2, Error::not_supported, [] {
         return std::string("contains: it decides one ellipsoid; a batch is not supported");
     });
+    // end of input checks ---
+
     const bool s_point = priv_is_point(S);
     const Tensor c = aux_center(S);
     if (const auto done = aux_degenerate(*this, priv_is_empty(S), s_point ? &c : nullptr, tol))

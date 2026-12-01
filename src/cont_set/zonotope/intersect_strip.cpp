@@ -145,7 +145,7 @@ Zonotope aux_bravo(const Zonotope &Z, const Tensor &C, const Tensor &phi, const 
 
 Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                                    const std::string &method) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     const Refusal refusal = priv_strip_refusal(dim(), C, phi, y);
     CORA_CHECK(!refusal, refusal->first, [&] { return "intersect_strip: " + refusal->second; });
     // The methods ---------------------------------------------------------------------------------
@@ -172,6 +172,8 @@ Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Ten
         return std::string("intersect_strip: 'bravo' chooses among candidates per zonotope; it "
                            "supports a single zonotope, not a batch");
     });
+    // end of input checks ---
+
     // "bravo" builds the zonotope itself; the others differ in the gain only
     if (method == "bravo") {
         if (C.shape()[0] > 1)
@@ -187,17 +189,19 @@ Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Ten
 
 Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                                    const Tensor &lambda) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // a given gain: any matrix of the right size gives an enclosure
     Refusal refusal = priv_strip_refusal(dim(), C, phi, y);
     if (!refusal) refusal = priv_gain_refusal(dim(), C, lambda);
     CORA_CHECK(!refusal, refusal->first, [&] { return "intersect_strip: " + refusal->second; });
+    // end of input checks ---
+
     return aux_from_lambda(*this, phi.expand_dims(-1), C, y.expand_dims(-1), lambda);
 }
 
 Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                                    const StripObserver &aux) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     // the gain of "wang-FRad" from the observer's matrices
     Refusal refusal = priv_strip_refusal(dim(), C, phi, y);
     if (!refusal) refusal = priv_observer_refusal(dim(), aux);
@@ -205,6 +209,8 @@ Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Ten
     const Tensor lambda = aux_gain_wang_frad(*this, aux);
     const Refusal gain = priv_gain_refusal(dim(), C, lambda);
     CORA_CHECK(!gain, gain->first, [&] { return "intersect_strip: " + gain->second; });
+    // end of input checks ---
+
     return aux_from_lambda(*this, phi.expand_dims(-1), C, y.expand_dims(-1), lambda);
 }
 

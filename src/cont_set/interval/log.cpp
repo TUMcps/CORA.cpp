@@ -34,8 +34,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::log() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     priv_check_domain("log", *this, 0, std::numeric_limits<double>::infinity());
+    // end of input checks ---
+
     return with(inf_.log(), sup_.log());
 }
 

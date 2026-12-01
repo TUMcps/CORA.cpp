@@ -52,24 +52,30 @@ std::string aux_message(const Tensor &v) {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::minus(const Interval &I2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(I2.dim() == dim(), Error::dimension_mismatch, [&] {
         return "minus: the intervals differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(I2.dim());
     });
+    // end of input checks ---
+
     return {inf_ - I2.sup(), sup_ - I2.inf(), std::max(elem_rank_, I2.elem_rank_),
             empty_.either(I2.empty_)};
 }
 
 Interval Interval::minus(const Tensor &v) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(aux_fits(v, *this), Error::dimension_mismatch, [&] { return aux_message(v); });
+    // end of input checks ---
+
     return with(inf_ - v, sup_ - v);
 }
 
 Interval Interval::minus(const Tensor &v, const Interval &I) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(aux_fits(v, I), Error::dimension_mismatch, [&] { return aux_message(v); });
+    // end of input checks ---
+
     return I.with(v - I.sup(), v - I.inf());
 }
 

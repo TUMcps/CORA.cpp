@@ -38,13 +38,15 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool EmptySet::representsa(const std::string &type, Tol tol) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(priv_is_set_type(type), Error::wrong_value,
                [&] { return "representsa: '" + type + "' is not a type of set that CORA knows"; });
     CORA_CHECK(!priv_type_in(type, {"levelSet", "polygon"}), Error::not_supported, [&] {
         return "representsa: the comparison of the empty set to '" + type + "' is not supported";
     });
-    static_cast<void>(resolve_tol(entry, tol, "representsa"));
+    static_cast<void>(resolve_tol(checks, tol, "representsa"));
+    // end of input checks ---
+
     return !priv_type_in(type, {"origin", "point", "halfspace", "hyperplane", "parallelotope",
                                 "probZonotope", "fullspace"});
 }

@@ -32,11 +32,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Interval::less_equal(const Interval &I2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(I2.dim() == dim(), Error::dimension_mismatch, [&] {
         return "less_equal: the intervals differ in dimension, " + std::to_string(dim()) + " and " +
                std::to_string(I2.dim());
     });
+    // end of input checks ---
+
     if (is_empty() || inf_.numel() == 0) return true;
     return !I2.is_empty() &&
            I2.inf().less_equal(inf_).minimum(sup_.less_equal(I2.sup())).min().item() != 0;

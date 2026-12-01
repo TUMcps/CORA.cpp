@@ -34,11 +34,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::linear_map(const Tensor &M) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(M.shape().size() >= 2 && M.shape().back() == dim(), Error::dimension_mismatch, [&] {
         return "linear_map: the matrix needs " + std::to_string(dim()) +
                " columns (the dimension of I), got the shape " + shape_text(M.shape());
     });
+    // end of input checks ---
+
     // a box is the column (n, 1) of the product
     auto [lo, hi] = Tensor::matmul_interval(M, inf_matrix(), sup_matrix());
     return from_matrix(std::move(lo), std::move(hi));

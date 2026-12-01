@@ -147,7 +147,7 @@ bool aux_is_point(const PolyZonotope &S) {
 // ===========================================  MAIN  =========================================== //
 
 std::optional<PolyZonotope> LevelSet::intersect(const PolyZonotope &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(num_equations() == 1 && ops_[0] == CompOp::eq, Error::not_supported, [] {
         return std::string("LevelSet::intersect: one constraint f(x) == 0 is supported");
     });
@@ -155,6 +155,8 @@ std::optional<PolyZonotope> LevelSet::intersect(const PolyZonotope &S) const {
         return "LevelSet::intersect: the set has the dimension " + std::to_string(S.dim()) +
                ", the level set " + std::to_string(dim());
     });
+    // end of input checks ---
+
     // a set with no extent is a point: kept if it fulfills f <= 0 (CORA's "< 0 or within tol")
     if (aux_is_point(S)) {
         const Tensor c = S.center() + S.generators().sum(-2);

@@ -37,11 +37,12 @@ namespace {
 
 /// The dimensions agree, else Error::dimension_mismatch.
 void aux_same_dim(int64_t n, int64_t m) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(n == m, Error::dimension_mismatch, [&] {
         return "plus: the sets differ in dimension, " + std::to_string(n) + " and " +
                std::to_string(m);
     });
+    // end of input checks ---
 }
 
 } // namespace
@@ -50,7 +51,9 @@ void aux_same_dim(int64_t n, int64_t m) {
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::plus(const ConPolyZono &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     aux_same_dim(dim(), S.dim());
     const int64_t p1 = int64_t(ids().size()), p2 = int64_t(S.ids().size());
     return priv_set(c() + S.c(), Tensor::concat({generators(), S.generators()}, 0),
@@ -60,7 +63,9 @@ ConPolyZono ConPolyZono::plus(const ConPolyZono &S) const {
 }
 
 ConPolyZono ConPolyZono::plus(const Zonotope &Z) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     // the zonotope joins the independent part
     aux_same_dim(dim(), Z.dim());
     const PolyZonotope P(c() + Z.center(), generators(),
@@ -70,11 +75,13 @@ ConPolyZono ConPolyZono::plus(const Zonotope &Z) const {
 }
 
 ConPolyZono ConPolyZono::plus(const Tensor &v) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(v.ndim() == 1 && v.shape()[0] == dim(), Error::dimension_mismatch, [&] {
         return "plus: the point needs " + std::to_string(dim()) + " entries, got the shape " +
                shape_text(v.shape());
     });
+    // end of input checks ---
+
     // a point moves the center
     return {PolyZonotope(c() + v, generators(), independent_generators(), exponents(), ids(),
                          detail::Verbatim{}),

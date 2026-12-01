@@ -43,7 +43,7 @@ namespace cora {
 
 ReachSetDT LinearSysDT::reach(const DiscreteProblem &problem,
                               const alg::LinearDiscreteReach &alg) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(problem.initial_set && problem.initial_set->dim() == dim(),
                Error::dimension_mismatch,
                [] { return std::string("reach: the initial set of the states is required"); });
@@ -57,7 +57,7 @@ ReachSetDT LinearSysDT::reach(const DiscreteProblem &problem,
     // the horizon and the options of the algorithm
     CORA_CHECK(problem.t_final > 0, Error::wrong_value,
                [] { return std::string("reach: t_final must be positive"); });
-    if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);
+    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
     const int order = std::get<alg::DiscreteStandard>(alg).zonotope_order;
     const int64_t steps = priv_steps(*this, problem.t_final, "reach");
     const int64_t m = input_dim();
@@ -66,6 +66,8 @@ ReachSetDT LinearSysDT::reach(const DiscreteProblem &problem,
                     (problem.input->ndim() == 1 || problem.input->shape()[0] >= steps)),
                Error::dimension_mismatch,
                [] { return std::string("reach: input must be (m) or one row per step"); });
+    // end of input checks ---
+
     // the uncertain input of step k mapped by B, with the constant offset
     const auto input_of = [&](int64_t k) -> std::optional<Zonotope> {
         if (!B_) return std::nullopt;

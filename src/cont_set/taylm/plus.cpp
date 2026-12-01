@@ -42,11 +42,12 @@ namespace {
 
 /// Both models range over the same variables, else their sum has no meaning.
 void aux_same_vars(const Taylm &a, const Taylm &b, const char *operation) {
-    detail::Validation entry;
+    detail::Validation checks; // ---
     CORA_CHECK(a.num_vars() == b.num_vars(), Error::dimension_mismatch, [&] {
         return std::string(operation) + ": the models have " + std::to_string(a.num_vars()) +
                " and " + std::to_string(b.num_vars()) + " variables";
     });
+    // end of input checks ---
 }
 
 } // namespace
@@ -55,7 +56,9 @@ void aux_same_vars(const Taylm &a, const Taylm &b, const char *operation) {
 // ===========================================  MAIN  =========================================== //
 
 Taylm Taylm::plus(const Taylm &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     aux_same_vars(*this, S, "plus");
     Taylm out = *this;
     // the coefficients add monomial by monomial, the remainders as intervals
@@ -68,25 +71,33 @@ Taylm Taylm::plus(const Taylm &S) const {
 // A number joins the constant term ---------------------------------------------------------------
 
 Taylm Taylm::plus(double s) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     Taylm out = *this;
     out.terms_[Monomial(std::size_t(vars_), 0)] += s;
     return out;
 }
 
 Taylm Taylm::minus(const Taylm &S) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     aux_same_vars(*this, S, "minus");
     return plus(S.uminus());
 }
 
 Taylm Taylm::minus(double s) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     return plus(-s);
 }
 
 Taylm Taylm::uminus() const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
+    // end of input checks ---
+
     Taylm out = *this;
     for (auto &term : out.terms_) term.second = -term.second;
     // -[lo, hi] = [-hi, -lo]

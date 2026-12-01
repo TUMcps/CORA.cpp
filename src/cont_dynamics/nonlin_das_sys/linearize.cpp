@@ -38,12 +38,14 @@ namespace cora {
 DaeLinearized NonlinDASys::linearize(const Tensor &x0, const Tensor &y0,
                                      const std::optional<Zonotope> &U, const Tensor &u_trans,
                                      double time_step) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(time_step > 0 && time_step < 1e300, Error::wrong_value, [&] {
         return "linearize: time_step must be positive and finite, got " + std::to_string(time_step);
     });
     CORA_CHECK(!U || m_ > 0, Error::not_supported,
                [] { return std::string("linearize: the system has no inputs; leave U empty"); });
+    // end of input checks ---
+
     // the expansion point: the input's center, the state half a step on, y consistent with it
     const Tensor u_center = U ? U->center() : x0.zeros_like({m_});
     const Tensor u_star = u_center + u_trans;

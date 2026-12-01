@@ -25,11 +25,13 @@ namespace {
 
 /// The sampling time of a system: a positive finite number (CORA's inputArgsCheck of dt).
 double aux_checked_time_step(double time_step) {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(time_step > 0 && time_step < 1e300, Error::wrong_input_in_constructor, [&] {
         return "NonlinearSysDT: the sampling time must be positive and finite, got " +
                std::to_string(time_step);
     });
+    // end of input checks ---
+
     return time_step;
 }
 

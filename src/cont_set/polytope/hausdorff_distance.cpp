@@ -59,24 +59,28 @@ double aux_farthest(const HostH &H, const Rows &points) {
 // ===========================================  MAIN  =========================================== //
 
 double Polytope::hausdorff_distance(const Tensor &points) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(points.defined() && points.ndim() == 2 && points.shape()[1] == dim(),
                Error::dimension_mismatch, [&] {
                    return "hausdorff_distance: the points must be a matrix (N, " +
                           std::to_string(dim()) + "), one per row, got the shape " +
                           shape_text(points.shape());
                });
+    // end of input checks ---
+
     if (!priv_polytope_is_bounded(*this)) return kInf;
     if (priv_polytope_is_empty(*this)) return points.shape()[0] == 0 ? 0.0 : kInf;
     return aux_farthest(priv_host_h(constraints()), priv_host_points(points));
 }
 
 double Polytope::hausdorff_distance(const Polytope &P2) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(P2.dim() == dim(), Error::dimension_mismatch, [&] {
         return "hausdorff_distance: the sets differ in dimension, " + std::to_string(dim()) +
                " and " + std::to_string(P2.dim());
     });
+    // end of input checks ---
+
     const bool empty = priv_polytope_is_empty(*this), other_empty = priv_polytope_is_empty(P2);
     if (empty) return other_empty ? 0.0 : kInf;
     // two nonempty sets: the distance is finite only if both are bounded
@@ -97,11 +101,13 @@ double Polytope::hausdorff_distance(const Polytope &P2) const {
 }
 
 double Polytope::hausdorff_distance(const Interval &I) const {
-    detail::Entry entry;
+    detail::InputChecks checks; // ---
     CORA_CHECK(I.dim() == dim(), Error::dimension_mismatch, [&] {
         return "hausdorff_distance: the sets differ in dimension, " + std::to_string(dim()) +
                " and " + std::to_string(I.dim());
     });
+    // end of input checks ---
+
     return hausdorff_distance(priv_polytope_of_interval(I));
 }
 
