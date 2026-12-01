@@ -4,24 +4,29 @@ Every C++ and Python file has the layout of the library files: a docstring that 
 file's name, the CORA tags, the includes or imports, then the code between marker lines. This module
 reads that layout (shared by the conventions test and the layout converter) and checks it.
 
-Syntax:   issues = check_file(rel_path, lines)       the problems of one file, as messages
+Syntax:
+          issues = check_file(rel_path, lines)       the problems of one file, as messages
           body, start = read_doc(lines, "cpp")        the docstring lines without comment signs
-Outputs:  the messages, each saying what to do; an empty list for a file in the layout
-See also: tests/global/test_coding_conventions.py, tests/global/test_layout.py, CONTRIBUTING.md
 
-Authors:       Claude Sonnet 5.5
-Written:       06-November-2026
-Last update:   01-December-2026
-Reviewed:      ---
+Outputs:
+          the messages, each saying what to do; an empty list for a file in the layout
+
+See also: tests/global/test_coding_conventions.py, tests/global/test_layout.py, CONTRIBUTING.md
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       06-November-2026
+# Last update:   01-December-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import ast
 import io
 import os
 import re
 import tokenize
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def language(path):
     """'cpp' for .cpp and .h files, 'py' for .py files, else None."""
@@ -101,10 +106,9 @@ def header_comment(line, sign):
 
 
 def read_header(lines, style):
-    """The comment blocks at the top of the file, separated by empty lines: the docstring first (for
-    Python the module docstring), then the author block, then the CORA block. A comment block that
-    stands directly above code (no empty line) belongs to the code, and so does everything from a
-    marker line on."""
+    """The comment blocks at the top of the file (the docstring first, then the author and CORA
+    blocks), each after an empty line. A block directly above code belongs to the code, and so does
+    everything from a marker line on."""
     blocks, i, n = [], 0, len(lines)
     if style == "#" and lines and lines[0].startswith("#!"):
         i = 1
@@ -125,6 +129,7 @@ def read_header(lines, style):
         sign = "#"
     else:
         sign = style
+    # the comment blocks that follow, each after empty lines
     while i < n:
         gap = 0
         while i < n and not lines[i].strip():
@@ -249,17 +254,20 @@ def check_entries(body, blocks, issues, base):
         if label not in ENTRY_LABELS:
             continue
         if label == "See also":
-            if last > first:
-                issues.append(f"line {base + first + 2}: 'See also' takes one line; a continued "
-                              "line belongs in the description or in a comment of the code")
+            if any(not body[k].startswith(" " * CONTENT_INDENT) for k in range(first + 1, last + 1)):
+                issues.append(f"line {base + first + 2}: a long 'See also' continues on lines indented by "
+                              f"{CONTENT_INDENT} spaces")
             continue
         head = body[first + 1].strip() if last > first else ""
         for k in range(first + 1, last + 1):
             text = body[k].strip()
             if label == "Syntax":
-                bad = k > first + 1 and not re.search(r"[(=\[]", text) and text.split()[:1] != head.split()[:1]
+                # a form too long for a line continues on a line indented deeper
+                bad = k > first + 1 and not re.search(r"[(=\[]", text) and text.split()[:1] != head.split()[:1] \
+                    and not body[k].startswith(" " * (CONTENT_INDENT + 1))
             else:
-                bad = k > first + 1 and not entry.match(text)
+                # an entry too long for a line continues on a line indented deeper
+                bad = k > first + 1 and not entry.match(text) and not body[k].startswith(" " * (CONTENT_INDENT + 1))
             if bad:
                 issues.append(f"line {base + k + 1}: '{label}' takes one line per entry; a continued "
                               "line belongs in the description or in a comment of the code")
@@ -269,13 +277,14 @@ def check_entries(body, blocks, issues, base):
 
 
 def check_spacing(body, blocks, issues, base):
-    """From the first section (Syntax, Inputs, Outputs, See also, References) on: each label but
-    'See also' stands on its own line with its content indented below it, and an empty line
-    separates the sections; never two empty lines in a row."""
+    """From the first section on, each label but 'See also' stands on its own line with its content
+    indented below it, and an empty line separates the sections; never two empty lines in a row.
+    A long 'See also' list continues on lines indented like the content."""
     for k in range(1, len(body)):
         if not body[k].strip() and not body[k - 1].strip():
             issues.append(f"line {base + k + 1}: two empty lines in a row in the docstring")
             break
+    # the sections: the label alone, the content indented, an empty line above
     sections = [b for b in blocks if b[0] in SECTION_STARTS]
     if not sections:
         return
@@ -364,7 +373,7 @@ def check_cora_references(path, body, tags, issues):
 
 def check_author_block(texts, base, issues, lang="cpp"):
     """The author block: Authors, Written, Last update, Reviewed, one field per line, the values from
-    column 15 (a further review on a line of its own, indented to the value)."""
+    column 15 (a further entry on a line of its own, indented to the value)."""
     wanted = ["Authors", "Written", "Last update", "Reviewed"]
     fields, current = {}, None
     for k, text in enumerate(texts):
@@ -377,11 +386,12 @@ def check_author_block(texts, base, issues, lang="cpp"):
                 return
             fields[label] = [text[len(expected):].strip()]
             current = label
-        elif current == "Reviewed" and text.startswith(" " * FIELD_COLUMN) and text.strip():
-            fields["Reviewed"].append(text.strip())
+        elif current and text.startswith(" " * FIELD_COLUMN) and text.strip():
+            fields[current].append(text.strip())
         else:
             issues.append(f"line {base + k + 1}: the author block holds only the fields {', '.join(wanted)}")
             return
+    # every field is there, in this order
     if list(fields) != wanted:
         issues.append("the author block has the fields " + ", ".join(f"'{w}:'" for w in wanted) + ", in this order")
         return
@@ -434,6 +444,7 @@ def check_docstring(path, lines, style, issues):
         issues.append("an empty line should follow the first docstring line")
     if body[-1].strip() == "" and len(body) > 1:
         issues.append("the docstring ends with its last line, without an empty line")
+    # the sections and the description
     inner = split_blocks(body)
     starts = [b[1] for b in inner if b[0] in SECTION_STARTS]
     region = starts[0] if starts else len(body)
@@ -454,6 +465,7 @@ def check_docstring(path, lines, style, issues):
     author = rest.pop(0) if rest and rest[0].texts[0].startswith("Authors:") else None
     if rest and re.match(TAG_START, rest[0].texts[0]):
         tags = rest.pop(0)
+    # basic.cpp and operators.cpp have no author block in their docstring
     per_function = is_per_function_file(path) and style == "//"
     if per_function and author:
         issues.append("the docstring of basic.cpp and operators.cpp has no author block; each function has its own")
@@ -486,6 +498,7 @@ def check_tags(texts, base, issues):
             issues.append(f"line {base + k + 1}: the CORA block holds only the tags CORA authors, CORA, "
                           "CORA.cpp only, PROPERTY and ORACLE")
             return
+    # 'CORA authors' stands first where a CORA file is named
     names = [t.split(":")[0] for t, _, _ in items]
     cora = any(re.match(r"^CORA: \S+\.m\b", t) for t, _, _ in items)
     if cora and names[0] != "CORA authors":
@@ -685,6 +698,7 @@ def check_comments(lines, lang, issues, begin, end):
     for i in range(begin + 1, end):
         text, kind = code[i]
         if i in skip:
+            block = []
             continue
         if kind == "line" and not text.strip() and i > opening and not SECTION.match(lines[i]) \
                 and not BANNER.match(lines[i]) and not FIELD_COMMENT.match(lines[i]):
@@ -694,6 +708,7 @@ def check_comments(lines, lang, issues, begin, end):
                 issues.append(f"line {block[0] + 1}: a block comment of {len(block)} lines; say it in one "
                               "line, or move it into the docstring of the file")
             block = []
+        # a comment resets the run of code lines
         if kind:
             run = 0
         elif text.strip():
@@ -809,6 +824,7 @@ def check_function_blocks(path, lines, issues):
     first = next((i for i in range(at["MAIN"][0] + 1, at["END"][0]) if lines[i].strip()), None)
     if first != sections[0][0]:
         issues.append(f"line {first + 1}: the first function under MAIN starts with its banner line")
+    # each function: its banner, its author block and one definition
     code = scan(lines, "cpp")
     for k, (head, begin, stop) in enumerate(sections):
         name = BANNER.match(lines[head]).group(1)
@@ -822,10 +838,12 @@ def check_function_blocks(path, lines, issues):
         issues += [f"{name}: {x}" for x in problems]
         if lines[begin + 4:begin + 5] != [""]:
             issues.append(f"line {begin + 5}: an empty line follows the author block of {name}")
+        # the code under the banner: one definition, small
         body = [i for i in range(begin + 5, stop) if code[i][0].strip()]
         defs = [i for i in body if not lines[i].startswith((" ", "\t", "}", "#", "namespace")) and "(" in code[i][0]]
         if len(defs) != 1:
-            issues.append(f"line {head + 1}: {name} has {len(defs)} function definitions under its banner, one is expected")
+            issues.append(f"line {head + 1}: {name} has {len(defs)} function definitions under its banner, "
+                          "one is expected")
         if k and not (lines[head - 1] == "" and lines[head - 2] == "" and lines[head - 3] != ""):
             issues.append(f"line {head + 1}: two empty lines stand above the banner of {name}")
         statements = sum(code[i][0].count(";") for i in body) - sum(

@@ -1,27 +1,33 @@
 """test_coverage - the checker of scripts/coverage/coverage.py: what it accepts and what it fails
 
-Syntax:   python tests/global/test_coverage.py
-Checks:   on a small fake tree (two CORA methods, a source, a C++ and a Python test): the clean tree
+Syntax:
+          python tests/global/test_coverage.py
+
+Checks:
+          on a small fake tree (two CORA methods, a source, a C++ and a Python test): the clean tree
           passes; a tag to a nonexistent row, a stale table, an operation without a tag, a status
           drop, a row becoming oracle debt, a test of an unimplemented row, a property test without a
           seed, an oracle test without the helper, an oracle test of an enclosure and an
           out-of-scope row that is implemented each
           fail with a clear message.
-Exit code: 0 if all pass.
 
-Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
-Written:       02-November-2026
-Last update:   21-November-2026
-Reviewed:      ---
+Exit code:
+          0 if all pass.
 """
+
+# Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
+# Written:       02-November-2026
+# Last update:   21-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -30,6 +36,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "coverage"))
 import coverage as cov  # noqa: E402
 
 
+# the checker of the coverage tables, on a fake tree
 class Checker(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()

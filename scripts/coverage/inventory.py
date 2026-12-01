@@ -1,17 +1,27 @@
 """inventory - the rows of CORA: every method file of its classes, the denominator of the coverage
 
-Syntax:   python scripts/coverage/inventory.py [--cora <checkout>] [--check] [--against <file>]
-Writes:   coverage/cora-inventory.json: {"cora_commit": <hash>, "groups": {group: {class: [method]}}},
-          the rules of cora_rows.py (the same as CORALean's references/coverage/cora-inventory.json).
-Checks:   --check compares the committed file with the checkout (CORA_DIR or ~/CORA) and is skipped,
-          not failed, without one; --against <file> compares `groups` with a file in that format.
-Exit code: 0, or 1 if a comparison differs.
+Syntax:
+          python scripts/coverage/inventory.py [--cora <checkout>] [--check] [--against <file>]
 
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
+Writes:
+          coverage/cora-inventory.json: {"cora_commit": <hash>, "groups": {group: {class: [method]}}},
+          the rules of cora_rows.py (the same as CORALean's references/coverage/cora-inventory.json).
+
+Checks:
+          --check compares the committed file with the checkout (CORA_DIR or ~/CORA) and is skipped,
+          not failed, without one; --against <file> compares `groups` with a file in that format.
+
+Exit code:
+          0, or 1 if a comparison differs.
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import json
 import os
@@ -19,8 +29,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -37,6 +45,7 @@ def main():
     if cora is None:
         print("inventory: no CORA checkout (set CORA_DIR); skipped")
         return 0 if args.check else 1
+    # the rows of CORA, then the comparisons that the options ask for
     groups = cora_rows.inventory_of(cora)
     status = 0
     if args.against:

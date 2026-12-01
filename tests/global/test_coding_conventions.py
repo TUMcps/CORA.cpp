@@ -1,7 +1,10 @@
 """test_coding_conventions - checks the coding conventions of CORA.cpp, as CORA's test of that name.
 
-Syntax:   python tests/global/test_coding_conventions.py
-Checks:   the layout of every file (scripts/ci/layout.py): docstring, author block, markers,
+Syntax:
+          python tests/global/test_coding_conventions.py
+
+Checks:
+          the layout of every file (scripts/ci/layout.py): docstring, author block, markers,
           comment limits; the naming of files, functions, variables and types; the CORA tag and
           the Syntax, Inputs, Outputs and See also blocks of every operation; the guard and the
           checks of a public operation (no raw throw, an option switch ends in an error); a test
@@ -9,21 +12,24 @@ Checks:   the layout of every file (scripts/ci/layout.py): docstring, author blo
           branch on the backend, no duplicated code); no tensor from raw numbers outside the
           marked entry points; no tolerance literal outside tolerance.h; every NOLINT with its
           checks and reason; a gradcheck and a docs/tensor.md row for every ops.def operation.
-Exit code: 0 if all conventions hold, else 1, with the files and what is wrong.
 
-Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
-Written:       02-November-2026
-Last update:   01-December-2026
-Reviewed:      ---
+Exit code:
+          0 if all conventions hold, else 1, with the files and what is wrong.
 """
+
+# Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
+# Written:       02-November-2026
+# Last update:   01-December-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import ast
 import glob
 import os
 import re
 import sys
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
@@ -34,6 +40,7 @@ from layout import BEGIN_MARKER, END_MARKER, MAIN_MARKER, SECTION  # noqa: E402
 
 
 def main():
+    # the library files first, then the tests, examples and scripts
     issues_by_file = {}
     for path in files("src/**/*.cpp") + files("src/**/*.h") + files("include/**/*.h"):
         if rel(path).startswith("src/global/python/"):
@@ -239,9 +246,11 @@ def definitions(lines):
         return []
     code = code_only("\n".join(lines)).split("\n")
     found, depth, current = [], 0, None
+    # a definition starts at a line without indentation and ends where its braces close
     for i in range(at["MAIN"][0] + 1, at["END"][0]):
         text = code[i]
-        if not text.strip() or (depth == 0 and current is None and re.match(r"^(namespace\b.*\{|\} *//? *namespace)", text)):
+        opening = re.match(r"^(namespace\b.*\{|\} *//? *namespace)", text)
+        if not text.strip() or (depth == 0 and current is None and opening):
             continue
         if current is None:
             if text.startswith((" ", "\t", "}")):
@@ -272,7 +281,8 @@ def check_one_purpose(path, lines, issues):
     cls = parts[-2]
     if base == cls and len(parts) == 4:
         header = "include/cora/" + "/".join(parts[1:-1]) + "/" + base + ".h"
-        header_text = open(os.path.join(ROOT, header), encoding="utf-8").read() if os.path.exists(os.path.join(ROOT, header)) else ""
+        header_file = os.path.join(ROOT, header)
+        header_text = open(header_file, encoding="utf-8").read() if os.path.exists(header_file) else ""
         for name, head, first, _, _ in definitions(lines):
             names = name.split("::")
             constructor = len(names) >= 2 and names[-1].lstrip("~") == names[-2]
@@ -327,14 +337,17 @@ def check_auxiliary_names(lines, issues):
 
 
 def check_sections(path, lines, issues):
-    """A file of 120 lines or more is split by section lines ('// Title ------...'): one more
-    than it has hundreds of lines."""
-    if len(lines) < 120 or layout.is_per_function_file(rel(path)):  # a banner per function is the section line
+    """The code of 120 lines or more (without the header) is split by section lines ('// Title
+    ------...'): one more than it has hundreds of lines."""
+    blocks = layout.read_header(lines, "//")
+    size = len(lines) - (blocks[-1].end if blocks else 0)
+    # a banner per function is the section line of a basic.cpp
+    if size < 120 or layout.is_per_function_file(rel(path)):
         return
     sections = sum(1 for line in lines if SECTION.match(line))
-    needed = 1 + len(lines) // 100
+    needed = 1 + size // 100
     if sections < needed:
-        issues.append(f"{len(lines)} lines need at least {needed} section lines "
+        issues.append(f"{size} lines of code need at least {needed} section lines "
                       f"('// Title ---...' up to column 100), found {sections}")
 
 
@@ -515,6 +528,7 @@ def waiving(rule, check, path, lines, data, issues):
     `NOLINT(rule): reason` comment waives."""
     found = []
     check(path, data, found)
+    # the findings that no waiver covers
     skip = layout.waived(lines, rule)
     for issue in found:
         m = re.match(r"line (\d+):", issue)

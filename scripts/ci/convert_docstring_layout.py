@@ -18,7 +18,8 @@ Outputs:
           the converted files, rewritten in place, and a line per file that was skipped and why
 
 Options:
-          --check lists what would change and writes nothing
+          --check lists what would change and writes nothing; --source REV reads the old text of
+          each file from the git revision REV (to redo a conversion from the committed files)
 
 Exit code:
           0 if every file converted or was in the layout already, 1 if one was skipped
@@ -39,6 +40,7 @@ import re
 import subprocess
 import sys
 
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import layout  # noqa: E402
 
@@ -47,24 +49,32 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("files", nargs="*")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--source", help="read the old text of each file from this git revision")
     args = parser.parse_args(argv)
     skipped = 0
     # one file at a time; a file that cannot be converted is reported and left as it is
     for path in args.files or tracked():
         with open(path, encoding="utf-8", newline="") as handle:
-            old = handle.read()
+            current = handle.read()
+        old = current if not args.source else git_show(args.source, path)
         try:
             new = convert(path, old)
         except Skip as why:
             print(f"{path}: skipped: {why}")
             skipped += 1
             continue
-        if new != old:
+        if new != current:
             print(f"{path}: converted")
             if not args.check:
                 with open(path, "w", encoding="utf-8", newline="") as handle:
                     handle.write(new)
     return 1 if skipped else 0
+
+
+def git_show(revision, path):
+    """The text of the file at a git revision."""
+    out = subprocess.run(["git", "show", f"{revision}:{path}"], capture_output=True, check=True)
+    return out.stdout.decode("utf-8")
 
 
 def convert(path, text):
@@ -159,7 +169,7 @@ def collect(blocks):
             if AUTHOR.match(t):
                 author.append(t.rstrip())
                 i += 1
-                while t.startswith("Reviewed:") and i < len(texts) and texts[i].startswith(" " * 15) and texts[i].strip():
+                while i < len(texts) and texts[i].startswith(" " * 15) and texts[i].strip():
                     author.append(texts[i].rstrip())
                     i += 1
             elif layout.TAG_START.match(t):
@@ -172,6 +182,7 @@ def collect(blocks):
             else:
                 rest.append(t.rstrip())
                 i += 1
+        # the first block is the docstring, a later block with text is an extra paragraph
         if index == 0:
             doc = trim(rest)
         elif trim(rest):
@@ -181,16 +192,23 @@ def collect(blocks):
 
 def normalize(doc, extras):
     """The docstring lines: name, description, then the sections, each separated by an empty line."""
-    name, rest = doc[0], trim(doc[1:])
+    name, rest = doc[0], squeeze(trim(doc[1:]))
     # the description ends where the first section label stands
     start = next((i for i, x in enumerate(rest) if section_label(x) in layout.SECTION_STARTS), len(rest))
     description = trim(rest[:start])
-    for paragraph in extras:
+    blocks, prose = sections(rest[start:])
+    # the paragraphs among the sections and the extra comment blocks join the description
+    for paragraph in prose + extras:
         description += [""] + paragraph if description else paragraph
     out = [name] + ([""] + description if description else [])
-    for block in sections(rest[start:]):
+    for block in blocks:
         out += [""] + block
     return out
+
+
+def squeeze(lines):
+    """The lines with every run of empty lines (left where a tag was taken out) shortened to one."""
+    return [x for i, x in enumerate(lines) if x.strip() or i == 0 or lines[i - 1].strip()]
 
 
 def section_label(line):
@@ -199,36 +217,46 @@ def section_label(line):
 
 
 def sections(lines):
-    """The lines of each section: the label line, then the content indented by CONTENT_INDENT."""
-    items = []
-    # a label line opens a section, the other lines belong to the section above
+    """(the lines of each section, the prose paragraphs found among them). A section is the label
+    line, then the content indented by CONTENT_INDENT; a paragraph that starts after an empty line
+    without indentation (or without a label above) is prose and moves into the description."""
+    items, prose, blank, para = [], [], True, None
+    # a label that an older line wrap left in the middle of a line starts its own line
+    glued = re.compile(r"(?<=\S) (Syntax|Inputs|Outputs|See also):(\s)")
+    lines = [part for x in lines for part in glued.sub(r"\n\1:\2", x).split("\n")]
+    # a label line opens a section, an indented line or one directly under it belongs to it
     for line in lines:
         if not line.strip():
+            blank, para = True, None
             continue
         label = section_label(line)
         if label:
             value = line[len(label) + 1:]
             items.append([label, value.strip(), len(line) - len(line[len(label) + 1:].lstrip()), []])
-        elif items:
-            items[-1][3].append(line)
+            para = None
+        elif para is not None:
+            para.append(line.rstrip())
+        elif not line.startswith(" ") and (blank or not items):
+            para = [line.rstrip()]
+            prose.append(para)
         else:
-            items.append([None, line, 0, []])
+            items[-1][3].append(line)
+        blank = False
     out = []
     # each section as lines: See also and References keep their line, the others get the label alone
     for label, value, column, rest in items:
-        if label is None:
-            out.append([value.rstrip()] + [x.rstrip() for x in rest])
-        elif label == "See also":
-            out.append([f"See also: {value or rest.pop(0).strip()}".rstrip()] + [x.rstrip() for x in rest])
+        if label == "See also":
+            out.append([f"See also: {value}".rstrip()] + [" " * layout.CONTENT_INDENT + x.strip() for x in rest])
         elif label == layout.REFERENCES:
             out.append([f"References: {value}".rstrip()] + [x.rstrip() for x in rest])
         elif value:
-            out.append([f"{label}:", " " * layout.CONTENT_INDENT + value]
-                       + [" " * layout.CONTENT_INDENT + x[min(column, len(x) - len(x.lstrip())):].rstrip() for x in rest])
+            body = [x[min(column, len(x) - len(x.lstrip())):].rstrip() for x in rest]
+            pad = " " * layout.CONTENT_INDENT
+            out.append([f"{label}:", pad + value] + [pad + x for x in body])
         else:
             keep = min(len(x) - len(x.lstrip()) for x in rest) if rest else 0
             out.append([f"{label}:"] + [" " * layout.CONTENT_INDENT + x[keep:].rstrip() for x in rest])
-    return out
+    return out, prose
 
 
 def words(lines):

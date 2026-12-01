@@ -1,23 +1,29 @@
 """test_layout - the layout rules of scripts/ci/layout.py: what they accept and what they refuse
 
-Syntax:   python tests/global/test_layout.py
-Checks:   on small fake files: a file in the layout passes; each of the docstring, author block,
+Syntax:
+          python tests/global/test_layout.py
+
+Checks:
+          on small fake files: a file in the layout passes; each of the docstring, author block,
           marker, comment and doc limits fails with a message that says what to do; a waiver
           with a reason excuses its lines and one without does not.
-Exit code: 0 if all pass.
 
-Authors:       Claude Sonnet 5.5
-Written:       06-November-2026
-Last update:   01-December-2026
-Reviewed:      ---
+Exit code:
+          0 if all pass.
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       06-November-2026
+# Last update:   01-December-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Accepts(unittest.TestCase):
     def test_a_file_in_the_layout_passes(self):
@@ -38,7 +44,7 @@ class Docstring(unittest.TestCase):
         self.fails(CPP_TEST.replace("//\n// Syntax:", f"//\n{prose}//\n// Syntax:", 1), "lines of prose")
 
     def test_an_entry_is_one_line(self):
-        self.fails(CPP_TEST.replace("//           W - another", "//           W - another\n//             and more"),
+        self.fails(CPP_TEST.replace("//           W - another", "//           W - another\n//           and more"),
                    "one line per entry")
 
     def test_two_entries_on_a_line_fail(self):
@@ -49,6 +55,7 @@ class Docstring(unittest.TestCase):
         # a syntax form is one line
         self.fails(CPP_TEST.replace("plus(Z, W)", "plus(Z,\n//           W)"), "one line per entry")
 
+    # the author block: its fields, its dates and the names of the reviews
     def test_the_author_block_is_required_and_formatted(self):
         self.fails(CPP_TEST.replace(AUTHORS, ""), "should follow the docstring")
         self.fails(CPP_TEST.replace("Claude Sonnet 5.5", "Sonnet"), "lists the models")
@@ -65,7 +72,8 @@ class Docstring(unittest.TestCase):
         self.fails(PY_MODULE.replace("# Authors:       Claude Sonnet 5.5\n", ""), "author block", "plus.py")
 
     def test_a_label_stands_on_its_own_line(self):
-        self.fails(CPP_TEST.replace("// Syntax:\n//           plus(Z, W)", "// Syntax:   plus(Z, W)"), "on its own line")
+        self.fails(CPP_TEST.replace("// Syntax:\n//           plus(Z, W)", "// Syntax:   plus(Z, W)"),
+                   "on its own line")
         self.fails(CPP_TEST.replace("//           W - another", "//         W - another"), "indented by 10")
 
     def test_the_sections_are_separated(self):
@@ -77,9 +85,11 @@ class Docstring(unittest.TestCase):
         self.fails(CPP_TEST.replace("//           W - another\n\n// Authors", "//           W - another\n// Authors"),
                    "should follow the docstring")
         self.fails(CPP_TEST.replace("\n\n// CORA authors", "\n\n\n// CORA authors"), "one empty line separates")
-        self.fails(CPP_TEST.replace("// CORA: contSet/@zonotope/plus.m\n", "// CORA: contSet/@zonotope/plus.m\n// Foo: x\n"),
+        tag = "// CORA: contSet/@zonotope/plus.m\n"
+        self.fails(CPP_TEST.replace(tag, tag + "// Foo: x\n"),
                    "CORA block holds only")
-        self.fails(CPP_TEST.replace(f"\n\n{BEGIN}", f"\n\n// a stray comment\n\n{BEGIN}"), "comment block under the header")
+        self.fails(CPP_TEST.replace(f"\n\n{BEGIN}", f"\n\n// a stray comment\n\n{BEGIN}"),
+                   "comment block under the header")
 
     def test_the_tags_belong_below_the_docstring(self):
         self.fails(CPP_TEST.replace("//           W - another\n", "//           W - another\n//\n// CORA: a/b.m\n"),
@@ -114,8 +124,8 @@ class Markers(unittest.TestCase):
         self.fails(CPP_TEST.replace(f"\n\n{BEGIN}", f"\n\nint x;\n\n{BEGIN}"), "code above BEGIN")
 
     def test_the_includes_stand_below_begin(self):
-        self.assertEqual(check(CPP_TEST.replace(f'{BEGIN}\n\n#include "testing.h"\n', f'{BEGIN}\n\n#include "testing.h"\n'
-                                                '#include <vector>\nusing namespace std;\n')), [])
+        include = f'{BEGIN}\n\n#include "testing.h"\n'
+        self.assertEqual(check(CPP_TEST.replace(include, include + "#include <vector>\nusing namespace std;\n")), [])
 
     def test_a_header_has_no_main(self):
         header = f"// plus - the sum\n\n{AUTHORS}\n#pragma once\n\n{BEGIN}\n\nint x;\n\n{END}\n"
@@ -153,9 +163,11 @@ class PerFunctionFiles(unittest.TestCase):
 
     def test_a_function_needs_banner_and_block(self):
         self.fails(BASIC.replace(layout.banner("elem_shape") + "\n", ""), "starts with its banner line")
-        self.fails(BASIC.replace(layout.banner("elem_shape"), layout.banner("elem_shape")[:-4] + " //"), "the banner reads")
+        banner = layout.banner("elem_shape")
+        self.fails(BASIC.replace(banner, banner[:-4] + " //"), "the banner reads")
         self.fails(BASIC.replace("// Reviewed:      ---\n\n// the", "\n// the"), "author block")
 
+    # a function of a basic.cpp is small: no loop, a few statements
     def test_a_function_is_small(self):
         loop = "    for (int i = 0; i < 3; ++i) s += i;\n"
         self.fails(BASIC.replace("    return c_.shape();\n", loop + "    return c_.shape();\n"), "no small function")
@@ -331,8 +343,10 @@ AUTHORS = ("// Authors:       Claude Sonnet 5.5\n// Written:       05-November-2
 BEGIN, AUX, MAIN, END = (layout.marker(n) for n in ("BEGIN", "AUXILIARY", "MAIN", "END"))
 PY_BEGIN, PY_AUX, PY_MAIN, PY_END = (layout.marker(n, "py") for n in ("BEGIN", "AUXILIARY", "MAIN", "END"))
 
+# a small C++ test file and a Python module, both in the layout
 CPP_TEST = (f"// test_plus - the sum\n//\n// Syntax:\n//           plus(Z, W)\n//\n// Inputs:\n//           Z - a set\n"
-            f"//           W - another\n\n{AUTHORS}\n// CORA authors: Mark Wetzlinger\n// CORA: contSet/@zonotope/plus.m\n\n"
+            f"//           W - another\n\n{AUTHORS}\n// CORA authors: Mark Wetzlinger\n"
+            f"// CORA: contSet/@zonotope/plus.m\n\n"
             f'{BEGIN}\n\n#include "testing.h"\n\n{AUX}\n\nnamespace {{\n// a helper\nvoid helper() {{}}\n'
             f"}} // namespace\n\n\n{MAIN}\n\nint main() {{\n    helper();\n    return 0;\n}}\n\n{END}\n")
 

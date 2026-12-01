@@ -5,22 +5,31 @@ in VS Code; [g]ood stamps `Reviewed: DD-Month-YYYY (Name)` with the git user's n
 a pre-filled GitHub issue link, [m]inor does both (accepted as it is, but worth an issue), [s]kip
 goes on, [q]uit stops. The block is read and written in the layout of scripts/ci/layout.py.
 
-Syntax:   python scripts/review.py [--any] [--in FRAGMENT] [--kind cpp|python|other] [--main] [--updated] [--commit]
+Syntax:
+          python scripts/review.py [--any] [--in FRAGMENT] [--kind cpp|python|other] [--main] [--updated] [--commit]
           python scripts/review.py --status
           python scripts/review.py --self-test
-Options:  --any every file, reviewed or not; --in only paths containing FRAGMENT; --kind one kind
+
+Options:
+          --any every file, reviewed or not; --in only paths containing FRAGMENT; --kind one kind
           of file; --main only the main types (a file of src/ or include/ named as its folder, as
           zonotope.cpp and zonotope.h); --updated only reviewed files whose `Last update:` is later than their last
           review, with the diff since the review day ([g]ood adds a review line below the old one);
           --commit commits each stamp; --status the share reviewed, overall and per top folder
-Exit code: 0, or 1 with what is wrong (an unknown argument, a failed self-test).
-See also: scripts/ci/layout.py, CONTRIBUTING.md
 
-Authors:       Claude Opus 5.5
-Written:       30-November-2026
-Last update:   01-December-2026
-Reviewed:      ---
+Exit code:
+          0, or 1 with what is wrong (an unknown argument, a failed self-test).
+
+See also: scripts/ci/layout.py, CONTRIBUTING.md
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       30-November-2026
+# Last update:   01-December-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import datetime
 import math
 import random
@@ -33,8 +42,6 @@ import time
 import urllib.parse
 from pathlib import Path
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "ci"))
@@ -354,10 +361,10 @@ def today():
 
 
 def self_test():
-    """Stamp copies of a C++, a Python and a shell file, and the two functions of a basic.cpp, and check them with layout.py."""
+    """Stamp copies of a C++, a Python and a shell file and the functions of a basic.cpp, and check them."""
     block = ["Authors:       Claude Opus 5.5", "Written:       16-August-2026",
              "Last update:   04-September-2026", "Reviewed:      ---"]
-    cases = {"t.cpp": "\n".join(["// t - a test", ""] + ["// " + x for x in block]) + "\nint x;\n",
+    cases = {"t.cpp": "\n".join(["// t - a test", ""] + ["// " + x for x in block]) + "\n\nint x;\n",
              "t.py": '"""t - a test\n"""\n\n' + "\n".join("# " + x for x in block) + '\n\nx = 1\n',
              "t.sh": "#!/bin/bash\n" + "\n".join(["# t - a test", ""] + ["# " + x for x in block]) + "\n"}
     with tempfile.TemporaryDirectory() as d:
@@ -383,7 +390,7 @@ def self_test():
     fn = lambda n: [layout.banner(n)] + ["// " + x for x in block] + ["", "int f();", "", ""]  # noqa: E731
     text = "\n".join(["// MAIN"] + fn("a") + fn("b"))
     lines = text.split("\n")
-    first, second = [(1, 6), (7, 12)]
+    first, second = (1, 10), (10, 19)
     stamped = add_review(text, "// ", "02-September-2026 (Tobias Ladner)", *second)
     new = stamped.split("\n")
     assert block_state(new, "// ", *first)[1] == 0 and block_state(new, "// ", *second)[1] == 1, "functions"
