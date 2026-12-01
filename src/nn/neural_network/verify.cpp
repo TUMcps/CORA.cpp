@@ -11,6 +11,7 @@
 //
 // Syntax:
 //           NnVerifyResult r = nn.verify(property, timeout);
+//           NnVerifyResult r = nn.verify(property, timeout, vnncomp_options("acasxu"));
 //           NnVerifyResult r = nn.verify(property, timeout, vnncomp_options("acasxu"), confirm);
 //
 // Inputs:

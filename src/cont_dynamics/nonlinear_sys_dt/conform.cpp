@@ -9,7 +9,8 @@
 // LinearSysDT::conform; on torch the cost carries the gradient of the optimal value.
 //
 // Syntax:
-//           r = sys.conform(suite, problem);   r = sys.conform(suite, problem, alg);
+//           r = sys.conform(suite, problem);
+//           r = sys.conform(suite, problem, alg);
 //
 // Inputs:
 //           suite - the test cases (u, initial states x, outputs y)

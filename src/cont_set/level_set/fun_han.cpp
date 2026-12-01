@@ -2,9 +2,11 @@
 //
 // Syntax:
 //           res = L.fun_han(x);
+//           res = L.fun_han(I);
 //
 // Inputs:
 //           x - a Tensor
+//           I - a box (an interval)
 //
 // Outputs:
 //           res - a Tensor

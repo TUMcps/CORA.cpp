@@ -1,7 +1,8 @@
 // display - the text that describes a zonotope bundle, as CORA's zonoBundle.display
 //
 // Syntax:
-//           std::string text = bundle.display();   std::cout << bundle;
+//           std::string text = bundle.display();
+//           std::cout << bundle;
 //
 // Inputs:
 //           -

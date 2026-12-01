@@ -5,6 +5,7 @@
 //
 // Syntax:
 //           ZonoBundle bundle = ZonoBundle::generate_random(rng);
+//           ZonoBundle bundle = ZonoBundle::generate_random(rng, n);
 //           ZonoBundle::generate_random(rng, n, k);
 //
 // Inputs:

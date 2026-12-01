@@ -5,7 +5,9 @@
 // which calls two systems with permuted state columns equal; CORA.cpp compares entrywise.
 //
 // Syntax:
-//           bool res = sys.isequal(other);   sys.isequal(other, 1e-10);   sys == other
+//           bool res = sys.isequal(other);
+//           sys.isequal(other, 1e-10);
+//           sys == other;
 //
 // Inputs:
 //           other - linear system

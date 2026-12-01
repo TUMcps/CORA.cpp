@@ -1,6 +1,7 @@
 // hessian_enclosure - the hessian_enclosure of NonlinearSys
 //
 // Syntax:
+//           res = N.hessian_enclosure(x);
 //           res = N.hessian_enclosure(x, u);
 //
 // Inputs:

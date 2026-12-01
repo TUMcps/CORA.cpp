@@ -4,7 +4,8 @@
 // member is.
 //
 // Syntax:
-//           res = E.is_full_dim();   res = E.is_full_dim(tol);
+//           res = E.is_full_dim();
+//           res = E.is_full_dim(tol);
 //
 // Inputs:
 //           tol - singular values of Q up to tol times the largest are zero; default: the object's

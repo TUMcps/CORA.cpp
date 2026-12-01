@@ -1,10 +1,13 @@
 // max - the max of Tensor
 //
 // Syntax:
+//           res = T.max(axis);
+//           res = T.max(axis, keepdims);
 //           res = T.max();
 //
 // Inputs:
-//           -
+//           axis - an integer
+//           keepdims - a flag
 //
 // Outputs:
 //           res - a Tensor

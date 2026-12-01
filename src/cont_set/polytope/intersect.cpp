@@ -4,7 +4,10 @@
 // gives itself as a vertex polytope if P holds it, else the empty set.
 //
 // Syntax:
-//           Pres = P.intersect(P2);   Pres = P.intersect(I);   Pres = P.intersect(p, tol);
+//           Pres = P.intersect(P2);
+//           Pres = P.intersect(I);
+//           Pres = P.intersect(p);
+//           Pres = P.intersect(p, tol);
 //
 // Inputs:
 //           P2, I - a polytope or a box of the dimension of P

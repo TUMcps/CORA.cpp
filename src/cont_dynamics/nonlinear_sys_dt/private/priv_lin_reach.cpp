@@ -9,9 +9,14 @@
 //
 // Syntax:
 //           auto [X, error] = priv_lin_reach(sys, R, U, alg);
+//           auto [X, error] = priv_lin_reach(sys, R, error, U, alg);
 //
 // Inputs:
 //           R - the states at step k, U - the input set (none: the input 0), alg - the options
+//           sys - a NonlinearSys
+//           error - a tensor
+//           U - a zonotope; optional
+//           alg - a linearization
 //
 // Outputs:
 //           s - the states at step k+1, and the error set that was added

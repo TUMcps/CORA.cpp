@@ -13,11 +13,18 @@
 // once by tensor operations; a layer of order above 1 goes neuron by neuron (priv_poly_layer.cpp).
 //
 // Syntax:
-//           y = nn.evaluate(x);   Y = nn.evaluate(X);   XY = nn.evaluate_with_input(X);
+//           y = nn.evaluate(x);
+//           Y = nn.evaluate(X);
+//           Y = nn.evaluate(X, options);
+//           y = nn.evaluate(X_poly_zonotope);
+//           y = nn.evaluate(X_poly_zonotope, options);
+//           XY = nn.evaluate_with_input(X);
 //
 // Inputs:
 //           x - points, one per row (N, in)
 //           X - a zonotope or polynomial zonotope of dimension in (a zonotope may be a batch)
+//           options - a NnOptions
+//           X_poly_zonotope - a PolyZonotope
 //
 // Outputs:
 //           y - the outputs, one per row (N, out)

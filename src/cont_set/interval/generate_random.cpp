@@ -2,6 +2,8 @@
 //
 // Syntax:
 //           Interval I = Interval::generate_random(rng);
+//           Interval I = Interval::generate_random(rng, dimension);
+//           Interval I = Interval::generate_random(rng, dimension, center);
 //           I = Interval::generate_random(rng, dimension, center, max_radius);
 //
 // Inputs:

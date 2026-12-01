@@ -1,7 +1,8 @@
 // unite - the smallest box around a box and a box or a point, as CORA's interval.or
 //
 // Syntax:
-//           Interval R = I.unite(I2);   Interval R = I.unite(p);
+//           Interval R = I.unite(I2);
+//           Interval R = I.unite(p);
 //
 // Inputs:
 //           I2 - interval of the dimension of I

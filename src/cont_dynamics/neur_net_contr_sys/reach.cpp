@@ -12,12 +12,21 @@
 // the dynamics' functions), returning the sets so far.
 //
 // Syntax:
+//           R = sys.reach(X0, U, t_final, {.plant = {.time_step = 0.1}});
 //           R = sys.reach(X0, U, t_final, {.plant = {.time_step = 0.1}}, spec);
+//           R = sys.reach(X0_poly_zonotope, U, t_final, options);
+//           R = sys.reach(X0_poly_zonotope, U, t_final, options, spec);
+//           R = sys.reach(X0, U, t_final, options, specs);
+//           R = sys.reach(X0_poly_zonotope, U, t_final, options, specs);
 //
 // Inputs:
 //           X0 - the initial set (Zonotope or PolyZonotope), U - the external input set (optional)
 //           t_final - the horizon, options - the plant's alg::Linearization and NnOptions
 //           spec - a timed specification (optional)
+//           U - a zonotope; optional
+//           X0_poly_zonotope - a PolyZonotope
+//           options - a ClosedLoopOptions
+//           specs - a TimedSpecifications
 //
 // Outputs:
 //           R - the sets over and at the steps, in the states of the plant

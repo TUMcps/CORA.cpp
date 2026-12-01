@@ -5,9 +5,15 @@
 //
 // Syntax:
 //           Zonotope E = mat_exp::expm_independent(A, max_order);
+//           Zonotope E = mat_exp::expm_independent(A, max_order, initial_order, initial_power);
+//           Zonotope E = mat_exp::expm_independent(A_zonotope, max_order);
 //
 // Inputs:
 //           max_order - the order of the series, nonnegative;  A is square
+//           A - a box (an interval)
+//           initial_order - an integer
+//           initial_power - a box (an interval)
+//           A_zonotope - a zonotope
 //
 // Outputs:
 //           E - an enclosure of exp(M) for every matrix M of A, as a matrix zonotope

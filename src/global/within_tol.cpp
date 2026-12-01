@@ -3,11 +3,15 @@
 // The same infinity agrees with itself; NaN never agrees.
 //
 // Syntax:
+//           Tensor same = within_tol(a, b);
 //           Tensor same = within_tol(a, b, tol);
+//           Tensor same = within_tol(a_tensor, b);
+//           Tensor same = within_tol(a_tensor, b, tol);
 //
 // Inputs:
 //           a, b - tensors of one dtype (broadcast)
 //           tol - nonnegative, default: tolerance.h
+//           a_tensor - a tensor
 //
 // Outputs:
 //           same - 1 where |a - b| <= tol, or |a - b| / min(|a|, |b|) <= tol, else 0

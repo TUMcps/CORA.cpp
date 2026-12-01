@@ -5,6 +5,7 @@
 // state and the count of the updates, and the replay buffer's rows if asked.
 //
 // Syntax:
+//           agent.save(path);
 //           agent.save(path, with_buffer);
 //
 // Inputs:

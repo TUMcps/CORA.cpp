@@ -5,6 +5,8 @@
 //
 // Syntax:
 //           C = Capsule::generate_random(rng);
+//           C = Capsule::generate_random(rng, n);
+//           C = Capsule::generate_random(rng, n, center);
 //           C = Capsule::generate_random(rng, n, center, radius);
 //
 // Inputs:

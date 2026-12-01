@@ -4,7 +4,10 @@
 // first operand the point p is (n1).
 //
 // Syntax:
-//           Zres = Z.cart_prod(Z2);   Zres = Z.cart_prod(I);   Zres = Zonotope::cart_prod(p, Z);
+//           Zres = Z.cart_prod(Z2);
+//           Zres = Z.cart_prod(I);
+//           Zres = Z.cart_prod(p);
+//           Zres = Zonotope::cart_prod(p, Z);
 //
 // Inputs:
 //           Z2, I, p - a zonotope, a box or a point (n2), of any dimension

@@ -10,8 +10,11 @@
 // supported.
 //
 // Syntax:
-//           pieces = Z.split();   [Z1, Z2] = Z.split(N);   [Z1, Z2] = Z.split(N, max_order);
-//           [Z1, Z2] = Z.split(dir);   [Z1, Z2] = Z.split(orig_dir, aux_dir);
+//           pieces = Z.split();
+//           [Z1, Z2] = Z.split(N);
+//           [Z1, Z2] = Z.split(N, max_order);
+//           [Z1, Z2] = Z.split(dir);
+//           [Z1, Z2] = Z.split(orig_dir, aux_dir);
 //           pieces = Z.split(a, d);
 //
 // Inputs:

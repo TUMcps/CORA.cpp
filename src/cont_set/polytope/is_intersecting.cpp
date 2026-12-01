@@ -10,12 +10,34 @@
 // (CORA's test reads two fields that do not exist). In one dimension the boxes decide. Not a batch.
 //
 // Syntax:
-//           res = P.is_intersecting(S);   res = P.is_intersecting(S, "approx", tol);
+//           res = P.is_intersecting(S);
+//           res = P.is_intersecting(S, "approx");
+//           res = P.is_intersecting(S, "approx", tol);
+//           res = P.is_intersecting(I);
+//           res = P.is_intersecting(I, method);
+//           res = P.is_intersecting(I, method, tol);
+//           res = P.is_intersecting(Z);
+//           res = P.is_intersecting(Z, method);
+//           res = P.is_intersecting(Z, method, tol);
+//           res = P.is_intersecting(S_con_zonotope);
+//           res = P.is_intersecting(S_con_zonotope, method);
+//           res = P.is_intersecting(S_con_zonotope, method, tol);
+//           res = P.is_intersecting(S_zono_bundle);
+//           res = P.is_intersecting(S_zono_bundle, method);
+//           res = P.is_intersecting(S_zono_bundle, method, tol);
+//           res = P.is_intersecting(p);
+//           res = P.is_intersecting(p, method);
+//           res = P.is_intersecting(p, method, tol);
 //
 // Inputs:
 //           S - a polytope, a box, a zonotope, a constrained zonotope, a bundle, or points (..., n)
 //           method - "exact" (default) or "approx"
 //           tol - for points and halfspaces, as for contains; default: the repository tolerance
+//           I - a box (an interval)
+//           Z - a zonotope
+//           S_con_zonotope - a ConZonotope
+//           S_zono_bundle - a ZonoBundle
+//           p - a tensor
 //
 // Outputs:
 //           res - whether the sets have a common point (all points must be in P for points)

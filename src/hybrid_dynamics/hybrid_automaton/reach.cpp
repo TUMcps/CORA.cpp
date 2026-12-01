@@ -7,6 +7,7 @@
 // transitions (a guard that is all of R^n) and output maps are not supported.
 //
 // Syntax:
+//           HybridReachSet R = HA.reach(problem, alg);
 //           HybridReachSet R = HA.reach(problem, alg, specs);
 //
 // Inputs:

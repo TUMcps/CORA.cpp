@@ -4,7 +4,8 @@
 // p s and q r (p, q bounded by the monomial bounds) and r s go to the remainder.
 //
 // Syntax:
-//           T = A.times(B);  T = A.times(s);
+//           T = A.times(B);
+//           T = A.times(s);
 //
 // Inputs:
 //           B - a model of the variables of A, or a number s

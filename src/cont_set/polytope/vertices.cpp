@@ -5,7 +5,8 @@
 // (Error::special_error); the empty set none. Not a batch.
 //
 // Syntax:
-//           std::vector<Outline> V = P.vertices();   auto V = P.vertices_3d();
+//           std::vector<Outline> V = P.vertices();
+//           auto V = P.vertices_3d();
 //
 // Inputs:
 //           -

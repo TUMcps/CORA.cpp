@@ -7,7 +7,8 @@
 // the reachable sets of the states, the outputs and their errors come at every time point.
 //
 // Syntax:
-//           Y = sys.output_set(R, U, alg);   Y = sys.output_set(reach_set, problem, alg);
+//           Y = sys.output_set(R, U, alg);
+//           Y = sys.output_set(reach_set, problem, alg);
 //
 // Inputs:
 //           R - the states, or the reachable sets of the states

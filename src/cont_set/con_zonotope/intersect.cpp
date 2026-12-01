@@ -8,9 +8,15 @@
 //
 // Syntax:
 //           cZres = cz.intersect(S);
+//           cZres = cz.intersect(Z);
+//           cZres = cz.intersect(I);
+//           cZres = cz.intersect(P);
 //
 // Inputs:
 //           S - a constrained zonotope, a zonotope, a box or a polytope of the same dimension
+//           Z - a zonotope
+//           I - a box (an interval)
+//           P - a polytope
 //
 // Outputs:
 //           cZres - exact: the factors of both sets stay, each with its constraints

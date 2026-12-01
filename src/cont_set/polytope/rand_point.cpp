@@ -8,7 +8,8 @@
 // a batch.
 //
 // Syntax:
-//           p = P.rand_point(N, rng);   p = P.rand_point(N, rng, "extreme");
+//           p = P.rand_point(N, rng);
+//           p = P.rand_point(N, rng, "extreme");
 //
 // Inputs:
 //           N - the number of points, a positive integer

@@ -7,11 +7,26 @@
 // reduction (order), are Error::not_supported.
 //
 // Syntax:
-//           Zu = Z.unite(Z2);   Zu = Z.unite({Z2, Z3}, "iterative");   Zu = Z.unite(I);
+//           Zu = Z.unite({Z2, Z3});
+//           Zu = Z.unite({Z2, Z3}, "iterative");
+//           Zu = Z.unite({Z2, Z3}, "iterative", order);
+//           Zu = Z.unite(Z2);
+//           Zu = Z.unite(Z2, method);
+//           Zu = Z.unite(Z2, method, order);
+//           Zu = Z.unite(I);
+//           Zu = Z.unite(I, method);
+//           Zu = Z.unite(I, method, order);
+//           Zu = Z.unite(p);
+//           Zu = Z.unite(p, method);
+//           Zu = Z.unite(p, method, order);
 //
 // Inputs:
 //           Zs - the other sets: zonotopes, a box (as its zonotope) or a point
 //           method - "linprog" (default), "iterative" or "parallelotope"
+//           order - an integer; optional
+//           Z2 - a zonotope
+//           I - a box (an interval)
+//           p - a tensor
 //
 // Outputs:
 //           Zu - a zonotope that contains the union. Not a batch

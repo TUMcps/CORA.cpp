@@ -1,7 +1,8 @@
 // tril - the lower triangular part of an interval matrix, as CORA's interval.tril
 //
 // Syntax:
-//           Interval R = I.tril();   Interval R = I.tril(K);
+//           Interval R = I.tril();
+//           Interval R = I.tril(K);
 //
 // Inputs:
 //           K - the diagonal from which on the entries are kept, K >= 0 (default 0)

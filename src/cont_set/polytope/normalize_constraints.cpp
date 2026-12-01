@@ -6,7 +6,8 @@
 // inequalities and the equalities. A vertex polytope has no rows (Error::special_error).
 //
 // Syntax:
-//           Pres = P.normalize_constraints();   Pres = P.normalize_constraints("A");
+//           Pres = P.normalize_constraints();
+//           Pres = P.normalize_constraints("A");
 //
 // Inputs:
 //           type - "b" (default), "be", "A" or "Ae"

@@ -4,7 +4,9 @@
 // images, which is not a superset of I.
 //
 // Syntax:
-//           Interval R = I.round();   Interval R = I.round(digits);
+//           Interval R = I.round();
+//           Interval R = I.round(digits);
+//           Interval R = I.round(digits, type);
 //
 // Inputs:
 //           digits - the number of decimals, 0 (default) or more

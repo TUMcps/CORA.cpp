@@ -4,6 +4,7 @@
 // `device`: it acts, evaluates and trains on as the saved one did.
 //
 // Syntax:
+//           std::unique_ptr<Agent> a = Agent::load(path);
 //           std::unique_ptr<Agent> a = Agent::load(path, device);
 //
 // Inputs:

@@ -234,6 +234,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 sys.path.insert(0, str(ROOT / "scripts" / "ci"))
 
+import generate_syntax_forms  # noqa: E402
 import layout  # noqa: E402
 import syntax_forms  # noqa: E402
 
@@ -366,6 +367,22 @@ class SyntaxForms(unittest.TestCase):
         self.assertEqual({d.name for d in decls}, {"plus", "other"})
         self.assertEqual(sum(len(d.forms) for d in decls if d.name == "plus"), 4)
         self.assertIn(("other", 3), forms)
+
+    def test_the_generator_adds_the_missing_forms_and_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root, "src/cont_set/zonotope")
+            folder.mkdir(parents=True)
+            (folder / "zonotope.h").write_text(HEADER)
+            # a block with two of the four forms, on one line
+            lines = SYNTAX_CPP.replace("SYNTAX", "Zres = Z.plus(Z2);   Zres = Z.plus(I, tol);").split("\n")
+            path = "src/cont_set/zonotope/plus.cpp"
+            new, added, _ = generate_syntax_forms.rewrite(path, lines, root)
+            self.assertEqual(added, 2)
+            self.assertEqual(syntax_forms.check_file(path, new, root), [])
+            self.assertIn("//           Zres = Z.plus(I);", new)
+            self.assertIn("//           Zres = Zonotope::plus(p, Z);", new)
+            again, _, _ = generate_syntax_forms.rewrite(path, new, root)
+            self.assertEqual(again, new)
 
 
 class OtherFiles(unittest.TestCase):

@@ -1,7 +1,8 @@
 // display - the text that describes a capsule, as CORA's capsule.display
 //
 // Syntax:
-//           std::string text = C.display();   std::cout << C;
+//           std::string text = C.display();
+//           std::cout << C;
 //
 // Inputs:
 //           C - capsule

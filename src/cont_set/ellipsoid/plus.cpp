@@ -6,7 +6,9 @@
 // enclosing ellipsoid, and the directions L the intersection of ellipsoids: Error::not_supported.
 //
 // Syntax:
-//           Eres = E.plus(v);   Eres = E.plus(S);   Eres = E.plus(S, method);
+//           Eres = E.plus(v);
+//           Eres = E.plus(S);
+//           Eres = E.plus(S, method);
 //
 // Inputs:
 //           v - vector (..., n)

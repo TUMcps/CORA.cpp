@@ -3,10 +3,13 @@
 // Without Y, the lower bound inf. MATLAB's dim and nanflag options are not offered.
 //
 // Syntax:
-//           Interval R = I.min(Y);   Tensor lb = I.min();
+//           Interval R = I.min(Y);
+//           Interval R = I.min(Y_tensor);
+//           Tensor lb = I.min();
 //
 // Inputs:
 //           Y - a set (its interval hull is used) or a number or array of the shape of the bounds
+//           Y_tensor - a tensor
 //
 // Outputs:
 //           R - [min(inf, inf_Y), min(sup, sup_Y)]: exactly the entrywise minima of members

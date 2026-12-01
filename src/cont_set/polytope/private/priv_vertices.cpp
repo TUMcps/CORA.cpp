@@ -1,7 +1,8 @@
 // priv_vertices - vertices from halfspaces and halfspaces from vertices, on the host
 //
 // Syntax:
-//           Row v = priv_vertices_1d(H, empty);   Rows V = priv_vertices(H);
+//           Row v = priv_vertices_1d(H, empty);
+//           Rows V = priv_vertices(H);
 //           HostH H = priv_constraints_of_points(like, points, n);
 //
 // Inputs:

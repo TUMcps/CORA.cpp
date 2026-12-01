@@ -1,7 +1,8 @@
 // display - the text that describes the whole space, as CORA's fullspace.display
 //
 // Syntax:
-//           std::string text = F.display();   std::cout << F;
+//           std::string text = F.display();
+//           std::cout << F;
 //
 // Inputs:
 //           -

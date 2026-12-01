@@ -1,7 +1,9 @@
 // ne - whether two sets differ, as CORA's contSet.ne
 //
 // Syntax:
-//           res = ne(S1, S2);   res = ne(S1, S2, tol);   res = (S1 != S2);
+//           res = ne(S1, S2);
+//           res = ne(S1, S2, tol);
+//           res = (S1 != S2);
 //
 // Inputs:
 //           S1, S2 - sets of one dimension

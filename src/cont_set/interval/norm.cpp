@@ -6,10 +6,14 @@
 // is only checked.
 //
 // Syntax:
-//           Tensor v = I.norm();   Tensor v = I.norm(type)   with type one, two, inf or fro
+//           Tensor v = I.norm();
+//           Tensor v = I.norm(type);
+//           Tensor v = I.norm(type, method);
+//           Tensor v = I.norm(type) with type one, two, inf or fro;
 //
 // Inputs:
-//           -
+//           type - a norm
+//           method - a string
 //
 // Outputs:
 //           v - (...); -Inf for an empty interval

@@ -11,7 +11,8 @@
 // The map is z_i = sum_k x_k (x' T[i][k] x).
 //
 // Syntax:
-//           S = pZ.cubic_map(T);   S = pZ.cubic_map(T, ind);
+//           S = pZ.cubic_map(T);
+//           S = pZ.cubic_map(T, ind);
 //
 // Inputs:
 //           T - T[i][k] is the (n, n) matrix of output i and column k

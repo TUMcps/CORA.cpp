@@ -1,6 +1,7 @@
 // vector_norm - the vector_norm of Tensor
 //
 // Syntax:
+//           res = T.vector_norm(ord, axis);
 //           res = T.vector_norm(ord, axis, keepdims);
 //
 // Inputs:

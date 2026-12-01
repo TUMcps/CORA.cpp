@@ -5,13 +5,26 @@
 // fails for a constrained zonotope too). A box without points intersects nothing. Not a batch.
 //
 // Syntax:
-//           res = cz.is_intersecting(S);   res = cz.is_intersecting(S, "approx");
+//           res = cz.is_intersecting(S);
+//           res = cz.is_intersecting(S, "approx");
 //           res = cz.is_intersecting(points, "exact", tol);
+//           res = cz.is_intersecting(Z);
+//           res = cz.is_intersecting(Z, method);
+//           res = cz.is_intersecting(Z, method, tol);
+//           res = cz.is_intersecting(I);
+//           res = cz.is_intersecting(I, method);
+//           res = cz.is_intersecting(I, method, tol);
+//           res = cz.is_intersecting(p);
+//           res = cz.is_intersecting(p, method);
+//           res = cz.is_intersecting(p, method, tol);
 //
 // Inputs:
 //           S - a constrained zonotope, a zonotope, a box, or points (..., n), one per row
 //           method - "exact" (default) or "approx"
 //           tol - for points, the tolerance of contains; default: the repository tolerance
+//           Z - a zonotope
+//           I - a box (an interval)
+//           p - a tensor
 //
 // Outputs:
 //           res - "exact": the intersection is not empty (a linear program); "approx": a bound

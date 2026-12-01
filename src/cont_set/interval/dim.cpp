@@ -1,7 +1,8 @@
 // dim - the number of rows or columns of an interval matrix, as CORA's intervalMatrix.dim(rc)
 //
 // Syntax:
-//           int64_t rows = A.dim(1);   int64_t cols = A.dim(2);
+//           int64_t rows = A.dim(1);
+//           int64_t cols = A.dim(2);
 //
 // Inputs:
 //           rc - 1 for the rows, 2 for the columns (CORA's second argument)

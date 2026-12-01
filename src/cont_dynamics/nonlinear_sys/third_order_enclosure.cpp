@@ -1,6 +1,7 @@
 // third_order_enclosure - the third_order_enclosure of NonlinearSys
 //
 // Syntax:
+//           res = N.third_order_enclosure(x);
 //           res = N.third_order_enclosure(x, u);
 //
 // Inputs:

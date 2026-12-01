@@ -1,7 +1,10 @@
 // contains - whether a time interval contains a number or another time interval
 //
 // Syntax:
-//           bool in = I.contains(t, tol);   bool in = I.contains(S, tol);
+//           bool in = I.contains(t);
+//           bool in = I.contains(t, tol);
+//           bool in = I.contains(S);
+//           bool in = I.contains(S, tol);
 //
 // Inputs:
 //           t or S - a number or an interval

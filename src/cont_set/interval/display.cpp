@@ -1,7 +1,8 @@
 // display - the text that describes an interval, as CORA's interval.display
 //
 // Syntax:
-//           std::string text = I.display();   std::cout << I;
+//           std::string text = I.display();
+//           std::cout << I;
 //
 // Inputs:
 //           I - interval (a box, or an interval matrix)

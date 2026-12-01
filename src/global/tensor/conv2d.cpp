@@ -1,6 +1,7 @@
 // conv2d - the conv2d of Tensor
 //
 // Syntax:
+//           res = T.conv2d(kernel);
 //           res = T.conv2d(kernel, spec);
 //
 // Inputs:

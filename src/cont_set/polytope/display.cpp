@@ -4,7 +4,8 @@
 // out; here they are computed when asked for.
 //
 // Syntax:
-//           std::string text = P.display();   std::cout << P;
+//           std::string text = P.display();
+//           std::cout << P;
 //
 // Inputs:
 //           P - polytope

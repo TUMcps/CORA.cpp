@@ -5,7 +5,9 @@
 // docs/cora-differences.md), the hull with R^n is R^n. Not a batch.
 //
 // Syntax:
-//           Pres = P.convex_hull(P2);   Pres = P.convex_hull(I);   Pres = P.convex_hull(p);
+//           Pres = P.convex_hull(P2);
+//           Pres = P.convex_hull(I);
+//           Pres = P.convex_hull(p);
 //
 // Inputs:
 //           P2, I - a polytope or a box of the dimension of P (bounded unless in 1D)

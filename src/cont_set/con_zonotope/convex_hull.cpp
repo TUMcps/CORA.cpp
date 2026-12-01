@@ -5,12 +5,22 @@
 // the first operand out, docs/cora-differences.md).
 //
 // Syntax:
-//           cZres = cz.convex_hull(S);   cZres = cz.convex_hull(S, "exact:Kochdumper");
+//           cZres = cz.convex_hull(S);
+//           cZres = cz.convex_hull(S, "exact:Kochdumper");
 //           cZres = cz.convex_hull({cz2, cz3});
+//           cZres = cz.convex_hull({cz2, cz3}, method);
+//           cZres = cz.convex_hull(I);
+//           cZres = cz.convex_hull(I, method);
+//           cZres = cz.convex_hull(p);
+//           cZres = cz.convex_hull(p, method);
+//           cZres = cz.convex_hull(others);
 //
 // Inputs:
 //           S - a constrained zonotope, a zonotope, a box or a point (n) of the same dimension
 //           method - "exact" and "exact:Raghuraman" (default) or "exact:Kochdumper"
+//           I - a box (an interval)
+//           p - a tensor
+//           others - a list of Conzonotopes
 //
 // Outputs:
 //           cZres - exact: the convex hull as a constrained zonotope

@@ -4,7 +4,8 @@
 // holds there. Of a batch: every member.
 //
 // Syntax:
-//           res = C.isequal(S);   res = C.isequal(S, tol);
+//           res = C.isequal(S);
+//           res = C.isequal(S, tol);
 //
 // Inputs:
 //           S - capsule

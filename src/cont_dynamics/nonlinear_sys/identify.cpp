@@ -9,6 +9,7 @@
 //
 // Syntax:
 //           sys = NonlinearSys::identify(T);
+//           sys = NonlinearSys::identify(T, alg::SimulationFit{});
 //           sys = NonlinearSys::identify(T, alg::SimulationFit{}, {.kind = "quad"});
 //
 // Inputs:

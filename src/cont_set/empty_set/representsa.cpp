@@ -6,7 +6,8 @@
 // the conversions.
 //
 // Syntax:
-//           bool res = E.representsa(type);   bool res = E.representsa(type, tol);
+//           bool res = E.representsa(type);
+//           bool res = E.representsa(type, tol);
 //
 // Inputs:
 //           type - CORA's name of a set type ("origin", "point", "emptySet", "capsule", ...)

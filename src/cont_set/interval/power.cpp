@@ -7,7 +7,9 @@
 // negative base with a non-integer exponent).
 //
 // Syntax:
-//           Interval R = I.power(e);   Interval R = I.power(E);   Interval R = I.power(E2);
+//           Interval R = I.power(e);
+//           Interval R = I.power(E);
+//           Interval R = I.power(E2);
 //           Interval R = Interval::power(b, E2);
 //
 // Inputs:

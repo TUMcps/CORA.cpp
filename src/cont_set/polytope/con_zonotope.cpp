@@ -7,7 +7,8 @@
 // Error::special_error. Not a batch.
 //
 // Syntax:
-//           ConZonotope cz = P.con_zonotope();   cz = P.con_zonotope("exact:vertices");
+//           ConZonotope cz = P.con_zonotope();
+//           cz = P.con_zonotope("exact:vertices");
 //           cz = P.con_zonotope("exact:supportFunc", box);
 //
 // Inputs:

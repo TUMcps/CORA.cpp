@@ -8,7 +8,8 @@
 // as in CORA. The converted set is not returned. Not a batch.
 //
 // Syntax:
-//           bool res = bundle.representsa(type);   bool res = bundle.representsa(type, tol);
+//           bool res = bundle.representsa(type);
+//           bool res = bundle.representsa(type, tol);
 //
 // Inputs:
 //           type - CORA's name of a set type

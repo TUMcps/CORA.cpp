@@ -5,6 +5,9 @@
 //
 // Syntax:
 //           ConZonotope cz = ConZonotope::generate_random(rng);
+//           ConZonotope cz = ConZonotope::generate_random(rng, n);
+//           ConZonotope cz = ConZonotope::generate_random(rng, n, c);
+//           ConZonotope cz = ConZonotope::generate_random(rng, n, c, m);
 //           ConZonotope::generate_random(rng, n, c, m, p);
 //
 // Inputs:

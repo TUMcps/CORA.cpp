@@ -1,6 +1,7 @@
 // all - the all of Tensor
 //
 // Syntax:
+//           res = T.all(axis);
 //           res = T.all(axis, keepdims);
 //
 // Inputs:

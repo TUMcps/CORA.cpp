@@ -10,6 +10,13 @@
 // a chain does not (as for residuals in general). A branch without layers is the skip connection.
 //
 // Syntax:
+//           block = NeuralNetwork::composite_layer(branches, aggregation, input_size);
+//           block = NeuralNetwork::composite_layer(branches, aggregation, input_size,
+//             output_shapes);
+//           block = NeuralNetwork::composite_layer(branches, aggregation, input_size,
+//             output_shapes, concat_dim);
+//           block = NeuralNetwork::composite_layer(branches, aggregation, input_size,
+//             output_shapes, concat_dim, previous);
 //           NeuralNetwork nn(NeuralNetwork::composite_layer({b1, b2}, Aggregation::add, n));
 //
 // Inputs:

@@ -7,6 +7,7 @@
 //
 // Syntax:
 //           bool b = pgon.is_intersecting(S);
+//           bool b = pgon.is_intersecting(S, tol);
 //
 // Inputs:
 //           S - a polygon

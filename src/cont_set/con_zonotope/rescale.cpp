@@ -8,7 +8,8 @@
 // CORA's cache of the ranges is not kept. Not a batch.
 //
 // Syntax:
-//           cZres = cz.rescale();   cZres = cz.rescale("iter");
+//           cZres = cz.rescale();
+//           cZres = cz.rescale("iter");
 //
 // Inputs:
 //           method - "exact" (default) or "iter"

@@ -6,11 +6,15 @@
 // c'x = d lies outside the range of c'x. Otherwise the answer is true; false is certain.
 //
 // Syntax:
+//           res = pZ.is_intersecting(P);
 //           res = pZ.is_intersecting(P, tol);
+//           res = pZ.is_intersecting(P, method);
+//           res = pZ.is_intersecting(P, method, tol);
 //
 // Inputs:
 //           P - a polytope of the same dimension
 //           tol - added to the range for the equalities
+//           method - a string
 //
 // Outputs:
 //           res - false only if the sets do not intersect

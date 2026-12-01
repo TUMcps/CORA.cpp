@@ -10,6 +10,7 @@
 //
 // Syntax:
 //           std::optional<Set> S = priv_guard_intersect_nondet_guard(R, guard, B, box, k);
+//           std::optional<Set> S = priv_guard_intersect_nondet_guard(R, guard, B, box, k, dense);
 //
 // Inputs:
 //           R - the sets that meet the guard

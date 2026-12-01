@@ -5,8 +5,9 @@
 // principal axes of its covariance.
 //
 // Syntax:
-//           Z = Zonotope::enclose_points(points);   Z = Zonotope::enclose_points(points,
-//             "stursberg");
+//           Z = Zonotope::enclose_points(points);
+//           Z = Zonotope::enclose_points(points, "stursberg");
+//           Z = Zonotope::enclose_points(points, U);
 //
 // Inputs:
 //           points - the points as rows (N, n)

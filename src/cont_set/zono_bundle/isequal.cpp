@@ -4,7 +4,8 @@
 // where CORA uses its default); else each bundle must contain the other.
 //
 // Syntax:
-//           res = bundle.isequal(S);   res = bundle.isequal(S, tol);
+//           res = bundle.isequal(S);
+//           res = bundle.isequal(S, tol);
 //
 // Inputs:
 //           S - a bundle

@@ -5,7 +5,8 @@
 // ported. A set with constraints is not a batch.
 //
 // Syntax:
-//           P = cz.rand_point(N, rng);   P = cz.rand_point(N, rng, "extreme");
+//           P = cz.rand_point(N, rng);
+//           P = cz.rand_point(N, rng, "extreme");
 //
 // Inputs:
 //           N - number of points

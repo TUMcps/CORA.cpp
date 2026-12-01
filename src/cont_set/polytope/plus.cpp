@@ -6,7 +6,9 @@
 // offsets b + A v and be + Ae v, and the vertices. Not a batch for halfspaces and for the checks.
 //
 // Syntax:
-//           Pres = P.plus(S);   Pres = P.plus(I);   Pres = P.plus(v);
+//           Pres = P.plus(S);
+//           Pres = P.plus(I);
+//           Pres = P.plus(v);
 //
 // Inputs:
 //           S, I - a polytope or a box of the dimension of P

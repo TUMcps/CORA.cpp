@@ -6,6 +6,7 @@
 // CORA's defaults), with the agent's actor and target critic.
 //
 // Syntax:
+//           BenchmarkResult r = benchmark(agent, env, perturbation);
 //           BenchmarkResult r = benchmark(agent, env, perturbation, initial);
 //
 // Inputs:

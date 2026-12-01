@@ -1,7 +1,8 @@
 // is_full_dim - whether a set has a nonempty interior, as CORA's contSet.isFullDim
 //
 // Syntax:
-//           res = S.is_full_dim();   res = S.is_full_dim(tol);
+//           res = S.is_full_dim();
+//           res = S.is_full_dim(tol);
 //
 // Inputs:
 //           S - set

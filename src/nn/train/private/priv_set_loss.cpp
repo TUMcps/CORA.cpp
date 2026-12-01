@@ -12,7 +12,8 @@
 // the gradient 0.
 //
 // Syntax:
-//           auto loss = priv_set_loss(SetOptions{});   LossValue v = (*loss)(net, x, t);
+//           auto loss = priv_set_loss(SetOptions{});
+//           LossValue v = (*loss)(net, x, t);
 //
 // See also: cora/nn/train/loss.h, priv_loss_common.h
 //

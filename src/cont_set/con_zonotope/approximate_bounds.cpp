@@ -13,6 +13,8 @@
 //
 // Syntax:
 //           Bounds r = ConZonotope::approximate_bounds(c, G, A, b);
+//           Bounds r = ConZonotope::approximate_bounds(c, G, A, b, dr);
+//           Bounds r = ConZonotope::approximate_bounds(c, G, A, b, dr, num_union_const);
 //           Bounds r = ConZonotope::approximate_bounds(c, G, A, b, dr, num_union_const, options);
 //
 // Inputs:

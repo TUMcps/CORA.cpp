@@ -10,8 +10,10 @@
 // same multipliers, bit for bit.
 //
 // Syntax:
-//           Interval I = cut.interval_cert();   Interval I = cut.interval_cert(w);
-//           Interval I = cut.interval_cert_tight(passes);   Interval J = cz.interval_cert();
+//           Interval I = cut.interval_cert();
+//           Interval I = cut.interval_cert(w);
+//           Interval I = cut.interval_cert_tight(passes);
+//           Interval J = cz.interval_cert();
 //
 // Inputs:
 //           w - the multipliers of both ends of every coordinate (ConZonotope::Certificate)

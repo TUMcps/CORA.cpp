@@ -6,7 +6,9 @@
 // vertices has no area and is dropped, as polyshape drops it.
 //
 // Syntax:
-//           Piece h = priv_hull(v);   Piece c = priv_clip(h, a, b);   double A = priv_area(h);
+//           Piece h = priv_hull(v);
+//           Piece c = priv_clip(h, a, b);
+//           double A = priv_area(h);
 //
 // See also: priv.h, intersect.cpp, set_difference.cpp, volume.cpp
 

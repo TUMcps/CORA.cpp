@@ -5,7 +5,8 @@
 // made a constrained polynomial zonotope and intersected with the set (CORALean's splitWith).
 //
 // Syntax:
-//           [S1, S2] = cPZ.split(dim);   [S1, S2] = cPZ.split(dim, I);
+//           [S1, S2] = cPZ.split(dim);
+//           [S1, S2] = cPZ.split(dim, I);
 //
 // Inputs:
 //           dim - the coordinate (0-based)

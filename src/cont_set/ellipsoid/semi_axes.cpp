@@ -4,7 +4,8 @@
 // ellipsoid; the empty ellipsoid has none.
 //
 // Syntax:
-//           r = E.semi_axes();   r = E.semi_axes(i);
+//           r = E.semi_axes();
+//           r = E.semi_axes(i);
 //
 // Inputs:
 //           i - how many axes, 1..dim (default 1)

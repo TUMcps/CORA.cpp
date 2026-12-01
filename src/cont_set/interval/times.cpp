@@ -3,7 +3,8 @@
 // A corner 0 * Inf is taken as 0; nothing rounds outward.
 //
 // Syntax:
-//           Interval R = I.times(I2);   Interval R = I.times(F);
+//           Interval R = I.times(I2);
+//           Interval R = I.times(F);
 //
 // Inputs:
 //           I2 - a box

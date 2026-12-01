@@ -1,6 +1,7 @@
 // dynamics - the dynamics of NonlinearSys
 //
 // Syntax:
+//           res = N.dynamics(x);
 //           res = N.dynamics(x, u);
 //
 // Inputs:

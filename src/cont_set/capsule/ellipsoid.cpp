@@ -6,7 +6,8 @@
 // Error::not_supported.
 //
 // Syntax:
-//           E = C.ellipsoid();   E = C.ellipsoid(method);
+//           E = C.ellipsoid();
+//           E = C.ellipsoid(method);
 //
 // Inputs:
 //           method - "exact" (default), "outer" or "inner"

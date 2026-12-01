@@ -10,10 +10,12 @@
 // Syntax:
 //           R = sys.reach(problem, alg);
 //           R = sys.reach({.initial_set = X0, .t_final = 2}, alg::Standard{.time_step = 0.1});
+//           R = sys.reach(problem, alg, on_time_interval);
 //
 // Inputs:
 //           problem - initial_set (zonotope), input_set (zonotope of u(t), needs B), t_final
 //           alg - alg::Standard, alg::WrappingFree, alg::FromStart, alg::Decomposition, alg::Krylov
+//           on_time_interval - a callback
 //
 // Outputs:
 //           R - time_interval[k] encloses the states over [k*time_step, (k+1)*time_step]

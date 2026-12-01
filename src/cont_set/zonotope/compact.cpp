@@ -5,7 +5,9 @@
 // batch drops what every member drops.
 //
 // Syntax:
-//           Zres = Z.compact();   Zres = Z.compact("all", tol);
+//           Zres = Z.compact();
+//           Zres = Z.compact("all");
+//           Zres = Z.compact("all", tol);
 //
 // Inputs:
 //           method - "zeros" (default), "all" or "aligned"

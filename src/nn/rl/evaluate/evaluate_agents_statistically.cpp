@@ -5,6 +5,7 @@
 // mean learning curves [agent][episode].
 //
 // Syntax:
+//           s = evaluate_agents_statistically(agents, histories, env, perturbation);
 //           s = evaluate_agents_statistically(agents, histories, env, perturbation, initial);
 //
 // Inputs:

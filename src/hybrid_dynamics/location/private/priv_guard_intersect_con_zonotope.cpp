@@ -9,6 +9,8 @@
 //
 // Syntax:
 //           std::optional<Set> S = priv_guard_intersect_con_zonotope(R, guard, B, order, box, k);
+//           std::optional<Set> S = priv_guard_intersect_con_zonotope(R, guard, B, order, box, k,
+//             dense);
 //
 // Inputs:
 //           R - the sets that meet the guard

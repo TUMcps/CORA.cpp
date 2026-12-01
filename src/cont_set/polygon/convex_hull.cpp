@@ -4,7 +4,8 @@
 // Polygon.convHull, the pieces' vertex lists joined); no piece gives the empty polytope.
 //
 // Syntax:
-//           Polytope P = pgon.convex_hull();   Polytope P = pgon.polytope();
+//           Polytope P = pgon.convex_hull();
+//           Polytope P = pgon.polytope();
 //
 // Inputs:
 //           -

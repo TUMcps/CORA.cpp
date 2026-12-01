@@ -1,6 +1,7 @@
 // eval_tensor - the eval_tensor of Expr
 //
 // Syntax:
+//           res = obj.eval_tensor(x);
 //           res = Expr::eval_tensor(exprs, x);
 //
 // Inputs:

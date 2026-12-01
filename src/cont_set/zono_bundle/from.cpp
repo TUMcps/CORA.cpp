@@ -3,7 +3,8 @@
 // A bundle of one member; a member of CORA.cpp is a zonotope, so a box goes through its zonotope.
 //
 // Syntax:
-//           ZonoBundle bundle = ZonoBundle::from(Z);   ZonoBundle bundle = ZonoBundle::from(I);
+//           ZonoBundle bundle = ZonoBundle::from(Z);
+//           ZonoBundle bundle = ZonoBundle::from(I);
 //
 // Inputs:
 //           Z - a zonotope

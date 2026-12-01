@@ -4,7 +4,9 @@
 // A; "aligned" leaves the set as it is.
 //
 // Syntax:
-//           cZres = cz.compact();   cZres = cz.compact("all", tol);
+//           cZres = cz.compact();
+//           cZres = cz.compact("all");
+//           cZres = cz.compact("all", tol);
 //
 // Inputs:
 //           method - "zeros" (default), "all" or "aligned"

@@ -11,6 +11,7 @@
 // and they do not, that set is taken instead.
 //
 // Syntax:
+//           GuardHits hits = priv_pot_int(loc, R, final_locations);
 //           GuardHits hits = priv_pot_int(loc, R, final_locations, time_point_swap);
 //
 // Inputs:

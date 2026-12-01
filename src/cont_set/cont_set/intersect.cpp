@@ -1,7 +1,8 @@
 // intersect - the intersection of two sets, as CORA's contSet.and
 //
 // Syntax:
-//           S = intersect(S1, S2);   S = Set(S1) & Set(S2);
+//           S = intersect(S1, S2);
+//           S = Set(S1) & Set(S2);
 //
 // Inputs:
 //           S1, S2 - sets of one dimension

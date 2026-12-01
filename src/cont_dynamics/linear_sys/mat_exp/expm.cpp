@@ -6,14 +6,18 @@
 // mat_exp::ExpmResult).
 //
 // Syntax:
-//           mat_exp::ExpmResult R = mat_exp::expm(A);   R = mat_exp::expm(A, max_order);   R =
-//           mat_exp::expm(A, r, max_order);
+//           mat_exp::ExpmResult R = mat_exp::expm(A);
+//           R = mat_exp::expm(A, max_order);
+//           R = mat_exp::expm(A, r, max_order);
 //           R = mat_exp::expm(A, r, max_order, initial_order, initial_power);
+//           mat_exp::ExpmResult R = mat_exp::expm(A_zonotope);
+//           mat_exp::ExpmResult R = mat_exp::expm(A_zonotope, max_order);
 //
 // Inputs:
 //           max_order - the order of the series (default 10)
 //           r - the step, nonzero (default 1), for the dependent terms of [A] / r
 //           initial_order, initial_power - continue the series from [A]^initial_order
+//           A_zonotope - a zonotope
 //
 // Outputs:
 //           R - enclosure: for every matrix M of A, exp(M) is inside

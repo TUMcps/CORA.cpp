@@ -6,11 +6,16 @@
 // (docs/cora-differences.md). A box is its zonotope; the empty box makes the sum empty.
 //
 // Syntax:
-//           R = bundle.plus(S);   R = bundle.plus(v);
+//           R = bundle.plus(v);
+//           R = bundle.plus(Z);
+//           R = bundle.plus(I);
+//           R = bundle.plus(S);
 //
 // Inputs:
 //           S - a bundle, a zonotope or a box of the dimension of the bundle
 //           v - a point (..., n)
+//           Z - a zonotope
+//           I - a box (an interval)
 //
 // Outputs:
 //           R - an enclosure of the sum: the intersection of the pairwise sums

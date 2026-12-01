@@ -1,6 +1,7 @@
 // slice - the slice of Tensor
 //
 // Syntax:
+//           res = T.slice(axis, start, stop);
 //           res = T.slice(axis, start, stop, step);
 //
 // Inputs:

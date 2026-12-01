@@ -7,6 +7,7 @@
 // only the labels and the draws are on the host.
 //
 // Syntax:
+//           KMeans c = kmeans(points, k);
 //           KMeans c = kmeans(points, k, options);
 //
 // See also: global/kmeans.h

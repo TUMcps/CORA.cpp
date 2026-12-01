@@ -4,7 +4,8 @@
 // and directly for n = 1.
 //
 // Syntax:
-//           x = Z.boundary_point(dir);   x = Z.boundary_point(dir, start);
+//           x = Z.boundary_point(dir);
+//           x = Z.boundary_point(dir, start);
 //
 // Inputs:
 //           dir - direction, a nonzero vector (n)

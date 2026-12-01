@@ -6,7 +6,8 @@
 // through it).
 //
 // Syntax:
-//           auto loss = priv_trades_loss(TradesOptions{});   LossValue v = (*loss)(net, x, t);
+//           auto loss = priv_trades_loss(TradesOptions{});
+//           LossValue v = (*loss)(net, x, t);
 //
 // See also: cora/nn/train/loss.h, priv_loss_common.h
 //

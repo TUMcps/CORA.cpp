@@ -1,7 +1,8 @@
 // uminus - the negated box, as CORA's interval.uminus
 //
 // Syntax:
-//           Interval R = I.uminus();   Interval R = -I;
+//           Interval R = I.uminus();
+//           Interval R = -I;
 //
 // Inputs:
 //           -

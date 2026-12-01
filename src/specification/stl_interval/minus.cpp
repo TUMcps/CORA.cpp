@@ -1,7 +1,9 @@
 // minus - the difference of a time interval and another interval, an Interval or a number
 //
 // Syntax:
-//           K = I.minus(J);   K = I.minus(c);   K = I.minus(Interval)
+//           K = I.minus(J);
+//           K = I.minus(c);
+//           K = I.minus(Interval);
 //
 // Inputs:
 //           other - an interval, an Interval or a number

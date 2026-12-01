@@ -6,11 +6,13 @@
 //
 // Syntax:
 //           auto R = mat_exp::expm_mixed(A, r, intermediate_order, max_order);
+//           auto R = mat_exp::expm_mixed(A_zonotope, r, intermediate_order, max_order);
 //
 // Inputs:
 //           r - the step, positive
 //           intermediate_order - where the first part ends, at least 2;
 //           max_order - the order of the series, nonnegative;  A is square
+//           A_zonotope - a zonotope
 //
 // Outputs:
 //           R - enclosure: I + M + M^2 / 2 with dependent terms at step r, plus terms to order k

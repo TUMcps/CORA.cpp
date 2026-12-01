@@ -3,7 +3,8 @@
 // CORA's own default is 0.
 //
 // Syntax:
-//           r = Z.rank();   r = Z.rank(tol);
+//           r = Z.rank();
+//           r = Z.rank(tol);
 //
 // Inputs:
 //           tol - singular values up to tol count as zero; default: the repository tolerance

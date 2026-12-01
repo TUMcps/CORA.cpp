@@ -1,7 +1,8 @@
 // device_memory - a device's free memory, its allocator's peak and its cache
 //
 // Syntax:
-//           const DeviceMemory m = device_memory(x.device_id());   free_device_cache(device);
+//           const DeviceMemory m = device_memory(x.device_id());
+//           free_device_cache(device);
 //
 // See also: global/tensor/device_memory.h
 

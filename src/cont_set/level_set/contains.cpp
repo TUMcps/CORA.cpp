@@ -9,12 +9,20 @@
 // decided as stated (docs/cora-differences.md). The empty box is contained in every level set.
 //
 // Syntax:
-//           res = ls.contains(points, tol);   res = ls.contains(I, tol);
+//           res = ls.contains(points);
+//           res = ls.contains(points, tol);
+//           res = ls.contains(points, method);
+//           res = ls.contains(points, method, tol);
+//           res = ls.contains(I);
+//           res = ls.contains(I, tol);
+//           res = ls.contains(I, method);
+//           res = ls.contains(I, method, tol);
 //
 // Inputs:
 //           points - states as rows (..., n)
 //           I - a box (n)
 //           tol - the tolerance
+//           method - a string
 //
 // Outputs:
 //           res - true if all points (the box) satisfy every constraint

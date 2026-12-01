@@ -1,11 +1,15 @@
 // is_intersecting - whether a set meets the empty set, as CORA's emptySet.isIntersecting_
 //
 // Syntax:
-//           bool b = E.is_intersecting(S);   bool b = E.is_intersecting(S, tol);
+//           bool b = E.is_intersecting(S);
+//           bool b = E.is_intersecting(S, tol);
+//           bool b = E.is_intersecting(S, method);
+//           bool b = E.is_intersecting(S, method, tol);
 //
 // Inputs:
 //           S - a set of the dimension of E
 //           tol - nonnegative, default: the repository tolerance; relaxes nothing here
+//           method - a string
 //
 // Outputs:
 //           b - false: the empty set has no point in common with any set

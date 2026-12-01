@@ -8,7 +8,8 @@
 // Error::special_error; the empty set has no zonotope. Not a batch.
 //
 // Syntax:
-//           Zonotope Z = P.zonotope();   Zonotope Z = P.zonotope("outer");
+//           Zonotope Z = P.zonotope();
+//           Zonotope Z = P.zonotope("outer");
 //
 // Inputs:
 //           method - "outer" (default), "inner" or "exact"

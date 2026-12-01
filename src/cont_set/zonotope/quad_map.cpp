@@ -6,7 +6,8 @@
 // generators are one box generator, else those that are not zero.
 //
 // Syntax:
-//           Zres = Z.quad_map(Q);   Zres = Z.quad_map(Z2, Q);
+//           Zres = Z.quad_map(Q);
+//           Zres = Z.quad_map(Z2, Q);
 //
 // Inputs:
 //           Q - the matrices of the outputs, Q[i] (n, n); a CORA matZonotope entry is not supported

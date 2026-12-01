@@ -7,6 +7,7 @@
 // .. A_0 and D (K, K, r, m) = C_k A_(k-1) .. A_(j+1) B_j for j < k, D_k for j = k.
 //
 // Syntax:
+//           G = sys.compute_go(K, x0);
 //           G = sys.compute_go(K, x0, u);
 //
 // Inputs:

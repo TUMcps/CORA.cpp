@@ -1,7 +1,8 @@
 // triu - the upper triangular part of an interval matrix, as CORA's interval.triu
 //
 // Syntax:
-//           Interval R = I.triu();   Interval R = I.triu(K);
+//           Interval R = I.triu();
+//           Interval R = I.triu(K);
 //
 // Inputs:
 //           K - the diagonal from which on the entries are kept, K >= 0 (default 0)

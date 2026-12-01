@@ -1,6 +1,7 @@
 // reduce - a set with fewer generators that encloses it, as CORA's contSet.reduce
 //
 // Syntax:
+//           R = S.reduce();
 //           R = S.reduce(order);
 //
 // Inputs:

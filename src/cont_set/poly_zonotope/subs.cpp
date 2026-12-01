@@ -9,7 +9,8 @@
 // terms of every product; the set is the same, the rounding differs (docs/cora-differences.md).
 //
 // Syntax:
-//           S = pZ.subs(inner);   S = pZ.subs(inner, ids);
+//           S = pZ.subs(inner);
+//           S = pZ.subs(inner, ids);
 //
 // Inputs:
 //           inner - a polynomial zonotope without independent generators, one coordinate per factor

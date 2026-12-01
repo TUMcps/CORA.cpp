@@ -9,7 +9,8 @@
 // polynomial (Faddeev-LeVerrier) give A_i = -a_i I and B_i = sum_j a_j C A^(i-j-1) B' (CORA).
 //
 // Syntax:
-//           arx = sys.linear_arx();   arx = sys.linear_arx("cayley_hamilton");
+//           arx = sys.linear_arx();
+//           arx = sys.linear_arx("cayley_hamilton");
 //
 // Inputs:
 //           method - "observer" or "cayley_hamilton"

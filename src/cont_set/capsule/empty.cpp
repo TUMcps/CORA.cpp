@@ -4,7 +4,8 @@
 // empty_mask(), as every set; is_empty() is true when every member of a batch is flagged.
 //
 // Syntax:
-//           Capsule C = Capsule::empty(n);   bool none = C.is_empty();
+//           Capsule C = Capsule::empty(n);
+//           bool none = C.is_empty();
 //
 // Inputs:
 //           n - dimension, n >= 0 (default 0)

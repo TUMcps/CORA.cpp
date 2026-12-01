@@ -7,9 +7,11 @@
 //
 // Syntax:
 //           Set R = F.linear_map(M);
+//           Set R = F.linear_map(arg);
 //
 // Inputs:
 //           M - a matrix (m, n), or a 1 x 1 matrix (a scalar, whatever n)
+//           arg - a box (an interval)
 //
 // Outputs:
 //           R - for a scalar the origin {0} (an Interval) if 0, else F; for a matrix a box or F

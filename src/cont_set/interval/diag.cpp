@@ -4,7 +4,8 @@
 // diagonal is empty). Nothing rounds.
 //
 // Syntax:
-//           Interval R = I.diag();   Interval R = I.diag(k);
+//           Interval R = I.diag();
+//           Interval R = I.diag(k);
 //
 // Inputs:
 //           k - the diagonal, 0 the main one (default), k > 0 above it, k < 0 below it

@@ -1,6 +1,7 @@
 // get_clauses - the conjuncts or disjuncts of a formula
 //
 // Syntax:
+//           list = phi.get_clauses();
 //           list = phi.get_clauses("cnf");
 //
 // Inputs:

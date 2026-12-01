@@ -14,8 +14,8 @@
 // network (CORA's can stay at the same rate forever). No verbose output and no plots.
 //
 // Syntax:
-//           explain() - the member of NeuralNetwork, e.g.
-//           Explanation e = nn.explain(x, label, 0.05, options);
+//           explain() - the member of NeuralNetwork, e.g. Explanation e = nn.explain(x, label,
+//             0.05, options);
 //           Tensor z = nn.compute_fgsm_attack(x, t, 0.05);
 //
 // Inputs:

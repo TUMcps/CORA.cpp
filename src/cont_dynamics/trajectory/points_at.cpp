@@ -4,7 +4,9 @@
 // trajectory at time point k.
 //
 // Syntax:
-//           X = T.points_at(k);   Y = T.points_at(k, true);   std::vector<Tensor> all = T.points();
+//           X = T.points_at(k);
+//           Y = T.points_at(k, true);
+//           std::vector<Tensor> all = T.points();
 //
 // Inputs:
 //           k - the time point (0-based)

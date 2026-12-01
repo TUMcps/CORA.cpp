@@ -7,7 +7,8 @@
 // batch.
 //
 // Syntax:
-//           bool res = P.representsa("point");   bool res = P.representsa("fullspace", tol);
+//           bool res = P.representsa("point");
+//           bool res = P.representsa("fullspace", tol);
 //
 // Inputs:
 //           type - a type of set, CORA's name ("origin", "point", "emptySet", "interval", ...)
