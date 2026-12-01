@@ -2,21 +2,28 @@
 //
 // No piece. CORA's polygon is always two-dimensional, so n must be 2.
 //
-// Syntax:   Polygon pgon = Polygon::empty();
-// Inputs:   n - the dimension, 2 (default)
-// Outputs:  pgon - the polygon without a piece
-// See also: polygon, representsa
+// Syntax:
+//           Polygon pgon = Polygon::empty();
 //
-// CORA: contSet/@polygon/empty.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           n - the dimension, 2 (default)
+//
+// Outputs:
+//           pgon - the polygon without a piece
+//
+// See also: polygon, representsa
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polygon/empty.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

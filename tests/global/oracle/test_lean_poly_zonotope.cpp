@@ -1,5 +1,16 @@
 // test_lean_poly_zonotope - PolyZonotope against the CORALean oracle (its `polyZonotope.*` ops)
 //
+// Random sets with repeated, zero and cancelling columns, with and without independent
+// generators, and the sets of an AINNCS run: the ACC network on its initial set, and the plant
+// state joined with it as the closed loop forms it. Every column of the result (generators,
+// exponents, identifiers) is compared in its order; the oracle orders equal exponent columns as
+// CORA does (the hash of removeRedundantExponents).
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       13-November-2026
+// Last update:   20-November-2026
+// Reviewed:      ---
+
 // ORACLE: contSet/@polyZonotope/polyZonotope.m
 // ORACLE: contSet/@polyZonotope/plus.m
 // ORACLE: contSet/@polyZonotope/mtimes.m
@@ -17,17 +28,8 @@
 // ORACLE: contSet/@polyZonotope/quadMap.m
 // ORACLE: contSet/@interval/polyZonotope.m
 // ORACLE: contSet/@zonotope/polyZonotope.m
-//
-// Random sets with repeated, zero and cancelling columns, with and without independent
-// generators, and the sets of an AINNCS run: the ACC network on its initial set, and the plant
-// state joined with it as the closed loop forms it. Every column of the result (generators,
-// exponents, identifiers) is compared in its order; the oracle orders equal exponent columns as
-// CORA does (the hash of removeRedundantExponents).
-//
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       13-November-2026
-// Last update:   20-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/oracle/poly_zonotope.h"
@@ -45,8 +47,6 @@
 using namespace cora;
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

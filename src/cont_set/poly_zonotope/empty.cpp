@@ -3,22 +3,29 @@
 // CORA's empty set has a center without columns. A polynomial zonotope has no empty member here
 // (CORALean: its wrapper OptEmpty holds the empty set), so the call is refused.
 //
-// Syntax:   S = PolyZonotope::empty(n);
-// Inputs:   n - dimension, n >= 0 (default 0 in CORA)
-// Outputs:  S - Error::not_supported
-// See also: origin
+// Syntax:
+//           S = PolyZonotope::empty(n);
 //
-// CORA: contSet/@polyZonotope/empty.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           n - dimension, n >= 0 (default 0 in CORA)
+//
+// Outputs:
+//           S - Error::not_supported
+//
+// See also: origin
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/poly_zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polyZonotope/empty.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

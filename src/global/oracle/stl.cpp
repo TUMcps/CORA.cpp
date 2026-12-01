@@ -1,12 +1,15 @@
 // stl - the wire form of STL formulas and STL intervals for the oracle's stl ops (CORALean)
 //
 // See also: lean/stl.h
-//
-// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/stl.h"
 
@@ -17,8 +20,6 @@
 #include <cmath>
 #include <string>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

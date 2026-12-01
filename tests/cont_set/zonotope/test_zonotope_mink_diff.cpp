@@ -1,12 +1,15 @@
 // test_zonotope_mink_diff - zonotope mink_diff: the Minkowski difference by scaling the generators
-//
-// CORA: contSet/@zonotope/minkDiff.m
-// PROPERTY: contSet/@zonotope/minkDiff.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@zonotope/minkDiff.m
+// PROPERTY: contSet/@zonotope/minkDiff.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -17,8 +20,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

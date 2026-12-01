@@ -4,7 +4,12 @@
 //
 // At nearest the nominal part (the center and the generators, in their order) is the oracle's bit
 // for bit.
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Written:       04-November-2026
+// Last update:   20-November-2026
+// Reviewed:      ---
+
 // ORACLE: matrixSet/@matZonotope/center.m
 // ORACLE: matrixSet/@matZonotope/intervalMatrix.m
 // ORACLE: matrixSet/@matZonotope/mpower.m
@@ -15,10 +20,8 @@
 // ORACLE: matrixSet/@matZonotope/representsa.m
 // ORACLE: matrixSet/@matZonotope/transpose.m
 // ORACLE: matrixSet/@matZonotope/zonotope.m
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-// Written:       04-November-2026
-// Last update:   20-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "cora/global/oracle/mat_zonotope.h"
@@ -27,8 +30,6 @@
 using namespace cora;
 using test::oracle::check;
 using test::oracle::Random;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

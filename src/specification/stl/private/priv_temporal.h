@@ -1,19 +1,22 @@
 // priv_temporal - a node of a temporal operator over one or two formulas and a window
 //
-// Syntax:   Stl phi = priv_temporal(StlKind::until, a, &b, window);
-// See also: stl.h
+// Syntax:
+//           Stl phi = priv_temporal(StlKind::until, a, &b, window);
 //
-// CORA.cpp only: a node of a temporal operator over one or two formulas and a window
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: a node of a temporal operator over one or two formulas and a window
+
 #pragma once
 
-#include "cora/specification/stl.h"
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/stl.h"
 
 namespace cora {
 

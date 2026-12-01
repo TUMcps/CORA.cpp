@@ -6,22 +6,27 @@ through the interval propagation; with custom_backward=True they come from CORA'
 backpropIntervalBatch (a custom autograd function that also gives the weights' gradients). Both give the
 same network, and evaluate_interval_batch_custom is usable on its own.
 
-Syntax:   PYTHONPATH=build python examples/python/example_neural_network_train_03_interval_bounds.py
-Outputs:  the final losses and the largest weight difference of the two runs
-See also: example_neural_network_train_02_methods, docs/nn_training.md
+Syntax:
+          PYTHONPATH=build python examples/python/example_neural_network_train_03_interval_bounds.py
 
-Authors:       Claude Sonnet 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the final losses and the largest weight difference of the two runs
+
+See also: example_neural_network_train_02_methods, docs/nn_training.md
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import time
 
 from cora import NeuralNetwork, OptimizerOptions, Zonotope, evaluate_interval_batch_custom
 import torch
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 dtype = torch.float64
 

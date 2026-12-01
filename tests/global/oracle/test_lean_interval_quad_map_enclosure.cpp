@@ -1,24 +1,24 @@
 // test_lean_interval_quad_map_enclosure - Interval::quad_map inside the CORALean oracle's box
 //
-// CORA: contSet/@interval/quadMap.m
-//
 // The oracle's `interval.quadMap` builds the box through a polynomial zonotope, a different (wider)
 // enclosure than CORA's zonotope map, so CORA.cpp's box only lies inside it. The bit-exact test is
 // against `interval.quadMapCora`, in test_lean_interval_quad_map.
-//
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@interval/quadMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

@@ -10,28 +10,36 @@
 // crossing points) that bounds the invariant of that location and is the guard of the transition;
 // a jump gets the affine reset fit to it, a switch the identity. Hysteresis needs nothing more.
 //
-// Syntax:   HA = HybridAutomaton::identify(trajectories);
+// Syntax:
+//           HA = HybridAutomaton::identify(trajectories);
 //           HA = HybridAutomaton::identify(trajectories, {.max_locations = 4});
-// Inputs:   trajectories - the runs: states x (M, S, K, n) and inputs u (M, K, m)
+//
+// Inputs:
+//           trajectories - the runs: states x (M, S, K, n) and inputs u (M, K, m)
 //           alg - alg::HybridIdentify (max_locations, threshold, jump_factor, window, seed)
-// Outputs:  HA - the identified automaton
+//
+// Outputs:
+//           HA - the identified automaton
+//
 // See also: simulate, best_initial_location
+//
 // References:
 //    [1] N. Kochdumper et al. "Robust identification of hybrid automata from noisy data", HSCC
 //        2025.
-//
-// CORA: hybridDynamics/@hybridAutomaton/identify.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: hybridDynamics/@hybridAutomaton/identify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "hybrid_dynamics/hybrid_automaton/private/priv.h"
 
 #include "cora/global/error.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

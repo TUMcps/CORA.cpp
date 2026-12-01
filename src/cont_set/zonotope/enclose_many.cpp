@@ -4,27 +4,34 @@
 // aligned with the direction is left out). CORA reduces each Z with reduce(Z, 'parallelpiped'), a
 // method that does not exist and makes CORA fail; CORA.cpp reduces to order 1 (Girard).
 //
-// Syntax:   [Zenclose, rot_inv] = Zonotope::enclose_many(Zs, direction);
-// Inputs:   Zs - zonotopes of one dimension n
-//           direction - a nonzero vector (n)
-// Outputs:  Zenclose - the smallest box in the frame of the direction containing every Z
-//           rot_inv - the inverse of that frame (n, n)
-// See also: enclose, reduce
+// Syntax:
+//           [Zenclose, rot_inv] = Zonotope::enclose_many(Zs, direction);
 //
-// CORA: contSet/@zonotope/encloseMany.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           Zs - zonotopes of one dimension n
+//           direction - a nonzero vector (n)
+//
+// Outputs:
+//           Zenclose - the smallest box in the frame of the direction containing every Z
+//           rot_inv - the inverse of that frame (n, n)
+//
+// See also: enclose, reduce
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/encloseMany.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
 
 #include <optional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

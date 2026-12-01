@@ -8,20 +8,27 @@
 // active in a time window and in some locations (0-based); a list of specifications (a std::vector)
 // holds when each one does. A batch of sets is not supported.
 //
-// Syntax:     Specification spec = Specification::safe_set(Polytope(A, b));   spec.check(R);
-// Operations: check (check.cpp); safe_set, unsafe_set, invariant, custom, with_time,
-//             with_locations (specification.cpp); add, is_empty, project, isequal, inverse,
-//             robustness, split_logic
-// See also:   cora/cont_set/registry.h, cora/cont_set/polytope/polytope.h
+// Syntax:
+//           Specification spec = Specification::safe_set(Polytope(A, b));   spec.check(R);
 //
-// CORA: specification/@specification/specification.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Operations:
+//           check (check.cpp); safe_set, unsafe_set, invariant, custom, with_time,
+//           with_locations (specification.cpp); add, is_empty, project, isequal, inverse,
+//           robustness, split_logic
+//
+// See also: cora/cont_set/registry.h, cora/cont_set/polytope/polytope.h
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: specification/@specification/specification.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_set/cont_set.h"
@@ -31,8 +38,6 @@
 #include <functional>
 #include <optional>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -2,7 +2,13 @@
 //
 // The blocks compute their layer's function on points (a softmax as 1 / sum_j exp(x_j - x_i), a
 // maximum as b + relu(a - b)), and a batch of zonotopes through them stays enclosing.
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       23-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
 // CORA: nn/layers/nonlinear/nnExpLayer.m
 // CORA: nn/layers/nonlinear/nnSoftmaxLayer.m
 // CORA: nn/layers/nonlinear/nnMaxPool2DLayer.m
@@ -10,11 +16,8 @@
 // CORA: nn/layers/nonlinear/nnRootLayer.m
 // CORA: nn/layers/nonlinear/nnInvSqrtRootLayer.m
 // CORA: nn/@neuralNetwork/evaluateZonotopeBatch.m
-// CORA authors: Tobias Ladner, Lukas Koller
-// Authors:       Claude Sonnet 5.5
-// Written:       23-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "testing.h"
@@ -25,8 +28,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

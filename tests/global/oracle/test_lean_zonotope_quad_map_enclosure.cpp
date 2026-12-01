@@ -1,17 +1,19 @@
 // test_lean_zonotope_quad_map_enclosure - Zonotope::quad_map inside the CORALean oracle's box
 //
-// CORA: contSet/@zonotope/quadMap.m
-//
 // CORALean maps the zonotope as a polynomial zonotope, an enclosure with (n + m + 1)^2 generators
 // and the center as a generator, where CORA keeps the center and has 1 + m + m (m + 1) / 2
 // generators; a bit-exact test needs a float version of its Zonotope.quadMapTri
 // (docs/oracle-requests.md). CORA.cpp's box lies inside the oracle's.
-//
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       12-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contSet/@zonotope/quadMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
@@ -22,8 +24,6 @@
 using namespace cora;
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

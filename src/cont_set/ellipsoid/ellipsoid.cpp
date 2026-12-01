@@ -6,40 +6,45 @@
 // Also the ellipsoids of a box (radii widened to 5e-3, n times its generators' ellipsoid) and of a
 // zonotope of n independent generators (the SDP-based modes are not supported).
 //
-// Syntax:   Ellipsoid E(Q);   Ellipsoid E(q, Q);   Ellipsoid E(q, Q, tol);   Ellipsoid E(I,
-// method);
-//           Ellipsoid E(Z, method);
-// Inputs:   q - center (..., n), finite, default 0
+// Syntax:
+//           Ellipsoid E(Q);   Ellipsoid E(q, Q);   Ellipsoid E(q, Q, tol);
+//           Ellipsoid E(I, method);   Ellipsoid E(Z, method);
+//
+// Inputs:
+//           q - center (..., n), finite, default 0
 //           Q - shape matrix (..., n, n), finite, symmetric and positive semidefinite up to tol
 //           tol - bound of the asymmetry and the negative eigenvalues; default: the repository one
 //           I - box
 //           Z - zonotope (n) with generators (m, n), not a batch
 //           method - "outer" or "inner" for a box, one of the zonotope modes for a zonotope
-// Outputs:  E - the ellipsoid {x | (x - q)' Q^+ (x - q) <= 1}
+//
+// Outputs:
+//           E - the ellipsoid {x | (x - q)' Q^+ (x - q) <= 1}
+//
 // See also: empty, Zonotope::Zonotope
+//
 // References:
 //    [1] A. A. Kurzhanskiy, P. Varaiya. "Ellipsoidal toolbox (ET)", CDC 2006, pp. 1498-1503.
 //    [2] V. Gassmann, M. Althoff. "Scalable zonotope-ellipsoid conversions using the Euclidean
 //        zonotope norm", ACC 2020.
-//
-// CORA: contSet/@ellipsoid/ellipsoid.m
-// CORA: contSet/@interval/ellipsoid.m
-// CORA: contSet/@zonotope/ellipsoid.m
-// CORA authors: Victor Gassmann, Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Victor Gassmann, Matthias Althoff
+// CORA: contSet/@ellipsoid/ellipsoid.m
+// CORA: contSet/@interval/ellipsoid.m
+// CORA: contSet/@zonotope/ellipsoid.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
-#include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
-#include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 
@@ -93,7 +98,7 @@ detail::Refusal aux_refusal(const Tensor &q, const Tensor &Q, double tol) {
 
 // ===========================================  MAIN  =========================================== //
 
-// Constructor -------------------------------------------------------------------------------------
+// Constructors ------------------------------------------------------------------------------------
 
 Ellipsoid::Ellipsoid(Tensor q, Tensor Q, Tol tol)
     : ContSet(kClassId), Q_(std::move(Q)), q_(std::move(q)), tol_(0.0) {
@@ -108,7 +113,7 @@ Ellipsoid::Ellipsoid(Tensor q, Tensor Q, Tol tol)
 
 Ellipsoid::Ellipsoid(const Tensor &Q, Tol tol) : Ellipsoid(aux_default_center(Q), Q, tol) {}
 
-// Conversions -------------------------------------------------------------------------------------
+// From the other sets -----------------------------------------------------------------------------
 
 Ellipsoid::Ellipsoid(const Interval &I, const std::string &method)
     : Ellipsoid(Ellipsoid::empty(0)) {
@@ -161,14 +166,6 @@ Ellipsoid::Ellipsoid(const Zonotope &Z, const std::string &method)
     const double factor = method.rfind("outer", 0) == 0 ? static_cast<double>(n) : 1.0;
     *this = Ellipsoid(c, G.matrix_transpose().matmul(G) * factor);
 }
-
-// Conversions from the other set classes ----------------------------------------------------------
-
-Ellipsoid::Ellipsoid(const Polytope &P, const std::string &method)
-    : Ellipsoid(P.ellipsoid(method)) {}
-
-Ellipsoid::Ellipsoid(const Capsule &C, const std::string &method)
-    : Ellipsoid(C.ellipsoid(method)) {}
 
 Ellipsoid::Ellipsoid(const PolyZonotope &)
     : Ellipsoid(detail::refuse_conversion<Ellipsoid>(

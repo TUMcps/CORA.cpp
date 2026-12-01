@@ -2,26 +2,33 @@
 //
 // False for boxes of different shape; for a batch, true if every member is equal.
 //
-// Syntax:   bool b = I.isequal(I2);   bool b = I.isequal(I2, tol);   bool b = I.isequal(p, tol);
-// Inputs:   I2 - interval
+// Syntax:
+//           bool b = I.isequal(I2);   bool b = I.isequal(I2, tol);   bool b = I.isequal(p, tol);
+//
+// Inputs:
+//           I2 - interval
 //           p - a point, the box [p, p]
 //           tol - how far finite bounds may differ (within_tol); default: the repository one
-// Outputs:  b - true if the bounds agree up to tol and the infinite ones are the same
-// See also: is_intersecting, less_equal
 //
-// CORA: contSet/@interval/isequal.m
-// CORA authors: Mark Wetzlinger
+// Outputs:
+//           b - true if the bounds agree up to tol and the infinite ones are the same
+//
+// See also: is_intersecting, less_equal
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@interval/isequal.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/private/priv_present.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

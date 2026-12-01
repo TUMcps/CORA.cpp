@@ -8,13 +8,16 @@
 // children of a dummy split counted as verified) some are, so the test sees what it guards. The
 // counts of each repair off are printed (the Python reference found 2 for the stale factors and 40
 // for the dummy splits of its 60 networks, 0 for the interval center).
-//
-// CORA: nn/@neuralNetwork/verify.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
 // Last update:   22-November-2026
 // Reviewed:      ---
+
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/verify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -27,8 +30,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

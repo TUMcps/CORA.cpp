@@ -3,22 +3,29 @@
 // As far as they are held (a batch: only the shapes). CORA also lists the properties it has found
 // out; here they are computed when asked for.
 //
-// Syntax:   std::string text = P.display();   std::cout << P;
-// Inputs:   P - polytope
-// Outputs:  text - its dimension, its vertices and its inequality and equality constraints
-// See also: Zonotope display, src/global/format.h
+// Syntax:
+//           std::string text = P.display();   std::cout << P;
 //
-// CORA: contSet/@polytope/display.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// Inputs:
+//           P - polytope
+//
+// Outputs:
+//           text - its dimension, its vertices and its inequality and equality constraints
+//
+// See also: Zonotope display, src/global/format.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/polytope/polytope.h"
-#include "global/format.h"
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/display.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/polytope/polytope.h"
+#include "global/format.h"
 
 namespace cora {
 

@@ -1,12 +1,15 @@
 // test_interval_empty - interval empty: the empty interval
-//
-// CORA: contSet/@interval/empty.m
-// PROPERTY: contSet/@interval/empty.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@interval/empty.m
+// PROPERTY: contSet/@interval/empty.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/rng.h"
@@ -14,8 +17,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

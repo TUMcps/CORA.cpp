@@ -1,13 +1,16 @@
 // test_zonotope_linear_combination - zonotope linear_combination: the enclosure of the segments
 //
 // between two zonotopes
-//
-// CORA: contSet/@contSet/linComb.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contSet/@contSet/linComb.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -21,8 +24,6 @@ using test::close;
 using test::random_direction;
 using test::support;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

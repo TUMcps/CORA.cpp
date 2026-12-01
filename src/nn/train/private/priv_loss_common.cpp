@@ -2,17 +2,23 @@
 //
 // See priv_loss_common.h.
 //
-// Syntax:   torch::Tensor z = priv_pgd_attack(net, z0, t, epsilon, pgd, l, u);
-// See also: priv_loss_common.h
-// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+// Syntax:
+//           torch::Tensor z = priv_pgd_attack(net, z0, t, epsilon, pgd, l, u);
 //
-// CORA: nn/@neuralNetwork/computePGDAttack.m
-// CORA: nn/@neuralNetwork/train.m
-// CORA authors: Lukas Koller
+// See also: priv_loss_common.h
+//
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
+
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/computePGDAttack.m
+// CORA: nn/@neuralNetwork/train.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "nn/train/private/priv_loss_common.h"
 #include "cora/global/error.h"
@@ -20,8 +26,6 @@
 #include <ATen/ScalarOps.h>
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

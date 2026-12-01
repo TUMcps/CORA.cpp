@@ -4,25 +4,32 @@
 // CORALean's reindex); project keeps the coordinates dims (CORALean's project). The factors and
 // the constraint stay.
 //
-// Syntax:   S = cPZ.lift(N, dims);   S = cPZ.project(dims);
-// Inputs:   N - the dimension (n)
-//           dims - the positions, 0-based
-// Outputs:  S - the set in the new coordinates
-// See also: con_poly_zono.h
+// Syntax:
+//           S = cPZ.lift(N, dims);   S = cPZ.project(dims);
 //
-// CORA: contSet/@conPolyZono/lift_.m
-// CORA: contSet/@conPolyZono/project.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           N - the dimension (n)
+//           dims - the positions, 0-based
+//
+// Outputs:
+//           S - the set in the new coordinates
+//
+// See also: con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/lift_.m
+// CORA: contSet/@conPolyZono/project.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_poly_zono/private/priv.h"
 #include "cora/global/error.h"
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

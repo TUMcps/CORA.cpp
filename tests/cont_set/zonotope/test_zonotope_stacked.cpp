@@ -1,20 +1,21 @@
 // test_zonotope_stacked - Zonotope::stacked: the zonotope of the stacked matrices
-//
-// CORA: matrixSet/@matZonotope/zonotope.m
-// PROPERTY: matrixSet/@matZonotope/zonotope.m
-// CORA authors: Matthias Althoff, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Tobias Ladner
+// CORA: matrixSet/@matZonotope/zonotope.m
+// PROPERTY: matrixSet/@matZonotope/zonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/matrix_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -4,28 +4,36 @@
 // for a degenerate one. "inner:box": the one scaled by 1 / sqrt(rank) that lies in it. The norm
 // modes need the equal-area partition of the sphere and the zonotope norm: Error::not_supported.
 //
-// Syntax:   Z = E.zonotope();   Z = E.zonotope(method, number_of_generators);
-// Inputs:   method - "outer:box" (default), "inner:box", or a norm method (not supported)
+// Syntax:
+//           Z = E.zonotope();   Z = E.zonotope(method, number_of_generators);
+//
+// Inputs:
+//           method - "outer:box" (default), "inner:box", or a norm method (not supported)
 //           number_of_generators - positive integer, for the norm modes
-// Outputs:  Z - the zonotope
+//
+// Outputs:
+//           Z - the zonotope
+//
 // See also: interval, Capsule::zonotope
+//
 // References:
 //    [1] V. Gassmann, M. Althoff. "Scalable zonotope-ellipsoid conversions using the Euclidean
 //        zonotope norm", ACC 2020.
-//
-// CORA: contSet/@ellipsoid/zonotope.m
-// CORA authors: Victor Gassmann
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/zonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

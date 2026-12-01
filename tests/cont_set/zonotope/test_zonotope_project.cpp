@@ -1,11 +1,14 @@
 // test_zonotope_project - zonotope project: the selected dimensions, exactly
-//
-// CORA: contSet/@zonotope/project.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/project.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/set.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -15,8 +18,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

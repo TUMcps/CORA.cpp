@@ -5,10 +5,17 @@
 // points [G, -G] up to its scale), the generators the box of G in them, rotated back. With at
 // most n nonzero generators the zonotope stays. The center stays.
 //
-// Syntax:   Zred = Z.reduce_pca();
-// Inputs:   -
-// Outputs:  Zred - a zonotope with at most n generators that encloses Z
+// Syntax:
+//           Zred = Z.reduce_pca();
+//
+// Inputs:
+//           -
+//
+// Outputs:
+//           Zred - a zonotope with at most n generators that encloses Z
+//
 // See also: reduce, reduce_adaptive
+//
 // References:
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
@@ -21,19 +28,20 @@
 //        analysis of nonlinear systems", HSCC 2021.
 //    [6] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
-//
-// CORA: contSet/@zonotope/reduce.m
-// CORA: contSet/@zonotope/private/priv_reducePCA.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/zonotope/zonotope.h"
-#include "cora/global/error.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/reduce.m
+// CORA: contSet/@zonotope/private/priv_reducePCA.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "cora/global/error.h"
 
 namespace cora {
 

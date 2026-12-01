@@ -11,32 +11,40 @@
 // (regression) takes the same slope and a sampled error for softplus; its Singh line of root has
 // a wrong derivative (nnRootLayer.getDf: 1/2 f(x), not 1 / (2 f(x))), here the right one.
 //
-// Syntax:   activation_lines() - the lines, e.g.
+// Syntax:
+//           activation_lines() - the lines, e.g.
 //           PrivLine line = priv_monotone_line(Activation::root, l, u, regression);
-// Inputs:   activation - softplus, root or inv_sqrt_root
+//
+// Inputs:
+//           activation - softplus, root or inv_sqrt_root
 //           l, u - the range of each neuron, l <= u
 //           regression - the slope of the least-squares fit (CORA's default), else Singh's
-// Outputs:  line - slope, offset and radius per neuron
+//
+// Outputs:
+//           line - slope, offset and radius per neuron
+//
 // See also: cora/nn/neural_network/neural_network.h, evaluate.cpp
+//
 // References:
 //    [1] G. Singh, T. Gehr, M. Mirman, M. Puschel, M. Vechev. "Fast and effective robustness
 //        certification", NeurIPS 2018.
-//
-// CORA: nn/layers/nonlinear/nnSoftPlusLayer.m
-// CORA: nn/layers/nonlinear/nnRootLayer.m
-// CORA: nn/layers/nonlinear/nnInvSqrtRootLayer.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       23-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/layers/nonlinear/nnSoftPlusLayer.m
+// CORA: nn/layers/nonlinear/nnRootLayer.m
+// CORA: nn/layers/nonlinear/nnInvSqrtRootLayer.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/error.h"
 #include "nn/neural_network/private/priv_layers.h"
 
 #include <functional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

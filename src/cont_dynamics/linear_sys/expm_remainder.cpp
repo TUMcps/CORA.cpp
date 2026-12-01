@@ -8,23 +8,30 @@
 // Batches, gradients and a stiff A whose powers overflow keep the expm below. A building block of
 // reach.
 //
-// Syntax:   Interval E = sys.expm_remainder(time_step, taylor_terms);
-// Inputs:   time_step - step size, positive
-//           taylor_terms - order of the series, at least 1
-// Outputs:  E - the box [-W, W] around zero with W = |e^{|A| dt} - series|
-// See also: correction_matrix_input, input_solution
+// Syntax:
+//           Interval E = sys.expm_remainder(time_step, taylor_terms);
 //
-// CORA: contDynamics/@linearSys/private/priv_expmRemainder.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           time_step - step size, positive
+//           taylor_terms - order of the series, at least 1
+//
+// Outputs:
+//           E - the box [-W, W] around zero with W = |e^{|A| dt} - series|
+//
+// See also: correction_matrix_input, input_solution
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv_closed_form_step.h"
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/private/priv_expmRemainder.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv_closed_form_step.h"
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
 
 namespace cora {
 

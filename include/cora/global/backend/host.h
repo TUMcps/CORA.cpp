@@ -3,10 +3,12 @@
 // A host tensor can borrow memory it does not own (a numpy array): it keeps the owner alive and
 // never writes to it. Its own memory can be lent out the same way (a numpy array over a result).
 //
-// Syntax:   Tensor t = host_borrow(ptr, DType::float64, {n, m}, owner, backend_id::eigen);
+// Syntax:
+//           Tensor t = host_borrow(ptr, DType::float64, {n, m}, owner, backend_id::eigen);
 //           HostView v = host_view(t);   // v.data, v.dtype, v.shape, v.keep
-// See also: eigen.h, lean.h, src/global/python/convert.h
 //
+// See also: eigen.h, lean.h, src/global/python/convert.h
+
 // Authors:       Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
@@ -14,11 +16,11 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/tensor/tensor.h"
 
 #include <memory>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

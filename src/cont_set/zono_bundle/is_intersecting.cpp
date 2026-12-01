@@ -3,24 +3,31 @@
 // "exact" asks whether the bundle of both is empty (a linear program on its constrained
 // zonotope); "approx" tests the boxes around the sets, so it can say true for disjoint sets.
 //
-// Syntax:   res = bundle.is_intersecting(S);   res = bundle.is_intersecting(S, "approx", tol);
-// Inputs:   S - a bundle, a zonotope, a box, or points (..., n) of the dimension of bundle
+// Syntax:
+//           res = bundle.is_intersecting(S);   res = bundle.is_intersecting(S, "approx", tol);
+//
+// Inputs:
+//           S - a bundle, a zonotope, a box, or points (..., n) of the dimension of bundle
 //           method - "exact" (default) or "approx"
 //           tol - points: the tolerance of contains; "approx": enlarges the box of S
-// Outputs:  res - true if the sets intersect (all points must lie in the bundle); not for a batch
-// See also: contains, intersect, Interval::is_intersecting
 //
-// CORA: contSet/@zonoBundle/isIntersecting_.m
-// CORA authors: Niklas Kochdumper
+// Outputs:
+//           res - true if the sets intersect (all points must lie in the bundle); not for a batch
+//
+// See also: contains, intersect, Interval::is_intersecting
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zono_bundle/private/priv.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonoBundle/isIntersecting_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zono_bundle/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

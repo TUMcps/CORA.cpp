@@ -1,12 +1,15 @@
 // test_con_zonotope_convex_hull - ConZonotope::convex_hull: the exact hull with other sets
-//
-// CORA: contSet/@conZonotope/convHull_.m
-// PROPERTY: contSet/@conZonotope/convHull_.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@conZonotope/convHull_.m
+// PROPERTY: contSet/@conZonotope/convHull_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 #include "cora/cont_set/registry.h"
@@ -15,8 +18,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

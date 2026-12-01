@@ -1,22 +1,29 @@
 // priv_linear_algebra - simultaneous diagonalization, congruence and generators of shape matrices
 //
-// Syntax:   auto [T, D] = priv_simdiag(M1, M2, tol);   Tensor Q = priv_congruence(M, Q);
+// Syntax:
+//           auto [T, D] = priv_simdiag(M1, M2, tol);   Tensor Q = priv_congruence(M, Q);
 //           Tensor G = priv_generator_columns(Q);
-// Inputs:   M1, M2, Q - symmetric matrices (n, n) (the congruence: (..., n, n));  M - (..., m, n)
-// Outputs:  T - with T M1 T' = I and D = T M2 T' diagonal; M Q M' symmetrized; G with G G' = Q
-// See also: priv.h, Ellipsoid::is_bigger, Ellipsoid::is_bad_dir
 //
-// CORA: global/functions/helper/sets/contSet/ellipsoid/simdiag.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           M1, M2, Q - symmetric matrices (n, n) (the congruence: (..., n, n));  M - (..., m, n)
+//
+// Outputs:
+//           T - with T M1 T' = I and D = T M2 T' diagonal; M Q M' symmetrized; G with G G' = Q
+//
+// See also: priv.h, Ellipsoid::is_bigger, Ellipsoid::is_bad_dir
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/ellipsoid/private/priv.h"
-#include "cora/global/within_tol.h"
+// CORA authors: Victor Gassmann
+// CORA: global/functions/helper/sets/contSet/ellipsoid/simdiag.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/ellipsoid/private/priv.h"
+#include "cora/global/within_tol.h"
 
 namespace cora {
 

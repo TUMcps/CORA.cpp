@@ -4,18 +4,21 @@
 // (by isconform and by reach of each test case), shrinking them by one percent loses one, a
 // perturbed measurement is found, both encodings of the containment reach the same cost, a second
 // call gives the same result; the cost of CORA's pedestrian benchmark agrees with MATLAB CORA.
-//
+
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Laura Luetzow
 // CORA: contDynamics/@contDynamics/conform.m
 // CORA: contDynamics/@contDynamics/isconform.m
 // CORA: contDynamics/@linearSysDT/isconform_dyn.m
 // PROPERTY: contDynamics/@contDynamics/conform.m
 // PROPERTY: contDynamics/@contDynamics/isconform.m
 // PROPERTY: contDynamics/@linearSysDT/isconform_dyn.m
-// CORA authors: Matthias Althoff, Laura Luetzow
-// Authors:       Claude Opus 5.5
-// Written:       30-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/conform_testing.h"
 
@@ -24,8 +27,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

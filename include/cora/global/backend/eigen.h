@@ -1,9 +1,11 @@
 // eigen - the Eigen backend of Tensor: float64 or float32 tensors of any shape on the CPU
 //
-// Syntax:   BackendScope scope("eigen");   Tensor t = from_eigen(m);
+// Syntax:
+//           BackendScope scope("eigen");   Tensor t = from_eigen(m);
 //           Eigen::MatrixXd m = to_eigen(t);
-// See also: tensor.h, host.h, torch.h
 //
+// See also: tensor.h, host.h, torch.h
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
@@ -11,11 +13,11 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/tensor/tensor.h"
 
 #include <Eigen/Dense>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

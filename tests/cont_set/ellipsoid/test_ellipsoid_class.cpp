@@ -1,13 +1,16 @@
 // test_ellipsoid_class - the constructors of Ellipsoid: forms, defaults, checks and refusals
-//
-// CORA: contSet/@ellipsoid/ellipsoid.m
-// CORA: contSet/@interval/ellipsoid.m
-// CORA: contSet/@zonotope/ellipsoid.m
-// CORA authors: Victor Gassmann, Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann, Matthias Althoff
+// CORA: contSet/@ellipsoid/ellipsoid.m
+// CORA: contSet/@interval/ellipsoid.m
+// CORA: contSet/@zonotope/ellipsoid.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "ellipsoid_testing.h"
@@ -16,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

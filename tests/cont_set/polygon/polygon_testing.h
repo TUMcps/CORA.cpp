@@ -1,11 +1,15 @@
 // polygon_testing - what the tests of the polygon share: fixed and random polygons, points
 //
-// Syntax:   Polygon L = test::l_shape();   Polygon P = test::random_polygon(rng, 3);
+// Syntax:
+//           Polygon L = test::l_shape();   Polygon P = test::random_polygon(rng, 3);
 //           Tensor X = test::random_points(rng, N, -3, 3);
-// Sets:     the unit square, the L of three unit squares (area 3), random unions of convex pieces
-//           (the hulls of random points about random centers)
-// See also: testing.h
 //
+// Sets:
+//           the unit square, the L of three unit squares (area 3), random unions of convex pieces
+//           (the hulls of random points about random centers)
+//
+// See also: testing.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
@@ -13,14 +17,14 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/polygon/polygon.h"
 #include "cora/cont_set/registry.h"
 #include "cora/global/rng.h"
 #include "testing.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

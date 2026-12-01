@@ -5,24 +5,31 @@
 // function of the zonotope on every facet. CORA lists the facets as its convex hull finds them;
 // here facet i is opposite vertex i. Not a batch.
 //
-// Syntax:   Polytope P = Z.simplex();
-// Inputs:   -
-// Outputs:  P - {x | A x <= b} with n + 1 halfspaces: a simplex that contains Z
-// See also: Zonotope::support_function
+// Syntax:
+//           Polytope P = Z.simplex();
 //
-// CORA: contSet/@zonotope/simplex.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           P - {x | A x <= b} with n + 1 halfspaces: a simplex that contains Z
+//
+// See also: Zonotope::support_function
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonotope/simplex.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/polytope/private/priv.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "global/gram_schmidt.h"
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

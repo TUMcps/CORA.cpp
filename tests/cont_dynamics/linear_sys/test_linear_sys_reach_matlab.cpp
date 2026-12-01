@@ -1,13 +1,16 @@
 // test_linear_sys_reach_matlab - linear_sys reach against MATLAB CORA: the enclosures and time
 //
 // points of three systems
-//
-// CORA: contDynamics/@linearSys/reach.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/reach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_testing.h"
 #include "cora/global/rng.h"
@@ -20,8 +23,6 @@ using namespace cora;
 using test::check;
 using namespace test::lin;
 using matlab_reference::System;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,11 +1,14 @@
 // test_polygon_empty - Polygon::empty: the polygon without a piece
-//
-// CORA: contSet/@polygon/empty.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polygon/empty.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polygon_testing.h"
 
@@ -13,8 +16,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

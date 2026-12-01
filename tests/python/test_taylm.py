@@ -1,11 +1,12 @@
 """test_taylm - the Taylm class in Python: models of boxes and zonotopes, arithmetic and bounds.
-
-CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
-Authors:       Claude Sonnet 5.5
-Written:       11-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       11-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
 # CORA: contSet/@taylm/taylm.m
 # CORA: contSet/@taylm/dim.m
 # CORA: contSet/@taylm/plus.m
@@ -18,13 +19,13 @@ Reviewed:      ---
 # CORA: contSet/@taylm/mpower.m
 # CORA: contSet/@taylm/interval.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Models(unittest.TestCase):
     # a box gives its own bounds, a zonotope its coordinates

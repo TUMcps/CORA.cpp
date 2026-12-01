@@ -1,12 +1,15 @@
 // test_interval_sin - interval sin: the sine of a box
-//
-// CORA: contSet/@interval/sin.m
-// PROPERTY: contSet/@interval/sin.m
-// CORA authors: Matthias Althoff, Dmitry Grebenyuk, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Dmitry Grebenyuk, Mark Wetzlinger
+// CORA: contSet/@interval/sin.m
+// PROPERTY: contSet/@interval/sin.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/rng.h"
@@ -20,8 +23,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

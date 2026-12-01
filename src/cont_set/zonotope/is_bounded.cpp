@@ -1,20 +1,27 @@
 // is_bounded - whether a zonotope is bounded
 //
-// Syntax:   res = Z.is_bounded();
-// Inputs:   -
-// Outputs:  res - always true: a zonotope is the image of a cube
-// See also: is_full_dim
+// Syntax:
+//           res = Z.is_bounded();
 //
-// CORA: contSet/@zonotope/isBounded.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           -
+//
+// Outputs:
+//           res - always true: a zonotope is the image of a cube
+//
+// See also: is_full_dim
+
 // Authors:       Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/zonotope/zonotope.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@zonotope/isBounded.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zonotope/zonotope.h"
 
 namespace cora {
 

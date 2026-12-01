@@ -3,15 +3,19 @@
 // A program that uses the library includes this, or the headers of what it uses. libtorch's
 // backend is part of it when the library was built with libtorch (CORACPP_TORCH).
 //
-// Syntax:   #include "cora/cora.h"
-// See also: docs/architecture.md, CMake: find_package(CORA) and target CORA::cora
+// Syntax:
+//           #include "cora/cora.h"
 //
+// See also: docs/architecture.md, CMake: find_package(CORA) and target CORA::cora
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/config.h"
 
@@ -76,7 +80,5 @@
 #ifdef CORACPP_TORCH // NOLINT(backend): the umbrella header includes the torch backend
 #include "cora/global/backend/torch.h"
 #endif
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

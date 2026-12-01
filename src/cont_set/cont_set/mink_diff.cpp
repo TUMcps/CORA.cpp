@@ -2,24 +2,31 @@
 //
 // Interval takes "inner" and "exact"; Zonotope "approx", "inner", "outer", ...
 //
-// Syntax:   R = S.mink_diff(S2);   R = S.mink_diff(S2, method);
-// Inputs:   S, S2 - sets of one dimension
-//           method - the algorithm of the class of S; default: the class's own
-// Outputs:  R - {x | x + S2 in S}, or an inner or outer approximation as the class defines
-// See also: minus, Interval::mink_diff, Zonotope::mink_diff
+// Syntax:
+//           R = S.mink_diff(S2);   R = S.mink_diff(S2, method);
 //
-// CORA: contSet/@contSet/minkDiff.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           S, S2 - sets of one dimension
+//           method - the algorithm of the class of S; default: the class's own
+//
+// Outputs:
+//           R - {x | x + S2 in S}, or an inner or outer approximation as the class defines
+//
+// See also: minus, Interval::mink_diff, Zonotope::mink_diff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@contSet/minkDiff.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/cont_set/private/priv_noops.h"
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/set.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

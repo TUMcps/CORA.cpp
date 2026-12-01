@@ -1,13 +1,16 @@
 // test_cont_set_norm - ContSet::norm: the checked entry of every set's norm_
-//
-// CORA: contSet/@contSet/norm.m
-// CORA: contSet/@contSet/norm_.m
-// PROPERTY: contSet/@contSet/norm_.m
-// CORA authors: Mark Wetzlinger, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@contSet/norm.m
+// CORA: contSet/@contSet/norm_.m
+// PROPERTY: contSet/@contSet/norm_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/fullspace/fullspace.h"
 #include "cora/cont_set/interval/interval.h"
@@ -24,8 +27,6 @@ using namespace cora;
 using test::check;
 using test::vec;
 using N = Tensor::Norm;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

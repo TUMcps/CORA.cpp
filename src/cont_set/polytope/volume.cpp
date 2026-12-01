@@ -5,17 +5,26 @@
 // volume of its vertices in the hyperplane, by the same rule one dimension lower (CORA uses
 // qhull's convhulln). Not a batch.
 //
-// Syntax:   double v = P.volume();
-// Inputs:   -
-// Outputs:  v - the n-dimensional volume
-// See also: Polytope::is_bounded, Polytope::is_full_dim
+// Syntax:
+//           double v = P.volume();
 //
-// CORA: contSet/@polytope/volume_.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// Inputs:
+//           -
+//
+// Outputs:
+//           v - the n-dimensional volume
+//
+// See also: Polytope::is_bounded, Polytope::is_full_dim
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/volume_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
 #include "cora/global/within_tol.h"
@@ -24,8 +33,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -9,22 +9,26 @@
 // The verdict: the applied inputs stay in [-0.7, 0.7] x [-11, 11]. The time includes the
 // occupancy sets of the script (the car's body over each set), as CORA's tComp does.
 //
-// Syntax:   build/core/benchmarks/benchmark_nonlinear_reach_arch23_trafficscenario [TRAF22]
-// Outputs:  one line 'benchmark,instance,result,time', as the MATLAB script
-// See also: benchmark_run.h
+// Syntax:
+//           build/core/benchmarks/benchmark_nonlinear_reach_arch23_trafficscenario [TRAF22]
 //
+// Outputs:
+//           one line 'benchmark,instance,result,time', as the MATLAB script
+//
+// See also: benchmark_run.h
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_hybrid.h"
 
 #include <chrono>
 #include <fstream>
 #include <sstream>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -9,20 +9,26 @@
 // "alpha" bounds the factors below by those of the batch before (times forgetting); "unsico"
 // keeps the rows of the earlier batches, underapproximated by clusters of similar rows.
 //
-// Syntax:   ConformSolution s = priv_conform_program(data, alg);
+// Syntax:
+//           ConformSolution s = priv_conform_program(data, alg);
+//
 // See also: conform, priv_conform_white
+//
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
 //        2026.
 //    [2] L. Luetzow, M. Althoff. "Recursive identification of reachset-conformant models using
 //        constraint underapproximation", ACC 2025.
-//
-// CORA: contDynamics/@contDynamics/private/priv_conform_iterOD.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@contDynamics/private/priv_conform_iterOD.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cora/global/error.h"
@@ -35,8 +41,6 @@
 #include <limits>
 #include <set>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,15 +1,23 @@
 // zonotope - lean::Zonotope, a zonotope of exact values plus an error box, computed by CORALean
 //
-// Syntax:     lean::Zonotope Z(c, G);   Z = Z.linear_map(M).plus(Z2).reduce(1);   Z.gather();
-// Operations: one method per `zonotope.*` op of the oracle, named as CORA.cpp names CORA's (`and`
-//             is intersect, `supportFunc` support_function), with CORA's option names, 0-based
-//             indices and `tol` accepted at 0 only; `p` and `k` tune the approximations
-// Parts:      nominal() the exact zonotope c + G[-1,1]^h, error() the box E that the sound float
-//             operations add; together they enclose the real result (enclosure())
-// Crossing:   round_to(dtype) rounds c and G and grows E; gather() returns the nominal part as
-//             a cora::Zonotope and the error as a cora::Interval, exactly or throws
-// See also:   lean/tensor.h, lean/interval.h, lean/request.h, cora/cont_set/zonotope/zonotope.h
+// Syntax:
+//           lean::Zonotope Z(c, G);   Z = Z.linear_map(M).plus(Z2).reduce(1);   Z.gather();
 //
+// Operations:
+//           one method per `zonotope.*` op of the oracle, named as CORA.cpp names CORA's (`and`
+//           is intersect, `supportFunc` support_function), with CORA's option names, 0-based
+//           indices and `tol` accepted at 0 only; `p` and `k` tune the approximations
+//
+// Parts:
+//           nominal() the exact zonotope c + G[-1,1]^h, error() the box E that the sound float
+//           operations add; together they enclose the real result (enclosure())
+//
+// Crossing:
+//           round_to(dtype) rounds c and G and grows E; gather() returns the nominal part as
+//           a cora::Zonotope and the error as a cora::Interval, exactly or throws
+//
+// See also: lean/tensor.h, lean/interval.h, lean/request.h, cora/cont_set/zonotope/zonotope.h
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   21-November-2026
@@ -17,13 +25,13 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/tensor.h"
 
 #include <optional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

@@ -8,21 +8,31 @@
 // An identity layer leaves the models. Only a chain of layers is evaluated; an activation without
 // a line or polynomial (product, group sort; floor and the like above order 1) is not supported.
 //
-// Syntax:   std::vector<Taylm> y = nn.evaluate_taylm(x);   nn.evaluate_taylm(x, options);
-// Inputs:   x - one model per input of the network, all over the same variables
+// Syntax:
+//           std::vector<Taylm> y = nn.evaluate_taylm(x);   nn.evaluate_taylm(x, options);
+//
+// Inputs:
+//           x - one model per input of the network, all over the same variables
 //           options - the poly_method (singh or regression) and the orders per layer
-// Outputs:  y - one model per output, enclosing the network's outputs over the variables' box
+//
+// Outputs:
+//           y - one model per output, enclosing the network's outputs over the variables' box
+//
 // See also: neural_network.h, evaluate.cpp, private/priv_activation_poly.h
+//
 // References:
 //    [1] N. Kochdumper, C. Schilling, M. Althoff, S. Bak. "Open- and closed-loop neural network
 //        verification using polynomial zonotopes", NFM 2023 (arXiv:2207.02715).
-//
-// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateTaylm.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       23-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateTaylm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -30,8 +40,6 @@
 #include "nn/neural_network/private/priv_activation_poly.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

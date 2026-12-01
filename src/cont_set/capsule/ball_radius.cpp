@@ -2,23 +2,30 @@
 //
 // The generator's length plus the radius; 0 for the empty capsule (CORA's is empty).
 //
-// Syntax:   r = C.ball_radius();
-// Inputs:   -
-// Outputs:  r - |g|_2 + r, (...)
-// See also: volume, Interval::ball_radius
+// Syntax:
+//           r = C.ball_radius();
 //
-// CORA: contSet/@capsule/radius.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           -
+//
+// Outputs:
+//           r - |g|_2 + r, (...)
+//
+// See also: volume, Interval::ball_radius
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@capsule/radius.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

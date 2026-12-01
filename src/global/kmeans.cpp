@@ -6,19 +6,25 @@
 // label changes. A cluster that empties keeps its center. The distances are tensor operations;
 // only the labels and the draws are on the host.
 //
-// Syntax:   KMeans c = kmeans(points, k, options);
+// Syntax:
+//           KMeans c = kmeans(points, k, options);
+//
 // See also: global/kmeans.h
+//
 // References:
 //    [1] S. P. Lloyd. "Least squares quantization in PCM", IEEE Transactions on Information
 //        Theory 28(2), 1982, pp. 129-137.
 //    [2] D. Arthur, S. Vassilvitskii. "k-means++: the advantages of careful seeding", SODA 2007,
 //        pp. 1027-1035.
-//
-// CORA.cpp only: MATLAB's kmeans, which CORA calls, is not part of CORA.
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: MATLAB's kmeans, which CORA calls, is not part of CORA.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/kmeans.h"
 
@@ -29,8 +35,6 @@
 #include <cmath>
 #include <limits>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -3,13 +3,16 @@
 // Neurons whose output range settles within a bucket's tolerance are merged away and their range
 // is added to the next layer as an interval; the output set contains the outputs of the original
 // network, for static and dynamic buckets, a target rate, and input compression.
-//
-// CORA: nn/@neuralNetwork/computeReducedNetwork.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/@neuralNetwork/computeReducedNetwork.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "testing.h"
@@ -18,8 +21,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

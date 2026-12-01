@@ -1,11 +1,14 @@
 // test_interval_norm - interval norm: the norm of the largest member of a box
-//
-// CORA: contSet/@interval/norm_.m
-// CORA authors: Victor Gassmann
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann
+// CORA: contSet/@interval/norm_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "testing.h"
@@ -17,8 +20,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

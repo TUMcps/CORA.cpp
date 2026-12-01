@@ -1,11 +1,14 @@
 // test_zonotope_interval - zonotope interval: the smallest box around a zonotope
-//
-// CORA: contSet/@zonotope/interval.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/interval.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -17,8 +20,6 @@ using test::close;
 using test::random_direction;
 using test::support;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

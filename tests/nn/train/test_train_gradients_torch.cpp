@@ -6,17 +6,20 @@
 // tolerance on the torch backend; the weights' gradients of every method's loss (point, set in both
 // gradient modes, gowal) agree with float64 finite differences of the same loss. Where autograd
 // and a hand-written pass differ the finite differences decide (docs/cora-differences.md).
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Lukas Koller
 // PROPERTY: nn/@neuralNetwork/train.m
 // CORA: nn/@neuralNetwork/train.m
 // CORA: nn/@neuralNetwork/backprop.m
 // CORA: nn/@neuralNetwork/backpropIntervalBatch.m
 // CORA: nn/@neuralNetwork/backpropZonotopeBatch.m
-// CORA authors: Lukas Koller
-// Authors:       Claude Sonnet 5.5
-// Written:       30-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/train/custom_backward.h"
 #include "cora/nn/train/loss.h"
@@ -25,8 +28,6 @@
 using namespace cora;
 using test::check;
 namespace tt = train_test;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

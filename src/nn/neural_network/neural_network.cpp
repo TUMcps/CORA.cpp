@@ -1,12 +1,15 @@
-// neural_network - the class of feed-forward networks: construction and its checks, the graph
+// neural_network - the constructors of NeuralNetwork
 //
 // See also: neuralNetwork.h, evaluate.cpp
-//
-// CORA.cpp only: the class's construction and checks (the header names the CORA file).
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: the class's construction and checks (the header names the CORA file).
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "global/format.h"
@@ -15,14 +18,12 @@
 #include <string>
 #include <vector>
 
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
-
 namespace cora {
 
 
 // ===========================================  MAIN  =========================================== //
 
-// Construction ------------------------------------------------------------------------------------
+// Constructors ------------------------------------------------------------------------------------
 
 // the old rule: a ReLU after every layer but the last
 NeuralNetwork::NeuralNetwork(std::vector<Layer> layers)
@@ -31,6 +32,8 @@ NeuralNetwork::NeuralNetwork(std::vector<Layer> layers)
           if (!relus.empty()) relus.back() = Activation::identity;
           return relus;
       }()) {}
+
+// With an activation per layer --------------------------------------------------------------------
 
 NeuralNetwork::NeuralNetwork(std::vector<Layer> layers, std::vector<Activation> activations)
     : layers_(std::move(layers)), activations_(std::move(activations)) {
@@ -128,23 +131,6 @@ NeuralNetwork::NeuralNetwork(std::vector<Layer> layers, std::vector<Activation> 
             return "NeuralNetwork: no later layer reads the output of layer " + std::to_string(k);
         });
 }
-
-
-// The graph ---------------------------------------------------------------------------------------
-
-bool NeuralNetwork::is_dense() const {
-    for (const Layer &layer : layers_)
-        if (layer.plan) return false;
-    return true;
-}
-
-bool NeuralNetwork::is_chain() const {
-    for (std::size_t k = 0; k < layers_.size(); ++k)
-        if (layers_[k].source != int64_t(k) - 1 || !layers_[k].residuals.empty()) return false;
-    return true;
-}
-
-int64_t NeuralNetwork::source(std::size_t k) const { return layers_[k].source; }
 
 } // namespace cora
 

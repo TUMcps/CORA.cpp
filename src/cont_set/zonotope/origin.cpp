@@ -1,20 +1,27 @@
 // origin - the zonotope {0}, as CORA's zonotope.origin
 //
-// Syntax:   Zonotope Z = Zonotope::origin(n);
-// Inputs:   n - dimension, n >= 1
-// Outputs:  Z - the zonotope with center 0 (n, 1) and no generators
-// See also: Interval::origin
+// Syntax:
+//           Zonotope Z = Zonotope::origin(n);
 //
-// CORA: contSet/@zonotope/origin.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           n - dimension, n >= 1
+//
+// Outputs:
+//           Z - the zonotope with center 0 (n, 1) and no generators
+//
+// See also: Interval::origin
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/zonotope/zonotope.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@zonotope/origin.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zonotope/zonotope.h"
 
 namespace cora {
 

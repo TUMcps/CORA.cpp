@@ -5,24 +5,31 @@
 // (CORALean's convHullSingle): the center (n + 1) c summed from the last copy, the generators
 // [c ... c | G ... G | G ... G], the weights' row last.
 //
-// Syntax:   S = cPZ.convex_hull(cPZ2);
-// Inputs:   cPZ2 - a constrained polynomial zonotope of the same dimension
-// Outputs:  S - a set that holds the convex hull
-// See also: con_poly_zono.h
+// Syntax:
+//           S = cPZ.convex_hull(cPZ2);
 //
-// CORA: contSet/@conPolyZono/convHull_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           cPZ2 - a constrained polynomial zonotope of the same dimension
+//
+// Outputs:
+//           S - a set that holds the convex hull
+//
+// See also: con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/convHull_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_poly_zono/private/priv.h"
 #include "cora/global/error.h"
 #include <cstdint>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

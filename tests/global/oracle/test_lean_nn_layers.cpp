@@ -1,14 +1,5 @@
 // test_lean_nn_layers - the linear layers of the NN port against the CORALean oracle
 //
-// ORACLE: nn/@neuralNetwork/neuralNetwork.m
-// ORACLE: nn/layers/linear/nnLinearLayer.m
-// ORACLE: nn/layers/linear/nnIdentityLayer.m
-// ORACLE: nn/layers/linear/nnElementwiseAffineLayer.m
-// ORACLE: nn/layers/linear/nnBatchNormLayer.m
-// ORACLE: nn/layers/linear/nnAvgPool2DLayer.m
-// ORACLE: nn/layers/linear/nnLipConstrLinearLayer.m
-// ORACLE: nn/layers/nonlinear/@nnActivationLayer/nnActivationLayer.m
-//
 // The oracle's neuralNetwork.evaluate at poly_method "singh" on a zonotope: the batch of one
 // zonotope through a network of each linear layer of CORA.cpp's port (Layer::linear, identity,
 // elementwise_affine with one factor and with one per value, batch_norm per channel, avg_pool2d
@@ -17,11 +8,22 @@
 // elementwiseAffine, batchNorm, avgPool and lipLinear), without the zero generators that the
 // oracle's linear layers add. The networks are built by the constructor; a dense network of
 // sigmoid and tanh activation layers runs the same way.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: nn/@neuralNetwork/neuralNetwork.m
+// ORACLE: nn/layers/linear/nnLinearLayer.m
+// ORACLE: nn/layers/linear/nnIdentityLayer.m
+// ORACLE: nn/layers/linear/nnElementwiseAffineLayer.m
+// ORACLE: nn/layers/linear/nnBatchNormLayer.m
+// ORACLE: nn/layers/linear/nnAvgPool2DLayer.m
+// ORACLE: nn/layers/linear/nnLipConstrLinearLayer.m
+// ORACLE: nn/layers/nonlinear/@nnActivationLayer/nnActivationLayer.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/neural_network.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -34,8 +36,6 @@ using namespace cora;
 
 namespace oracle = test::oracle;
 using Layer = NeuralNetwork::Layer;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

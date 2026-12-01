@@ -4,14 +4,17 @@
 // the share of the box are replaced by one box generator per dimension, the others stay in order.
 // Hand-computed cases for the three regimes (nothing, one generator, everything), the box and
 // the support (the result encloses the zonotope), and the arguments.
-//
-// CORA: contSet/@zonotope/reduce.m
-// CORA: contSet/@zonotope/private/priv_reduceAdaptive.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@zonotope/reduce.m
+// CORA: contSet/@zonotope/private/priv_reduceAdaptive.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -19,8 +22,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

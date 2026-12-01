@@ -4,23 +4,30 @@
 // enclosure). Girard's method is the only one CORA.cpp's zonotope offers; others are
 // Error::not_supported.
 //
-// Syntax:   ZonoBundle R = bundle.reduce(order);   ZonoBundle R = bundle.reduce(order, "girard");
-// Inputs:   order - the largest number of generators per dimension, at least 1
-//           method - "girard"
-// Outputs:  R - a bundle of the reduced members
-// See also: Zonotope::reduce
+// Syntax:
+//           ZonoBundle R = bundle.reduce(order);   ZonoBundle R = bundle.reduce(order, "girard");
 //
-// CORA: contSet/@zonoBundle/reduce.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           order - the largest number of generators per dimension, at least 1
+//           method - "girard"
+//
+// Outputs:
+//           R - a bundle of the reduced members
+//
+// See also: Zonotope::reduce
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/zono_bundle/zono_bundle.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/reduce.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zono_bundle/zono_bundle.h"
+#include "global/format.h"
 
 namespace cora {
 

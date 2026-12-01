@@ -6,28 +6,36 @@
 // result is differentiable on the torch backend, in the weights too (d|W| = sign(W)), which is
 // what the interval-bound training of CORA (gowal, sabr) back-propagates by hand.
 //
-// Syntax:   evaluate_interval_batch() - the member of NeuralNetwork, e.g.
+// Syntax:
+//           evaluate_interval_batch() - the member of NeuralNetwork, e.g.
 //           auto [yl, yu] = nn.evaluate_interval_batch(l, u);
-// Inputs:   l, u - the boxes' bounds (B, in)
-// Outputs:  yl, yu - the output bounds (B, out)
+//
+// Inputs:
+//           l, u - the boxes' bounds (B, in)
+//
+// Outputs:
+//           yl, yu - the output bounds (B, out)
+//
 // See also: cora/nn/neural_network/neural_network.h, backprop.cpp
+//
 // References:
 //    [1] S. Gowal, K. Dvijotham, R. Stanforth, R. Bunel, C. Qin, J. Uesato, R. Arandjelovic,
 //        T. Mann, P. Kohli. "On the effectiveness of interval bound propagation for training
 //        verifiably robust models", arXiv:1810.12715, 2018.
-//
-// CORA.cpp only: the interval propagation of CORA's train, differentiable in the weights
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the interval propagation of CORA's train, differentiable in the weights
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/error.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "global/format.h"
 #include "nn/neural_network/private/priv_layers.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

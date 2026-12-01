@@ -3,19 +3,24 @@
 The instances of MATLAB CORA's benchmark_linear_verify_ARCH23_rand_<instance>.m, read from
 benchmarks/data and verified with LinearSys.verify.
 
-Syntax:   python benchmarks/python/benchmark_linear_verify_ARCH23_rand.py [instance ...]
-Outputs:  one line 'benchmark,instance,result,time' per instance, as the MATLAB scripts
+Syntax:
+          python benchmarks/python/benchmark_linear_verify_ARCH23_rand.py [instance ...]
+
+Outputs:
+          one line 'benchmark,instance,result,time' per instance, as the MATLAB scripts
+
 See also: the C++ program of the same name (benchmarks/cpp)
-
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
 """
-import benchmark_data
 
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
+import benchmark_data
+
 
 # Parameters --------------------------------------------------------------------------------
 

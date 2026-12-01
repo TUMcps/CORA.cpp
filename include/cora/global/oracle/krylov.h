@@ -1,13 +1,19 @@
 // krylov - lean::Krylov, the float Krylov subspaces of CORALean (the `krylov.*` ops of the oracle)
 //
-// Syntax:     auto r = lean::Krylov::subspace(A, c, k0, step, tf, tol, eps);
-// Operations: one function per op: arnoldi (Krylov.arnoldiFloat), error_bound (errorBoundFloat and
-//             orderOkFloat), subspace (subspaceFloat), windows (windowsFloat), lyapunov_certificate
-//             (lyapunovCertificateFloat) and restarted_bound (restartedErrorBoundFloat); p and q
-//             are Newton steps per norm and squarings of the exponential, ignored at dtype nearest
-// Outputs:    V (n, k + 1) and H (k + 1, k) as tensors of doubles, the scalars as doubles
-// See also:   lean/request.h, lean/linear_sys.h, contDynamics/linear_sys/private/priv_krylov.h
+// Syntax:
+//           auto r = lean::Krylov::subspace(A, c, k0, step, tf, tol, eps);
 //
+// Operations:
+//           one function per op: arnoldi (Krylov.arnoldiFloat), error_bound (errorBoundFloat and
+//           orderOkFloat), subspace (subspaceFloat), windows (windowsFloat), lyapunov_certificate
+//           (lyapunovCertificateFloat) and restarted_bound (restartedErrorBoundFloat); p and q
+//           are Newton steps per norm and squarings of the exponential, ignored at dtype nearest
+//
+// Outputs:
+//           V (n, k + 1) and H (k + 1, k) as tensors of doubles, the scalars as doubles
+//
+// See also: lean/request.h, lean/linear_sys.h, contDynamics/linear_sys/private/priv_krylov.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       12-November-2026
 // Last update:   ---
@@ -15,12 +21,12 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/oracle/request.h"
 
 #include <optional>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

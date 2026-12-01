@@ -4,25 +4,28 @@
 // Conformance works on the augmented system of priv_conform_setup, whose input is [u; w; v] (CORA's
 // augment_u_with_w and augment_u_with_v): B' = [B E 0], D' = [D 0 F], and U' = U x W x V.
 //
-// Syntax:   Tensor u = priv_signal(u, M, K, m, "u");
+// Syntax:
+//           Tensor u = priv_signal(u, M, K, m, "u");
 //           ConformSetup s = priv_conform_setup(sys, suite, problem);
-// See also: linear_sys_dt.h
 //
-// CORA.cpp only: the declarations of the private functions of linear_sys_dt.
+// See also: linear_sys_dt.h
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the declarations of the private functions of linear_sys_dt.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 
 #include <functional>
 #include <optional>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

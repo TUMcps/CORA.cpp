@@ -10,14 +10,17 @@
 // enters (the group is dropped) or is tangential (kept), and a guard no invariant row bounds is not
 // filtered. With CORACPP_ORACLE_SLOW the rendezvous instances SRA01, SRNA01 and SRU01 run as well
 // (minutes). A child's sets start from guardIntersect (groups, checkFlow, calcBasis, the method).
-//
-// ORACLE: hybridDynamics/@hybridAutomaton/reach.m
-// ORACLE: hybridDynamics/@location/reach.m
-// ORACLE: hybridDynamics/@location/guardIntersect.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ORACLE: hybridDynamics/@hybridAutomaton/reach.m
+// ORACLE: hybridDynamics/@location/reach.m
+// ORACLE: hybridDynamics/@location/guardIntersect.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "../../../examples/cpp/benchmarks/benchmark_rendezvous_model.h"
 #include "cora/global/oracle/hybrid_automaton.h"
@@ -28,8 +31,6 @@
 #include <tuple>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -4,22 +4,25 @@
 // row chunks, the nodes of a batch) and that, out of memory, frees the cache before a smaller
 // retry. On the CPU, and in a build without libtorch, there is nothing to ask: -1 and no-ops.
 //
-// Syntax:   const DeviceMemory m = device_memory(x.device_id());   free_device_cache(device);
-// See also: cora/global/tensor/tensor.h, cora/global/backend/torch.h
+// Syntax:
+//           const DeviceMemory m = device_memory(x.device_id());   free_device_cache(device);
 //
-// CORA.cpp only: CORA runs on MATLAB's memory
+// See also: cora/global/tensor/tensor.h, cora/global/backend/torch.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORA runs on MATLAB's memory
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,12 +1,15 @@
 // test_specification_custom - specification custom: a predicate on the set
-//
-// CORA: specification/@specification/specification.m
-// CORA: specification/@specification/check.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Tobias Ladner
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Tobias Ladner
+// CORA: specification/@specification/specification.m
+// CORA: specification/@specification/check.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/specification/specification.h"
@@ -14,8 +17,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

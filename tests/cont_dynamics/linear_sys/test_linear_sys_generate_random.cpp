@@ -1,13 +1,16 @@
 // test_linear_sys_generate_random - generate_random
 //
 // The dimensions, the stability of the eigenvalues and the repeatability from a seed.
-//
-// CORA: contDynamics/@linearSys/generateRandom.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/generateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_steps_testing.h"
 #include "cora/global/rng.h"
@@ -15,8 +18,6 @@
 using namespace cora;
 using namespace test::steps;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

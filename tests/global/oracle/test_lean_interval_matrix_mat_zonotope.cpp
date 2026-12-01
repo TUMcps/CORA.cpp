@@ -1,12 +1,15 @@
 // test_lean_interval_matrix_mat_zonotope - Interval::mat_zonotope against the CORALean oracle
 //
 // Bit for bit: the center matrix and one generator per entry (CORALean numbers them by rows).
-//
-// ORACLE: matrixSet/@intervalMatrix/matZonotope.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: matrixSet/@intervalMatrix/matZonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "cora/global/oracle/interval_matrix.h"
@@ -15,8 +18,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

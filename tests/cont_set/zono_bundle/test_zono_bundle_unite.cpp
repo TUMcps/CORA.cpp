@@ -1,20 +1,21 @@
 // test_zono_bundle_unite - ZonoBundle::unite: an enclosure of the union of a bundle with a set
-//
-// CORA: contSet/@zonoBundle/or.m
-// PROPERTY: contSet/@zonoBundle/or.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonoBundle/or.m
+// PROPERTY: contSet/@zonoBundle/or.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "zono_bundle_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

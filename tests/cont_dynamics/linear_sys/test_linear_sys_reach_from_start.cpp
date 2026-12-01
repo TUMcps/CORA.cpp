@@ -2,14 +2,17 @@
 //
 // Exact time points, sets that enclose random simulations (with the curvature of the input in
 // every step), and a partition that loses only the coupling between the blocks.
-//
-// CORA: contDynamics/@linearSys/private/priv_reach_fromStart.m
-// CORA: contDynamics/@linearSys/private/priv_reach_decomp.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/private/priv_reach_fromStart.m
+// CORA: contDynamics/@linearSys/private/priv_reach_decomp.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_steps_testing.h"
 #include "cora/global/rng.h"
@@ -17,8 +20,6 @@
 using namespace cora;
 using namespace test::steps;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,20 +1,21 @@
 // test_interval_interval_matrix_bounds - Interval interval: the bounds as an Interval
-//
-// CORA: matrixSet/@intervalMatrix/interval.m
-// PROPERTY: matrixSet/@intervalMatrix/interval.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: matrixSet/@intervalMatrix/interval.m
+// PROPERTY: matrixSet/@intervalMatrix/interval.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/interval_matrix_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

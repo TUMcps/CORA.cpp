@@ -9,27 +9,37 @@
 // closes the two outer regions with the given polynomials. No progress is printed (CORA prints
 // percentages).
 //
-// Syntax:   region_polys() - the buckets and regions, e.g.
+// Syntax:
+//           region_polys() - the buckets and regions, e.g.
 //           buckets = NeuralNetwork::merge_buckets(Activation::sigmoid);
 //           regions = NeuralNetwork::find_region_polys(a, tol, order, l_max, u_max, ...);
-// Inputs:   activation - the layer's function
+//
+// Inputs:
+//           activation - the layer's function
 //           tol - the error below which a region's polynomial is taken
 //           order - the order of the polynomials, at least 1
 //           l_max, u_max - the domain between the outer regions
 //           pS, dS, pE, dE - the polynomials (highest power first) and radii of the outer regions
-// Outputs:  buckets - the finite limits
-//           regions - sorted by their lower end, each with p and d
-// See also: cora/nn/neural_network/neural_network.h, priv_activation_poly.h
-// References: none (CORA's methods, no paper's algorithm)
 //
-// CORA: nn/layers/nonlinear/@nnActivationLayer/getMergeBuckets.m
-// CORA: nn/layers/nonlinear/nnReLULayer.m
-// CORA: nn/layers/nonlinear/@nnActivationLayer/findRegionPolys.m
-// CORA authors: Tobias Ladner, Lukas Koller
+// Outputs:
+//           buckets - the finite limits
+//           regions - sorted by their lower end, each with p and d
+//
+// See also: cora/nn/neural_network/neural_network.h, priv_activation_poly.h
+//
+// References: none (CORA's methods, no paper's algorithm)
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       23-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/layers/nonlinear/@nnActivationLayer/getMergeBuckets.m
+// CORA: nn/layers/nonlinear/nnReLULayer.m
+// CORA: nn/layers/nonlinear/@nnActivationLayer/findRegionPolys.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -40,8 +50,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

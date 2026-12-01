@@ -10,31 +10,39 @@
 // remainder over the box of Rmax joined with the linearization point, less the Hessian at the point
 // (CORALean's abstrErrPolyAdaptiveFloat).
 //
-// Syntax:   PolyStatic S = priv_precomp_stat_error_adaptive(sys, xs, U, zeta_z, Rdelta);
+// Syntax:
+//           PolyStatic S = priv_precomp_stat_error_adaptive(sys, xs, U, zeta_z, Rdelta);
 //           Zonotope V = priv_abstr_err_poly_adaptive(sys, xs, Rmax, Zdelta, Rdiff, U, zeta_z);
-// Inputs:   xs - the linearization point, U - the input set (none: no input), zeta_z - redFactor
-// Outputs:  the static error with Zdelta, and the dynamic error as a zonotope
+//
+// Inputs:
+//           xs - the linearization point, U - the input set (none: no input), zeta_z - redFactor
+//
+// Outputs:
+//           the static error with Zdelta, and the dynamic error as a zonotope
+//
 // See also: priv_poly_quad.cpp, priv_abstrerr_adaptive.cpp, priv_lin_reach_poly_adaptive_pass.cpp
+//
 // References:
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Reachability analysis of nonlinear systems with
 //        uncertain parameters using conservative linearization", CDC 2008.
 //    [2] M. Althoff. "Reachability analysis of nonlinear systems using conservative
 //        polynomialization and non-convex sets", HSCC 2013.
-//
-// CORA: contDynamics/@nonlinearSys/private/priv_precompStatError_adaptive.m
-// CORA: contDynamics/@nonlinearSys/private/priv_abstractionError_adaptive.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@nonlinearSys/private/priv_precompStatError_adaptive.m
+// CORA: contDynamics/@nonlinearSys/private/priv_abstractionError_adaptive.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

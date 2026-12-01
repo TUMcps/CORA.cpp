@@ -1,15 +1,17 @@
 // test_polytope_minus - Polytope::minus: the polytope shifted by a vector
 //
-// CORA: contSet/@polytope/minus.m
-// PROPERTY: contSet/@polytope/minus.m
-//
 // Property: x - v is in the shifted set exactly if x is in the set
-//
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/minus.m
+// PROPERTY: contSet/@polytope/minus.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -17,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

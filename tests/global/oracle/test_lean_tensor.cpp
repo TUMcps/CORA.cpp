@@ -2,11 +2,13 @@
 //
 // The parts that need no oracle run always; with CORACPP_ORACLE set, round_to and the zonotope
 // operations are checked against the oracle too.
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       01-October-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/zonotope.h"
@@ -18,8 +20,6 @@
 
 using namespace cora;
 using test::throws;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,20 +1,24 @@
 // priv_activation_poly - the polynomial that encloses an activation over a range, and its error
 //
 // See also: priv_activation_poly.h
+//
 // References:
 //    [1] N. Kochdumper, C. Schilling, M. Althoff, S. Bak. "Open- and closed-loop neural network
 //        verification using polynomial zonotopes", NFM 2023 (arXiv:2207.02715).
 //    [2] G. Singh, T. Gehr, M. Mirman, M. Puschel, M. Vechev. "Fast and effective robustness
 //        certification", NeurIPS 2018.
-//
-// CORA: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
-// CORA: nn/layers/nonlinear/nnLeakyReLULayer.m
-// CORA: nn/layers/nonlinear/nnSShapeLayer.m
-// CORA authors: Tobias Ladner, Niklas Kochdumper, Sebastian Sigl
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       13-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Niklas Kochdumper, Sebastian Sigl
+// CORA: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
+// CORA: nn/layers/nonlinear/nnLeakyReLULayer.m
+// CORA: nn/layers/nonlinear/nnSShapeLayer.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "nn/neural_network/private/priv_activation_poly.h"
 #include "nn/neural_network/private/priv_layers.h"
@@ -26,8 +30,6 @@
 #include <cmath>
 #include <limits>
 #include <optional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

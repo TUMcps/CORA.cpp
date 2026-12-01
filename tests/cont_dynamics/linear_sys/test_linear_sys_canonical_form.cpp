@@ -1,21 +1,22 @@
 // test_linear_sys_canonical_form - canonical_form: the input matrix moves into the sets
 //
 // The input set is centered and mapped by B; its center becomes the constant input.
-//
-// CORA: contDynamics/@linearSys/canonicalForm.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/canonicalForm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_steps_testing.h"
 
 using namespace cora;
 using namespace test::steps;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

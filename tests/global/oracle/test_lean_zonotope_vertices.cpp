@@ -1,17 +1,19 @@
 // test_lean_zonotope_vertices - the corners of a planar Zonotope against the CORALean oracle
 //
-// ORACLE: contSet/@zonotope/vertices_.m
-//
 // CORALean's polygon lists the 2 (h + 1) corners of the sorted walk, the first and the last corner
 // of its second half repeated (they are the last and the first of the first half); CORA.cpp lists
 // each corner once. The 2 h corners are compared bit for bit, in order, with those repeats dropped.
 // The generators here are in general position, so that no two are parallel (CORA.cpp merges them,
 // CORALean keeps both) and none vanishes.
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ORACLE: contSet/@zonotope/vertices_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
@@ -20,8 +22,6 @@
 using namespace cora;
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

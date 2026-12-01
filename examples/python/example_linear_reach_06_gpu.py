@@ -3,20 +3,25 @@
 Tensors on a CUDA device stay there: everything built from them runs on it. Prints a note and
 stops if the machine has no CUDA device.
 
-Syntax:   PYTHONPATH=build python examples/python/example_linear_reach_06_gpu.py
-Outputs:  where the result lives, and the last center
-See also: example_linear_reach_05_batch
+Syntax:
+          PYTHONPATH=build python examples/python/example_linear_reach_06_gpu.py
 
-Authors:       Claude Sonnet 5.5
-Written:       29-September-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          where the result lives, and the last center
+
+See also: example_linear_reach_05_batch
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       29-September-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 from cora import eye, LinearSys, Tensor, Zonotope
 import torch
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 if not torch.cuda.is_available():
     print("no CUDA device: nothing to show")

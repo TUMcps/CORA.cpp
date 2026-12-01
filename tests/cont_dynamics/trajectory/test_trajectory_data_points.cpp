@@ -2,13 +2,16 @@
 //
 // x = (0, 1, 4) at t = (0, 1, 2): the pairs of successive states, the inputs, and the forward,
 // central and backward differences of CORA's getDataPoints, by hand.
-//
-// CORA: global/classes/@trajectory/getDataPoints.m
-// CORA authors: Niklas Kochdumper, Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Laura Luetzow
+// CORA: global/classes/@trajectory/getDataPoints.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "testing.h"
@@ -17,8 +20,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

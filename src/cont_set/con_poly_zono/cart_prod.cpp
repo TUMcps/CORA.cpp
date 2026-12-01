@@ -4,22 +4,29 @@
 // block-diagonal with +0 elsewhere (CORALean's genBlockDiag), the exponents and the constraints
 // side by side (CORALean's cartProd); the identifiers are 1..p.
 //
-// Syntax:   S = cPZ.cart_prod(cPZ2);
-// Inputs:   cPZ2 - a constrained polynomial zonotope of any dimension
-// Outputs:  S - the product
-// See also: con_poly_zono.h
+// Syntax:
+//           S = cPZ.cart_prod(cPZ2);
 //
-// CORA: contSet/@conPolyZono/cartProd_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           cPZ2 - a constrained polynomial zonotope of any dimension
+//
+// Outputs:
+//           S - the product
+//
+// See also: con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/con_poly_zono/private/priv.h"
-#include "cora/global/error.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/cartProd_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_poly_zono/private/priv.h"
+#include "cora/global/error.h"
 
 namespace cora {
 

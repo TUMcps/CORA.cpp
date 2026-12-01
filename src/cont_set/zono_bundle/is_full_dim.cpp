@@ -3,21 +3,28 @@
 // Every member must be full-dimensional and so must the intersection, which is decided on its
 // constrained zonotope (CORA decides it on the polytope of the bundle; there is no Polytope yet).
 //
-// Syntax:   res = bundle.is_full_dim();   res = bundle.is_full_dim(tol);
-// Inputs:   tol - the rank tolerance; default: the repository tolerance (docs/architecture.md)
-// Outputs:  res - true if the bundle has a nonempty interior; not for a batch
-// See also: con_zonotope, ConZonotope::is_full_dim
+// Syntax:
+//           res = bundle.is_full_dim();   res = bundle.is_full_dim(tol);
 //
-// CORA: contSet/@zonoBundle/isFullDim.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           tol - the rank tolerance; default: the repository tolerance (docs/architecture.md)
+//
+// Outputs:
+//           res - true if the bundle has a nonempty interior; not for a batch
+//
+// See also: con_zonotope, ConZonotope::is_full_dim
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zono_bundle/private/priv.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonoBundle/isFullDim.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zono_bundle/private/priv.h"
 
 namespace cora {
 

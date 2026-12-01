@@ -2,24 +2,32 @@
 //
 // The intersection of the boxes around the members: an enclosure, in general not the smallest box.
 //
-// Syntax:   Interval I = bundle.interval();
-// Inputs:   -
-// Outputs:  I - the box, empty if the boxes of the members do not meet
+// Syntax:
+//           Interval I = bundle.interval();
+//
+// Inputs:
+//           -
+//
+// Outputs:
+//           I - the box, empty if the boxes of the members do not meet
+//
 // See also: Zonotope::interval, con_zonotope
+//
 // References:
 //    [1] M. Althoff, B. H. Krogh. "Zonotope bundles for the efficient computation of reachable
 //        sets", CDC 2011.
-//
-// CORA: contSet/@zonoBundle/interval.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/zono_bundle/zono_bundle.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/interval.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zono_bundle/zono_bundle.h"
 
 namespace cora {
 

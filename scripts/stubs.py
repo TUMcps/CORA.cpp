@@ -4,17 +4,26 @@ pybind11 prints every signature in the docstring of the function; those are pars
 standard library only. `Array` is a numpy float64 array or a torch tensor, `object` is `Any`, an
 int is any `SupportsInt` (written `int`), a default that is no literal is `...`.
 
-Syntax:   python scripts/stubs.py --out <package dir>      writes the stubs and py.typed there
+Syntax:
+          python scripts/stubs.py --out <package dir>      writes the stubs and py.typed there
           python scripts/stubs.py --check <package dir>    exit 1 if the stubs there differ from fresh ones
-Inputs:   the built package (its build directory on PYTHONPATH)
-Outputs:  one stub per compiled module (the submodule cora._cora.lean has its own) and py.typed
-See also: CONTRIBUTING.md (Python stubs), tests/python/test_stubs.py
 
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-Written:       04-November-2026
-Last update:   ---
-Reviewed:      ---
+Inputs:
+          the built package (its build directory on PYTHONPATH)
+
+Outputs:
+          one stub per compiled module (the submodule cora._cora.lean has its own) and py.typed
+
+See also: CONTRIBUTING.md (Python stubs), tests/python/test_stubs.py
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+# Written:       04-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import importlib
 import inspect
@@ -23,8 +32,6 @@ import re
 import sys
 import types
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])

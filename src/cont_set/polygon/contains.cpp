@@ -4,23 +4,30 @@
 // turn a, b, c and the point on the inner side of each edge, at every ordered triple).
 // A boundary point counts. CORA's tol and the containment of sets are not ported.
 //
-// Syntax:   bool b = pgon.contains(p);
-// Inputs:   p - points (..., 2)
-//           tol - only 0 (default: unset)
-// Outputs:  b - whether all points lie in the polygon
-// See also: is_intersecting, priv_piece_holds
+// Syntax:
+//           bool b = pgon.contains(p);
 //
-// CORA: contSet/@polygon/contains_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           p - points (..., 2)
+//           tol - only 0 (default: unset)
+//
+// Outputs:
+//           b - whether all points lie in the polygon
+//
+// See also: is_intersecting, priv_piece_holds
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polygon/private/priv.h"
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polygon/contains_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polygon/private/priv.h"
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

@@ -1,18 +1,18 @@
 // test_zonotope_generator_length_torch - zonotope generator_length: gradients through torch
 //
 // generator_length is differentiable away from zero generators.
-//
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "zonotope_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

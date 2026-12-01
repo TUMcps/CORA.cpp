@@ -1,11 +1,14 @@
 // matrix_zonotope_testing - what the tests of the matrix zonotope operations share
 //
-// Syntax:   const cora::Zonotope A = test::example();   A = test::random_set(rng, 3, 2, 0.2);
+// Syntax:
+//           const cora::Zonotope A = test::example();   A = test::random_set(rng, 3, 2, 0.2);
 //           const Tensor M = test::member(A, b);   b = test::coefficients(rng, h);
-// Provides: a hand-computed 2 x 2 example with two generators, the lean backend next to the others,
+//
+// Provides:
+//           a hand-computed 2 x 2 example with two generators, the lean backend next to the others,
 //           a random square set, a set of one matrix, the matrix C + sum b_i G_i for given
 //           coefficients, a batch of two sets and one set of a batch
-//
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   18-November-2026
@@ -13,11 +16,11 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "cora/global/rng.h"
 #include "testing.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

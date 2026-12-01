@@ -11,19 +11,28 @@
 // the sets of a step explode (CORA's setexplosion, which includes a range that leaves the domain of
 // the dynamics' functions), returning the sets so far.
 //
-// Syntax:   R = sys.reach(X0, U, t_final, {.plant = {.time_step = 0.1}}, spec);
-// Inputs:   X0 - the initial set (Zonotope or PolyZonotope), U - the external input set (optional)
+// Syntax:
+//           R = sys.reach(X0, U, t_final, {.plant = {.time_step = 0.1}}, spec);
+//
+// Inputs:
+//           X0 - the initial set (Zonotope or PolyZonotope), U - the external input set (optional)
 //           t_final - the horizon, options - the plant's alg::Linearization and NnOptions
 //           spec - a timed specification (optional)
-// Outputs:  R - the sets over and at the steps, in the states of the plant
-// See also: simulate, verify, NonlinearSys::init_reach
 //
-// CORA: contDynamics/@neurNetContrSys/reach.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+// Outputs:
+//           R - the sets over and at the steps, in the states of the plant
+//
+// See also: simulate, verify, NonlinearSys::init_reach
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contDynamics/@neurNetContrSys/reach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/neur_net_contr_sys/private/priv_holds.h"
@@ -32,8 +41,6 @@
 #include "global/format.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

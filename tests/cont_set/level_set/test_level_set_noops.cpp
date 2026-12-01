@@ -1,17 +1,18 @@
 // test_level_set_noops - LevelSet: the operations a level set does not have
-//
-// CORA.cpp only: CORA's contSet raises noops for each of them
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORA's contSet raises noops for each of them
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "level_set_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

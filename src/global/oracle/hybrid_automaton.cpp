@@ -4,22 +4,29 @@
 // top level of each, as the linear-system ops, then invariant, timeStep and transitions) and
 // reads the branches (README, "hybridAutomaton.").
 //
-// Syntax:   auto branches = lean::HybridAutomaton::reach(locations, 0, R0, 0, t_final, 10, 50);
-// Inputs:   see hybrid_automaton.h
-// Outputs:  see hybrid_automaton.h
-// See also: request.h
+// Syntax:
+//           auto branches = lean::HybridAutomaton::reach(locations, 0, R0, 0, t_final, 10, 50);
 //
-// CORA.cpp only: the wrapper of the oracle, CORA has no such class
+// Inputs:
+//           see hybrid_automaton.h
+//
+// Outputs:
+//           see hybrid_automaton.h
+//
+// See also: request.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       12-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the wrapper of the oracle, CORA has no such class
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/oracle/hybrid_automaton.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

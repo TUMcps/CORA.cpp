@@ -5,8 +5,11 @@
 // series give a zonotope E_err. The coefficients c_tilde = A_tilde' n and d_tilde = -n' u_tilde,
 // which the error contributes to a halfspace with the normal n, are returned as boxes.
 //
-// Syntax:   TrajectoryError e = sys.trajectory_error({f1, f2}, u, R0, t_min, t_max, t_c, order, n);
-// Inputs:   f - flow (dim) at the start and the end of the interval (one value: both)
+// Syntax:
+//           TrajectoryError e = sys.trajectory_error({f1, f2}, u, R0, t_min, t_max, t_c, order, n);
+//
+// Inputs:
+//           f - flow (dim) at the start and the end of the interval (one value: both)
 //           u - constant input (dim)
 //           R0 - initial set
 //           t_min - start of the time interval
@@ -14,20 +17,24 @@
 //           t_c - expansion point
 //           order - number of terms of the series, at least 1
 //           n - normal vector (dim)
-// Outputs:  e - error (zonotope), c_tilde and d_tilde (boxes)
-// See also: homogeneous_solution, expm_remainder
 //
-// CORA: contDynamics/@linearSys/trajectoryError.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Outputs:
+//           e - error (zonotope), c_tilde and d_tilde (boxes)
+//
+// See also: homogeneous_solution, expm_remainder
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv_taylor_lin_sys.h"
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@linearSys/trajectoryError.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv_taylor_lin_sys.h"
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
 
 namespace cora {
 

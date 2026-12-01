@@ -8,10 +8,17 @@
 // first, as CORALean's sumUp. The cumulated box only grows, so the ranking is produced
 // (lazy_rank.h) only as far as the bound stays within the allowed distance.
 //
-// Syntax:   Zred = Z.reduce_adaptive(diag_percent);
-// Inputs:   diag_percent - the share of the box's norm the Hausdorff distance may reach
-// Outputs:  Zred - a zonotope that encloses Z
+// Syntax:
+//           Zred = Z.reduce_adaptive(diag_percent);
+//
+// Inputs:
+//           diag_percent - the share of the box's norm the Hausdorff distance may reach
+//
+// Outputs:
+//           Zred - a zonotope that encloses Z
+//
 // See also: reduce
+//
 // References:
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
@@ -24,14 +31,17 @@
 //        analysis of nonlinear systems", HSCC 2021.
 //    [6] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
-//
-// CORA: contSet/@zonotope/reduce.m
-// CORA: contSet/@zonotope/private/priv_reduceAdaptive.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@zonotope/reduce.m
+// CORA: contSet/@zonotope/private/priv_reduceAdaptive.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -42,8 +52,6 @@
 #include <cmath>
 #include <numeric>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

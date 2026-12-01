@@ -1,20 +1,29 @@
 // polygon_union - the union of polygons as closed loops
 //
-// Syntax:   loops = union_polygons(polygons);
-// Inputs:   polys - polygons that may overlap, touch or share edges
-// Outputs:  union - outer boundaries counter-clockwise, holes clockwise
-// See also: cora/global/plot/geometry.h, src/global/plot/geometry.cpp
-//
 // The union is its boundary: the parts of the edges that no other polygon covers. Each polygon is
 // convex (a non-convex one is cut into triangles first), so the part of an edge inside another
 // polygon is one interval, found by clipping the edge against the polygon's half-planes. The
 // uncovered pieces keep their direction and chain into loops.
 //
-// CORA.cpp only: MATLAB's polyshape union, written out for the plots.
+// Syntax:
+//           loops = union_polygons(polygons);
+//
+// Inputs:
+//           polys - polygons that may overlap, touch or share edges
+//
+// Outputs:
+//           union - outer boundaries counter-clockwise, holes clockwise
+//
+// See also: cora/global/plot/geometry.h, src/global/plot/geometry.cpp
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   03-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: MATLAB's polyshape union, written out for the plots.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/plot/geometry.h"
 #include "cora/global/tensor/tolerance.h"
@@ -23,8 +32,6 @@
 #include <algorithm>
 #include <cmath>
 #include <unordered_map>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

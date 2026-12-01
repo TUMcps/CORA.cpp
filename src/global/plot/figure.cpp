@@ -1,15 +1,24 @@
 // figure - the layers of one pair of axes and the limits they give
 //
-// Syntax:   figure().add_polygons(...);   Figure::Limits l = figure().limits();
-// Inputs:   layers - in the order they are drawn: regions first, then sets, lines, points
-// Outputs:  fig - the layers, the limits and the view of the axes
-// See also: cora/global/plot/plot.h, src/global/plot/svg.cpp, src/global/plot/tikz.cpp
+// Syntax:
+//           figure().add_polygons(...);   Figure::Limits l = figure().limits();
 //
-// CORA.cpp only: a MATLAB figure's axes, as a value.
+// Inputs:
+//           layers - in the order they are drawn: regions first, then sets, lines, points
+//
+// Outputs:
+//           fig - the layers, the limits and the view of the axes
+//
+// See also: cora/global/plot/plot.h, src/global/plot/svg.cpp, src/global/plot/tikz.cpp
+
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: a MATLAB figure's axes, as a value.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/plot/figure.h"
 #include "cora/global/error.h"
@@ -19,8 +28,6 @@
 #include <algorithm>
 #include <cmath>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

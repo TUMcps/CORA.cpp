@@ -7,6 +7,13 @@
 // `zonoBundle.enclose` is the generic route (all combinations of members), CORA's is member by
 // member, so the sets differ; the member-wise `encloseCora` is in test_lean_zono_bundle_enclose.
 //
+// Ladner Authors:       Claude Sonnet 5.5 Written:       04-November-2026 Last update:   ---
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Written:       04-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
 // ORACLE: contSet/@zonoBundle/and_.m
 // ORACLE: contSet/@zonoBundle/cartProd_.m
 // ORACLE: contSet/@zonoBundle/conZonotope.m
@@ -17,13 +24,8 @@
 // ORACLE: contSet/@zonoBundle/isIntersecting_.m
 // ORACLE: contSet/@zonoBundle/isequal.m
 // ORACLE: contSet/@zonoBundle/lift_.m
-//
-// Ladner Authors:       Claude Sonnet 5.5 Written:       04-November-2026 Last update:   ---
-//
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-// Written:       04-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/global/oracle/zono_bundle.h"
@@ -31,8 +33,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -2,9 +2,11 @@
 //
 // Not for callers of the class: the operations that mix zonotopes with other sets use them.
 //
-// Syntax:   Tensor Gs = priv_select_generators(G, columns);
-// See also: zonotope.h
+// Syntax:
+//           Tensor Gs = priv_select_generators(G, columns);
 //
+// See also: zonotope.h
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
@@ -12,13 +14,13 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/zonotope/zonotope.h"
 
 #include <functional>
 #include <optional>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

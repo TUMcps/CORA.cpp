@@ -3,22 +3,29 @@
 // The vertex polytope of the vertices of every piece, in their order (CORALean's
 // Polygon.convHull, the pieces' vertex lists joined); no piece gives the empty polytope.
 //
-// Syntax:   Polytope P = pgon.convex_hull();   Polytope P = pgon.polytope();
-// Inputs:   -
-// Outputs:  P - the convex hull, a vertex polytope (k, 2)
-// See also: split_into_convex_sets, Polytope::convex_hull
+// Syntax:
+//           Polytope P = pgon.convex_hull();   Polytope P = pgon.polytope();
 //
-// CORA: contSet/@polygon/convHull_.m
-// CORA: contSet/@polygon/polytope.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+// Inputs:
+//           -
+//
+// Outputs:
+//           P - the convex hull, a vertex polytope (k, 2)
+//
+// See also: split_into_convex_sets, Polytope::convex_hull
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@polygon/convHull_.m
+// CORA: contSet/@polygon/polytope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

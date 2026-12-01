@@ -1,16 +1,17 @@
 // priv_stacking - the helpers of the matrix zonotope that reshape and join matrices
 //
 // See also: priv_stacking.h
-//
-// CORA.cpp only: the reshaping helpers of the matrix zonotope.
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/zonotope/private/priv_stacking.h"
+// CORA.cpp only: the reshaping helpers of the matrix zonotope.
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zonotope/private/priv_stacking.h"
 
 namespace cora {
 

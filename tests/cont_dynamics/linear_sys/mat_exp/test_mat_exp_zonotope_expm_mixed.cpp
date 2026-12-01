@@ -1,12 +1,15 @@
 // test_mat_exp_zonotope_expm_mixed - the exponential of a matrix zonotope in two parts
-//
-// CORA: matrixSet/@matZonotope/expmMixed.m
-// PROPERTY: matrixSet/@matZonotope/expmMixed.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@matZonotope/expmMixed.m
+// PROPERTY: matrixSet/@matZonotope/expmMixed.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/matrix_zonotope_testing.h"
 
@@ -15,8 +18,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -3,16 +3,19 @@
 // A zonotope and a box as a zonotope bundle of one member, a zonotope as a matrix zonotope of
 // column matrices, the empty set and the full space as polytopes. The oracle builds the same
 // object from the same operand (its centre, generators, bounds), so the stored data must agree.
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       13-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
 // ORACLE: contSet/@zonotope/zonoBundle.m
 // ORACLE: contSet/@interval/zonoBundle.m
 // ORACLE: contSet/@zonotope/matZonotope.m
 // ORACLE: contSet/@emptySet/polytope.m
 // ORACLE: contSet/@fullspace/polytope.m
-// Authors:       Claude Sonnet 5.5
-// Written:       13-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "cora/cont_set/fullspace/fullspace.h"
@@ -24,8 +27,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

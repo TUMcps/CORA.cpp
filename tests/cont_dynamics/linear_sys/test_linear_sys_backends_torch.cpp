@@ -1,13 +1,16 @@
 // test_linear_sys_backends_torch - the same code on different backends and devices gives the same
 //
 // answer: the algorithms are written once, so this is what tells the backends apart.
-//
-// CORA: contDynamics/@linearSys/reach.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/reach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_testing.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
@@ -20,8 +23,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

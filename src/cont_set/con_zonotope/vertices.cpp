@@ -5,24 +5,31 @@
 // space. The empty set has none. CORA's template method is not ported. A set with constraints is
 // not a batch.
 //
-// Syntax:   std::vector<Outline> V = cz.vertices();   auto V3 = cz.vertices_3d();
-// Inputs:   -
-// Outputs:  V - the vertices of a planar set, counter-clockwise
-//           V3 - the vertices of a set in space, in no order
-// See also: priv_vertex_candidates, priv_hull_polygon, Zonotope::vertices
+// Syntax:
+//           std::vector<Outline> V = cz.vertices();   auto V3 = cz.vertices_3d();
 //
-// CORA: contSet/@conZonotope/vertices_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           V - the vertices of a planar set, counter-clockwise
+//           V3 - the vertices of a set in space, in no order
+//
+// See also: priv_vertex_candidates, priv_hull_polygon, Zonotope::vertices
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/vertices_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/plot/geometry.h"
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -6,21 +6,30 @@
 // the host, which needs the exponents and the identifiers of the factors; the rows then track
 // them (track), and an independent generator remembers the column of the input it came from.
 //
-// Syntax:   priv_layer_poly(rows, activation, orders, errors_in_gi, options, &errors);
-// Inputs:   rows - after the affine map of the layer
-//           orders - one per neuron
-// Outputs:  rows - after the activation
-//           errors - the radius of each neuron's error
-// See also: evaluate.cpp, priv_poly_power.h, priv_activation_poly.h
+// Syntax:
+//           priv_layer_poly(rows, activation, orders, errors_in_gi, options, &errors);
 //
-// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotope.m
-// CORA authors: Tobias Ladner, Lukas Koller
+// Inputs:
+//           rows - after the affine map of the layer
+//           orders - one per neuron
+//
+// Outputs:
+//           rows - after the activation
+//           errors - the radius of each neuron's error
+//
+// See also: evaluate.cpp, priv_poly_power.h, priv_activation_poly.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       13-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotope.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 
@@ -28,8 +37,6 @@
 #include <functional>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -9,26 +9,36 @@
 // as CORA refines the support of its lasso. The nested templates are fit by Levenberg-Marquardt
 // with the derivatives of the expressions by their coefficients.
 //
-// Syntax:   Templates phi = priv_templates(basis, n, m);
+// Syntax:
+//           Templates phi = priv_templates(basis, n, m);
 //           Tensor theta = priv_run_fit(theta0, run, data, 100);
-// Inputs:   basis - the kind of templates, run - the model, data - the measured runs
-// Outputs:  the templates, the errors of candidates, a fit Theta (r, q), candidates (R, r, q)
+//
+// Inputs:
+//           basis - the kind of templates, run - the model, data - the measured runs
+//
+// Outputs:
+//           the templates, the errors of candidates, a fit Theta (r, q), candidates (R, r, q)
+//
 // See also: identify
+//
 // References:
 //    [1] S. L. Brunton, J. L. Proctor, J. N. Kutz. "Discovering governing equations from data by
 //        sparse identification of nonlinear dynamical systems", PNAS 113(15), 2016, pp. 3932-3937.
 //    [2] J. C. Butcher. "Numerical methods for ordinary differential equations", Wiley, 2016.
-//
+
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Laura Luetzow
 // CORA: contDynamics/@nonlinearSysDT/private/priv_identifyDMD.m
 // CORA: contDynamics/@nonlinearSysDT/private/priv_identifyOpt.m
 // CORA: contDynamics/@nonlinearSysDT/private/priv_identifySparse.m
 // CORA: contDynamics/@nonlinearSysDT/private/priv_identifyNested.m
 // CORA: global/classes/@trajectory/computeError.m
-// CORA authors: Niklas Kochdumper, Laura Luetzow
-// Authors:       Claude Opus 5.5
-// Written:       30-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_identify.h"
 
@@ -40,8 +50,6 @@
 #include <limits>
 #include <string>
 #include <variant>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

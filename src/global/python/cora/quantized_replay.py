@@ -18,17 +18,23 @@ output type less its zero point, rounded half to even, plus the zero point); the
 onnxruntime between them, in segments. Exact on a CPU of exact products (VNNI: checked once by a
 probe); where this CPU's products saturate itself, its onnxruntime is the AVX2 replay already.
 
-Syntax:   replay = Avx2Replay.of("net.onnx")     None: no fused product may saturate on AVX2
+Syntax:
+          replay = Avx2Replay.of("net.onnx")     None: no fused product may saturate on AVX2
           outputs = replay.run({"input": x})     as InferenceSession.run(None, feeds)
-Outputs:  NotImplementedError from of: a fused product that may saturate but that the replay
-          does not emulate (int8 activations, groups, per-column weight zero points)
-See also: cora.counterexample, cora.onnx_attack
 
-Authors:       Claude Opus 5.5
-Written:       29-November-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          NotImplementedError from of: a fused product that may saturate but that the replay
+          does not emulate (int8 activations, groups, per-column weight zero points)
+
+See also: cora.counterexample, cora.onnx_attack
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       29-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import functools
 import math
@@ -37,8 +43,6 @@ import tempfile
 
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Avx2Replay:
     """The network's outputs as onnxruntime on an AVX2 CPU computes them (see the module)."""

@@ -1,12 +1,15 @@
 // test_zonotope_cubic_map - zonotope cubic_map: an enclosure of {(x' T x) x | x in Z}
-//
-// CORA: contSet/@zonotope/cubMap.m
-// PROPERTY: contSet/@zonotope/cubMap.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonotope/cubMap.m
+// PROPERTY: contSet/@zonotope/cubMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -16,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

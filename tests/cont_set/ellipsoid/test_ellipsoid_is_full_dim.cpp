@@ -1,19 +1,20 @@
 // test_ellipsoid_is_full_dim - Ellipsoid::is_full_dim: the rank of the shape matrix is n
-//
-// CORA: contSet/@ellipsoid/isFullDim.m
-// PROPERTY: contSet/@ellipsoid/isFullDim.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@ellipsoid/isFullDim.m
+// PROPERTY: contSet/@ellipsoid/isFullDim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "ellipsoid_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

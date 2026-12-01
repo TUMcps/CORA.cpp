@@ -1,19 +1,20 @@
 // test_lean_interval_matrix_infinity_norm - Interval::infinity_norm against the CORALean
 //
 // oracle
-//
-// ORACLE: matrixSet/@intervalMatrix/infNorm.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ORACLE: matrixSet/@intervalMatrix/infNorm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

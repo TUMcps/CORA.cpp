@@ -7,19 +7,29 @@
 // and dense products of the backend after; both sum over the inner index from the last down, as
 // the lean backend's products do.
 //
-// Syntax:   auto ball = priv_verify_exp_ball(A, s, dt);
-// Inputs:   A - (n, n) system matrix
+// step_scaledNormUpFloat and logNormUpFloat.
+//
+// Syntax:
+//           auto ball = priv_verify_exp_ball(A, s, dt);
+//
+// Inputs:
+//           A - (n, n) system matrix
 //           s - positive scales
 //           dt - step size
-// Outputs:  ball - the matrix D and the radius r, empty if no halving count or order is found
-// See also: priv_verify_exp_ball.h
 //
-// CORA.cpp only: the float definitions of CORALean's MatExp.expBallFloat,
-// step_scaledNormUpFloat and logNormUpFloat.
+// Outputs:
+//           ball - the matrix D and the radius r, empty if no halving count or order is found
+//
+// See also: priv_verify_exp_ball.h
+
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: the float definitions of CORALean's MatExp.expBallFloat,
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_verify_exp_ball.h"
 #include "cont_dynamics/linear_sys/private/priv_float_scalars.h"
@@ -27,8 +37,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

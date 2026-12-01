@@ -3,29 +3,37 @@
 // A linear program scales and moves them to the least that still covers every set along the facet
 // normals of the enclosure.
 //
-// Syntax:   Zonotope Zu = priv_union_linprog(enclosure, support);
-// Inputs:   enclosure - a zonotope that contains every set of the union (the iterative union);
+// Syntax:
+//           Zonotope Zu = priv_union_linprog(enclosure, support);
+//
+// Inputs:
+//           enclosure - a zonotope that contains every set of the union (the iterative union);
 //           support - the largest support value over the sets along each row of A (k, n): (k, 1)
-// Outputs:  Zu - the generators of the enclosure, unit length, scaled, with the center moved
+//
+// Outputs:
+//           Zu - the generators of the enclosure, unit length, scaled, with the center moved
+//
 // See also: Zonotope::unite, ConZonotope::unite
+//
 // References:
 //    [1] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
-//
-// CORA: contSet/@zonotope/or.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contSet/@zonotope/or.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/global/linprog.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

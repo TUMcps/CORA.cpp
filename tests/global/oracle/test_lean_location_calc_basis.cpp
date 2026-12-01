@@ -4,20 +4,21 @@
 // basis is CORALean's eigenvectors of the generators' covariance (ten Jacobi sweeps, the generators
 // projected on a hyperplane guard), bit for bit; the oracle has no float definition of `flow`,
 // which stays CORA's.
-//
-// ORACLE: hybridDynamics/@location/calcBasis.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ORACLE: hybridDynamics/@location/calcBasis.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/location.h"
 #include "hybrid_dynamics/location/private/priv.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

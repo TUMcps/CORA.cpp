@@ -3,12 +3,15 @@
 // The inequalities and the equalities of both sets in order, a row that holds everywhere kept
 // (intersect drops such a set); a batch stacks member by member, and the empty flag of either
 // set stays. The stated property: a point is in the stacked set exactly if it is in both.
-//
-// CORA.cpp only: tests CORALean's HPolytope.stackRows
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: tests CORALean's HPolytope.stackRows
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -16,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

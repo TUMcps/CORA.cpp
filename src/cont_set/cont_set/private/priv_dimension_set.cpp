@@ -1,22 +1,29 @@
 // priv_dimension_set - why a lift of a set given by its dimension alone is refused
 //
-// Syntax:   std::string why = E.lift_refusal(N, dims, "lift");
-// Inputs:   N - the dimension of the larger space
-//           dims - the position (0-based) of each of the n dimensions of the set in it
-// Outputs:  why - "" if lift(N, dims) is valid, else the message of its Error::wrong_value
-// See also: cont_set/dimension_set.h, EmptySet::lift, Fullspace::lift
+// Syntax:
+//           std::string why = E.lift_refusal(N, dims, "lift");
 //
-// CORA.cpp only: CORA's emptySet and fullspace each check their lift themselves.
+// Inputs:
+//           N - the dimension of the larger space
+//           dims - the position (0-based) of each of the n dimensions of the set in it
+//
+// Outputs:
+//           why - "" if lift(N, dims) is valid, else the message of its Error::wrong_value
+//
+// See also: cont_set/dimension_set.h, EmptySet::lift, Fullspace::lift
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORA's emptySet and fullspace each check their lift themselves.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/dimension_set.h"
 
 #include <string>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::detail {
 

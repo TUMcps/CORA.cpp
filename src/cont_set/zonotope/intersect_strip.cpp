@@ -6,16 +6,23 @@
 // an enclosure). "svd", "radius" (an optimizer) and "alamo-volume" (a search over the generator
 // subsets) are not supported.
 //
-// Syntax:   Zres = Z.intersect_strip(C, phi, y);
+// Syntax:
+//           Zres = Z.intersect_strip(C, phi, y);
 //           Zres = Z.intersect_strip(C, phi, y, method);
 //           Zres = Z.intersect_strip(C, phi, y, lambda);
 //           Zres = Z.intersect_strip(C, phi, y, aux);
-// Inputs:   C (k, n), phi (k), y (k) - the k strips
+//
+// Inputs:
+//           C (k, n), phi (k), y (k) - the k strips
 //           method - the gain lambda: "normGen" (default), "alamo-FRad", "bravo" or "wang-FRad"
 //           lambda - a given gain, used as it is
 //           aux - the matrices E, F, A, C of an observer, for "wang-FRad"
-// Outputs:  Zres - center c + lambda (y - C c), generators [(I - lambda C) G, lambda diag(phi)]
+//
+// Outputs:
+//           Zres - center c + lambda (y - C c), generators [(I - lambda C) G, lambda diag(phi)]
+//
 // See also: intersect, enclose
+//
 // References:
 //    [1] V. T. H. Le, C. Stoica, T. Alamo, E. F. Camacho, D. Dumur. "Zonotope-based set-membership
 //        estimation for multi-output uncertain systems", ISIC 2013, pp. 212-217.
@@ -27,13 +34,16 @@
 //        zonotopes for discrete-time descriptor systems", Automatica 93, 2018, pp. 435-443.
 //    [5] J. M. Bravo, T. Alamo, E. F. Camacho. "Bounded error identification of systems with
 //        time-varying parameters", IEEE TAC 51(7), 2006, pp. 1144-1150.
-//
-// CORA: contSet/@zonotope/intersectStrip.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/intersectStrip.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -42,8 +52,6 @@
 
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

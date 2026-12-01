@@ -1,24 +1,31 @@
 // power - the power of an expression with an integer exponent
 //
-// Syntax:   StlExpr y = x.power(2);
-// Inputs:   k - the exponent, an integer
-// Outputs:  y - the power
-// See also: stl.h
+// Syntax:
+//           StlExpr y = x.power(2);
 //
-// CORA: specification/@stl/power.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           k - the exponent, an integer
+//
+// Outputs:
+//           y - the power
+//
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/power.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/specification/stl.h"
 
 #include "specification/stl/private/priv_node.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

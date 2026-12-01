@@ -4,22 +4,27 @@ The dynamics is written once on symbolic states; the system differentiates it, a
 linearizes it step by step (CORA's algorithm "lin"). The reachable set follows the limit cycle
 for one period; simulations from the initial set must stay inside it.
 
-Syntax:   PYTHONPATH=build python examples/python/example_nonlinear_reach_01_van_der_pol.py [--save FILE]
-Outputs:  the run time and the figure (FILE with --save)
-See also: example_linear_reach_01_5dim
+Syntax:
+          PYTHONPATH=build python examples/python/example_nonlinear_reach_01_van_der_pol.py [--save FILE]
 
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the run time and the figure (FILE with --save)
+
+See also: example_linear_reach_01_5dim
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import time
 
 from cora import eye, NonlinearSys, plot, Rng, Tensor, use_cora_colors, Zonotope
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--save", metavar="FILE", help="write the figure instead of showing it")

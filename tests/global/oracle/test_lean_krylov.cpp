@@ -12,14 +12,17 @@
 // The bound at every time of the next restart window and the carry min(g, bound) of KrylovWindows
 // (RestartedBound::window_bound, carry_min, windows_ok) are krylov.windowBound, bit for bit: on the
 // stable fixtures with carries below and above the bound, and on the windows of RND02 and RND04.
-//
-// CORA: global/functions/helper/dynamics/contDynamics/linearSys/arnoldi.m
-// CORA: contDynamics/@linearSys/private/priv_subspace_Krylov_individual_Jawecki.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: global/functions/helper/dynamics/contDynamics/linearSys/arnoldi.m
+// CORA: contDynamics/@linearSys/private/priv_subspace_Krylov_individual_Jawecki.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_data.h"
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
@@ -30,8 +33,6 @@
 #include <tuple>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -7,10 +7,13 @@
 // Prop. 5) gives the generators g1 - g2 shrunk by rho < 1 and certified, so a subset of the
 // difference, or nothing where its check fails. The check is that the oracle's set lies in
 // CORA.cpp's. The two do not compute the same set (rho), so there is no ORACLE tag.
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
@@ -20,8 +23,6 @@ using namespace cora;
 
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

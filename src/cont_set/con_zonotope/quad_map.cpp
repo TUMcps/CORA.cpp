@@ -6,23 +6,30 @@
 // map has the factors of cz2, of cz and their (N+1)(N2+1) - N2 - N - 1 products, the constraints
 // of both on their own factors.
 //
-// Syntax:   cZres = cz.quad_map(Q);   cZres = cz.quad_map(cz2, Q);
-// Inputs:   Q - the matrices of the outputs, Q[i] (n, n): output i is x' Q[i] x (or x1' Q[i] x2)
-// Outputs:  cZres - a constrained zonotope with one dimension per matrix that encloses the image
-// See also: cubic_map, rescale, Zonotope::quad_map
+// Syntax:
+//           cZres = cz.quad_map(Q);   cZres = cz.quad_map(cz2, Q);
 //
-// CORA: contSet/@conZonotope/quadMap.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           Q - the matrices of the outputs, Q[i] (n, n): output i is x' Q[i] x (or x1' Q[i] x2)
+//
+// Outputs:
+//           cZres - a constrained zonotope with one dimension per matrix that encloses the image
+//
+// See also: cubic_map, rescale, Zonotope::quad_map
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/quadMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/zonotope/private/priv.h"
 #include "global/blocks.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

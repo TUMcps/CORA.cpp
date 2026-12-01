@@ -6,26 +6,33 @@
 // set the same program. A hyperplane is no special case (CORA divides by the squared norm of its
 // normal, which is the distance only for a unit normal). Not a batch.
 //
-// Syntax:   d = P.distance(S);   Tensor d = P.distance(points);
-// Inputs:   S - a polytope of the dimension of P
-//           points - (..., n), one per row
-// Outputs:  d - the distance, a number, or one per point (...)
-// See also: Polytope::hausdorff_distance, Polytope::is_intersecting
+// Syntax:
+//           d = P.distance(S);   Tensor d = P.distance(points);
 //
-// CORA: contSet/@polytope/distance.m
-// CORA authors: Victor Gassmann, Mark Wetzlinger
+// Inputs:
+//           S - a polytope of the dimension of P
+//           points - (..., n), one per row
+//
+// Outputs:
+//           d - the distance, a number, or one per point (...)
+//
+// See also: Polytope::hausdorff_distance, Polytope::is_intersecting
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann, Mark Wetzlinger
+// CORA: contSet/@polytope/distance.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
 #include "global/blocks.h"
 #include "global/format.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

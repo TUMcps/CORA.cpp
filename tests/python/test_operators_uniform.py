@@ -2,13 +2,14 @@
 
 A number or a point shifts a set (+, -, and v - S), A <= B is containment, a Taylm takes numbers,
 numpy defers to the operators, and the predicates of a batch of boxes answer a mask.
-
-CORA authors: Tobias Ladner, Mark Wetzlinger
-Authors:       Claude Opus 5.5
-Written:       22-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       22-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Tobias Ladner, Mark Wetzlinger
 # CORA: contSet/@contSet/plus.m
 # CORA: contSet/@contSet/minus.m
 # CORA: contSet/@contSet/uminus.m
@@ -17,13 +18,13 @@ Reviewed:      ---
 # CORA: contSet/@taylm/minus.m
 # CORA: contSet/@taylm/times.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Shifts(unittest.TestCase):
     def setUp(self):

@@ -9,21 +9,25 @@
 // is the script's: the set at 5 s lies in the initial box (the report: R(t) returns to R(0)).
 // The sets of a step are dropped after the next, so the memory does not grow with the horizon.
 //
-// Syntax:   build/core/benchmarks/benchmark_nonlinear_das_reach_arch23_powersystem [TSPS25]
-// Outputs:  the line 'benchmark,instance,result,time'; the runs and the final set on stderr
-// See also: benchmark_power_system.h, benchmark_nonlinear_reach_arch23_laubloomis.cpp
+// Syntax:
+//           build/core/benchmarks/benchmark_nonlinear_das_reach_arch23_powersystem [TSPS25]
 //
+// Outputs:
+//           the line 'benchmark,instance,result,time'; the runs and the final set on stderr
+//
+// See also: benchmark_power_system.h, benchmark_nonlinear_reach_arch23_laubloomis.cpp
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "benchmark_power_system.h"
 
 #include <chrono>
 #include <iomanip>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

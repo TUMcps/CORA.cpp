@@ -1,21 +1,28 @@
 // assign_identifiers - the formula with its non-temporal parts numbered
 //
-// Syntax:   [res, list] = phi.assign_identifiers();
-// Inputs:   none
-// Outputs:  res - the formula, each maximal non-temporal sub-formula carrying its id 1, 2, ...
-//           list - those sub-formulas in the order of the ids
-// See also: stl.h
+// Syntax:
+//           [res, list] = phi.assign_identifiers();
 //
-// CORA: specification/@stl/assignIdentifiers.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           none
+//
+// Outputs:
+//           res - the formula, each maximal non-temporal sub-formula carrying its id 1, 2, ...
+//           list - those sub-formulas in the order of the ids
+//
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/specification/stl.h"
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/assignIdentifiers.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/stl.h"
 
 namespace cora {
 

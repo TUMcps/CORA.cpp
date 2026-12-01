@@ -8,17 +8,23 @@
 // weights' gradients and returns them in theta's layout. A gradient that does not reach an output
 // is 0.
 //
-// Syntax:   ZonotopeBatch Y = evaluate_zonotope_batch_custom(nn, c, G, options, exact);
-// See also: cora/nn/train/custom_backward.h, src/global/backend/torch.cpp (ExpmFunction)
-// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+// Syntax:
+//           ZonotopeBatch Y = evaluate_zonotope_batch_custom(nn, c, G, options, exact);
 //
-// CORA: nn/@neuralNetwork/backpropZonotopeBatch.m
-// CORA: nn/@neuralNetwork/backpropIntervalBatch.m
-// CORA authors: Lukas Koller
+// See also: cora/nn/train/custom_backward.h, src/global/backend/torch.cpp (ExpmFunction)
+//
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/backpropZonotopeBatch.m
+// CORA: nn/@neuralNetwork/backpropIntervalBatch.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/train/custom_backward.h"
 
@@ -28,8 +34,6 @@
 #include <torch/torch.h>
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

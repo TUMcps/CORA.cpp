@@ -1,18 +1,18 @@
 // test_polytope_convex_hull_torch - Polytope convex_hull: gradients through torch
 //
 // The extreme vertices are chosen without gradient; the result takes them from the operands.
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "polytope_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

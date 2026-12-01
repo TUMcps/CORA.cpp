@@ -5,21 +5,28 @@
 // leave by the transitions whose guards it reaches. CORA's linearSys holds c itself; LinearSys
 // has no constant input, so the location holds it (docs/cora-differences.md).
 //
-// Syntax:     Location loc("S1", invariant, {trans1, trans2}, LinearSys(A, B), c);
-//             Location loc("S1", invariant, {trans1}, LinParamSys(A, B, c));
-//             Location loc("S1", invariant, {trans1}, NonlinearSys(f, n));
-// Operations: the constructor checks its input (location.cpp); reach and the guard intersections
-//             are private to the hybrid automaton (private/)
-// See also:   cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h, transition.h
+// Syntax:
+//           Location loc("S1", invariant, {trans1, trans2}, LinearSys(A, B), c);
+//           Location loc("S1", invariant, {trans1}, LinParamSys(A, B, c));
+//           Location loc("S1", invariant, {trans1}, NonlinearSys(f, n));
 //
-// CORA: hybridDynamics/@location/location.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// Operations:
+//           the constructor checks its input (location.cpp); reach and the guard intersections
+//           are private to the hybrid automaton (private/)
+//
+// See also: cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h, transition.h
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   09-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: hybridDynamics/@location/location.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
@@ -31,8 +38,6 @@
 #include <string>
 #include <variant>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

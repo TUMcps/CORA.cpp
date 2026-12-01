@@ -9,11 +9,13 @@
 //
 // Built and run by `ctest` whenever the tool was built with libtorch; without it
 // this file is not compiled at all.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "backend.h"
 #include "probes.h"
@@ -23,8 +25,6 @@
 #include <iostream>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

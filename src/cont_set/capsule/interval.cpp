@@ -2,22 +2,29 @@
 //
 // The empty box for the empty capsule. A batch with an empty member is refused.
 //
-// Syntax:   Interval I = C.interval();
-// Inputs:   -
-// Outputs:  I - the box c +- (|g| + r): the smallest one containing the capsule
-// See also: center, Zonotope::interval
+// Syntax:
+//           Interval I = C.interval();
 //
-// CORA: contSet/@capsule/interval.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           I - the box c +- (|g| + r): the smallest one containing the capsule
+//
+// See also: center, Zonotope::interval
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
-#include "cont_set/capsule/private/priv.h"
-#include "cora/cont_set/capsule/capsule.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@capsule/interval.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/capsule/private/priv.h"
+#include "cora/cont_set/capsule/capsule.h"
 
 namespace cora {
 

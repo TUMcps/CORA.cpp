@@ -1,18 +1,19 @@
 """test_tolerance - cora.tolerance, set_default_tolerance, default_tol and tol=None in Python.
-
-Authors:       Tobias Ladner
-Written:       03-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner
+# Written:       03-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import threading
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class ToleranceTest(unittest.TestCase):
     def tearDown(self):

@@ -1,18 +1,19 @@
 // test_zonotope_matrix_accessors - matrix zonotope: the shape and the number of generators
-//
-// CORA: matrixSet/@matZonotope/numgens.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner
+// CORA: matrixSet/@matZonotope/numgens.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/matrix_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

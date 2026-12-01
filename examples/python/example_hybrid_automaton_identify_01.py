@@ -7,15 +7,22 @@ observed switches. The identified automaton is simulated from the first states o
 that leaves a location where no guard takes it stops, and is counted); the figure shows a run and
 the run of the identified automaton. --long uses more and longer runs.
 
-Syntax:   PYTHONPATH=build python examples/python/example_hybrid_automaton_identify_01.py [--long] [--save FILE]
-Outputs:  the locations and their flows, the error of the identified runs, the figure
-See also: example_nonlinear_sys_dt_identify_01, example_nonlinear_sys_dt_conform_01
+Syntax:
+          PYTHONPATH=build python examples/python/example_hybrid_automaton_identify_01.py [--long] [--save FILE]
 
-Authors:       Claude Opus 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the locations and their flows, the error of the identified runs, the figure
+
+See also: example_nonlinear_sys_dt_identify_01, example_nonlinear_sys_dt_conform_01
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import time
 
@@ -23,8 +30,6 @@ from cora import (HybridAutomaton, LinearReset, LinearSys, Location, Polytope, R
                   Transition)
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--long", action="store_true", help="more and longer runs")

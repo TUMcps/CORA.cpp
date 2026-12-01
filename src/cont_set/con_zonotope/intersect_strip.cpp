@@ -6,34 +6,42 @@
 // not supported; a given lambda is used as it is, with the generators G - lambda (C G) in
 // CORALean's order (ConZonotope.intersectStrip).
 //
-// Syntax:   cZres = cz.intersect_strip(C, phi, y);
+// Syntax:
+//           cZres = cz.intersect_strip(C, phi, y);
 //           cZres = cz.intersect_strip(C, phi, y, method);
 //           cZres = cz.intersect_strip(C, phi, y, lambda);
 //           cZres = cz.intersect_strip(C, phi, y, aux);
-// Inputs:   C (k, n), phi (k), y (k) - the k strips
+//
+// Inputs:
+//           C (k, n), phi (k), y (k) - the k strips
 //           method - the gain: "normGen" (default), "alamo-FRad", "wang-FRad" or "bravo"
-// Outputs:  cZres - exact for every lambda: center c + lambda (y - C c), generators
+//
+// Outputs:
+//           cZres - exact for every lambda: center c + lambda (y - C c), generators
 //           [(I - lambda C) G, lambda diag(phi)], the constraints of cz and one equality per strip
 //           C G x - phi x_new = y - C c
+//
 // See also: intersect, Zonotope::intersect_strip
+//
 // References:
 //    [1] A. Alanwar, V. Gassmann, X. He, H. Said, H. Sandberg, K. H. Johansson, M. Althoff.
 //        "Privacy-preserving set-based estimation using partially homomorphic encryption",
 //        European Journal of Control, 2023.
-//
-// CORA: contSet/@conZonotope/intersectStrip.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@conZonotope/intersectStrip.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/zonotope/private/priv.h"
 #include "global/blocks.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

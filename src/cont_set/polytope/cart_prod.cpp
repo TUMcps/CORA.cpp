@@ -4,26 +4,33 @@
 // constraints first), or all pairs of vertices if neither operand has halfspaces. A point is the
 // equalities I x = p. A batch needs the halfspaces (or the vertices of both) of one shape.
 //
-// Syntax:   Pres = P.cart_prod(P2);   Pres = P.cart_prod(I);   Pres = P.cart_prod(p);
+// Syntax:
+//           Pres = P.cart_prod(P2);   Pres = P.cart_prod(I);   Pres = P.cart_prod(p);
 //           Pres = Polytope::cart_prod(p, P);
-// Inputs:   P2, I - a polytope or a box
-//           p - a point (..., n2) of any dimension, second operand (the static form: first)
-// Outputs:  Pres - exact, of dimension n + n2, in the order of the operands
-// See also: intersect, Zonotope::cart_prod
 //
-// CORA: contSet/@polytope/cartProd_.m
-// CORA: contSet/@polytope/private/priv_cartProd.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           P2, I - a polytope or a box
+//           p - a point (..., n2) of any dimension, second operand (the static form: first)
+//
+// Outputs:
+//           Pres - exact, of dimension n + n2, in the order of the operands
+//
+// See also: intersect, Zonotope::cart_prod
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@polytope/cartProd_.m
+// CORA: contSet/@polytope/private/priv_cartProd.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/polytope/private/priv.h"
 #include "global/blocks.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

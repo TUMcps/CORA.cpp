@@ -2,18 +2,18 @@
 //
 // mink_diff is piecewise: "approx" and the aligned "exact" carry gradients (the facets are chosen
 // on the values); the linear-program methods compute on the host and do not.
-//
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "zonotope_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

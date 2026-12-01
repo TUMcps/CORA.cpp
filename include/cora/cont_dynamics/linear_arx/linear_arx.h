@@ -6,31 +6,37 @@
 // all M runs at once on the device of the matrices; reach is exact (the GO model of the outputs
 // [1], every input set independent) and, on torch, differentiable.
 //
-// Syntax:     LinearARX sys(A_bar, B_bar, dt);
-//             Trajectory T = sys.simulate(y0, t_final, u);
-//             LinearARX fit = LinearARX::identify(T, alg::Dmd{}, 2);
-// Operations: the constructor (linear_arx.cpp), simulate, compute_go, reach, identify (one file
-//             each); LinearSysDT::linear_arx converts a state-space system
-// See also:   cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h,
-// cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h
+// Syntax:
+//           LinearARX sys(A_bar, B_bar, dt);
+//           Trajectory T = sys.simulate(y0, t_final, u);
+//           LinearARX fit = LinearARX::identify(T, alg::Dmd{}, 2);
+//
+// Operations:
+//           the constructor (linear_arx.cpp), simulate, compute_go, reach, identify (one file
+//           each); LinearSysDT::linear_arx converts a state-space system
+//
+// See also: cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h,
+//           cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h
+//
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachability analysis of ARMAX models", CDC 2023,
 //        pp. 7027-7034.
-//
-// CORA: contDynamics/@linearARX/linearARX.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@linearARX/linearARX.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 
 #include <optional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

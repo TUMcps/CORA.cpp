@@ -1,12 +1,15 @@
 // test_interval_matmul - Interval matmul: the product with sets, matrices and numbers
-//
-// CORA: matrixSet/@intervalMatrix/mtimes.m
-// PROPERTY: matrixSet/@intervalMatrix/mtimes.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@intervalMatrix/mtimes.m
+// PROPERTY: matrixSet/@intervalMatrix/mtimes.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/interval_matrix_testing.h"
 #include "cora/cont_set/empty_set/empty_set.h"
@@ -15,8 +18,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

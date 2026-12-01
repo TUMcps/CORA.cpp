@@ -1,9 +1,5 @@
 // test_lean_nncs_reach - NeurNetContrSys::reach on a nonlinear plant against the CORALean oracle
 //
-// ORACLE: contDynamics/@neurNetContrSys/reach.m
-// ORACLE: contDynamics/@nonlinearSys/initReach.m
-// ORACLE: contDynamics/@nonlinearSys/post.m
-//
 // The oracle's neurNetContrSys.reach, bit for bit: per control period the network's image appended
 // to the state set (aux_appendU2X), the steps of alg lin with its error loop on the plant extended
 // by the network's output (initReach, then post, the error handed on inside the period), each end
@@ -14,11 +10,17 @@
 // networks are not run: the oracle needs minutes for one. The oracle takes the horizon and the
 // period as exact ratios of the doubles. The oracle's joint set drops the zero generators of the
 // state set as CORA.cpp's evaluate_with_input does.
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       13-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ORACLE: contDynamics/@neurNetContrSys/reach.m
+// ORACLE: contDynamics/@nonlinearSys/initReach.m
+// ORACLE: contDynamics/@nonlinearSys/post.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 #include "cora/global/oracle/neur_net_contr_sys.h"
@@ -33,8 +35,6 @@
 using namespace cora;
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

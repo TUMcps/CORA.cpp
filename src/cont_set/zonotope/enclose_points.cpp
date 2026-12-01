@@ -4,26 +4,35 @@
 // direction, by the trace of G'G; "stursberg" the box around the cloud in the frame of the
 // principal axes of its covariance.
 //
-// Syntax:   Z = Zonotope::enclose_points(points);   Z = Zonotope::enclose_points(points,
-// "stursberg");
-//           Z = Zonotope::enclose_points(points, U);
-// Inputs:   points - the points as rows (N, n)
+// Syntax:
+//           Z = Zonotope::enclose_points(points);   Z = Zonotope::enclose_points(points,
+//             "stursberg");
+//
+// Inputs:
+//           points - the points as rows (N, n)
 //           method - "maiga" (default) or "stursberg"
 //           U - an orthogonal frame (n, n), which gives the "stursberg" zonotope for any U
-// Outputs:  Z - a zonotope with every point in it
+//
+// Outputs:
+//           Z - a zonotope with every point in it
+//
 // See also: enclose, interval
+//
 // References:
 //    [1] O. Stursberg, B. H. Krogh. "Efficient representation and computation of reachable sets
 //        for hybrid systems", HSCC 2003, LNCS 2623, pp. 482-497.
 //    [2] M. Maiga, N. Ramdani, L. Trave-Massuyes, C. Combastel. "A comprehensive method for
 //        reachability analysis of uncertain nonlinear hybrid systems", IEEE TAC, 2016.
-//
-// CORA: contSet/@zonotope/enclosePoints.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonotope/enclosePoints.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -33,8 +42,6 @@
 #include <limits>
 #include <optional>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,21 +1,24 @@
 // device_memory - a device's free memory, its allocator's peak and its cache
 //
-// Syntax:   const DeviceMemory m = device_memory(x.device_id());   free_device_cache(device);
-// See also: global/tensor/device_memory.h
+// Syntax:
+//           const DeviceMemory m = device_memory(x.device_id());   free_device_cache(device);
 //
-// CORA.cpp only: CORA runs on MATLAB's memory
+// See also: global/tensor/device_memory.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: CORA runs on MATLAB's memory
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/tensor/device_memory.h"
 
 #ifdef CORACPP_TORCH
 #include <ATen/DeviceAccelerator.h>
 #endif
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

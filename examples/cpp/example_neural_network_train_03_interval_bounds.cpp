@@ -8,14 +8,20 @@
 // hand-written backpropIntervalBatch (a custom autograd function that also gives the weights'
 // gradients). Both give the same network, and evaluate_interval_batch_custom is usable on its own.
 //
-// Syntax:   build/examples/cpp/example_neural_network_train_03_interval_bounds
-// Outputs:  the final losses and the largest weight difference of the two runs
-// See also: example_neural_network_train_02_methods, cora/nn/train/custom_backward.h
+// Syntax:
+//           build/examples/cpp/example_neural_network_train_03_interval_bounds
 //
+// Outputs:
+//           the final losses and the largest weight difference of the two runs
+//
+// See also: example_neural_network_train_02_methods, cora/nn/train/custom_backward.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/train/custom_backward.h"
 
@@ -31,8 +37,6 @@
 #include <vector>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

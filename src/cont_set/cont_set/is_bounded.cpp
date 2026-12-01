@@ -1,21 +1,28 @@
 // is_bounded - whether a set is bounded, as CORA's contSet.isBounded
 //
-// Syntax:   res = S.is_bounded();
-// Inputs:   S - set
-// Outputs:  res - true if the set lies in a ball; for a batch, if every member does
-// See also: is_full_dim, Interval::is_bounded, Zonotope::is_bounded
+// Syntax:
+//           res = S.is_bounded();
 //
-// CORA: contSet/@contSet/isBounded.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           S - set
+//
+// Outputs:
+//           res - true if the set lies in a ball; for a batch, if every member does
+//
+// See also: is_full_dim, Interval::is_bounded, Zonotope::is_bounded
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/cont_set/private/priv_noops.h"
-#include "cora/cont_set/cont_set.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@contSet/isBounded.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/cont_set/private/priv_noops.h"
+#include "cora/cont_set/cont_set.h"
 
 namespace cora {
 

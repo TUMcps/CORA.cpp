@@ -3,14 +3,20 @@
 // A mass-spring-damper x' = A x + B u, y = C x: a force u(t) in U acts on the mass, the position
 // is measured. The reachable states, the output sets, and simulations with constant forces.
 //
-// Syntax:   build/examples/cpp/example_linear_reach_08_inputs
-// Outputs:  the run time, the range of the output, and the figure as an SVG file
-// See also: example_linear_reach_01_5dim, example_linear_simulate_01_random
+// Syntax:
+//           build/examples/cpp/example_linear_reach_08_inputs
 //
+// Outputs:
+//           the run time, the range of the output, and the figure as an SVG file
+//
+// See also: example_linear_reach_01_5dim, example_linear_simulate_01_random
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-September-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/global/plot/plot.h"
@@ -22,8 +28,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

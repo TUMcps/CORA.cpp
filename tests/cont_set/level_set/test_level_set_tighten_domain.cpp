@@ -1,5 +1,11 @@
 // test_level_set_tighten_domain - LevelSet tighten_domain: the forward-backward contractor
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       11-November-2026
+// Last update:   24-November-2026
+// Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
 // CORA: contSet/@levelSet/tightenDomain.m
 // CORA: specification/syntaxTree.m:backpropagation
 // CORA: specification/syntaxTree.m:plus
@@ -12,11 +18,8 @@
 // CORA: specification/syntaxTree.m:cos
 // CORA: specification/syntaxTree.m:tan
 // PROPERTY: contSet/@levelSet/tightenDomain.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       11-November-2026
-// Last update:   24-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "level_set_testing.h"
 
@@ -26,8 +29,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

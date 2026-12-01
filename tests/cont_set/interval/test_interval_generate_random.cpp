@@ -1,11 +1,14 @@
 // test_interval_generate_random - interval generate_random
-//
-// CORA: contSet/@interval/generateRandom.m
-// CORA authors: Mark Wetzlinger, Tobias Ladner
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@interval/generateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/rng.h"
@@ -16,8 +19,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

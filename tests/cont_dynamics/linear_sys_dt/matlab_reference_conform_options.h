@@ -7,7 +7,7 @@
 // batchSize 1, numCluster 1000: no clustering). A suite of 12 single time points of the pedestrian
 // (two of them moved far off) with R0 = zonotope([0 I]), U = zonotope([0 I]): conform ('gen')
 // without outliers and with numOutlier 2 by 'RMSE'.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
@@ -15,9 +15,9 @@
 
 #pragma once
 
-#include <vector>
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include <vector>
 
 namespace matlab_reference_conform_options {
 

@@ -8,18 +8,19 @@ map onto the keyword API of the package and compute nothing themselves.
 
     m = py.importlib.import_module('cora.matlab')
     Zpy = m.zonotope(m.tensor(c), m.tensor(G))
-
-Authors:       Claude Sonnet 5.5
-Written:       01-October-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       01-October-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import numpy as np
 
 from . import Interval, LinearSys, Tensor, Zonotope
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 # NOLINTBEGIN(naming): the bridge keeps CORA's names (linearSys, ...), which toPy calls
 def tensor(data):

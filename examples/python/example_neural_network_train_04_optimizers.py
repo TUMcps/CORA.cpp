@@ -6,23 +6,28 @@ CORA's nnSGDOptimizer and nnAdamOptimizer are torch's SGD and Adam with CORA's h
 clipping of the gradients' norm. The argument names the device ("cuda", "cuda:1" or "cpu"; default CUDA if there
 is one), where the network and the data are moved before training.
 
-Syntax:   PYTHONPATH=build python examples/python/example_neural_network_train_04_optimizers.py [device]
-Outputs:  the final training loss of each configuration
-See also: example_neural_network_train_02_methods, docs/nn_training.md
+Syntax:
+          PYTHONPATH=build python examples/python/example_neural_network_train_04_optimizers.py [device]
 
-Authors:       Claude Sonnet 5.5
-Written:       30-November-2026
-Last update:   30-November-2026
-Reviewed:      ---
+Outputs:
+          the final training loss of each configuration
+
+See also: example_neural_network_train_02_methods, docs/nn_training.md
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       30-November-2026
+# Last update:   30-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import sys
 import time
 
 from cora import NeuralNetwork, OptimizerOptions, Zonotope
 import torch
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 dtype = torch.float64
 

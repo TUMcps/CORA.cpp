@@ -3,23 +3,30 @@
 // CORA's enclose calls convHull. The second form needs the image and the Minkowski sum of
 // polytopes, which are not ported yet: Error::not_supported.
 //
-// Syntax:   Pres = P.enclose(P2);   Pres = P.enclose(M, Pplus);
-// Inputs:   P2 - a polytope of the dimension of P
-//           M, Pplus - a matrix and a polytope for the second set M P + Pplus
-// Outputs:  Pres - the convex hull of P and P2, which is exact because the hull is convex
-// See also: convex_hull, Zonotope::enclose
+// Syntax:
+//           Pres = P.enclose(P2);   Pres = P.enclose(M, Pplus);
 //
-// CORA: contSet/@polytope/enclose.m
-// CORA authors: Matthias Althoff, Viktor Kotsev
+// Inputs:
+//           P2 - a polytope of the dimension of P
+//           M, Pplus - a matrix and a polytope for the second set M P + Pplus
+//
+// Outputs:
+//           Pres - the convex hull of P and P2, which is exact because the hull is convex
+//
+// See also: convex_hull, Zonotope::enclose
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/cont_set/private/priv_noops.h"
-#include "cont_set/polytope/private/priv.h"
+// CORA authors: Matthias Althoff, Viktor Kotsev
+// CORA: contSet/@polytope/enclose.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/cont_set/private/priv_noops.h"
+#include "cont_set/polytope/private/priv.h"
 
 namespace cora {
 

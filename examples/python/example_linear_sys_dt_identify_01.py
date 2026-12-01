@@ -4,22 +4,27 @@ Noisy runs of a damped oscillator with an input are recorded; identify fits a di
 [A c B] by dynamic mode decomposition ("dmd") and by the simulation fit ("opt"), and a
 continuous-time system from the same data. The figure compares a run of each fit with the data.
 
-Syntax:   PYTHONPATH=build python examples/python/example_linear_sys_dt_identify_01.py [--save FILE]
-Outputs:  the errors of the identified matrices, and the figure
-See also: example_linear_sys_dt_conform_01_pedestrian
+Syntax:
+          PYTHONPATH=build python examples/python/example_linear_sys_dt_identify_01.py [--save FILE]
 
-Authors:       Claude Opus 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the errors of the identified matrices, and the figure
+
+See also: example_linear_sys_dt_conform_01_pedestrian
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 
 from cora import LinearSys, LinearSysDT, Trajectory
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--save", metavar="FILE", help="write the figure instead of showing it")

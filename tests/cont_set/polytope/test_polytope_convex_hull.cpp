@@ -1,15 +1,17 @@
 // test_polytope_convex_hull - Polytope::convex_hull: the hull with a polytope, a box or a point
 //
-// CORA: contSet/@polytope/convHull_.m
-// PROPERTY: contSet/@polytope/convHull_.m
-//
 // Property: the hull holds both sets and its vertices are vertices of one of them
-//
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@polytope/convHull_.m
+// PROPERTY: contSet/@polytope/convHull_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -17,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

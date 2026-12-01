@@ -1,12 +1,15 @@
 // test_stl_eliminate_true_false - the formula without true and false below the operators
-//
-// CORA: specification/@stl/eliminateTrueFalse.m
-// PROPERTY: specification/@stl/eliminateTrueFalse.m
-// CORA authors: Florian Lercher
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/eliminateTrueFalse.m
+// PROPERTY: specification/@stl/eliminateTrueFalse.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/settings.h"
 #include "cora/specification/stl.h"
@@ -15,8 +18,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

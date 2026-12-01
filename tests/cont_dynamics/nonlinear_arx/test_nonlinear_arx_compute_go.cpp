@@ -4,21 +4,22 @@
 // equation the GO model is that of the linear ARX model (CORA's test_nonlinearARX_computeGO, random
 // first outputs and inputs, fixed seed); wrong calls are refused, and the checks off do not change
 // the model.
-//
-// CORA: contDynamics/@nonlinearARX/computeGO.m
-// PROPERTY: contDynamics/@nonlinearARX/computeGO.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@nonlinearARX/computeGO.m
+// PROPERTY: contDynamics/@nonlinearARX/computeGO.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_arx/arx_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

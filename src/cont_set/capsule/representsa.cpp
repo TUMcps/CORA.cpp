@@ -5,26 +5,33 @@
 // empty capsule follows representsa_emptyObject. Types that CORA refuses (conPolyZono, levelSet,
 // ...) are refused.
 //
-// Syntax:   res = C.representsa(type);   res = C.representsa(type, tol);
-// Inputs:   type - CORA's name of the class ("origin", "point", "zonotope", ...)
-//           tol - relaxes the zero tests, default: the repository tolerance (docs/architecture.md)
-// Outputs:  res - whether the capsule is such a set
-// See also: isequal, is_full_dim
+// Syntax:
+//           res = C.representsa(type);   res = C.representsa(type, tol);
 //
-// CORA: contSet/@capsule/representsa_.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           type - CORA's name of the class ("origin", "point", "zonotope", ...)
+//           tol - relaxes the zero tests, default: the repository tolerance (docs/architecture.md)
+//
+// Outputs:
+//           res - whether the capsule is such a set
+//
+// See also: isequal, is_full_dim
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@capsule/representsa_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/capsule/private/priv.h"
 #include "cont_set/cont_set/private/priv_set_type.h"
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

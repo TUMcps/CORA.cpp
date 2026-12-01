@@ -6,23 +6,28 @@ binary32, the nominal part and the error box are taken apart, and both are compa
 own reachable set. A value crosses back into CORA.cpp only when it is exact. Without an oracle
 the example prints a note and exits with code 0.
 
-Syntax:   CORACPP_ORACLE="cd CORALean && lake exe oracle" PYTHONPATH=build python examples/python/example_lean_reach_01_oracle.py
-Outputs:  per dtype the final interval of the nominal part, the error box and whether lean encloses
-See also: example_linear_reach_01_5dim, example_lean_reach_01_oracle of the C++ examples
+Syntax:
+          CORACPP_ORACLE="cd CORALean && lake exe oracle" PYTHONPATH=build python examples/python/example_lean_reach_01_oracle.py
 
-Authors:       Claude Sonnet 5.5
-Written:       30-September-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          per dtype the final interval of the nominal part, the error box and whether lean encloses
+
+See also: example_linear_reach_01_5dim, example_lean_reach_01_oracle of the C++ examples
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       30-September-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import os
 import sys
 
 from cora import lean, LinearSys, Tensor, Zonotope
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 if not os.environ.get("CORACPP_ORACLE"):
     print("set CORACPP_ORACLE to the command that starts the CORALean oracle")

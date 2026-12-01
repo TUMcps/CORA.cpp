@@ -7,13 +7,16 @@
 // 'reachavoid:zonotope'. The initial error bound (emax) and the steps, errors and interval hulls of
 // the output sets of the first run of the adaptive reachability algorithm are pasted from a MATLAB
 // run of verify for RAND01.
-//
-// CORA: contDynamics/@linearSys/verify.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contDynamics/@linearSys/verify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_reach_adaptive.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
@@ -22,8 +25,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

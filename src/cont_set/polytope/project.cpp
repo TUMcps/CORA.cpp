@@ -6,24 +6,31 @@
 // two dimensions of a bounded set it goes through the vertices; the result is the same set). A
 // repeated dimension of a halfspace set is Error::not_supported. Not a batch for halfspaces.
 //
-// Syntax:   Pres = P.project(dims);
-// Inputs:   dims - the dimensions to keep (0-based, in the order of the result)
-// Outputs:  Pres - the projection; a vertex set stays a vertex set
-// See also: Polytope::lift, Polytope::project_high_dim
+// Syntax:
+//           Pres = P.project(dims);
 //
-// CORA: contSet/@polytope/project.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// Inputs:
+//           dims - the dimensions to keep (0-based, in the order of the result)
+//
+// Outputs:
+//           Pres - the projection; a vertex set stays a vertex set
+//
+// See also: Polytope::lift, Polytope::project_high_dim
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/project.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/polytope/private/priv.h"
 
 #include <algorithm>
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

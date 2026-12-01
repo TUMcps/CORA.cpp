@@ -5,12 +5,15 @@
 // of the interval matrix adds generators, all zero at nearest, which the test drops. (`zonotope.
 // intersectStrip` forms the center as (I - Lambda C) c + Lambda y and is only compared by its box
 // in test_lean_zonotope_measures_bound.) The choice of the gain is not compared.
-//
-// ORACLE: contSet/@zonotope/intersectStrip.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@zonotope/intersectStrip.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
@@ -20,8 +23,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

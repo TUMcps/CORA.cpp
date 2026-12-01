@@ -5,14 +5,17 @@
 // Pol oscillator with the templates of its terms the fit of "dmd" is MATLAB CORA's; a second call
 // gives the same model; wrong calls are refused, and the checks
 // off do not change the fit.
-//
-// CORA: contDynamics/@nonlinearSys/identify.m
-// PROPERTY: contDynamics/@nonlinearSys/identify.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contDynamics/@nonlinearSys/identify.m
+// PROPERTY: contDynamics/@nonlinearSys/identify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys_dt/matlab_reference_identify.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -22,8 +25,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

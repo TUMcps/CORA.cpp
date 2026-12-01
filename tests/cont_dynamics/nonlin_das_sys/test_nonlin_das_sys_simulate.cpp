@@ -2,21 +2,22 @@
 //
 // The linear system x' = -x + y, 0 = y - x/2 - u is x' = -x/2 + u with y = x/2 + u: the trajectory
 // is the closed-form solution. Wrong arguments are refused.
-//
-// CORA: contDynamics/@nonlinDASys/simulate.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@nonlinDASys/simulate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -5,17 +5,26 @@
 // interpolation is one matrix (K_new, K) of weights applied to the time axis, so it runs on the
 // device of the data and passes gradients. Inputs with K - 1 points repeat their last one first.
 //
-// Syntax:   T2 = T.uniform_time_step();   T2 = T.uniform_time_step(0.1);
-// Inputs:   T - trajectories with a time vector, time_step - the new step (default: the mean step)
-// Outputs:  T2 - the trajectories at the new times (T itself if its steps are uniform already)
-// See also: data_points
+// Syntax:
+//           T2 = T.uniform_time_step();   T2 = T.uniform_time_step(0.1);
 //
-// CORA: global/classes/@trajectory/uniformTimeStepSize.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           T - trajectories with a time vector, time_step - the new step (default: the mean step)
+//
+// Outputs:
+//           T2 - the trajectories at the new times (T itself if its steps are uniform already)
+//
+// See also: data_points
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: global/classes/@trajectory/uniformTimeStepSize.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
@@ -25,8 +34,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

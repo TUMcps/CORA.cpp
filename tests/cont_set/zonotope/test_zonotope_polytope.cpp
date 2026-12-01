@@ -1,11 +1,14 @@
 // test_zonotope_polytope - Zonotope::polytope: the facets of a zonotope as halfspaces
-//
-// CORA: contSet/@zonotope/polytope.m
-// CORA authors: Niklas Kochdumper, Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Matthias Althoff
+// CORA: contSet/@zonotope/polytope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -16,8 +19,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

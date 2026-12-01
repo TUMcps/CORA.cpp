@@ -1,25 +1,32 @@
 // priv_linear_programs - the linear programs of a zonotope bundle on the host
 //
-// Syntax:   bool empty = priv_bundle_is_empty(bundle);
-//           bool in = priv_con_zonotope_in_zonotope(A, B, tol);
-// Inputs:   bundle - a bundle
-//           A, B - a constrained zonotope and a zonotope (single sets)
-// Outputs:  R - whether the bundle has no point, whether A lies in B
-// See also: ZonoBundle::con_zonotope, ConZonotope
-//
-// CORA.cpp only: CORA asks the polytope of the bundle (isempty, contains); here the constrained
 // zonotope of the bundle and the polytopes of its members answer
 //
+// Syntax:
+//           bool empty = priv_bundle_is_empty(bundle);
+//           bool in = priv_con_zonotope_in_zonotope(A, B, tol);
+//
+// Inputs:
+//           bundle - a bundle
+//           A, B - a constrained zonotope and a zonotope (single sets)
+//
+// Outputs:
+//           R - whether the bundle has no point, whether A lies in B
+//
+// See also: ZonoBundle::con_zonotope, ConZonotope
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: CORA asks the polytope of the bundle (isempty, contains); here the constrained
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zono_bundle/private/priv.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/within_tol.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

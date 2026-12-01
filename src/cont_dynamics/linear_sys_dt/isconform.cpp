@@ -8,24 +8,34 @@
 // infinity, Corollary 1 of [1] decides every horizon: the state after one step deviates by a point
 // of E W, and the first output by a point of F V, which needs the measured states.
 //
-// Syntax:   c = sys.isconform(suite, problem);   c = sys.isconform(suite, problem, tol);
-// Inputs:   suite - the test cases, problem - R0, U, W, V, t_final, tol - containment tolerance
-// Outputs:  c - conform, the deviations (M, S, K, p), the flags (M, S, K)
+// Syntax:
+//           c = sys.isconform(suite, problem);   c = sys.isconform(suite, problem, tol);
+//
+// Inputs:
+//           suite - the test cases, problem - R0, U, W, V, t_final, tol - containment tolerance
+//
+// Outputs:
+//           c - conform, the deviations (M, S, K, p), the flags (M, S, K)
+//
 // See also: conform
+//
 // References:
 //    [1] S. B. Liu, B. Schuermann, M. Althoff. "Guarantees for real robotic systems: unifying
 //        formal controller synthesis and reachset-conformant identification", IEEE Transactions on
 //        Robotics 39(5), 2023, pp. 3776-3790.
 //    [2] M. Althoff, J. M. Dolan. "Reachability computation of low-order models for the safety
 //        verification of high-order road vehicle models", ACC 2012, pp. 3559-3566.
-//
-// CORA: contDynamics/@contDynamics/isconform.m
-// CORA: contDynamics/@linearSysDT/isconform_dyn.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@contDynamics/isconform.m
+// CORA: contDynamics/@linearSysDT/isconform_dyn.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cora/global/error.h"
@@ -33,8 +43,6 @@
 
 #include <cmath>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

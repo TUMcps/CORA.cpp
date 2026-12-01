@@ -4,16 +4,19 @@
 // positive, add up to the horizon or beyond, and the sets enclose simulated trajectories (van der
 // Pol, with an input; the Robertson reaction, whose sum of concentrations stays a point in the
 // limit); the formulas of the tuning are checked on their own.
-//
-// CORA: contDynamics/@nonlinearSys/reach_adaptive.m
-// CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
-// PROPERTY: contDynamics/@nonlinearSys/reach_adaptive.m
-// PROPERTY: contDynamics/@nonlinearSys/linReach_adaptive.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@nonlinearSys/reach_adaptive.m
+// CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
+// PROPERTY: contDynamics/@nonlinearSys/reach_adaptive.m
+// PROPERTY: contDynamics/@nonlinearSys/linReach_adaptive.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -25,8 +28,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

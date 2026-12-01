@@ -6,7 +6,7 @@
 // support functions along (1, 0), (0, 1), (1, 1), (1, -1); identify ('dmd', p = 2) from three runs
 // of it; linearSysDT.linearARX ('CH') of the system of CORA's test_linearARX_reach and the order of
 // its 'M' model; simulate and computeGO (6 time points) of CORA's nonlinearARX example.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
@@ -14,9 +14,9 @@
 
 #pragma once
 
-#include <vector>
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include <vector>
 
 namespace matlab_reference_arx {
 

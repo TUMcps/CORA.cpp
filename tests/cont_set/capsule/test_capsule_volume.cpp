@@ -1,12 +1,15 @@
 // test_capsule_volume - Capsule volume: the ball plus the cylinder
-//
-// CORA: contSet/@capsule/volume_.m
-// PROPERTY: contSet/@capsule/volume_.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@capsule/volume_.m
+// PROPERTY: contSet/@capsule/volume_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "capsule_testing.h"
 
@@ -17,8 +20,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

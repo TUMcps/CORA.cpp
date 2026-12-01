@@ -2,22 +2,24 @@
 //
 // is_intersecting of Zonotope against the CORALean oracle, within a stated bound
 //
-// CORA: contSet/@zonotope/minnorm.m
-// CORA: contSet/@zonotope/intersectStrip.m
-// CORA: contSet/@zonotope/isIntersecting_.m
-//
 // These cannot match the oracle bit for bit, by construction, so there is no ORACLE tag:
 // minnorm takes a square root, which the oracle computes by Newton steps rounded up (one ulp from
 // the correctly rounded one); intersect_strip is compared by its box with the oracle's
 // `zonotope.intersectStrip`, (I - L C) Z + L strip with an interval matrix, where CORA computes
 // c + L (y - C c) (bit for bit against `intersectStripCora` in
 // test_lean_zonotope_intersect_strip); is_intersecting is certified one way only (disjointness).
-//
-// CORA authors: Matthias Althoff, Victor Gassmann, Niklas Kochdumper
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   21-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Victor Gassmann, Niklas Kochdumper
+// CORA: contSet/@zonotope/minnorm.m
+// CORA: contSet/@zonotope/intersectStrip.m
+// CORA: contSet/@zonotope/isIntersecting_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
@@ -29,8 +31,6 @@ using namespace cora;
 
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,7 +1,7 @@
 # torch - libtorch from the torch package of the Python found (target cora_torch)
 #
 # Included by CMakeLists.txt; the variables and options are its.
-#
+
 # Authors:       Claude Sonnet 5.5
 # Written:       30-September-2026
 # Last update:   ---

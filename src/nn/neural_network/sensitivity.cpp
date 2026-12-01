@@ -8,26 +8,34 @@
 // weighs the radius of each input dimension by the mean absolute entry of a column of this matrix
 // (CORA's mean(abs(calcSensitivity(x)), 1)).
 //
-// Syntax:   J = nn.sensitivity(x);
-// Inputs:   x - the point (in)
-// Outputs:  J - the Jacobian (out, in)
+// Syntax:
+//           J = nn.sensitivity(x);
+//
+// Inputs:
+//           x - the point (in)
+//
+// Outputs:
+//           J - the Jacobian (out, in)
+//
 // See also: cora/nn/neural_network/neural_network.h, evaluate.cpp
+//
 // References:
 //    [1] J. M. Zurada, A. Malinowski, I. Cloete. "Sensitivity analysis for minimization of input
 //        data dimension for feedforward neural network", ISCAS 1994, vol. 6, pp. 447-450.
-//
-// CORA: nn/@neuralNetwork/calcSensitivity.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/@neuralNetwork/calcSensitivity.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/nn/neural_network/neural_network.h"
 #include "global/format.h"
 #include "nn/neural_network/private/priv_layers.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,14 +1,18 @@
 // train_testing - what the tests of training share: devices, a seeded network and its data
 //
-// Syntax:   for (const std::string &device : train_test::devices()) { ... }
-// See also: test_train_gradients_torch.cpp
+// Syntax:
+//           for (const std::string &device : train_test::devices()) { ... }
 //
+// See also: test_train_gradients_torch.cpp
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/backend/torch.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -18,8 +22,6 @@
 #include <torch/torch.h>
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace train_test {
 

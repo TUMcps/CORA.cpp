@@ -1,12 +1,15 @@
 // test_con_zonotope_is_full_dim - ConZonotope::is_full_dim: the interior of a constrained zonotope
-//
-// CORA: contSet/@conZonotope/isFullDim.m
-// PROPERTY: contSet/@conZonotope/isFullDim.m
-// CORA authors: Niklas Kochdumper, Adrian Kulmburg
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Adrian Kulmburg
+// CORA: contSet/@conZonotope/isFullDim.m
+// PROPERTY: contSet/@conZonotope/isFullDim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 
@@ -14,8 +17,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

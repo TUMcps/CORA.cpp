@@ -3,28 +3,36 @@
 // A linear program; the center of Z is ignored. With a center other than the origin beta is not a
 // valid minimizer and a warning says so. Not a batch.
 //
-// Syntax:   s = Z.zonotope_norm(p);   [s, beta] = Z.zonotope_norm_minimizer(p);
-// Inputs:   p - a point (n)
-// Outputs:  s - (): min s with G beta = p, |beta|_inf <= s; infinity if p is outside the span
+// Syntax:
+//           s = Z.zonotope_norm(p);   [s, beta] = Z.zonotope_norm_minimizer(p);
+//
+// Inputs:
+//           p - a point (n)
+//
+// Outputs:
+//           s - (): min s with G beta = p, |beta|_inf <= s; infinity if p is outside the span
 //           beta - the minimizer (m), an empty (0) if s is infinite
+//
 // See also: contains, minnorm
+//
 // References:
 //    [1] A. Kulmburg, M. Althoff. "On the co-NP-completeness of the zonotope containment problem",
 //        European Journal of Control, 2021.
-//
-// CORA: contSet/@zonotope/zonotopeNorm.m
-// CORA authors: Adrian Kulmburg
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
+// CORA authors: Adrian Kulmburg
+// CORA: contSet/@zonotope/zonotopeNorm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

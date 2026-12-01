@@ -4,23 +4,30 @@
 // go. A polytope in vertex form is converted by constraints first (not a batch). The empty-set
 // flag stays if every row is kept (a dropped row may be what makes the set empty).
 //
-// Syntax:   Pres = P.select_rows(rows, eq_rows);
-// Inputs:   P - polytope with m inequalities and me equalities
-//           rows - positions in [0, m), eq_rows - positions in [0, me), 0-based
-// Outputs:  Pres - the polytope of the kept rows, which contains P
-// See also: select_cols, stack_rows, compact
+// Syntax:
+//           Pres = P.select_rows(rows, eq_rows);
 //
-// CORA.cpp only: CORALean's HPolytope.restrict, the factor rows of a constrained zonotope
+// Inputs:
+//           P - polytope with m inequalities and me equalities
+//           rows - positions in [0, m), eq_rows - positions in [0, me), 0-based
+//
+// Outputs:
+//           Pres - the polytope of the kept rows, which contains P
+//
+// See also: select_cols, stack_rows, compact
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORALean's HPolytope.restrict, the factor rows of a constrained zonotope
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/polytope/private/priv.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

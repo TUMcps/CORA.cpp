@@ -3,14 +3,20 @@
 // Random points of the initial set, run through the dynamics, must stay inside the reachable set.
 // Extreme points (corners of the generator cube) are where a set that is too small shows first.
 //
-// Syntax:   build/examples/cpp/example_linear_simulate_01_random
-// Outputs:  the size of the simulation, and whether it stays in the reachable set
-// See also: example_linear_reach_01_5dim
+// Syntax:
+//           build/examples/cpp/example_linear_simulate_01_random
 //
+// Outputs:
+//           the size of the simulation, and whether it stays in the reachable set
+//
+// See also: example_linear_reach_01_5dim
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       29-September-2026
 // Last update:   21-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/global/rng.h"
@@ -20,8 +26,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

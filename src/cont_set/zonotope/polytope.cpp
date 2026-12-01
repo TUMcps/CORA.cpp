@@ -6,25 +6,33 @@
 // facets of its projection onto the span of the generators and two halfspaces per flat direction
 // (priv_zonotope_halfspaces). Not a batch.
 //
-// Syntax:   Polytope P = Z.polytope();
-// Inputs:   -
-// Outputs:  P - the same set as {x | C x <= d}, C = [C0; -C0]
+// Syntax:
+//           Polytope P = Z.polytope();
+//
+// Inputs:
+//           -
+//
+// Outputs:
+//           P - the same set as {x | C x <= d}, C = [C0; -C0]
+//
 // See also: Zonotope::simplex, ConZonotope::polytope, ZonoBundle::polytope
+//
 // References:
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Computing reachable sets of hybrid systems using a
 //        combination of zonotopes and polytopes", Nonlinear Analysis: Hybrid Systems 4(2), 2010.
-//
-// CORA: contSet/@zonotope/polytope.m
-// CORA authors: Niklas Kochdumper, Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/polytope/polytope.h"
-#include "cont_set/zonotope/private/priv.h"
+// CORA authors: Niklas Kochdumper, Matthias Althoff
+// CORA: contSet/@zonotope/polytope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/polytope/polytope.h"
+#include "cont_set/zonotope/private/priv.h"
 
 namespace cora {
 

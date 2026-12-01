@@ -11,22 +11,32 @@
 // center of the box bound is the middle of the factors' ranges (CORA's has their width) and a row
 // bounds a factor only if it has no other entry. An infeasible set is the empty set. Single set.
 //
-// Syntax:   ConZonotope Y = nn.evaluate_con_zonotope(X);   nn.evaluate_con_zonotope(X, options);
-// Inputs:   X - the input set
+// Syntax:
+//           ConZonotope Y = nn.evaluate_con_zonotope(X);   nn.evaluate_con_zonotope(X, options);
+//
+// Inputs:
+//           X - the input set
 //           options - bound_approx (default true)
-// Outputs:  Y - a constrained zonotope that contains the network's outputs on X
+//
+// Outputs:
+//           Y - a constrained zonotope that contains the network's outputs on X
+//
 // See also: neural_network.h, evaluate.cpp, con_zonotope.h
+//
 // References:
 //    [1] S. Bak, H.-D. Tran, K. Hobbs, T. T. Johnson. "Improved geometric path enumeration for
 //        verifying ReLU neural networks", CAV 2020.
-//
-// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateConZonotope.m
-// CORA: nn/layers/nonlinear/nnReLULayer.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateConZonotope.m
+// CORA: nn/layers/nonlinear/nnReLULayer.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/global/linprog.h"
@@ -36,8 +46,6 @@
 
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

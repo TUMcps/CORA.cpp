@@ -10,28 +10,35 @@
 // neighbouring time-interval sets meet one hyperplane, the time-point set between them lies on it
 // and they do not, that set is taken instead.
 //
-// Syntax:   GuardHits hits = priv_pot_int(loc, R, final_locations, time_point_swap);
-// Inputs:   loc - the location
+// Syntax:
+//           GuardHits hits = priv_pot_int(loc, R, final_locations, time_point_swap);
+//
+// Inputs:
+//           loc - the location
 //           R - its reachable sets
 //           final_locations - targets that are not followed
 //           time_point_swap - false: no switch to the time-point set (CORALean's potInt)
-// Outputs:  hits - per hit the transition and the set; time_point if the sets are time points
-// See also: priv_guard_intersect, priv_location_reach
 //
-// CORA: hybridDynamics/@location/potInt.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// Outputs:
+//           hits - per hit the transition and the set; time_point if the sets are time points
+//
+// See also: priv_guard_intersect, priv_location_reach
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: hybridDynamics/@location/potInt.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/global/tensor/tolerance.h"
 #include "hybrid_dynamics/location/private/priv.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

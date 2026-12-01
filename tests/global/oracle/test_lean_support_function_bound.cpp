@@ -5,11 +5,13 @@
 // The oracle's value is an upper bound from a linear program (`boundDotLP`, `boundDot`), CORA.cpp's
 // the optimum of a simplex: the optimum does not exceed the bound. No bit-exact test exists, so
 // there is no ORACLE tag.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
@@ -20,8 +22,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

@@ -1,19 +1,20 @@
 // test_mat_exp_zonotope_powers - the powers of a matrix zonotope from an initial one
-//
-// CORA: matrixSet/@matZonotope/powers.m
-// PROPERTY: matrixSet/@matZonotope/powers.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@matZonotope/powers.m
+// PROPERTY: matrixSet/@matZonotope/powers.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/matrix_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -3,25 +3,33 @@
 // Every member is mapped on its own: an enclosure of the image of the intersection (Althoff and
 // Krogh, CDC 2011, Prop. 1), exact when the matrix is injective. A scalar factor is ContSet::times.
 //
-// Syntax:   ZonoBundle R = bundle.linear_map(M);
-// Inputs:   M - a matrix (..., k, n)
-// Outputs:  R - the bundle of the images of the members
+// Syntax:
+//           ZonoBundle R = bundle.linear_map(M);
+//
+// Inputs:
+//           M - a matrix (..., k, n)
+//
+// Outputs:
+//           R - the bundle of the images of the members
+//
 // See also: Zonotope::linear_map, plus
+//
 // References:
 //    [1] M. Althoff, B. H. Krogh. "Zonotope bundles for the efficient computation of reachable
 //        sets", CDC 2011.
-//
-// CORA: contSet/@zonoBundle/mtimes.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/zono_bundle/private/priv.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contSet/@zonoBundle/mtimes.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zono_bundle/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

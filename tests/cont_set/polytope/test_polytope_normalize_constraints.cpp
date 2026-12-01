@@ -1,16 +1,18 @@
 // test_polytope_normalize_constraints - Polytope::normalize_constraints: rows to unit scale
 //
-// CORA: contSet/@polytope/normalizeConstraints.m
-// CORA: contSet/@polytope/private/priv_normalizeConstraints.m
-// PROPERTY: contSet/@polytope/normalizeConstraints.m
-//
 // Property: the set is unchanged, and the offsets are +-1 (or the rows unit)
-//
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/normalizeConstraints.m
+// CORA: contSet/@polytope/private/priv_normalizeConstraints.m
+// PROPERTY: contSet/@polytope/normalizeConstraints.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -18,8 +20,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

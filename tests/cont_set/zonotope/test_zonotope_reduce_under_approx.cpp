@@ -1,14 +1,17 @@
 // test_zonotope_reduce_under_approx - zonotope reduce_under_approx: a zonotope inside with fewer
 //
 // generators
-//
-// CORA: contSet/@zonotope/reduceUnderApprox.m
-// PROPERTY: contSet/@zonotope/reduceUnderApprox.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonotope/reduceUnderApprox.m
+// PROPERTY: contSet/@zonotope/reduceUnderApprox.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -20,8 +23,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -7,24 +7,31 @@
 // error. Every operation is one rounded step in CORALean's order, so the result is bit-identical
 // to its `ConZonotope.intervalTight`; it is never tighter than CORA's exact ranges.
 //
-// Syntax:   Interval I = cz.interval_tight(passes);   Interval I = cut.interval_tight(passes);
-// Inputs:   passes - the number of contraction passes (0: the box of the zonotope)
-// Outputs:  I - a box that holds the set; empty if a pass proves the constraints infeasible
-// See also: interval, cut, approximate_bounds
+// Syntax:
+//           Interval I = cz.interval_tight(passes);   Interval I = cut.interval_tight(passes);
 //
-// CORA.cpp only: CORALean's float definition replaces CORA's linear programs
+// Inputs:
+//           passes - the number of contraction passes (0: the box of the zonotope)
+//
+// Outputs:
+//           I - a box that holds the set; empty if a pass proves the constraints infeasible
+//
+// See also: interval, cut, approximate_bounds
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: CORALean's float definition replaces CORA's linear programs
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "global/blocks.h"
 #include "global/format.h"
 
 #include <cstring>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

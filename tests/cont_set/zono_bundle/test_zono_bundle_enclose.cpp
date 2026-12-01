@@ -1,12 +1,15 @@
 // test_zono_bundle_enclose - ZonoBundle::enclose: the members enclosed one by one
-//
-// CORA: contSet/@zonoBundle/enclose.m
-// PROPERTY: contSet/@zonoBundle/enclose.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/enclose.m
+// PROPERTY: contSet/@zonoBundle/enclose.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "zono_bundle_testing.h"
 
@@ -14,8 +17,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

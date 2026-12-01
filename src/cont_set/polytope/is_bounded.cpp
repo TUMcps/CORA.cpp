@@ -5,21 +5,28 @@
 // diagonal -1 (the n + 1 directions of a simplex); a coordinate that no row restricts is free. Not
 // a batch for halfspaces.
 //
-// Syntax:   bool res = P.is_bounded();
-// Inputs:   -
-// Outputs:  res - whether the set is bounded; the empty set is
-// See also: Polytope::is_full_dim, Polytope::representsa
+// Syntax:
+//           bool res = P.is_bounded();
 //
-// CORA: contSet/@polytope/isBounded.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// Inputs:
+//           -
+//
+// Outputs:
+//           res - whether the set is bounded; the empty set is
+//
+// See also: Polytope::is_full_dim, Polytope::representsa
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/isBounded.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
 
 namespace cora {
 

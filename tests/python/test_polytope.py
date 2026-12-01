@@ -1,12 +1,13 @@
 """test_polytope - the Polytope class in Python: constructors, queries and set operations
-
-CORA authors: Mark Wetzlinger, Viktor Kotsev, Niklas Kochdumper, Tobias Ladner, Adrian Kulmburg,
-              Matthias Althoff, Victor Gassmann
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-Written:       04-November-2026
-Last update:   19-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Written:       04-November-2026
+# Last update:   19-November-2026
+# Reviewed:      ---
+
+# CORA authors: Mark Wetzlinger, Viktor Kotsev, Niklas Kochdumper, Tobias Ladner, Adrian Kulmburg,
+#               Matthias Althoff, Victor Gassmann
 # CORA: contSet/@polytope/Inf.m
 # CORA: contSet/@polytope/and_.m
 # CORA: contSet/@polytope/box.m
@@ -26,13 +27,13 @@ Reviewed:      ---
 # CORA: contSet/@polytope/polytope.m
 # CORA: contSet/@interval/polytope.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Polytope(unittest.TestCase):
     def setUp(self):

@@ -9,23 +9,30 @@
 // expm, unsound by rounding; CORACPP_TAYLOR=entrywise takes the entrywise F at the admissible
 // order. Batches, gradients and a stiff A whose powers overflow keep CORA's expm below.
 //
-// Syntax:   Interval F = sys.correction_matrix_state(time_step, taylor_terms);
-// Inputs:   time_step - step size
-//           taylor_terms - order of the Taylor series
-// Outputs:  F - interval matrix (..., n, n)
-// See also: reach
+// Syntax:
+//           Interval F = sys.correction_matrix_state(time_step, taylor_terms);
 //
-// CORA: contDynamics/@linearSys/taylorMatrices.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           time_step - step size
+//           taylor_terms - order of the Taylor series
+//
+// Outputs:
+//           F - interval matrix (..., n, n)
+//
+// See also: reach
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv.h"
-#include "cont_dynamics/linear_sys/private/priv_closed_form_step.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/taylorMatrices.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv.h"
+#include "cont_dynamics/linear_sys/private/priv_closed_form_step.h"
 
 namespace cora {
 

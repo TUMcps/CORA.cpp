@@ -1,12 +1,15 @@
 // test_zonotope_tensor_multiplication - zonotope tensor_multiplication: the third-order image
-//
-// CORA: contSet/@zonotope/tensorMultiplication.m
-// PROPERTY: contSet/@zonotope/tensorMultiplication.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/tensorMultiplication.m
+// PROPERTY: contSet/@zonotope/tensorMultiplication.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "tensor_lists.h"
 #include "testing.h"
@@ -15,8 +18,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

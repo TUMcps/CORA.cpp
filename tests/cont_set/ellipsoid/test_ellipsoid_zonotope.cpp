@@ -1,12 +1,15 @@
 // test_ellipsoid_zonotope - Ellipsoid zonotope: the parallelotope around or inside an ellipsoid
-//
-// CORA: contSet/@ellipsoid/zonotope.m
-// PROPERTY: contSet/@ellipsoid/zonotope.m
-// CORA authors: Victor Gassmann
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/zonotope.m
+// PROPERTY: contSet/@ellipsoid/zonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -20,8 +23,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

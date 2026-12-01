@@ -1,19 +1,20 @@
 // test_zono_bundle_is_bounded - ZonoBundle::is_bounded: always true
-//
-// CORA: contSet/@zonoBundle/isBounded.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@zonoBundle/isBounded.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "zono_bundle_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

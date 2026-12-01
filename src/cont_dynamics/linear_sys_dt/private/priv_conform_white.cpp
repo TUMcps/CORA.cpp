@@ -11,22 +11,28 @@
 // the primal active-set method [3]. Many rows: row generation. On torch the cost carries the
 // gradient of the optimal value (envelope theorem: that of the Lagrangian).
 //
-// Syntax:   ConformSolved r = priv_conform_solve(data, alg, run, true);
+// Syntax:
+//           ConformSolved r = priv_conform_solve(data, alg, run, true);
+//
 // See also: conform, priv_conform_setup, priv_conform_strategies
+//
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
 //        2026.
 //    [2] S. B. Liu, M. Althoff. "Reachset conformance of forward dynamic models for the formal
 //        analysis of robots", IROS 2018, pp. 370-376.
 //    [3] J. Nocedal, S. J. Wright. "Numerical Optimization", 2nd ed., Springer, 2006.
-//
-// CORA: contDynamics/@contDynamics/private/priv_conform_white.m
-// CORA: contDynamics/@contDynamics/private/priv_conform_whiteCon.m
-// CORA authors: Laura Luetzow, Matthias Althoff
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow, Matthias Althoff
+// CORA: contDynamics/@contDynamics/private/priv_conform_white.m
+// CORA: contDynamics/@contDynamics/private/priv_conform_whiteCon.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cont_set/zonotope/private/priv.h"
@@ -39,8 +45,6 @@
 #include <cmath>
 #include <limits>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,7 +1,7 @@
 // linear_sys_steps_testing - what the tests of the step operations of linear_sys share: two
 //
 // small systems with a known solution and the sets that go with them
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
@@ -9,12 +9,12 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "testing.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test::steps {
 

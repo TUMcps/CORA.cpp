@@ -13,25 +13,31 @@
 // hold signed neuron ids of earlier splits (-id: >= 0, +id: <= 0) that clamp the bounds; sums nest
 // right on lean. One reverse pass gives the F-radius and margin gradients; CROWN reads the records.
 //
-// Syntax:   ZonoNet net(nn, q0, dn, "bounds", "length");   auto in = net.input_zonotope(x, r);
+// Syntax:
+//           ZonoNet net(nn, q0, dn, "bounds", "length");   auto in = net.input_zonotope(x, r);
 //           ZonoPropagation out = net.forward(in.c, in.dr, in.G, splits, nullptr, true);
+//
 // See also: verify.cpp, priv_verify_zonotack.cpp
+//
 // References:
 //    [1] L. Koller, T. Ladner, M. Althoff. "Set-based training for neural network verification",
 //        Transactions on Machine Learning Research, 2025.
 //    [2] G. Singh, T. Gehr, M. Mirman, M. Puschel, M. Vechev. "Fast and effective robustness
 //        certification", NeurIPS 2018.
-//
-// CORA: nn/@neuralNetwork/evaluateZonotopeBatch_.m
-// CORA: nn/@neuralNetwork/prepareForZonoBatchEval.m
-// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateZonotopeBatch.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/evaluateZonotopeBatch_.m
+// CORA: nn/@neuralNetwork/prepareForZonoBatchEval.m
+// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateZonotopeBatch.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "nn/neural_network/private/priv_layers.h"
 
@@ -40,8 +46,6 @@
 #include <map>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,11 +1,12 @@
 """test_train - training a network in Python: the six methods, the losses in a loop, CORA's backward passes.
-
-CORA authors: Lukas Koller
-Authors:       Claude Sonnet 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Lukas Koller
 # CORA: nn/@neuralNetwork/train.m
 # PROPERTY: nn/@neuralNetwork/train.m
 # CORA: nn/@neuralNetwork/backpropZonotopeBatch.m
@@ -18,6 +19,8 @@ Reviewed:      ---
 # CORA: nn/optim/nnOptimizer.m:print
 # CORA: nn/optim/nnSGDOptimizer.m:print
 # CORA: nn/optim/nnAdamOptimizer.m:print
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
@@ -33,7 +36,6 @@ import cora
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
     raise unittest.SkipTest("needs a build with torch")
 
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 # the devices of the tests: CUDA too where there is one
 DEVICES = ["cpu"] + (["cuda"] if torch.cuda.is_available() else [])

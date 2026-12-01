@@ -13,15 +13,22 @@ backpropZonotopeBatch (a custom autograd function; the same network). This repro
 decision boundary of the standard one cuts through the eps-boxes around the points, and that of the
 set-based one does not; the boxes it keeps clear are certified by the zonotope propagation.
 
-Syntax:   PYTHONPATH=build python examples/python/example_neural_network_train_01_set_based.py [--save FILE] [--custom-backward] [--paper]
-Outputs:  accuracy and certified share of the training points for both models, and the figure
-See also: example_neuralNetwork_verify_01, example_linear_learn_01_dynamics
+Syntax:
+          PYTHONPATH=build python examples/python/example_neural_network_train_01_set_based.py [--save FILE] [--custom-backward] [--paper]
 
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   30-November-2026
-Reviewed:      ---
+Outputs:
+          accuracy and certified share of the training points for both models, and the figure
+
+See also: example_neuralNetwork_verify_01, example_linear_learn_01_dynamics
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   30-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 
 from cora import NeuralNetwork, OptimizerOptions, Zonotope
@@ -29,8 +36,6 @@ import torch
 from matplotlib.patches import Rectangle
 from torch import nn
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--save", metavar="FILE", help="write the figure instead of showing it")

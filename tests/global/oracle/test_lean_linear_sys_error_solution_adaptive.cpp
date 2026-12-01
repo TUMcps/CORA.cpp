@@ -7,20 +7,21 @@
 // bit at nearest, at a given order and without a static input. The public
 // LinearSys::error_solution_adaptive cuts the series by the gain and takes the remainder from
 // expm; it agrees with the oracle by tolerance (test_lean_linear_sys_steps_agreement).
-//
-// ORACLE: contDynamics/@linearSys/errorSolution_adaptive.m
+
 // Authors:       Claude Opus 5.5
 // Written:       20-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contDynamics/@linearSys/errorSolution_adaptive.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "cora/global/oracle/linear_sys.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

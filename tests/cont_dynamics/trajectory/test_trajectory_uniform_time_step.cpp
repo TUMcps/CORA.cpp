@@ -2,13 +2,16 @@
 //
 // x = t^2 at the times 0, 0.3, 1 resampled at 0, 0.5, 1 is interpolated along the chords; inputs
 // of K - 1 points repeat their last one; a negative step is refused.
-//
-// CORA: global/classes/@trajectory/uniformTimeStepSize.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: global/classes/@trajectory/uniformTimeStepSize.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "testing.h"
@@ -17,8 +20,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

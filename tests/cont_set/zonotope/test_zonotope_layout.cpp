@@ -1,10 +1,13 @@
 // test_zonotope_layout - the batch-first layout: generator rows, matrix zonotopes, broadcasting
-//
-// CORA.cpp only: CORA stores the generators as columns; CORA.cpp stores them batch first (#163).
+
 // Authors:       Claude Opus 5.5
 // Written:       18-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: CORA stores the generators as columns; CORA.cpp stores them batch first (#163).
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "testing.h"
@@ -12,8 +15,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

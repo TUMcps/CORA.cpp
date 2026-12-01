@@ -4,22 +4,23 @@
 // exact: its point at the factors (alpha, the old independent coefficients on the new factors) is
 // the polynomial at the point of the set. The terms are products of CORALean's mul, added by exact
 // plus. Lean-ORACLE debt: evalPoly models the univariate case only, see docs/cora-differences.md.
-//
-// CORA: contSet/@polyZonotope/polyMap.m
-// PROPERTY: contSet/@polyZonotope/polyMap.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@polyZonotope/polyMap.m
+// PROPERTY: contSet/@polyZonotope/polyMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

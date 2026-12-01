@@ -2,22 +2,29 @@
 //
 // The dimension, the center and the generators with their exponents.
 //
-// Syntax:   text = pZ.display();
-// Inputs:   -
-// Outputs:  text
-// See also: -
+// Syntax:
+//           text = pZ.display();
 //
-// CORA: contSet/@polyZonotope/display.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           text
+//
+// See also: -
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/poly_zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/display.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

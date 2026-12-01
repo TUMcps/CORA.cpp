@@ -8,20 +8,30 @@
 // that simulation, "sparse" is SINDy's thresholded least squares [1], "nested" the 36 nested
 // templates per output. The outputs of the trajectories are used, their states if there are none.
 //
-// Syntax:   sys = NonlinearARX::identify(T, alg::Dmd{}, 2, {.kind = "quad"});
-// Inputs:   trajectories - inputs u and outputs y (or states x), alg, order - p, basis, time_step
-// Outputs:  sys - the model of order p
+// Syntax:
+//           sys = NonlinearARX::identify(T, alg::Dmd{}, 2, {.kind = "quad"});
+//
+// Inputs:
+//           trajectories - inputs u and outputs y (or states x), alg, order - p, basis, time_step
+//
+// Outputs:
+//           sys - the model of order p
+//
 // See also: NonlinearSysDT::identify, LinearARX::identify
+//
 // References:
 //    [1] S. L. Brunton, J. L. Proctor, J. N. Kutz. "Discovering governing equations from data by
 //        sparse identification of nonlinear dynamical systems", PNAS 113(15), 2016, pp. 3932-3937.
-//
-// CORA: contDynamics/@nonlinearARX/identify.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@nonlinearARX/identify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_identify.h"
@@ -30,8 +40,6 @@
 
 #include <cmath>
 #include <variant>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

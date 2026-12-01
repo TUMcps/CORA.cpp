@@ -2,23 +2,31 @@
 //
 // Each bound sums the smaller (larger) of m_ik inf_k and m_ik sup_k.
 //
-// Syntax:   Ires = I.linear_map(M);
-// Inputs:   M - matrix (..., n, n)
-// Outputs:  Ires - the interval hull of M * I, as CORA
-// See also: Zonotope::linear_map
-// References: none (CORA cites only a thesis, for the product with a zonotope)
+// Syntax:
+//           Ires = I.linear_map(M);
 //
-// CORA: contSet/@interval/mtimes.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           M - matrix (..., n, n)
+//
+// Outputs:
+//           Ires - the interval hull of M * I, as CORA
+//
+// See also: Zonotope::linear_map
+//
+// References: none (CORA cites only a thesis, for the product with a zonotope)
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/mtimes.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
+#include "global/format.h"
 
 namespace cora {
 

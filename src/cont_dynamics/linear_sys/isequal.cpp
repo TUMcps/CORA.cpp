@@ -4,25 +4,32 @@
 // absent equals C = I. CORA compares the columns of A and B as sets in any order (compareMatrices),
 // which calls two systems with permuted state columns equal; CORA.cpp compares entrywise.
 //
-// Syntax:   bool res = sys.isequal(other);   sys.isequal(other, 1e-10);   sys == other
-// Inputs:   other - linear system
-//           tol - relative or absolute tolerance, default: the repository tolerance
-// Outputs:  res - whether the systems are equal (operator== takes the default tol)
-// See also: operator<<
+// Syntax:
+//           bool res = sys.isequal(other);   sys.isequal(other, 1e-10);   sys == other
 //
-// CORA: contDynamics/@linearSys/isequal.m
-// CORA: contDynamics/@linearSys/eq.m
-// CORA: contDynamics/@linearSys/ne.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           other - linear system
+//           tol - relative or absolute tolerance, default: the repository tolerance
+//
+// Outputs:
+//           res - whether the systems are equal (operator== takes the default tol)
+//
+// See also: operator<<
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
-#include "cora/global/within_tol.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/isequal.m
+// CORA: contDynamics/@linearSys/eq.m
+// CORA: contDynamics/@linearSys/ne.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/global/within_tol.h"
 
 namespace cora {
 

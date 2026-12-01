@@ -6,7 +6,13 @@
 // of shi (standard deviation sqrt(2 pi) / inputs), the biases 0, only in the layers asked for, and
 // leaves convolutions alone. A cast network computes the same up to the dtype, a copy is
 // independent of the changes made to the original.
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       23-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
 // PROPERTY: nn/@neuralNetwork/generateRandom.m
 // PROPERTY: nn/@neuralNetwork/initWeights.m
 // PROPERTY: nn/@neuralNetwork/castWeights.m
@@ -15,11 +21,8 @@
 // CORA: nn/@neuralNetwork/initWeights.m
 // CORA: nn/@neuralNetwork/castWeights.m
 // CORA: nn/@neuralNetwork/copyNeuralNetwork.m
-// CORA authors: Tobias Ladner, Lukas Koller
-// Authors:       Claude Sonnet 5.5
-// Written:       23-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -30,8 +33,6 @@
 using namespace cora;
 using test::check;
 using Layer = NeuralNetwork::Layer;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

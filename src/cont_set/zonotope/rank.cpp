@@ -2,21 +2,28 @@
 //
 // CORA's own default is 0.
 //
-// Syntax:   r = Z.rank();   r = Z.rank(tol);
-// Inputs:   tol - singular values up to tol count as zero; default: the repository tolerance
-// Outputs:  r - the number of singular values of the generators above tol; 0 without generators
-// See also: is_full_dim, compact
+// Syntax:
+//           r = Z.rank();   r = Z.rank(tol);
 //
-// CORA: contSet/@zonotope/rank.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           tol - singular values up to tol count as zero; default: the repository tolerance
+//
+// Outputs:
+//           r - the number of singular values of the generators above tol; 0 without generators
+//
+// See also: is_full_dim, compact
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/zonotope/zonotope.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/rank.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zonotope/zonotope.h"
 
 namespace cora {
 

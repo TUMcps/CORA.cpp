@@ -9,28 +9,36 @@
 // gradients tracked it carries the gradient of the projection of the cross product onto the
 // orthogonal complement of the generators, which has the same value up to rounding.
 //
-// Syntax:   Tensor C = priv_zonotope_facet_normals(Z);
-// Inputs:   Z - a single zonotope without zero generators whose generators span the space
-// Outputs:  C - the normals as rows (k, n)
+// Syntax:
+//           Tensor C = priv_zonotope_facet_normals(Z);
+//
+// Inputs:
+//           Z - a single zonotope without zero generators whose generators span the space
+//
+// Outputs:
+//           C - the normals as rows (k, n)
+//
 // See also: Zonotope::minnorm, Zonotope::mink_diff, Zonotope::polytope
+//
 // References:
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Computing reachable sets of hybrid systems using a
 //        combination of zonotopes and polytopes", Nonlinear Analysis: Hybrid Systems 4(2), 2010.
-//
-// CORA: contSet/@zonotope/polytope.m
-// CORA authors: Niklas Kochdumper, Matthias Althoff
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Matthias Althoff
+// CORA: contSet/@zonotope/polytope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

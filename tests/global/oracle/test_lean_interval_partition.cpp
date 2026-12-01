@@ -2,20 +2,21 @@
 //
 // The oracle answers one piece, given by the index of the cut in each coordinate; CORA.cpp
 // returns all of them, the last coordinate counting fastest.
-//
-// ORACLE: contSet/@interval/partition.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@interval/partition.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

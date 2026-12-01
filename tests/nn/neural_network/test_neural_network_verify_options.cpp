@@ -4,13 +4,16 @@
 // presets (the year of a benchmark dropped) and vnncomp_options adds Phase 2's bounds, the built-in
 // strategies are registered, and a program's own attack is used by its name. Every heuristic scores
 // every entry, and an out-of-memory error is recognized.
-//
-// CORA: nn/@neuralNetwork/verify.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/@neuralNetwork/verify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -24,8 +27,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

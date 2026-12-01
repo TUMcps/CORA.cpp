@@ -5,22 +5,27 @@ with quadratic templates; the reachable outputs of the fit from an uncertain sta
 set (each step linearized, the Lagrange remainder added) are drawn with runs of the true model.
 --long uses more runs and samples.
 
-Syntax:   PYTHONPATH=build python examples/python/example_nonlinear_arx_01.py [--long] [--save FILE]
-Outputs:  the error of the fit, the share of runs inside, the figure
-See also: example_linear_arx_01, example_nonlinear_sys_dt_identify_01
+Syntax:
+          PYTHONPATH=build python examples/python/example_nonlinear_arx_01.py [--long] [--save FILE]
 
-Authors:       Claude Opus 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the error of the fit, the share of runs inside, the figure
+
+See also: example_linear_arx_01, example_nonlinear_sys_dt_identify_01
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 
 from cora import eye, NonlinearARX, Tensor, Trajectory, Zonotope
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--long", action="store_true", help="more runs and samples")

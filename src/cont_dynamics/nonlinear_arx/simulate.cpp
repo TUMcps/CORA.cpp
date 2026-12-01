@@ -3,18 +3,27 @@
 // From the first p outputs of every run, y(k) = f(window, u(k-p..k)) for k >= p, all runs at once;
 // the window of the last p outputs moves by one output per step.
 //
-// Syntax:   T = sys.simulate(y0, t_final, u);
-// Inputs:   y0 - the first p outputs (M, p, q), t_final - a multiple of the sampling time
-//           u - the inputs: (m), (K, m) or (M, K, m)
-// Outputs:  T - the runs: the inputs u (M, K, m) and the outputs y (M, 1, K, q)
-// See also: compute_go, reach
+// Syntax:
+//           T = sys.simulate(y0, t_final, u);
 //
-// CORA: contDynamics/@nonlinearARX/simulate.m
-// CORA authors: Laura Luetzow
+// Inputs:
+//           y0 - the first p outputs (M, p, q), t_final - a multiple of the sampling time
+//           u - the inputs: (m), (K, m) or (M, K, m)
+//
+// Outputs:
+//           T - the runs: the inputs u (M, K, m) and the outputs y (M, 1, K, q)
+//
+// See also: compute_go, reach
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@nonlinearARX/simulate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
@@ -22,8 +31,6 @@
 #include "cora/global/error.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

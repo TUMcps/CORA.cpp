@@ -1,11 +1,13 @@
 // test_plot_tikz - the options of the TikZ export: colors, standalone documents, thinning, tables,
 //
 // sizes and the shared axes of a group, and what each kind of layer is written as
-//
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/plot/plot.h"
 #include "spec_testing.h"
@@ -17,8 +19,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

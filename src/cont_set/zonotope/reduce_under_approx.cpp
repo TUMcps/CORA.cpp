@@ -9,11 +9,18 @@
 // enough. CORA divides by zero in "raghuraman" for a small generator orthogonal to all big ones
 // (NaN); CORA.cpp drops that generator.
 //
-// Syntax:   Zred = Z.reduce_under_approx("yang", order);
-// Inputs:   method - "yang", "raghuraman" or "kochdumper" (old name "sum")
+// Syntax:
+//           Zred = Z.reduce_under_approx("yang", order);
+//
+// Inputs:
+//           method - "yang", "raghuraman" or "kochdumper" (old name "sum")
 //           order - generators per dimension, at least 1/n
-// Outputs:  Zred - the same center, at most order * n generators, contained in Z; not a batch
+//
+// Outputs:
+//           Zred - the same center, at most order * n generators, contained in Z; not a batch
+//
 // See also: reduce, compact
+//
 // References:
 //    [1] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
@@ -29,13 +36,16 @@
 //        systems", CDC 2022, pp. 7327-7332.
 //    [7] L. Luetzow, N. Kochdumper, M. Althoff. "Underapproximative methods for the order
 //        reduction of zonotopes", IEEE Control Systems Letters 9, 2025.
-//
-// CORA: contSet/@zonotope/reduceUnderApprox.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonotope/reduceUnderApprox.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -44,8 +54,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

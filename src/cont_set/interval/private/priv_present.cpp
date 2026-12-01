@@ -1,19 +1,20 @@
 // priv_present - which members of a batch of intervals are not empty
 //
 // See also: priv_present.h
-//
-// CORA.cpp only: the empty mask of a batch is CORA.cpp's.
+
 // Authors:       Claude Opus 5.5, Tobias Ladner
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the empty mask of a batch is CORA.cpp's.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/private/priv_present.h"
 
 #include <cstdint>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

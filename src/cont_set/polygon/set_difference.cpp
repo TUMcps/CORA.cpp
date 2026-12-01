@@ -4,23 +4,30 @@
 // of the subtracted hull (priv_minus_piece): disjoint convex parts, the closure of the difference.
 // CORALean cuts the pieces to boxes instead.
 //
-// Syntax:   Polygon R = pgon.set_difference(S);
-// Inputs:   S - a polygon
-// Outputs:  R - the points of this polygon not inside S
-// See also: intersect, priv_minus_piece
+// Syntax:
+//           Polygon R = pgon.set_difference(S);
 //
-// CORA: contSet/@polygon/subtract.m
-// CORA: contSet/@polygon/mldivide.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           S - a polygon
+//
+// Outputs:
+//           R - the points of this polygon not inside S
+//
+// See also: intersect, priv_minus_piece
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polygon/private/priv.h"
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@polygon/subtract.m
+// CORA: contSet/@polygon/mldivide.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polygon/private/priv.h"
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

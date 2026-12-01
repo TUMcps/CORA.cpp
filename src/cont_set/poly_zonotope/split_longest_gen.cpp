@@ -4,24 +4,31 @@
 // its factor is the one of its largest exponent (the first on a tie). The set is then split along
 // that factor (split_dep_factor).
 //
-// Syntax:   [S1, S2] = S.split_longest_gen();
-// Inputs:   -
-// Outputs:  S1, S2 - the halves, which cover the set
-// See also: split_dep_factor
+// Syntax:
+//           [S1, S2] = S.split_longest_gen();
 //
-// CORA: contSet/@polyZonotope/splitLongestGen.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           S1, S2 - the halves, which cover the set
+//
+// See also: split_dep_factor
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/splitLongestGen.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

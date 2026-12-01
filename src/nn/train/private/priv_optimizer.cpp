@@ -7,23 +7,27 @@
 // CORA's SGD keeps v = momentum v - lr g with the learning rate of each step in it, torch's the
 // buffer m = momentum m + g: the same while the learning rate is constant.
 //
-// Syntax:   auto optimizer = make_optimizer(parameters, OptimizerOptions::sgd(0.01, 0.9));
-// See also: cora/nn/train/optimizer.h
-// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+// Syntax:
+//           auto optimizer = make_optimizer(parameters, OptimizerOptions::sgd(0.01, 0.9));
 //
-// CORA: nn/optim/nnOptimizer.m:step
-// CORA: nn/optim/nnOptimizer.m:deleteGrad
-// CORA: nn/optim/nnSGDOptimizer.m:nnSGDOptimizer
-// CORA: nn/optim/nnAdamOptimizer.m:nnAdamOptimizer
-// CORA authors: Lukas Koller
+// See also: cora/nn/train/optimizer.h
+//
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/nn/train/optimizer.h"
+// CORA authors: Lukas Koller
+// CORA: nn/optim/nnOptimizer.m:step
+// CORA: nn/optim/nnOptimizer.m:deleteGrad
+// CORA: nn/optim/nnSGDOptimizer.m:nnSGDOptimizer
+// CORA: nn/optim/nnAdamOptimizer.m:nnAdamOptimizer
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/nn/train/optimizer.h"
 
 namespace cora {
 

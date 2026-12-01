@@ -1,24 +1,30 @@
 """test_affected_tests - checks the test selection of CI (scripts/ci/affected_tests.py) on synthetic trees.
 
-Syntax:   python tests/global/test_affected_tests.py
-Checks:   a changed header selects the tests that include it, directly or through other headers; a
+Syntax:
+          python tests/global/test_affected_tests.py
+
+Checks:
+          a changed header selects the tests that include it, directly or through other headers; a
           changed library source selects the tests of the headers it implements and what reaches
           them through private headers; the shared code, the build and CI select ALL; documentation
           selects NONE; unknown or deleted files select ALL; the libtorch runs apply to everything but
           documentation, benchmarks and scripts (the files of #196 and #203 must trigger them).
-Exit code: 0 if all checks pass, else 1.
 
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
+Exit code:
+          0 if all checks pass, else 1.
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import os
 import sys
 import unittest
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts", "ci"))
 

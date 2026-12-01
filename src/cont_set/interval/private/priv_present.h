@@ -1,10 +1,16 @@
 // priv_present - which members of a batch of intervals are not empty
 //
-// Syntax:   Tensor ok = priv_present(I);
-// Inputs:   I - a batch of intervals
-// Outputs:  ok - 1 for a member that is not empty, else 0, of the batch shape of I
-// See also: priv_empty, mask
+// Syntax:
+//           Tensor ok = priv_present(I);
 //
+// Inputs:
+//           I - a batch of intervals
+//
+// Outputs:
+//           ok - 1 for a member that is not empty, else 0, of the batch shape of I
+//
+// See also: priv_empty, mask
+
 // Authors:       Claude Opus 5.5, Tobias Ladner
 // Written:       22-November-2026
 // Last update:   ---
@@ -12,9 +18,9 @@
 
 #pragma once
 
-#include "cora/cont_set/interval/interval.h"
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
 
 namespace cora {
 

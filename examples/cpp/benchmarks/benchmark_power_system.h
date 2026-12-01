@@ -6,15 +6,19 @@
 // NonlinDASys of a case; subsystem_index is CORA's indexForSubsystems (the selection matrices of
 // a subsystem in the whole system).
 //
-// Syntax:     PowerSystemData data = load_power_system();   NonlinDASys sys = data.model("IEEE14");
-// See also:   benchmark_nonlinear_das_reach_arch23_powersystem.cpp, benchmark_data.h
+// Syntax:
+//           PowerSystemData data = load_power_system();   NonlinDASys sys = data.model("IEEE14");
 //
+// See also: benchmark_nonlinear_das_reach_arch23_powersystem.cpp, benchmark_data.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_data.h"
 #include "benchmark_hybrid.h"
@@ -25,8 +29,6 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::bench {
 

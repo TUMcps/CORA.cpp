@@ -1,7 +1,12 @@
 // test_lean_zonotope_set_operations - abs, box, cart_prod, compact, constraints_satisfied, enclose,
 //
 // convex_hull, contains and dominant_directions of Zonotope against the CORALean oracle
-//
+
+// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       03-November-2026
+// Last update:   19-November-2026
+// Reviewed:      ---
+
 // ORACLE: contSet/@zonotope/abs.m
 // ORACLE: contSet/@zonotope/box.m
 // ORACLE: contSet/@zonotope/cartProd_.m
@@ -11,10 +16,8 @@
 // ORACLE: contSet/@zonotope/convHull_.m
 // ORACLE: contSet/@zonotope/dominantDirections.m
 // ORACLE: contSet/@zonotope/enclose.m
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       03-November-2026
-// Last update:   19-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
@@ -27,8 +30,6 @@ using namespace cora;
 
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

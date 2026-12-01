@@ -4,18 +4,27 @@
 // over the inner index of a product from the last index down (CORALean's sumUp and sumDown nest
 // to the right), the sums of the Taylor terms from the first term up.
 //
-// Syntax:   VerifyPowers P(A_rows, n);   auto F = priv_verify_correction_state(P, s, dt);
-// Inputs:   A - row-major (n, n) system matrix
+// Syntax:
+//           VerifyPowers P(A_rows, n);   auto F = priv_verify_correction_state(P, s, dt);
+//
+// Inputs:
+//           A - row-major (n, n) system matrix
 //           s - positive scales
 //           dt - step size
-// Outputs:  the order the sum stopped at and the bounds of the interval matrix, empty if none
-// See also: priv_verify_correction.h, priv_verify_ra_support_function.cpp
 //
-// CORA.cpp only: the float definitions of CORALean's MatExp.verifyCorrection*Float.
+// Outputs:
+//           the order the sum stopped at and the bounds of the interval matrix, empty if none
+//
+// See also: priv_verify_correction.h, priv_verify_ra_support_function.cpp
+
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: the float definitions of CORALean's MatExp.verifyCorrection*Float.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_verify_correction.h"
 #include "cont_dynamics/linear_sys/private/priv_float_scalars.h"
@@ -25,8 +34,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

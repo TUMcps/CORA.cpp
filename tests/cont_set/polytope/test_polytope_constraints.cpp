@@ -1,16 +1,19 @@
 // test_polytope_constraints - Polytope::constraints: the halfspaces of either representation
 //
-// CORA: contSet/@polytope/constraints.m
-// PROPERTY: contSet/@polytope/constraints.m
-// CORA authors: Viktor Kotsev
+// Property: the halfspaces hold exactly the vertices and nothing beyond them (hand-computed
+//           rows, and random clouds: the points are inside, the facets are tight at their
+//           vertices)
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-// Property: the halfspaces hold exactly the vertices and nothing beyond them (hand-computed
-//           rows, and random clouds: the points are inside, the facets are tight at their
-//           vertices)
+// CORA authors: Viktor Kotsev
+// CORA: contSet/@polytope/constraints.m
+// PROPERTY: contSet/@polytope/constraints.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -18,8 +21,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

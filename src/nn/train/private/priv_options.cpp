@@ -5,21 +5,27 @@
 // are CORA's strings ('f-radius', 'softmax+log', 'every_epoch'), parsed back by the *_of functions.
 // The optimizers print as CORA's print does.
 //
-// Syntax:   TrainOptions o;   o.validate();   OptimizerOptions::sgd(0.01, 0.9).print();
-// See also: cora/nn/train/options.h
-// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+// Syntax:
+//           TrainOptions o;   o.validate();   OptimizerOptions::sgd(0.01, 0.9).print();
 //
+// See also: cora/nn/train/options.h
+//
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+
+// Authors:       Claude Sonnet 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Lukas Koller
 // CORA: nn/optim/nnOptimizer.m:nnOptimizer
 // CORA: nn/optim/nnSGDOptimizer.m:nnSGDOptimizer
 // CORA: nn/optim/nnAdamOptimizer.m:nnAdamOptimizer
 // CORA: nn/optim/nnOptimizer.m:print
 // CORA: nn/optim/nnSGDOptimizer.m:print
 // CORA: nn/optim/nnAdamOptimizer.m:print
-// CORA authors: Lukas Koller
-// Authors:       Claude Sonnet 5.5
-// Written:       30-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/nn/train/options.h"
@@ -28,8 +34,6 @@
 #include <cmath>
 #include <cstdio>
 #include <type_traits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

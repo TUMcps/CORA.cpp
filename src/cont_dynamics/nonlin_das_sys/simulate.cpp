@@ -4,25 +4,32 @@
 // solved by Newton's method from the value of the stage before, and the stage's slope is f there.
 // CORA calls ode15s on the mass-matrix form; this is the fixed-step method of NonlinearSys.
 //
-// Syntax:   DaeTrajectory T = sys.simulate(x0, y_guess, u, t_final, alg);
-// Inputs:   x0 - the start state (n), y_guess - a guess of y at it (p), u - the constant input
-//           (m), t_final - the horizon, alg - alg::RungeKutta4: the sampling and integration steps
-// Outputs:  T - x (K+1, n) and y (K+1, p) at the sample times k * time_step
-// See also: NonlinearSys::simulate, consistent_initial_state
+// Syntax:
+//           DaeTrajectory T = sys.simulate(x0, y_guess, u, t_final, alg);
 //
-// CORA: contDynamics/@nonlinDASys/simulate.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+// Inputs:
+//           x0 - the start state (n), y_guess - a guess of y at it (p), u - the constant input
+//           (m), t_final - the horizon, alg - alg::RungeKutta4: the sampling and integration steps
+//
+// Outputs:
+//           T - x (K+1, n) and y (K+1, p) at the sample times k * time_step
+//
+// See also: NonlinearSys::simulate, consistent_initial_state
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   21-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@nonlinDASys/simulate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

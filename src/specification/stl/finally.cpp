@@ -1,22 +1,29 @@
 // finally - the formula where phi holds at some time of the window
 //
-// Syntax:   Stl res = phi.finally(time);
-// Inputs:   time - the window, not empty
-// Outputs:  res - the formula
-// See also: stl.h
+// Syntax:
+//           Stl res = phi.finally(time);
 //
-// CORA: specification/@stl/finally.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           time - the window, not empty
+//
+// Outputs:
+//           res - the formula
+//
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/finally.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/specification/stl.h"
 
 #include "specification/stl/private/priv_temporal.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

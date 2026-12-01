@@ -3,23 +3,30 @@
 // x^n by repeated products (squaring), so the dependency of the factors stays: (a - a)^2 is
 // exactly 0 up to the remainder. n = 0 gives 1.
 //
-// Syntax:   T = A.power(n);
-// Inputs:   n - an integer exponent, n >= 0
-// Outputs:  T - the model
-// See also: times
+// Syntax:
+//           T = A.power(n);
 //
-// CORA: contSet/@taylm/power.m
-// CORA: contSet/@taylm/mpower.m
-// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+// Inputs:
+//           n - an integer exponent, n >= 0
+//
+// Outputs:
+//           T - the model
+//
+// See also: times
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/taylm/taylm.h"
-#include "global/format.h"
+// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+// CORA: contSet/@taylm/power.m
+// CORA: contSet/@taylm/mpower.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/taylm/taylm.h"
+#include "global/format.h"
 
 namespace cora {
 

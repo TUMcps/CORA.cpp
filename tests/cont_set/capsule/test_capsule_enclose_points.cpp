@@ -1,20 +1,21 @@
 // test_capsule_enclose_points - Capsule enclose_points: a capsule around a point cloud
-//
-// CORA: contSet/@capsule/enclosePoints.m
-// PROPERTY: contSet/@capsule/enclosePoints.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@capsule/enclosePoints.m
+// PROPERTY: contSet/@capsule/enclosePoints.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "capsule_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

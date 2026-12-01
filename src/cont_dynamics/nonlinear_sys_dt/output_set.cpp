@@ -5,21 +5,28 @@
 // give the box 1/2 dz' max|H_i| dz; at order 3 the Hessian at the point maps the set, and the
 // third derivatives over the boxes bound the rest. A linear output equation has no error.
 //
-// Syntax:   Y = sys.output_set(R, U, alg);
-// Inputs:   R - the states, U - the inputs (none: the input 0), alg - tensor_order_output
-// Outputs:  Y - the set of the outputs and the error set that was added
-// See also: reach, post
+// Syntax:
+//           Y = sys.output_set(R, U, alg);
 //
-// CORA: contDynamics/@contDynamics/outputSet.m
-// CORA authors: Mark Wetzlinger, Laura Luetzow
+// Inputs:
+//           R - the states, U - the inputs (none: the input 0), alg - tensor_order_output
+//
+// Outputs:
+//           Y - the set of the outputs and the error set that was added
+//
+// See also: reach, post
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_dynamics/nonlinear_sys_dt/private/priv.h"
+// CORA authors: Mark Wetzlinger, Laura Luetzow
+// CORA: contDynamics/@contDynamics/outputSet.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/nonlinear_sys_dt/private/priv.h"
 
 namespace cora {
 

@@ -3,25 +3,33 @@
 // Random zonotopes about one random center p, each moved by a random part of the vector from p to a
 // support point of a random direction: p stays inside every member.
 //
-// Syntax:   ZonoBundle bundle = ZonoBundle::generate_random(rng); ZonoBundle::generate_random(rng,
-// n, k); Inputs:   rng - random numbers
+// Syntax:
+//           ZonoBundle bundle = ZonoBundle::generate_random(rng);
+//           ZonoBundle::generate_random(rng, n, k);
+//
+// Inputs:
+//           rng - random numbers
 //           dimension - n (default 1..10)
 //           nr_zonotopes - k (default 2..5)
-// Outputs:  bundle - k zonotopes of dimension n with a common point
-// See also: Zonotope::generate_random
 //
-// CORA: contSet/@zonoBundle/generateRandom.m
-// CORA authors: Mark Wetzlinger, Tobias Ladner
+// Outputs:
+//           bundle - k zonotopes of dimension n with a common point
+//
+// See also: Zonotope::generate_random
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@zonoBundle/generateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/cont_set/private/priv_random_dimension.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/global/rng.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

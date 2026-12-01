@@ -1,29 +1,36 @@
 // location - the constructor of a location, as CORA's location(name, inv, trans, sys)
 //
-// Syntax:   Location loc(name, invariant, transitions, flow, c);
+// Syntax:
+//           Location loc(name, invariant, transitions, flow, c);
 //           Location loc(name, invariant, transitions, param_flow);
-// Inputs:   name - the name of the location
+//
+// Inputs:
+//           name - the name of the location
 //           invariant - the polytope the state stays in
 //           transitions - the jumps out of the location
 //           flow - the linear system x' = A x + B u, without an output map C
 //           c - the constant input (n, 1) of the flow, optional
 //           param_flow - a LinParamSys (its c the location's) or a NonlinearSys (c zero)
-// Outputs:  loc - the location
-// See also: Transition, HybridAutomaton
 //
-// CORA: hybridDynamics/@location/location.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// Outputs:
+//           loc - the location
+//
+// See also: Transition, HybridAutomaton
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   09-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: hybridDynamics/@location/location.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/hybrid_dynamics/location/location.h"
 #include "global/format.h"
 
 #include <type_traits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 
@@ -91,25 +98,6 @@ Location::Location(std::string name, Region invariant, std::vector<Transition> t
       c_(aux_zero_vector(std::get<NonlinearSys>(flow_).dim())) {
     detail::Entry entry;
     aux_validate(*this);
-}
-
-// The input of the flow ---------------------------------------------------------------------------
-
-const std::optional<Tensor> &Location::B() const {
-    static const std::optional<Tensor> none;
-    return std::visit(
-        [](const auto &f) -> const std::optional<Tensor> & {
-            if constexpr (std::is_same_v<std::decay_t<decltype(f)>, NonlinearSys>)
-                return none;
-            else
-                return f.B();
-        },
-        flow_);
-}
-
-int64_t Location::input_dim() const {
-    if (const auto *sys = std::get_if<NonlinearSys>(&flow_)) return sys->input_dim();
-    return B() ? B()->shape().back() : 0;
 }
 
 } // namespace cora

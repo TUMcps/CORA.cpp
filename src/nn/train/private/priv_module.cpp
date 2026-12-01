@@ -4,23 +4,27 @@
 // NeuralNetwork on them (so a loss's graph reaches the parameters), trained() on detached copies.
 // Moving the module (to(device), to(dtype)) moves them; the structure (the activations) is kept.
 //
-// Syntax:   NeuralNetworkModule model(nn);   NeuralNetwork net = model->network();
-// See also: cora/nn/train/module.h
-// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+// Syntax:
+//           NeuralNetworkModule model(nn);   NeuralNetwork net = model->network();
 //
-// CORA: nn/@neuralNetwork/castWeights.m
-// CORA authors: Lukas Koller
+// See also: cora/nn/train/module.h
+//
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/castWeights.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/nn/train/module.h"
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

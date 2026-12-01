@@ -6,14 +6,17 @@
 // (priv_float_step, priv_closed_form_step, priv_poly_window).
 //
 // See also: priv_float_step.h, priv_closed_form_step.h
-//
-// CORA.cpp only: the float definitions of CORALean's MatExp.
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: the float definitions of CORALean's MatExp.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -22,8 +25,6 @@
 #include <cmath>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

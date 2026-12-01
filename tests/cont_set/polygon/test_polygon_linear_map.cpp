@@ -1,12 +1,15 @@
 // test_polygon_linear_map - Polygon::linear_map: every piece mapped by a 2 x 2 matrix; times
-//
-// CORA: contSet/@polygon/mtimes.m
-// CORA: contSet/@polygon/times.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polygon/mtimes.m
+// CORA: contSet/@polygon/times.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polygon_testing.h"
 
@@ -16,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

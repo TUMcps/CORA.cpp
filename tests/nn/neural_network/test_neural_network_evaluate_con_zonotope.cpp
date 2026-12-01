@@ -5,16 +5,19 @@
 // neuron, the bound CORA gets wrong) and that the outputs of sampled points lie in the set (both
 // ways to bound a neuron). CORALean serves no op for it (docs/oracle-requests.md), so these are
 // property tests.
-//
-// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateConZonotope.m
-// CORA: nn/layers/nonlinear/nnReLULayer.m
-// PROPERTY: nn/layers/nonlinear/@nnActivationLayer/evaluateConZonotope.m
-// PROPERTY: nn/layers/nonlinear/nnReLULayer.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateConZonotope.m
+// CORA: nn/layers/nonlinear/nnReLULayer.m
+// PROPERTY: nn/layers/nonlinear/@nnActivationLayer/evaluateConZonotope.m
+// PROPERTY: nn/layers/nonlinear/nnReLULayer.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -24,8 +27,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

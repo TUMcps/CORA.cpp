@@ -7,29 +7,37 @@
 // input solution accumulates as a box, so the sets keep their size:
 //    PU <- PU + [e^{A dt k} PU_1];  R_k = Hti + PU + C_input;  timePoint_k = Htp + PU
 //
-// Syntax:   R = priv_reach_wrappingfree(X0, e_adt, F, steps);
+// Syntax:
+//           R = priv_reach_wrappingfree(X0, e_adt, F, steps);
 //           R = priv_reach_wrappingfree(X0, e_adt, F, in, steps);
-// Inputs:   X0 - initial set
+//
+// Inputs:
+//           X0 - initial set
 //           e_adt - e^{A dt}
 //           F - correction matrix
 //           steps - number of steps
 //           in - the input solution of one step
-// Outputs:  R - the reachable sets, see LinearSys::reach
+//
+// Outputs:
+//           R - the reachable sets, see LinearSys::reach
+//
 // See also: priv_reach_standard
+//
 // References:
 //    [1] A. Girard, C. Le Guernic, O. Maler. "Efficient computation of reachable sets of linear
 //        time-invariant systems with inputs", HSCC 2006, LNCS 3927, pp. 257-271.
-//
-// CORA: contDynamics/@linearSys/private/priv_reach_wrappingfree.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv.h"
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@linearSys/private/priv_reach_wrappingfree.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv.h"
 
 namespace cora {
 

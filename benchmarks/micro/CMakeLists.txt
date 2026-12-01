@@ -3,7 +3,7 @@
 # A program outside CORA.cpp against an install tree, so the same source builds against any commit:
 #   cmake -S benchmarks/micro -B build/micro -DCMAKE_PREFIX_PATH=<prefix of cmake --install>
 # scripts/ci/instruction_counts.py runs it under valgrind.
-#
+
 # Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026
 # Last update:   ---

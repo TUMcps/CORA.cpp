@@ -5,25 +5,33 @@
 // as generators; the mixed map has the (N+1)(N2+1) - 1 products. With at most one nonzero Q the
 // generators are one box generator, else those that are not zero.
 //
-// Syntax:   Zres = Z.quad_map(Q);   Zres = Z.quad_map(Z2, Q);
-// Inputs:   Q - the matrices of the outputs, Q[i] (n, n); a CORA matZonotope entry is not supported
-// Outputs:  Zres - a zonotope with one dimension per matrix that encloses the image
+// Syntax:
+//           Zres = Z.quad_map(Q);   Zres = Z.quad_map(Z2, Q);
+//
+// Inputs:
+//           Q - the matrices of the outputs, Q[i] (n, n); a CORA matZonotope entry is not supported
+//
+// Outputs:
+//           Zres - a zonotope with one dimension per matrix that encloses the image
+//
 // See also: cubic_map, linear_map
+//
 // References:
 //    [1] M. Althoff, B. H. Krogh. "Avoiding geometric intersection operations in reachability
 //        analysis of hybrid systems", HSCC 2012.
-//
-// CORA: contSet/@zonotope/quadMap.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zonotope/private/priv.h"
-#include "cora/cont_set/zonotope/zonotope.h"
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contSet/@zonotope/quadMap.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zonotope/private/priv.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 
 namespace cora {
 

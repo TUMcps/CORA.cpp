@@ -1,20 +1,21 @@
 // test_poly_zonotope_rand_point - PolyZonotope rand_point: random points of the set
-//
-// CORA: contSet/@polyZonotope/randPoint_.m
-// PROPERTY: contSet/@polyZonotope/randPoint_.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/randPoint_.m
+// PROPERTY: contSet/@polyZonotope/randPoint_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -3,22 +3,27 @@
 The system of CORA's example of the same name, without its uncertain inputs (not implemented
 yet): the reachable set, simulations, and two projections of both.
 
-Syntax:   PYTHONPATH=build python examples/python/example_linear_reach_01_5dim.py [--save PREFIX]
-Outputs:  the run time and two figures (PREFIX_1.png, PREFIX_2.png with --save)
-See also: example_linear_reach_02_algorithms
+Syntax:
+          PYTHONPATH=build python examples/python/example_linear_reach_01_5dim.py [--save PREFIX]
 
-Authors:       Claude Sonnet 5.5
-Written:       29-September-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the run time and two figures (PREFIX_1.png, PREFIX_2.png with --save)
+
+See also: example_linear_reach_02_algorithms
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       29-September-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import time
 
 from cora import eye, LinearSys, ones, plot, Rng, Tensor, use_cora_colors, Zonotope
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--save", metavar="PREFIX", help="write the figures instead of showing them")

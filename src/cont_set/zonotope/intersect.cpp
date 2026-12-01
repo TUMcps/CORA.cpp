@@ -5,22 +5,32 @@
 // w_i ~ 1 / trace(G_i G_i'); "conZonotope" needs ConZonotope and raises not_supported for other
 // pairs.
 //
-// Syntax:   Zres = Z.intersect(Z2);   Zres = Z.intersect(Z2, "averaging");
-// Inputs:   Z2 - zonotope of the same dimension
+// Syntax:
+//           Zres = Z.intersect(Z2);   Zres = Z.intersect(Z2, "averaging");
+//
+// Inputs:
+//           Z2 - zonotope of the same dimension
 //           method - "conZonotope" (CORA's default) or "averaging"
-// Outputs:  Zres - the intersection (two boxes), the averaging zonotope, or the ConZonotope result
+//
+// Outputs:
+//           Zres - the intersection (two boxes), the averaging zonotope, or the ConZonotope result
+//
 // See also: enclose, interval
+//
 // References:
 //    [1] A. Alanwar, J. J. Rath, H. Said, M. Althoff. "Distributed set-based observers using
 //        diffusion strategies", Journal of the Franklin Institute, 2023.
-//
-// CORA: contSet/@zonotope/and_.m
-// CORA: contSet/@zonotope/private/priv_andAveraging.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Amr Alanwar
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Amr Alanwar
+// CORA: contSet/@zonotope/and_.m
+// CORA: contSet/@zonotope/private/priv_andAveraging.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -28,8 +38,6 @@
 #include "global/format.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

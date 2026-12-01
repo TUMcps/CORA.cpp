@@ -6,16 +6,22 @@
 // fit. The trained network is returned on the device and in the dtype of the one given, which is
 // not changed.
 //
-// Syntax:   TrainResult r = priv_train(nn, x, t, val_x, val_t, method, options, log);
-// See also: cora/nn/train/train.h, cora/nn/train/trainer.h
-// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+// Syntax:
+//           TrainResult r = priv_train(nn, x, t, val_x, val_t, method, options, log);
 //
-// CORA: nn/@neuralNetwork/train.m
-// CORA authors: Lukas Koller
+// See also: cora/nn/train/train.h, cora/nn/train/trainer.h
+//
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
+
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/train.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "nn/train/private/priv_train.h"
 
@@ -26,8 +32,6 @@
 #include "cora/nn/train/optimizer.h"
 #include "cora/nn/train/trainer.h"
 #include <mutex>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

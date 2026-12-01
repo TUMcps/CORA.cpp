@@ -1,10 +1,13 @@
 """test_linear_learn - the system matrix of a reach computation is a parameter that gradient steps update
-
-Authors:       Claude Sonnet 5.5, Tobias Ladner
-Written:       29-September-2026
-Last update:   03-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Tobias Ladner
+# Written:       29-September-2026
+# Last update:   03-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 
@@ -19,7 +22,6 @@ import cora
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
     raise unittest.SkipTest("needs a build with torch")
 
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class LearnDynamics(unittest.TestCase):
     def setUp(self):

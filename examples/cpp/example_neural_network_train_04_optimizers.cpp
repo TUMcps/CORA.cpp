@@ -9,14 +9,20 @@
 // own (make_optimizer). The argument names the device ("cuda", "cuda:1" or "cpu"; default CUDA if
 // there is one), where the network and the data are moved before training.
 //
-// Syntax:   build/examples/cpp/example_neural_network_train_04_optimizers [device]
-// Outputs:  the final training loss of each configuration
-// See also: example_neural_network_train_02_methods, cora/nn/train/optimizer.h
+// Syntax:
+//           build/examples/cpp/example_neural_network_train_04_optimizers [device]
 //
+// Outputs:
+//           the final training loss of each configuration
+//
+// See also: example_neural_network_train_02_methods, cora/nn/train/optimizer.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/train/optimizer.h"
 
@@ -32,8 +38,6 @@
 #include <vector>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

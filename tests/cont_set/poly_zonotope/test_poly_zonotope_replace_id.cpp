@@ -2,22 +2,23 @@
 //
 // Renaming 2 to 1 makes the two factors one: the points of the result at a are those of the set at
 // (a, a). A rename to new identifiers keeps the points, the arguments are checked.
-//
-// CORA: contSet/@polyZonotope/replaceId.m
-// PROPERTY: contSet/@polyZonotope/replaceId.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/replaceId.m
+// PROPERTY: contSet/@polyZonotope/replaceId.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

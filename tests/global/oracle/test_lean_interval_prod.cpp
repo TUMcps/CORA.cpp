@@ -2,20 +2,21 @@
 //
 // The product of the rows of an interval matrix is a row, in the oracle (from batch 5) and in
 // CORA.cpp. The oracles before gave a column; with them the matrix is not compared.
-//
-// ORACLE: contSet/@interval/prod.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ORACLE: contSet/@interval/prod.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

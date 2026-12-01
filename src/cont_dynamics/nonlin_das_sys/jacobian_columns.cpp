@@ -1,0 +1,56 @@
+// jacobian_columns - the jacobian_columns of NonlinDASys
+//
+// Syntax:
+//           res = N.jacobian_columns(x, y, u);
+//
+// Inputs:
+//           x - a Tensor
+//           y - a Tensor
+//           u - a Tensor
+//
+// Outputs:
+//           res - a DaeJacobians
+//
+// See also: nonlin_das_sys
+
+// Authors:       Claude Sonnet 5.5
+// Written:       11-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: a member of NonlinDASys, split from nonlin_das_sys.cpp
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/nonlin_das_sys/private/priv_is_matrix.h"
+#include "cont_dynamics/nonlin_das_sys/private/priv_second.h"
+#include "cont_dynamics/nonlin_das_sys/private/priv_validate_points.h"
+#include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
+
+#include <mutex>
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+// The blocks of the Jacobian over z = (x, y, u): rows f then g, columns x, y, then u.
+DaeJacobians NonlinDASys::jacobian_columns(const Tensor &x, const Tensor &y,
+                                           const Tensor &u) const {
+    detail::Entry entry;
+    if (entry.check()) priv_validate_points("jacobian", x, y, u, n_, p_, m_, 1);
+    const int64_t d = n_ + p_ + m_;
+    // the rows of f and of g, then the blocks of each
+    const Tensor J = Expr::eval_matrix(jacobian_, 0, n_ + p_, d, variables(x, y, u), x);
+    const Tensor Jf = J.slice(-2, 0, n_), Jg = J.slice(-2, n_, n_ + p_);
+    return {Jf.slice(-1, 0, n_),
+            m_ == 0 ? x.zeros_like({n_, 0}) : Jf.slice(-1, n_ + p_, d),
+            Jf.slice(-1, n_, n_ + p_),
+            Jg.slice(-1, 0, n_),
+            m_ == 0 ? x.zeros_like({p_, 0}) : Jg.slice(-1, n_ + p_, d),
+            Jg.slice(-1, n_, n_ + p_)};
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

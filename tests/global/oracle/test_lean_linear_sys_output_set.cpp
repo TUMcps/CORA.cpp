@@ -2,20 +2,21 @@
 //
 // The oracle's outputSet is C R + D U + k; with no input (the input dimension 0) and no offset it
 // is C R, which CORA.cpp's output_set maps over every set of the reachable set.
-//
-// ORACLE: contDynamics/@linearSys/outputSet.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       13-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contDynamics/@linearSys/outputSet.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/global/oracle/linear_sys.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

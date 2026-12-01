@@ -11,10 +11,17 @@
 // the second step (polyGain). A pass that fails halves the step size. CORALean's
 // linReachPolyAdaptiveFloat, whose locals the structure Loop holds.
 //
-// Syntax:   PolyAdaptiveState next = priv_lin_reach_poly_adaptive(sys, U, alg, empty, t_final, st);
-// Inputs:   see the declarations in priv_poly_adaptive.h
-// Outputs:  next - the state after the step, its sets unreduced
+// Syntax:
+//           PolyAdaptiveState next = priv_lin_reach_poly_adaptive(sys, U, alg, empty, t_final, st);
+//
+// Inputs:
+//           see the declarations in priv_poly_adaptive.h
+//
+// Outputs:
+//           next - the state after the step, its sets unreduced
+//
 // See also: priv_lin_reach_poly_adaptive_pass.cpp, priv_tune_adaptive.cpp
+//
 // References:
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Reachability analysis of nonlinear systems with
 //        uncertain parameters using conservative linearization", CDC 2008.
@@ -24,20 +31,21 @@
 //        analysis of nonlinear systems", HSCC 2021.
 //    [4] M. Wetzlinger et al. "Adaptive reachability algorithms for nonlinear systems using
 //        abstraction error analysis", Nonlinear Analysis: Hybrid Systems, 2022.
-//
-// CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive_step.h"
 #include "cont_dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

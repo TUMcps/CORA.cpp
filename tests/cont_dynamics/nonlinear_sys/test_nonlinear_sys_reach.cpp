@@ -1,7 +1,13 @@
 // test_nonlinear_sys_reach - nonlinearSys reach: exact on a linear system, and simulations of the
 //
 // van der Pol oscillator, also forced by an input, stay inside the enclosures
-//
+
+// Authors:       Tobias Ladner, Claude Opus 5.5
+// Written:       02-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
 // CORA: contDynamics/@contDynamics/linReach.m
 // CORA: contDynamics/@contDynamics/reach.m
 // CORA: contDynamics/@nonlinearSys/nonlinearSys.m
@@ -10,11 +16,8 @@
 // PROPERTY: contDynamics/@contDynamics/linReach.m
 // PROPERTY: contDynamics/@nonlinearSys/initReach.m
 // PROPERTY: contDynamics/@nonlinearSys/post.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
-// Authors:       Tobias Ladner, Claude Opus 5.5
-// Written:       02-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/rng.h"
@@ -24,8 +27,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

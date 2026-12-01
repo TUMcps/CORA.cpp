@@ -16,24 +16,26 @@ entry's upper end (or at it, for an entry after it), an Equal if the two are the
 disjoint; else the node raises Undecided. The intervals are tight on small boxes (a cell of
 cctsdb_yolo's patch position, every input fixed but the cast ones) and loose on wide ones.
 
-Syntax:   bounds = OnnxIntervals.load("net.onnx")  or OnnxIntervals(network), loaded in float64
+Syntax:
+          bounds = OnnxIntervals.load("net.onnx")  or OnnxIntervals(network), loaded in float64
           lo_y, hi_y = bounds(lo, hi)              flat input box -> flat output enclosure
           proven = excludes(lo_y, hi_y, polytopes) no output of the enclosure in A y <= b
-See also: cora.onnx_network, cora.onnx_attack, cora.nn_verify, docs/nn_verification.md
 
-Authors:       Claude Opus 5.5
-Written:       29-November-2026
-Last update:   ---
-Reviewed:      ---
+See also: cora.onnx_network, cora.onnx_attack, cora.nn_verify, docs/nn_verification.md
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       29-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import math
 
 import numpy as np
 import torch
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Undecided(ArithmeticError):
     """An integer or Boolean value that the intervals do not decide (a Cast across an integer, an

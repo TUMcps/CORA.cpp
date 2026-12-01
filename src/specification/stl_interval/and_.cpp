@@ -1,22 +1,29 @@
 // and_ - the intersection of two time intervals
 //
-// Syntax:   StlInterval K = I.and_(J);
-// Inputs:   other - the other interval
-// Outputs:  K - the intersection
-// See also: stl_interval.h
+// Syntax:
+//           StlInterval K = I.and_(J);
 //
-// CORA: specification/@stlInterval/and_.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           other - the other interval
+//
+// Outputs:
+//           K - the intersection
+//
+// See also: stl_interval.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Florian Lercher
+// CORA: specification/@stlInterval/and_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/specification/stl_interval.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,10 +1,13 @@
 """test_banner - the CORA START and CORA END blocks of the Python examples
-
-Authors:       Claude Sonnet 5.5
-Written:       29-September-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       29-September-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import os
 import subprocess
 import sys
@@ -13,8 +16,6 @@ import unittest
 
 import cora
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Banner(unittest.TestCase):
     def test_an_example_prints_header_and_footer(self):

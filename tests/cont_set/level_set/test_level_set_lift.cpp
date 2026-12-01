@@ -1,19 +1,20 @@
 // test_level_set_lift - LevelSet lift: the set in more dimensions
-//
-// CORA: contSet/@levelSet/lift_.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@levelSet/lift_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "level_set_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

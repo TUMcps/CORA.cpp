@@ -4,24 +4,31 @@
 //
 // A class with its own product (a box) overrides it.
 //
-// Syntax:   R = S.times(factor);   R = S.times(2.0);
-// Inputs:   S - a set of dimension n
-//           factor - a number or a vector (..., n), one factor per coordinate
-// Outputs:  R - diag(factor) * S, in the class of S
-// See also: enlarge, linear_map, uminus
+// Syntax:
+//           R = S.times(factor);   R = S.times(2.0);
 //
-// CORA: contSet/@contSet/times.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           S - a set of dimension n
+//           factor - a number or a vector (..., n), one factor per coordinate
+//
+// Outputs:
+//           R - diag(factor) * S, in the class of S
+//
+// See also: enlarge, linear_map, uminus
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner
+// CORA: contSet/@contSet/times.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/set.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

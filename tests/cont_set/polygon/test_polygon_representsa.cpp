@@ -1,11 +1,14 @@
 // test_polygon_representsa - Polygon::representsa: the empty set and polygon
-//
-// CORA: contSet/@polygon/representsa_.m
-// CORA authors: Mark Wetzlinger, Tobias Ladner
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@polygon/representsa_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polygon_testing.h"
 
@@ -13,8 +16,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

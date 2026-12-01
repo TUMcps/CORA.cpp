@@ -1,21 +1,28 @@
 // priv_check_domain - raises CORA's out-of-domain error for a box beyond a function's domain
 //
-// Syntax:   priv_check_domain("acos", I, -1, 1);
-// Inputs:   name - the function, for the message
+// Syntax:
+//           priv_check_domain("acos", I, -1, 1);
+//
+// Inputs:
+//           name - the function, for the message
 //           I - the box (its empty members are not checked)
 //           low, high - the domain [low, high] (high may be +Inf)
-// Outputs:  -   (Error::out_of_domain if some bound lies outside, as CORA's NaN check does)
-// See also: acos, acosh
 //
-// CORA.cpp only: CORA's out-of-domain check of an interval function.
+// Outputs:
+//           -   (Error::out_of_domain if some bound lies outside, as CORA's NaN check does)
+//
+// See also: acos, acosh
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/interval/private/priv_check_domain.h"
+// CORA.cpp only: CORA's out-of-domain check of an interval function.
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/interval/private/priv_check_domain.h"
 
 namespace cora {
 

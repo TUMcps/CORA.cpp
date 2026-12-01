@@ -6,23 +6,28 @@ sets of the linear ARX model are computed there; the gradient of the size of the
 matrices of the model comes from autograd. Prints a note and returns without a CUDA device.
 --long uses many more runs.
 
-Syntax:   PYTHONPATH=build python examples/python/example_arx_identify_02_gpu.py [--long]
-Outputs:  where the data lives, the error of the fit, the size of the sets and its gradient, times
-See also: example_linear_arx_01
+Syntax:
+          PYTHONPATH=build python examples/python/example_arx_identify_02_gpu.py [--long]
 
-Authors:       Claude Opus 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          where the data lives, the error of the fit, the size of the sets and its gradient, times
+
+See also: example_linear_arx_01
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import time
 
 from cora import backend, LinearARX, Trajectory, Zonotope
 import torch
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--long", action="store_true", help="many more runs")

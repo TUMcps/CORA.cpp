@@ -1,25 +1,33 @@
 // priv_quad_map_problem - what is wrong with the matrices of a quadratic map
 //
-// Syntax:   std::string problem = priv_quad_map_problem(Q, n);
-// Inputs:   Q - the matrices of the outputs
+// Syntax:
+//           std::string problem = priv_quad_map_problem(Q, n);
+//
+// Inputs:
+//           Q - the matrices of the outputs
 //           n - dimension of the sets
-// Outputs:  problem - empty if Q is one or more (n, n) matrices, else what is wrong
+//
+// Outputs:
+//           problem - empty if Q is one or more (n, n) matrices, else what is wrong
+//
 // See also: Zonotope::quad_map, Interval::quad_map
+//
 // References:
 //    [1] M. Althoff, B. H. Krogh. "Avoiding geometric intersection operations in reachability
 //        analysis of hybrid systems", HSCC 2012.
-//
-// CORA: contSet/@zonotope/quadMap.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contSet/@zonotope/quadMap.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

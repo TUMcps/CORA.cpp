@@ -1,7 +1,7 @@
 # library - the target cora, built per folder of src/ so that the build reports each folder when done
 #
 # Included by CMakeLists.txt; lib_sources is its.
-#
+
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       01-October-2026
 # Last update:   18-November-2026

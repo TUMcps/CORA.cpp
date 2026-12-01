@@ -10,21 +10,27 @@
 // not decrease. The loader's shuffling is torch's sampler (seed it with torch::manual_seed).
 // train() is the convenience that builds all of this from tensors.
 //
-// Syntax:   auto loader =
-// torch::data::make_data_loader(dataset.map(torch::data::transforms::Stack<>()),
+// Syntax:
+//           auto loader =
+//           torch::data::make_data_loader(dataset.map(torch::data::transforms::Stack<>()),
 //                                                       torch::data::DataLoaderOptions(64));
 //           TrainHistory h = fit(model, *loss, *optimizer, *loader, nullptr, options, per_epoch);
-// See also: cora/nn/train/loss.h, cora/nn/train/module.h, cora/nn/train/optimizer.h
-// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
 //
-// CORA: nn/@neuralNetwork/train.m
-// CORA authors: Lukas Koller
+// See also: cora/nn/train/loss.h, cora/nn/train/module.h, cora/nn/train/optimizer.h
+//
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
 
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/train.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/backend/torch.h"
 #include "cora/nn/train/loss.h"
@@ -35,8 +41,6 @@
 #include <chrono>
 #include <set>
 #include <type_traits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

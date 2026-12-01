@@ -1,16 +1,22 @@
 // capsule_testing - what the tests of the capsule share: random capsules and brute-force references
 //
-// Syntax:   Capsule C = test::random_capsule(rng, n);   Tensor P = test::sample_points(C, rng, N);
+// Syntax:
+//           Capsule C = test::random_capsule(rng, n);   Tensor P = test::sample_points(C, rng, N);
 //           double d = test::axis_distance(C, p);
-// Sets:     the center and the generator are standard normal, the radius uniform in [0.2, 1]
-// See also: testing.h
 //
+// Sets:
+//           the center and the generator are standard normal, the radius uniform in [0.2, 1]
+//
+// See also: testing.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/empty_set/empty_set.h"
@@ -19,8 +25,6 @@
 #include "testing.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

@@ -1,13 +1,16 @@
 // test_linear_sys_simulate_random - linear_sys simulate_random: seeded trajectories from any
 //
 // initial set
-//
-// CORA: contDynamics/@contDynamics/simulateRandom.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@contDynamics/simulateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_testing.h"
 #include "cora/global/rng.h"
@@ -17,8 +20,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using namespace test::lin;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

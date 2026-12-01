@@ -14,22 +14,26 @@
 // equals CORA's models/Cora/heat3D/heat50.mat (860 000 entries, the same product A x for a test
 // vector; heat3d_data.py is the same construction).
 //
-// Syntax:   build/core/benchmarks/benchmark_linear_reach_arch23_heat3d [HEAT03|HEAT04]
-// Outputs:  the line 'Heat3D,HEAT03,result,time', as the MATLAB script; the maximum on stderr
-// See also: benchmark_data.h, benchmark_linear_verify_fast_arch23_heat3d.cpp
+// Syntax:
+//           build/core/benchmarks/benchmark_linear_reach_arch23_heat3d [HEAT03|HEAT04]
 //
+// Outputs:
+//           the line 'Heat3D,HEAT03,result,time', as the MATLAB script; the maximum on stderr
+//
+// See also: benchmark_data.h, benchmark_linear_verify_fast_arch23_heat3d.cpp
+
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       09-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_data.h"
 
 #include <cmath>
 #include <cstdlib>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

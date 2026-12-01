@@ -7,36 +7,46 @@
 // result can miss points of the intersection; the corrected shapes are used (docs/cora-
 // differences.md).
 //
-// Syntax:   auto [E2, sigma_sq] = E.intersect_strip(C, phi, y, sigma_sq_prev);
+// Syntax:
+//           auto [E2, sigma_sq] = E.intersect_strip(C, phi, y, sigma_sq_prev);
 //           auto [E2, sigma_sq] = E.intersect_strip(C, sys, y, sigma_sq_prev);
-// Inputs:   C - the strip's matrix (m, n)
+//
+// Inputs:
+//           C - the strip's matrix (m, n)
 //           y - its center (m)
 //           phi - the half-width of the strip ||C x - y|| <= phi (Gollamudi 1996)
 //           sys - the measurement model with V and bar_V (m, m) (Liu 2016), instead of phi
 //           sigma_sq_prev - the level of the previous update (default 0)
-// Outputs:  E2 - the ellipsoid of the combination (1 - lambda) E + lambda strip
+//
+// Outputs:
+//           E2 - the ellipsoid of the combination (1 - lambda) E + lambda strip
 //           sigma_sq - the level to which E2 is scaled
-// Gradients: not differentiable (the weight and the level are host numbers)
+//
+// Gradients:
+//           not differentiable (the weight and the level are host numbers)
+//
 // See also: Zonotope::intersect_strip, ConZonotope::intersect_strip
+//
 // References:
 //    [1] Y. Liu, Y. Zhao, F. Wu. "Ellipsoidal state-bounding-based set-membership estimation for
 //        linear system with unknown-but-bounded disturbances", IET Control Theory & Applications
 //        10(4), 2016, pp. 431-442.
-//
-// CORA: contSet/@ellipsoid/intersectStrip.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@ellipsoid/intersectStrip.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

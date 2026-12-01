@@ -3,13 +3,14 @@
 written in Python: center, dim, is_bounded, is_full_dim, reduce, linear_map, enlarge, minus,
 mink_diff, isequal, eq, ne, decompose, project_high_dim, project_on_hyperplane,
 generate_random, lift, norm, enclose and the unchecked and_, contains_ and isIntersecting_ forms.
-
-CORA authors: Tobias Ladner, Mark Wetzlinger, Niklas Kochdumper
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-Written:       03-November-2026
-Last update:   11-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+# Written:       03-November-2026
+# Last update:   11-November-2026
+# Reviewed:      ---
+
+# CORA authors: Tobias Ladner, Mark Wetzlinger, Niklas Kochdumper
 # CORA: contSet/@contSet/center.m
 # CORA: contSet/@contSet/dim.m
 # CORA: contSet/@contSet/isBounded.m
@@ -47,13 +48,13 @@ Reviewed:      ---
 # CORA: contSet/@contSet/norm_.m
 # CORA: contSet/@contSet/enclose.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Generic(unittest.TestCase):
     def setUp(self):

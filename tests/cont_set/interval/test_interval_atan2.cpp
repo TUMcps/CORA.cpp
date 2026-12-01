@@ -1,12 +1,15 @@
 // test_interval_atan2 - interval atan2: the hull of the four-quadrant arctangent at the corners
-//
-// CORA: contSet/@interval/atan2.m
-// PROPERTY: contSet/@interval/atan2.m
-// CORA authors: Sebastian Mair
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Sebastian Mair
+// CORA: contSet/@interval/atan2.m
+// PROPERTY: contSet/@interval/atan2.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/rng.h"
@@ -19,8 +22,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

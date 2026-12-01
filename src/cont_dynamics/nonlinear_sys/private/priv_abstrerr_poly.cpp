@@ -8,27 +8,35 @@
 // sum is reduced to intermediate_order; the bound is the largest |x| of its box plus that of the
 // static error. The state box is joined with x*, as CORALean's repair of CORA's Hessian region.
 //
-// Syntax:   PolyAbstractionError e = priv_abstrerr_poly(sys, Rall, Rdiff, lin, U0, stat, alg);
-// Inputs:   Rall, Rdiff - polynomial zonotopes relative to lin.x_star
+// Syntax:
+//           PolyAbstractionError e = priv_abstrerr_poly(sys, Rall, Rdiff, lin, U0, stat, alg);
+//
+// Inputs:
+//           Rall, Rdiff - polynomial zonotopes relative to lin.x_star
 //           U0 - the centered input set
 //           stat - the static error
 //           alg - error_order and intermediate_order
-// Outputs:  e - the bound (n, 1) and the zonotope of the dynamic error
+//
+// Outputs:
+//           e - the bound (n, 1) and the zonotope of the dynamic error
+//
 // See also: priv_poly_reach, priv_precomp_stat_error, priv_abstrerr_lin
+//
 // References:
 //    [1] M. Althoff. "Reachability analysis of nonlinear systems using conservative
 //        polynomialization and non-convex sets", HSCC 2013.
-//
-// CORA: contDynamics/@contDynamics/private/priv_abstrerr_poly.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/nonlinear_sys/private/priv.h"
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contDynamics/@contDynamics/private/priv_abstrerr_poly.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/nonlinear_sys/private/priv.h"
 
 namespace cora {
 

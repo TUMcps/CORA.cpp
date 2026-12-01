@@ -5,26 +5,35 @@
 // predicates are CORALean's, bit for bit at nearest; the Boolean operations, the area and the
 // centroid clip the pieces exactly. Immutable, not a batch; holes are not supported yet.
 //
-// Syntax:     Polygon pgon(V);   Polygon pgon({P1, P2});   Polygon pgon = Polygon::from(Z);
-// Operations: constructor (polygon.cpp), empty, from, pieces, center, interval, vertices,
-//             support_function, linear_map, times, plus, minus, unite, intersect,
-//             set_difference, linear_combination, convex_hull, polytope, project, contains,
-//             is_intersecting, isequal, is_bounded, is_convex, is_full_dim, representsa, volume,
-//             triangulation, split_into_convex_sets, rand_point, display (one file each)
-// Not ported: holes (not supported yet: a region inside another is refused), compact,
-//             removeCollinearPoints, minkDiff, quadMap, hausdorffDist, enclosePoints,
-//             expandBoundaries, generateRandom
-// See also:   cora/cont_set/polytope/polytope.h, cora/cont_set/cont_set.h
+// Syntax:
+//           Polygon pgon(V);   Polygon pgon({P1, P2});   Polygon pgon = Polygon::from(Z);
 //
-// CORA: contSet/@polygon/polygon.m
-// CORA: contSet/@polygon/dim.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+// Operations:
+//           constructor (polygon.cpp), empty, from, pieces, center, interval, vertices,
+//           support_function, linear_map, times, plus, minus, unite, intersect,
+//           set_difference, linear_combination, convex_hull, polytope, project, contains,
+//           is_intersecting, isequal, is_bounded, is_convex, is_full_dim, representsa, volume,
+//           triangulation, split_into_convex_sets, rand_point, display (one file each)
+//
+// Not ported:
+//           holes (not supported yet: a region inside another is refused), compact,
+//           removeCollinearPoints, minkDiff, quadMap, hausdorffDist, enclosePoints,
+//           expandBoundaries, generateRandom
+//
+// See also: cora/cont_set/polytope/polytope.h, cora/cont_set/cont_set.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@polygon/polygon.m
+// CORA: contSet/@polygon/dim.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
@@ -33,8 +42,6 @@
 
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 
@@ -148,7 +155,7 @@ class Polygon : public ContSet {
 };
 
 /// M * pgon, the image under the matrix M (2, 2).
-inline Set operator*(const Tensor &M, const Polygon &P) { return P.linear_map(M); }
+Set operator*(const Tensor &M, const Polygon &P);
 
 } // namespace cora
 

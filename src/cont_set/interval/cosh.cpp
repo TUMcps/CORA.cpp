@@ -2,21 +2,28 @@
 //
 // Else [1, cosh(max(|inf|, |sup|))].
 //
-// Syntax:   Interval R = I.cosh();
-// Inputs:   -
-// Outputs:  R - [cosh(sup), cosh(inf)] if sup <= 0, [cosh(inf), cosh(sup)] if inf >= 0
-// See also: cos, exp
+// Syntax:
+//           Interval R = I.cosh();
 //
-// CORA: contSet/@interval/cosh.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           R - [cosh(sup), cosh(inf)] if sup <= 0, [cosh(inf), cosh(sup)] if inf >= 0
+//
+// See also: cos, exp
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/cosh.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
 
 namespace cora {
 

@@ -4,14 +4,17 @@
 // matrices is a point of the result when each independent generator of a product pair takes the
 // product of the coefficients of its pair (the dependent generators are exact).
 // Bit for bit against CORALean: tests/global/oracle/test_lean_poly_zonotope_maps.cpp.
-//
-// CORA: contSet/@polyZonotope/matMap.m
-// PROPERTY: contSet/@polyZonotope/matMap.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contSet/@polyZonotope/matMap.m
+// PROPERTY: contSet/@polyZonotope/matMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
@@ -19,8 +22,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -2,25 +2,32 @@
 //
 // The class's support_function_impl is CORA's supportFunc_.
 //
-// Syntax:   val = S.support_function(d);
-// Inputs:   d - direction (..., n) of the dimension n of S
-// Outputs:  val - max_{x in S} d'x, (...)
-// See also: interval, Zonotope::support_function_impl
+// Syntax:
+//           val = S.support_function(d);
 //
-// CORA: contSet/@contSet/supportFunc.m
-// CORA: contSet/@contSet/supportFunc_.m
-// CORA authors: Mark Wetzlinger, Tobias Ladner
+// Inputs:
+//           d - direction (..., n) of the dimension n of S
+//
+// Outputs:
+//           val - max_{x in S} d'x, (...)
+//
+// See also: interval, Zonotope::support_function_impl
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@contSet/supportFunc.m
+// CORA: contSet/@contSet/supportFunc_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/set.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

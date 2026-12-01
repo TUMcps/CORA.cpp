@@ -1,11 +1,15 @@
 // zono_bundle_gradients - what the torch tests of the zonotope bundle share
 //
-// Syntax:   gradcheck("cart_prod", [](const Inputs &x) { return test::parts(bundle(x, 0,
-// 2).cart_prod(bundle(x, 4, 2))); },
+// Syntax:
+//           gradcheck("cart_prod", [](const Inputs &x) { return test::parts(bundle(x, 0,
+//           2).cart_prod(bundle(x, 4, 2))); },
 //                     test::random_bundle_parts(2, 2, 3));
-// Sets:     two inputs (c, G) per member; parts are the center and generators of every member
-// See also: cont_set/zonotope/zonotope_gradients.h
 //
+// Sets:
+//           two inputs (c, G) per member; parts are the center and generators of every member
+//
+// See also: cont_set/zonotope/zonotope_gradients.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
@@ -13,10 +17,10 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/zonotope_gradients.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

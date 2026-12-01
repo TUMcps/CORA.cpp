@@ -1,20 +1,23 @@
 // priv_trace - a sampled trace of states read against the variables of a formula
 //
-// Syntax:   StlTrace tr = priv_trace(phi, x, t, "robustness");
-// See also: priv_trace.h
+// Syntax:
+//           StlTrace tr = priv_trace(phi, x, t, "robustness");
 //
-// CORA.cpp only: CORA reads the columns of x through contains(vars, name)
+// See also: priv_trace.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: CORA reads the columns of x through contains(vars, name)
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "specification/stl/private/priv_trace.h"
 
 #include <algorithm>
 #include <map>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -3,11 +3,15 @@
 // Solves  min f'x  s.t.  Aineq x <= bineq,  Aeq x = beq,  lb <= x <= ub  for the small programs
 // of set computations (a few hundred variables); the matrices are row-major on the host.
 //
-// Syntax:     LinProgResult r = linprog(lp);
-//             std::vector<LinProgResult> rs = linprog_costs(lp, {f1, f2});
-// Operations: linprog, linprog_costs (linprog.cpp)
-// See also:   contDynamics/linear_sys/private/priv_verify_ra_zonotope.cpp
+// Syntax:
+//           LinProgResult r = linprog(lp);
+//           std::vector<LinProgResult> rs = linprog_costs(lp, {f1, f2});
 //
+// Operations:
+//           linprog, linprog_costs (linprog.cpp)
+//
+// See also: contDynamics/linear_sys/private/priv_verify_ra_zonotope.cpp
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
@@ -15,10 +19,10 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include <limits>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

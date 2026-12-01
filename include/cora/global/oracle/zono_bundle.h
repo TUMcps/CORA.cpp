@@ -1,15 +1,23 @@
 // zono_bundle - lean::ZonoBundle, a zonotope bundle of exact values, computed by CORALean
 //
-// Syntax:   lean::ZonoBundle bundle(cora_bundle);   lean::ZonoBundle r = bundle.intersect(other);
-// r.nominal(); Operations: one method per `zonoBundle.*` op of the oracle, named as CORA.cpp names
-// CORA's (`and`
-//             is intersect, `cartProd` cart_prod); the ops of CORA's methods that CORA.cpp ports
-// Parts:      the oracle's bundle is a list of lean zonotopes, each with its own error box (at
-//             dtype nearest they are empty); interval() is the box the oracle proves to enclose it
-// Crossing:   nominal() returns the nominal parts of the members as a cora::ZonoBundle, exactly or
-//             throws
-// See also:   lean/zonotope.h, lean/con_zonotope.h, lean/request.h, zono_bundle/zono_bundle.h
+// Syntax:
+//           lean::ZonoBundle bundle(cora_bundle);   lean::ZonoBundle r = bundle.intersect(other);
+//           r.nominal();
 //
+// Operations:
+//           one method per `zonoBundle.*` op of the oracle, named as CORA.cpp names CORA's (`and`
+//             is intersect, `cartProd` cart_prod); the ops of CORA's methods that CORA.cpp ports
+//
+// Parts:
+//           the oracle's bundle is a list of lean zonotopes, each with its own error box (at
+//           dtype nearest they are empty); interval() is the box the oracle proves to enclose it
+//
+// Crossing:
+//           nominal() returns the nominal parts of the members as a cora::ZonoBundle, exactly or
+//           throws
+//
+// See also: lean/zonotope.h, lean/con_zonotope.h, lean/request.h, zono_bundle/zono_bundle.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   21-November-2026
@@ -17,13 +25,13 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/global/oracle/con_zonotope.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/tensor.h"
 #include "cora/global/oracle/zonotope.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

@@ -1,10 +1,13 @@
 // test_capsule_stack - Capsule::stack: a batch of capsules, with its empty members
-//
-// CORA.cpp only: batching, MATLAB CORA has no batch of sets
+
 // Authors:       Claude Opus 5.5
 // Written:       20-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: batching, MATLAB CORA has no batch of sets
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "capsule_testing.h"
 
@@ -12,8 +15,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

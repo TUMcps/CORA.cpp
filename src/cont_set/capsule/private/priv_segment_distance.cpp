@@ -5,24 +5,31 @@
 // the four edges, where one parameter is fixed and the other is the clipped minimizer. Every
 // candidate is clipped into the box, so each is a pair of points on the segments.
 //
-// Syntax:   Tensor dist = priv_segment_distance(c1, g1, c2, g2);
-// Inputs:   c1, g1, c2, g2 - the centers and generators (..., n, 1)
-// Outputs:  dist - (..., 1, 1): min |c1 + g1 x1 - c2 - g2 x2| over x1, x2 in [-1, 1]
-// See also: priv_axis_distance, Capsule::is_intersecting
+// Syntax:
+//           Tensor dist = priv_segment_distance(c1, g1, c2, g2);
 //
-// CORA: contSet/@capsule/isIntersecting_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           c1, g1, c2, g2 - the centers and generators (..., n, 1)
+//
+// Outputs:
+//           dist - (..., 1, 1): min |c1 + g1 x1 - c2 - g2 x2| over x1, x2 in [-1, 1]
+//
+// See also: priv_axis_distance, Capsule::is_intersecting
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@capsule/isIntersecting_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/capsule/private/priv.h"
 
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

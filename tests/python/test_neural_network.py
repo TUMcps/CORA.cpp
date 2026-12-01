@@ -1,11 +1,12 @@
 """test_neural_network - NeuralNetwork in Python: points, the zonotope enclosure and its gradients.
-
-CORA authors: Tobias Ladner, Lukas Koller
-Authors:       Tobias Ladner, Claude Opus 5.5
-Written:       02-November-2026
-Last update:   30-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner, Claude Opus 5.5
+# Written:       02-November-2026
+# Last update:   30-November-2026
+# Reviewed:      ---
+
+# CORA authors: Tobias Ladner, Lukas Koller
 # CORA: nn/@neuralNetwork/evaluate.m
 # CORA: nn/@neuralNetwork/evaluate_.m
 # CORA: nn/layers/nonlinear/nnReLULayer.m
@@ -16,6 +17,8 @@ Reviewed:      ---
 # CORA: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotope.m
 # CORA: nn/@neuralNetwork/neuralNetwork.m
 # CORA: nn/@neuralNetwork/calcSensitivity.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
@@ -31,7 +34,6 @@ import cora
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
     raise unittest.SkipTest("needs a build with torch")
 
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Evaluate(unittest.TestCase):
     def test_points_agree_with_torch(self):

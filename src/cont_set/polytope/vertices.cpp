@@ -4,24 +4,31 @@
 // counter-clockwise order, space in no order. Unbounded sets have no vertex list
 // (Error::special_error); the empty set none. Not a batch.
 //
-// Syntax:   std::vector<Outline> V = P.vertices();   auto V = P.vertices_3d();
-// Inputs:   -
-// Outputs:  V - the corners of the plane figure, or the points of the solid
-// See also: Polytope::constraints, Polytope::is_bounded
+// Syntax:
+//           std::vector<Outline> V = P.vertices();   auto V = P.vertices_3d();
 //
-// CORA: contSet/@polytope/vertices_.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger, Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           V - the corners of the plane figure, or the points of the solid
+//
+// See also: Polytope::constraints, Polytope::is_bounded
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Viktor Kotsev, Mark Wetzlinger, Matthias Althoff
+// CORA: contSet/@polytope/vertices_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/polytope/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

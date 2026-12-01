@@ -3,20 +3,27 @@
 // reach runs them once when it checks its input; an algorithm registered from Python runs the
 // same, so a prototype gets the messages of the built-in algorithms.
 //
-// Syntax:   sys.validate(problem);
-// Inputs:   problem - initial_set, input_set (none, or a zonotope of the columns of B), t_final
-// Outputs:  -  (an Error if the problem does not fit the system)
-// See also: reach
+// Syntax:
+//           sys.validate(problem);
 //
-// CORA.cpp only: MATLAB CORA checks params inside each reach (validateOptions).
+// Inputs:
+//           problem - initial_set, input_set (none, or a zonotope of the columns of B), t_final
+//
+// Outputs:
+//           -  (an Error if the problem does not fit the system)
+//
+// See also: reach
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+// CORA.cpp only: MATLAB CORA checks params inside each reach (validateOptions).
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
 
 namespace cora {
 

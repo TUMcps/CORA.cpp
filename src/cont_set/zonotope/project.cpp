@@ -1,22 +1,29 @@
 // project - the projection of a zonotope onto some dimensions, as CORA's zonotope.project
 //
-// Syntax:   Zp = Z.project(dims);
-// Inputs:   dims - the dimensions to keep (0-based), in the order they should appear
-// Outputs:  Zp - the zonotope {P x : x in Z}, exact: the selected rows of c and G
-// See also: vertices, Interval::project
+// Syntax:
+//           Zp = Z.project(dims);
 //
-// CORA: contSet/@zonotope/project.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           dims - the dimensions to keep (0-based), in the order they should appear
+//
+// Outputs:
+//           Zp - the zonotope {P x : x in Z}, exact: the selected rows of c and G
+//
+// See also: vertices, Interval::project
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/project.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/zonotope/zonotope.h"
 
 #include "global/select.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

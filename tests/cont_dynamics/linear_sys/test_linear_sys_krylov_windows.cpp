@@ -6,20 +6,21 @@
 // bound of the true e^{tA} v (the matrix exponential), the windows add up to the horizon, and a
 // tolerance that no window can meet is refused. A stable non-normal matrix with a large Gershgorin
 // bound carries the error in a certified Lyapunov weight instead.
-//
-// CORA.cpp only: CORA has no restart; its single subspace runs to the final time.
+
 // Authors:       Claude Sonnet 5.5
 // Written:       12-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: CORA has no restart; its single subspace runs to the final time.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
 #include "testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

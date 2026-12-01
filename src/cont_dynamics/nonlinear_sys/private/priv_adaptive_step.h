@@ -11,11 +11,18 @@
 // the state, the pass and the Tune (the constants, the pass, the orders, and what happens after a
 // step), which the template takes.
 //
-// Syntax:   State next = priv_adaptive_step<State, Pass>(tune, state);
-// Inputs:   tune - the constants of the algorithm and its pass, orders and tensor order
+// Syntax:
+//           State next = priv_adaptive_step<State, Pass>(tune, state);
+//
+// Inputs:
+//           tune - the constants of the algorithm and its pass, orders and tensor order
 //           state - the state before the step
-// Outputs:  next - the state after the step, its sets unreduced
+//
+// Outputs:
+//           next - the state after the step, its sets unreduced
+//
 // See also: priv_lin_reach_adaptive.cpp, priv_lin_reach_poly_adaptive.cpp
+//
 // References:
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Reachability analysis of nonlinear systems with
 //        uncertain parameters using conservative linearization", CDC 2008.
@@ -25,22 +32,23 @@
 //        analysis of nonlinear systems", HSCC 2021.
 //    [4] M. Wetzlinger et al. "Adaptive reachability algorithms for nonlinear systems using
 //        abstraction error analysis", Nonlinear Analysis: Hybrid Systems, 2022.
-//
-// CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   16-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

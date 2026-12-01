@@ -3,21 +3,22 @@
 // Random runs of CORA's example from the initial window under inputs from U (extreme points, fixed
 // seed) lie in the output sets; with a linear equation the sets hold the exact ones of the linear
 // ARX model; wrong problems are refused, and the checks off do not change the sets.
-//
-// CORA: contDynamics/@nonlinearARX/reach.m
-// PROPERTY: contDynamics/@nonlinearARX/reach.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@nonlinearARX/reach.m
+// PROPERTY: contDynamics/@nonlinearARX/reach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_arx/arx_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

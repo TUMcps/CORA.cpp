@@ -1,14 +1,17 @@
 // test_mat_exp_expm_different_algorithms - Interval expm_different_algorithms: by
 //
 // style
-//
-// CORA: matrixSet/@intervalMatrix/expmDifferentAlgorithms.m
-// PROPERTY: matrixSet/@intervalMatrix/expmDifferentAlgorithms.m
-// CORA authors: Ivan Brkan
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Ivan Brkan
+// CORA: matrixSet/@intervalMatrix/expmDifferentAlgorithms.m
+// PROPERTY: matrixSet/@intervalMatrix/expmDifferentAlgorithms.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/interval_matrix_testing.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
@@ -16,8 +19,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

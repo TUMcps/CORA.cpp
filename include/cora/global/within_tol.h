@@ -4,26 +4,33 @@
 // |a - b| <= tol, or |a - b| <= tol * min(|a|, |b|), or both are the same infinity. Opposite
 // infinities and NaN never agree.
 //
-// Syntax:   bool same = within_tol(a, b);   within_tol(a, b, 1e-12);
+// Syntax:
+//           bool same = within_tol(a, b);   within_tol(a, b, 1e-12);
 //           Tensor same = within_tol(A, B);   (elementwise, broadcast; 1 where they agree, else 0)
-// Inputs:   a, b - numbers, or tensors of one dtype
-//           tol - nonnegative, default: tolerance.h
-// Outputs:  same - whether (where) a and b agree up to tol
-// See also: global/tolerance.h, cont_set/interval/interval.h (contains)
 //
-// CORA: global/functions/matlab/validate/check/withinTol.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           a, b - numbers, or tensors of one dtype
+//           tol - nonnegative, default: tolerance.h
+//
+// Outputs:
+//           same - whether (where) a and b agree up to tol
+//
+// See also: global/tolerance.h, cont_set/interval/interval.h (contains)
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   03-November-2026
 // Reviewed:      ---
 
+// CORA authors: Victor Gassmann
+// CORA: global/functions/matlab/validate/check/withinTol.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tolerance.h"
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

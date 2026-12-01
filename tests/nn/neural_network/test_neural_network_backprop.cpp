@@ -3,15 +3,18 @@
 // backprop is the chain rule (the Jacobian of sensitivity times the gradient), the interval version
 // is the same on a point box and exact through an affine layer, and propagate_bounds carries
 // bounds to the next activation layer.
-//
-// CORA: nn/@neuralNetwork/backprop.m
-// CORA: nn/@neuralNetwork/backpropIntervalBatch.m
-// CORA: nn/@neuralNetwork/propagateBounds.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/@neuralNetwork/backprop.m
+// CORA: nn/@neuralNetwork/backpropIntervalBatch.m
+// CORA: nn/@neuralNetwork/propagateBounds.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "testing.h"
@@ -22,8 +25,6 @@
 using namespace cora;
 using test::check;
 using Layer = NeuralNetwork::Layer;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,20 +1,27 @@
 // vertices_3d - the vertices of the empty set in space, as CORA's emptySet.vertices_
 //
-// Syntax:   V = E.vertices_3d();
-// Inputs:   -
-// Outputs:  V - no list of points: the set has no vertex
-// See also: vertices, Interval::vertices_3d
+// Syntax:
+//           V = E.vertices_3d();
 //
-// CORA: contSet/@emptySet/vertices_.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           -
+//
+// Outputs:
+//           V - no list of points: the set has no vertex
+//
+// See also: vertices, Interval::vertices_3d
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/empty_set/empty_set.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@emptySet/vertices_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/empty_set/empty_set.h"
 
 namespace cora {
 

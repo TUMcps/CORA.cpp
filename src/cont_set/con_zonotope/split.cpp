@@ -5,22 +5,29 @@
 // coordinate. They cover the set and are exact up to the linear programs of the box. An empty set
 // is Error::empty_set. Not a batch.
 //
-// Syntax:   [cZ1, cZ2] = cz.split(N);   pieces = cz.split();
-// Inputs:   N - a coordinate (0-based) of the box around the set
-// Outputs:  pieces - the two pieces at the center of coordinate N (lower half first)
-// See also: interval, intersect, Zonotope::split
+// Syntax:
+//           [cZ1, cZ2] = cz.split(N);   pieces = cz.split();
 //
-// CORA: contSet/@conZonotope/split.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           N - a coordinate (0-based) of the box around the set
+//
+// Outputs:
+//           pieces - the two pieces at the center of coordinate N (lower half first)
+//
+// See also: interval, intersect, Zonotope::split
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
 
-#include "cont_set/con_zonotope/private/priv.h"
-#include "cont_set/cont_set/private/priv_coordinate.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/split.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_zonotope/private/priv.h"
+#include "cont_set/cont_set/private/priv_coordinate.h"
 
 namespace cora {
 

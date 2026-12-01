@@ -1,22 +1,29 @@
 // replace - a zonotope bundle with one member replaced, as CORA's zonoBundle.replace
 //
-// Syntax:   ZonoBundle R = bundle.replace(index, Z);
-// Inputs:   index - the member to replace (0-based)
-//           Z - the new member, of the dimension and batch shape of the bundle
-// Outputs:  R - the bundle with member `index` replaced by Z
-// See also: ZonoBundle::ZonoBundle
+// Syntax:
+//           ZonoBundle R = bundle.replace(index, Z);
 //
-// CORA: contSet/@zonoBundle/replace.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           index - the member to replace (0-based)
+//           Z - the new member, of the dimension and batch shape of the bundle
+//
+// Outputs:
+//           R - the bundle with member `index` replaced by Z
+//
+// See also: ZonoBundle::ZonoBundle
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zono_bundle/private/priv.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/replace.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zono_bundle/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

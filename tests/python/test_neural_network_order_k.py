@@ -5,26 +5,27 @@ powers of its set. The tests check a hand-computed case, that order 1 through th
 path is the vectorised line, that the sets contain the outputs of sampled points for every
 poly_method, that a limit on the generators keeps the enclosure, and that refine raises the orders
 its heuristic names.
-
-CORA authors: Tobias Ladner, Niklas Kochdumper
-Authors:       Claude Sonnet 5.5
-Written:       13-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       13-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Tobias Ladner, Niklas Kochdumper
 # CORA: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotopeNeuron.m
 # CORA: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
 # CORA: nn/layers/nonlinear/@nnActivationLayer/nnActivationLayer.m
 # CORA: nn/@neuralNetwork/refine.m
 # CORA: nn/@neuralNetwork/getRefinableLayers.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class OrderK(unittest.TestCase):
     def test_a_relu_of_order_2_is_the_hand_computed_polynomial(self):

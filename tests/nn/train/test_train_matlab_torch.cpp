@@ -7,15 +7,18 @@
 // precision (CORA trains in single precision; so does this test). Set-based training with
 // exact_backprop false is CORA's held lines: the custom pass reproduces it, autograd (always exact)
 // is CORA's exact_backprop = true.
-//
-// CORA: nn/@neuralNetwork/train.m
-// CORA: nn/@neuralNetwork/backpropZonotopeBatch.m
-// CORA: nn/@neuralNetwork/backpropIntervalBatch.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/train.m
+// CORA: nn/@neuralNetwork/backpropZonotopeBatch.m
+// CORA: nn/@neuralNetwork/backpropIntervalBatch.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "matlab_train_reference.h"
 #include "train_testing.h"
@@ -26,8 +29,6 @@ using namespace cora;
 using test::check;
 namespace tt = train_test;
 namespace ref = matlab_train_reference;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -4,17 +4,19 @@
 // separating row; CORA.cpp decides exactly (a linear program in the polytope). So the answers are
 // not bit-exact: whenever the oracle proves the set clear, CORA.cpp must say clear too.
 //
-// CORA: specification/@specification/check.m
-// PROPERTY: specification/@specification/check.m
-//
 // Property: what the oracle proves disjoint from a polytope of 2 or 3 rows is disjoint (the
 // operands come from oracle::run, Random(7))
-//
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: specification/@specification/check.m
+// PROPERTY: specification/@specification/check.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/oracle/specification.h"
@@ -24,8 +26,6 @@
 using namespace cora;
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

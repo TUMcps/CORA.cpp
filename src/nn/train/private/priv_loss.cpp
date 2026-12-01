@@ -1,20 +1,24 @@
 // priv_loss - the loss of the options of a method
 //
-// Syntax:   std::unique_ptr<Loss> loss = make_loss(GowalOptions{});
-// See also: cora/nn/train/loss.h
-// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+// Syntax:
+//           std::unique_ptr<Loss> loss = make_loss(GowalOptions{});
 //
-// CORA: nn/@neuralNetwork/train.m
-// CORA authors: Lukas Koller
+// See also: cora/nn/train/loss.h
+//
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/nn/train/loss.h"
-#include "nn/train/private/priv_losses.h"
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/train.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/nn/train/loss.h"
+#include "nn/train/private/priv_losses.h"
 
 namespace cora {
 

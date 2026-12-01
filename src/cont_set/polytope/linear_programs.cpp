@@ -4,20 +4,29 @@
 // constrained zonotope to CORAlinprog; the rows are the halfspaces of the polytope. Without
 // variables the programs read 0 <= b and 0 = be and are decided up to the simplex tolerance.
 //
-// Syntax:   auto lp = P.linear_programs(lb, ub);   bool empty = lp.is_empty();
+// Syntax:
+//           auto lp = P.linear_programs(lb, ub);   bool empty = lp.is_empty();
 //           auto r = lp.range(f);   auto best = lp.maximum(f);   auto [lo, hi] = lp.bounds();
 //           auto x = lp.chebyshev_center();
-// Inputs:   P - a single polytope
+//
+// Inputs:
+//           P - a single polytope
 //           lb, ub - the box (n values each)
 //           f - a cost (n values)
-// Outputs:  R - emptiness, the range or maximum of f'x, the coordinate ranges, or the center
-// See also: ConZonotope, linprog
 //
-// CORA.cpp only: CORA's conZonotope calls CORAlinprog with its factor box inline
+// Outputs:
+//           R - emptiness, the range or maximum of f'x, the coordinate ranges, or the center
+//
+// See also: ConZonotope, linprog
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: CORA's conZonotope calls CORAlinprog with its factor box inline
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
 #include "cora/global/linprog.h"
@@ -26,8 +35,6 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

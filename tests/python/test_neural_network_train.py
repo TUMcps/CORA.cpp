@@ -1,10 +1,13 @@
 """test_neural_network_train - a loss over the output set of a network updates its weights
-
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 
@@ -20,7 +23,6 @@ import cora
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
     raise unittest.SkipTest("needs a build with torch")
 
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class SetBasedTraining(unittest.TestCase):
     def test_one_step_on_the_set_loss_updates_every_weight(self):

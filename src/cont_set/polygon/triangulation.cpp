@@ -3,22 +3,29 @@
 // The pieces made disjoint, each part cut into the fan of its first vertex. CORALean's
 // triangulation is every vertex triple of every piece, a cover with overlaps.
 //
-// Syntax:   std::vector<Polytope> T = pgon.triangulation();
-// Inputs:   -
-// Outputs:  T - vertex polytopes (3, 2), counter-clockwise
-// See also: split_into_convex_sets, volume
+// Syntax:
+//           std::vector<Polytope> T = pgon.triangulation();
 //
-// CORA: contSet/@polygon/triangulation.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           T - vertex polytopes (3, 2), counter-clockwise
+//
+// See also: split_into_convex_sets, volume
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polygon/private/priv.h"
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polygon/triangulation.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polygon/private/priv.h"
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

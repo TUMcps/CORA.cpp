@@ -9,25 +9,32 @@
 // Error::not_supported, as in CORA, and so is "polygon", for which CORA has no case. The
 // converted set (CORA's second output) is not returned. Not a batch.
 //
-// Syntax:   bool res = cz.representsa(type);   bool res = cz.representsa(type, tol);
-// Inputs:   type - CORA's name of a set type ("origin", "point", "interval", "zonotope", ...)
-//           tol - what counts as zero (as for a zonotope); default: the repository tolerance
-// Outputs:  res - whether the set is exactly such a set
-// See also: is_full_dim, Zonotope::representsa
+// Syntax:
+//           bool res = cz.representsa(type);   bool res = cz.representsa(type, tol);
 //
-// CORA: contSet/@conZonotope/representsa_.m
-// CORA: contSet/@contSet/representsa.m
-// CORA authors: Mark Wetzlinger, Niklas Kochdumper
+// Inputs:
+//           type - CORA's name of a set type ("origin", "point", "interval", "zonotope", ...)
+//           tol - what counts as zero (as for a zonotope); default: the repository tolerance
+//
+// Outputs:
+//           res - whether the set is exactly such a set
+//
+// See also: is_full_dim, Zonotope::representsa
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger, Niklas Kochdumper
+// CORA: contSet/@conZonotope/representsa_.m
+// CORA: contSet/@contSet/representsa.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/cont_set/private/priv_set_type.h"
 #include "cora/global/tensor/tolerance.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

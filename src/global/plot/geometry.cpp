@@ -1,15 +1,24 @@
 // geometry - the thinning of polygons and the faces of a convex hull
 //
-// Syntax:   p = thin_polygon(p, {0.01, 0.01});   faces = hull_faces(points);
-// Inputs:   poly - a polygon, or points in space as the sets' vertices give them
-// Outputs:  hull - a polygon with fewer vertices, the faces of the hull
-// See also: cora/global/plot/geometry.h, cora/global/plot/figure.h
+// Syntax:
+//           p = thin_polygon(p, {0.01, 0.01});   faces = hull_faces(points);
 //
-// CORA.cpp only: the polygons of a plot; MATLAB's plotting and polyshape do this in CORA.
+// Inputs:
+//           poly - a polygon, or points in space as the sets' vertices give them
+//
+// Outputs:
+//           hull - a polygon with fewer vertices, the faces of the hull
+//
+// See also: cora/global/plot/geometry.h, cora/global/plot/figure.h
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   03-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: the polygons of a plot; MATLAB's plotting and polyshape do this in CORA.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/plot/geometry.h"
 #include "cora/global/tensor/tolerance.h"
@@ -18,8 +27,6 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

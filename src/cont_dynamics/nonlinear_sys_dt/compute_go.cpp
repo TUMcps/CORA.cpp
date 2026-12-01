@@ -6,29 +6,36 @@
 // matrices of the time-varying linear system (priv_go_linearized): C (K, r, n) = C_k A_(k-1)
 // .. A_0 and D (K, K, r, m) = C_k A_(k-1) .. A_(j+1) B_j for j < k, D_k for j = k.
 //
-// Syntax:   G = sys.compute_go(K, x0, u);
-// Inputs:   steps - the number K of time points
+// Syntax:
+//           G = sys.compute_go(K, x0, u);
+//
+// Inputs:
+//           steps - the number K of time points
 //           x0 - the initial state (n)
 //           u - the inputs: one (m) or one per time point (K, m)
-// Outputs:  G - A, B, C, D of the GO model and the nominal run x (1, K + 1, n), y (1, K, r)
+//
+// Outputs:
+//           G - A, B, C, D of the GO model and the nominal run x (1, K + 1, n), y (1, K, r)
+//
 // See also: conform, cont_dynamics/linear_sys_dt/compute_go.cpp
+//
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
 //        2026.
-//
-// CORA: contDynamics/@nonlinearSysDT/computeGO.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@nonlinearSysDT/computeGO.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_go.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/global/error.h"
-
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,21 +1,28 @@
 // hybrid_automaton - the constructor of a hybrid automaton, as CORA's hybridAutomaton(name, loc)
 //
-// Syntax:   HybridAutomaton HA(name, locations);
-// Inputs:   name - the name of the automaton
-//           locations - its locations, numbered from 0 in this order
-// Outputs:  HA - the automaton
-// See also: Location, reach
+// Syntax:
+//           HybridAutomaton HA(name, locations);
 //
-// CORA: hybridDynamics/@hybridAutomaton/hybridAutomaton.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           name - the name of the automaton
+//           locations - its locations, numbered from 0 in this order
+//
+// Outputs:
+//           HA - the automaton
+//
+// See also: Location, reach
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: hybridDynamics/@hybridAutomaton/hybridAutomaton.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
 
 namespace cora {
 

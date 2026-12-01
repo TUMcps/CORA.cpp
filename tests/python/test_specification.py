@@ -1,13 +1,16 @@
 """test_specification - the Specification class in Python: a polytope against any set.
-
-CORA authors: Niklas Kochdumper, Tobias Ladner, Mark Wetzlinger
-Authors:       Claude Sonnet 5.5, Tobias Ladner
-Written:       29-September-2026
-Last update:   03-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Tobias Ladner
+# Written:       29-September-2026
+# Last update:   03-November-2026
+# Reviewed:      ---
+
+# CORA authors: Niklas Kochdumper, Tobias Ladner, Mark Wetzlinger
 # CORA: specification/@specification/check.m
 # CORA: specification/@specification/specification.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
@@ -25,7 +28,6 @@ import cora
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
     raise unittest.SkipTest("needs a build with torch")
 
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Specification(unittest.TestCase):
     def setUp(self):

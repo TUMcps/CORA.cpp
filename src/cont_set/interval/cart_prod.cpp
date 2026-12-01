@@ -2,25 +2,32 @@
 //
 // An empty operand returns the other; nothing rounds.
 //
-// Syntax:   Interval P = I.cart_prod(I2);   Interval P = I.cart_prod(p);
+// Syntax:
+//           Interval P = I.cart_prod(I2);   Interval P = I.cart_prod(p);
 //           Interval P = Interval::cart_prod(p, I);
-// Inputs:   I2 - interval
-//           p - a point (..., m)
-// Outputs:  P - the coordinates joined (I first), or for rows the rows joined side by side
-// See also: cat, cart_prod (registry)
 //
-// CORA: contSet/@interval/cartProd_.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           I2 - interval
+//           p - a point (..., m)
+//
+// Outputs:
+//           P - the coordinates joined (I first), or for rows the rows joined side by side
+//
+// See also: cat, cart_prod (registry)
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@interval/cartProd_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/private/priv_join.h"
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

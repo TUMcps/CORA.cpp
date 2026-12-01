@@ -8,7 +8,12 @@
 // at nearest the oracle's root is the machine's, as CORA.cpp's. The rest of the batch has no
 // oracle op: ellipsoid-ellipsoid cartProd, contains, and, enclose, enclosePoints, generators,
 // intersectStrip, ellipsoidNorm, isBadDir.
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       04-November-2026
+// Last update:   21-November-2026
+// Reviewed:      ---
+
 // ORACLE: contSet/@ellipsoid/center.m
 // ORACLE: contSet/@ellipsoid/isBounded.m
 // ORACLE: contSet/@ellipsoid/reduce.m
@@ -21,10 +26,8 @@
 // ORACLE: contSet/@ellipsoid/isequal.m
 // ORACLE: contSet/@ellipsoid/interval.m
 // ORACLE: contSet/@ellipsoid/mtimes.m
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       04-November-2026
-// Last update:   21-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "cora/global/oracle/ellipsoid.h"
@@ -32,8 +35,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

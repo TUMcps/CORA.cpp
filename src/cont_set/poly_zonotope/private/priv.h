@@ -3,22 +3,25 @@
 // Not for callers of the class: the operations of the polynomial zonotope use them. They work on
 // the exponent matrices and the identifiers on the host; the generators stay tensors.
 //
-// Syntax:   MergedColumns m = priv_merge_columns(G, E);   Union u = priv_merge_ids(id1, id2);
-// See also: poly_zonotope.h
+// Syntax:
+//           MergedColumns m = priv_merge_columns(G, E);   Union u = priv_merge_ids(id1, id2);
 //
-// CORA: global/functions/helper/sets/contSet/polyZonotope/removeRedundantExponents.m
-// CORA: global/functions/helper/sets/contSet/polyZonotope/mergeExpMatrix.m
-// CORA authors: Niklas Kochdumper
+// See also: poly_zonotope.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: global/functions/helper/sets/contSet/polyZonotope/removeRedundantExponents.m
+// CORA: global/functions/helper/sets/contSet/polyZonotope/mergeExpMatrix.m
+
 #pragma once
 
-#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 
 namespace cora {
 

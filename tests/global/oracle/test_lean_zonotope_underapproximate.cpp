@@ -5,12 +5,15 @@
 // and minus vertex of each direction in turn. A vertex of the oracle is a sum without rounding, so
 // it is CORA.cpp's in both modes. The center and the generators are multiples of 1/8, so that the
 // sums are exact and the oracle certifies them.
-//
-// ORACLE: contSet/@zonotope/underapproximate.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ORACLE: contSet/@zonotope/underapproximate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
@@ -20,8 +23,6 @@ using namespace cora;
 
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

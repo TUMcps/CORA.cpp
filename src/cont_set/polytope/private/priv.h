@@ -5,10 +5,12 @@
 // as lists of rows; the operations of the class turn the result back into tensors on the backend
 // of their input.
 //
-// Syntax:   HostH H = priv_host_h(P.constraints());   bool empty = priv_is_empty(H);
+// Syntax:
+//           HostH H = priv_host_h(P.constraints());   bool empty = priv_is_empty(H);
 //           auto s = priv_support(H, direction, true);   Rows V = priv_vertices(H);
-// See also: polytope.h
 //
+// See also: polytope.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
@@ -16,14 +18,14 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/polytope/polytope.h"
 #include "global/blocks.h"
 
 #include <optional>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

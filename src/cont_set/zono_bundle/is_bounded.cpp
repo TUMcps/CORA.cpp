@@ -1,20 +1,27 @@
 // is_bounded - whether a zonotope bundle is bounded
 //
-// Syntax:   res = bundle.is_bounded();
-// Inputs:   -
-// Outputs:  res - always true: the members are zonotopes
-// See also: is_full_dim, Zonotope::is_bounded
+// Syntax:
+//           res = bundle.is_bounded();
 //
-// CORA: contSet/@zonoBundle/isBounded.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           -
+//
+// Outputs:
+//           res - always true: the members are zonotopes
+//
+// See also: is_full_dim, Zonotope::is_bounded
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/zono_bundle/zono_bundle.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@zonoBundle/isBounded.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zono_bundle/zono_bundle.h"
 
 namespace cora {
 

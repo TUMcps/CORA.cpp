@@ -5,27 +5,35 @@
 // Loan), where CORA sums the series of T term by term up to a thousand terms; the exponential is
 // exact to rounding and passes gradients. C is kept; the system has no offsets or disturbances.
 //
-// Syntax:   sysDT = sys.linear_sys_dt(0.1);
-// Inputs:   sys - a single linear system, time_step - the sampling time
-// Outputs:  sysDT - the discrete-time system
+// Syntax:
+//           sysDT = sys.linear_sys_dt(0.1);
+//
+// Inputs:
+//           sys - a single linear system, time_step - the sampling time
+//
+// Outputs:
+//           sysDT - the discrete-time system
+//
 // See also: LinearSysDT, identify
+//
 // References:
 //    [1] B. Schuermann, M. Althoff. "Guaranteeing constraints of disturbed nonlinear systems using
 //        set-based optimal control in generator space", IFAC-PapersOnLine 50(1), 2017.
-//
-// CORA: contDynamics/@linearSys/linearSysDT.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linearSys/linearSysDT.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cont_dynamics/linear_sys/private/priv.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

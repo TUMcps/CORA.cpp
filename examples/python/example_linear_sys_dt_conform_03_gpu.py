@@ -5,22 +5,27 @@ computed there, only the linear program runs on the host. The cost carries the g
 optimal value with respect to the parameters of the model. Prints a note and returns if the machine
 has no CUDA device.
 
-Syntax:   PYTHONPATH=build python examples/python/example_linear_sys_dt_conform_03_gpu.py
-Outputs:  where the data lives, the cost, its gradient by the parameters, the time
-See also: example_linear_sys_dt_conform_02_gray_box
+Syntax:
+          PYTHONPATH=build python examples/python/example_linear_sys_dt_conform_03_gpu.py
 
-Authors:       Claude Opus 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          where the data lives, the cost, its gradient by the parameters, the time
+
+See also: example_linear_sys_dt_conform_02_gray_box
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import time
 
 from cora import backend, LinearSysDT, Trajectory, Zonotope
 import torch
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 if not torch.cuda.is_available():
     print("no CUDA device: nothing to show")

@@ -6,21 +6,28 @@
 // (x*, u*). As in CORA the affine system is the LinearSys x' = A x + u whose input u lies in the
 // set B (U - u*) (centered) plus the constant f(x*, u*) and that center.
 //
-// Syntax:   Linearized lin = sys.linearize(R, U, time_step);
-// Inputs:   R - the set of the step's start, U - the input set (none: the input 0), time_step
-// Outputs:  lin - x_star, u_star, f0, the linear system and its input
-// See also: reach, init_reach
+// Syntax:
+//           Linearized lin = sys.linearize(R, U, time_step);
 //
-// CORA: contDynamics/@nonlinearSys/linearize.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+// Inputs:
+//           R - the set of the step's start, U - the input set (none: the input 0), time_step
+//
+// Outputs:
+//           lin - x_star, u_star, f0, the linear system and its input
+//
+// See also: reach, init_reach
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   22-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contDynamics/@nonlinearSys/linearize.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 
 namespace cora {
 

@@ -9,32 +9,40 @@
 // times the error of the step before and enlarged until it holds, as in lin. Both solutions are
 // added with exact_plus, so the dependency of the static one on the initial set stays.
 //
-// Syntax:   PolyNonlinearStep s = priv_poly_reach(sys, R, error, U, alg);
-// Inputs:   R - the set at the start
+// Syntax:
+//           PolyNonlinearStep s = priv_poly_reach(sys, R, error, U, alg);
+//
+// Inputs:
+//           R - the set at the start
 //           error - the error bound of the step before
 //           U - the input set (uncentered, optional)
 //           alg - the options of "poly"
-// Outputs:  s - the sets over the step and at its end, and the error bound of this step
+//
+// Outputs:
+//           s - the sets over the step and at its end, and the error bound of this step
+//
 // See also: priv_lin_reach, priv_abstrerr_poly, priv_precomp_stat_error
+//
 // References:
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Reachability analysis of nonlinear systems with
 //        uncertain parameters using conservative linearization", CDC 2008.
 //    [2] M. Althoff. "Reachability analysis of nonlinear systems using conservative
 //        polynomialization and non-convex sets", HSCC 2013.
-//
-// CORA: contDynamics/@contDynamics/linReach.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@contDynamics/linReach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys/private/priv_steps.h"
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

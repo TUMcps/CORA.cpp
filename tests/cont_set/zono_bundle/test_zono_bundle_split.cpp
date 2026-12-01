@@ -1,20 +1,21 @@
 // test_zono_bundle_split - ZonoBundle::split: the pieces of a bundle cut at the middle of its box
-//
-// CORA: contSet/@zonoBundle/split.m
-// PROPERTY: contSet/@zonoBundle/split.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/split.m
+// PROPERTY: contSet/@zonoBundle/split.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "zono_bundle_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

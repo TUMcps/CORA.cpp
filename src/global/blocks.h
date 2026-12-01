@@ -4,9 +4,11 @@
 // The sets build their block matrices from these (constrained zonotopes, polytopes, ellipsoids
 // and bundles), each like an operand so that the backend, the device and the batch shape follow.
 //
-// Syntax:   Tensor Z = zeros_block(like, rows, cols);   Tensor N = null_space(A);
-// See also: cora/global/tensor/tensor.h (Tensor::block_diag)
+// Syntax:
+//           Tensor Z = zeros_block(like, rows, cols);   Tensor N = null_space(A);
 //
+// See also: cora/global/tensor/tensor.h (Tensor::block_diag)
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   17-November-2026
@@ -14,12 +16,12 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

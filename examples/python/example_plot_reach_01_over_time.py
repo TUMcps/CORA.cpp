@@ -3,15 +3,22 @@
 The reachable set of a damped oscillator in the phase plane (one region, the union of the sets of
 all steps), one state over time, simulations, and an unsafe set.
 
-Syntax:   PYTHONPATH=build python examples/python/example_plot_reach_01_over_time.py [--save PREFIX]
-Outputs:  two figures (PREFIX_plane.png, PREFIX_x1.png with --save)
-See also: example_plot_reach_01_over_time of the C++ examples, example_plot_tikz_01_group
+Syntax:
+          PYTHONPATH=build python examples/python/example_plot_reach_01_over_time.py [--save PREFIX]
 
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          two figures (PREFIX_plane.png, PREFIX_x1.png with --save)
+
+See also: example_plot_reach_01_over_time of the C++ examples, example_plot_tikz_01_group
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 
 from cora import (
@@ -27,8 +34,6 @@ from cora import (
     Zonotope,
 )
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--save", metavar="PREFIX", help="write the figures instead of showing them")

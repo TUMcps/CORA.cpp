@@ -1,11 +1,14 @@
 // interval_matrix_testing - what the tests of the interval matrix operations share
 //
-// Syntax:   const Interval A = test::example();   test::for_each_backend_and_lean(body);
+// Syntax:
+//           const Interval A = test::example();   test::for_each_backend_and_lean(body);
 //           const Tensor M = test::member(A, rng);   auto B = test::random_matrix(rng, 3, 0.2);
-// Provides: an interval matrix as CORA's intervalMatrix makes it (an Interval as it is, a point
+//
+// Provides:
+//           an interval matrix as CORA's intervalMatrix makes it (an Interval as it is, a point
 //           matrix, or a center and a delta), a hand-computed 2 x 2 example, the lean backend
 //           next to the others, a random matrix set and a random matrix inside a set
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
@@ -13,11 +16,11 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/rng.h"
 #include "testing.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

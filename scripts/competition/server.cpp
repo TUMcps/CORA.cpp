@@ -13,11 +13,13 @@
 //
 // Requests are served one at a time, so a daemon still busy with an instance the harness
 // gave up on does not answer `ping`; `prepare_instance.sh` then replaces it.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "server.h"
 
@@ -35,8 +37,6 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::comp {
 

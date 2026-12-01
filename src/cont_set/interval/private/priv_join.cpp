@@ -3,22 +3,29 @@
 // A box joins as the column (n, 1); boxes stacked are a box, anything else an interval matrix,
 // and one interval is itself. priv_join does not check the shapes.
 //
-// Syntax:   bool ok = priv_joinable(I, I2, 1);   Interval J = priv_join({I1, I2}, 1);
-// Inputs:   I, I2, Is - intervals
-//           dim - 1: stacked (rows), 2: side by side (columns)
-// Outputs:  priv_joinable - whether the shapes agree in every dimension but dim
-//           priv_join - the interval of the joined bounds
-// See also: cat, cart_prod
+// Syntax:
+//           bool ok = priv_joinable(I, I2, 1);   Interval J = priv_join({I1, I2}, 1);
 //
-// CORA.cpp only: a helper of cat and cart_prod.
+// Inputs:
+//           I, I2, Is - intervals
+//           dim - 1: stacked (rows), 2: side by side (columns)
+//
+// Outputs:
+//           priv_joinable - whether the shapes agree in every dimension but dim
+//           priv_join - the interval of the joined bounds
+//
+// See also: cat, cart_prod
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/interval/private/priv_join.h"
+// CORA.cpp only: a helper of cat and cart_prod.
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/interval/private/priv_join.h"
 
 namespace cora {
 

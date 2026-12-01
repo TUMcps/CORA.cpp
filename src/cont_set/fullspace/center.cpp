@@ -3,21 +3,28 @@
 // CORA returns NaN in R^0, as MATLAB has no vector of length 0 there; CORA.cpp returns the empty
 // vector (0), as CORALean does.
 //
-// Syntax:   Tensor c = F.center();
-// Inputs:   -
-// Outputs:  c - the origin (n)
-// See also: interval
+// Syntax:
+//           Tensor c = F.center();
 //
-// CORA: contSet/@fullspace/center.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           -
+//
+// Outputs:
+//           c - the origin (n)
+//
+// See also: interval
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/fullspace/fullspace.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@fullspace/center.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/fullspace/fullspace.h"
 
 namespace cora {
 

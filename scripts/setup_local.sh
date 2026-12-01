@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
 # setup_local - creates the environment CORA.cpp builds and runs in, without root and Docker
 #
-# Syntax:   scripts/setup_local.sh [--cpu]
-# What it does: finds (or installs, into ~/miniforge3) conda; creates the environment `coracpp`
+# Linux and WSL2 only. Set CORACPP_ENV to use another environment name.
+#
+# Syntax:
+#           scripts/setup_local.sh [--cpu]
+#
+# What it does:
+#           finds (or installs, into ~/miniforge3) conda; creates the environment `coracpp`
 #           from scripts/environment.yml; installs torch with pip (the CUDA build if there is an NVIDIA
 #           GPU, else the CPU one, or --cpu to force it); and, when the repository is on a
 #           slow drive (WSL's /mnt/c), writes .coracpp-build so that objects are built elsewhere.
-# Afterwards: scripts/with_env.sh scripts/build.sh     builds inside the environment
 #
-# Linux and WSL2 only. Set CORACPP_ENV to use another environment name.
-#
+# Afterwards:
+#           scripts/with_env.sh scripts/build.sh     builds inside the environment
+
 # Authors:       Claude Sonnet 5.5
 # Written:       29-September-2026
 # Last update:   ---

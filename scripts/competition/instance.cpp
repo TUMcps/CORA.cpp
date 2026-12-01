@@ -1,9 +1,11 @@
 // instance - runs one catalog instance and writes its result
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "instance.h"
 
@@ -28,8 +30,6 @@
 #ifdef _OPENMP
 #include <omp.h>
 #endif
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::comp {
 

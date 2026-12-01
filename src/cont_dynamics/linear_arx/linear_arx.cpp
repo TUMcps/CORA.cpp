@@ -4,25 +4,32 @@
 // rows of the outputs; the sampling time is positive. CORA takes cell arrays of matrices; here
 // each is one tensor with the lag as the leading axis.
 //
-// Syntax:   LinearARX sys(A_bar, B_bar, dt);
-// Inputs:   A_bar (p, q, q), B_bar (p + 1, q, m), time_step
-// Outputs:  sys - the model
-// See also: simulate, identify
+// Syntax:
+//           LinearARX sys(A_bar, B_bar, dt);
 //
-// CORA: contDynamics/@linearARX/linearARX.m
-// CORA authors: Laura Luetzow
+// Inputs:
+//           A_bar (p, q, q), B_bar (p + 1, q, m), time_step
+//
+// Outputs:
+//           sys - the model
+//
+// See also: simulate, identify
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@linearARX/linearARX.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
 #include "cora/global/error.h"
 
 #include <cmath>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

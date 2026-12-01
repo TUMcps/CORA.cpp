@@ -5,22 +5,29 @@
 // dropped, and each other piece is drawn as its zonotope (zonotope()). CORA plots the union of
 // the constrained zonotopes of the split pieces; this outer enclosure plots the same way.
 //
-// Syntax:   V = cPZ.vertices();
-// Inputs:   -
-// Outputs:  V - one polygon per piece
-// See also: con_poly_zono.h
+// Syntax:
+//           V = cPZ.vertices();
 //
-// CORA: contSet/@conPolyZono/vertices_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           V - one polygon per piece
+//
+// See also: con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/con_poly_zono/private/priv.h"
-#include "cora/global/error.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/vertices_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_poly_zono/private/priv.h"
+#include "cora/global/error.h"
 
 namespace cora {
 

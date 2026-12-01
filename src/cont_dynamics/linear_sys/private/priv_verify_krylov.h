@@ -8,21 +8,30 @@
 // from its own e_1 with no error. The input's integral gains the step's integrand times dt. Bit
 // for bit at nearest on the lean backend.
 //
-// Syntax:   VerifyKrylovStepper s(vectors, windows, ratio, dt);   auto b = s.next();
-// Inputs:   vectors - c, G, u_c and G_U of the initial set and the input (state space)
+// Syntax:
+//           VerifyKrylovStepper s(vectors, windows, ratio, dt);   auto b = s.next();
+//
+// Inputs:
+//           vectors - c, G, u_c and G_U of the initial set and the input (state space)
 //           windows - the restart windows of w' e^{tA} on steps of ratio dt
 //           ratio - steps of dt per step of the windows
 //           dt - step size
-// Outputs:  b - the bound of w' x(t) over the next step (empty: not computed, or no window left)
-// See also: priv_verify_ra_krylov.cpp, priv_krylov_windows.cpp, priv_verify_exp_ball.h
 //
-// CORA.cpp only: the float definition of CORALean's LinearSys.verifyKrylovBoundsFloat.
+// Outputs:
+//           b - the bound of w' x(t) over the next step (empty: not computed, or no window left)
+//
+// See also: priv_verify_ra_krylov.cpp, priv_krylov_windows.cpp, priv_verify_exp_ball.h
+
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the float definition of CORALean's LinearSys.verifyKrylovBoundsFloat.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_correction.h"
@@ -31,8 +40,6 @@
 #include <optional>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

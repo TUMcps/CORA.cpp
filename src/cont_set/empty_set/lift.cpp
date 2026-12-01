@@ -1,21 +1,28 @@
 // lift - the empty set placed into a higher-dimensional space, as CORA's emptySet.lift_
 //
-// Syntax:   EmptySet R = E.lift(N, dims);
-// Inputs:   N - dimension of the space, N >= dim
-//           dims - the N-dimensional coordinates (0-based) of the dim coordinates of E
-// Outputs:  R - the empty set of N dimensions
-// See also: project, Interval::lift
+// Syntax:
+//           EmptySet R = E.lift(N, dims);
 //
-// CORA: contSet/@emptySet/lift_.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           N - dimension of the space, N >= dim
+//           dims - the N-dimensional coordinates (0-based) of the dim coordinates of E
+//
+// Outputs:
+//           R - the empty set of N dimensions
+//
+// See also: project, Interval::lift
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/empty_set/empty_set.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@emptySet/lift_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/empty_set/empty_set.h"
 
 namespace cora {
 

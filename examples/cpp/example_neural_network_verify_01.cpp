@@ -5,14 +5,20 @@
 // outputs of all inputs: sampled outputs must stay inside it, and the property "the first output
 // stays below 2" is verified from its support function.
 //
-// Syntax:   build/examples/cpp/example_neuralNetwork_verify_01
-// Outputs:  the output set, whether the samples are inside, the verdict, and the figure as SVG
-// See also: the Python example of the same name (which trains the network), example_zonotope_01
+// Syntax:
+//           build/examples/cpp/example_neuralNetwork_verify_01
 //
+// Outputs:
+//           the output set, whether the samples are inside, the verdict, and the figure as SVG
+//
+// See also: the Python example of the same name (which trains the network), example_zonotope_01
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/plot/plot.h"
 #include "cora/global/rng.h"
@@ -22,8 +28,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

@@ -5,21 +5,28 @@
 // such, CORALean's longestFactor); the first factor of the largest measure is split. A set
 // without factors is returned twice.
 //
-// Syntax:   [S1, S2] = cPZ.split_longest_gen();
-// Inputs:   -
-// Outputs:  S1, S2 - the halves
-// See also: con_poly_zono.h
+// Syntax:
+//           [S1, S2] = cPZ.split_longest_gen();
 //
-// CORA: contSet/@conPolyZono/splitLongestGen.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           S1, S2 - the halves
+//
+// See also: con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/con_poly_zono/private/priv.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/splitLongestGen.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_poly_zono/private/priv.h"
 
 namespace cora {
 

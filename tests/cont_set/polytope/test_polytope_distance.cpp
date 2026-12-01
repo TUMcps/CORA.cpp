@@ -1,15 +1,17 @@
 // test_polytope_distance - Polytope::distance: the distance to a polytope or to points
 //
-// CORA: contSet/@polytope/distance.m
-// PROPERTY: contSet/@polytope/distance.m
-//
 // Property: the distance to a translate by v is at most |v|, and the closest point is within it
-//
-// CORA authors: Victor Gassmann, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann, Mark Wetzlinger
+// CORA: contSet/@polytope/distance.m
+// PROPERTY: contSet/@polytope/distance.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -17,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

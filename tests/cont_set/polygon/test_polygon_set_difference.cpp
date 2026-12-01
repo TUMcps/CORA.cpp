@@ -1,14 +1,17 @@
 // test_polygon_set_difference - Polygon::set_difference: every piece cut by the other's pieces
-//
-// CORA: contSet/@polygon/subtract.m
-// PROPERTY: contSet/@polygon/subtract.m
-// CORA: contSet/@polygon/mldivide.m
-// PROPERTY: contSet/@polygon/mldivide.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contSet/@polygon/subtract.m
+// PROPERTY: contSet/@polygon/subtract.m
+// CORA: contSet/@polygon/mldivide.m
+// PROPERTY: contSet/@polygon/mldivide.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polygon_testing.h"
 
@@ -17,8 +20,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,24 +1,31 @@
 // vertex_matrices - the distinct matrices among corner points
 //
-// Syntax:   std::vector<Tensor> V = vertex_matrices(corners, rows, cols);
-// Inputs:   corners - stacked matrices as rows (..., K, rows * cols), column by column
-//           rows, cols - the shape of a matrix
-// Outputs:  V - per batch member the distinct rows in ascending order as matrices (K', rows, cols)
-// See also: Interval::vertex_matrices, Zonotope::vertex_matrices
+// Syntax:
+//           std::vector<Tensor> V = vertex_matrices(corners, rows, cols);
 //
-// CORA.cpp only: CORA's vertices of the matrix sets share MATLAB's unique and vec2mat
+// Inputs:
+//           corners - stacked matrices as rows (..., K, rows * cols), column by column
+//           rows, cols - the shape of a matrix
+//
+// Outputs:
+//           V - per batch member the distinct rows in ascending order as matrices (K', rows, cols)
+//
+// See also: Interval::vertex_matrices, Zonotope::vertex_matrices
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORA's vertices of the matrix sets share MATLAB's unique and vec2mat
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

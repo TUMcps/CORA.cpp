@@ -7,7 +7,13 @@
 // a step jumps with the time-point set; specifications stop the analysis where they fail. The
 // ball with a LinParamSys flow (x' = (1 +- 0.001) v) bounces the same way, and so does the ball
 // written as a NonlinearSys.
-//
+
+// Authors:       Claude Opus 5.5
+// Written:       09-November-2026
+// Last update:   19-November-2026
+// Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger, Niklas Kochdumper, Stefan Liu
 // CORA: hybridDynamics/@hybridAutomaton/hybridAutomaton.m
 // CORA: hybridDynamics/@hybridAutomaton/reach.m
 // CORA: hybridDynamics/@location/reach.m
@@ -27,11 +33,8 @@
 // PROPERTY: hybridDynamics/@location/guardIntersect_conZonotope.m
 // PROPERTY: hybridDynamics/@location/calcBasis.m
 // PROPERTY: hybridDynamics/@location/checkFlow.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger, Niklas Kochdumper, Stefan Liu
-// Authors:       Claude Opus 5.5
-// Written:       09-November-2026
-// Last update:   19-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/registry.h"
 #include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
@@ -45,8 +48,6 @@ using test::check;
 using test::close;
 using test::column;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

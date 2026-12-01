@@ -1,23 +1,30 @@
 // stack - a batch of zonotopes as one zonotope
 //
-// Syntax:   Z = Zonotope::stack({Z1, Z2, ...});
-// Inputs:   Zs - zonotopes of one dimension and batch shape; the generator counts may differ
-// Outputs:  Z - one zonotope whose leading batch dimension indexes Zs, in order
-// See also: plus, contSet/interval/stack
+// Syntax:
+//           Z = Zonotope::stack({Z1, Z2, ...});
 //
-// CORA.cpp only: batching, MATLAB CORA has no batch of sets
+// Inputs:
+//           Zs - zonotopes of one dimension and batch shape; the generator counts may differ
+//
+// Outputs:
+//           Z - one zonotope whose leading batch dimension indexes Zs, in order
+//
+// See also: plus, contSet/interval/stack
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: batching, MATLAB CORA has no batch of sets
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

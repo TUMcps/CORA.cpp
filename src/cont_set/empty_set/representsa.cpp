@@ -5,25 +5,32 @@
 // case) are Error::not_supported. The converted set (CORA's second output) is not returned: use
 // the conversions.
 //
-// Syntax:   bool res = E.representsa(type);   bool res = E.representsa(type, tol);
-// Inputs:   type - CORA's name of a set type ("origin", "point", "emptySet", "capsule", ...)
-//           tol - checked and relaxes nothing; default: the repository tolerance
-// Outputs:  res - true for every type that has an empty member, and for "convexSet"
-// See also: Fullspace::representsa, Interval::representsa
+// Syntax:
+//           bool res = E.representsa(type);   bool res = E.representsa(type, tol);
 //
-// CORA: contSet/@emptySet/representsa_.m
-// CORA: contSet/@contSet/representsa.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           type - CORA's name of a set type ("origin", "point", "emptySet", "capsule", ...)
+//           tol - checked and relaxes nothing; default: the repository tolerance
+//
+// Outputs:
+//           res - true for every type that has an empty member, and for "convexSet"
+//
+// See also: Fullspace::representsa, Interval::representsa
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@emptySet/representsa_.m
+// CORA: contSet/@contSet/representsa.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/empty_set/empty_set.h"
 
 #include "cont_set/cont_set/private/priv_set_type.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

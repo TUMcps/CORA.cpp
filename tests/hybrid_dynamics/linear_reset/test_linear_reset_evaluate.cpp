@@ -1,14 +1,17 @@
 // test_linear_reset_evaluate - LinearReset: its constructor and the image of sets and points
 //
 // A reset map applied to a box, to a bundle and to points, by hand; the refused inputs.
-//
-// CORA: hybridDynamics/@linearReset/linearReset.m
-// CORA: hybridDynamics/@linearReset/evaluate.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: hybridDynamics/@linearReset/linearReset.m
+// CORA: hybridDynamics/@linearReset/evaluate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/hybrid_dynamics/linear_reset/linear_reset.h"
@@ -18,8 +21,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

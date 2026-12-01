@@ -5,26 +5,33 @@
 // one before, its error bounds and the algebraic variables over it, and reduces both new sets to
 // zonotope_order (post). The constant input of step k is row k of u_trans.
 //
-// Syntax:   DaeReachSet R = sys.reach(problem, alg::DaeLinearization{.time_step = 0.005});
+// Syntax:
+//           DaeReachSet R = sys.reach(problem, alg::DaeLinearization{.time_step = 0.005});
 //           DaeStep s = sys.init_reach(problem, alg);   s = sys.post(s, problem, u_trans, alg);
-// Inputs:   problem - initial_set, input_set, u_trans, y0_guess, t_start, t_final, decomposition
-//           alg - alg::DaeLinearization (time_step, taylor_terms, zonotope_order, error_order, ...)
-// Outputs:  R - time_interval[k] encloses the states over [t_start + k dt, t_start + (k+1) dt]
-// See also: linearize, simulate, NonlinearSys::reach
 //
-// CORA: contDynamics/@contDynamics/reach.m
-// CORA: contDynamics/@nonlinDASys/initReach.m
-// CORA: contDynamics/@nonlinDASys/post.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+// Inputs:
+//           problem - initial_set, input_set, u_trans, y0_guess, t_start, t_final, decomposition
+//           alg - alg::DaeLinearization (time_step, taylor_terms, zonotope_order, error_order, ...)
+//
+// Outputs:
+//           R - time_interval[k] encloses the states over [t_start + k dt, t_start + (k+1) dt]
+//
+// See also: linearize, simulate, NonlinearSys::reach
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv.h"
-#include "cont_dynamics/nonlin_das_sys/private/priv.h"
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@contDynamics/reach.m
+// CORA: contDynamics/@nonlinDASys/initReach.m
+// CORA: contDynamics/@nonlinDASys/post.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv.h"
+#include "cont_dynamics/nonlin_das_sys/private/priv.h"
 
 namespace cora {
 

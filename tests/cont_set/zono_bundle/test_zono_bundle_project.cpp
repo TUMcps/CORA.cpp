@@ -1,20 +1,21 @@
 // test_zono_bundle_project - ZonoBundle::project: the projection of a bundle onto some dimensions
-//
-// CORA: contSet/@zonoBundle/project.m
-// PROPERTY: contSet/@zonoBundle/project.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/project.m
+// PROPERTY: contSet/@zonoBundle/project.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "zono_bundle_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -13,17 +13,17 @@ block (sys.correction_matrix_state, sys.expm_remainder, Zonotope.linear_map, ...
     R = sys.reach(initial_set=X0, t_final=1.0, alg="my_euler", time_step=0.05)
 
 The keywords that are not fields of the problem go to the function as its options.
-
-Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
-Written:       02-November-2026
-Last update:   04-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+# Written:       02-November-2026
+# Last update:   04-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 from typing import Any, Callable, TypeVar
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 Function = TypeVar("Function", bound=Callable[..., Any])
 

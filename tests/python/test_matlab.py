@@ -1,21 +1,26 @@
 """test_matlab - tests the constructors for MATLAB CORA (cora.matlab)
 
-Syntax:   python -m unittest tests.python.test_matlab
-Outputs:  pass or fail
-See also: test_numpy
+Syntax:
+          python -m unittest tests.python.test_matlab
 
-Authors:       Claude Sonnet 5.5, Tobias Ladner
-Written:       30-September-2026
-Last update:   02-November-2026
-Reviewed:      ---
+Outputs:
+          pass or fail
+
+See also: test_numpy
 """
+
+# Authors:       Claude Sonnet 5.5, Tobias Ladner
+# Written:       30-September-2026
+# Last update:   02-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora.matlab as matlab
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class TestMatlab(unittest.TestCase):
 

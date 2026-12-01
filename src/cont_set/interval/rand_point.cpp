@@ -1,23 +1,30 @@
 // rand_point - random points of a box, as CORA's interval.randPoint
 //
-// Syntax:   P = I.rand_point(N, rng);
-// Inputs:   N - number of points
-//           rng - random numbers (a seed makes them repeatable)
-// Outputs:  P - points uniform in the box, rows (..., N, n)
-// See also: Zonotope::rand_point
+// Syntax:
+//           P = I.rand_point(N, rng);
 //
-// CORA: contSet/@interval/randPoint_.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           N - number of points
+//           rng - random numbers (a seed makes them repeatable)
+//
+// Outputs:
+//           P - points uniform in the box, rows (..., N, n)
+//
+// See also: Zonotope::rand_point
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@interval/randPoint_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 
 #include "cora/global/rng.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

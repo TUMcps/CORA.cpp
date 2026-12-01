@@ -5,17 +5,26 @@
 // the zonotope of pZ.zonotope() of them, reduced to order 1 (n box generators) and added to the
 // center and the independent generators. The factors that no generator uses any more go.
 //
-// Syntax:   S = pZ.reduce(order);
-// Inputs:   order - the zonotope order, at least 1
-// Outputs:  S - a polynomial zonotope with at most order * n generators
-// See also: zonotope
+// Syntax:
+//           S = pZ.reduce(order);
 //
-// CORA: contSet/@polyZonotope/reduce.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           order - the zonotope order, at least 1
+//
+// Outputs:
+//           S - a polynomial zonotope with at most order * n generators
+//
+// See also: zonotope
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/reduce.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "cora/global/rng.h"
@@ -23,8 +32,6 @@
 
 #include <algorithm>
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

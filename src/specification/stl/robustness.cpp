@@ -7,21 +7,31 @@
 // Definition 2.3 of Sankaranarayanan et al. A trace not uniformly sampled is first interpolated
 // linearly on its mean step.
 //
-// Syntax:   double val = phi.robustness(x, t);
-// Inputs:   x - the states of the trace (m, n), one per row
+// Syntax:
+//           double val = phi.robustness(x, t);
+//
+// Inputs:
+//           x - the states of the trace (m, n), one per row
 //           t - the times of the trace (m)
-// Outputs:  val - positive if the trace satisfies the formula, negative if it violates it
+//
+// Outputs:
+//           val - positive if the trace satisfies the formula, negative if it violates it
+//
 // See also: stl.h
+//
 // References:
 //    [1] S. Sankaranarayanan et al. "Falsification of temporal properties of hybrid systems using
 //        the cross-entropy method", HSCC 2012.
-//
-// CORA: specification/@stl/robustness.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: specification/@stl/robustness.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/specification/stl.h"
@@ -31,8 +41,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,20 +1,27 @@
 // empty - the empty interval, as CORA's stlInterval.empty(n)
 //
-// Syntax:   I = StlInterval::empty();
-// Inputs:   n - the dimension, 1
-// Outputs:  I - the empty interval
-// See also: stl_interval.h
+// Syntax:
+//           I = StlInterval::empty();
 //
-// CORA: specification/@stlInterval/empty.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           n - the dimension, 1
+//
+// Outputs:
+//           I - the empty interval
+//
+// See also: stl_interval.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/specification/stl_interval.h"
+// CORA authors: Florian Lercher
+// CORA: specification/@stlInterval/empty.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/stl_interval.h"
 
 namespace cora {
 

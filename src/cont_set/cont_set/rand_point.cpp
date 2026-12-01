@@ -1,24 +1,31 @@
 // rand_point - random points of a set, checked, as CORA's contSet.randPoint
 //
-// Syntax:   x = S.rand_point(N, rng);
-// Inputs:   N - number of points, nonnegative
-//           rng - the random numbers
-// Outputs:  x - N points of S as columns (..., n, N)
-// See also: Zonotope::rand_point, Interval::rand_point_impl
+// Syntax:
+//           x = S.rand_point(N, rng);
 //
-// CORA: contSet/@contSet/randPoint.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           N - number of points, nonnegative
+//           rng - the random numbers
+//
+// Outputs:
+//           x - N points of S as columns (..., n, N)
+//
+// See also: Zonotope::rand_point, Interval::rand_point_impl
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@contSet/randPoint.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/set.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

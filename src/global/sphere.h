@@ -1,26 +1,33 @@
 // sphere - points spread evenly on the unit sphere, shared by the 3D vertices of round sets
 //
-// Syntax:   std::vector<Point3> p = unit_sphere_points(200);
-// Inputs:   count - the number of points
-// Outputs:  p - the points of the Fibonacci lattice: equal areas, golden-angle steps in longitude
-// See also: Ellipsoid::vertices_3d, Capsule::vertices_3d
+// Syntax:
+//           std::vector<Point3> p = unit_sphere_points(200);
 //
-// CORA.cpp only: CORA places the points with eq_point_set (equal-area partitions), which needs
-//                the EQSP toolbox
+// Inputs:
+//           count - the number of points
+//
+// Outputs:
+//           p - the points of the Fibonacci lattice: equal areas, golden-angle steps in longitude
+//
+// See also: Ellipsoid::vertices_3d, Capsule::vertices_3d
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORA places the points with eq_point_set (equal-area partitions), which needs
+//                the EQSP toolbox
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 
 #include <cmath>
 #include <numbers>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

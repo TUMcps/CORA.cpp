@@ -3,24 +3,31 @@
 // P E for the rows P of the identity that are kept: Q becomes P Q P', q becomes P q. CORA returns
 // the empty ellipsoid unchanged; here it has the new dimension.
 //
-// Syntax:   Eres = E.project(dims);
-// Inputs:   dims - the 0-based dimensions, in the order of the result
-// Outputs:  Eres - the projected ellipsoid
-// See also: lift, linear_map
+// Syntax:
+//           Eres = E.project(dims);
 //
-// CORA: contSet/@ellipsoid/project.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           dims - the 0-based dimensions, in the order of the result
+//
+// Outputs:
+//           Eres - the projected ellipsoid
+//
+// See also: lift, linear_map
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/project.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "global/format.h"
 #include "global/select.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

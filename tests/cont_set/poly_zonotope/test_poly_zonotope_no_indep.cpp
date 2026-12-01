@@ -2,22 +2,23 @@
 //
 // The dependent part is kept, the independent generators go: the points of the result are the
 // points of the set at beta = 0.
-//
-// CORA: contSet/@polyZonotope/noIndep.m
-// PROPERTY: contSet/@polyZonotope/noIndep.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/noIndep.m
+// PROPERTY: contSet/@polyZonotope/noIndep.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

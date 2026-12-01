@@ -1,14 +1,17 @@
 // test_linear_sys_steps_batch_torch - the batched steps: one call over a batch of sets, of systems
 //
 // or of both equals one call per member (homogeneous_solution, particular_solution_time_varying)
-//
-// CORA: contDynamics/@linearSys/homogeneousSolution.m
-// CORA: contDynamics/@linearSys/particularSolution_timeVarying.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/homogeneousSolution.m
+// CORA: contDynamics/@linearSys/particularSolution_timeVarying.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/global/backend/torch.h"
@@ -16,8 +19,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

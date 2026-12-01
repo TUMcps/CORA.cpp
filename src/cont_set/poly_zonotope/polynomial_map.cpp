@@ -8,25 +8,32 @@
 // independent part independent, which encloses it (docs/cora-differences.md). CORALean's evalPoly
 // is the case of one variable per coordinate (Horner's rule) and rounds as mul does.
 //
-// Syntax:   S = pZ.polynomial_map(coeff, E);
-// Inputs:   coeff - the coefficients (m, T), one column per term
-//           E - the exponents of the terms: E[t] has one exponent per coordinate of the set
-// Outputs:  S - the image, of dimension m
-// See also: quad_map, cubic_map, exact_plus
+// Syntax:
+//           S = pZ.polynomial_map(coeff, E);
 //
-// CORA: contSet/@polyZonotope/polyMap.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+// Inputs:
+//           coeff - the coefficients (m, T), one column per term
+//           E - the exponents of the terms: E[t] has one exponent per coordinate of the set
+//
+// Outputs:
+//           S - the image, of dimension m
+//
+// See also: quad_map, cubic_map, exact_plus
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@polyZonotope/polyMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

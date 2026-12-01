@@ -4,12 +4,15 @@
 // center (each sum rounded), the factors no column reads dropped with their identifiers, the
 // constructor again. The sets have constant columns, repeated columns, a factor that only the
 // independent generators use and one that nothing uses.
-//
-// ORACLE: contSet/@polyZonotope/compact_.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@polyZonotope/compact_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/global/oracle/poly_zonotope.h"
@@ -17,8 +20,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

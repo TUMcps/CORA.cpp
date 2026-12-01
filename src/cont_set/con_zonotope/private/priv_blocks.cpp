@@ -1,15 +1,24 @@
 // priv_blocks - the exact set maps that the operations of the class share
 //
-// Syntax:   ConZonotope c = priv_compact(cz);   ConZonotope s = priv_minkowski_sum(cz1, cz2);
-// Inputs:   czs - constrained zonotopes, or their tensors, of one batch shape
-// Outputs:  R - the compacted set, the sum or the intersection
-// See also: con_zonotope.h, global/blocks.h
+// Syntax:
+//           ConZonotope c = priv_compact(cz);   ConZonotope s = priv_minkowski_sum(cz1, cz2);
 //
-// CORA.cpp only: MATLAB writes blkdiag and horizontal concatenation inline
+// Inputs:
+//           czs - constrained zonotopes, or their tensors, of one batch shape
+//
+// Outputs:
+//           R - the compacted set, the sum or the intersection
+//
+// See also: con_zonotope.h, global/blocks.h
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: MATLAB writes blkdiag and horizontal concatenation inline
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -17,8 +26,6 @@
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

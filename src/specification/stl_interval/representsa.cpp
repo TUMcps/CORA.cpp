@@ -1,25 +1,32 @@
 // representsa - whether a time interval is a set of the given type
 //
-// Syntax:   bool is = I.representsa("point", tol);
-// Inputs:   type - the set type
-//           tol - the tolerance
-// Outputs:  is - whether it represents that type
-// See also: stl_interval.h
+// Syntax:
+//           bool is = I.representsa("point", tol);
 //
-// CORA: specification/@stlInterval/representsa_.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           type - the set type
+//           tol - the tolerance
+//
+// Outputs:
+//           is - whether it represents that type
+//
+// See also: stl_interval.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Florian Lercher
+// CORA: specification/@stlInterval/representsa_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/specification/stl_interval.h"
 
 #include "cora/global/within_tol.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

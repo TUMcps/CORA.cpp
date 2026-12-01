@@ -1,22 +1,32 @@
 // nonlinear_sys - lean::NonlinearSys, lin-adaptive reachability of x' = f(x, u) by CORALean
 //
-// Syntax:     lean::NonlinearSys sys(my_sys);   auto run = sys.reach_adaptive(R0, U, t_final, alg);
-//             double v = lean::NonlinearSys::varphi_total_adaptive(alg, varphi, lim, prev, curr);
-// Operations: reach_adaptive, lin_reach (nonlinearSys.linReach), reach (nonlinearSys.reach) and one
-// method per
-//             `nonlinearSys.*Adaptive` op of the oracle: lin_reach_adaptive,
-//             lin_reach_adaptive_pass, abstr_err_adaptive, orders_adaptive, and the three tuning
-//             formulas optimal_delta_t_adaptive, varphi_total_adaptive, varphi_est_adaptive
-// Outputs:    the oracle's float definitions at a dtype of the unguaranteed ops (nearest)
-// Scheme:     the dynamics go as the tree of the system's expressions; CORALean differentiates it
-// See also:   lean/linear_sys.h, contDynamics/nonlinear_sys/nonlinear_sys.h
+// Syntax:
+//           lean::NonlinearSys sys(my_sys);   auto run = sys.reach_adaptive(R0, U, t_final, alg);
+//           double v = lean::NonlinearSys::varphi_total_adaptive(alg, varphi, lim, prev, curr);
 //
+// Operations:
+//           reach_adaptive, lin_reach (nonlinearSys.linReach), reach (nonlinearSys.reach) and one
+//           method per
+//           `nonlinearSys.*Adaptive` op of the oracle: lin_reach_adaptive,
+//           lin_reach_adaptive_pass, abstr_err_adaptive, orders_adaptive, and the three tuning
+//           formulas optimal_delta_t_adaptive, varphi_total_adaptive, varphi_est_adaptive
+//
+// Outputs:
+//           the oracle's float definitions at a dtype of the unguaranteed ops (nearest)
+//
+// Scheme:
+//           the dynamics go as the tree of the system's expressions; CORALean differentiates it
+//
+// See also: lean/linear_sys.h, contDynamics/nonlinear_sys/nonlinear_sys.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       10-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -25,8 +35,6 @@
 #include <optional>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

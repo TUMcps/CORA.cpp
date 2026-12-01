@@ -9,27 +9,35 @@
 // reduced to intermediate_order and l is the bound of its box. The boxes of x and u are joined with
 // the linearization point (CORALean's repair of the Hessian region: CORA reads them without it).
 //
-// Syntax:   AbstractionError e = priv_abstrerr_lin(sys, R, lin, U0, alg);
-// Inputs:   R - the set relative to lin.x_star, lin - the linearization, U0 - the centered input
+// Syntax:
+//           AbstractionError e = priv_abstrerr_lin(sys, R, lin, U0, alg);
+//
+// Inputs:
+//           R - the set relative to lin.x_star, lin - the linearization, U0 - the centered input
 //           set (none without inputs), alg - tensor_order, error_order and intermediate_order
-// Outputs:  e - the bound l (n, 1) and the error set
+//
+// Outputs:
+//           e - the bound l (n, 1) and the error set
+//
 // See also: priv_lin_reach, NonlinearSys::hessian_enclosure, third_order_enclosure
+//
 // References:
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Reachability analysis of nonlinear systems with
 //        uncertain parameters using conservative linearization", CDC 2008.
-//
-// CORA: contDynamics/@contDynamics/private/priv_abstrerr_lin.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contDynamics/@contDynamics/private/priv_abstrerr_lin.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

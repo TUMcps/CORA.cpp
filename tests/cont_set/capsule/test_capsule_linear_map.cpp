@@ -1,12 +1,15 @@
 // test_capsule_linear_map - Capsule linear_map: M * C, enclosed by scaling the radius
-//
-// CORA: contSet/@capsule/mtimes.m
-// PROPERTY: contSet/@capsule/mtimes.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@capsule/mtimes.m
+// PROPERTY: contSet/@capsule/mtimes.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "capsule_testing.h"
 
@@ -14,8 +17,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

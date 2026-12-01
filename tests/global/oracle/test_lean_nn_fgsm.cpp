@@ -1,16 +1,18 @@
 // test_lean_nn_fgsm - the fast gradient sign method of a ReLU chain against CORALean
 //
-// ORACLE: nn/@neuralNetwork/computeFGSMAttack.m
-//
 // CORA.cpp's compute_fgsm_attack without a mask against the oracle
 // (neuralNetwork.computeFGSMAttack), bit for bit: ReLU and identity chains of one to three layers,
 // random points, one-hot targets and a few radii; the gradient is backprop of softmax(y) - t, the
 // step epsilon along its sign (0 where the gradient is 0). One batch row per request.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: nn/@neuralNetwork/computeFGSMAttack.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/neural_network.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -24,8 +26,6 @@ using namespace cora;
 
 namespace oracle = test::oracle;
 using Layer = NeuralNetwork::Layer;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

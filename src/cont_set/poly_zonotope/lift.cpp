@@ -5,23 +5,30 @@
 // permuted (CORALean's reindex, exact). CORA's lift_ projects onto dims instead, the inverse
 // permutation, as for the zonotope (docs/cora-differences.md).
 //
-// Syntax:   S = pZ.lift(N, dims);
-// Inputs:   N - the dimension of the new space
-//           dims - the position (0-based) of each state of pZ in it
-// Outputs:  S - the set whose state dims[i] is state i of pZ
-// See also: project, zonotope lift
+// Syntax:
+//           S = pZ.lift(N, dims);
 //
-// CORA: contSet/@polyZonotope/lift_.m
-// CORA: contSet/@contSet/lift.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           N - the dimension of the new space
+//           dims - the position (0-based) of each state of pZ in it
+//
+// Outputs:
+//           S - the set whose state dims[i] is state i of pZ
+//
+// See also: project, zonotope lift
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/poly_zonotope/private/priv.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polyZonotope/lift_.m
+// CORA: contSet/@contSet/lift.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
 
 namespace cora {
 

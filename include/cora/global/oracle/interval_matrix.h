@@ -1,14 +1,22 @@
 // interval_matrix - lean::IntervalMatrix, an interval matrix of exact values, and its oracle ops
 //
-// Syntax:     lean::IntervalMatrix A(lean::Interval(inf, sup));   A.exact_square();
-// Values:     the bounds are exact; an operation returns what the oracle proves to enclose the real
-//             result (outward rounded); a number or a matrix is a point of the dtype
-// Operations: one method per `intervalMatrix.*` op of the oracle, named as CORA.cpp names CORA's
-//             (mtimes is matmul, mpower is matrix_power, infNorm is infinity_norm)
-// Options:    CORA's option names; `tol` is a plain number; `steps` tunes the square root of the
-//             Frobenius norm (CORA has no such argument)
-// See also:   lean/interval.h, lean/request.h
+// Syntax:
+//           lean::IntervalMatrix A(lean::Interval(inf, sup));   A.exact_square();
 //
+// Values:
+//           the bounds are exact; an operation returns what the oracle proves to enclose the real
+//           result (outward rounded); a number or a matrix is a point of the dtype
+//
+// Operations:
+//           one method per `intervalMatrix.*` op of the oracle, named as CORA.cpp names CORA's
+//           (mtimes is matmul, mpower is matrix_power, infNorm is infinity_norm)
+//
+// Options:
+//           CORA's option names; `tol` is a plain number; `steps` tunes the square root of the
+//           Frobenius norm (CORA has no such argument)
+//
+// See also: lean/interval.h, lean/request.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   20-November-2026
@@ -16,13 +24,13 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/oracle/interval.h"
 
 #include <optional>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

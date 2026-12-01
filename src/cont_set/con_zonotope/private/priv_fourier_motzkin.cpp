@@ -8,25 +8,33 @@
 // of ConZonotope.fourierMotzkinBounds, the rows in order, O(p q^2)), which on the lean backend is
 // the oracle's bit for bit. A row with the offset +inf bounds nothing.
 //
-// Syntax:   auto [bl, bu] = priv_fourier_motzkin(A, b, bl0, bu0, passes, order, tighter);
-// Inputs:   A (M, p, q), b (M, p) - the systems; bl0, bu0 (M, q) - the box to start from
-// Outputs:  bl, bu (M, q) - the bounds of the factors
+// Syntax:
+//           auto [bl, bu] = priv_fourier_motzkin(A, b, bl0, bu0, passes, order, tighter);
+//
+// Inputs:
+//           A (M, p, q), b (M, p) - the systems; bl0, bu0 (M, q) - the box to start from
+//
+// Outputs:
+//           bl, bu (M, q) - the bounds of the factors
+//
 // See also: approximate_bounds.cpp, cora/nn/neural_network/verify.h
+//
 // References:
 //    [1] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
-//
-// CORA: contSet/@conZonotope/approximateBoundsWithGPU.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/con_zonotope/private/priv.h"
-#include "cora/global/error.h"
+// CORA authors: Lukas Koller
+// CORA: contSet/@conZonotope/approximateBoundsWithGPU.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_zonotope/private/priv.h"
+#include "cora/global/error.h"
 
 namespace cora {
 

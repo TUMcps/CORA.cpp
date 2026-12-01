@@ -7,21 +7,27 @@
 // all exponents 0 stays a generator. Unlike the merge of the constructor (CORA's
 // removeRedundantExponents) and compact, which fold the constants and drop the zero columns.
 //
-// Syntax:   S = pZ.compact_gens();
-// Inputs:   -
-// Outputs:  S - the same set with one column per distinct exponent column
-// See also: compact
+// Syntax:
+//           S = pZ.compact_gens();
 //
-// CORA.cpp only: the merge of CORALean's PolyZonotope.compactGens, which keeps every column.
+// Inputs:
+//           -
+//
+// Outputs:
+//           S - the same set with one column per distinct exponent column
+//
+// See also: compact
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/poly_zonotope/private/priv.h"
-
+// CORA.cpp only: the merge of CORALean's PolyZonotope.compactGens, which keeps every column.
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
 
 namespace cora {
 

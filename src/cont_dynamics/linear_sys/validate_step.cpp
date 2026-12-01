@@ -1,22 +1,29 @@
 // validate_step - the checks that every step operation of linear_sys shares
 //
-// Syntax:   if (entry.check()) validate_step("one_step", X, time_step, taylor_terms);
-// Inputs:   op - name of the operation, for the message
+// Syntax:
+//           if (entry.check()) validate_step("one_step", X, time_step, taylor_terms);
+//
+// Inputs:
+//           op - name of the operation, for the message
 //           X - set of the step
 //           time_step - step size
 //           taylor_terms - order of the series
-// Outputs:  none; an Error if X is not in the state space, time_step <= 0 or taylor_terms < 1
-// See also: validate, one_step, homogeneous_solution
 //
-// CORA.cpp only: CORA validates through its options structs (validateOptions).
+// Outputs:
+//           none; an Error if X is not in the state space, time_step <= 0 or taylor_terms < 1
+//
+// See also: validate, one_step, homogeneous_solution
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+// CORA.cpp only: CORA validates through its options structs (validateOptions).
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
 
 namespace cora {
 

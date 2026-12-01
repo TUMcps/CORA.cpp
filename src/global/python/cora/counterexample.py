@@ -18,19 +18,25 @@ fourth for an int8-quantized graph: onnxruntime as an AVX2 CPU without VNNI comp
 scoring's, cora.quantized_replay); repair pushes a witness short of it deeper by a few steps of
 projected gradient descent.
 
-Syntax:   text = write_counterexample(x, y, prop)             prop: a cora.vnnlib.Property
+Syntax:
+          text = write_counterexample(x, y, prop)             prop: a cora.vnnlib.Property
           result, why = check_counterexample("net.onnx", "prop.vnnlib", text)   onnx may be .gz
           check_counterexample("[('f', 'a.onnx'), ('g', 'b.onnx')]", "prop.vnnlib", text)
           xw, y, verdict = RobustWitness("net.onnx", prop).check(x)   verdict["robust"]
-Outputs:  result - one of CORRECT, CORRECT_UP_TO_TOLERANCE, SPEC_NOT_VIOLATED, NO_CE, MALFORMED_CE,
-          WRONG_SHAPE, UNSUPPORTED (the scoring's names)
-See also: cora.vnnlib, cora.nn_attack, docs/nn_verification.md
 
-Authors:       Claude Opus 5.5
-Written:       21-November-2026
-Last update:   29-November-2026 (robust witnesses, the AVX2 replay of int8 graphs)
-Reviewed:      ---
+Outputs:
+          result - one of CORRECT, CORRECT_UP_TO_TOLERANCE, SPEC_NOT_VIOLATED, NO_CE, MALFORMED_CE,
+          WRONG_SHAPE, UNSUPPORTED (the scoring's names)
+
+See also: cora.vnnlib, cora.nn_attack, docs/nn_verification.md
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       21-November-2026
+# Last update:   29-November-2026 (robust witnesses, the AVX2 replay of int8 graphs)
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import functools
 import gzip
@@ -40,8 +46,6 @@ import time
 
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def write_counterexample(x, y, prop):
     """The counterexample text of the input x and output y (flat, C order) for the property's

@@ -3,21 +3,28 @@
 // The default tol is the tolerance of the ellipsoid (CORA's TOL). For a batch, true if every
 // member is.
 //
-// Syntax:   res = E.is_full_dim();   res = E.is_full_dim(tol);
-// Inputs:   tol - singular values of Q up to tol times the largest are zero; default: the object's
-// Outputs:  res - true if the rank of Q is n; false for an empty ellipsoid
-// See also: is_bounded, generators
+// Syntax:
+//           res = E.is_full_dim();   res = E.is_full_dim(tol);
 //
-// CORA: contSet/@ellipsoid/isFullDim.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           tol - singular values of Q up to tol times the largest are zero; default: the object's
+//
+// Outputs:
+//           res - true if the rank of Q is n; false for an empty ellipsoid
+//
+// See also: is_bounded, generators
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/ellipsoid/private/priv.h"
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@ellipsoid/isFullDim.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/ellipsoid/private/priv.h"
 
 namespace cora {
 

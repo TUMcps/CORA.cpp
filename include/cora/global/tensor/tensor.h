@@ -9,22 +9,26 @@
 // the current backend (BackendScope, set_default_backend, CORACPP_BACKEND) applies only where
 // numbers become a tensor with no tensor to follow (Tensor({{1, 2}}), Tensor::zeros(shape)).
 //
-// Syntax:   cora::BackendScope scope("torch");   one of "eigen", "torch", "torch:cuda", "lean"
-//           cora::Tensor A({{0, 1}, {-1, 0}});   built on that backend
-//
-// Layout: row-major, the last two axes are the matrix (..., rows, cols); a vector is a column
-// (n, 1). Leading axes are batches on every backend and broadcast as in numpy.
-//
 // A backend implements the core operations of Tensor::Impl (ops.def, docs/tensor.md); the derived
 // ones have portable defaults (src/global/tensor/) that a backend may override. Storage is shared
 // and immutable to users; an operation on an rvalue tensor that alone owns its memory may reuse it.
 //
+// Syntax:
+//           cora::BackendScope scope("torch");   one of "eigen", "torch", "torch:cuda", "lean"
+//           cora::Tensor A({{0, 1}, {-1, 0}});   built on that backend
+//
+// Layout:
+//           row-major, the last two axes are the matrix (..., rows, cols); a vector is a column
+//           (n, 1). Leading axes are batches on every backend and broadcast as in numpy.
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include <array>
 #include <cmath>
@@ -42,8 +46,6 @@
 /// backend (Tensor::zeros, from_data, Tensor({...})) because no tensor is there to follow, as a
 /// random set or an oracle's answer. The conventions test allows that only in functions so marked.
 #define CORA_FROM_NUMBERS
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 
@@ -703,6 +705,8 @@ class BackendScope {
     const Tensor::Backend *previous_;
 };
 
+/// The text of a Tensor (its shape, then its values row by row); operator<< writes it.
+std::ostream &tensor_print(std::ostream &out, const Tensor &t);
 std::ostream &operator<<(std::ostream &out, const Tensor &t);
 
 } // namespace cora

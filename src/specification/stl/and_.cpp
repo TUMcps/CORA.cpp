@@ -1,0 +1,48 @@
+// and_ - the and_ of Stl
+//
+// Syntax:
+//           res = S.and_(other);
+//
+// Inputs:
+//           other - a Stl
+//
+// Outputs:
+//           res - a Stl
+//
+// See also: stl
+
+// Authors:       Claude Sonnet 5.5
+// Written:       24-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: a member of Stl, split from stl.cpp
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/stl.h"
+
+#include "specification/stl/private/priv_node.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <sstream>
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+// Conjunction and disjunction: the node of both operands.
+Stl Stl::and_(const Stl &other) const {
+    auto node = StlAccess::make(StlKind::and_);
+    node->l = node_;
+    node->r = other.node_;
+    node->temporal = node_->temporal || other.node_->temporal;
+    return Stl(std::shared_ptr<const Node>(node));
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

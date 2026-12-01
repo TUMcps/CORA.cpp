@@ -1,21 +1,29 @@
 // taylm - lean::Taylm, a Taylor model computed by CORALean
 //
-// Syntax:     lean::Taylm T(cora_T);   lean::Taylm R = T.times(T.plus(2.0), T.max_order());
-//             lean::Taylm C = lean::taylm_constant(0.5, 2, 3);
-// Operations: one method per `taylm.*` op of the oracle, named as CORA.cpp names CORA's; times with
-//             a model takes the order the product is truncated at (CORA.cpp's is the first
-//             model's)
-// Parts:      the terms in the oracle's order (sorted by their exponents, as cora::Taylm's map),
-//             the remainder and the error box that the sound float operations add; at dtype
-//             nearest the box is zero
-// See also:   lean/request.h, cora/cont_set/taylm/taylm.h
+// Syntax:
+//           lean::Taylm T(cora_T);   lean::Taylm R = T.times(T.plus(2.0), T.max_order());
+//           lean::Taylm C = lean::taylm_constant(0.5, 2, 3);
 //
+// Operations:
+//           one method per `taylm.*` op of the oracle, named as CORA.cpp names CORA's; times with
+//           a model takes the order the product is truncated at (CORA.cpp's is the first
+//           model's)
+//
+// Parts:
+//           the terms in the oracle's order (sorted by their exponents, as cora::Taylm's map),
+//           the remainder and the error box that the sound float operations add; at dtype
+//           nearest the box is zero
+//
+// See also: lean/request.h, cora/cont_set/taylm/taylm.h
+
 // Authors:       Claude Opus 5.5
 // Written:       20-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/taylm/taylm.h"
 #include "cora/global/oracle/request.h"
@@ -24,8 +32,6 @@
 #include <cstdint>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

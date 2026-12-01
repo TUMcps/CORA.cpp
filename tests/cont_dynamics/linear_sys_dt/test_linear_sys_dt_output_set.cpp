@@ -3,21 +3,22 @@
 // The box [-1, 1]^2 through y = (x1 + x2) + 2 (U + u(k)) + 0.5 + V: its center and radius by hand
 // at two time points of the nominal input; the identity output without C, D, k and V; a set of the
 // wrong dimension is refused.
-//
-// CORA: contDynamics/@linearSysDT/outputSet.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@linearSysDT/outputSet.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

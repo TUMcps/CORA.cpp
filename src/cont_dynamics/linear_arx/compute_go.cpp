@@ -7,28 +7,36 @@
 // companion matrix, written without the powers. A_k and B_k stack the coefficients of the window
 // of the last p outputs. Given the first outputs and the inputs, the nominal outputs (simulate).
 //
-// Syntax:   G = sys.compute_go(K);   G = sys.compute_go(K, y0, u);
-// Inputs:   steps - the number K of time points, y0 (M, p, q), u (M, K, m)
-// Outputs:  G - A (K, p q, p q), B (K, K, p q, m), C (K, q, p q), D (K, K, q, m), y (M, K, q)
+// Syntax:
+//           G = sys.compute_go(K);   G = sys.compute_go(K, y0, u);
+//
+// Inputs:
+//           steps - the number K of time points, y0 (M, p, q), u (M, K, m)
+//
+// Outputs:
+//           G - A (K, p q, p q), B (K, K, p q, m), C (K, q, p q), D (K, K, q, m), y (M, K, q)
+//
 // See also: reach, simulate
+//
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachability analysis of ARMAX models", CDC 2023,
 //        pp. 7027-7034.
-//
-// CORA: contDynamics/@linearARX/computeGO.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@linearARX/computeGO.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
 #include "cora/global/error.h"
 
 #include <algorithm>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

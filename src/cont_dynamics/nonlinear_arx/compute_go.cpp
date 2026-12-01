@@ -6,28 +6,36 @@
 // and of the errors follow by the same recursion (CORA writes them as products of the A~), and the
 // outputs read the last block: C_k, D_kj, E_kj; for k < p, C_k selects y(k).
 //
-// Syntax:   G = sys.compute_go(K, y0, u);
-// Inputs:   steps - K, y0 - the first p outputs (p, q), u - the inputs (K, m)
-// Outputs:  G - A, B, C, D as LinearARX::compute_go, F (K, K, p q, q), E (K, K, q, q), y (1, K, q)
+// Syntax:
+//           G = sys.compute_go(K, y0, u);
+//
+// Inputs:
+//           steps - K, y0 - the first p outputs (p, q), u - the inputs (K, m)
+//
+// Outputs:
+//           G - A, B, C, D as LinearARX::compute_go, F (K, K, p q, q), E (K, K, q, q), y (1, K, q)
+//
 // See also: reach
+//
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
 //        2026.
-//
-// CORA: contDynamics/@nonlinearARX/computeGO.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@nonlinearARX/computeGO.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/global/error.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

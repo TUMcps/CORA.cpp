@@ -9,23 +9,33 @@
 // is shown by LinearSys.verifyZonotopeWitnessFloat: one trajectory enclosed and checked. Bit for
 // bit at nearest on the lean backend. The pass is empty if a step's enclosures are not computed.
 //
-// Syntax:   VerifyZonotopePass pass(sys);   auto steps = pass.run(specs, grid);
+// verifySpecHoldsFloat, verifyGirardReduceFloat and verifyZonotopeWitnessFloat.
+//
+// Syntax:
+//           VerifyZonotopePass pass(sys);   auto steps = pass.run(specs, grid);
 //           bool falsified = pass.witness(spec, t, b, beta);
-// Inputs:   sys - A, x0, G0 (n, m), B (n, k), uc (k), GU (k, p), C (q, n), all row-major
+//
+// Inputs:
+//           sys - A, x0, G0 (n, m), B (n, k), uc (k), GU (k, p), C (q, n), all row-major
 //           specs - safe and unsafe sets a'y <= b of the outputs
 //           grid - the steps: size, computed in full, reduction budget
-// Outputs:  steps - per step its output set and flags, none if only propagated
-//           falsified - whether the witness violates spec
-// See also: priv_verify_ra_zonotope.cpp, priv_verify_exp_ball.h, priv_verify_correction.h
 //
-// CORA.cpp only: the float definitions of CORALean's LinearSys.verifyZonotopePassFloat,
-// verifySpecHoldsFloat, verifyGirardReduceFloat and verifyZonotopeWitnessFloat.
+// Outputs:
+//           steps - per step its output set and flags, none if only propagated
+//           falsified - whether the witness violates spec
+//
+// See also: priv_verify_ra_zonotope.cpp, priv_verify_exp_ball.h, priv_verify_correction.h
+
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the float definitions of CORALean's LinearSys.verifyZonotopePassFloat,
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_correction.h"
@@ -36,8 +46,6 @@
 #include <map>
 #include <optional>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

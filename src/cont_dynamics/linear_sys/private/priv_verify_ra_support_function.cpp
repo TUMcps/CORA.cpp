@@ -14,21 +14,31 @@
 // and the support |l|'v of the boxes F_r |X0|, G_r |u|. Statistics: the iterations, the last step
 // size and count, computation_time, the falsifying initial state and time.
 //
-// Syntax:   res = priv_verify_ra_support_function(sys, params, specs);
-// Inputs:   sys - linear system;  params - R0, U, t_final
+// Syntax:
+//           res = priv_verify_ra_support_function(sys, params, specs);
+//
+// Inputs:
+//           sys - linear system;  params - R0, U, t_final
 //           specs - safe and unsafe halfspaces
-// Outputs:  res - verified (false if undecided at a step below 1e-12), and the run's statistics
+//
+// Outputs:
+//           res - verified (false if undecided at a step below 1e-12), and the run's statistics
+//
 // See also: LinearSys::verify
+//
 // References:
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using reachability
 //        analysis with support functions", HSCC 2023.
-//
-// CORA: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_float_scalars.h"
 #include "cont_dynamics/linear_sys/private/priv_verify.h"
@@ -51,8 +61,6 @@
 #include <omp.h>
 #endif
 #include <stdexcept>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

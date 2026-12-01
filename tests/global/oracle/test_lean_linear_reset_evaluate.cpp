@@ -2,12 +2,15 @@
 //
 // The image A X + B U + c is the oracle's zonotope.mtimes and zonotope.plus, in that order (as
 // CORALean's Transition.jumpFloat, the reset W Rg plus the point w).
-//
-// ORACLE: hybridDynamics/@linearReset/evaluate.m
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ORACLE: hybridDynamics/@linearReset/evaluate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/location.h"
 #include "cora/global/oracle/zonotope.h"
@@ -15,8 +18,6 @@
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

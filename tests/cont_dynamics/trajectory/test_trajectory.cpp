@@ -2,13 +2,16 @@
 //
 // The arrays of one trajectory get their leading axes, the times come from the sampling time;
 // wrong formats are refused as CORA's constructor refuses them, and pass with the checks off.
-//
-// CORA: global/classes/@trajectory/trajectory.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: global/classes/@trajectory/trajectory.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "testing.h"
@@ -17,8 +20,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

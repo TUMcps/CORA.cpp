@@ -1,20 +1,27 @@
 // to_string - the text of a formula, as CORA displays it
 //
-// Syntax:   std::string s = phi.to_string();   std::cout << phi;
-// Inputs:   none
-// Outputs:  s - e.g. "((x1 < 5) & F[0, 2](x2 >= 0))"
-// See also: stl.h
+// Syntax:
+//           std::string s = phi.to_string();   std::cout << phi;
 //
-// CORA: specification/@stl/disp.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           none
+//
+// Outputs:
+//           s - e.g. "((x1 < 5) & F[0, 2](x2 >= 0))"
+//
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/specification/stl.h"
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/disp.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/stl.h"
 
 namespace cora {
 

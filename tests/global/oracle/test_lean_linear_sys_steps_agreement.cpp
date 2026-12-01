@@ -3,7 +3,13 @@
 // The boxes agree to 1e-9 (relative), not bit for bit: CORALean bounds the remainder of the Taylor
 // series by a norm and applies [e^{A dt}] as an interval matrix, where CORA takes elementwise
 // remainders and the matrix e^{A dt}. With dt = 0.01 and 10 terms the remainders are 1e-20.
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       06-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
 // CORA: contDynamics/@linearSys/homogeneousSolution.m
 // CORA: contDynamics/@linearSys/particularSolution_timeVarying.m
 // CORA: contDynamics/@linearSys/particularSolution_constant.m
@@ -11,19 +17,14 @@
 // CORA: contDynamics/@linearSys/oneStep.m
 // CORA: contDynamics/@linearSys/post.m
 // CORA: contDynamics/@linearSys/errorSolution_adaptive.m
-// CORA authors: Mark Wetzlinger
-// Authors:       Claude Sonnet 5.5
-// Written:       06-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/global/oracle/linear_sys.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

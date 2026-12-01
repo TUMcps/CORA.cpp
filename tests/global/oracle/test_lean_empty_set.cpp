@@ -5,7 +5,12 @@
 // and its emptiness (a center without columns) for contains and isIntersecting. center, vertices
 // and interval compare what the oracle has (no center, no vertex, CORALean's crossed empty box)
 // with what CORA.cpp has (shape (n, 0)).
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Written:       03-November-2026
+// Last update:   19-November-2026
+// Reviewed:      ---
+
 // ORACLE: contSet/@emptySet/and_.m
 // ORACLE: contSet/@emptySet/center.m
 // ORACLE: contSet/@emptySet/contains_.m
@@ -28,10 +33,8 @@
 // ORACLE: contSet/@emptySet/supportFunc_.m
 // ORACLE: contSet/@emptySet/vertices_.m
 // ORACLE: contSet/@emptySet/volume_.m
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-// Written:       03-November-2026
-// Last update:   19-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "cora/cont_set/fullspace/fullspace.h"
@@ -44,8 +47,6 @@
 using namespace cora;
 using test::oracle::check;
 using test::oracle::Random;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

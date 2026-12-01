@@ -3,12 +3,15 @@
 // The oracle's `interval.sqrtCora` is CORA's sqrt of a nonnegative box (the machine root at both
 // ends); the oracle's plain `interval.sqrt` rounds outward and is not compared. Boxes of
 // nonnegative numbers only, with bounds of several scales.
-//
-// ORACLE: contSet/@interval/sqrt.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       21-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@interval/sqrt.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
@@ -18,8 +21,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

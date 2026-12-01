@@ -3,22 +3,29 @@
 // Some piece has three distinct vertices whose orientation is nonzero (CORALean's
 // Polygon.isFullDim, the six products of orientBounds). tol is not used, as in CORALean.
 //
-// Syntax:   bool b = pgon.is_full_dim();
-// Inputs:   tol - not used
-// Outputs:  b - whether some piece has an area
-// See also: volume
+// Syntax:
+//           bool b = pgon.is_full_dim();
 //
-// CORA: contSet/@polygon/isFullDim.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           tol - not used
+//
+// Outputs:
+//           b - whether some piece has an area
+//
+// See also: volume
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polygon/private/priv.h"
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@polygon/isFullDim.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polygon/private/priv.h"
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

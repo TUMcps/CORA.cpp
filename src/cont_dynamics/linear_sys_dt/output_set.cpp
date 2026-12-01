@@ -4,24 +4,31 @@
 // without C, D, k and V the output is R itself. The input of step k is that of problem.input
 // (one vector, or one row per time point; past the last row, the last).
 //
-// Syntax:   Y = sys.output_set(R, problem, k);
-// Inputs:   R - the states (n), problem - U, V and the nominal input, step - the time point k
-// Outputs:  Y - the output set (p)
-// See also: reach
+// Syntax:
+//           Y = sys.output_set(R, problem, k);
 //
-// CORA: contDynamics/@linearSysDT/outputSet.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+// Inputs:
+//           R - the states (n), problem - U, V and the nominal input, step - the time point k
+//
+// Outputs:
+//           Y - the output set (p)
+//
+// See also: reach
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@linearSysDT/outputSet.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cora/global/error.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

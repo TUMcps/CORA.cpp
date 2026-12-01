@@ -7,25 +7,28 @@
 // Only the last step reads a double off the time left, as CORALean's ratUp at nearest does
 // (rat_up); the times of the reachable set are the exact times rounded to nearest (nearest).
 //
-// Syntax:   ExactTime t;   t = t + dt;   bool last = ExactTime(t_final) - t < ExactTime(dt);
+// Syntax:
+//           ExactTime t;   t = t + dt;   bool last = ExactTime(t_final) - t < ExactTime(dt);
 //           double h = (ExactTime(t_final) - t).rat_up();   double time = t.nearest();
 //           std::string exact = t.text();   (the oracle's m*2^e)
-// See also: cont_dynamics/nonlinear_sys/private/priv_adaptive_step.h
 //
-// CORA.cpp only: CORA adds the step sizes in doubles; CORALean's time is a rational.
+// See also: cont_dynamics/nonlinear_sys/private/priv_adaptive_step.h
+
 // Authors:       Claude Opus 5.5
 // Written:       16-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORA adds the step sizes in doubles; CORALean's time is a rational.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include <array>
 #include <cmath>
 #include <cstdint>
 #include <string>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

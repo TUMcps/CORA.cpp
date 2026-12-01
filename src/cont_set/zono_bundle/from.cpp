@@ -2,23 +2,30 @@
 //
 // A bundle of one member; a member of CORA.cpp is a zonotope, so a box goes through its zonotope.
 //
-// Syntax:   ZonoBundle bundle = ZonoBundle::from(Z);   ZonoBundle bundle = ZonoBundle::from(I);
-// Inputs:   Z - a zonotope
-//           I - a box (nonempty)
-// Outputs:  bundle - the same set
-// See also: ZonoBundle::ZonoBundle, Interval::zonotope
+// Syntax:
+//           ZonoBundle bundle = ZonoBundle::from(Z);   ZonoBundle bundle = ZonoBundle::from(I);
 //
-// CORA: contSet/@zonotope/zonoBundle.m
-// CORA: contSet/@interval/zonoBundle.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           Z - a zonotope
+//           I - a box (nonempty)
+//
+// Outputs:
+//           bundle - the same set
+//
+// See also: ZonoBundle::ZonoBundle, Interval::zonotope
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/zono_bundle/zono_bundle.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonotope/zonoBundle.m
+// CORA: contSet/@interval/zonoBundle.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zono_bundle/zono_bundle.h"
 
 namespace cora {
 

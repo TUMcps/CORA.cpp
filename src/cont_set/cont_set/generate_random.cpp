@@ -2,20 +2,29 @@
 //
 // One of the admissible classes is drawn uniformly.
 //
-// Syntax:   Set S = ContSet::generate_random(rng);
+// Syntax:
+//           Set S = ContSet::generate_random(rng);
 //           Set S = ContSet::generate_random(rng, 3, {"interval"});
-// Inputs:   rng - random numbers (seedable)
+//
+// Inputs:
+//           rng - random numbers (seedable)
 //           dimension - default uniform in 1..10
 //           admissible - CORA names of the classes to draw from ("interval", "zonotope")
-// Outputs:  S - Interval::generate_random(rng, dimension) or the Zonotope one
-// See also: Interval::generate_random, Zonotope::generate_random
 //
-// CORA: contSet/@contSet/generateRandom.m
-// CORA authors: Tobias Ladner
+// Outputs:
+//           S - Interval::generate_random(rng, dimension) or the Zonotope one
+//
+// See also: Interval::generate_random, Zonotope::generate_random
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   04-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contSet/@contSet/generateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
@@ -26,8 +35,6 @@
 #include "cont_set/cont_set/private/priv_random_dimension.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

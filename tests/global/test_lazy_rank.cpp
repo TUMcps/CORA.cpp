@@ -1,9 +1,11 @@
 // test_lazy_rank - LazyRank: the stable order of the keys, produced front to back
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       12-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/lazy_rank.h"
 #include "testing.h"
@@ -13,8 +15,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -3,21 +3,28 @@
 // r is the smaller of the sum of the lengths of the generators and the 2-norm of the radius of
 // the box around Z.
 //
-// Syntax:   r = Z.ball_radius();
-// Inputs:   -
-// Outputs:  r - (...): every point lies within r of the center
-// See also: generator_length, interval, norm
+// Syntax:
+//           r = Z.ball_radius();
 //
-// CORA: contSet/@zonotope/radius.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           r - (...): every point lies within r of the center
+//
+// See also: generator_length, interval, norm
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/zonotope/zonotope.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/radius.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zonotope/zonotope.h"
 
 namespace cora {
 

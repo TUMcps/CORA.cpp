@@ -2,22 +2,31 @@
 //
 // "uniform" is U[0, 1], "exp" the exponential with rate 1, "gamma" shape 2 and scale 1.
 //
-// Syntax:   Zonotope Z = Zonotope::generate_random(rng);
+// Syntax:
+//           Zonotope Z = Zonotope::generate_random(rng);
 //           Z = Zonotope::generate_random(rng, dimension, center, nr_generators, distribution);
-// Inputs:   rng - random numbers (seedable)
+//
+// Inputs:
+//           rng - random numbers (seedable)
 //           dimension - default the dimension of center, else random in 1..10
 //           center - a vector, default 10 N(0, 1) per entry
 //           nr_generators - default 2 dimension
 //           distribution - of the generator lengths: "uniform" (default), "exp" or "gamma"
-// Outputs:  Z - the center and generators of uniformly random direction
-// See also: Interval::generate_random
 //
-// CORA: contSet/@zonotope/generateRandom.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+// Outputs:
+//           Z - the center and generators of uniformly random direction
+//
+// See also: Interval::generate_random
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contSet/@zonotope/generateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 
@@ -26,8 +35,6 @@
 #include "cont_set/cont_set/private/priv_random_dimension.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

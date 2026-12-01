@@ -8,13 +8,16 @@
 // dual solution of each program is unique and exact in binary (sets and guard of dyadic numbers),
 // since CORA.cpp's simplex and the oracle's exact one then agree; random sets are in the test
 // `_agreement`.
-//
-// ORACLE: hybridDynamics/@location/guardIntersect_nondetGuard.m
-// ORACLE: hybridDynamics/@location/guardIntersect_conZonotope.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ORACLE: hybridDynamics/@location/guardIntersect_nondetGuard.m
+// ORACLE: hybridDynamics/@location/guardIntersect_conZonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/global/oracle/location.h"
@@ -24,8 +27,6 @@
 #include <cmath>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

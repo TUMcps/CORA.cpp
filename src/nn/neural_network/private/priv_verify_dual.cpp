@@ -11,21 +11,27 @@
 // so it holds for any lambda the steps found.
 // On a frozen zonotope the nodes of one depth share their split rows (priv_dual_lower_signs).
 //
-// Syntax:   auto [C, d] = priv_dual_rows(out, net, splits, 32);
+// Syntax:
+//           auto [C, d] = priv_dual_rows(out, net, splits, 32);
 //           Tensor low = priv_dual_lower(w, C, d, 20, 0.1, DType::float32);
+//
 // See also: priv_zono_batch.h, priv_verify_zonotack.cpp
+//
 // References:
 //    [1] S. Wang, H. Zhang, K. Xu, X. Lin, S. Jana, C.-J. Hsieh, J. Z. Kolter. "Beta-CROWN:
 //        efficient bound propagation with per-neuron split constraints for neural network
 //        robustness verification", NeurIPS 2021.
 //    [2] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
-//
-// CORA.cpp only: the dual bound of the check (CORA bounds the factors' box by dual-iter only)
+
 // Authors:       Claude Opus 5.5
 // Written:       22-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: the dual bound of the check (CORA bounds the factors' box by dual-iter only)
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tolerance.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
@@ -34,8 +40,6 @@
 #include <cmath>
 #include <functional>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

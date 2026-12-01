@@ -4,20 +4,24 @@ Both cover the same trajectories. "standard" encloses the set of every step agai
 "wrapping_free" encloses the first step once and maps it forward. A fast rotation with big steps,
 from an initial set that is not aligned with the axes, shows how far apart they are.
 
-Syntax:   PYTHONPATH=build python examples/python/example_linear_reach_02_algorithms.py
-Outputs:  the extent of every enclosure along x1, for both algorithms
-See also: example_linear_reach_01_5dim
+Syntax:
+          PYTHONPATH=build python examples/python/example_linear_reach_02_algorithms.py
 
-Authors:       Claude Sonnet 5.5
-Written:       29-September-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the extent of every enclosure along x1, for both algorithms
+
+See also: example_linear_reach_01_5dim
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       29-September-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 from cora import LinearSys, Tensor, Zonotope
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 # Parameters --------------------------------------------------------------------------------
 

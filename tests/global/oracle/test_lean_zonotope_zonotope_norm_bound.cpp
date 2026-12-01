@@ -8,11 +8,13 @@
 // CORA.cpp's norm is that minimum from a linear program. So the oracle's value never exceeds CORA's
 // beyond kAgree (relative), is the norm to kAgree for n independent generators, and is infinite
 // only where CORA's is. There is no ORACLE tag: no bit-exact test exists.
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
@@ -25,8 +27,6 @@ using namespace cora;
 
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,22 +1,29 @@
 // disjunctive_normal_form - the disjunctive normal form of a formula
 //
-// Syntax:   res = phi.disjunctive_normal_form(nnf);
-// Inputs:   nnf - StlNnf::given if phi is in negation normal form already
-// Outputs:  res - a disjunction of conjunctions over the non-logic parts
-// See also: stl.h
+// Syntax:
+//           res = phi.disjunctive_normal_form(nnf);
 //
-// CORA: specification/@stl/disjunctiveNormalForm.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           nnf - StlNnf::given if phi is in negation normal form already
+//
+// Outputs:
+//           res - a disjunction of conjunctions over the non-logic parts
+//
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/disjunctiveNormalForm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/specification/stl.h"
 
 #include "specification/stl/private/priv_normal_form.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

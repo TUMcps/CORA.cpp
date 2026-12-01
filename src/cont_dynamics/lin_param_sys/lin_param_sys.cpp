@@ -1,24 +1,31 @@
 // lin_param_sys - the constructor of a linear parametric system, as CORA's linParamSys
 //
-// Syntax:   LinParamSys sys(A);   LinParamSys sys(A, B, c, ParamType::varying);
-// Inputs:   A - the matrix zonotope of the system matrices (n, n)
+// Syntax:
+//           LinParamSys sys(A);   LinParamSys sys(A, B, c, ParamType::varying);
+//
+// Inputs:
+//           A - the matrix zonotope of the system matrices (n, n)
 //           B - the input matrix (n, m), optional
 //           c - the constant offset (n, 1), optional (default 0)
 //           type - ParamType::constant (CORA's 'constParam', default) or ParamType::varying
-// Outputs:  sys - x' = A x + B u + c
-// See also: reach, init_reach, post
 //
-// CORA: contDynamics/@linParamSys/linParamSys.m
-// CORA authors: Matthias Althoff
+// Outputs:
+//           sys - x' = A x + B u + c
+//
+// See also: reach, init_reach, post
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linParamSys/linParamSys.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
+#include "global/format.h"
 
 namespace cora {
 

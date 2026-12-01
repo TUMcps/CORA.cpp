@@ -5,22 +5,29 @@
 // another coordinate; CORA.cpp splits generator j. Without generators both are Z. CORA's cell
 // array of zonotopes is a loop over this. Not a batch.
 //
-// Syntax:   [Z1, Z2] = Z.split_first_gen();
-// Inputs:   -
-// Outputs:  Z1, Z2 - the halves along the generator j of the largest score; they cover Z
-// See also: split, split_longest_gen
+// Syntax:
+//           [Z1, Z2] = Z.split_first_gen();
 //
-// CORA: contSet/@zonotope/splitFirstGen.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           Z1, Z2 - the halves along the generator j of the largest score; they cover Z
+//
+// See also: split, split_longest_gen
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zonotope/private/priv.h"
-#include "cora/cont_set/zonotope/zonotope.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/splitFirstGen.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zonotope/private/priv.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 
 namespace cora {
 

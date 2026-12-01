@@ -1,21 +1,28 @@
 // display - the text that describes a linear system, as CORA's linearSys.display
 //
-// Syntax:   std::cout << sys;   std::string text = sys.display();   (Python: repr(sys))
-// Inputs:   sys - linear system
-// Outputs:  text - the state-space equations and the matrices A, B and C
-// See also: isequal
+// Syntax:
+//           std::cout << sys;   std::string text = sys.display();   (Python: repr(sys))
 //
-// CORA: contDynamics/@linearSys/display.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           sys - linear system
+//
+// Outputs:
+//           text - the state-space equations and the matrices A, B and C
+//
+// See also: isequal
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
-#include "global/format.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/display.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "global/format.h"
 
 namespace cora {
 

@@ -1,20 +1,27 @@
 // uminus - the negated box, as CORA's interval.uminus
 //
-// Syntax:   Interval R = I.uminus();   Interval R = -I;
-// Inputs:   -
-// Outputs:  R - [-sup, -inf]; nothing rounds
-// See also: uplus, minus
+// Syntax:
+//           Interval R = I.uminus();   Interval R = -I;
 //
-// CORA: contSet/@interval/uminus.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           R - [-sup, -inf]; nothing rounds
+//
+// See also: uplus, minus
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/uminus.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
 
 namespace cora {
 

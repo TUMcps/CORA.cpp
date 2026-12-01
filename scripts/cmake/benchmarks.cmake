@@ -1,7 +1,7 @@
 # benchmarks - the ARCH-COMP AFF benchmarks (examples/cpp/benchmarks), one program per family
 #
 # Included by CMakeLists.txt; the variables and functions are its.
-#
+
 # Authors:       Claude Sonnet 5.5
 # Written:       30-September-2026
 # Last update:   ---

@@ -1,16 +1,18 @@
 // test_polytope_hausdorff_distance - Polytope::hausdorff_distance: the Hausdorff distance
 //
-// CORA: contSet/@polytope/hausdorffDist.m
-// PROPERTY: contSet/@polytope/hausdorffDist.m
-//
 // Property: the distance is symmetric, zero for equal sets, and the largest distance of a vertex
 //           of one set to the other set
-//
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@polytope/hausdorffDist.m
+// PROPERTY: contSet/@polytope/hausdorffDist.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -18,8 +20,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -5,24 +5,31 @@
 // R^n has Inf along every direction but zero, where the supremum of 0'x is 0 (CORA gives Inf). The
 // direction must be a single column for halfspaces.
 //
-// Syntax:   rho = P.support_function(d);
-// Inputs:   d - direction (..., n)
-// Outputs:  rho - max_{x in P} d'x, shape (...)
-// See also: Polytope::interval, Polytope::contains
+// Syntax:
+//           rho = P.support_function(d);
 //
-// CORA: contSet/@polytope/supportFunc_.m
-// CORA: contSet/@polytope/private/priv_supportFunc.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// Inputs:
+//           d - direction (..., n)
+//
+// Outputs:
+//           rho - max_{x in P} d'x, shape (...)
+//
+// See also: Polytope::interval, Polytope::contains
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/supportFunc_.m
+// CORA: contSet/@polytope/private/priv_supportFunc.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/polytope/private/priv.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

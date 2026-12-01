@@ -1,14 +1,17 @@
 // priv_exponents - the exponent matrices and identifiers of polynomial zonotopes
 //
 // See also: priv.h
-//
-// CORA: global/functions/helper/sets/contSet/polyZonotope/removeRedundantExponents.m
-// CORA: global/functions/helper/sets/contSet/polyZonotope/mergeExpMatrix.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: global/functions/helper/sets/contSet/polyZonotope/removeRedundantExponents.m
+// CORA: global/functions/helper/sets/contSet/polyZonotope/mergeExpMatrix.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/poly_zonotope/private/priv.h"
 
@@ -16,8 +19,6 @@
 #include <cstdint>
 #include <numeric>
 #include <random>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

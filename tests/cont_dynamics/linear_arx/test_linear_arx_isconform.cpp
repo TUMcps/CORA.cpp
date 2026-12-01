@@ -4,14 +4,17 @@
 // returns (with a noise set, an input of the current output) and fails with them shrunk by one
 // percent; random convex combinations of the realizations (seeded) are conformant too; an
 // infinite horizon is refused.
-//
-// CORA: contDynamics/@contDynamics/isconform.m
-// PROPERTY: contDynamics/@contDynamics/isconform.m
-// CORA authors: Matthias Althoff, Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Laura Luetzow
+// CORA: contDynamics/@contDynamics/isconform.m
+// PROPERTY: contDynamics/@contDynamics/isconform.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_arx/arx_testing.h"
 #include "cont_dynamics/linear_arx/matlab_reference_arx_conform.h"
@@ -22,8 +25,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

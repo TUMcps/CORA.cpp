@@ -7,24 +7,31 @@
 // enclosure that has forgotten the dependency (CORA expands them in Taylor series). A subtree
 // that occurs more than once is evaluated once.
 //
-// Syntax:   T = Taylm::evaluate(f, x);
-// Inputs:   f - the expression
-//           x - one model per variable of f, of the same variables
-// Outputs:  T - the model that encloses the range of f
-// See also: interval, Expr::view
+// Syntax:
+//           T = Taylm::evaluate(f, x);
 //
-// CORA.cpp only: CORA applies the function handle of the dynamics to the taylm objects directly
+// Inputs:
+//           f - the expression
+//           x - one model per variable of f, of the same variables
+//
+// Outputs:
+//           T - the model that encloses the range of f
+//
+// See also: interval, Expr::view
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: CORA applies the function handle of the dynamics to the taylm objects directly
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/taylm/taylm.h"
 #include "global/format.h"
 
 #include <unordered_map>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

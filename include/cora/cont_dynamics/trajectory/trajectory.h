@@ -7,28 +7,33 @@
 // object; trajectories of unequal length are joined by concat, which pads with NaN, and NaN entries
 // count as not measured. Every array is a Tensor, so a suite lives on any backend and device.
 //
-// Syntax:     Trajectory T(u, x, y, t);   Trajectory T(u, x, y, {}, dt, "name");
-//             Trajectory S = Trajectory::concat({T1, T2});
-// Operations: the constructor (trajectory.cpp), concat (concat.cpp), uniform_time_step
-//             (uniform_time_step.cpp), data_points (data_points.cpp)
-// See also:   cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h
+// Syntax:
+//           Trajectory T(u, x, y, t);   Trajectory T(u, x, y, {}, dt, "name");
+//           Trajectory S = Trajectory::concat({T1, T2});
 //
-// CORA: global/classes/@trajectory/trajectory.m
-// CORA authors: Laura Luetzow
+// Operations:
+//           the constructor (trajectory.cpp), concat (concat.cpp), uniform_time_step
+//           (uniform_time_step.cpp), data_points (data_points.cpp)
+//
+// See also: cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Laura Luetzow
+// CORA: global/classes/@trajectory/trajectory.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
 
 #include <optional>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

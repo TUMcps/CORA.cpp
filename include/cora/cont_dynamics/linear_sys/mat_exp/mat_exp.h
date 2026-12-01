@@ -5,23 +5,30 @@
 // are the linear-system code they serve, as CORALean's LinearSys.MatExp: free functions of
 // namespace cora::mat_exp.
 //
-// Syntax:     mat_exp::ExpmResult E = mat_exp::expm(A, max_order);
-//             auto [square, H] = mat_exp::dependent_terms(A, r);
-// Operations: dependent_terms, exponential_remainder, powers, expm, expm_independent, expm_mixed,
-//             expm_independent_mixed, expm_taylor_horner_scaling, expm_different_algorithms,
-//             expm_norm_infinity, expm_absolute_bound (one file each in
-//             src/cont_dynamics/linear_sys/mat_exp/); of a matrix zonotope: dependent_terms,
-//             matrix_power, powers, expm, expm_independent, expm_mixed, expm_independent_mixed,
-//             expm_one_param (src/cont_dynamics/linear_sys/mat_exp/zonotope/)
-// See also:   cora/cont_set/interval/interval.h, cora/cont_set/zonotope/zonotope.h
+// Syntax:
+//           mat_exp::ExpmResult E = mat_exp::expm(A, max_order);
+//           auto [square, H] = mat_exp::dependent_terms(A, r);
 //
-// CORA.cpp only: the declarations of the matrix exponential functions; each file tags its CORA file
+// Operations:
+//           dependent_terms, exponential_remainder, powers, expm, expm_independent, expm_mixed,
+//           expm_independent_mixed, expm_taylor_horner_scaling, expm_different_algorithms,
+//           expm_norm_infinity, expm_absolute_bound (one file each in
+//           src/cont_dynamics/linear_sys/mat_exp/); of a matrix zonotope: dependent_terms,
+//           matrix_power, powers, expm, expm_independent, expm_mixed, expm_independent_mixed,
+//           expm_one_param (src/cont_dynamics/linear_sys/mat_exp/zonotope/)
+//
+// See also: cora/cont_set/interval/interval.h, cora/cont_set/zonotope/zonotope.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: the declarations of the matrix exponential functions; each file tags its CORA file
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -29,8 +36,6 @@
 #include <optional>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::mat_exp {
 

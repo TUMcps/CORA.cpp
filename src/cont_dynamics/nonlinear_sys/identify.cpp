@@ -7,36 +7,44 @@
 // refines the best one by Levenberg-Marquardt through that simulation (CORA's priv_identifyOpt
 // uses the same Runge-Kutta steps); "nested" fits per state the best of 36 nested templates.
 //
-// Syntax:   sys = NonlinearSys::identify(T);
+// Syntax:
+//           sys = NonlinearSys::identify(T);
 //           sys = NonlinearSys::identify(T, alg::SimulationFit{}, {.kind = "quad"});
-// Inputs:   trajectories - states x (and inputs u) and the times of one realization each
+//
+// Inputs:
+//           trajectories - states x (and inputs u) and the times of one realization each
 //           alg - the algorithm, basis - the templates
-// Outputs:  sys - the system x' = Theta phi(x, u)
+//
+// Outputs:
+//           sys - the system x' = Theta phi(x, u)
+//
 // See also: NonlinearSysDT::identify, LinearSys::identify
+//
 // References:
 //    [1] J. L. Proctor, S. L. Brunton, J. N. Kutz. "Dynamic mode decomposition with control", SIAM
 //        Journal on Applied Dynamical Systems 15(1), 2016, pp. 142-161.
 //    [2] S. L. Brunton, J. L. Proctor, J. N. Kutz. "Discovering governing equations from data by
 //        sparse identification of nonlinear dynamical systems", PNAS 113(15), 2016, pp. 3932-3937.
-//
+
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
 // CORA: contDynamics/@nonlinearSys/identify.m
 // CORA: contDynamics/@nonlinearSys/private/priv_identifyDMD.m
 // CORA: contDynamics/@nonlinearSys/private/priv_identifyOpt.m
 // CORA: contDynamics/@nonlinearSys/private/priv_identifySparse.m
 // CORA: contDynamics/@nonlinearSys/private/priv_identifyNested.m
-// CORA authors: Niklas Kochdumper
-// Authors:       Claude Opus 5.5
-// Written:       30-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_identify.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/global/error.h"
 
 #include <variant>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

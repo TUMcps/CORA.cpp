@@ -9,13 +9,16 @@
 // not depend on where the run stops); the tensor order stays 2 there, order 3 is the pass test's.
 // With linear_step = cora (CORA's oneStep with expm, on the eigen backend) the steps agree to 1e-6
 // (relative) and the sets lie in the oracle's, tighter by at most 2e-2.
-//
-// ORACLE: contDynamics/@nonlinearSys/reach_adaptive.m
-// ORACLE: contDynamics/@nonlinearSys/linReach_adaptive.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ORACLE: contDynamics/@nonlinearSys/reach_adaptive.m
+// ORACLE: contDynamics/@nonlinearSys/linReach_adaptive.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "cora/global/oracle/nonlinear_sys.h"
@@ -25,8 +28,6 @@
 #include <cmath>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

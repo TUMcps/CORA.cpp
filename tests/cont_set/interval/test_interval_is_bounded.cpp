@@ -1,11 +1,14 @@
 // test_interval_is_bounded - interval is_bounded: whether no bound is infinite
-//
-// CORA: contSet/@interval/isBounded.m
-// CORA authors: Mark Wetzlinger, Tobias Ladner
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@interval/isBounded.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "testing.h"
@@ -15,8 +18,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

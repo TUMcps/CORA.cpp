@@ -1,20 +1,28 @@
 // combine_next - the formula with nested next operators merged
 //
-// Syntax:   res = phi.combine_next();
-// Inputs:   none
-// Outputs:  res - next applied to temporal & and | pushed inside, next of next summed (where the
-// sum is exact) See also: stl.h
+// Syntax:
+//           res = phi.combine_next();
 //
-// CORA: specification/@stl/combineNext.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           none
+//
+// Outputs:
+//           res - next applied to temporal & and | pushed inside, next of next summed (where the
+//             sum is exact)
+//
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/specification/stl.h"
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/combineNext.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/stl.h"
 
 namespace cora {
 

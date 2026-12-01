@@ -6,23 +6,28 @@ exactly, every ReLU by the tightest parallelogram of one slope), and the classif
 if the largest logit of any other class stays below that of the predicted one over the whole output
 set. All test points are verified in one call, as a batch.
 
-Syntax:   PYTHONPATH=build python examples/python/example_neural_network_verify_01.py [--save FILE]
-Outputs:  the share of certified points per perturbation size, and the figure (FILE with --save)
-See also: example_linear_learn_01_dynamics, example_zonotope_01
+Syntax:
+          PYTHONPATH=build python examples/python/example_neural_network_verify_01.py [--save FILE]
 
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the share of certified points per perturbation size, and the figure (FILE with --save)
+
+See also: example_linear_learn_01_dynamics, example_zonotope_01
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 
 from cora import NeuralNetwork, plot, Rng, Zonotope
 import torch
 from torch import nn
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--save", metavar="FILE", help="write the figure instead of showing it")

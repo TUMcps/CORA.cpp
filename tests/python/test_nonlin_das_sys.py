@@ -1,13 +1,14 @@
 """test_nonlin_das_sys - NonlinDASys in Python: the Newton solvers, reach and simulate.
 
 x' = -x + y, 0 = y - x/2 - u is x' = -x/2 + u with y = x/2 + u; x' = y, 0 = y - x^2 is x' = x^2.
-
-CORA authors: Matthias Althoff, Mark Wetzlinger
-Authors:       Claude Sonnet 5.5
-Written:       11-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       11-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Mark Wetzlinger
 # CORA: contDynamics/@nonlinDASys/nonlinDASys.m
 # CORA: contDynamics/@nonlinDASys/consistentInitialState.m
 # CORA: contDynamics/@nonlinDASys/initReach.m
@@ -17,13 +18,13 @@ Reviewed:      ---
 # CORA: contDynamics/@nonlinDASys/steadyState.m
 # CORA: contDynamics/@contDynamics/reach.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class NonlinDASys(unittest.TestCase):
     def setUp(self):

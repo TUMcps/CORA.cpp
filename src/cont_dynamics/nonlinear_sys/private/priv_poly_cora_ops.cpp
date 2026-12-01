@@ -7,22 +7,28 @@
 // halved, the shortest past (o - 1) n boxed into the independent part by the zonotope reduction to
 // order 1; the zero independent generators stay, which the constructor of PolyZonotope drops).
 //
-// Syntax:   PolyZonotope E = priv_poly_enclose_shared(A, B);
+// Syntax:
+//           PolyZonotope E = priv_poly_enclose_shared(A, B);
 //           PolyZonotope C = priv_poly_construct(Z);
 //           PolyZonotope R = priv_poly_reduce_cora(Z, order);
+//
 // See also: priv_poly_ops.cpp, priv_lin_reach_poly.cpp
+//
 // References:
 //    [1] N. Kochdumper, M. Althoff. "Sparse polynomial zonotopes: a novel set representation for
 //        reachability analysis", IEEE TAC, 2021.
-//
-// CORA: contSet/@polyZonotope/enclose.m
-// CORA: contSet/@polyZonotope/polyZonotope.m
-// CORA: contSet/@polyZonotope/reduce.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       13-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@polyZonotope/enclose.m
+// CORA: contSet/@polyZonotope/polyZonotope.m
+// CORA: contSet/@polyZonotope/reduce.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_float_scalars.h"
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
@@ -30,8 +36,6 @@
 #include "cont_set/poly_zonotope/private/priv.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

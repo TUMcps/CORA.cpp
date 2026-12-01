@@ -6,24 +6,31 @@
 // dimension (Girard) and drops the constraints. A set without constraints is its zonotope; an empty
 // set is Error::empty_set (CORA.cpp has no empty zonotope). Not a batch.
 //
-// Syntax:   Zonotope Z = cz.zonotope();   Zonotope Z = cz.zonotope("reduce");
-// Inputs:   method - "nullSpace" (default) or "reduce"
-// Outputs:  Z - a zonotope that contains the set
-// See also: zono_bundle, polytope
+// Syntax:
+//           Zonotope Z = cz.zonotope();   Zonotope Z = cz.zonotope("reduce");
 //
-// CORA: contSet/@conZonotope/zonotope.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           method - "nullSpace" (default) or "reduce"
+//
+// Outputs:
+//           Z - a zonotope that contains the set
+//
+// See also: zono_bundle, polytope
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/zonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/linprog.h"
 #include "cora/global/tensor/tolerance.h"
 #include "global/blocks.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

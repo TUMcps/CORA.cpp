@@ -4,22 +4,29 @@
 // side, one new factor t last); the constraints join on blocks and do not read t (CORALean's
 // linComb: cartProd, then padVars).
 //
-// Syntax:   S = cPZ.linear_combination(cPZ2);
-// Inputs:   cPZ2 - a constrained polynomial zonotope of the same dimension
-// Outputs:  S - the points (1 - t)/2 x + (1 + t)/2 y
-// See also: con_poly_zono.h
+// Syntax:
+//           S = cPZ.linear_combination(cPZ2);
 //
-// CORA: contSet/@conPolyZono/linComb.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           cPZ2 - a constrained polynomial zonotope of the same dimension
+//
+// Outputs:
+//           S - the points (1 - t)/2 x + (1 + t)/2 y
+//
+// See also: con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/con_poly_zono/private/priv.h"
-#include "cora/global/error.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/linComb.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_poly_zono/private/priv.h"
+#include "cora/global/error.h"
 
 namespace cora {
 

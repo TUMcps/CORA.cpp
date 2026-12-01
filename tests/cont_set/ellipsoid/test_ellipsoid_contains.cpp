@@ -1,12 +1,15 @@
 // test_ellipsoid_contains - Ellipsoid::contains: points, a zonotope, a box and trivial ellipsoids
-//
-// CORA: contSet/@ellipsoid/contains_.m
-// PROPERTY: contSet/@ellipsoid/contains_.m
-// CORA authors: Victor Gassmann, Niklas Kochdumper, Adrian Kulmburg, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann, Niklas Kochdumper, Adrian Kulmburg, Mark Wetzlinger
+// CORA: contSet/@ellipsoid/contains_.m
+// PROPERTY: contSet/@ellipsoid/contains_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "ellipsoid_testing.h"
 
@@ -15,8 +18,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

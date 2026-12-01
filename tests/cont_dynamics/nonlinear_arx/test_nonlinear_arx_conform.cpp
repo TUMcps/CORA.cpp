@@ -4,14 +4,17 @@
 // costs of "gen" and "half" are those of linearARX's conform with the centers fixed (CORA moves no
 // centers for a nonlinear model); random convex combinations of the realizations (seeded) leave
 // the cost; a noise set enters; wrong problems are refused.
-//
-// CORA: contDynamics/@contDynamics/conform.m
-// PROPERTY: contDynamics/@contDynamics/conform.m
-// CORA authors: Matthias Althoff, Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Laura Luetzow
+// CORA: contDynamics/@contDynamics/conform.m
+// PROPERTY: contDynamics/@contDynamics/conform.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_arx/arx_testing.h"
 #include "cont_dynamics/linear_arx/matlab_reference_arx_conform.h"
@@ -21,8 +24,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

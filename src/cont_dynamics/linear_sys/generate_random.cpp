@@ -4,20 +4,29 @@
 // from real_interval and complex pairs with real part from it and imaginary part up to
 // imaginary_max; B and C are Gaussian. The number of complex pairs is uniform in 0..n/2.
 //
-// Syntax:   LinearSys sys = LinearSys::generate_random(rng);
+// Syntax:
+//           LinearSys sys = LinearSys::generate_random(rng);
 //           LinearSys::generate_random(rng, 5, 2, 1);
-// Inputs:   rng - random generator
+//
+// Inputs:
+//           rng - random generator
 //           state_dimension, input_dimension, output_dimension - n, m, p, default: random
 //           real_interval, imaginary_interval - boxes of one dimension, default: random
-// Outputs:  sys - system x' = A x + B u, y = C x
-// See also: linear_sys
 //
-// CORA: contDynamics/@linearSys/generateRandom.m
-// CORA authors: Mark Wetzlinger
+// Outputs:
+//           sys - system x' = A x + B u, y = C x
+//
+// See also: linear_sys
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/generateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/global/rng.h"
@@ -25,8 +34,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

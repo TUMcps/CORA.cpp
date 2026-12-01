@@ -1,20 +1,21 @@
 // test_ellipsoid_isnan - Ellipsoid isnan and dim: no NaN, and the dimension from the center
-//
-// CORA: contSet/@ellipsoid/isnan.m
-// CORA: contSet/@ellipsoid/dim.m
-// CORA authors: Victor Gassmann
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/isnan.m
+// CORA: contSet/@ellipsoid/dim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "ellipsoid_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

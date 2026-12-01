@@ -1,23 +1,30 @@
 // release - the formula where psi holds until phi releases it, within the window
 //
-// Syntax:   Stl res = phi.release(psi, time);
-// Inputs:   other - the formula that is checked after / together with this one
-//           time - the window, not empty
-// Outputs:  res - the formula
-// See also: stl.h
+// Syntax:
+//           Stl res = phi.release(psi, time);
 //
-// CORA: specification/@stl/release.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           other - the formula that is checked after / together with this one
+//           time - the window, not empty
+//
+// Outputs:
+//           res - the formula
+//
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/release.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/specification/stl.h"
 
 #include "specification/stl/private/priv_temporal.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,15 +1,18 @@
 """test_linear_sys_reach - LinearSys.reach in Python: the same call for one set or a batch, on torch
 
 or numpy, with gradients and the options checked.
-
-CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   03-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   03-November-2026
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
 # CORA: contDynamics/@linearSys/linearSys.m
 # CORA: contDynamics/@linearSys/reach.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
@@ -27,7 +30,6 @@ import cora
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
     raise unittest.SkipTest("needs a build with torch")
 
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class ReachSet(unittest.TestCase):
     def test_the_result_is_two_lists_of_zonotopes(self):

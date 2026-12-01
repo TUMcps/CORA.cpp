@@ -3,17 +3,26 @@
 // The first p outputs come as a matrix per run or as the window of outputs (oldest first, CORA's
 // x0); the inputs as one vector, a row per time point, or a row per run and time point.
 //
-// Syntax:   Tensor y0 = priv_arx_initial(y0, p, q);
-// Inputs:   y0, u - the signals, M, K, m - the number of runs, time points and inputs
-// Outputs:  y0 (M, p, q), u (M, K, m), the window of inputs (M, (p + 1) m), the data points
-// See also: simulate
+// Syntax:
+//           Tensor y0 = priv_arx_initial(y0, p, q);
 //
-// CORA: contDynamics/@linearARX/simulate.m
-// CORA authors: Laura Luetzow
+// Inputs:
+//           y0, u - the signals, M, K, m - the number of runs, time points and inputs
+//
+// Outputs:
+//           y0 (M, p, q), u (M, K, m), the window of inputs (M, (p + 1) m), the data points
+//
+// See also: simulate
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@linearARX/simulate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
@@ -22,8 +31,6 @@
 #include <algorithm>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

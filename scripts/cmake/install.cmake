@@ -4,7 +4,7 @@
 #
 #   cmake --install build --prefix /opt/cora
 #   find_package(CORA REQUIRED)   target_link_libraries(app PRIVATE CORA::cora)    (in a project)
-#
+
 # Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026
 # Last update:   ---

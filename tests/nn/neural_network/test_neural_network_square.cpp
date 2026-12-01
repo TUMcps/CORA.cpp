@@ -1,11 +1,14 @@
 // test_neural_network_square - x^2 as an activation, and a product of two values through squares
-//
-// CORA: nn/layers/nonlinear/nnSquareLayer.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Claude Opus 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: nn/layers/nonlinear/nnSquareLayer.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -14,8 +17,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

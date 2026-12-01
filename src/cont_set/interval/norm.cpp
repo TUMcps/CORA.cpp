@@ -5,27 +5,35 @@
 // |center| + rad. A box answers every method of CORA alike ("exact", "ub", "ub_convex"), so method
 // is only checked.
 //
-// Syntax:   Tensor v = I.norm();   Tensor v = I.norm(type)   with type one, two, inf or fro
-// Inputs:   -
-// Outputs:  v - (...); -Inf for an empty interval
+// Syntax:
+//           Tensor v = I.norm();   Tensor v = I.norm(type)   with type one, two, inf or fro
+//
+// Inputs:
+//           -
+//
+// Outputs:
+//           v - (...); -Inf for an empty interval
+//
 // See also: rad, center
+//
 // References:
 //    [1] R. Farhadsefat, J. Rohn, T. Lotfi. "Norms of interval matrices", Institute of Computer
 //        Science, Czech Academy of Sciences.
-//
-// CORA: contSet/@interval/norm_.m
-// CORA: matrixSet/@intervalMatrix/norm.m
-// CORA authors: Victor Gassmann
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Victor Gassmann
+// CORA: contSet/@interval/norm_.m
+// CORA: matrixSet/@intervalMatrix/norm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

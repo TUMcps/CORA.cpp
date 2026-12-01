@@ -3,7 +3,12 @@
 // Bit for bit: mtimes, project, reduce and replace map every member on its own; plus is
 // the sum of every pair (the paper's, not CORA's box of the second bundle); origin; zonotope is the
 // member of least volume (quadMap: test_lean_zono_bundle_quad_map_enclosure).
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       06-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
 // ORACLE: contSet/@zonoBundle/mtimes.m
 // ORACLE: contSet/@zonoBundle/origin.m
 // ORACLE: contSet/@zonoBundle/plus.m
@@ -11,10 +16,8 @@
 // ORACLE: contSet/@zonoBundle/reduce.m
 // ORACLE: contSet/@zonoBundle/replace.m
 // ORACLE: contSet/@zonoBundle/zonotope.m
-// Authors:       Claude Sonnet 5.5
-// Written:       06-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/global/oracle/zono_bundle.h"
@@ -22,8 +25,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

@@ -6,20 +6,29 @@
 // by a hyperplane (the dual bound of zonoGirard) and the reset image (jump). The flow is
 // x' = A x + B u + c with the input set U.
 //
-// Syntax:     auto hits = lean::Location::pot_int(guards, targets, final_loc, R);
-//             lean::ZonoBundle zB = lean::Location::guard_intersect_zono_girard(Bs, R0, R, n, g);
-//             lean::Zonotope Z = lean::Transition::jump(W, w, Rg);
-// Operations: pot_int, guard_groups, calc_basis, check_flow, guard_intersect_zono_girard, jump
-// Outputs:    the oracle's answers, the sets as lean sets with their error boxes
-// See also:   lean/zonotope.h, lean/polytope.h, hybrid_dynamics/location/location.h
+// Syntax:
+//           auto hits = lean::Location::pot_int(guards, targets, final_loc, R);
+//           lean::ZonoBundle zB = lean::Location::guard_intersect_zono_girard(Bs, R0, R, n, g);
+//           lean::Zonotope Z = lean::Transition::jump(W, w, Rg);
 //
-// CORA.cpp only: the wrapper of the oracle, CORA has no such class
+// Operations:
+//           pot_int, guard_groups, calc_basis, check_flow, guard_intersect_zono_girard, jump
+//
+// Outputs:
+//           the oracle's answers, the sets as lean sets with their error boxes
+//
+// See also: lean/zonotope.h, lean/polytope.h, hybrid_dynamics/location/location.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the wrapper of the oracle, CORA has no such class
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/request.h"
 #include "cora/global/oracle/zono_bundle.h"
@@ -27,8 +36,6 @@
 #include <optional>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

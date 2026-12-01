@@ -1,20 +1,27 @@
 // display - the text that describes the empty set, as CORA's emptySet.display
 //
-// Syntax:   std::string text = E.display();   std::cout << E;
-// Inputs:   -
-// Outputs:  text - its class and dimension, "n-dimensional empty set"
-// See also: Interval::display
+// Syntax:
+//           std::string text = E.display();   std::cout << E;
 //
-// CORA: contSet/@emptySet/display.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           -
+//
+// Outputs:
+//           text - its class and dimension, "n-dimensional empty set"
+//
+// See also: Interval::display
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/empty_set/empty_set.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@emptySet/display.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/empty_set/empty_set.h"
 
 namespace cora {
 

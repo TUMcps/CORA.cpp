@@ -11,21 +11,31 @@
 // The statistics are the refinements (iterations), the smallest step size and the number of steps
 // of the last run, computation_time.
 //
-// Syntax:   res = priv_verify_ra_zonotope(sys, params, specs);
-// Inputs:   sys - linear system;  params - R0, U, t_final
+// Syntax:
+//           res = priv_verify_ra_zonotope(sys, params, specs);
+//
+// Inputs:
+//           sys - linear system;  params - R0, U, t_final
 //           specs - safe and unsafe sets
-// Outputs:  res - verified, and the run's statistics
+//
+// Outputs:
+//           res - verified, and the run's statistics
+//
 // See also: LinearSys::verify, priv_reach_adaptive
+//
 // References:
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and
 //        outer-approximations of reachable sets", IEEE TAC, 2023.
-//
-// CORA: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_reach_adaptive.h"
 #include "cont_dynamics/linear_sys/private/priv_verify.h"
@@ -43,8 +53,6 @@
 #include <limits>
 #include <optional>
 #include <stdexcept>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

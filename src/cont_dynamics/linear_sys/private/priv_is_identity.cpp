@@ -1,19 +1,26 @@
 // priv_is_identity - whether a matrix is the identity
 //
-// Syntax:   bool res = priv_is_identity(M);
-// Inputs:   M - matrix
-// Outputs:  res - whether M is square and every entry equals the identity's
-// See also: is_canonical_form, nonlinear_sys
+// Syntax:
+//           bool res = priv_is_identity(M);
 //
-// CORA.cpp only: CORA writes all(M == eye(n),'all').
+// Inputs:
+//           M - matrix
+//
+// Outputs:
+//           res - whether M is square and every entry equals the identity's
+//
+// See also: is_canonical_form, nonlinear_sys
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv.h"
+// CORA.cpp only: CORA writes all(M == eye(n),'all').
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv.h"
 
 namespace cora {
 

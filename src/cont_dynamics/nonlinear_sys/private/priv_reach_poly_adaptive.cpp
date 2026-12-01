@@ -9,24 +9,31 @@
 // reachPolyAdaptiveFloat, CORA's reach_adaptive). CORA restructures by reducePca; restructure
 // stands in for it (docs/cora-differences.md).
 //
-// Syntax:   PolyReachSet R = priv_reach_poly_adaptive(sys, problem, alg);
-// Inputs:   problem - the initial set (one polynomial zonotope), the input set, t_final
-//           alg - the tuning constants
-// Outputs:  R - time_interval[k] over [time[k], time[k+1]], time_point[k] at time[k]
-// See also: priv_lin_reach_poly_adaptive, NonlinearSys::reach
+// Syntax:
+//           PolyReachSet R = priv_reach_poly_adaptive(sys, problem, alg);
 //
-// CORA: contDynamics/@nonlinearSys/reach_adaptive.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           problem - the initial set (one polynomial zonotope), the input set, t_final
+//           alg - the tuning constants
+//
+// Outputs:
+//           R - time_interval[k] over [time[k], time[k+1]], time_point[k] at time[k]
+//
+// See also: priv_lin_reach_poly_adaptive, NonlinearSys::reach
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@nonlinearSys/reach_adaptive.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

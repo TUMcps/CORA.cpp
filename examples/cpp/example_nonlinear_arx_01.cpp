@@ -6,14 +6,20 @@
 // step linearized, the Lagrange remainder added) and checked against runs of the true model. With
 // --long there are more runs and samples.
 //
-// Syntax:   build/examples/cpp/example_nonlinear_arx_01 [--long]
-// Outputs:  the errors of the fits, the size of the sets, the share of runs inside
-// See also: example_linear_arx_01, example_nonlinear_sys_dt_identify_01
+// Syntax:
+//           build/examples/cpp/example_nonlinear_arx_01 [--long]
 //
+// Outputs:
+//           the errors of the fits, the size of the sets, the share of runs inside
+//
+// See also: example_linear_arx_01, example_nonlinear_sys_dt_identify_01
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/global/rng.h"
@@ -23,8 +29,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

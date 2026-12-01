@@ -6,24 +6,31 @@
 // as a zero generator); the center is 0 and the independent generators are dropped. CORA moves
 // the constants to the center and drops the zero columns (same point).
 //
-// Syntax:   D = pZ.jacobian();   D = pZ.jacobian(ids);
-// Inputs:   ids - the identifiers of the factors (default: all, in the order of the set)
-// Outputs:  D - one polynomial zonotope per factor, over the identifiers of the set
-// See also: get_subset, split_dep_factor
+// Syntax:
+//           D = pZ.jacobian();   D = pZ.jacobian(ids);
 //
-// CORA: contSet/@polyZonotope/jacobian.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           ids - the identifiers of the factors (default: all, in the order of the set)
+//
+// Outputs:
+//           D - one polynomial zonotope per factor, over the identifiers of the set
+//
+// See also: get_subset, split_dep_factor
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/jacobian.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

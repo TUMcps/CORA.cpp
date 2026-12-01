@@ -1,12 +1,15 @@
 // test_zono_bundle_cart_prod - ZonoBundle::cart_prod: the product with a bundle, a set or a point
-//
-// CORA: contSet/@zonoBundle/cartProd_.m
-// PROPERTY: contSet/@zonoBundle/cartProd_.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonoBundle/cartProd_.m
+// PROPERTY: contSet/@zonoBundle/cartProd_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/registry.h"
 #include "zono_bundle_testing.h"
@@ -15,8 +18,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

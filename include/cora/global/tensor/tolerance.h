@@ -4,28 +4,35 @@
 // in this order: the explicit argument, the innermost ToleranceScope of the thread, the process
 // default (set_default_tolerance), default_tol(dtype). No function has a number of its own.
 //
-// Syntax:   double t = resolve_tol(tol, dtype);   ToleranceScope loose(1e-10);
+// Syntax:
+//           double t = resolve_tol(tol, dtype);   ToleranceScope loose(1e-10);
 //           set_default_tolerance(1e-10);   set_default_tolerance(std::nullopt);
-// Inputs:   tol - an explicit tolerance or std::nullopt
-//           dtype - the dtype of the data compared
-// Outputs:  t - the tolerance to compare with
-// See also: global/within_tol.h, global/settings.h (the same scoping), docs/architecture.md
 //
-// CORA.cpp only: CORA has a default per function; CORA.cpp has one policy
+// Inputs:
+//           tol - an explicit tolerance or std::nullopt
+//           dtype - the dtype of the data compared
+//
+// Outputs:
+//           t - the tolerance to compare with
+//
+// See also: global/within_tol.h, global/settings.h (the same scoping), docs/architecture.md
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: CORA has a default per function; CORA.cpp has one policy
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include <limits>
 #include <optional>
 
 #include "cora/global/settings.h"
 #include "cora/global/tensor/tensor.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

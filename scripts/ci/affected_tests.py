@@ -1,30 +1,36 @@
 """affected_tests - which ctest tests a change can affect, as a regex for `ctest -R`.
 
-Syntax:   python scripts/ci/affected_tests.py <base> <head>      the files changed between two commits
+Syntax:
+          python scripts/ci/affected_tests.py <base> <head>      the files changed between two commits
           python scripts/ci/affected_tests.py --files a.cpp b.h  the given files
           python scripts/ci/affected_tests.py --torch <base> <head>   true or false: does the change need the
                                                                  libtorch runs (torch-tests, python-torch-tests)?
-Output:   a regex such as ^(cont_set/zonotope/test_zonotope_plus|conventions)(:[a-z]+)?$, or ALL (run every
+
+Output:
+          a regex such as ^(cont_set/zonotope/test_zonotope_plus|conventions)(:[a-z]+)?$, or ALL (run every
           test), or NONE (nothing to run: the change is documentation only).
-Method:   the #include graph of src/, include/, tests/ and examples/ gives, for every test and
+
+Method:
+          the #include graph of src/, include/, tests/ and examples/ gives, for every test and
           example, the files it depends on. A source file of the library is a dependency of every
           test that includes one of its own headers (the stem's header, else the headers of its
           mirrored include folder). A change to the tensor, the backends, the public global headers,
           the build (CMake, presets), CI, or to a file this script knows nothing about runs ALL.
-
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   20-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   20-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import os
 import re
 import subprocess
 import sys
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])

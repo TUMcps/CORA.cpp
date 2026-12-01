@@ -10,13 +10,16 @@
 // six states (verified, falsified, a safe and an unsafe set, inputs, an output matrix): the
 // verdict of LinearSys.verifyZonotopeRunFloat on the grids and witnesses CORA.cpp used, and the
 // steps of each of its passes.
-//
-// ORACLE: contDynamics/@linearSys/verify.m
-// ORACLE: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m
+
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contDynamics/@linearSys/verify.m
+// ORACLE: contDynamics/@linearSys/private/priv_verifyRA_zonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_verify.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_zonotope_pass.h"
@@ -31,8 +34,6 @@
 #include <vector>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

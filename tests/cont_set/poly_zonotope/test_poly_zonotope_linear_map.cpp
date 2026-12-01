@@ -1,12 +1,15 @@
 // test_poly_zonotope_linear_map - PolyZonotope linear_map: a matrix and an interval matrix
-//
-// CORA: contSet/@polyZonotope/mtimes.m
-// PROPERTY: contSet/@polyZonotope/mtimes.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/mtimes.m
+// PROPERTY: contSet/@polyZonotope/mtimes.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
@@ -14,8 +17,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

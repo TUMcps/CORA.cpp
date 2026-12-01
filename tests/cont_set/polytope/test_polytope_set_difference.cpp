@@ -1,23 +1,23 @@
 // test_polytope_set_difference - Polytope::set_difference: the pieces of P minus S
 //
-// CORA: contSet/@polytope/mldivide.m
-// PROPERTY: contSet/@polytope/mldivide.m
-//
 // Property: a point is in P and not in S exactly if some piece holds it (the boundary aside)
-//
-// CORA authors: Adrian Kulmburg
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Adrian Kulmburg
+// CORA: contSet/@polytope/mldivide.m
+// PROPERTY: contSet/@polytope/mldivide.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

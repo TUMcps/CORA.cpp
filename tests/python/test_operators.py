@@ -1,15 +1,18 @@
 """test_operators - the operators of Zonotope and Interval in Python, as CORA writes them.
-
-CORA authors: Matthias Althoff
-Authors:       Claude Sonnet 5.5, Tobias Ladner
-Written:       29-September-2026
-Last update:   03-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Tobias Ladner
+# Written:       29-September-2026
+# Last update:   03-November-2026
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff
 # CORA: contSet/@interval/mtimes.m
 # CORA: contSet/@interval/plus.m
 # CORA: contSet/@zonotope/mtimes.m
 # CORA: contSet/@zonotope/plus.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
@@ -27,7 +30,6 @@ import cora
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
     raise unittest.SkipTest("needs a build with torch")
 
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class ZonotopeOperators(unittest.TestCase):
     def setUp(self):

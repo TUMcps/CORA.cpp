@@ -1,12 +1,13 @@
 """test_polytope_maps - the Polytope operations of the second batch in Python
-
-CORA authors: Mark Wetzlinger, Viktor Kotsev, Niklas Kochdumper, Tobias Ladner, Adrian Kulmburg,
-              Matthias Althoff, Victor Gassmann
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-Written:       06-November-2026
-Last update:   19-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Written:       06-November-2026
+# Last update:   19-November-2026
+# Reviewed:      ---
+
+# CORA authors: Mark Wetzlinger, Viktor Kotsev, Niklas Kochdumper, Tobias Ladner, Adrian Kulmburg,
+#               Matthias Althoff, Victor Gassmann
 # CORA: contSet/@emptySet/polytope.m
 # CORA: contSet/@fullspace/polytope.m
 # CORA: contSet/@polytope/isBounded.m
@@ -39,13 +40,13 @@ Reviewed:      ---
 # CORA: contSet/@polytope/randPoint_.m
 # CORA: contSet/@polytope/reduce.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class PolytopeMaps(unittest.TestCase):
     def setUp(self):

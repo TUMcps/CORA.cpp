@@ -3,14 +3,17 @@
 // The sensitivity of a network is the Jacobian that central differences give, a ReLU network
 // has the slopes of its active pieces, and the rows are backprop's gradients of the unit outputs
 // (the reverse pass of both).
-//
-// CORA: nn/@neuralNetwork/calcSensitivity.m
-// PROPERTY: nn/@neuralNetwork/calcSensitivity.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/@neuralNetwork/calcSensitivity.m
+// PROPERTY: nn/@neuralNetwork/calcSensitivity.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -21,8 +24,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

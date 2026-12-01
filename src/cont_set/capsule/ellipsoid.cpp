@@ -5,25 +5,32 @@
 // Error::no_exact_alg, and "outer" and "inner" need the SDP-based union of ellipsoids and are
 // Error::not_supported.
 //
-// Syntax:   E = C.ellipsoid();   E = C.ellipsoid(method);
-// Inputs:   method - "exact" (default), "outer" or "inner"
-// Outputs:  E - the ellipsoid
-// See also: zonotope, polytope
+// Syntax:
+//           E = C.ellipsoid();   E = C.ellipsoid(method);
 //
-// CORA: contSet/@capsule/ellipsoid.m
-// CORA authors: Victor Gassmann, Matthias Althoff
+// Inputs:
+//           method - "exact" (default), "outer" or "inner"
+//
+// Outputs:
+//           E - the ellipsoid
+//
+// See also: zonotope, polytope
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann, Matthias Althoff
+// CORA: contSet/@capsule/ellipsoid.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

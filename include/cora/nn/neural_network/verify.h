@@ -11,21 +11,27 @@
 // case, some row's lower bound exceeds verified_margin. One set fits memory_budget (bytes: fewer
 // error slots and input generators otherwise), and a batch of sets batch_memory_budget.
 //
-// Syntax:   NnVerifyResult r = nn.verify(property, timeout, vnncomp_options("acasxu_2023"));
+// Syntax:
+//           NnVerifyResult r = nn.verify(property, timeout, vnncomp_options("acasxu_2023"));
 //           register_attack("mine", factory);
+//
 // See also: cora/nn/neural_network/neural_network.h, docs/nn_verification.md
+//
 // References:
 //    [1] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
-//
-// CORA: nn/@neuralNetwork/verify.m
-// CORA authors: Lukas Koller, Tobias Ladner
+
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+// CORA authors: Lukas Koller, Tobias Ladner
+// CORA: nn/@neuralNetwork/verify.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
 #include "cora/global/tensor/tolerance.h"
@@ -38,8 +44,6 @@
 #include <optional>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

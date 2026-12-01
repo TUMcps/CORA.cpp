@@ -1,11 +1,12 @@
 """test_neural_network_verify - NeuralNetwork.verify from Python: verdicts, options, the callback.
-
-CORA authors: Lukas Koller, Tobias Ladner
-Authors:       Claude Opus 5.5
-Written:       21-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       21-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Lukas Koller, Tobias Ladner
 # CORA: nn/@neuralNetwork/verify.m
 # CORA: nn/@neuralNetwork/computePGDAttack.m
 # CORA: nn/@neuralNetwork/computeFGSMAttack.m
@@ -13,14 +14,14 @@ Reviewed:      ---
 # CORA: nn/@neuralNetwork/prepareForZonoBatchEval.m
 # CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateZonotopeBatch.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import math
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Verify(unittest.TestCase):
     def test_verdicts(self):

@@ -1,23 +1,30 @@
 // minkowski_difference - the Minkowski difference of two time intervals
 //
-// Syntax:   K = I.minkowski_difference(sub);   K = I.minkowski_difference(sub, "inner");
-// Inputs:   sub - an interval; type - "exact" or "inner"
-// Outputs:  K - the Minkowski difference
-// See also: stl_interval.h
+// Syntax:
+//           K = I.minkowski_difference(sub);   K = I.minkowski_difference(sub, "inner");
 //
-// CORA: specification/@stlInterval/minkDiff.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           sub - an interval; type - "exact" or "inner"
+//
+// Outputs:
+//           K - the Minkowski difference
+//
+// See also: stl_interval.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Florian Lercher
+// CORA: specification/@stlInterval/minkDiff.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/specification/stl_interval.h"
 
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

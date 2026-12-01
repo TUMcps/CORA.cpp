@@ -1,19 +1,21 @@
 // priv_activation_derivative - the value of an activation and its derivative, neuron by neuron
 //
 // See also: priv_layers.h, sensitivity.cpp, nonlinear_sys_dt.cpp
-// References: none (the derivatives of the activations, CORA's getDf(1))
 //
-// CORA: nn/@neuralNetwork/calcSensitivity.m
-// CORA authors: Tobias Ladner, Lukas Koller
+// References: none (the derivatives of the activations, CORA's getDf(1))
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/global/error.h"
-#include "nn/neural_network/private/priv_layers.h"
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/@neuralNetwork/calcSensitivity.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/error.h"
+#include "nn/neural_network/private/priv_layers.h"
 
 namespace cora {
 

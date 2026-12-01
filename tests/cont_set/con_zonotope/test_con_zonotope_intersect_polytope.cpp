@@ -2,14 +2,17 @@
 //
 // A square cut by a halfspace and by a hyperplane with an inequality, by hand; on random sets a
 // point is in the result exactly if it is in both (the stated property).
-//
-// CORA: contSet/@polytope/and_.m
-// PROPERTY: contSet/@polytope/and_.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/and_.m
+// PROPERTY: contSet/@polytope/and_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 #include "cora/cont_set/polytope/polytope.h"
@@ -18,8 +21,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

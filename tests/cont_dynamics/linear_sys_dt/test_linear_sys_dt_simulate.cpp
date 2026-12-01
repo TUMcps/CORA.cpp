@@ -2,23 +2,24 @@
 //
 // A system with every matrix, one step written out; a batch of random runs (fixed seed) equals
 // the runs one by one; the refusals of the constructor and of simulate; the checks off.
-//
-// CORA: contDynamics/@linearSysDT/linearSysDT.m
-// CORA: contDynamics/@linearSysDT/simulate.m
-// PROPERTY: contDynamics/@linearSysDT/simulate.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@linearSysDT/linearSysDT.m
+// CORA: contDynamics/@linearSysDT/simulate.m
+// PROPERTY: contDynamics/@linearSysDT/simulate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -8,22 +8,32 @@
 // (CORA's augment_u_with_w and augment_u_with_v). The options, outliers and recursion are those of
 // LinearSysDT::conform; on torch the cost carries the gradient of the optimal value.
 //
-// Syntax:   r = sys.conform(suite, problem);   r = sys.conform(suite, problem, alg);
-// Inputs:   suite - the test cases (u, initial states x, outputs y)
+// Syntax:
+//           r = sys.conform(suite, problem);   r = sys.conform(suite, problem, alg);
+//
+// Inputs:
+//           suite - the test cases (u, initial states x, outputs y)
 //           problem - R0, U, W, V (their shapes) and t_final
 //           alg - alg::ConformWhite
-// Outputs:  r - the conformant sets, the cost, the scaling factors, the deviations, feasibility
+//
+// Outputs:
+//           r - the conformant sets, the cost, the scaling factors, the deviations, feasibility
+//
 // See also: compute_go, cont_dynamics/linear_sys_dt/conform.cpp
+//
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
 //        2026.
-//
-// CORA: contDynamics/@contDynamics/conform.m
-// CORA authors: Matthias Althoff, Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Laura Luetzow
+// CORA: contDynamics/@contDynamics/conform.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_go.h"
@@ -32,8 +42,6 @@
 
 #include <variant>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

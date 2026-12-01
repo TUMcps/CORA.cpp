@@ -4,7 +4,7 @@
 // This settles the points the projections leave open and the flat zonotopes the facets
 // cannot describe; the catalog's instances reach it rarely, so it is a general-purpose
 // simplex rather than anything tuned.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   ---
@@ -12,9 +12,9 @@
 
 #pragma once
 
-#include <Eigen/Dense>
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include <Eigen/Dense>
 
 namespace cora::comp {
 

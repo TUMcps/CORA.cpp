@@ -10,12 +10,12 @@ exception that fits, so `except ValueError` catches a wrong value as it would in
         print(e.identifier, e)
 
 Warnings use the category cora.CORAWarning; silence them with the warnings module.
-
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 

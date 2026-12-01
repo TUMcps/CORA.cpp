@@ -5,25 +5,29 @@
 // and runs fit; a build without libtorch has priv_train_unavailable.cpp instead, which says so
 // (CORA:notSupported), and so does a tensor of another backend.
 //
-// Syntax:   TrainResult r = train(nn, x, t, val_x, val_t, SetOptions{}, TrainOptions{});
+// Syntax:
+//           TrainResult r = train(nn, x, t, val_x, val_t, SetOptions{}, TrainOptions{});
+//
 // See also: cora/nn/train/train.h, cora/nn/train/trainer.h
+//
 // References:
 //    [1] L. Koller, T. Ladner, M. Althoff. "Set-based training for neural network verification",
 //        Transactions on Machine Learning Research, 2025.
-//
-// CORA: nn/@neuralNetwork/train.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/train.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/nn/train/train.h"
 
 #include "cora/global/error.h"
 #include "nn/train/private/priv_train.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

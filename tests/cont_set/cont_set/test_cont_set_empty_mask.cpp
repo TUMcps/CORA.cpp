@@ -1,10 +1,13 @@
 // test_cont_set_empty_mask - EmptyMask: the flags of the empty members of a batch of sets (#163)
-//
-// CORA.cpp only: CORA stores an empty set in its data (zeros(n, 0), an infeasible constraint).
+
 // Authors:       Claude Opus 5.5, Tobias Ladner
 // Written:       19-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: CORA stores an empty set in its data (zeros(n, 0), an infeasible constraint).
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/empty_mask.h"
 #include "cora/cont_set/interval/interval.h"
@@ -13,8 +16,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

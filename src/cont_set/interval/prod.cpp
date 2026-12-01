@@ -3,24 +3,31 @@
 // A NaN corner (0 * Inf) is taken as 0. The factors are folded from the last to the first, as
 // CORALean's prod, so the roundings agree with it.
 //
-// Syntax:   Interval R = I.prod();   Interval R = I.prod(dim);
-// Inputs:   dim - 1: multiply the rows, 2: the columns; default: 1, or 2 for a single row
-// Outputs:  R - the product of the entries of each column (row) with the interval product
-// See also: times, sum
+// Syntax:
+//           Interval R = I.prod();   Interval R = I.prod(dim);
 //
-// CORA: contSet/@interval/prod.m
-// CORA authors: Dmitry Grebenyuk
+// Inputs:
+//           dim - 1: multiply the rows, 2: the columns; default: 1, or 2 for a single row
+//
+// Outputs:
+//           R - the product of the entries of each column (row) with the interval product
+//
+// See also: times, sum
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Dmitry Grebenyuk
+// CORA: contSet/@interval/prod.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/private/priv_times.h"
 #include "cora/cont_set/interval/interval.h"
 
 #include <tuple>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

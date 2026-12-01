@@ -1,10 +1,13 @@
 """test_tikz - the TikZ export the C++ core writes for Python figures, and that LaTeX reads it
-
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import os
 import shutil
 import subprocess
@@ -13,8 +16,6 @@ import unittest
 
 import matplotlib
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 matplotlib.use("Agg")
 

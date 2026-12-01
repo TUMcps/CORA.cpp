@@ -5,17 +5,26 @@
 // checks are CORA's: K_u is K or K - 1, x holds every time point or only the first, y every time
 // point, the realizations start from one state, t increases and agrees with the sampling time.
 //
-// Syntax:   Trajectory T(u, x, y, t, time_step, name);
-// Inputs:   u, x, y - the arrays (optional), t - the times, time_step - the sampling time
-// Outputs:  T - the trajectories
-// See also: concat, uniform_time_step
+// Syntax:
+//           Trajectory T(u, x, y, t, time_step, name);
 //
-// CORA: global/classes/@trajectory/trajectory.m
-// CORA authors: Laura Luetzow
+// Inputs:
+//           u, x, y - the arrays (optional), t - the times, time_step - the sampling time
+//
+// Outputs:
+//           T - the trajectories
+//
+// See also: concat, uniform_time_step
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: global/classes/@trajectory/trajectory.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
@@ -27,8 +36,6 @@
 #include <numeric>
 #include <utility>
 
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
-
 namespace cora {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
@@ -36,7 +43,6 @@ namespace cora {
 namespace {
 
 // The Shapes --------------------------------------------------------------------------------------
-
 /// The array brought to `rank` axes by leading axes of size 1; a higher rank is refused.
 Tensor aux_batched(const Tensor &a, int64_t rank, const char *what) {
     if (a.ndim() < 1 || a.ndim() > rank)
@@ -124,15 +130,6 @@ Trajectory::Trajectory(std::optional<Tensor> u, std::optional<Tensor> x, std::op
     for (std::size_t i = 0; i < t_.size(); ++i)
         CORA_CHECK(t_[i] >= 0 && (i == 0 || t_[i] >= t_[i - 1]), Error::wrong_input_in_constructor,
                    [] { return std::string("trajectory: t must be nonnegative and increasing"); });
-}
-
-// The Initial State -------------------------------------------------------------------------------
-
-Tensor Trajectory::initial_state() const {
-    detail::Entry entry;
-    CORA_CHECK(x_.has_value(), Error::empty_property,
-               [] { return std::string("trajectory: the states x are not given"); });
-    return x_->slice(1, 0, 1).slice(2, 0, 1).reshape(Shape{M_, x_->shape()[3]});
 }
 
 } // namespace cora

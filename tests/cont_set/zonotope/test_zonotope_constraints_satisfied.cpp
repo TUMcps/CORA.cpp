@@ -1,12 +1,15 @@
 // test_zonotope_constraints_satisfied - zonotope constraints_satisfied: C x < d for all of Z
-//
-// CORA: contSet/@zonotope/constrSat.m
-// PROPERTY: contSet/@zonotope/constrSat.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   04-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/constrSat.m
+// PROPERTY: contSet/@zonotope/constrSat.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -15,8 +18,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

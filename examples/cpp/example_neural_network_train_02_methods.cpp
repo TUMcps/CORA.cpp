@@ -8,14 +8,20 @@
 // device ("cuda", "cuda:1" or "cpu"; default CUDA if there is one), where the network and the data
 // are moved before training.
 //
-// Syntax:   build/examples/cpp/example_neural_network_train_02_methods [device]
-// Outputs:  accuracy and certified share of the balls of radius 0.03 around the points, per method
-// See also: example_neural_network_train_01_set_based, docs/nn_training.md
+// Syntax:
+//           build/examples/cpp/example_neural_network_train_02_methods [device]
 //
+// Outputs:
+//           accuracy and certified share of the balls of radius 0.03 around the points, per method
+//
+// See also: example_neural_network_train_01_set_based, docs/nn_training.md
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/backend/torch.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -29,8 +35,6 @@
 #include <vector>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

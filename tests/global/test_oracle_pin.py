@@ -1,22 +1,28 @@
 """test_oracle_pin - the oracle-pin check of scripts/ci/check_oracle_pin.py
 
-Syntax:   python tests/global/test_oracle_pin.py
-Checks:   the pinned tag is read from coralean.cmake; the tags come from a `git ls-remote` listing
+Syntax:
+          python tests/global/test_oracle_pin.py
+
+Checks:
+          the pinned tag is read from coralean.cmake; the tags come from a `git ls-remote` listing
           (annotated tags peeled, other refs ignored); a later day or a later commit of the same day
           is newer, an earlier one is not.
-Exit code: 0 if all pass.
 
-Authors:       Claude Sonnet 5.5
-Written:       10-November-2026
-Last update:   ---
-Reviewed:      ---
+Exit code:
+          0 if all pass.
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       10-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import sys
 import unittest
 from pathlib import Path
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 ROOT = Path(__file__).resolve().parents[2]
 

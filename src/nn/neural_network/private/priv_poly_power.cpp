@@ -1,13 +1,16 @@
 // priv_poly_power - a polynomial of one neuron evaluated on its polynomial zonotope
 //
 // See also: priv_poly_power.h
-//
-// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotopeNeuron.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5
 // Written:       13-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotopeNeuron.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "nn/neural_network/private/priv_poly_power.h"
 
@@ -15,8 +18,6 @@
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

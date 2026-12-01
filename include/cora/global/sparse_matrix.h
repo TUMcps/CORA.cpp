@@ -5,10 +5,14 @@
 // vectors. Built from coordinates (MATLAB's sparse(i, j, v), 0-based; repeated entries are
 // summed), or from a dense matrix.
 //
-// Syntax:     SparseMatrix A(rows, cols, i, j, v);   A.matvec(x, y);   Tensor D = A.dense();
-// Operations: matvec, matvec_down, quad_bound_up, transpose, dense (sparse_matrix.cpp)
-// See also:   LinearSys, benchmark_data.h
+// Syntax:
+//           SparseMatrix A(rows, cols, i, j, v);   A.matvec(x, y);   Tensor D = A.dense();
 //
+// Operations:
+//           matvec, matvec_down, quad_bound_up, transpose, dense (sparse_matrix.cpp)
+//
+// See also: LinearSys, benchmark_data.h
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   ---
@@ -16,12 +20,12 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

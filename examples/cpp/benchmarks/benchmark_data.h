@@ -5,15 +5,19 @@
 // described in benchmarks/README.md. run_instance verifies one instance and prints the line
 // 'benchmark,instance,result,time' of the original scripts (details go to stderr).
 //
-// Syntax:     cora::bench::run_instance("ISSF01_ISS01");
-// See also:   contDynamics/linear_sys/linear_sys.h, cora/specification/specification.h
+// Syntax:
+//           cora::bench::run_instance("ISSF01_ISS01");
 //
+// See also: contDynamics/linear_sys/linear_sys.h, cora/specification/specification.h
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_run.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
@@ -34,8 +38,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::bench {
 

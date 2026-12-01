@@ -1,26 +1,33 @@
 // generate_random_matrix - a random interval matrix, as CORA's intervalMatrix.generateRandom
 //
-// Syntax:   Interval A = Interval::generate_random_matrix(rng);
+// Syntax:
+//           Interval A = Interval::generate_random_matrix(rng);
 //           A = Interval::generate_random_matrix(rng, dimension, center, max_radius);
-// Inputs:   rng - random numbers (its seed makes the result repeatable)
+//
+// Inputs:
+//           rng - random numbers (its seed makes the result repeatable)
 //           dimension - {rows, cols}, default the shape of center or max_radius, else 1..10
 //           center - matrix, default 10 N(0, 1) per entry
 //           max_radius - radii >= 0, or one number for all entries, default 10 U[0, 1] per entry
-// Outputs:  A - the interval matrix of the center and the radii: center +- radius
-// See also: generate_random, from_center_delta
 //
-// CORA: matrixSet/@intervalMatrix/generateRandom.m
-// CORA authors: Mark Wetzlinger
+// Outputs:
+//           A - the interval matrix of the center and the radii: center +- radius
+//
+// See also: generate_random, from_center_delta
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: matrixSet/@intervalMatrix/generateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/rng.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

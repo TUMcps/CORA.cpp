@@ -7,21 +7,30 @@
 // one coordinate has a width (CORA counts the zero widths instead, and accepts every box with
 // fewer than two flat coordinates).
 //
-// Syntax:   bool res = I.representsa(type);   bool res = I.representsa(type, tol);
-// Inputs:   type - CORA's name of a set type ("origin", "point", "emptySet", "zonotope", ...)
-//           tol - width that counts as zero (as within_tol); default: the repository tolerance
-// Outputs:  res - whether the set is exactly such a set; for a batch whether all members are
-// See also: is_full_dim, is_bounded
+// Syntax:
+//           bool res = I.representsa(type);   bool res = I.representsa(type, tol);
 //
-// CORA: contSet/@interval/representsa_.m
-// CORA: matrixSet/@intervalMatrix/representsa.m
-// CORA: contSet/@contSet/representsa_emptyObject.m
-// CORA: contSet/@contSet/representsa.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           type - CORA's name of a set type ("origin", "point", "emptySet", "zonotope", ...)
+//           tol - width that counts as zero (as within_tol); default: the repository tolerance
+//
+// Outputs:
+//           res - whether the set is exactly such a set; for a batch whether all members are
+//
+// See also: is_full_dim, is_bounded
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@interval/representsa_.m
+// CORA: matrixSet/@intervalMatrix/representsa.m
+// CORA: contSet/@contSet/representsa_emptyObject.m
+// CORA: contSet/@contSet/representsa.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/within_tol.h"
@@ -31,8 +40,6 @@
 #include "global/format.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

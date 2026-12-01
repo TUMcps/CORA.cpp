@@ -3,21 +3,28 @@
 // Every row gets k zero columns on the right, the offsets stay: the set times R^k. A polytope in
 // vertex form is converted by constraints first (not a batch). The empty-set flag is kept.
 //
-// Syntax:   Pres = P.pad_left(k);
-// Inputs:   P - polytope of dimension n
-//           k - the number of new coordinates, k >= 0
-// Outputs:  Pres - {(x, y) | x in P, y in R^k}, in halfspace form
-// See also: pad_right, stack_rows, Polytope::lift
+// Syntax:
+//           Pres = P.pad_left(k);
 //
-// CORA.cpp only: CORALean's HPolytope.padLeft, the factor rows of a constrained zonotope
+// Inputs:
+//           P - polytope of dimension n
+//           k - the number of new coordinates, k >= 0
+//
+// Outputs:
+//           Pres - {(x, y) | x in P, y in R^k}, in halfspace form
+//
+// See also: pad_right, stack_rows, Polytope::lift
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
+// CORA.cpp only: CORALean's HPolytope.padLeft, the factor rows of a constrained zonotope
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
 
 namespace cora {
 

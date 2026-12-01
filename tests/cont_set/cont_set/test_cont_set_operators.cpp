@@ -1,13 +1,16 @@
 // test_cont_set_operators - the operators of the set classes: a sum, a shift and a map in C++
-//
-// CORA: contSet/@contSet/plus.m
-// CORA: contSet/@contSet/minus.m
-// CORA: contSet/@contSet/mtimes.m
-// CORA authors: Tobias Ladner, Mark Wetzlinger
+
 // Authors:       Claude Opus 5.5
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Mark Wetzlinger
+// CORA: contSet/@contSet/plus.m
+// CORA: contSet/@contSet/minus.m
+// CORA: contSet/@contSet/mtimes.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
@@ -21,8 +24,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -8,15 +8,21 @@ is listed with its rule and its relative links. Writing and verifying both fail 
 dangling or escaping symlink, a work/ folder, a log or any other stray file; --verify also fails
 on a file whose hash, or a set of files, differs from the manifest.
 
-Syntax:   python scripts/vnncomp/freeze_dev_sets.py DIR (--write --release v1 | --verify)
-Inputs:   --jobs N hashes in N processes
-See also: scripts/vnncomp/make_dev_set.py, docs/nn_verification.md
+Syntax:
+          python scripts/vnncomp/freeze_dev_sets.py DIR (--write --release v1 | --verify)
 
-Authors:       Claude Opus 5.5
-Written:       23-November-2026
-Last update:   ---
-Reviewed:      ---
+Inputs:
+          --jobs N hashes in N processes
+
+See also: scripts/vnncomp/make_dev_set.py, docs/nn_verification.md
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       23-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import argparse
 import csv
@@ -27,8 +33,6 @@ import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])

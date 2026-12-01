@@ -1,28 +1,35 @@
 // generate_random - a random interval, as CORA's interval.generateRandom
 //
-// Syntax:   Interval I = Interval::generate_random(rng);
+// Syntax:
+//           Interval I = Interval::generate_random(rng);
 //           I = Interval::generate_random(rng, dimension, center, max_radius);
-// Inputs:   rng - random numbers (its seed makes the result repeatable)
+//
+// Inputs:
+//           rng - random numbers (its seed makes the result repeatable)
 //           dimension - default the dimension of center or max_radius, else random in 1..10
 //           center - a vector, default U[-2, 2] per entry
 //           max_radius - radii >= 0, or one number for all entries, default U[0, 10] per entry
-// Outputs:  I - box with the center and radius max_radius/2*u, u ~ U[0, 1] per entry
-// See also: Zonotope::generate_random
 //
-// CORA: contSet/@interval/generateRandom.m
-// CORA authors: Mark Wetzlinger, Tobias Ladner
+// Outputs:
+//           I - box with the center and radius max_radius/2*u, u ~ U[0, 1] per entry
+//
+// See also: Zonotope::generate_random
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@interval/generateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 
 #include "cora/global/rng.h"
 
 #include "cont_set/cont_set/private/priv_random_dimension.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

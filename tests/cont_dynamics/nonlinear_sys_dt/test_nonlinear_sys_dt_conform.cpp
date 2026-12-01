@@ -6,14 +6,17 @@
 // linearSysDT's conform with the centers fixed; the measurements lie in the reachable output sets
 // of the linearization with the result; random convex combinations of the realizations (seeded)
 // leave the cost; a disturbance and a noise set enter; wrong problems are refused.
-//
-// CORA: contDynamics/@contDynamics/conform.m
-// PROPERTY: contDynamics/@contDynamics/conform.m
-// CORA authors: Matthias Althoff, Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Laura Luetzow
+// CORA: contDynamics/@contDynamics/conform.m
+// PROPERTY: contDynamics/@contDynamics/conform.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys_dt/conform_testing.h"
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
@@ -24,8 +27,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

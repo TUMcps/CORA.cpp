@@ -3,27 +3,35 @@
 // The point's shift z = y - x is the shortest vector with G z >= h, which Lawson and Hanson
 // (Solving Least Squares Problems, ch. 23) reduce to nonnegative least squares.
 //
-// Syntax:   double d = priv_distance_to_polytope(H, x);
-// Inputs:   H - a single nonempty polytope in halfspace form
-//           x - a point
-// Outputs:  d - min over y in H of |y - x|_2
-// See also: Polytope::hausdorff_distance, priv_linear_programs
-// References: none (CORA's one entry cannot be confirmed)
+// Syntax:
+//           double d = priv_distance_to_polytope(H, x);
 //
-// CORA: contSet/@polytope/hausdorffDist.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           H - a single nonempty polytope in halfspace form
+//           x - a point
+//
+// Outputs:
+//           d - min over y in H of |y - x|_2
+//
+// See also: Polytope::hausdorff_distance, priv_linear_programs
+//
+// References: none (CORA's one entry cannot be confirmed)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@polytope/hausdorffDist.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

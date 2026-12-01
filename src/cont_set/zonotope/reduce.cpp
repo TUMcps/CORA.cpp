@@ -5,10 +5,17 @@
 // zonotope and has at most order * n generators (n the dimension). A batch reduces member by
 // member.
 //
-// Syntax:   Zred = Z.reduce(order);
-// Inputs:   order - the largest number of generators per dimension, at least 1
-// Outputs:  Zred - a zonotope that encloses Z; Z itself if it has few enough generators
+// Syntax:
+//           Zred = Z.reduce(order);
+//
+// Inputs:
+//           order - the largest number of generators per dimension, at least 1
+//
+// Outputs:
+//           Zred - a zonotope that encloses Z; Z itself if it has few enough generators
+//
 // See also: interval, plus
+//
 // References:
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
@@ -21,22 +28,23 @@
 //        analysis of nonlinear systems", HSCC 2021.
 //    [6] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
-//
-// CORA: contSet/@zonotope/reduce.m
-// CORA: contSet/@zonotope/private/priv_reduceGirard.m
-// CORA: matrixSet/@matZonotope/reduce.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/reduce.m
+// CORA: contSet/@zonotope/private/priv_reduceGirard.m
+// CORA: matrixSet/@matZonotope/reduce.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

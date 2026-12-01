@@ -1,13 +1,16 @@
 // test_taylm_times - Taylm times: products, truncation and the enclosure of sampled products
-//
-// CORA: contSet/@taylm/times.m
-// CORA: contSet/@taylm/mtimes.m
-// PROPERTY: contSet/@taylm/times.m
-// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+// CORA: contSet/@taylm/times.m
+// CORA: contSet/@taylm/mtimes.m
+// PROPERTY: contSet/@taylm/times.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/taylm/taylm.h"
 #include "testing.h"
@@ -16,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

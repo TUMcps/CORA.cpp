@@ -4,15 +4,18 @@
 // of reach, on zonotopes and on polynomial zonotopes, hold every simulated closed-loop run at the
 // times of the steps; a specification stops the run at the first step that violates it; wrong
 // inputs are refused, and the checks can be switched off.
-//
-// CORA: contDynamics/@neurNetContrSys/reach.m
-// CORA: contDynamics/@neurNetContrSys/neurNetContrSys.m
-// PROPERTY: contDynamics/@neurNetContrSys/reach.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contDynamics/@neurNetContrSys/reach.m
+// CORA: contDynamics/@neurNetContrSys/neurNetContrSys.m
+// PROPERTY: contDynamics/@neurNetContrSys/reach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/rng.h"
@@ -22,8 +25,6 @@
 using namespace cora;
 using namespace fixture;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

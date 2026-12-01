@@ -6,22 +6,32 @@
 // numerics::kVertexCandidates bases (CORA enumerates the vertices of the polytope of the factors
 // instead).
 //
-// Syntax:   Tensor V = priv_vertex_candidates(cz);
-// Inputs:   cz - a single constrained zonotope
-// Outputs:  V - the images c + G x (n, K) of the factor vectors x that fix all but rank(A) factors
+// Syntax:
+//           Tensor V = priv_vertex_candidates(cz);
+//
+// Inputs:
+//           cz - a single constrained zonotope
+//
+// Outputs:
+//           V - the images c + G x (n, K) of the factor vectors x that fix all but rank(A) factors
+//
 // See also: priv_blocks, ConZonotope::isequal
+//
 // References:
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
 //    [2] C. Lara, J. J. Flores, F. Calderon. "On the hyperbox - hyperplane intersection problem",
 //        INFOCOMP Journal of Computer Science, 2009.
-//
-// CORA: contSet/@conZonotope/private/priv_potVertices.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/private/priv_potVertices.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
@@ -30,8 +40,6 @@
 #include <cmath>
 #include <numeric>
 #include <set>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

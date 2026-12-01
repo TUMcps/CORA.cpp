@@ -4,26 +4,33 @@
 // a quarter of the right one, which pushes the minimizer to the box and misses intersections
 // (docs/cora-differences.md). An empty capsule meets nothing. Of a batch: every member.
 //
-// Syntax:   res = C.is_intersecting(S);   res = C.is_intersecting(S, tol);
+// Syntax:
+//           res = C.is_intersecting(S);   res = C.is_intersecting(S, tol);
 //           mask = C.is_intersecting(p)
-// Inputs:   S - capsule of the dimension of C
+//
+// Inputs:
+//           S - capsule of the dimension of C
 //           p - points (..., N, n), or one point (n)
 //           tol - slack on the sum of the radii; default: the repository tolerance
-// Outputs:  res - true if the axes' distance is at most r + S.r
-//           mask - for points, which of them are in C
-// See also: contains
 //
-// CORA: contSet/@capsule/isIntersecting_.m
-// CORA authors: Niklas Kochdumper
+// Outputs:
+//           res - true if the axes' distance is at most r + S.r
+//           mask - for points, which of them are in C
+//
+// See also: contains
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/capsule/private/priv.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@capsule/isIntersecting_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/capsule/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

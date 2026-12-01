@@ -4,25 +4,33 @@
 // elsewhere: M [A] is linear_map, s [A] is s * A, [A] Z is Zonotope::linear_map(A) and [A] times
 // the empty set is EmptySet::linear_map(A).
 //
-// Syntax:   Interval C = A.matmul(B);   C = A.matmul(M);   C = A * B;   C = A * M;
-// Inputs:   B - interval matrix, its rows the columns of A
-//           M - matrix of numbers, its rows the columns of A
-// Outputs:  C - each entry the sum over k of the hull of the corner products
-// See also: linear_map, matrix_power, Zonotope::linear_map
-// References: none (CORA cites only a thesis, for the product with a zonotope)
+// Syntax:
+//           Interval C = A.matmul(B);   C = A.matmul(M);   C = A * B;   C = A * M;
 //
-// CORA: matrixSet/@intervalMatrix/mtimes.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           B - interval matrix, its rows the columns of A
+//           M - matrix of numbers, its rows the columns of A
+//
+// Outputs:
+//           C - each entry the sum over k of the hull of the corner products
+//
+// See also: linear_map, matrix_power, Zonotope::linear_map
+//
+// References: none (CORA cites only a thesis, for the product with a zonotope)
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@intervalMatrix/mtimes.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/private/priv_matmul.h"
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -7,12 +7,19 @@
 // most 12 generators. An empty set contains no point. Not a batch. CORA's second and third
 // outputs (the certificate and the scaling) are not returned.
 //
-// Syntax:   res = cz.contains(p);   res = cz.contains(S, "exact", tol);
-// Inputs:   p, S, I - points (..., n), one per row, a zonotope or a box of the dimension of cz
+// Syntax:
+//           res = cz.contains(p);   res = cz.contains(S, "exact", tol);
+//
+// Inputs:
+//           p, S, I - points (..., n), one per row, a zonotope or a box of the dimension of cz
 //           method - "exact" (default) or "exact:venum"
 //           tol - relaxes the norm of the points; default: the repository tolerance
-// Outputs:  res - true if all points are in the set
+//
+// Outputs:
+//           res - true if all points are in the set
+//
 // See also: is_full_dim, Zonotope::contains
+//
 // References:
 //    [1] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
@@ -20,20 +27,21 @@
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
 //    [3] A. Kulmburg, I. Brkan, M. Althoff. "Search-based and stochastic solutions to the zonotope
 //        and ellipsotope containment problems", ECC 2024.
-//
-// CORA: contSet/@conZonotope/contains_.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Matthias Althoff, Adrian Kulmburg, Ivan Brkan
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Matthias Althoff, Adrian Kulmburg, Ivan Brkan
+// CORA: contSet/@conZonotope/contains_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/within_tol.h"
 #include "global/blocks.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

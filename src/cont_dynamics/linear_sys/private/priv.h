@@ -2,9 +2,11 @@
 //
 // Not for callers of the class: reach uses them.
 //
-// Syntax:   priv_reach_standard(X0, e_adt, F, steps);   priv_num_steps(t_final, time_step);
-// See also: linear_sys.h, reach.cpp
+// Syntax:
+//           priv_reach_standard(X0, e_adt, F, steps);   priv_num_steps(t_final, time_step);
 //
+// See also: linear_sys.h, reach.cpp
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   09-November-2026
@@ -12,13 +14,13 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys/private/priv_block.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

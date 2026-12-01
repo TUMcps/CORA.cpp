@@ -3,12 +3,15 @@
 // On points, their lines on random boxes, the out-of-range failure of 1 / x at l <= 0, the bounds
 // of 1 / x from the cubes' box, and in verify (the conzonotope, alpha-CROWN, the gradient
 // heuristics).
-//
-// CORA.cpp only: the cube and inverse activations (no CORA layer)
+
 // Authors:       Claude Opus 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: the cube and inverse activations (no CORA layer)
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "nn/neural_network/private/priv_layers.h"
@@ -21,8 +24,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

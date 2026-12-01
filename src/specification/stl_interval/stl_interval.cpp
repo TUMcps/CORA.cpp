@@ -1,20 +1,23 @@
 // stl_interval - the constructor of a time interval, as CORA's stlInterval(lb, ub, lc, rc)
 //
-// Syntax:   StlInterval I(lb, ub, lc, rc);
-// See also: stl_interval.h
+// Syntax:
+//           StlInterval I(lb, ub, lc, rc);
 //
-// CORA: specification/@stlInterval/stlInterval.m
-// CORA authors: Florian Lercher
+// See also: stl_interval.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Florian Lercher
+// CORA: specification/@stlInterval/stlInterval.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/specification/stl_interval.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -5,13 +5,16 @@
 // The oracle's plain `zonoBundle.quadMap` maps each member through its own (wider) enclosure, so
 // the box of each member of CORA.cpp's result lies inside the box of the oracle's member; the
 // bit-exact comparison is test_lean_zono_bundle_quad_map, against `zonoBundle.quadMapCora`.
-//
-// CORA: contSet/@zonoBundle/quadMap.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       07-November-2026
 // Last update:   21-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonoBundle/quadMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/global/oracle/zono_bundle.h"
@@ -19,8 +22,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

@@ -3,23 +3,26 @@
 // Not for callers of the class: HybridAutomaton::reach uses them. A reachable set is a zonotope or
 // a zonotope bundle (a Set); a guard intersection that is empty is none.
 //
-// Syntax:   LocationResult res = priv_location_reach(loc, R0, t_start, t_final, U, dt, alg, ...);
-// See also: hybrid_automaton/reach.cpp, location.h
+// Syntax:
+//           LocationResult res = priv_location_reach(loc, R0, t_start, t_final, U, dt, alg, ...);
 //
-// CORA.cpp only: the declarations of the private functions of location.
+// See also: hybrid_automaton/reach.cpp, location.h
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   09-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: the declarations of the private functions of location.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
 
 #include <optional>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

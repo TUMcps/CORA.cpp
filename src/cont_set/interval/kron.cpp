@@ -2,23 +2,30 @@
 //
 // Block (i, j) is [a_ij] * [B]; a numeric factor has the one corner.
 //
-// Syntax:   Interval P = I.kron(I2);   Interval P = I.kron(B);   Interval P = Interval::kron(A, I);
-// Inputs:   I2 - interval matrix
-//           A, B - numeric matrices (..., m, n)
-// Outputs:  P - the entrywise hull of the Kronecker products at the corners
-// See also: matrix_power
+// Syntax:
+//           Interval P = I.kron(I2);   Interval P = I.kron(B);   Interval P = Interval::kron(A, I);
 //
-// CORA: contSet/@interval/kron.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           I2 - interval matrix
+//           A, B - numeric matrices (..., m, n)
+//
+// Outputs:
+//           P - the entrywise hull of the Kronecker products at the corners
+//
+// See also: matrix_power
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
-#include "global/format.h"
+// CORA authors: Victor Gassmann
+// CORA: contSet/@interval/kron.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
+#include "global/format.h"
 
 namespace cora {
 

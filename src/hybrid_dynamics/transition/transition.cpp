@@ -2,23 +2,30 @@
 //
 // A box guard becomes the polytope of its sides.
 //
-// Syntax:   Transition trans(guard, reset, target);
-// Inputs:   guard - a polytope or a box of the pre-state dimension of the reset
+// Syntax:
+//           Transition trans(guard, reset, target);
+//
+// Inputs:
+//           guard - a polytope or a box of the pre-state dimension of the reset
 //           reset - the linear reset of the jump
 //           target - the location after the jump, 0-based
-// Outputs:  trans - the transition
-// See also: LinearReset, Location
 //
-// CORA: hybridDynamics/@transition/transition.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// Outputs:
+//           trans - the transition
+//
+// See also: LinearReset, Location
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/hybrid_dynamics/transition/transition.h"
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: hybridDynamics/@transition/transition.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/hybrid_dynamics/transition/transition.h"
 
 namespace cora {
 

@@ -1,18 +1,18 @@
 """test_poly_level_set - the PolyLevelSet class in Python: the rows of a constrained polynomial zonotope.
-
-Authors:       Claude Opus 5.5
-Written:       25-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       25-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Bindings(unittest.TestCase):
     # the fields, the point test and the operations

@@ -7,28 +7,35 @@
 // basis that is orthogonal only up to rounding widens the member by the box of (I - B B') x over
 // the reduced sets (priv_defect; CORALean's orthDefectFloat).
 //
-// Syntax:   std::optional<Set> S = priv_guard_intersect_con_zonotope(R, guard, B, order, box, k);
-// Inputs:   R - the sets that meet the guard
+// Syntax:
+//           std::optional<Set> S = priv_guard_intersect_con_zonotope(R, guard, B, order, box, k);
+//
+// Inputs:
+//           R - the sets that meet the guard
 //           guard - the guard (any polytope)
 //           B - the bases (n, n)
 //           order - the order of the reduction first (CORA's guardOrder)
 //           box - how a cut is boxed (alg::CutBox), fm_passes - the passes of fm and both
 //           dense - a generator per axis in every box, as CORALean's Interval.zonotope
-// Outputs:  S - the enclosure (a zonotope, or a bundle for several bases); none if empty
-// See also: priv_guard_intersect, priv_calc_basis
 //
-// CORA: hybridDynamics/@location/guardIntersect_conZonotope.m
-// CORA authors: Niklas Kochdumper
+// Outputs:
+//           S - the enclosure (a zonotope, or a bundle for several bases); none if empty
+//
+// See also: priv_guard_intersect, priv_calc_basis
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   12-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: hybridDynamics/@location/guardIntersect_conZonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "hybrid_dynamics/location/private/priv.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,20 +1,32 @@
 """check_quality - clang-format, clang-tidy and ruff over the changed files, or over everything.
 
-Syntax:   python scripts/ci/check_quality.py format|tidy|lint [--base REV | --all] [--fix] [-j N]
-Checks:   format  clang-format (.clang-format) on the C++ files: the file is what clang-format prints.
+Syntax:
+          python scripts/ci/check_quality.py format|tidy|lint [--base REV | --all] [--fix] [-j N]
+
+Checks:
+          format  clang-format (.clang-format) on the C++ files: the file is what clang-format prints.
           tidy    clang-tidy (.clang-tidy) on the translation units of build/python/compile_commands.json
                   (--build-dir); a changed header is analysed through the one source that includes it.
           lint    ruff (ruff.toml) on scripts/, tests/ and src/global/python/cora/.
-Scope:    --base REV: the files changed since the merge base with REV, in the working tree, and untracked
-          (default origin/main); --all: every tracked file (the nightly).
-Options:  --fix rewrites the files (format, lint) or applies the fixes of clang-tidy (tidy).
-Exit code: 0 if clean, 1 with the findings, 2 if a tool or the compile database is missing.
 
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-Written:       04-November-2026
-Last update:   09-November-2026
-Reviewed:      ---
+Scope:
+          --base REV: the files changed since the merge base with REV, in the working tree, and untracked
+          (default origin/main); --all: every tracked file (the nightly).
+
+Options:
+          --fix rewrites the files (format, lint) or applies the fixes of clang-tidy (tidy).
+
+Exit code:
+          0 if clean, 1 with the findings, 2 if a tool or the compile database is missing.
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+# Written:       04-November-2026
+# Last update:   09-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import json
 import os
@@ -24,8 +36,6 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 

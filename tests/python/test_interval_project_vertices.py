@@ -1,21 +1,22 @@
 """test_interval_project_vertices - the projection and the vertices of a box in Python.
-
-CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
-Authors:       Claude Sonnet 5.5
-Written:       13-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       13-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
 # CORA: contSet/@interval/project.m
 # CORA: contSet/@interval/vertices_.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class ProjectVertices(unittest.TestCase):
     def setUp(self):

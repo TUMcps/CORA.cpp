@@ -6,25 +6,32 @@
 // step, noise one per time point. The result is a Trajectory of the given inputs, the states and
 // the outputs, so it is a test suite of one realization per run.
 //
-// Syntax:   T = sys.simulate(x0, t_final);   T = sys.simulate(x0, t_final, u, w, v);
-// Inputs:   x0 - the initial states (M, n), t_final - a multiple of the sampling time
-//           u, w, v - the signals: a vector, one row per time point, or (M, ., .)
-// Outputs:  T - u (M, K, m), x (M, 1, K, n) and y (M, 1, K, p) at the times k*dt
-// See also: reach, compute_go
+// Syntax:
+//           T = sys.simulate(x0, t_final);   T = sys.simulate(x0, t_final, u, w, v);
 //
-// CORA: contDynamics/@linearSysDT/simulate.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           x0 - the initial states (M, n), t_final - a multiple of the sampling time
+//           u, w, v - the signals: a vector, one row per time point, or (M, ., .)
+//
+// Outputs:
+//           T - u (M, K, m), x (M, 1, K, n) and y (M, 1, K, p) at the times k*dt
+//
+// See also: reach, compute_go
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@linearSysDT/simulate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cora/global/error.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

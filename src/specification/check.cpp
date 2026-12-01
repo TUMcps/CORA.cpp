@@ -8,20 +8,29 @@
 // classes without an operation is Error::noops. A custom specification asks its predicate, once
 // for the whole set. A batch of sets is not supported.
 //
-// Syntax:   ok = spec.check(R);   ok = spec.check(R, {t0, t1});   ok = spec.check(reach_set);
+// Syntax:
+//           ok = spec.check(R);   ok = spec.check(R, {t0, t1});   ok = spec.check(reach_set);
 //           ok = spec.check_points(points, times);
-// Inputs:   R - any set, over the times t0..t1 (needed by a timed specification)
+//
+// Inputs:
+//           R - any set, over the times t0..t1 (needed by a timed specification)
 //           points - (N, n) points, with times: none, one, or one per point
 //           reach_set - a ReachSet
-// Outputs:  ok - whether R (every set of the sequence) satisfies the specification
-// See also: Specification::first_violation, Polytope::contains, Polytope::is_intersecting
 //
-// CORA: specification/@specification/check.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+// Outputs:
+//           ok - whether R (every set of the sequence) satisfies the specification
+//
+// See also: Specification::first_violation, Polytope::contains, Polytope::is_intersecting
+
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: specification/@specification/check.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/registry.h"
 #include "cora/global/within_tol.h"
@@ -29,8 +38,6 @@
 #include "specification/private/priv_polytope_of.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

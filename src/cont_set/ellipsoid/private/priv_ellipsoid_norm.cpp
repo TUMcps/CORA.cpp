@@ -4,27 +4,35 @@
 // V', with singular values and entries of U' p below 1e-10 set to zero, so that a direction
 // outside the range of Q has norm Inf. CORA's layout: the points are columns.
 //
-// Syntax:   Tensor res = priv_ellipsoid_norm(E, p);
-// Inputs:   E - a nonempty ellipsoid
+// Syntax:
+//           Tensor res = priv_ellipsoid_norm(E, p);
+//
+// Inputs:
+//           E - a nonempty ellipsoid
 //           p - columns (..., n, 1)
-// Outputs:  res - sqrt(|p' Q^+ p|) (..., 1, 1)
+//
+// Outputs:
+//           res - sqrt(|p' Q^+ p|) (..., 1, 1)
+//
 // See also: priv.h, Ellipsoid::ellipsoid_norm, Ellipsoid::contains
+//
 // References:
 //    [1] A. Kulmburg, M. Althoff. "On the co-NP-completeness of the zonotope containment problem",
 //        European Journal of Control, 2021.
-//
-// CORA: contSet/@ellipsoid/ellipsoidNorm.m
-// CORA authors: Adrian Kulmburg
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Adrian Kulmburg
+// CORA: contSet/@ellipsoid/ellipsoidNorm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/ellipsoid/private/priv.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

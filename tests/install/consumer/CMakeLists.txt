@@ -1,5 +1,5 @@
 # CMakeLists - a program outside CORA.cpp that finds the installed package (the ctest install/consumer)
-#
+
 # Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026
 # Last update:   ---

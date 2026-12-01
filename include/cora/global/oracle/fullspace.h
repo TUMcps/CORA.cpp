@@ -1,11 +1,17 @@
 // fullspace - lean::Fullspace, the whole space R^n, and the oracle's `fullspace.*` operations
 //
-// Syntax:     lean::Fullspace F(n);   F.intersect(I);   F.is_bounded();   F.lift(N, dims);
-// Values:     the set holds only n; every result is exact, as CORALean's definitions use no scalar
-// Operations: one method per `fullspace.*` op of the oracle, named as CORA.cpp names CORA's (`and`
-//             is intersect, `Inf` is inf, `convHull` is convex_hull); `tol` is accepted at 0 only
-// See also:   lean/interval.h, lean/request.h, cora/cont_set/fullspace/fullspace.h
+// Syntax:
+//           lean::Fullspace F(n);   F.intersect(I);   F.is_bounded();   F.lift(N, dims);
 //
+// Values:
+//           the set holds only n; every result is exact, as CORALean's definitions use no scalar
+//
+// Operations:
+//           one method per `fullspace.*` op of the oracle, named as CORA.cpp names CORA's (`and`
+//           is intersect, `Inf` is inf, `convHull` is convex_hull); `tol` is accepted at 0 only
+//
+// See also: lean/interval.h, lean/request.h, cora/cont_set/fullspace/fullspace.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   04-November-2026
@@ -13,11 +19,11 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/fullspace/fullspace.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/tensor.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

@@ -1,11 +1,13 @@
 // test_plot_snapshots - the layers (geometry within a tolerance) and the TikZ text (exactly) of a
 //
 // zonotope, a reachable set over time, a 2 x 2 group of axes and a three-dimensional zonotope
-//
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/global/plot/plot.h"
@@ -15,8 +17,6 @@
 using namespace cora;
 using test::check_snapshot;
 using test::dump_layers;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

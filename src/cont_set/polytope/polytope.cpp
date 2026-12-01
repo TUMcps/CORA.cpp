@@ -5,35 +5,39 @@
 // the empty mask, with no vertices. In 1D only the least and the greatest vertex are kept (one if
 // they agree).
 //
-// Syntax:   Polytope P(A, b);   Polytope P(A, b, Ae, be);   Polytope P(V);   Polytope P(I);
+// Syntax:
+//           Polytope P(A, b);   Polytope P(A, b, Ae, be);   Polytope P(V);   Polytope P(I);
 //           Polytope F = Polytope::equalities(Ae, be);
-// Inputs:   A (..., m, n), b (..., m), Ae (..., k, n), be (..., k) - A x <= b, Ae x = be
+//
+// Inputs:
+//           A (..., m, n), b (..., m), Ae (..., k, n), be (..., k) - A x <= b, Ae x = be
 //           V (..., p, n) - the vertices, one per row, p = 0 for none, finite unless n = 1
 //           I - a box of the bounds (n)
-// Outputs:  P - the polytope; no rows is R^n
-// See also: empty, inf, constraints
 //
-// CORA: contSet/@polytope/polytope.m
-// CORA: contSet/@interval/polytope.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
+// Outputs:
+//           P - the polytope; no rows is R^n
+//
+// See also: empty, inf, constraints
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
+// CORA: contSet/@polytope/polytope.m
+// CORA: contSet/@interval/polytope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/polytope/polytope.h"
 #include "cont_set/polytope/private/priv.h"
-#include "cora/cont_set/capsule/capsule.h"
-#include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
-#include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/blocks.h"
 #include "global/format.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 
@@ -120,17 +124,12 @@ bool aux_infeasible_offset(const Tensor &b, const Tensor &be) {
     return false;
 }
 
-/// The text of the refusal of the halfspaces of a polytope that has only vertices.
-std::string aux_no_halfspaces() {
-    return "The halfspace representation is not available. Call the function 'constraints'.";
-}
-
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
-// Vertices ----------------------------------------------------------------------------------------
+// Constructors ------------------------------------------------------------------------------------
 
 Polytope::Polytope(Tensor V) : ContSet(kClassId), V_(std::move(V)) {
     detail::Entry entry;
@@ -144,8 +143,6 @@ Polytope::Polytope(Tensor V) : ContSet(kClassId), V_(std::move(V)) {
     const bool single = V_.ndim() == 2 && within_tol(lo.item(), hi.item(), machine_eps());
     V_ = single ? lo : Tensor::concat({lo, hi}, -2);
 }
-
-// Halfspaces --------------------------------------------------------------------------------------
 
 Polytope::Polytope(Tensor A, Tensor b, Tensor Ae, Tensor be)
     : ContSet(kClassId), A_(std::move(A)), b_(std::move(b)), Ae_(std::move(Ae)),
@@ -180,6 +177,7 @@ Polytope::Polytope(const Tensor &A, Tensor b)
 // equalities only: an equality block without rows serves as the empty inequality block
 Polytope Polytope::equalities(Tensor Ae, Tensor be) {
     detail::Entry entry;
+    // the equalities are matrices over the same dimension
     CORA_CHECK(Ae.defined() && be.defined() && Ae.ndim() >= 2 && be.ndim() >= 1,
                Error::wrong_input_in_constructor, [] {
                    return std::string("Polytope: the equalities must be a matrix (..., k, n) and "
@@ -199,56 +197,9 @@ Polytope::Polytope(Parts parts)
     : ContSet(kClassId, std::move(parts.empty)), A_(std::move(parts.A)), b_(std::move(parts.b)),
       Ae_(std::move(parts.Ae)), be_(std::move(parts.be)), V_(std::move(parts.V)) {}
 
-// A box -------------------------------------------------------------------------------------------
+// From the other sets -----------------------------------------------------------------------------
 
 Polytope::Polytope(const Interval &I) : Polytope(priv_polytope_of_interval(I)) {}
-
-// Data --------------------------------------------------------------------------------------------
-
-// the halfspace form exists only if it is held; the vertices of the vertex form likewise
-const Tensor &Polytope::A() const {
-    detail::Entry entry;
-    CORA_CHECK(is_h_rep(), Error::special_error, aux_no_halfspaces);
-    return A_;
-}
-
-const Tensor &Polytope::b() const {
-    detail::Entry entry;
-    CORA_CHECK(is_h_rep(), Error::special_error, aux_no_halfspaces);
-    return b_;
-}
-
-const Tensor &Polytope::Ae() const {
-    detail::Entry entry;
-    CORA_CHECK(is_h_rep(), Error::special_error, aux_no_halfspaces);
-    return Ae_;
-}
-
-// the offset of the equalities, and then the vertices
-const Tensor &Polytope::be() const {
-    detail::Entry entry;
-    CORA_CHECK(is_h_rep(), Error::special_error, aux_no_halfspaces);
-    return be_;
-}
-
-const Tensor &Polytope::V() const {
-    detail::Entry entry;
-    CORA_CHECK(is_v_rep(), Error::special_error, [] {
-        return std::string("The vertex representation is not available. "
-                           "Call the function 'vertices'.");
-    });
-    return V_;
-}
-
-// Conversions from the other set classes ----------------------------------------------------------
-
-Polytope::Polytope(const Zonotope &Z) : Polytope(Z.polytope()) {}
-
-Polytope::Polytope(const ConZonotope &cz) : Polytope(cz.polytope()) {}
-
-Polytope::Polytope(const ZonoBundle &bundle) : Polytope(bundle.polytope()) {}
-
-Polytope::Polytope(const Capsule &C, const std::string &method) : Polytope(C.polytope(method)) {}
 
 Polytope::Polytope(const PolyZonotope &)
     : Polytope(detail::refuse_conversion<Polytope>(

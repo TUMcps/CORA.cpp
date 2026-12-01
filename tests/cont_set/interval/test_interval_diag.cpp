@@ -1,11 +1,14 @@
 // test_interval_diag - interval diag: the diagonal matrix of a vector, the diagonal of a matrix
-//
-// CORA: contSet/@interval/diag.m
-// CORA authors: Matthias Althoff, Tobias Ladner
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Tobias Ladner
+// CORA: contSet/@interval/diag.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "testing.h"
@@ -14,8 +17,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

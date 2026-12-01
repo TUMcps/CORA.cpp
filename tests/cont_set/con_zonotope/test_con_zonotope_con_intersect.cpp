@@ -1,12 +1,15 @@
 // test_con_zonotope_con_intersect - ConZonotope::con_intersect: the points whose image is in a set
-//
-// CORA: contSet/@conZonotope/conIntersect.m
-// PROPERTY: contSet/@conZonotope/conIntersect.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/conIntersect.m
+// PROPERTY: contSet/@conZonotope/conIntersect.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 
@@ -14,8 +17,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

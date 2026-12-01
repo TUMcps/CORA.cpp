@@ -4,23 +4,30 @@
 // of Q a deviation counts 1 / tol, the tolerance of the ellipsoid. The distances to ellipsoids and
 // polytopes need a solver and are not ported.
 //
-// Syntax:   d = E.distance(p);
-// Inputs:   p - points (..., n), one per row
-// Outputs:  d - (...), one value per point
-// See also: is_intersecting, ellipsoid_norm
+// Syntax:
+//           d = E.distance(p);
 //
-// CORA: contSet/@ellipsoid/distance.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           p - points (..., n), one per row
+//
+// Outputs:
+//           d - (...), one value per point
+//
+// See also: is_intersecting, ellipsoid_norm
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/distance.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

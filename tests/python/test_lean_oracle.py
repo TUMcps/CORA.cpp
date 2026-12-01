@@ -4,12 +4,15 @@ The numerics are the C++ oracle tests' (tests/global/oracle/); here the set wrap
 Zonotope, IntervalMatrix, EmptySet, Fullspace) cross to the oracle and back once, on the lean
 backend at dtype nearest, where the answer is CORA.cpp's bit for bit (test_lean.py: Tensor,
 Certified and LinearSys at binary64).
-
-Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
-Written:       02-November-2026
-Last update:   07-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+# Written:       02-November-2026
+# Last update:   07-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import contextlib
 import os
 import unittest
@@ -18,8 +21,6 @@ import warnings
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 # Skips without CORACPP_ORACLE; with CORACPP_REQUIRE_ORACLE (CI) the tests run and fail instead.
 needs_oracle = unittest.skipUnless(

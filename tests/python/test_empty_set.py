@@ -1,11 +1,12 @@
 """test_empty_set - the EmptySet class in Python: a set without points of n dimensions.
-
-CORA authors: Mark Wetzlinger, Tobias Ladner
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-Written:       03-November-2026
-Last update:   04-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+# Written:       03-November-2026
+# Last update:   04-November-2026
+# Reviewed:      ---
+
+# CORA authors: Mark Wetzlinger, Tobias Ladner
 # CORA: contSet/@emptySet/and_.m
 # CORA: contSet/@emptySet/center.m
 # CORA: contSet/@emptySet/contains_.m
@@ -33,12 +34,12 @@ Reviewed:      ---
 # CORA: contSet/@emptySet/vertices_.m
 # CORA: contSet/@emptySet/volume_.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import matplotlib
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 # the Agg backend draws without a display; it is chosen before pyplot is imported
 matplotlib.use("Agg")

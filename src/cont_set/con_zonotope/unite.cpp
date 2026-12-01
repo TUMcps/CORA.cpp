@@ -7,21 +7,31 @@
 // uses a variable it never sets) and is Error::not_supported, as is an order reduction (order).
 // Not a batch.
 //
-// Syntax:   cZu = cz.unite(S);   cZu = cz.unite({S2, S3}, "linprog");   cZu = cz.unite(p);
-// Inputs:   S - a constrained zonotope, a zonotope, a box, a point (n), or a list of them
+// Syntax:
+//           cZu = cz.unite(S);   cZu = cz.unite({S2, S3}, "linprog");   cZu = cz.unite(p);
+//
+// Inputs:
+//           S - a constrained zonotope, a zonotope, a box, a point (n), or a list of them
 //           method - "linprog" (default)
-// Outputs:  cZu - a set without constraints that contains the union
+//
+// Outputs:
+//           cZu - a set without constraints that contains the union
+//
 // See also: rescale, Zonotope::unite
+//
 // References:
 //    [1] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
-//
-// CORA: contSet/@conZonotope/or.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/or.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/zonotope/private/priv.h"
@@ -29,8 +39,6 @@
 
 #include <algorithm>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

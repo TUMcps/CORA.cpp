@@ -1,22 +1,29 @@
 // display - the text that describes an interval, as CORA's interval.display
 //
-// Syntax:   std::string text = I.display();   std::cout << I;
-// Inputs:   I - interval (a box, or an interval matrix)
-// Outputs:  text - its dimension and bounds, one [inf, sup] row per dimension for a box
-// See also: zonotope display, src/global/format.h
+// Syntax:
+//           std::string text = I.display();   std::cout << I;
 //
-// CORA: contSet/@interval/display.m
-// CORA: matrixSet/@intervalMatrix/display.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           I - interval (a box, or an interval matrix)
+//
+// Outputs:
+//           text - its dimension and bounds, one [inf, sup] row per dimension for a box
+//
+// See also: zonotope display, src/global/format.h
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/display.m
+// CORA: matrixSet/@intervalMatrix/display.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
+#include "global/format.h"
 
 namespace cora {
 

@@ -4,23 +4,26 @@
 // heterogeneous sigmoid and TORA heterogeneous tanh share; the controllers differ in the output
 // scaling.
 //
-// Syntax:   const NonlinearSys plant = cora::bench::tora_plant(1.0, -10.0);
-// See also: benchmark_neur_net.h
+// Syntax:
+//           const NonlinearSys plant = cora::bench::tora_plant(1.0, -10.0);
 //
-// CORA: contDynamics/neurNetContrSys/example_neuralNet_reach_03_TORA.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+// See also: benchmark_neur_net.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       12-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contDynamics/neurNetContrSys/example_neuralNet_reach_03_TORA.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cora.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::bench {
 

@@ -1,13 +1,16 @@
 // test_linear_sys_correction_matrix_state - the correction matrix F(A, Δt, η) of linear_sys against
 //
 // MATLAB CORA's `taylorMatrices`, and the properties it has whatever the numbers.
-//
-// CORA: contDynamics/@linearSys/taylorMatrices.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/taylorMatrices.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/matlab_reference.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
@@ -19,8 +22,6 @@ using namespace cora;
 using matlab_reference::System;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

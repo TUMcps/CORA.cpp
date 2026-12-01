@@ -7,7 +7,13 @@
 // Fourier-Motzkin in both orders holds the feasible points of random systems; the three repairs and
 // every switch of CORA's verify run. exact_backprop's F-radius gradient is the difference quotient.
 // Many cases of few polytopes (lindex) decide chunk by chunk.
-//
+
+// Authors:       Claude Opus 5.5
+// Written:       21-November-2026
+// Last update:   24-November-2026
+// Reviewed:      ---
+
+// CORA authors: Lukas Koller, Tobias Ladner
 // CORA: nn/@neuralNetwork/verify.m
 // CORA: nn/@neuralNetwork/evaluateZonotopeBatch_.m
 // CORA: nn/@neuralNetwork/prepareForZonoBatchEval.m
@@ -15,11 +21,8 @@
 // CORA: nn/@neuralNetwork/computePGDAttack.m
 // CORA: nn/@neuralNetwork/computeFGSMAttack.m
 // PROPERTY: nn/@neuralNetwork/evaluateZonotopeBatch_.m
-// CORA authors: Lukas Koller, Tobias Ladner
-// Authors:       Claude Opus 5.5
-// Written:       21-November-2026
-// Last update:   24-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/rng.h"
@@ -35,8 +38,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

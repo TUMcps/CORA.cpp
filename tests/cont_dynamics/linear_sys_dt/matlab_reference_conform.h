@@ -7,7 +7,7 @@
 // system with an input and an offset from three runs; the sampling of linearSys([-0.7 -2; 2 -0.7],
 // [1; 0.5]) with dt 0.05; identify ('dmd') of linearSys([-0.7 -2; 2 -0.7]) from one run of
 // simulate.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
@@ -15,10 +15,10 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include <cstdint>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace matlab_reference_conform {
 

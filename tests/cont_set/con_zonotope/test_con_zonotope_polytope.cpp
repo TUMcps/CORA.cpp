@@ -1,12 +1,15 @@
 // test_con_zonotope_polytope - ConZonotope::polytope: the halfspace form of a constrained zonotope
-//
-// CORA: contSet/@conZonotope/polytope.m
-// PROPERTY: contSet/@conZonotope/polytope.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/polytope.m
+// PROPERTY: contSet/@conZonotope/polytope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 #include "cora/cont_set/polytope/polytope.h"
@@ -14,8 +17,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

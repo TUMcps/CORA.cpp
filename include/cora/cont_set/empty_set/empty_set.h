@@ -4,23 +4,32 @@
 // new set. It has no batch (it holds no tensor); its center is NaN (n), as the empty box's, and
 // it has no random points: shape (0, n) (CORA's have no columns, (n, 0)).
 //
-// Syntax:     EmptySet E(n);   EmptySet E = EmptySet::empty(n);   EmptySet F = M * E;
-// Operators:  M * E (linear_map), s * E, as in CORA
-// Operations: intersect, plus, convex_hull, contains, is_intersecting, isequal, is_bounded,
-//             is_full_dim, linear_map, lift, project_high_dim, complement, ball_radius, volume,
-//             representsa, generate_random, empty, center, support_function, interval, rand_point,
-//             project, vertices, vertices_3d, display (one file each); the constructor checks its
-//             input (empty_set.cpp)
-// See also:   cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
+// Syntax:
+//           EmptySet E(n);   EmptySet E = EmptySet::empty(n);   EmptySet F = M * E;
 //
-// CORA: contSet/@emptySet/emptySet.m
-// CORA authors: Mark Wetzlinger
+// Operators:
+//           M * E (linear_map), s * E, as in CORA
+//
+// Operations:
+//           intersect, plus, convex_hull, contains, is_intersecting, isequal, is_bounded,
+//           is_full_dim, linear_map, lift, project_high_dim, complement, ball_radius, volume,
+//           representsa, generate_random, empty, center, support_function, interval, rand_point,
+//           project, vertices, vertices_3d, display (one file each); the constructor checks its
+//           input (empty_set.cpp)
+//
+// See also: cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@emptySet/emptySet.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/dimension_set.h"
@@ -31,8 +40,6 @@
 #include <optional>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 
@@ -140,9 +147,9 @@ class EmptySet : public detail::DimensionSet {
 };
 
 // Operators, as CORA writes them: a matrix or a number times the empty set.
-inline EmptySet operator*(const Tensor &M, const EmptySet &E) { return E.linear_map(M); }
-inline EmptySet operator*(const Interval &M, const EmptySet &E) { return E.linear_map(M); }
-inline EmptySet operator*(double s, const EmptySet &E) { return E.linear_map(s); }
+EmptySet operator*(const Tensor &M, const EmptySet &E);
+EmptySet operator*(const Interval &M, const EmptySet &E);
+EmptySet operator*(double s, const EmptySet &E);
 
 } // namespace cora
 

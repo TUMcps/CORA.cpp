@@ -4,9 +4,12 @@
 // (its Python spelling) and a field list; validate() checks them once per call. A system takes a
 // std::variant of the ones it implements, so a wrong combination does not compile.
 //
-// Syntax:   sys.reach(problem, alg::Standard{.time_step = 0.01, .taylor_terms = 4});
+// Syntax:
+//           sys.reach(problem, alg::Standard{.time_step = 0.01, .taylor_terms = 4});
 //           sys.verify(problem, specs, alg::ReachAvoidZonotope{});
+//
 // See also: cont_dynamics/cont_dynamics.h, cont_dynamics/linear_sys/linear_sys.h
+//
 // References:
 //    [1] S. Bogomolov, M. Forets, G. Frehse, A. Podelski, C. Schilling. "Decomposing reach set
 //        computations with low-dimensional sets and high-dimensional matrices", Information and
@@ -25,7 +28,13 @@
 //        2025.
 //    [8] D. Arthur, S. Vassilvitskii. "k-means++: the advantages of careful seeding", SODA 2007,
 //        pp. 1027-1035.
-//
+
+// Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
+// Written:       02-November-2026
+// Last update:   30-November-2026
+// Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Tobias Ladner, Matthias Althoff, Niklas Kochdumper
 // CORA: contDynamics/@linearSys/reach.m
 // CORA: contDynamics/@linearSys/verify.m
 // CORA: contDynamics/@linearSys/private/priv_reach_fromStart.m
@@ -33,13 +42,10 @@
 // CORA: contDynamics/@linearSys/private/priv_reach_krylov.m
 // CORA: contDynamics/@contDynamics/reach.m
 // CORA: hybridDynamics/@hybridAutomaton/reach.m
-// CORA authors: Mark Wetzlinger, Tobias Ladner, Matthias Althoff, Niklas Kochdumper
-// Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
-// Written:       02-November-2026
-// Last update:   30-November-2026
-// Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/options.h"
 #include "cora/global/settings.h"
@@ -52,8 +58,6 @@
 #include <string>
 #include <variant>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::alg {
 

@@ -7,14 +7,17 @@
 // the early stop and the learning rate's decay are recorded as CORA's loss struct does. The losses
 // compose in a program's own loop (make_loss, a module, torch's optimizer), a module saves and
 // loads its state, and everything runs on CUDA too where there is a GPU (skipped without).
-//
-// PROPERTY: nn/@neuralNetwork/train.m
-// CORA: nn/@neuralNetwork/train.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
+
+// CORA authors: Lukas Koller
+// PROPERTY: nn/@neuralNetwork/train.m
+// CORA: nn/@neuralNetwork/train.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/train/loss.h"
 #include "cora/nn/train/module.h"
@@ -26,8 +29,6 @@
 using namespace cora;
 using test::check;
 namespace tt = train_test;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

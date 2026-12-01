@@ -5,26 +5,31 @@
 // converts to bool only for exactly one member (a call on one set); for more it throws, and
 // a batch is tested by all() or any().
 //
-// Syntax:   Mask m = I.contains(p);   bool one = m;   bool every = m.all();
+// Syntax:
+//           Mask m = I.contains(p);   bool one = m;   bool every = m.all();
 //           Tensor flags = m.tensor();
-// Outputs:  tensor - 1 for a member that has the property, else 0, of the batch shape
-// See also: cont_set/empty_mask.h
 //
-// CORA.cpp only: CORA's predicates answer one logical for one set; the batch is CORA.cpp's.
+// Outputs:
+//           tensor - 1 for a member that has the property, else 0, of the batch shape
+//
+// See also: cont_set/empty_mask.h
+
 // Authors:       Claude Opus 5.5, Tobias Ladner
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORA's predicates answer one logical for one set; the batch is CORA.cpp's.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <string>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

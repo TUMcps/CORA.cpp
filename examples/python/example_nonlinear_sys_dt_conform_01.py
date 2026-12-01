@@ -7,23 +7,28 @@ sets of the system linearized along every test case hold its measurements: with 
 with two outliers found by the search, and with the Frobenius cost. The figure shows the measured
 angles of the test cases, the outliers marked. --long uses more test cases and realizations.
 
-Syntax:   PYTHONPATH=build python examples/python/example_nonlinear_sys_dt_conform_01.py [--long] [--save FILE]
-Outputs:  the cost, the outliers and the time of every synthesis, the figure
-See also: example_linear_sys_dt_conform_01_pedestrian, example_hybrid_automaton_identify_01
+Syntax:
+          PYTHONPATH=build python examples/python/example_nonlinear_sys_dt_conform_01.py [--long] [--save FILE]
 
-Authors:       Claude Opus 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the cost, the outliers and the time of every synthesis, the figure
+
+See also: example_linear_sys_dt_conform_01_pedestrian, example_hybrid_automaton_identify_01
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import time
 
 from cora import NonlinearSysDT, Rng, Trajectory, Zonotope, sin
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--long", action="store_true", help="more test cases and realizations")

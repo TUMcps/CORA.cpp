@@ -1,20 +1,21 @@
 // test_capsule_isnan - Capsule isnan and dim: no NaN, and the dimension from the center
-//
-// CORA: contSet/@capsule/isnan.m
-// CORA: contSet/@capsule/dim.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contSet/@capsule/isnan.m
+// CORA: contSet/@capsule/dim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "capsule_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

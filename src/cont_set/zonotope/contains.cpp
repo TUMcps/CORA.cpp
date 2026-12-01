@@ -6,13 +6,20 @@
 // and "opt" are not supported. A zonotope that is not full-dimensional is enlarged by tol. Not for
 // a batch.
 //
-// Syntax:   mask = Z.contains(p);   res = Z.contains(S, "approx", tol);
-// Inputs:   p, S, I - points (..., n), one per row, a zonotope or a box of the dimension of Z
+// Syntax:
+//           mask = Z.contains(p);   res = Z.contains(S, "approx", tol);
+//
+// Inputs:
+//           p, S, I - points (..., n), one per row, a zonotope or a box of the dimension of Z
 //           method - "exact" (default), "exact:venum", "exact:polymax", "approx" or "approx:st"
 //           tol - relaxes the points' norm and the flatness of Z; default: the repository tolerance
-// Outputs:  mask - one flag per point, of the shape of p without its last axis (0-d for one point)
+//
+// Outputs:
+//           mask - one flag per point, of the shape of p without its last axis (0-d for one point)
 //           res - for a zonotope or a box, true if S is in Z; "approx" says true only when certain
+//
 // See also: boundary_point, Interval::contains
+//
 // References:
 //    [1] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
@@ -22,15 +29,18 @@
 //        zonotopes and ellipsotopes", IEEE TAC, 2025.
 //    [4] A. Kulmburg, I. Brkan, M. Althoff. "Search-based and stochastic solutions to the zonotope
 //        and ellipsotope containment problems", ECC 2024.
-//
-// CORA: contSet/@zonotope/contains_.m
-// CORA: matrixSet/@matZonotope/contains.m
-// CORA: contSet/@zonotope/private/priv_zonotopeContainment_pointContainment.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
+// CORA: contSet/@zonotope/contains_.m
+// CORA: matrixSet/@matZonotope/contains.m
+// CORA: contSet/@zonotope/private/priv_zonotopeContainment_pointContainment.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
 #include "cont_set/zonotope/private/priv_stacking.h"
@@ -40,8 +50,6 @@
 
 #include <optional>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

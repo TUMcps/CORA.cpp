@@ -4,23 +4,31 @@
 // intersected with the bundle (a member more). CORA's directional forms (a halfspace, a direction
 // with "bundle") are not ported. Not a batch.
 //
-// Syntax:   auto [left, right] = bundle.split(N);   auto pieces = bundle.split();
-// Inputs:   N - the coordinate (0-based)
-// Outputs:  left, right - the pieces, which cover the bundle; split() has the pair of every
-// coordinate See also: ZonoBundle::intersect, ConZonotope::split
+// Syntax:
+//           auto [left, right] = bundle.split(N);   auto pieces = bundle.split();
 //
-// CORA: contSet/@zonoBundle/split.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           N - the coordinate (0-based)
+//
+// Outputs:
+//           left, right - the pieces, which cover the bundle; split() has the pair of every
+//             coordinate
+//
+// See also: ZonoBundle::intersect, ConZonotope::split
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/split.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/cont_set/private/priv_coordinate.h"
 #include "cont_set/zono_bundle/private/priv.h"
 #include "cora/cont_set/interval/interval.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

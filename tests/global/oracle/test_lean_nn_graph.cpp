@@ -1,10 +1,5 @@
 // test_lean_nn_graph - graph networks (residuals, MaxPool, a dot product) against CORALean
 //
-// ORACLE: nn/@neuralNetwork/evaluateZonotopeBatch_.m
-// ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluateZonotopeBatch.m
-// ORACLE: nn/layers/nonlinear/nnMaxPool2DLayer.m
-// ORACLE: nn/layers/other/nnCompositeLayer.m
-//
 // ZonoNet::forward of verify on graph networks is, bit for bit, the oracle's
 // neuralNetwork.evaluateGraph: a residual block (a ReLU layer that adds the input), MaxPool as
 // b + relu(a - b) (relu of the differences, then the second entries as a residual of an earlier
@@ -15,11 +10,18 @@
 // error box) and the first layer's alone in it; with the record and without (a layer's error
 // generators then wait for the next map). Not served: splits, alpha slopes, the slots chosen by
 // length, the ranges of sources (reciprocal, 1 / x, x^3), sigmoid and tanh.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       23-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
+
+// ORACLE: nn/@neuralNetwork/evaluateZonotopeBatch_.m
+// ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluateZonotopeBatch.m
+// ORACLE: nn/layers/nonlinear/nnMaxPool2DLayer.m
+// ORACLE: nn/layers/other/nnCompositeLayer.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/neural_network.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
@@ -32,8 +34,6 @@
 using namespace cora;
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

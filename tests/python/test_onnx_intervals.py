@@ -6,12 +6,14 @@ Resize, Clip, Min, Max, Where, ScatterND, ArgMax, Equal, Cast) enclose the float
 points sampled in a small box, and onnxruntime's float32 outputs to float32 accuracy; an ArgMax of
 overlapping entries, a Cast across an integer and a division by an interval that holds 0 are
 Undecided; a network loaded in float32 is refused; excludes decides a box against polytopes.
-
-Authors:       Claude Opus 5.5
-Written:       29-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       29-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 from fractions import Fraction
@@ -35,8 +37,6 @@ if not cora.has_torch:
 from cora.onnx_intervals import OnnxIntervals, Undecided, excludes
 from cora.onnx_network import OnnxNetwork
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Enclosures(unittest.TestCase):
     def test_exact_value_at_points(self):

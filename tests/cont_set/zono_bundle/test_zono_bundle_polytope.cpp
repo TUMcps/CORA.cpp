@@ -1,12 +1,15 @@
 // test_zono_bundle_polytope - ZonoBundle::polytope: the halfspace form of a bundle
-//
-// CORA: contSet/@zonoBundle/polytope.m
-// PROPERTY: contSet/@zonoBundle/polytope.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonoBundle/polytope.m
+// PROPERTY: contSet/@zonoBundle/polytope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "zono_bundle_testing.h"
@@ -14,8 +17,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

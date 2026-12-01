@@ -8,22 +8,32 @@
 // nominal outputs through E. As in CORA the centers do not move. The options, outliers and
 // recursion are those of LinearSysDT::conform.
 //
-// Syntax:   r = sys.conform(suite, problem);   r = sys.conform(suite, problem, alg);
-// Inputs:   suite - the test cases (u, outputs y; the first p outputs give the window)
+// Syntax:
+//           r = sys.conform(suite, problem);   r = sys.conform(suite, problem, alg);
+//
+// Inputs:
+//           suite - the test cases (u, outputs y; the first p outputs give the window)
 //           problem - R0 (p q), U, V and t_final
 //           alg - alg::ConformWhite
-// Outputs:  r - the conformant sets, the cost, the scaling factors, the deviations, feasibility
+//
+// Outputs:
+//           r - the conformant sets, the cost, the scaling factors, the deviations, feasibility
+//
 // See also: compute_go, cont_dynamics/linear_arx/conform.cpp
+//
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
 //        2026.
-//
-// CORA: contDynamics/@contDynamics/conform.m
-// CORA authors: Matthias Althoff, Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Laura Luetzow
+// CORA: contDynamics/@contDynamics/conform.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
@@ -31,8 +41,6 @@
 
 #include <variant>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

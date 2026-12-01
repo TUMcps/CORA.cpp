@@ -1,24 +1,31 @@
 // project - the projection of a set onto some of its dimensions, as CORA's contSet.project
 //
-// Syntax:   P = S.project(dims);
-// Inputs:   dims - the dimensions to keep, 0-based, each in 0..n-1
-// Outputs:  P - the projected set (a Set, of the class of S for zonotopes and intervals)
-// See also: vertices, Zonotope::project_impl
+// Syntax:
+//           P = S.project(dims);
 //
-// CORA: contSet/@contSet/project.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           dims - the dimensions to keep, 0-based, each in 0..n-1
+//
+// Outputs:
+//           P - the projected set (a Set, of the class of S for zonotopes and intervals)
+//
+// See also: vertices, Zonotope::project_impl
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contSet/@contSet/project.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/cont_set/private/priv_matrix_set.h"
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/set.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

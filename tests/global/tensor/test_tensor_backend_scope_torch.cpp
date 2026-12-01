@@ -1,9 +1,11 @@
 // test_tensor_backend_scope_torch - backend specs for libtorch, and backends that do not mix
-//
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/tensor/tensor.h"
@@ -16,8 +18,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::throws;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

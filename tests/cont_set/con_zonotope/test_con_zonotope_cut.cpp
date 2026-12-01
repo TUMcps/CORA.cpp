@@ -3,12 +3,15 @@
 // A square cut by a halfspace, by a hyperplane with a halfspace, and by a polytope beyond it, by
 // hand. On random sets a point of the set that lies in the polytope is in the box of the cut, and
 // the cut of an image is the image of the cut (the stated properties).
-//
-// CORA.cpp only: tests cut, CORALean's float replacement of the slack factors of polytope/and_
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: tests cut, CORALean's float replacement of the slack factors of polytope/and_
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 #include "cora/cont_set/polytope/polytope.h"
@@ -17,8 +20,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

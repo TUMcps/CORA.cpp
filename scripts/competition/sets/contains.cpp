@@ -5,11 +5,13 @@
 // otherwise by certified alternating projections, with the LP for what neither settles.
 //
 // Each set of a batch is handled on its own, so the batch is one parallel loop.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/threads.h"
 #include "lp.h"
@@ -19,8 +21,6 @@
 
 #include <limits>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::comp {
 

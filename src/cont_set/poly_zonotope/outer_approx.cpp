@@ -8,18 +8,27 @@
 // last generator to the first) is appended to the independent generators. As CORALean's boxOut,
 // the independent generators taken stay as they are.
 //
-// Syntax:   S = pZ.outer_approx(tol, ids);
-// Inputs:   tol - relative size below which generators are boxed
-//           ids - identifiers of the factors that stay (a generator in them alone is no candidate)
-// Outputs:  S - the set with the dependent generators taken replaced by a box
-// See also: reduce, restructure
+// Syntax:
+//           S = pZ.outer_approx(tol, ids);
 //
-// CORA: contSet/@polyZonotope/outerApprox.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           tol - relative size below which generators are boxed
+//           ids - identifiers of the factors that stay (a generator in them alone is no candidate)
+//
+// Outputs:
+//           S - the set with the dependent generators taken replaced by a box
+//
+// See also: reduce, restructure
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/outerApprox.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
@@ -27,8 +36,6 @@
 #include <algorithm>
 #include <cmath>
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

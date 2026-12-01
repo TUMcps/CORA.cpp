@@ -4,7 +4,13 @@
 // its row; the conversions of a box, the origin and the empty set are what they say, isequal and
 // representsa decide on the stored data, and a wrong operand is refused. The bit-exact rows are
 // tests/global/oracle/test_lean_con_poly_zono*.cpp; one file per operation tests the others.
-//
+
+// Authors:       Claude Opus 5.5
+// Written:       25-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
 // CORA: contSet/@conPolyZono/conPolyZono.m
 // CORA: contSet/@conPolyZono/origin.m
 // CORA: contSet/@conPolyZono/empty.m
@@ -13,11 +19,8 @@
 // CORA: contSet/@conPolyZono/isequal.m
 // CORA: contSet/@conPolyZono/representsa_.m
 // CORA: contSet/@conPolyZono/display.m
-// CORA authors: Niklas Kochdumper
-// Authors:       Claude Opus 5.5
-// Written:       25-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_poly_zono_testing.h"
 
@@ -25,8 +28,6 @@ using namespace cora;
 using namespace test::cpz;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

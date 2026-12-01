@@ -7,22 +7,28 @@
 // fit); clip_grad_norm clips all gradients together as torch's utility does, on the device, without
 // a host round trip. An actor or critic of reinforcement learning builds its optimizers here.
 //
-// Syntax:   auto optimizer = make_optimizer(model->parameters(), OptimizerOptions::adam(1e-3));
+// Syntax:
+//           auto optimizer = make_optimizer(model->parameters(), OptimizerOptions::adam(1e-3));
 //           clip_grad_norm(model->parameters(), 1.0);
-// See also: cora/nn/train/options.h, cora/nn/train/trainer.h
-// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
 //
-// CORA: nn/optim/nnOptimizer.m:step
-// CORA: nn/optim/nnOptimizer.m:deleteGrad
-// CORA: nn/optim/nnSGDOptimizer.m:nnSGDOptimizer
-// CORA: nn/optim/nnAdamOptimizer.m:nnAdamOptimizer
-// CORA authors: Lukas Koller
+// See also: cora/nn/train/options.h, cora/nn/train/trainer.h
+//
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Lukas Koller
+// CORA: nn/optim/nnOptimizer.m:step
+// CORA: nn/optim/nnOptimizer.m:deleteGrad
+// CORA: nn/optim/nnSGDOptimizer.m:nnSGDOptimizer
+// CORA: nn/optim/nnAdamOptimizer.m:nnAdamOptimizer
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/train/options.h"
 
@@ -30,8 +36,6 @@
 
 #include <memory>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

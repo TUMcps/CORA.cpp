@@ -1,19 +1,26 @@
 // priv_zonotope_of_point - the zonotope of a point
 //
-// Syntax:   Zonotope Z = priv_zonotope_of_point(p);
-// Inputs:   p - a point (..., n)
-// Outputs:  Z - center p and the (n, 0) generator matrix
-// See also: Zonotope::convex_hull
+// Syntax:
+//           Zonotope Z = priv_zonotope_of_point(p);
 //
-// CORA.cpp only: the conversion is CORA's zonotope(p) of the constructor, which takes a point
+// Inputs:
+//           p - a point (..., n)
+//
+// Outputs:
+//           Z - center p and the (n, 0) generator matrix
+//
+// See also: Zonotope::convex_hull
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zonotope/private/priv.h"
+// CORA.cpp only: the conversion is CORA's zonotope(p) of the constructor, which takes a point
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zonotope/private/priv.h"
 
 namespace cora {
 

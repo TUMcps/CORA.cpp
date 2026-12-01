@@ -3,13 +3,16 @@
 // The block's network computes, at points, the sum or the concatenation of its branches' outputs
 // (a skip connection is an empty branch), along any dimension of the branches' output shapes, and a
 // batch of zonotopes through it stays enclosing.
-//
-// CORA: nn/layers/other/nnCompositeLayer.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/layers/other/nnCompositeLayer.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "testing.h"
@@ -20,8 +23,6 @@ using namespace cora;
 using test::check;
 using Layer = NeuralNetwork::Layer;
 using Block = NeuralNetwork::Block;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

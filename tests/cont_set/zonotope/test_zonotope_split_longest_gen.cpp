@@ -1,14 +1,17 @@
 // test_zonotope_split_longest_gen - zonotope split_longest_gen: the halves along the longest
 //
 // generator
-//
-// CORA: contSet/@zonotope/splitLongestGen.m
-// PROPERTY: contSet/@zonotope/splitLongestGen.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonotope/splitLongestGen.m
+// PROPERTY: contSet/@zonotope/splitLongestGen.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -18,8 +21,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

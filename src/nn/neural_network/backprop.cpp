@@ -8,32 +8,40 @@
 // network is immutable here). propagate_bounds carries the bounds of one activation layer's input
 // through the layers to the next activation layer, where they meet the bounds stored there.
 //
-// Syntax:   Tensor g = nn.backprop(x, grad_out);
+// Syntax:
+//           Tensor g = nn.backprop(x, grad_out);
 //           auto [gl, gu] = nn.backprop_interval_batch(l, u, gl_out, gu_out);
 //           bounds = nn.propagate_bounds(bounds, i);
-// Inputs:   x, l, u - (B, in) points and box; grad_out, gl_out, gu_out - (B, out)
-// Outputs:  g, gl, gu - (B, in)
+//
+// Inputs:
+//           x, l, u - (B, in) points and box; grad_out, gl_out, gu_out - (B, out)
+//
+// Outputs:
+//           g, gl, gu - (B, in)
+//
 // See also: cora/nn/neural_network/neural_network.h, sensitivity.cpp
+//
 // References:
 //    [1] S. Gowal, K. Dvijotham, R. Stanforth, R. Bunel, C. Qin, J. Uesato, R. Arandjelovic,
 //        T. Mann, P. Kohli. "On the effectiveness of interval bound propagation for training
 //        verifiably robust models", arXiv:1810.12715, 2018.
-//
-// CORA: nn/@neuralNetwork/backprop.m
-// CORA: nn/@neuralNetwork/backpropIntervalBatch.m
-// CORA: nn/@neuralNetwork/propagateBounds.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/@neuralNetwork/backprop.m
+// CORA: nn/@neuralNetwork/backpropIntervalBatch.m
+// CORA: nn/@neuralNetwork/propagateBounds.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/error.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "global/format.h"
 #include "nn/neural_network/private/priv_layers.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

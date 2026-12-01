@@ -7,31 +7,39 @@
 // pairs P + g and P - g of its generators (CORA's code for these two reads undefined variables).
 // R^n stays R^n. A point v gives P - v. Not a batch.
 //
-// Syntax:   Pres = P.mink_diff(S);   Pres = P.mink_diff(S, "exact:vertices");
-// Inputs:   S - a set with a support function, or a point (n)
+// Syntax:
+//           Pres = P.mink_diff(S);   Pres = P.mink_diff(S, "exact:vertices");
+//
+// Inputs:
+//           S - a set with a support function, or a point (n)
 //           method - "exact" (default) or "exact:vertices"
-// Outputs:  Pres - the difference, in halfspace form
+//
+// Outputs:
+//           Pres - the difference, in halfspace form
+//
 // See also: Polytope::plus, Polytope::minus, Polytope::intersect
+//
 // References:
 //    [1] M. Althoff. "On computing the Minkowski difference of zonotopes", arXiv:1512.02794, 2015.
 //    [2] M. Wetzlinger, V. Kotsev, A. Kulmburg, M. Althoff. "Implementation of polyhedral
 //        operations in CORA 2024", ARCH24.
-//
-// CORA: contSet/@polytope/minkDiff.m
-// CORA: contSet/@polytope/private/priv_minkDiff.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/minkDiff.m
+// CORA: contSet/@polytope/private/priv_minkDiff.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

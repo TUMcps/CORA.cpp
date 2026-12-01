@@ -10,15 +10,18 @@
 // attack finds none where the cell bounds exclude the unsafe set, the same seed repeats the same
 // candidates, counterexample and counts, and PGD finds a counterexample on most instances that have
 // one.
-//
-// CORA: nn/@neuralNetwork/computePGDAttack.m
-// CORA: nn/@neuralNetwork/computeFGSMAttack.m
-// PROPERTY: nn/@neuralNetwork/computePGDAttack.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/@neuralNetwork/computePGDAttack.m
+// CORA: nn/@neuralNetwork/computeFGSMAttack.m
+// PROPERTY: nn/@neuralNetwork/computePGDAttack.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -37,8 +40,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,18 +1,26 @@
 // priv_host - the host form of a polytope and the small predicates the operations share
 //
-// Syntax:   HostH H = priv_host_h(P.constraints());   Rows V = priv_polytope_vertices(P);
+// Syntax:
+//           HostH H = priv_host_h(P.constraints());   Rows V = priv_polytope_vertices(P);
 //           bool full = priv_is_fullspace(P);   Polytope B = priv_polytope_of_interval(I);
-// Inputs:   P - a single polytope (the host form), any polytope (the predicates)
-// Outputs:  R - the rows of the halfspaces and vertices, whether the set is R^n, a box's polytope
+//
+// Inputs:
+//           P - a single polytope (the host form), any polytope (the predicates)
+//
+// Outputs:
+//           R - the rows of the halfspaces and vertices, whether the set is R^n, a box's polytope
+//
 // See also: priv_compact, priv_vertices
-//
-// CORA.cpp only: MATLAB reads its matrices as they are; CORA's @interval/polytope.m is the
-//                polytope of a box
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: MATLAB reads its matrices as they are; CORA's @interval/polytope.m is the
+//                polytope of a box
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
 #include "global/blocks.h"
@@ -20,8 +28,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

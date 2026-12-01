@@ -5,26 +5,33 @@
 // the multiples of the sampling time. A specification and a constant input uTrans (uTransVec) are
 // not supported; a tracked input trajectory is the input set of the problem.
 //
-// Syntax:   R = sys.reach(problem, alg);   R = sys.reach({.initial_set = X0, .t_final = 1}, alg);
-// Inputs:   problem - initial_set (one zonotope), input_set (of the m inputs, optional), t_final
-//           alg - alg::DiscreteLinearization (zonotope_order, the tensor orders)
-// Outputs:  R - the states[k], outputs[k] at k*time_step and the linearization errors
-// See also: post, output_set, simulate
+// Syntax:
+//           R = sys.reach(problem, alg);   R = sys.reach({.initial_set = X0, .t_final = 1}, alg);
 //
-// CORA: contDynamics/@nonlinearSysDT/reach.m
-// CORA: contDynamics/@nonlinearSysDT/post.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+// Inputs:
+//           problem - initial_set (one zonotope), input_set (of the m inputs, optional), t_final
+//           alg - alg::DiscreteLinearization (zonotope_order, the tensor orders)
+//
+// Outputs:
+//           R - the states[k], outputs[k] at k*time_step and the linearization errors
+//
+// See also: post, output_set, simulate
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contDynamics/@nonlinearSysDT/reach.m
+// CORA: contDynamics/@nonlinearSysDT/post.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/nonlinear_sys_dt/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

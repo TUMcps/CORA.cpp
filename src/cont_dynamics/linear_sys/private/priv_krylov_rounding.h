@@ -4,23 +4,26 @@
 // they evaluate at nearest: the sum runs from the last term, nothing is fused (the including file
 // is compiled with -ffp-contract=off). Shared by the Krylov and the verify sources.
 //
-// Syntax:   double a = lean_absolute(x);   double s = lean_sum(n, [&](int64_t i) { return f(i); });
-// See also: priv_krylov.h
+// Syntax:
+//           double a = lean_absolute(x);   double s = lean_sum(n, [&](int64_t i) { return f(i); });
 //
-// CORA.cpp only: the rounding of CORALean's definitions has no CORA counterpart.
+// See also: priv_krylov.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: the rounding of CORALean's definitions has no CORA counterpart.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include <cfloat>
 #include <cmath>
 #include <cstdint>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

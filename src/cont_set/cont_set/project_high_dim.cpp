@@ -2,25 +2,32 @@
 //
 // The generic form is the matrix I(:, proj) applied to S.
 //
-// Syntax:   R = S.project_high_dim(N, proj);
-// Inputs:   S - set of dimension n
+// Syntax:
+//           R = S.project_high_dim(N, proj);
+//
+// Inputs:
+//           S - set of dimension n
 //           N - dimension of the space, N >= n
 //           proj - the N-dimensional coordinate (0-based) of each of the n coordinates, in [0, N)
-// Outputs:  R - the set with coordinate proj[j] equal to the j-th coordinate of S and 0 elsewhere
-// See also: project, linear_map, Interval::project_high_dim
 //
-// CORA: contSet/@contSet/projectHighDim.m
-// CORA: contSet/@contSet/projectHighDim_.m
-// CORA authors: Tobias Ladner
+// Outputs:
+//           R - the set with coordinate proj[j] equal to the j-th coordinate of S and 0 elsewhere
+//
+// See also: project, linear_map, Interval::project_high_dim
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/cont_set.h"
-#include "cora/cont_set/set.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@contSet/projectHighDim.m
+// CORA: contSet/@contSet/projectHighDim_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/set.h"
 
 namespace cora {
 

@@ -1,22 +1,29 @@
 // priv_select_generators - some columns of a generator matrix, in order
 //
-// Syntax:   Tensor Gs = priv_select_generators(G, columns);
-// Inputs:   G - generators (..., n, m)
-//           columns - indices in [0, m), a host list
-// Outputs:  Gs - (..., n, k): those columns, also none (k = 0)
-// See also: Zonotope::compact
+// Syntax:
+//           Tensor Gs = priv_select_generators(G, columns);
 //
-// CORA.cpp only: MATLAB selects with G(:, idx), which needs no function
+// Inputs:
+//           G - generators (..., n, m)
+//           columns - indices in [0, m), a host list
+//
+// Outputs:
+//           Gs - (..., n, k): those columns, also none (k = 0)
+//
+// See also: Zonotope::compact
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: MATLAB selects with G(:, idx), which needs no function
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/private/priv.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

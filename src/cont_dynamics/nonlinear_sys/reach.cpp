@@ -14,29 +14,36 @@
 // (priv_reach_adaptive: CORALean's adaptStepFloat) and R.time holds the step times; init_reach and
 // post are of alg::Linearization only.
 //
-// Syntax:   R = sys.reach(problem, alg);
+// Syntax:
+//           R = sys.reach(problem, alg);
 //           Rp = sys.reach({.initial_set = pZ, .t_final = 1}, alg::Polynomialization{...});
 //           R = sys.reach({.initial_set = X0, .t_final = 1}, alg::Linearization{.time_step = .01});
-// Inputs:   problem - initial_set (one zonotope), input_set (of the m inputs, optional), t_final
-//           alg - alg::Linearization (time_step, taylor_terms, zonotope_order, the orders)
-// Outputs:  R - time_interval[k] encloses the states over [k*time_step, (k+1)*time_step]
-// See also: linearize, simulate, LinearSys::reach
 //
-// CORA: contDynamics/@contDynamics/reach.m
-// CORA: contDynamics/@nonlinearSys/initReach.m
-// CORA: contDynamics/@nonlinearSys/post.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           problem - initial_set (one zonotope), input_set (of the m inputs, optional), t_final
+//           alg - alg::Linearization (time_step, taylor_terms, zonotope_order, the orders)
+//
+// Outputs:
+//           R - time_interval[k] encloses the states over [k*time_step, (k+1)*time_step]
+//
+// See also: linearize, simulate, LinearSys::reach
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@contDynamics/reach.m
+// CORA: contDynamics/@nonlinearSys/initReach.m
+// CORA: contDynamics/@nonlinearSys/post.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "cont_dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -3,22 +3,29 @@
 // The programs are those of the factor polytope in the unit box (Polytope::LinearPrograms); here
 // only the affine map c + G x is added.
 //
-// Syntax:   HostConZonotope H = priv_host_con_zonotope(cz);   auto r = priv_range(H, d);
+// Syntax:
+//           HostConZonotope H = priv_host_con_zonotope(cz);   auto r = priv_range(H, d);
 //           bool empty = priv_is_empty(H);   auto lo_hi = priv_factor_ranges(H);
-// Inputs:   H - a single constrained zonotope on the host
-//           d - a direction (n values)
-// Outputs:  R - the range of a linear function, a support point or whether no factor vector exists
-// See also: priv_blocks, Polytope::LinearPrograms
 //
-// CORA.cpp only: MATLAB hands its matrices to CORAlinprog as they are
+// Inputs:
+//           H - a single constrained zonotope on the host
+//           d - a direction (n values)
+//
+// Outputs:
+//           R - the range of a linear function, a support point or whether no factor vector exists
+//
+// See also: priv_blocks, Polytope::LinearPrograms
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/con_zonotope/private/priv.h"
+// CORA.cpp only: MATLAB hands its matrices to CORAlinprog as they are
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_zonotope/private/priv.h"
 
 namespace cora {
 

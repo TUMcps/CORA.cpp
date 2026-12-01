@@ -4,26 +4,34 @@
 // of it, restricted to the first n coordinates, bound the set. CORA takes the vertices in the
 // plane; the facets of the lifted zonotope are exact in every dimension. Not a batch.
 //
-// Syntax:   Polytope P = cz.polytope();
-// Inputs:   -
-// Outputs:  P - the same set as {x | C x <= d}
+// Syntax:
+//           Polytope P = cz.polytope();
+//
+// Inputs:
+//           -
+//
+// Outputs:
+//           P - the same set as {x | C x <= d}
+//
 // See also: zono_bundle, Polytope::con_zonotope
+//
 // References:
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
-//
-// CORA: contSet/@conZonotope/polytope.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/polytope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/polytope/polytope.h"
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/zonotope/private/priv.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

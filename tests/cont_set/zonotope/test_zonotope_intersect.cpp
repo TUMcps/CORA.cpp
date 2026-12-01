@@ -1,13 +1,16 @@
 // test_zonotope_intersect - zonotope intersect: boxes exactly, other zonotopes by averaging
-//
-// CORA: contSet/@zonotope/and_.m
-// CORA: contSet/@zonotope/private/priv_andAveraging.m
-// PROPERTY: contSet/@zonotope/and_.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Amr Alanwar
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Amr Alanwar
+// CORA: contSet/@zonotope/and_.m
+// CORA: contSet/@zonotope/private/priv_andAveraging.m
+// PROPERTY: contSet/@zonotope/and_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/registry.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -18,8 +21,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

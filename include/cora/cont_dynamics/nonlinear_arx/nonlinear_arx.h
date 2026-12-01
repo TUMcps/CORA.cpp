@@ -6,29 +6,34 @@
 // outputs of a run are given. reach runs the state-space form whose state holds the window of
 // outputs and the p past inputs, so that every input set enters once.
 //
-// Syntax:     NonlinearARX sys(f, q, m, p, dt);
-//             Trajectory T = sys.simulate(y0, t_final, u);
-//             ReachSetDT R = sys.reach({.initial_set = Y0, .input_set = U, .t_final = 1}, alg);
-// Operations: the constructor (nonlinear_arx.cpp), simulate, compute_go, reach, nonlinear_sys_dt,
-//             identify (one file each)
-// See also:   cora/cont_dynamics/linear_arx/linear_arx.h,
-// cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h
+// Syntax:
+//           NonlinearARX sys(f, q, m, p, dt);
+//           Trajectory T = sys.simulate(y0, t_final, u);
+//           ReachSetDT R = sys.reach({.initial_set = Y0, .input_set = U, .t_final = 1}, alg);
 //
-// CORA: contDynamics/@nonlinearARX/nonlinearARX.m
-// CORA authors: Laura Luetzow
+// Operations:
+//           the constructor (nonlinear_arx.cpp), simulate, compute_go, reach, nonlinear_sys_dt,
+//           identify (one file each)
+//
+// See also: cora/cont_dynamics/linear_arx/linear_arx.h,
+//           cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@nonlinearARX/nonlinearARX.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 
 #include <optional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

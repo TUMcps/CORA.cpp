@@ -11,25 +11,32 @@
 // the pairs of a mixed product with a zero block) are left out; they rank first and are boxed at
 // radius 0 in every reduction after, so nothing downstream reads them.
 //
-// Syntax:   PolyZonotope P = priv_poly_quad_map(Z, Q);
+// Syntax:
+//           PolyZonotope P = priv_poly_quad_map(Z, Q);
 //           SecondOrder S = priv_second_order_error(Zdelta, Zdiff, Q);
-// Inputs:   Z - polynomial zonotope, Zdelta, Zdiff - zonotopes, Q - the half Hessians (n, d, d)
-// Outputs:  the image, and the generators and the center shift of the error
-// See also: priv_abstrerr_poly_adaptive.cpp, quad_map.cpp
 //
-// CORA: contSet/@polyZonotope/quadMap.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           Z - polynomial zonotope, Zdelta, Zdiff - zonotopes, Q - the half Hessians (n, d, d)
+//
+// Outputs:
+//           the image, and the generators and the center shift of the error
+//
+// See also: priv_abstrerr_poly_adaptive.cpp, quad_map.cpp
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/quadMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

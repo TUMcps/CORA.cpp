@@ -1,11 +1,12 @@
 """test_ellipsoid_operations - the Ellipsoid operations in Python: maps, sums, conversions, samples
-
-CORA authors: Victor Gassmann, Mark Wetzlinger
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-Written:       06-November-2026
-Last update:   19-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Written:       06-November-2026
+# Last update:   19-November-2026
+# Reviewed:      ---
+
+# CORA authors: Victor Gassmann, Mark Wetzlinger
 # CORA: contSet/@ellipsoid/supportFunc_.m
 # CORA: contSet/@ellipsoid/mtimes.m
 # CORA: contSet/@ellipsoid/plus.m
@@ -32,13 +33,13 @@ Reviewed:      ---
 # CORA: contSet/@interval/ellipsoid.m
 # CORA: contSet/@zonotope/ellipsoid.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Operations(unittest.TestCase):
     def setUp(self):

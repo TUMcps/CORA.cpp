@@ -1,24 +1,31 @@
 // isequal - whether specifications are equal, as CORA's isequal
 //
-// Syntax:   res = spec1.isequal(spec2, tol);   res = isequal(specs1, specs2, tol);
-// Inputs:   tol - tolerance of the times and the sets
-// Outputs:  res - whether they are equal (a list: up to the order)
-// See also: project
+// Syntax:
+//           res = spec1.isequal(spec2, tol);   res = isequal(specs1, specs2, tol);
 //
-// CORA: specification/@specification/isequal.m
-// CORA: specification/@specification/eq.m
-// CORA: specification/@specification/ne.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           tol - tolerance of the times and the sets
+//
+// Outputs:
+//           res - whether they are equal (a list: up to the order)
+//
+// See also: project
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: specification/@specification/isequal.m
+// CORA: specification/@specification/eq.m
+// CORA: specification/@specification/ne.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/registry.h"
 #include "cora/global/within_tol.h"
 #include "cora/specification/specification.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

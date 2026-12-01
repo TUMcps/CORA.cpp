@@ -3,14 +3,17 @@
 // The gain over a change of the step size, the gain that explains a measured error, the step size
 // that minimizes the estimated size of the sets and the reduction of a zonotope by its diagonal
 // share are arithmetic on numbers: they agree with the oracle at nearest bit for bit.
-//
-// CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
-// CORA: contSet/@zonotope/reduce.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
+// CORA: contSet/@zonotope/reduce.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "cora/global/oracle/nonlinear_sys.h"
@@ -18,8 +21,6 @@
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

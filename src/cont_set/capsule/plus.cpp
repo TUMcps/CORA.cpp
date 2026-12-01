@@ -5,27 +5,34 @@
 // zonotope shifts it by the center of its box and widens the radius by the box's. An empty operand
 // gives the empty capsule.
 //
-// Syntax:   Cres = C.plus(S);   Cres = C.plus(v);   Cres = C.plus(I);   Cres = C.plus(Z);
-// Inputs:   S - capsule of the dimension of C
+// Syntax:
+//           Cres = C.plus(S);   Cres = C.plus(v);   Cres = C.plus(I);   Cres = C.plus(Z);
+//
+// Inputs:
+//           S - capsule of the dimension of C
 //           v - point (..., n)
 //           I - box
 //           Z - zonotope
-// Outputs:  Cres - a capsule that contains C + S
-// See also: convex_hull, Zonotope::plus
 //
-// CORA: contSet/@capsule/plus.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+// Outputs:
+//           Cres - a capsule that contains C + S
+//
+// See also: convex_hull, Zonotope::plus
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contSet/@capsule/plus.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

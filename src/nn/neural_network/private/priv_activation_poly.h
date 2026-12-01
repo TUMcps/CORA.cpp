@@ -6,29 +6,37 @@
 // extrema of p - a on the two linear pieces), that of a sigmoid or tanh the maximum over a grid
 // widened by a Lipschitz bound (minMaxDiffOrder), in place of CORA's tables of region polynomials.
 //
-// Syntax:   PrivApprox a = priv_approx_poly(Activation::sigmoid, l, u, 3, PolyMethod::regression);
-// Inputs:   activation, l <= u, order >= 1, method
-// Outputs:  coeffs (highest power first, order + 1 entries; fewer where the range is linear), d
+// Syntax:
+//           PrivApprox a = priv_approx_poly(Activation::sigmoid, l, u, 3, PolyMethod::regression);
+//
+// Inputs:
+//           activation, l <= u, order >= 1, method
+//
+// Outputs:
+//           coeffs (highest power first, order + 1 entries; fewer where the range is linear), d
+//
 // See also: evaluate.cpp, neural_network.h
+//
 // References:
 //    [1] N. Kochdumper, C. Schilling, M. Althoff, S. Bak. "Open- and closed-loop neural network
 //        verification using polynomial zonotopes", NFM 2023 (arXiv:2207.02715).
-//
-// CORA: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
-// CORA: nn/layers/nonlinear/@nnActivationLayer/nnActivationLayer.m
-// CORA authors: Tobias Ladner, Niklas Kochdumper, Sebastian Sigl
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       13-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner, Niklas Kochdumper, Sebastian Sigl
+// CORA: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
+// CORA: nn/layers/nonlinear/@nnActivationLayer/nnActivationLayer.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

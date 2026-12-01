@@ -3,21 +3,28 @@
 // A level set has no center, support function, interval, random points, projection or vertices:
 // the constraints are arbitrary expressions. Each raises Error::noops, as CORA does.
 //
-// Syntax:   ls.center();   ls.interval();   // each ends in noops("center", ls), noops(...)
-// Inputs:   -
-// Outputs:  -
-// See also: contains, is_intersecting
+// Syntax:
+//           ls.center();   ls.interval();   // each ends in noops("center", ls), noops(...)
 //
-// CORA.cpp only: CORA's contSet raises noops for each of them; the class implements nothing
+// Inputs:
+//           -
+//
+// Outputs:
+//           -
+//
+// See also: contains, is_intersecting
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/cont_set/private/priv_noops.h"
-#include "cora/cont_set/level_set/level_set.h"
+// CORA.cpp only: CORA's contSet raises noops for each of them; the class implements nothing
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/cont_set/private/priv_noops.h"
+#include "cora/cont_set/level_set/level_set.h"
 
 namespace cora {
 

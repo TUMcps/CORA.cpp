@@ -6,13 +6,16 @@
 // (Zonotope.containsMat: true is a proof, false refutes nothing): different algorithms, so this is
 // no bit-exactness. They agree on members near the center (inside the box the certificate reaches)
 // and on matrices outside the box of the set, and the oracle must certify the member.
-//
-// CORA: matrixSet/@matZonotope/contains.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Claude Opus 5.5
 // Written:       20-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: matrixSet/@matZonotope/contains.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/mat_zonotope.h"
 #include "oracle_testing.h"
@@ -23,8 +26,6 @@
 using namespace cora;
 using test::oracle::check;
 using test::oracle::Random;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

@@ -11,8 +11,11 @@
 // both under-approximate (docs/cora-differences.md). Here C_input is added at every step and PU
 // accumulates whenever there is an input set.
 //
-// Syntax:   ReachSet R = priv_reach_from_start(sys, X0, U, dt, eta, order, blocks, steps);
-// Inputs:   sys - system
+// Syntax:
+//           ReachSet R = priv_reach_from_start(sys, X0, U, dt, eta, order, blocks, steps);
+//
+// Inputs:
+//           sys - system
 //           X0 - initial set
 //           U - input set or none
 //           dt - step size
@@ -20,25 +23,30 @@
 //           order - zonotope order of the input solution
 //           blocks - partition of the state
 //           steps - number of steps
-// Outputs:  R - the reachable sets, see LinearSys::reach
+//
+// Outputs:
+//           R - the reachable sets, see LinearSys::reach
+//
 // See also: priv_reach_standard, one_step
+//
 // References:
 //    [1] S. Bogomolov, M. Forets, G. Frehse, A. Podelski, C. Schilling. "Decomposing reach set
 //        computations with low-dimensional sets and high-dimensional matrices", Information and
 //        Computation 289, 2022.
-//
-// CORA: contDynamics/@linearSys/private/priv_reach_fromStart.m
-// CORA: contDynamics/@linearSys/private/priv_reach_decomp.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv.h"
-#include "cont_dynamics/linear_sys/private/priv_steps.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/private/priv_reach_fromStart.m
+// CORA: contDynamics/@linearSys/private/priv_reach_decomp.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv.h"
+#include "cont_dynamics/linear_sys/private/priv_steps.h"
 
 namespace cora {
 

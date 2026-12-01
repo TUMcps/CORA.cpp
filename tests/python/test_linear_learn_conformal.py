@@ -1,10 +1,13 @@
 """test_linear_learn_conformal - a conformal quantile enlarges the reachable boxes to cover trajectories
-
-Authors:       Claude Sonnet 5.5, Tobias Ladner
-Written:       29-September-2026
-Last update:   03-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Tobias Ladner
+# Written:       29-September-2026
+# Last update:   03-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import math
 import unittest
 
@@ -20,7 +23,6 @@ import cora
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
     raise unittest.SkipTest("needs a build with torch")
 
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Conformal(unittest.TestCase):
     def setUp(self):

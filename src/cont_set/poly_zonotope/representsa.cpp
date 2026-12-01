@@ -9,26 +9,33 @@
 // would need CORA's vertex and cone test (convhulln, linear programs) and is Error::not_supported.
 // The converted set (CORA's second output) is not returned.
 //
-// Syntax:   res = P.representsa(type);   res = P.representsa(type, tol);
-// Inputs:   type - CORA's name of a set type
-//           tol - what counts as zero; default: the repository tolerance
-// Outputs:  res - whether the set is exactly such a set
-// See also: is_full_dim, compact
+// Syntax:
+//           res = P.representsa(type);   res = P.representsa(type, tol);
 //
-// CORA: contSet/@polyZonotope/representsa_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           type - CORA's name of a set type
+//           tol - what counts as zero; default: the repository tolerance
+//
+// Outputs:
+//           res - whether the set is exactly such a set
+//
+// See also: is_full_dim, compact
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/representsa_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

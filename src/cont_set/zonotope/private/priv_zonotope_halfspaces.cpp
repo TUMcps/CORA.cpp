@@ -6,26 +6,34 @@
 // projection onto the span of the generators, in the rotated frame of the singular vectors, plus
 // two halfspaces per flat direction.
 //
-// Syntax:   auto [C, d] = priv_zonotope_halfspaces(Z);
-// Inputs:   Z - a single zonotope
-// Outputs:  C - the normals as rows (k, n)
+// Syntax:
+//           auto [C, d] = priv_zonotope_halfspaces(Z);
+//
+// Inputs:
+//           Z - a single zonotope
+//
+// Outputs:
+//           C - the normals as rows (k, n)
 //           d - the offsets (k, 1)
+//
 // See also: priv_zonotope_facet_normals, Zonotope::unite
+//
 // References:
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Computing reachable sets of hybrid systems using a
 //        combination of zonotopes and polytopes", Nonlinear Analysis: Hybrid Systems 4(2), 2010.
-//
-// CORA: contSet/@zonotope/polytope.m
-// CORA authors: Niklas Kochdumper, Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zonotope/private/priv.h"
-#include "cora/global/tensor/tolerance.h"
+// CORA authors: Niklas Kochdumper, Matthias Althoff
+// CORA: contSet/@zonotope/polytope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zonotope/private/priv.h"
+#include "cora/global/tensor/tolerance.h"
 
 namespace cora {
 

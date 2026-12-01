@@ -1,11 +1,17 @@
 // tensor - lean::Tensor, a matrix of exact values in a CORALean dtype
 //
-// Syntax:     lean::Tensor T = lean::Tensor::from(x);   auto [v, err] = T.round_to("dyadic:8");
-//             cora::Tensor y = value.gather();
-// Values:     exact rationals m*2^e, held as text; nothing converts to double unless it is exact
-// Errors:     an operation on two dtypes throws; so does a conversion that is not exact
-// See also:   lean/oracle.h, lean/interval.h, lean/zonotope.h
+// Syntax:
+//           lean::Tensor T = lean::Tensor::from(x);   auto [v, err] = T.round_to("dyadic:8");
+//           cora::Tensor y = value.gather();
 //
+// Values:
+//           exact rationals m*2^e, held as text; nothing converts to double unless it is exact
+//
+// Errors:
+//           an operation on two dtypes throws; so does a conversion that is not exact
+//
+// See also: lean/oracle.h, lean/interval.h, lean/zonotope.h
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
@@ -13,14 +19,14 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/oracle/json.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

@@ -14,13 +14,16 @@
 // 100 steps): CORA.cpp's curvature term is sound (|l|'v and the remainder of F; CORA's |l'v| is
 // below the support), the margin is within it, and a second pass at 0.01 over the 4.5 s still
 // unverified decides.
-//
-// CORA: contDynamics/@linearSys/verify.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contDynamics/@linearSys/verify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "spec_testing.h"
@@ -30,8 +33,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

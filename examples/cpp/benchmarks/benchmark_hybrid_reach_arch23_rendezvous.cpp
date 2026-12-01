@@ -5,22 +5,26 @@
 // is (x, y, vx, vy, t); the chaser approaches (location 0), docks (1) or aborts into the passive
 // mode (2). The instances differ by the abort times, the guard intersection and the specs.
 //
-// Syntax:   build/core/benchmarks/benchmark_hybrid_reach_arch23_rendezvous [instance ...]
-// Outputs:  one line 'benchmark,instance,result,time' per instance, as the MATLAB scripts
-// See also: benchmark_hybrid.h
+// Syntax:
+//           build/core/benchmarks/benchmark_hybrid_reach_arch23_rendezvous [instance ...]
 //
+// Outputs:
+//           one line 'benchmark,instance,result,time' per instance, as the MATLAB scripts
+//
+// See also: benchmark_hybrid.h
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_hybrid.h"
 #include "benchmark_rendezvous_model.h"
 
 #include <cmath>
 #include <optional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

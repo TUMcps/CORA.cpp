@@ -5,28 +5,36 @@
 // initial set is the set of the initial states and U the deviation of the input from the nominal
 // input problem.input (CORA's U and uTransVec).
 //
-// Syntax:   R = sys.reach(problem, alg::DiscreteStandard{});
-// Inputs:   problem - initial_set, input_set, disturbance_set, noise_set, input, t_final
+// Syntax:
+//           R = sys.reach(problem, alg::DiscreteStandard{});
+//
+// Inputs:
+//           problem - initial_set, input_set, disturbance_set, noise_set, input, t_final
 //           alg - alg::DiscreteStandard (zonotope_order)
-// Outputs:  R - the states and outputs at the times k*dt, k = 0..t_final/dt
+//
+// Outputs:
+//           R - the states and outputs at the times k*dt, k = 0..t_final/dt
+//
 // See also: output_set, simulate
+//
 // References:
 //    [1] A. A. Kurzhanskiy, P. Varaiya. "Reach set computation and control synthesis for
 //        discrete-time dynamical systems with disturbances", Automatica 47(7), 2011, pp. 1414-1426.
-//
-// CORA: contDynamics/@linearSysDT/reach.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linearSysDT/reach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cora/global/error.h"
 
 #include <variant>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

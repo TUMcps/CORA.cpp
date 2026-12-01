@@ -6,22 +6,29 @@
 // empty-set flag is kept. CORALean's float definition also bounds the rounding in a slack; the
 // nearest values are these.
 //
-// Syntax:   Pres = P.rescale_cols(mid, rad);
-// Inputs:   P - polytope of dimension n
-//           mid, rad - the center and the radius of the box (..., n)
-// Outputs:  Pres - {y | mid + diag(rad) y in P}, in halfspace form
-// See also: scale_cols, ConZonotope::rescale
+// Syntax:
+//           Pres = P.rescale_cols(mid, rad);
 //
-// CORA.cpp only: CORALean's HPolytope.rescaleCols, the factor rows of a constrained zonotope
+// Inputs:
+//           P - polytope of dimension n
+//           mid, rad - the center and the radius of the box (..., n)
+//
+// Outputs:
+//           Pres - {y | mid + diag(rad) y in P}, in halfspace form
+//
+// See also: scale_cols, ConZonotope::rescale
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
-#include "global/format.h"
+// CORA.cpp only: CORALean's HPolytope.rescaleCols, the factor rows of a constrained zonotope
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

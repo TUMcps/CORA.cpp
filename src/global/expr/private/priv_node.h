@@ -1,0 +1,27 @@
+// priv_node - the type Expr::Node of Expr, which several files use
+//
+// See also: expr
+
+// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Written:       29-September-2026
+// Last update:   24-November-2026
+// Reviewed:      ---
+
+#pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/expr.h"
+
+namespace cora {
+
+struct Expr::Node {
+    ExprOp op;
+    double value = 0; // Const: the value; Rpow: the real exponent
+    int index = 0;    // Var: the variable; Pow: the integer exponent
+    Expr a, b;        // the operands
+};
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

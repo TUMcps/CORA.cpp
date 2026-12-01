@@ -1,11 +1,12 @@
 """test_nonlinear_sys - NonlinearSys, Expr and Zonotope.reduce in Python.
-
-CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
-Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
-Written:       02-November-2026
-Last update:   11-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
+# Written:       02-November-2026
+# Last update:   11-November-2026
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
 # CORA: contDynamics/@contDynamics/derivatives.m
 # CORA: contDynamics/@contDynamics/linReach.m
 # CORA: contDynamics/@contDynamics/reach.m
@@ -19,6 +20,8 @@ Reviewed:      ---
 # CORA: contDynamics/@nonlinearSys/simulate.m
 # CORA: contSet/@zonotope/generateRandom.m
 # CORA: contSet/@zonotope/reduce.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
@@ -36,7 +39,6 @@ import cora
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
     raise unittest.SkipTest("needs a build with torch")
 
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Expressions(unittest.TestCase):
     def test_python_operators_build_expressions(self):

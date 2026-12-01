@@ -1,21 +1,28 @@
 // cart_prod - the Cartesian product of two sets, as CORA's contSet.cartProd
 //
-// Syntax:   S = cart_prod(S1, S2);
-// Inputs:   S1, S2 - sets of any dimensions
-// Outputs:  S - {(x, y) | x in S1, y in S2}, of dimension dim(S1) + dim(S2)
-// See also: registry, plus
+// Syntax:
+//           S = cart_prod(S1, S2);
 //
-// CORA: contSet/@contSet/cartProd.m
-// CORA: contSet/@contSet/cartProd_.m
-// CORA authors: Mark Wetzlinger, Tobias Ladner
+// Inputs:
+//           S1, S2 - sets of any dimensions
+//
+// Outputs:
+//           S - {(x, y) | x in S1, y in S2}, of dimension dim(S1) + dim(S2)
+//
+// See also: registry, plus
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/registry.h"
+// CORA authors: Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@contSet/cartProd.m
+// CORA: contSet/@contSet/cartProd_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/registry.h"
 
 namespace cora {
 

@@ -6,32 +6,39 @@
 // for any member. CORA's box for a point matrix is the point f, which excludes exp(A); here it is
 // [-f, f] always (docs/cora-differences.md). Another style: refused.
 //
-// Syntax:   std::optional<Interval> E = mat_exp::expm_taylor_horner_scaling(A, N, style);
+// Syntax:
+//           std::optional<Interval> E = mat_exp::expm_taylor_horner_scaling(A, N, style);
 //           E = mat_exp::expm_taylor_horner_scaling(A, N, 2, scaling_exponent);
-// Inputs:   N - the order of the series (>= 1 for the Horner styles)
+//
+// Inputs:
+//           N - the order of the series (>= 1 for the Horner styles)
 //           style - 0 the Taylor series, 1 Horner's scheme, 2 Horner on [A] / 2^p
 //           scaling_exponent - p >= 0, default 1, for style 2
-// Outputs:  E - the series to order N plus the box [-f, f]; nothing where a >= N + 2
-// See also: expm_different_algorithms, expm, expm_independent
 //
+// Outputs:
+//           E - the series to order N plus the box [-f, f]; nothing where a >= N + 2
+//
+// See also: expm_different_algorithms, expm, expm_independent
+
+// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Written:       03-November-2026
+// Last update:   19-November-2026
+// Reviewed:      ---
+
+// CORA authors: Ivan Brkan
 // CORA: matrixSet/@intervalMatrix/expmTaylorHornerScaling.m
 // CORA: matrixSet/@intervalMatrix/private/priv_taylorSeries.m
 // CORA: matrixSet/@intervalMatrix/private/priv_hornerTaylorSeries.m
 // CORA: matrixSet/@intervalMatrix/private/priv_scalingSquaringHornerTaylorSeries.m
 // CORA: matrixSet/@intervalMatrix/private/priv_intervalMatrixRemainder.m
-// CORA authors: Ivan Brkan
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
-// Written:       03-November-2026
-// Last update:   19-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_expm_series.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "global/format.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

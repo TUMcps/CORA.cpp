@@ -8,25 +8,28 @@
 // from sparse regression; priv_run_errors ranks them by simulation (CORA's computeError),
 // priv_run_fit refines one by Levenberg-Marquardt through the simulation (CORA's "opt").
 //
-// Syntax:   Templates phi = priv_templates(basis, n, m);
+// Syntax:
+//           Templates phi = priv_templates(basis, n, m);
 //           Tensor e = priv_run_errors(candidates, run, data);
-// See also: nonlinear_sys_dt.h, cont_dynamics/linear_sys_dt/private/priv.h
 //
-// CORA.cpp only: the declarations of the private functions of identify.
+// See also: nonlinear_sys_dt.h, cont_dynamics/linear_sys_dt/private/priv.h
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the declarations of the private functions of identify.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 
 #include <optional>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

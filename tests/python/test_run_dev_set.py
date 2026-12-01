@@ -1,10 +1,13 @@
 """test_run_dev_set - a dev-set run whose tool deletes its result file (scripts/vnncomp/run_dev_set.py)
-
-Authors:       Claude Opus 5.5
-Written:       25-November-2026
-Last update:   26-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       25-November-2026
+# Last update:   26-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import importlib.util
 import os
@@ -12,8 +15,6 @@ import stat
 import tempfile
 import unittest
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 

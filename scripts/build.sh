@@ -1,16 +1,21 @@
 #!/usr/bin/env bash
 # build - configures (once) and builds CORA.cpp with CMake, into $CORACPP_BUILD
 #
-# Syntax:   scripts/with_env.sh scripts/build.sh [--debug] [--eigen] [-DOPTION=value ...] [target ...]
-# Example:  scripts/with_env.sh scripts/build.sh                     everything
+# Syntax:
+#           scripts/with_env.sh scripts/build.sh [--debug] [--eigen] [-DOPTION=value ...] [target ...]
+#
+# Example:
+#           scripts/with_env.sh scripts/build.sh                     everything
 #           scripts/with_env.sh scripts/build.sh example_zonotope_01 one target (a test, an example, python)
 #           scripts/with_env.sh scripts/build.sh --debug example_zonotope_01   -O0 -g into <build>-debug
 #           scripts/with_env.sh scripts/build.sh --eigen              without libtorch
 #           scripts/with_env.sh scripts/build.sh -DCORACPP_ORACLE=<dir>/oracle-unsound
 #                                                         the tests against another CORALean oracle (CONTRIBUTING.md)
-# The build directory is $CORACPP_BUILD (scripts/with_env.sh sets it: .coracpp-build, else ./build).
-# Run the tests with: scripts/with_env.sh scripts/test.sh -j4
+#           The build directory is $CORACPP_BUILD (scripts/with_env.sh sets it: .coracpp-build, else ./build).
 #
+# Run the tests with:
+#           scripts/with_env.sh scripts/test.sh -j4
+
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       30-September-2026
 # Last update:   18-November-2026

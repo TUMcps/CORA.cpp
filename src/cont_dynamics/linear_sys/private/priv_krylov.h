@@ -6,26 +6,32 @@
 // Jawecki test is valid for a nonexpansive A only). Arnoldi runs on the host, through the products
 // A x only.
 //
-// Syntax:   KrylovSubspace S = priv_krylov_subspace(A, v, order, error, step, t_final, like);
+// Syntax:
+//           KrylovSubspace S = priv_krylov_subspace(A, v, order, error, step, t_final, like);
+//
 // See also: priv_reach_krylov, LinearSys::reach
+//
 // References:
 //    [1] T. Jawecki, W. Auzinger, O. Koch. "Computable upper error bounds for Krylov
 //        approximations to matrix exponentials and associated phi-functions", BIT Numerical
 //        Mathematics, 2020.
 //    [2] M. Althoff. "Reachability analysis of large linear systems with uncertain inputs in the
 //        Krylov subspace", IEEE TAC 65(2), 2020, pp. 477-492.
-//
-// CORA: contDynamics/@linearSys/private/priv_subspace_Krylov_individual_Jawecki.m
-// CORA: contDynamics/@linearSys/private/priv_krylov_R_uTrans.m
-// CORA: contDynamics/@linearSys/private/priv_inputSolution_Krylov.m
-// CORA: contDynamics/@linearSys/private/priv_reach_krylov.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linearSys/private/priv_subspace_Krylov_individual_Jawecki.m
+// CORA: contDynamics/@linearSys/private/priv_krylov_R_uTrans.m
+// CORA: contDynamics/@linearSys/private/priv_inputSolution_Krylov.m
+// CORA: contDynamics/@linearSys/private/priv_reach_krylov.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/global/sparse_matrix.h"
@@ -35,8 +41,6 @@
 #include <memory>
 #include <optional>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

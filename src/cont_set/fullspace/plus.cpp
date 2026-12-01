@@ -4,24 +4,31 @@
 // Error::not_supported in R^0, as CORA, unless S is an EmptySet (CORA hands that sum to the empty
 // set first).
 //
-// Syntax:   Set R = F.plus(S);
-// Inputs:   S - a set of the dimension of F (a point p: the interval [p, p])
-// Outputs:  R - the whole space, or the empty set of the dimension if S is empty
-// See also: EmptySet::plus, Interval::plus
+// Syntax:
+//           Set R = F.plus(S);
 //
-// CORA: contSet/@fullspace/plus.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           S - a set of the dimension of F (a point p: the interval [p, p])
+//
+// Outputs:
+//           R - the whole space, or the empty set of the dimension if S is empty
+//
+// See also: EmptySet::plus, Interval::plus
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@fullspace/plus.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "cora/cont_set/fullspace/fullspace.h"
 
 #include "cont_set/fullspace/private/priv_represents_empty.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

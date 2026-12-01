@@ -4,26 +4,27 @@ The bindings forward: the Frobenius cost, rotations, outliers and the recursion 
 keywords, with ConformResult.outliers; NonlinearSysDT compute_go and conform; LinearARX conform
 and isconform; NonlinearARX conform, whose cost for a linear model is that of LinearARX with the
 centers fixed.
-
-CORA authors: Laura Luetzow, Matthias Althoff
-Authors:       Claude Opus 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Laura Luetzow, Matthias Althoff
 # CORA: contDynamics/@contDynamics/conform.m
 # CORA: contDynamics/@contDynamics/isconform.m
 # CORA: contDynamics/@contDynamics/private/priv_conform_white.m
 # CORA: contDynamics/@contDynamics/private/priv_conform_iterOD.m
 # CORA: contDynamics/@nonlinearSysDT/computeGO.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Options(unittest.TestCase):
     # the Frobenius cost, rotations and the recursion keep the sets conformant

@@ -6,25 +6,32 @@
 // generators of the longer set; the constraints are those of cz on the first factors, none on the
 // new ones.
 //
-// Syntax:   cZres = cz.enclose(cz2);   cZres = cz.enclose(M, S);   cZres = cz.enclose(M, t);
-// Inputs:   cz2 - the second set, a linear image of cz: its constraints are those of cz
-//           M, S - the second set is M cz + S, or M cz + t for a point t (n2)
-// Outputs:  cZres - encloses the union: center (c+c2)/2
-// See also: convex_hull, Zonotope::enclose
+// Syntax:
+//           cZres = cz.enclose(cz2);   cZres = cz.enclose(M, S);   cZres = cz.enclose(M, t);
 //
-// CORA: contSet/@conZonotope/enclose.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           cz2 - the second set, a linear image of cz: its constraints are those of cz
+//           M, S - the second set is M cz + S, or M cz + t for a point t (n2)
+//
+// Outputs:
+//           cZres - encloses the union: center (c+c2)/2
+//
+// See also: convex_hull, Zonotope::enclose
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/enclose.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
 #include "global/blocks.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

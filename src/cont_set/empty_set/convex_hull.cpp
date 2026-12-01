@@ -1,21 +1,28 @@
 // convex_hull - the convex hull of the empty set and a set, as CORA's emptySet.convHull_
 //
-// Syntax:   Set R = E.convex_hull(S);
-// Inputs:   S - a set of the dimension of E
-// Outputs:  R - S itself: the empty set adds no point
-// See also: intersect, Interval::convex_hull
+// Syntax:
+//           Set R = E.convex_hull(S);
 //
-// CORA: contSet/@emptySet/convHull_.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           S - a set of the dimension of E
+//
+// Outputs:
+//           R - S itself: the empty set adds no point
+//
+// See also: intersect, Interval::convex_hull
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/empty_set/empty_set.h"
-#include "global/format.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@emptySet/convHull_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/empty_set/empty_set.h"
+#include "global/format.h"
 
 namespace cora {
 

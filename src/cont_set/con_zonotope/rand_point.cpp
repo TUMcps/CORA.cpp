@@ -4,31 +4,39 @@
 // weights; "extreme" takes the support point of random directions. CORA's "uniform" walks are not
 // ported. A set with constraints is not a batch.
 //
-// Syntax:   P = cz.rand_point(N, rng);   P = cz.rand_point(N, rng, "extreme");
-// Inputs:   N - number of points
+// Syntax:
+//           P = cz.rand_point(N, rng);   P = cz.rand_point(N, rng, "extreme");
+//
+// Inputs:
+//           N - number of points
 //           rng - random numbers
 //           type - "standard" or "extreme"
-// Outputs:  P - points as rows (N, n); none, (0, n), for an empty set
+//
+// Outputs:
+//           P - points as rows (N, n); none, (0, n), for an empty set
+//
 // See also: support_function, vertices
+//
 // References:
 //    [1] R. L. Smith. "Efficient Monte Carlo procedures for generating points uniformly
 //        distributed over bounded regions", Operations Research, 1984.
 //    [2] B. T. Polyak, E. N. Gryazina. "Billiard walk - a new sampling algorithm for control and
 //        optimization", IFAC Proceedings Volumes, 2014.
-//
-// CORA: contSet/@conZonotope/randPoint_.m
-// CORA authors: Niklas Kochdumper, Severin Prenitzer, Adrian Kulmburg
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Severin Prenitzer, Adrian Kulmburg
+// CORA: contSet/@conZonotope/randPoint_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/cont_set/private/priv_rand_point.h"
 #include "cora/global/rng.h"
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

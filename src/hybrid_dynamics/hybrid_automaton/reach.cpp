@@ -6,19 +6,28 @@
 // analysis stops when the queue is empty or a specification is violated. CORA's instant
 // transitions (a guard that is all of R^n) and output maps are not supported.
 //
-// Syntax:   HybridReachSet R = HA.reach(problem, alg, specs);
-// Inputs:   problem - initial_set, start_location, t_start, t_final, input_set, final_locations
+// Syntax:
+//           HybridReachSet R = HA.reach(problem, alg, specs);
+//
+// Inputs:
+//           problem - initial_set, start_location, t_start, t_final, input_set, final_locations
 //           alg - alg::HybridStandard (time_step per location, the guard intersection)
 //           specs - specifications with the locations where they hold
-// Outputs:  R - the branches (location, parent, sets and times) and whether the specs held
-// See also: Location, priv_location_reach
 //
-// CORA: hybridDynamics/@hybridAutomaton/reach.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// Outputs:
+//           R - the branches (location, parent, sets and times) and whether the specs held
+//
+// See also: Location, priv_location_reach
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: hybridDynamics/@hybridAutomaton/reach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/format.h"
 #include "hybrid_dynamics/location/private/priv.h"
@@ -26,8 +35,6 @@
 #include <algorithm>
 #include <cmath>
 #include <deque>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

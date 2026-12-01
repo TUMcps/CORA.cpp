@@ -1,23 +1,30 @@
 // specification - the constructors of a specification, as CORA's specification(set, type)
 //
-// Syntax:   Specification::safe_set(S);   Specification::unsafe_set(S);   spec.with_time(t0, t1);
-// Inputs:   S - the set: to lie in (safe), to avoid (unsafe), or to meet (invariant)
-//           holds - a predicate on the set, true where the specification holds
-// Outputs:  spec - the specification
-// See also: check, with_time, with_locations
+// Syntax:
+//           Specification::safe_set(S);   Specification::unsafe_set(S);   spec.with_time(t0, t1);
 //
-// CORA: specification/@specification/specification.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           S - the set: to lie in (safe), to avoid (unsafe), or to meet (invariant)
+//           holds - a predicate on the set, true where the specification holds
+//
+// Outputs:
+//           spec - the specification
+//
+// See also: check, with_time, with_locations
+
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: specification/@specification/specification.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/specification/specification.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -4,15 +4,22 @@ cora.subplots is plt.subplots that remembers what CORA drew on each axes; save_t
 groupplot with shared axes, CORA's colors by their names in cora-macs and thinned coordinates. The
 text comes from the C++ core, the same as for its own figures. Without --save the figure is shown.
 
-Syntax:   PYTHONPATH=build python examples/python/example_plot_tikz_01_group.py [--save PREFIX]
-Outputs:  PREFIX.tikz (a tikzpicture) and PREFIX_standalone.tikz (a document)
-See also: example_plot_tikz_01_group of the C++ examples, example_plot_reach_01_over_time
+Syntax:
+          PYTHONPATH=build python examples/python/example_plot_tikz_01_group.py [--save PREFIX]
 
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          PREFIX.tikz (a tikzpicture) and PREFIX_standalone.tikz (a document)
+
+See also: example_plot_tikz_01_group of the C++ examples, example_plot_reach_01_over_time
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 
 from cora import (
@@ -27,8 +34,6 @@ from cora import (
     Zonotope,
 )
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--save", metavar="PREFIX", help="write the TikZ files instead of showing")

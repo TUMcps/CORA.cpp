@@ -7,25 +7,32 @@
 // zonotope as a scalar factor is refused (Error::not_supported). Matrices and numbers are
 // linear_map, matmul_right and the scalar product.
 //
-// Syntax:   Zonotope P = A.matmul(B);   Zonotope Z2 = A.matmul(Z);   P = A * B;
-// Inputs:   B - matrix zonotope (Zonotope::matrix)
-//           Z - vector zonotope of as many dimensions as A has columns
-// Outputs:  P - the enclosure of {M_A M_B}
-//           Z2 - the zonotope with the center C_A c, an enclosure of A Z
-// See also: linear_map, matmul_right, mat_exp::matrix_power
+// Syntax:
+//           Zonotope P = A.matmul(B);   Zonotope Z2 = A.matmul(Z);   P = A * B;
 //
-// CORA: matrixSet/@matZonotope/mtimes.m
-// CORA authors: Matthias Althoff, Tobias Ladner
+// Inputs:
+//           B - matrix zonotope (Zonotope::matrix)
+//           Z - vector zonotope of as many dimensions as A has columns
+//
+// Outputs:
+//           P - the enclosure of {M_A M_B}
+//           Z2 - the zonotope with the center C_A c, an enclosure of A Z
+//
+// See also: linear_map, matmul_right, mat_exp::matrix_power
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Tobias Ladner
+// CORA: matrixSet/@matZonotope/mtimes.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/private/priv_stacking.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -9,11 +9,13 @@
 // 3e-5 for exp, 1e-5 for log on [1, 40]; the oracle is looser than libm), tanh too (3e-7). sqrt and
 // tan are taken on boxes where the oracle's principal branch and CORA agree (inf >= 0, inside
 // (-1.4, 1.4)): they differ by at most kSqrtAgree and kTanAgree (measured: 2e-16, 2e-14).
-//
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
@@ -25,8 +27,6 @@
 #include <iostream>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

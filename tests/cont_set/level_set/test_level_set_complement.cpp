@@ -1,18 +1,19 @@
 // test_level_set_complement - LevelSet complement: the complement of one inequality
-//
-// CORA: contSet/@levelSet/not.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@levelSet/not.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "level_set_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

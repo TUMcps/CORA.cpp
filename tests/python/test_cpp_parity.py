@@ -2,21 +2,22 @@
 
 The shape and the corners of a zonotope, the representation of a polytope, and the parts of a
 polynomial zonotope; the older CORA names of the polynomial zonotope stay as aliases.
-
-CORA.cpp only: CORA has no batch shape and names the parts of a polynomial zonotope c, G, GI, E, id
-Authors:       Claude Opus 5.5
-Written:       22-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       22-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA.cpp only: CORA has no batch shape and names the parts of a polynomial zonotope c, G, GI, E, id
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 # the sets answer to the C++ names
 class Parity(unittest.TestCase):

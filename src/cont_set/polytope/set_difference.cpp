@@ -7,21 +7,28 @@
 // hulls) are Error::not_supported here. The empty set minus S is empty, P minus the empty set is P.
 // Not a batch.
 //
-// Syntax:   std::vector<Polytope> pieces = P.set_difference(S);
-// Inputs:   S - a polytope of the dimension of P
-// Outputs:  pieces - polytopes whose union is the closure of P \ S (none if S contains P)
-// See also: Polytope::complement, Polytope::compact, Polytope::intersect
+// Syntax:
+//           std::vector<Polytope> pieces = P.set_difference(S);
 //
-// CORA: contSet/@polytope/mldivide.m
-// CORA authors: Adrian Kulmburg
+// Inputs:
+//           S - a polytope of the dimension of P
+//
+// Outputs:
+//           pieces - polytopes whose union is the closure of P \ S (none if S contains P)
+//
+// See also: Polytope::complement, Polytope::compact, Polytope::intersect
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
+// CORA authors: Adrian Kulmburg
+// CORA: contSet/@polytope/mldivide.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
 
 namespace cora {
 

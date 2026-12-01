@@ -3,24 +3,31 @@
 // The initial power, then each one the previous times A, from the right (CORA's pow{i} = pow{i-1}
 // * A; matrix_power multiplies from the left), every product the interval matrix product.
 //
-// Syntax:   std::vector<Interval> P = mat_exp::powers(A, N);
+// Syntax:
+//           std::vector<Interval> P = mat_exp::powers(A, N);
 //           P = mat_exp::powers(A, N, initial_order, initial_power);
-// Inputs:   N - the last order
-//           initial_order >= 1, initial_power - the power of that order (default: 1 and A)
-// Outputs:  P - P[k] is the power of order initial_order + k, up to N (at least the first)
-// See also: matrix_power, matmul, expm
 //
-// CORA: matrixSet/@intervalMatrix/powers.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           N - the last order
+//           initial_order >= 1, initial_power - the power of that order (default: 1 and A)
+//
+// Outputs:
+//           P - P[k] is the power of order initial_order + k, up to N (at least the first)
+//
+// See also: matrix_power, matmul, expm
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@intervalMatrix/powers.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
+#include "global/format.h"
 
 namespace cora {
 

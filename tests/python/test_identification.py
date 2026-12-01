@@ -3,23 +3,24 @@
 The bindings forward: NonlinearSysDT.identify ("dmd", "opt", "sparse", and templates written in
 Python) and NonlinearSys.identify ("opt") recover a system in the span of the templates; a wrong
 kind of templates raises.
-
-CORA authors: Niklas Kochdumper
-Authors:       Claude Opus 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Niklas Kochdumper
 # CORA: contDynamics/@nonlinearSysDT/identify.m
 # CORA: contDynamics/@nonlinearSys/identify.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class NonlinearIdentify(unittest.TestCase):
     # the discrete-time system is recovered

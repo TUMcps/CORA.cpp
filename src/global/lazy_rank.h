@@ -5,23 +5,26 @@
 // selection of a growing prefix, then a sort of that prefix. A ranking read to its first k
 // entries costs O(m + k log k) instead of O(m log m). Keys are not NaN.
 //
-// Syntax:   LazyRank rank(keys);  while (!rank.empty()) { i = rank.peek().second; rank.pop(); }
-// See also: reduce_adaptive.cpp, priv_poly_ops.cpp
+// Syntax:
+//           LazyRank rank(keys);  while (!rank.empty()) { i = rank.peek().second; rank.pop(); }
 //
-// CORA.cpp only: the order is MATLAB's sort (stable); the laziness is CORA.cpp's.
+// See also: reduce_adaptive.cpp, priv_poly_ops.cpp
+
 // Authors:       Claude Sonnet 5.5
 // Written:       12-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the order is MATLAB's sort (stable); the laziness is CORA.cpp's.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include <algorithm>
 #include <cstddef>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -2,18 +2,18 @@
 //
 // The largest dot product of the vertices: piecewise in the direction and the vertices, away from
 // ties.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       07-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "polytope_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

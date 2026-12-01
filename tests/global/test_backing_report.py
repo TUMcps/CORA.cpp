@@ -1,19 +1,27 @@
 """test_backing_report - the gcov parsing and the tag-to-row mapping of scripts/coverage/benchmarks.py
 
-Syntax:   python tests/global/test_backing_report.py
-Checks:   on a fixture of gcov JSON and a small fake tree: the files with an executed line are read
+Syntax:
+          python tests/global/test_backing_report.py
+
+Checks:
+          on a fixture of gcov JSON and a small fake tree: the files with an executed line are read
           (relative, only src/ and include/); a file's CORA tags give its rows and a `CORA.cpp only`
           file is listed apart; the counts per status come from the committed statuses; a row out of
           scope in CORALean, or not comparable with it, is in neither the numerator nor the
           denominator; the report
           and the README table are rendered, spliced between their markers and stable on a second run.
-Exit code: 0 if all pass.
 
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-Written:       09-November-2026
-Last update:   19-November-2026
-Reviewed:      ---
+Exit code:
+          0 if all pass.
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Written:       09-November-2026
+# Last update:   19-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import json
 import subprocess
 import sys
@@ -21,8 +29,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 ROOT = Path(__file__).resolve().parents[2]
 

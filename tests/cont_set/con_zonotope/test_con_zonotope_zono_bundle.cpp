@@ -1,12 +1,15 @@
 // test_con_zonotope_zono_bundle - ConZonotope::zono_bundle: the bundle of a set
-//
-// CORA: contSet/@conZonotope/zonoBundle.m
-// PROPERTY: contSet/@conZonotope/zonoBundle.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/zonoBundle.m
+// PROPERTY: contSet/@conZonotope/zonoBundle.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
@@ -15,8 +18,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

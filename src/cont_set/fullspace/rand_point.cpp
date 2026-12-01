@@ -2,24 +2,31 @@
 //
 // R^0 is Error::not_supported, as in CORA.
 //
-// Syntax:   P = F.rand_point(N, rng);
-// Inputs:   N - number of points
-//           rng - random numbers
-// Outputs:  P - N standard normal points as rows (N, n), drawn as CORA's columns (n, N)
-// See also: center, Interval::rand_point
+// Syntax:
+//           P = F.rand_point(N, rng);
 //
-// CORA: contSet/@fullspace/randPoint_.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           N - number of points
+//           rng - random numbers
+//
+// Outputs:
+//           P - N standard normal points as rows (N, n), drawn as CORA's columns (n, N)
+//
+// See also: center, Interval::rand_point
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@fullspace/randPoint_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/fullspace/fullspace.h"
 
 #include "cora/global/rng.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

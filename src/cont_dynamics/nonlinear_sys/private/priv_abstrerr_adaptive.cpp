@@ -8,29 +8,37 @@
 // adaptively. CORALean's abstrErrAdaptiveFloat, which repairs CORA's order 3 (the third derivative
 // read as dz(j) where dz(ind{i}(j)) is meant) and its Hessian region.
 //
-// Syntax:   Zonotope V = priv_abstr_err_adaptive(sys, kappa, A, B, xs, Rmax, U, red_factor);
-// Inputs:   see the declarations in priv_adaptive.h
-// Outputs:  V - the zonotope of the linearization error
+// Syntax:
+//           Zonotope V = priv_abstr_err_adaptive(sys, kappa, A, B, xs, Rmax, U, red_factor);
+//
+// Inputs:
+//           see the declarations in priv_adaptive.h
+//
+// Outputs:
+//           V - the zonotope of the linearization error
+//
 // See also: priv_lin_reach_adaptive_pass.cpp
+//
 // References:
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Reachability analysis of nonlinear systems with
 //        uncertain parameters using conservative linearization", CDC 2008.
 //    [2] M. Althoff. "Reachability analysis of nonlinear systems using conservative
 //        polynomialization and non-convex sets", HSCC 2013.
-//
-// CORA: contDynamics/@nonlinearSys/private/priv_abstractionError_adaptive.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@nonlinearSys/private/priv_abstractionError_adaptive.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

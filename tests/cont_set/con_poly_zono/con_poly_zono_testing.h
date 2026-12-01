@@ -4,9 +4,11 @@
 // a0 = (0.5, -0.4) that meets the row, the point x0 there (b = 0.3), and the test whether a point
 // lies in the box of a set.
 //
-// Syntax:   ConPolyZono S = test::cpz::known();   x0 = test::cpz::point(S, kA0, {kBeta0});
-// See also: test_con_poly_zono.cpp
+// Syntax:
+//           ConPolyZono S = test::cpz::known();   x0 = test::cpz::point(S, kA0, {kBeta0});
 //
+// See also: test_con_poly_zono.cpp
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
@@ -14,13 +16,13 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/con_poly_zono/con_poly_zono.h"
 #include "testing.h"
 
 #include <cmath>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test::cpz {
 

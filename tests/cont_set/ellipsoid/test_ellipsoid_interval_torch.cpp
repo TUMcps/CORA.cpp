@@ -1,18 +1,18 @@
 // test_ellipsoid_interval_torch - Ellipsoid interval: gradients through torch
 //
 // The bounds q -+ sqrt(diag Q): differentiable in Q and q.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "ellipsoid_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

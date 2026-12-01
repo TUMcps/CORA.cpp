@@ -1,8 +1,6 @@
 #!/bin/bash
 # prepare_instance - the untimed setup before each instance
 #
-# Syntax:   prepare_instance.sh v1 <benchmark> <instance> <params>
-#
 # Makes sure the warm CORA.cpp daemon is up (see server.cpp), so that the thread pool
 # and the first allocations of a fresh process never land in a measurement. A daemon that
 # does not answer — dead, or still busy with an instance the harness timed out — is
@@ -10,6 +8,9 @@
 #
 # Always exits 0: without a daemon, run_instance.sh runs the instance directly.
 #
+# Syntax:
+#           prepare_instance.sh v1 <benchmark> <instance> <params>
+
 # Authors:       Claude Sonnet 5.5
 # Written:       01-October-2026
 # Last update:   ---

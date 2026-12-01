@@ -8,26 +8,34 @@
 // p) of the lifted zonotope in floating point; here it is the integers, as CORALean's reduce. A
 // batch reduces member by member.
 //
-// Syntax:   cZred = cz.reduce(order);   cZred = cz.reduce(order, "girard");
-// Inputs:   order - the generator budget per dimension, at least 1
+// Syntax:
+//           cZred = cz.reduce(order);   cZred = cz.reduce(order, "girard");
+//
+// Inputs:
+//           order - the generator budget per dimension, at least 1
 //           method - "girard", the one reduction of CORA that is ported
-// Outputs:  cZred - a constrained zonotope that encloses cz
+//
+// Outputs:
+//           cZred - a constrained zonotope that encloses cz
+//
 // See also: compact, Zonotope::reduce
+//
 // References:
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
-//
-// CORA: contSet/@conZonotope/reduce.m
-// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
 
-#include "cont_set/con_zonotope/private/priv.h"
-#include "cont_set/zonotope/private/priv.h"
+// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+// CORA: contSet/@conZonotope/reduce.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_zonotope/private/priv.h"
+#include "cont_set/zonotope/private/priv.h"
 
 namespace cora {
 

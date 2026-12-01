@@ -4,11 +4,13 @@
 // of the labels) and their centers are the means; the same seed gives the same clustering; one
 // cluster is the mean of all points; the cosine distance groups points by direction; wrong
 // arguments are refused.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "global/kmeans.h"
@@ -18,8 +20,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -9,29 +9,37 @@
 // too large, and every reduction boxes an even-exponent generator at its full radius. This is the
 // state the steps carry and the functions that update it.
 //
-// Syntax:   PolyReachSet R = priv_reach_poly_adaptive(sys, problem, alg);
-// Inputs:   see the declarations below
-// Outputs:  R - the sets over and at the end of the steps, and the step times
+// Syntax:
+//           PolyReachSet R = priv_reach_poly_adaptive(sys, problem, alg);
+//
+// Inputs:
+//           see the declarations below
+//
+// Outputs:
+//           R - the sets over and at the end of the steps, and the step times
+//
 // See also: priv_adaptive.h, reach.cpp
+//
 // References:
 //    [1] M. Wetzlinger, A. Kulmburg, A. Le Penven and M. Althoff. "Adaptive Reachability
 //        Algorithms for Nonlinear Systems Using Abstraction Error Analysis", NAHS, 2022.
-//
-// CORA.cpp only: the declarations of the private functions of the poly-adaptive algorithm.
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: the declarations of the private functions of the poly-adaptive algorithm.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_steps.h"
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 
 #include <optional>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

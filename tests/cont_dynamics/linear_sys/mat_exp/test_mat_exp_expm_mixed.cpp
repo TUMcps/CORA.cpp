@@ -1,12 +1,15 @@
 // test_mat_exp_expm_mixed - Interval expm_mixed: the series in two parts
-//
-// CORA: matrixSet/@intervalMatrix/expmMixed.m
-// PROPERTY: matrixSet/@intervalMatrix/expmMixed.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@intervalMatrix/expmMixed.m
+// PROPERTY: matrixSet/@intervalMatrix/expmMixed.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/interval_matrix_testing.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
@@ -14,8 +17,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

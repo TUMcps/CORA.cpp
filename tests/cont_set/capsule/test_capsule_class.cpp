@@ -1,15 +1,18 @@
 // test_capsule_class - the constructors of Capsule: forms, batches and refusals
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       04-November-2026
+// Last update:   19-November-2026
+// Reviewed:      ---
+
+// CORA authors: Matthias Althoff
 // CORA: contSet/@capsule/capsule.m
 // CORA: contSet/@interval/capsule.m
 // CORA: contSet/@zonotope/capsule.m
 // PROPERTY: contSet/@zonotope/capsule.m
 // PROPERTY: contSet/@interval/capsule.m
-// CORA authors: Matthias Althoff
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       04-November-2026
-// Last update:   19-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "capsule_testing.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -18,8 +21,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

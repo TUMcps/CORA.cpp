@@ -1,21 +1,28 @@
 // interval - the interval hull of a zonotope, as CORA's interval(Z)
 //
-// Syntax:   Interval I = Z.interval();
-// Inputs:   -
-// Outputs:  I - the smallest box containing Z: center c, radius sum_j |G_j|
-// See also: Interval
+// Syntax:
+//           Interval I = Z.interval();
 //
-// CORA: contSet/@zonotope/interval.m
-// CORA: matrixSet/@matZonotope/intervalMatrix.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           I - the smallest box containing Z: center c, radius sum_j |G_j|
+//
+// See also: Interval
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/zonotope/zonotope.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/interval.m
+// CORA: matrixSet/@matZonotope/intervalMatrix.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zonotope/zonotope.h"
 
 namespace cora {
 

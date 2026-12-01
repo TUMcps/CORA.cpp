@@ -6,25 +6,32 @@
 // box, r the radii and k the number of nonzero radii (CORA gets the same from a solver when a
 // radius is zero).
 //
-// Syntax:   Ellipsoid R = E.cart_prod(S);   Ellipsoid R = E.cart_prod(p);
+// Syntax:
+//           Ellipsoid R = E.cart_prod(S);   Ellipsoid R = E.cart_prod(p);
 //           Ellipsoid R = Ellipsoid::cart_prod(p, E);
-// Inputs:   S - an ellipsoid, or a point p (..., n2); as the first operand, the point p (..., n1)
-//           method - "outer" (default); "inner" and "exact" are Error::not_supported, as in CORA
-// Outputs:  R - of dimension n1 + n2, in the order of the operands
-// See also: Interval::cart_prod, Zonotope::cart_prod
 //
-// CORA: contSet/@ellipsoid/cartProd_.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           S - an ellipsoid, or a point p (..., n2); as the first operand, the point p (..., n1)
+//           method - "outer" (default); "inner" and "exact" are Error::not_supported, as in CORA
+//
+// Outputs:
+//           R - of dimension n1 + n2, in the order of the operands
+//
+// See also: Interval::cart_prod, Zonotope::cart_prod
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/cartProd_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/ellipsoid/private/priv.h"
 #include "global/blocks.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

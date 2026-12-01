@@ -3,15 +3,18 @@
 // More nonzero generators than dimensions become n generators of the box in the axes of G G';
 // with at most n nonzero generators the zonotope stays. A hand case on the diagonal, the stated
 // property (the result holds the zonotope, in n generators) on random zonotopes, and the batch.
-//
-// CORA: contSet/@zonotope/reduce.m
-// CORA: contSet/@zonotope/private/priv_reducePCA.m
-// PROPERTY: contSet/@zonotope/private/priv_reducePCA.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/reduce.m
+// CORA: contSet/@zonotope/private/priv_reducePCA.m
+// PROPERTY: contSet/@zonotope/private/priv_reducePCA.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -20,8 +23,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

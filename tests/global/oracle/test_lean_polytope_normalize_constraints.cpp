@@ -5,12 +5,15 @@
 // multiplies by the reciprocal and is another set of bits). The oracle takes a box dom for the
 // rounding of the rows; at nearest the rounding is none. The offsets are of both signs, and one is
 // zero.
-//
-// ORACLE: contSet/@polytope/normalizeConstraints.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@polytope/normalizeConstraints.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/oracle/polytope.h"
@@ -18,8 +21,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

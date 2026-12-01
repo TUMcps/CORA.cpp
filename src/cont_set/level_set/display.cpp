@@ -3,21 +3,28 @@
 // The dimension and the comparisons of the constraints. CORA prints the symbolic equations; an
 // Expr has no text form, so the constraints themselves are not printed.
 //
-// Syntax:   std::string text = ls.display();   std::cout << ls;
-// Inputs:   -
-// Outputs:  text - the class, the dimension and the comparisons
-// See also: -
+// Syntax:
+//           std::string text = ls.display();   std::cout << ls;
 //
-// CORA: contSet/@levelSet/display.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           -
+//
+// Outputs:
+//           text - the class, the dimension and the comparisons
+//
+// See also: -
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/level_set/level_set.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@levelSet/display.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/level_set/level_set.h"
 
 namespace cora {
 

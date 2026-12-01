@@ -1,9 +1,11 @@
 // test_zonotope_tensor_multiplication_torch - zonotope tensor_multiplication: gradients, a batch
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "tensor_lists.h"
 #include "zonotope_gradients.h"
@@ -11,8 +13,6 @@
 using namespace cora;
 using test::check;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -7,28 +7,36 @@
 // the radius as a box; tensor order 3 maps the Hessian at p and bounds the third derivatives.
 // The result is reduced to zonotope_order.
 //
-// Syntax:   DiscreteStep s = priv_lin_reach(sys, R, U, alg);
-// Inputs:   R - the states at step k, U - the input set (none: the input 0), alg - the options
-// Outputs:  s - the states at step k+1, and the error set that was added
+// Syntax:
+//           DiscreteStep s = priv_lin_reach(sys, R, U, alg);
+//
+// Inputs:
+//           R - the states at step k, U - the input set (none: the input 0), alg - the options
+//
+// Outputs:
+//           s - the states at step k+1, and the error set that was added
+//
 // See also: NonlinearSysDT::post, NonlinearSys::hessian_enclosure
+//
 // References:
 //    [1] M. Althoff, B. Krogh. "Reachability analysis of nonlinear differential-algebraic systems",
 //        IEEE Transactions on Automatic Control 59(2), 2014 (the Lagrange remainder over an
 //        interval Hessian).
-//
-// CORA: contDynamics/@nonlinearSysDT/linReach.m
-// CORA: contDynamics/@nonlinearSysDT/private/priv_linearize.m
-// CORA: contDynamics/@nonlinearSysDT/private/priv_linError_mixed_noInt.m
-// CORA: contDynamics/@nonlinearSysDT/private/priv_linError_thirdOrder.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_dynamics/nonlinear_sys_dt/private/priv.h"
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contDynamics/@nonlinearSysDT/linReach.m
+// CORA: contDynamics/@nonlinearSysDT/private/priv_linearize.m
+// CORA: contDynamics/@nonlinearSysDT/private/priv_linError_mixed_noInt.m
+// CORA: contDynamics/@nonlinearSysDT/private/priv_linError_thirdOrder.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/nonlinear_sys_dt/private/priv.h"
 
 namespace cora {
 

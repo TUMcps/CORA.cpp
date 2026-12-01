@@ -1,20 +1,21 @@
 // test_interval_infimum_matrix - Interval infimum: the lower bound matrix
-//
-// CORA: matrixSet/@intervalMatrix/infimum.m
-// PROPERTY: matrixSet/@intervalMatrix/infimum.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: matrixSet/@intervalMatrix/infimum.m
+// PROPERTY: matrixSet/@intervalMatrix/infimum.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/interval_matrix_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

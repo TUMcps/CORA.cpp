@@ -77,6 +77,10 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: python3 scripts/ci/check_quality.py lint --base "$BASE"
+      - name: layout rules
+        run: |
+          python3 tests/global/test_layout.py
+          python3 scripts/review.py --self-test
       - name: conventions
         run: python3 tests/global/test_coding_conventions.py
       - name: coverage

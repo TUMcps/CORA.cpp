@@ -5,19 +5,24 @@ algorithm "euler" of LinearSys.reach. It is no enclosure (it ignores the error o
 only shows how a prototype plugs in: sys.reach checks the problem, calls it, and returns its
 ReachSet. The package ships type stubs, so `mypy --strict` checks this file against them.
 
-Syntax:   PYTHONPATH=build python examples/python/example_linear_reach_09_prototype.py
-Outputs:  the number of steps and the size of the last set of "euler" next to the built-in "standard"
+Syntax:
+          PYTHONPATH=build python examples/python/example_linear_reach_09_prototype.py
+
+Outputs:
+          the number of steps and the size of the last set of "euler" next to the built-in "standard"
+
 See also: example_linear_reach_02_algorithms, CONTRIBUTING.md (Python stubs)
-
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-Written:       04-November-2026
-Last update:   ---
-Reviewed:      ---
 """
-from cora import eye, LinearSys, ReachProblem, ReachSet, register_algorithm, Tensor, Zonotope
 
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+# Written:       04-November-2026
+# Last update:   ---
+# Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
+from cora import eye, LinearSys, ReachProblem, ReachSet, register_algorithm, Tensor, Zonotope
+
 
 # Algorithm ---------------------------------------------------------------------------------
 

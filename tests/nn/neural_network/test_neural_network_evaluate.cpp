@@ -1,5 +1,11 @@
 // test_neural_network_evaluate - a network on points, and its zonotope enclosure of the outputs
-//
+
+// Authors:       Tobias Ladner, Claude Opus 5.5
+// Written:       02-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller, Sebastian Sigl
 // CORA: nn/@neuralNetwork/evaluate.m
 // CORA: nn/@neuralNetwork/neuralNetwork.m
 // CORA: nn/layers/nonlinear/nnReLULayer.m
@@ -9,11 +15,8 @@
 // CORA: nn/@neuralNetwork/evaluate_.m
 // CORA: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotope.m
 // PROPERTY: nn/@neuralNetwork/evaluate.m
-// CORA authors: Tobias Ladner, Lukas Koller, Sebastian Sigl
-// Authors:       Tobias Ladner, Claude Opus 5.5
-// Written:       02-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -22,8 +25,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

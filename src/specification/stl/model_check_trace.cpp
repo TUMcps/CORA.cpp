@@ -1,17 +1,26 @@
 // model_check_trace - whether a sampled trace satisfies a formula
 //
-// Syntax:   bool res = phi.model_check_trace(x, t);
-// Inputs:   x - the states of the trace (m, n), one per row
-//           t - the times of the trace (m), uniformly sampled
-// Outputs:  res - whether the trace satisfies the formula at its first sample
-// See also: stl.h
+// Syntax:
+//           bool res = phi.model_check_trace(x, t);
 //
-// CORA: specification/@stl/modelCheckTrace.m
-// CORA authors: Niklas Kochdumper, Benedikt Seidl
+// Inputs:
+//           x - the states of the trace (m, n), one per row
+//           t - the times of the trace (m), uniformly sampled
+//
+// Outputs:
+//           res - whether the trace satisfies the formula at its first sample
+//
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Benedikt Seidl
+// CORA: specification/@stl/modelCheckTrace.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/within_tol.h"
 #include "cora/specification/stl.h"
@@ -19,8 +28,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

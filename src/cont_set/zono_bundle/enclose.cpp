@@ -3,27 +3,35 @@
 // Member by member (Zonotope::enclose). With a map, member i of the second set is M Z_i + S for a
 // zonotope S, and M Z_i + the zonotope of the box around S for a bundle S (CORA's plus).
 //
-// Syntax:   ZonoBundle R = bundle.enclose(S);   ZonoBundle R = bundle.enclose(M, S);
-// Inputs:   S - a bundle with as many members (any number with a map) or a zonotope
+// Syntax:
+//           ZonoBundle R = bundle.enclose(S);   ZonoBundle R = bundle.enclose(M, S);
+//
+// Inputs:
+//           S - a bundle with as many members (any number with a map) or a zonotope
 //           M - a matrix (..., n, n): the second set is M bundle + S
-// Outputs:  R - a bundle that encloses the convex hull of the union
+//
+// Outputs:
+//           R - a bundle that encloses the convex hull of the union
+//
 // See also: Zonotope::enclose, intersect
+//
 // References:
 //    [1] M. Althoff, B. H. Krogh. "Zonotope bundles for the efficient computation of reachable
 //        sets", CDC 2011.
-//
-// CORA: contSet/@zonoBundle/enclose.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/enclose.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/cont_set/private/priv_noops.h"
 #include "cont_set/zono_bundle/private/priv.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

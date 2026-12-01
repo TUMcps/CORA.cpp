@@ -3,27 +3,34 @@
 // "approx" can say true for disjoint sets. For points tol is the tolerance of contains (CORA's
 // call to contains_ has a missing argument and fails). Not a batch.
 //
-// Syntax:   res = Z.is_intersecting(S);   res = Z.is_intersecting(S, "approx", tol);
-// Inputs:   S - a zonotope, a box, or points (..., n), one per row, of the dimension of Z
+// Syntax:
+//           res = Z.is_intersecting(S);   res = Z.is_intersecting(S, "approx", tol);
+//
+// Inputs:
+//           S - a zonotope, a box, or points (..., n), one per row, of the dimension of Z
 //           method - "exact" (default) decides by a linear program, "approx" tests the boxes only
 //           tol - S enlarged by tol in every coordinate; default: the repository tolerance
-// Outputs:  res - true if the sets intersect; for points all of them must lie in Z
-// See also: contains, intersect
 //
-// CORA: contSet/@zonotope/isIntersecting_.m
-// CORA authors: Niklas Kochdumper
+// Outputs:
+//           res - true if the sets intersect; for points all of them must lie in Z
+//
+// See also: contains, intersect
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonotope/isIntersecting_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/tensor/tolerance.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

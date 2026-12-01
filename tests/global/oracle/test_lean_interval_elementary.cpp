@@ -6,7 +6,12 @@
 // function. sin, cos, sqrt and atanh stay out: CORALean bounds sin and cos by a Lipschitz form
 // where CORA takes the exact case analysis, and sqrt and atanh keep the bracket of the unchecked
 // roundings that the neural-network relaxations of CORA copy.
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       21-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
 // ORACLE: contSet/@interval/exp.m
 // ORACLE: contSet/@interval/log.m
 // ORACLE: contSet/@interval/tan.m
@@ -18,10 +23,8 @@
 // ORACLE: contSet/@interval/acos.m
 // ORACLE: contSet/@interval/asinh.m
 // ORACLE: contSet/@interval/acosh.m
-// Authors:       Claude Sonnet 5.5
-// Written:       21-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
@@ -32,8 +35,6 @@
 #include <vector>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -4,14 +4,20 @@
 // [A c B] by dynamic mode decomposition ("dmd") and by the simulation fit ("opt"), and a
 // continuous-time one from the same data. The fits are compared with the truth.
 //
-// Syntax:   build/examples/cpp/example_linear_sys_dt_identify_01
-// Outputs:  the identified matrices and their errors
-// See also: example_linear_sys_dt_conform_01_pedestrian
+// Syntax:
+//           build/examples/cpp/example_linear_sys_dt_identify_01
 //
+// Outputs:
+//           the identified matrices and their errors
+//
+// See also: example_linear_sys_dt_conform_01_pedestrian
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
@@ -22,8 +28,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

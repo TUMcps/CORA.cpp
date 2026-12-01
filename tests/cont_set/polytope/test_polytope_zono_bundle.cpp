@@ -1,23 +1,23 @@
 // test_polytope_zono_bundle - Polytope::zono_bundle: the zonotope bundle of a bounded polytope
 //
-// CORA: contSet/@polytope/zonoBundle.m
-// PROPERTY: contSet/@polytope/zonoBundle.m
-//
 // Property: the bundle holds exactly the polytope: its intersection has the same points
-//
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@polytope/zonoBundle.m
+// PROPERTY: contSet/@polytope/zonoBundle.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

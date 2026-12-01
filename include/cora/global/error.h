@@ -6,10 +6,12 @@
 // that fails on valid input uses CORA_FAIL. Warnings go through one hook, which the Python
 // package turns into warnings.warn.
 //
-// Syntax:     CORA_CHECK(Z.dim() == n, Error::dimension_mismatch, [&] { return "..."; });
-//             CORA_FAIL(Error::not_converged, "...");   warn("CORA:solver", "...");
-// See also:   global/settings.h, global/within_tol.h
+// Syntax:
+//           CORA_CHECK(Z.dim() == n, Error::dimension_mismatch, [&] { return "..."; });
+//           CORA_FAIL(Error::not_converged, "...");   warn("CORA:solver", "...");
 //
+// See also: global/settings.h, global/within_tol.h
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   06-November-2026
@@ -17,13 +19,13 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/config.h"
 
 #include <functional>
 #include <stdexcept>
 #include <string>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

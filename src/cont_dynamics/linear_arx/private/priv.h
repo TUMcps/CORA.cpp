@@ -3,25 +3,28 @@
 // Not for callers of the classes: simulate, compute_go, reach and conform of both ARX models use
 // them. A run reads the first p outputs as given and the inputs at every time point.
 //
-// Syntax:   Tensor y0 = priv_arx_initial(y0, p, q);
+// Syntax:
+//           Tensor y0 = priv_arx_initial(y0, p, q);
 //           Tensor u = priv_arx_inputs(u, M, K, m, true);
-// See also: linear_arx.h, nonlinear_arx.h
 //
-// CORA.cpp only: the declarations of the private functions of the ARX models.
+// See also: linear_arx.h, nonlinear_arx.h
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: the declarations of the private functions of the ARX models.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
 #include "cora/global/tensor/tensor.h"
 
 #include <optional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

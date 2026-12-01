@@ -1,0 +1,64 @@
+// eye_like - the eye_like of Tensor
+//
+// Syntax:
+//           res = T.eye_like(n);
+//
+// Inputs:
+//           n - a int64_t
+//
+// Outputs:
+//           res - a Tensor
+//
+// See also: tensor
+
+// Authors:       Claude Sonnet 5.5
+// Written:       01-October-2026
+// Last update:   23-November-2026
+// Reviewed:      ---
+
+// CORA.cpp only: a member of Tensor, split from tensor.cpp
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/error.h"
+#include "cora/global/tensor/tensor.h"
+#include "global/tensor/derived.h"
+
+#include "cora/global/backend/eigen.h"
+#include "cora/global/backend/lean.h"
+#ifdef CORACPP_TORCH
+#include "cora/global/backend/torch.h"
+#endif
+
+#include "cora/global/tensor/tolerance.h"
+#include <algorithm>
+#include <atomic>
+#include <cmath>
+#include <cstdlib>
+#include <limits>
+#include <map>
+#include <mutex>
+#include <numeric>
+#include <ostream>
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+// One where the row index equals the column index.
+Tensor Tensor::eye_like(int64_t n) const {
+    const Tensor i = arange_like(n);
+    return i.reshape({n, 1}).equal(i.reshape({1, n}));
+}
+
+// The identity of the last two axes, repeated over the batch.
+Tensor Tensor::eye_like() const {
+    const int64_t n = size(-2), m = size(-1);
+    const Tensor eye = arange_like(n).reshape({n, 1}).equal(arange_like(m).reshape({1, m}));
+    return eye.broadcast_to(shape());
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -3,19 +3,20 @@
 // The norms one and inf are sums and maxima of the same entries. The Frobenius norm is a square
 // root, which at dtype nearest the oracle takes as the machine does, as CORA.cpp on the lean
 // backend: all three agree bit for bit.
-//
-// ORACLE: matrixSet/@intervalMatrix/norm.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   21-November-2026
 // Reviewed:      ---
 
+// ORACLE: matrixSet/@intervalMatrix/norm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

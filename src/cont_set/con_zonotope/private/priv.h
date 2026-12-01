@@ -3,10 +3,12 @@
 // Not for callers of the class: the operations of the class and the sets that convert to it use
 // them. The linear programs of the class run on the host, on one (unbatched) set.
 //
-// Syntax:   ConZonotope Z = priv_compact(cz);   HostConZonotope H = priv_host_con_zonotope(cz);
+// Syntax:
+//           ConZonotope Z = priv_compact(cz);   HostConZonotope H = priv_host_con_zonotope(cz);
 //           bool empty = priv_is_empty(H);
-// See also: con_zonotope.h
 //
+// See also: con_zonotope.h
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
@@ -14,14 +16,14 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "global/blocks.h"
 
 #include <optional>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

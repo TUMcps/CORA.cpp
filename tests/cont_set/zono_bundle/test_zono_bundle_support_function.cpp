@@ -1,12 +1,15 @@
 // test_zono_bundle_support_function - ZonoBundle::support_function
-//
-// CORA: contSet/@zonoBundle/supportFunc_.m
-// PROPERTY: contSet/@zonoBundle/supportFunc_.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@zonoBundle/supportFunc_.m
+// PROPERTY: contSet/@zonoBundle/supportFunc_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "zono_bundle_testing.h"
@@ -16,8 +19,6 @@ using test::check;
 using test::close;
 using test::column;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

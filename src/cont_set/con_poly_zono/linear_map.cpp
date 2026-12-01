@@ -3,21 +3,28 @@
 // The polynomial part is mapped (PolyZonotope::linear_map: the center and both generator blocks,
 // in CORALean's order); the constraint is on the factors and stays.
 //
-// Syntax:   S = cPZ.linear_map(M);   S = M * cPZ;
-// Inputs:   M - (k, n) matrix
-// Outputs:  S - the image, k dimensions
-// See also: con_poly_zono.h
+// Syntax:
+//           S = cPZ.linear_map(M);   S = M * cPZ;
 //
-// CORA: contSet/@conPolyZono/mtimes.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           M - (k, n) matrix
+//
+// Outputs:
+//           S - the image, k dimensions
+//
+// See also: con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/con_poly_zono/private/priv.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/mtimes.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_poly_zono/private/priv.h"
 
 namespace cora {
 

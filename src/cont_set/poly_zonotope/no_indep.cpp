@@ -2,21 +2,28 @@
 //
 // The dependent part over the factors alone: a subset of the set.
 //
-// Syntax:   S = pZ.no_indep();
-// Inputs:   -
-// Outputs:  S - the set with GI of no rows
-// See also: only_id
+// Syntax:
+//           S = pZ.no_indep();
 //
-// CORA: contSet/@polyZonotope/noIndep.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           S - the set with GI of no rows
+//
+// See also: only_id
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/poly_zonotope/private/priv.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/noIndep.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
 
 namespace cora {
 

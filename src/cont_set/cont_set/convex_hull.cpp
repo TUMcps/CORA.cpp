@@ -1,21 +1,28 @@
 // convex_hull - the convex hull of two sets, enclosed, as CORA's contSet.convHull
 //
-// Syntax:   S = convex_hull(S1, S2);
-// Inputs:   S1, S2 - sets of one dimension
-// Outputs:  S - a set that contains the convex hull of S1 ∪ S2
-// See also: registry, unite
+// Syntax:
+//           S = convex_hull(S1, S2);
 //
-// CORA: contSet/@contSet/convHull.m
-// CORA: contSet/@contSet/convHull_.m
-// CORA authors: Mark Wetzlinger, Tobias Ladner
+// Inputs:
+//           S1, S2 - sets of one dimension
+//
+// Outputs:
+//           S - a set that contains the convex hull of S1 ∪ S2
+//
+// See also: registry, unite
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/registry.h"
+// CORA authors: Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@contSet/convHull.m
+// CORA: contSet/@contSet/convHull_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/registry.h"
 
 namespace cora {
 

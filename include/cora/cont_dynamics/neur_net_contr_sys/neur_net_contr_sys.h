@@ -11,20 +11,27 @@
 // over the period; verify simulates, then reaches, and splits the initial set recursively when the
 // reach does not verify (CORA's verify with splitR0, the pieces on a pool of threads).
 //
-// Syntax:     NeurNetContrSys sys(plant, nn, dt);   ClosedLoopReach<PolyZonotope> R =
-//             sys.reach(PolyZonotope(X0), std::nullopt, 5.0, {.time_step = 0.1}, {}, spec);
-// Operations: reach, simulate, simulate_random, verify (one file each); the constructor
-//             (neur_net_contr_sys.cpp)
-// See also:   nonlinear_sys.h, neural_network.h
+// Syntax:
+//           NeurNetContrSys sys(plant, nn, dt);   ClosedLoopReach<PolyZonotope> R =
+//           sys.reach(PolyZonotope(X0), std::nullopt, 5.0, {.time_step = 0.1}, {}, spec);
 //
-// CORA: contDynamics/@neurNetContrSys/neurNetContrSys.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+// Operations:
+//           reach, simulate, simulate_random, verify (one file each); the constructor
+//           (neur_net_contr_sys.cpp)
+//
+// See also: nonlinear_sys.h, neural_network.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contDynamics/@neurNetContrSys/neurNetContrSys.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -37,8 +44,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 
