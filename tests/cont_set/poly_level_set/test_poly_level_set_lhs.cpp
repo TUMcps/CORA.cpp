@@ -58,6 +58,12 @@ int main() {
     check(test::raises([&] { (void)p.lhs({5, 6}); }, Error::wrong_value), "lhs: too many ids");
     check(test::raises([&] { (void)p.lhs({}); }, Error::wrong_value), "lhs: too few ids");
 
+    // two factors with the same id
+    const PolyLevelSet two(Tensor::from_data({1.0, 1.0}, {1, 2}), Tensor::from_data({0.0}, {1}),
+                           {{1, 0}, {0, 1}}, 2);
+    check(test::raises([&] { (void)two.lhs({4, 4}); }, Error::wrong_value), "lhs: duplicate ids");
+    check(two.lhs({4, 5}).ids() == std::vector<int64_t>({4, 5}), "lhs: distinct ids pass");
+
     ChecksScope off(false);
     check(close(p.lhs({5}).center(), {-2.0}, 0), "lhs: valid with checks off");
     return test::finish("poly_level_set lhs");
