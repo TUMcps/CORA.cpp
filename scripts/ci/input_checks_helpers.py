@@ -539,7 +539,7 @@ def insert_helpers(lines, helpers):
 
 
 def main():
-    # the build directory, the paths and whether to write
+    # the arguments (run after input_checks_rename.py and input_checks_raise.py, then format --fix)
     ap = argparse.ArgumentParser()
     ap.add_argument("--build-dir", required=True)
     ap.add_argument("--dry", action="store_true")

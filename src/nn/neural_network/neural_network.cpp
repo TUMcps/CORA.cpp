@@ -109,9 +109,9 @@ void aux_check_inputs(const std::vector<NeuralNetwork::Layer> &layers,
 /// Raises if the output of a layer but the last is read by no later layer.
 void aux_check_read(const std::vector<NeuralNetwork::Layer> &layers) {
     std::vector<bool> read(layers.size(), false);
-    for (std::size_t k = 0; k < layers.size(); ++k) {
-        if (layers[k].source >= 0) read[std::size_t(layers[k].source)] = true;
-        for (const NeuralNetwork::Residual &r : layers[k].residuals)
+    for (const NeuralNetwork::Layer &layer : layers) {
+        if (layer.source >= 0) read[std::size_t(layer.source)] = true;
+        for (const NeuralNetwork::Residual &r : layer.residuals)
             if (r.source >= 0) read[std::size_t(r.source)] = true;
     }
     for (std::size_t k = 0; k + 1 < layers.size(); ++k)
