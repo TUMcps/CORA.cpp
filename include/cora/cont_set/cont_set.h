@@ -65,6 +65,7 @@ using Outline = std::vector<Point>;
 /// A point of space; the vertices of a three-dimensional set are listed as such.
 using Point3 = std::array<double, 3>;
 
+
 // Classes -----------------------------------------------------------------------------------------
 
 /// The set classes of CORA, in CORA's order of precedence (the lowest first); the binary
@@ -102,6 +103,7 @@ constexpr int precedence(ClassId id) noexcept {
     constexpr int values[] = {0, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 1000};
     return values[static_cast<int>(id)];
 }
+
 
 // The Abstract Set --------------------------------------------------------------------------------
 
@@ -146,6 +148,7 @@ class ContSet {
 
     /// A description of the set as text, as CORA displays it: what `std::cout << S` prints.
     std::string display() const;
+
 
     // Queries and maps ----------------------------------------------------------------------------
 
@@ -314,6 +317,7 @@ inline void check_predicate_method(const std::string &method, const char *operat
                                           ": the method must be 'exact' or 'approx', got '" +
                                           method + "'");
 }
+
 
 // Details -----------------------------------------------------------------------------------------
 

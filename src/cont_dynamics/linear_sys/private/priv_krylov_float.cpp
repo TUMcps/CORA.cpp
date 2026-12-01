@@ -142,6 +142,7 @@ void priv_arnoldi_extend(ArnoldiFloat &s, const HostMatVec &A, int64_t passes, d
     }
 }
 
+
 // The bound ---------------------------------------------------------------------------------------
 
 double priv_hessenberg_quad_bound(const ArnoldiFloat &s, int64_t k) {

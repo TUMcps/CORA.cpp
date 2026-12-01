@@ -33,7 +33,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Refusals ----------------------------------------------------------------------------------------
 
 /// The leading (batch) axes of a tensor.
@@ -63,6 +62,7 @@ detail::Refusal aux_point_refusal(const Tensor &p) {
                      "cart_prod: the point must be a vector (n), got the shape " +
                          shape_text(p.shape())};
 }
+
 
 // The product -------------------------------------------------------------------------------------
 

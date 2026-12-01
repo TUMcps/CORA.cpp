@@ -43,6 +43,7 @@ namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
+
 // Slots and indices -------------------------------------------------------------------------------
 
 /// The slots of a count option (CORA's inf is every one).
@@ -75,6 +76,7 @@ Tensor aux_onehot(const Tensor &idx, int64_t n) {
     return idx.expand_dims(-1).equal(idx.arange_like(n).reshape({1, 1, n}));
 }
 
+
 // The activations ---------------------------------------------------------------------------------
 
 /// The activation at the points (evaluate.cpp's).
@@ -93,6 +95,7 @@ Tensor aux_extreme_point(Activation activation, const Tensor &m) {
         return (1.0 - m.minimum(0.25) * 4.0).maximum(0.0).sqrt().atanh() * 2.0;
     return (1.0 - m.maximum(eps).minimum(1.0)).maximum(0.0).sqrt().atanh();
 }
+
 
 // The lines ---------------------------------------------------------------------------------------
 
@@ -116,6 +119,7 @@ PrivLine aux_bounds_line(Activation activation, const Tensor &l, const Tensor &u
     const Tensor hi = Tensor::where(inside, D, D.full_like(D.shape(), -kInf)).max(0);
     return {m, (hi + lo) * 0.5, (hi - lo) * 0.5};
 }
+
 
 // The reverse pass --------------------------------------------------------------------------------
 
@@ -295,6 +299,7 @@ PrivLine aux_layer_line(const ZonoNet &net, std::size_t k, const Tensor &c, cons
     return priv_verify_line(net.activations[k], lc, uc, net.poly_method);
 }
 
+
 // The boxes of the sources ------------------------------------------------------------------------
 
 /// Whether layer k's bounds take the box of the layer it reads alone: a reciprocal (a softmax's
@@ -394,6 +399,7 @@ Tensor aux_held_gradients(ZonoPropagation &out, const ZonoInput &in) {
     }
     return gradient(0, in.values);
 }
+
 
 // The optimized slopes ----------------------------------------------------------------------------
 
@@ -684,6 +690,7 @@ PrivLine priv_verify_line(Activation activation, const Tensor &l, const Tensor &
               "verify: the poly_method '" + poly_method + "' is unknown; use 'bounds' or 'singh'");
 }
 
+
 // The network -------------------------------------------------------------------------------------
 
 ZonoNet::ZonoNet(const NeuralNetwork &net, double num_init_gens, double num_approx_err,
@@ -740,6 +747,7 @@ ZonoNet::ZonoNet(const NeuralNetwork &net, double num_init_gens, double num_appr
     interval_center = q0 < n0 || aux_count(num_approx_err, widest) < widest;
 }
 
+
 // The linear maps ---------------------------------------------------------------------------------
 
 Tensor ZonoNet::map(std::size_t k, const Tensor &x) const {
@@ -762,6 +770,7 @@ Tensor ZonoNet::map_abs_t(std::size_t k, const Tensor &y) const {
     if (!W[k].defined()) return maps[k].abs_rows_t(y);
     return y.shape().size() == 3 ? aux_rows_times(y, abs_wT[k]) : y.matmul(abs_wT[k]);
 }
+
 
 // The graph ---------------------------------------------------------------------------------------
 
@@ -807,6 +816,7 @@ Tensor ZonoNet::evaluate(const Tensor &x) const {
     return outs.back();
 }
 
+
 // Points ------------------------------------------------------------------------------------------
 
 ZonoSensitivity ZonoNet::sensitivity(const Tensor &x) const {
@@ -842,6 +852,7 @@ ZonoSensitivity ZonoNet::sensitivity(const Tensor &x) const {
     return out;
 }
 
+
 // Sets --------------------------------------------------------------------------------------------
 
 ZonoInput ZonoNet::input_zonotope(const Tensor &x, const Tensor &r, const Tensor &dims_) const {
@@ -871,6 +882,7 @@ std::pair<Tensor, Tensor> ZonoNet::clamp(int64_t first_id, const Tensor &l, cons
     const Tensor uc = Tensor::where(upper, u.minimum(lc.maximum(zero)), u);
     return {lc, uc};
 }
+
 
 // The propagation ---------------------------------------------------------------------------------
 
@@ -1077,6 +1089,7 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
     return out;
 }
 
+
 // Gradients ---------------------------------------------------------------------------------------
 
 Tensor priv_frad_gradients(ZonoPropagation &out, const ZonoInput &in, const ZonoNet &net,
@@ -1148,6 +1161,7 @@ std::vector<Tensor> priv_alpha_start(const ZonoPropagation &out, const ZonoNet &
     }
     return alpha;
 }
+
 
 // The backward pass -------------------------------------------------------------------------------
 
@@ -1400,6 +1414,7 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
     }
     return value;
 }
+
 
 // The slopes of the lines -------------------------------------------------------------------------
 

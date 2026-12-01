@@ -77,6 +77,7 @@ class EmptySet : public detail::DimensionSet {
     /// "point", "halfspace", "hyperplane", ..., true for the others; tol is checked.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
 
+
     // Combining with other sets -------------------------------------------------------------------
 
     /// The intersection with any set of the dimension (CORA's and_): the empty set.
@@ -113,6 +114,7 @@ class EmptySet : public detail::DimensionSet {
     /// Whether S is the empty set of this dimension; tol is CORA's argument (default: the
     /// repository tolerance) and relaxes nothing here.
     bool isequal(const ContSet &S, Tol tol = std::nullopt) const;
+
 
     // Maps and embeddings -------------------------------------------------------------------------
 

@@ -51,7 +51,6 @@
 #include <cmath>
 
 namespace cora {
-
 // The locals --------------------------------------------------------------------------------------
 
 /// The locals of the outer loop of a step (CORALean's LinReachAdaptiveLoop).
@@ -72,6 +71,7 @@ inline std::vector<char> priv_order_mask(const std::vector<int> &orders, int min
     for (std::size_t i = 0; i < mask.size(); ++i) mask[i] = orders[i] == minorder;
     return mask;
 }
+
 
 // The runs ----------------------------------------------------------------------------------------
 
@@ -164,6 +164,7 @@ StepLoop<State, Pass> priv_finish_run(const Tune &c, const StepLoop<State, Pass>
     out.zeta_p = L.run != 1 ? L.zeta_p : priv_zeta_p(P.A, L.time_step);
     return out;
 }
+
 
 // One step ----------------------------------------------------------------------------------------
 

@@ -45,7 +45,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Refusals and points -----------------------------------------------------------------------------
 
 /// Why the method is refused, if it is.
@@ -97,6 +96,7 @@ bool aux_points_in_polytope(const Polytope &P, const Tensor &p, double tol) {
     }
     return aux_points_in_vertices(priv_host_points(P.V()), P.dim(), p, tol);
 }
+
 
 // Sets --------------------------------------------------------------------------------------------
 
@@ -162,6 +162,7 @@ bool Polytope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
     if (p.numel() == 0) return true;
     return aux_points_in_polytope(*this, p.reshape({p.numel() / dim(), dim()}), tol);
 }
+
 
 // Sets --------------------------------------------------------------------------------------------
 

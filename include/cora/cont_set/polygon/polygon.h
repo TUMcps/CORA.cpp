@@ -72,6 +72,7 @@ class Polygon : public ContSet {
     /// A tensor (0, 2) of the pieces' backend and dtype, which new tensors are made like.
     const Tensor &like() const noexcept { return like_; }
 
+
     // Conversions ---------------------------------------------------------------------------------
 
     /// The convex hull of the pieces (CORA's convHull_ and polytope(pgon)): the vertex polytope of
@@ -85,6 +86,7 @@ class Polygon : public ContSet {
     /// Triangles that cover the polygon without overlap (CORA's triangulation): the fan of the
     /// hull of every piece, after the pieces are made disjoint.
     std::vector<Polytope> triangulation() const;
+
 
     // Queries -------------------------------------------------------------------------------------
 
@@ -109,6 +111,7 @@ class Polygon : public ContSet {
 
     /// The area of the region (CORA's volume_): the pieces made disjoint by clipping, summed.
     double volume() const;
+
 
     // Combining with other sets -------------------------------------------------------------------
 

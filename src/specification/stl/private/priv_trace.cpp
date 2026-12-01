@@ -24,7 +24,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The variables -----------------------------------------------------------------------------------
 
 /// The variables below an expression: the names, and the largest index per stem.
@@ -97,6 +96,7 @@ StlTrace priv_trace(const Stl &phi, const Tensor &x, const std::vector<double> &
     tr.t = t;
     return tr;
 }
+
 
 // The values of the expressions -------------------------------------------------------------------
 

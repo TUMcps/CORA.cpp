@@ -42,7 +42,6 @@
 #include <vector>
 
 namespace cora {
-
 // The state ---------------------------------------------------------------------------------------
 
 /// What a step hands the next (CORALean's LinReachPolyAdaptiveState, CORA's options): the step
@@ -127,6 +126,7 @@ PolyZonotope priv_poly_plus(const PolyZonotope &Z, const Zonotope &Z2);
 /// padded.
 PolyZonotope priv_poly_exact_plus(const PolyZonotope &Z1, const PolyZonotope &Z2);
 
+
 // The errors and the linear steps -----------------------------------------------------------------
 
 /// CORALean's PolyZonotope.quadMap (priv_poly_quad.cpp): the bilinear map of the set with itself
@@ -153,6 +153,7 @@ PolyStatic priv_precomp_stat_error_adaptive(const NonlinearSys &sys, const Vec &
 Zonotope priv_abstr_err_poly_adaptive(const NonlinearSys &sys, const Vec &xs, const Zonotope &Rmax,
                                       const Zonotope &Zdelta, const PolyZonotope &Rdiff,
                                       const std::optional<Zonotope> &U, double red_factor);
+
 
 // The linear step ---------------------------------------------------------------------------------
 

@@ -75,7 +75,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The line of an activation -----------------------------------------------------------------------
 
 using Line = PrivLine;
@@ -346,9 +345,11 @@ Line aux_line(Activation activation, const Tensor &l, const Tensor &u, const NnO
     CORA_FAIL(Error::not_supported, "evaluate: this poly_method is for polynomial zonotopes");
 }
 
+
 // The rows of a set -------------------------------------------------------------------------------
 
 using Rows = PrivRows;
+
 
 // The layers on a set -----------------------------------------------------------------------------
 
@@ -542,6 +543,7 @@ bool aux_needs_tracking(const std::vector<NeuralNetwork::Layer> &layers,
     return false;
 }
 
+
 // The pairs ---------------------------------------------------------------------------------------
 
 /// The rows of the pairs: the input rows of X beside the output rows of the layers, which depend
@@ -652,6 +654,7 @@ Tensor priv_apply(Activation activation, const Tensor &x, int axis) {
     detail::Entry entry;
     return aux_apply(activation, x, axis);
 }
+
 
 // The product of the halves -----------------------------------------------------------------------
 
@@ -779,6 +782,7 @@ PrivLine priv_line(Activation activation, const Tensor &l, const Tensor &u,
     return aux_line(activation, l, u, options);
 }
 
+
 // The bounds beyond the float range ---------------------------------------------------------------
 
 void priv_check_finite(const Tensor &l, const Tensor &u) {
@@ -795,6 +799,7 @@ bool priv_is_out_of_range(const std::exception &error) {
     const auto *e = dynamic_cast<const Error *>(&error);
     return e && e->id() == Error::special_error && std::string(kOutOfRangeMessage) == e->what();
 }
+
 
 // The lines of exp and the reciprocal ------------------------------------------------------------
 
@@ -890,6 +895,7 @@ PrivLine priv_cube_line(const Tensor &l, const Tensor &u) {
     return {m, (hi + lo) * 0.5, (hi - lo) * 0.5 + big3 * (64.0 * machine_eps(l.dtype()))};
 }
 
+
 // The lines of sin and cos -----------------------------------------------------------------------
 
 std::pair<Tensor, Tensor> priv_trig_box(const Tensor &l, const Tensor &u, bool cosine) {
@@ -942,6 +948,7 @@ Tensor priv_even_mask(const Tensor &like, const Exponents &E) {
     return Tensor::like(like, even, {1, static_cast<int64_t>(even.size())});
 }
 
+
 // Points ------------------------------------------------------------------------------------------
 
 Tensor NeuralNetwork::evaluate(const Tensor &x) const {
@@ -976,6 +983,7 @@ Tensor NeuralNetwork::evaluate(const Tensor &x) const {
     }
     return h.matrix_transpose();
 }
+
 
 // Sets --------------------------------------------------------------------------------------------
 

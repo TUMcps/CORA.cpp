@@ -72,6 +72,7 @@ std::pair<torch::Tensor, torch::Tensor> priv_input_box(const Perturbation &p,
     return {torch::max(x - radius, inf), torch::min(x + radius, sup)};
 }
 
+
 // The attack --------------------------------------------------------------------------------------
 
 torch::Tensor priv_uniform_like(torch::Generator &generator, const torch::Tensor &x) {

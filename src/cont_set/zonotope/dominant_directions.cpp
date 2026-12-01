@@ -51,6 +51,7 @@ Tensor aux_nonzero_generators(const Tensor &G) {
     return priv_select_generators(G, present.nonzero(), -1);
 }
 
+
 // Volumes -----------------------------------------------------------------------------------------
 
 /// The volume of P box(P^-1 Z) up to the factor 2^n, for the matrices P (B, n, n): infinity if P is

@@ -111,6 +111,7 @@ NeuralNetwork NeuralNetwork::random(const RandomOptions &options) {
     return NeuralNetwork(std::move(layers), activations);
 }
 
+
 // InitWeights -------------------------------------------------------------------------------------
 
 NeuralNetwork NeuralNetwork::init_weights(const std::string &method, uint64_t seed,
@@ -143,6 +144,7 @@ NeuralNetwork NeuralNetwork::init_weights(const std::string &method, uint64_t se
     }
     return NeuralNetwork(std::move(layers), activations_);
 }
+
 
 // CastWeights -------------------------------------------------------------------------------------
 

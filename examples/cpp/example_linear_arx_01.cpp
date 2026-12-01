@@ -38,6 +38,7 @@ int main(int argc, char **argv) {
     const int64_t M = long_run ? 200 : 20, K = long_run ? 80 : 30;
     Rng rng(0);
 
+
     // System Dynamics -------------------------------------------------------------------------
 
     // two masses on springs, the position of the first one measured, sampled every 0.1
@@ -52,6 +53,7 @@ int main(int argc, char **argv) {
     std::cout << "equivalent ARX model: order " << equivalent.order() << ", inputs "
               << equivalent.input_dim() << " ([u; w; v])\n";
 
+
     // Data ------------------------------------------------------------------------------------
 
     const Tensor x0 = Zonotope(Tensor::zeros({4}), Tensor::eye(4)).rand_point(M, rng);
@@ -62,6 +64,7 @@ int main(int argc, char **argv) {
                              .rand_point(M * K, rng)
                              .reshape(Shape{M, 1, K, 1});
     const Trajectory data(u, std::nullopt, y + noise, {}, 0.1);
+
 
     // Identification --------------------------------------------------------------------------
 
@@ -74,6 +77,7 @@ int main(int argc, char **argv) {
     };
     std::cout << "dmd: largest output error " << error(dmd) << "\n";
     std::cout << "opt: largest output error " << error(opt) << "\n";
+
 
     // Reachability ----------------------------------------------------------------------------
 

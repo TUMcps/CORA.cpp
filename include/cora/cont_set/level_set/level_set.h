@@ -76,6 +76,7 @@ class LevelSet : public detail::DimensionSet {
     /// A box (m) that holds the values of the constraints over the box I (n).
     Interval fun_han(const Interval &I) const;
 
+
     // Queries -------------------------------------------------------------------------------------
 
     /// Whether all points (..., n) satisfy every constraint: f_i < tol for '<' and '<=' (up to
@@ -102,6 +103,7 @@ class LevelSet : public detail::DimensionSet {
         detail::check_predicate_method(method, "is_intersecting");
         return is_intersecting(S, tol);
     }
+
 
     // Operations ----------------------------------------------------------------------------------
 

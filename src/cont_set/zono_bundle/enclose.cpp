@@ -38,7 +38,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Why M is refused, if it is: it is not (..., n, n) of the dimension of the bundle.
@@ -90,6 +89,7 @@ ZonoBundle ZonoBundle::enclose(const Zonotope &Z) const {
     for (const Zonotope &A : Z_) hulls.push_back(A.enclose(Z));
     return ZonoBundle(std::move(hulls));
 }
+
 
 // With a map and a shift --------------------------------------------------------------------------
 

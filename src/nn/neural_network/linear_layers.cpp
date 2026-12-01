@@ -146,6 +146,7 @@ NeuralNetwork::Layer NeuralNetwork::Layer::lip_constr_linear(const Tensor &W, co
     return Layer{W.divide(norm.reshape({norm.numel(), 1})), b.divide(norm)};
 }
 
+
 // The counts --------------------------------------------------------------------------------------
 
 std::vector<int64_t> NeuralNetwork::num_neurons() const {

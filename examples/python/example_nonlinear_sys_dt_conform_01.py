@@ -40,11 +40,13 @@ if args.save:
     matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+
 # System Dynamics ---------------------------------------------------------------------------
 
 dt = 0.1
 sys = NonlinearSysDT(lambda x, u: [x[0] + dt * x[1], x[1] + dt * (-sin(x[0]) - 0.2 * x[1] + u[0])],
                      2, inputs=1, time_step=dt, g=lambda x, u: [x[0], x[0] * x[1]], outputs=2)
+
 
 # Test Suite ---------------------------------------------------------------------------------
 
@@ -72,6 +74,7 @@ outliers = [3, 11]
 y[outliers] += [0.4, -0.3]  # test cases 3 and 11 corrupted: an offset on every measurement
 suite = Trajectory(u=u, x=x0[:, None, None], y=y, time_step=dt)
 
+
 # Conformance Synthesis ----------------------------------------------------------------------
 
 R0, U = Zonotope(np.zeros(2), np.eye(2)), Zonotope(np.zeros(1), np.eye(1))
@@ -83,6 +86,7 @@ for what, options in [("every test case", {}),
     r = sys.conform(suite, R0, input_set=U, constraints="half", **options)
     found = " ".join(str(m) for m in r.outliers) or "none"
     print(f"{what}: cost {r.cost:.6g}, outliers {found} ({time.perf_counter() - start:.6g} s)")
+
 
 # Visualization ------------------------------------------------------------------------------
 

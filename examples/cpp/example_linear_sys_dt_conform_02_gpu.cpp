@@ -42,6 +42,7 @@ int main() {
     const torch::TensorOptions gpu =
         torch::TensorOptions().dtype(torch::kDouble).device(torch::kCUDA);
 
+
     // System Dynamics -------------------------------------------------------------------------
 
     // the pedestrian model of the parameters p, which gradients reach
@@ -56,6 +57,7 @@ int main() {
                           from_torch(torch::eye(2, 4, gpu)),
                           from_torch(torch::eye(4, gpu).slice(0, 2, 4)), std::nullopt, std::nullopt,
                           std::nullopt, 0.01);
+
 
     // Test Suite ------------------------------------------------------------------------------
 
@@ -73,6 +75,7 @@ int main() {
     const Trajectory suite(from_torch(u), from_torch(x0.reshape({M, 1, 1, 4})),
                            from_torch(torch::stack(ys, 1)), {}, 0.01);
 
+
     // Conformance Synthesis -------------------------------------------------------------------
 
     DiscreteProblem estimate;
@@ -86,6 +89,7 @@ int main() {
     cost.backward();
     const std::chrono::duration<double> computation_time =
         std::chrono::steady_clock::now() - timer_val;
+
 
     // Evaluation ------------------------------------------------------------------------------
 

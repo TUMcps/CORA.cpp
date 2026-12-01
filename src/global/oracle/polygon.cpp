@@ -75,6 +75,7 @@ Polygon Polygon::from_json(const std::string &dtype, const Json &j) {
     return {dtype, std::move(pieces)};
 }
 
+
 // The maps and sums -----------------------------------------------------------------------------
 
 Polygon Polygon::linear_map(const Tensor &M) const {
@@ -131,6 +132,7 @@ double Polygon::support_function(const Tensor &dir) const {
     return ask("polygon.supportFunc", {{"pgon", *this}, {"dir", dir}, {"type", "upper"}})
         .get<double>("value");
 }
+
 
 // The predicates --------------------------------------------------------------------------------
 

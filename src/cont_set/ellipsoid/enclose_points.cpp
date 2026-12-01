@@ -42,7 +42,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Degenerate clouds -------------------------------------------------------------------------------
 
 /// The shape matrix and center of the ellipsoid of the centered points (k, p), k >= 1 of them
@@ -70,6 +69,7 @@ std::pair<Tensor, Tensor> aux_reduced(const Tensor &points, const std::string &m
     const Tensor B = radius.square().diag() * scaled.max().item();
     return {priv_congruence(U, B), origin};
 }
+
 
 // Spanning clouds ---------------------------------------------------------------------------------
 

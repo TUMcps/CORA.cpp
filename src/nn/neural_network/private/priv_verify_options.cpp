@@ -38,7 +38,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Fails unless value is one of the known ones.
@@ -262,6 +261,7 @@ NnVerifyOptions cora_vnncomp_options(const std::string &category) {
     }
     return o;
 }
+
 
 // The competition preset --------------------------------------------------------------------------
 

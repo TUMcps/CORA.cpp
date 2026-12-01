@@ -47,7 +47,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The exploration and the early stop --------------------------------------------------------------
 
 /// CORA's aux_updateExplorationFactor: exponential decay in (0, 1], linear below 0.
@@ -68,6 +67,7 @@ bool aux_stalled(const std::vector<double> &reward, double early_stop) {
         sum += (reward[i] - mean) * (reward[i] - mean);
     return std::sqrt(sum / double(count - 1)) < std::abs(0.01 * mean);
 }
+
 
 // The log -----------------------------------------------------------------------------------------
 

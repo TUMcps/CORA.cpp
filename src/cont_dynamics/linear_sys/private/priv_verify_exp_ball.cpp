@@ -50,6 +50,7 @@ constexpr int kOrders = 60;
 constexpr double kTheta = 4.0; // the balanced norm of A dt / 2^sigma at most
 constexpr int kTolExp = -80;   // the remainder bound sought, 2^-80
 
+
 // Sparse products ---------------------------------------------------------------------------------
 
 /// A matrix by rows of nonzeros.
@@ -138,6 +139,7 @@ double priv_verify_log_norm_up(const std::vector<double> &a, const std::vector<d
     }
     return out;
 }
+
 
 // The exponential ---------------------------------------------------------------------------------
 

@@ -118,6 +118,7 @@ Support priv_support(const HostH &H, const Row &direction, bool upper) {
     return s;
 }
 
+
 // Emptiness and boundedness -----------------------------------------------------------------------
 
 bool priv_is_empty(const HostH &H) {
@@ -200,6 +201,7 @@ std::optional<std::pair<Row, Row>> priv_box_bounds(const HostH &H) {
     }
     return std::pair{lower, upper};
 }
+
 
 // Hulls of points ---------------------------------------------------------------------------------
 

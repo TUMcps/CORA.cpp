@@ -33,12 +33,12 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-
     // System Dynamics -------------------------------------------------------------------------
 
     // the truth, unknown to the identification: x' = A x + B u, sampled every 0.1
     const LinearSys truth(Tensor({{-0.2, 1.0}, {-1.0, -0.2}}), Tensor({{0.0}, {1.0}}));
     const LinearSysDT sampled = truth.linear_sys_dt(0.1);
+
 
     // Data ------------------------------------------------------------------------------------
 
@@ -54,11 +54,13 @@ int main() {
                              .reshape(Shape{M, 1, K, 2});
     const Trajectory data(u, *run.x() + noise, std::nullopt, run.t());
 
+
     // Identification --------------------------------------------------------------------------
 
     const LinearSysDT dmd = LinearSysDT::identify(data, alg::Dmd{});
     const LinearSysDT opt = LinearSysDT::identify(data, alg::SimulationFit{});
     const LinearFit cont = LinearSys::identify(data, alg::SimulationFit{});
+
 
     // Evaluation ------------------------------------------------------------------------------
 

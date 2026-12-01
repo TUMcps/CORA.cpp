@@ -41,7 +41,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Distances ---------------------------------------------------------------------------------------
 
 /// The squared distances (N, k) of the points (N, d) to the centers (k, d).
@@ -54,6 +53,7 @@ Tensor aux_normalized(const Tensor &rows) {
     const Tensor norm = rows.square().sum(1, true).sqrt();
     return rows.divide(Tensor::where(norm.equal(norm.zeros_like()), norm.ones_like(), norm));
 }
+
 
 // Seeding and Iteration ---------------------------------------------------------------------------
 

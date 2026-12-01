@@ -36,14 +36,17 @@ int main() {
     const double t_final = 6.0;
     const Zonotope R0(Tensor({1.0, 0.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
 
+
     // Reachability Settings -------------------------------------------------------------------
 
     const double time_step = 0.1;
     const int taylor_terms = 8;
 
+
     // System Dynamics -------------------------------------------------------------------------
 
     const LinearSys sys(Tensor({{-0.1, 1.0}, {-1.0, -0.1}}));
+
 
     // Specifications --------------------------------------------------------------------------
 
@@ -59,11 +62,13 @@ int main() {
     const Specification spec_band = Specification::safe_set(
         Polytope(Tensor({{1.0, 0.0}, {-1.0, 0.0}}), Tensor::from_data({1.2, 1.0}, {2})));
 
+
     // Reachability Analysis -------------------------------------------------------------------
 
     const ReachSet R =
         sys.reach({.initial_set = R0, .t_final = t_final},
                   alg::Standard{.time_step = time_step, .taylor_terms = taylor_terms});
+
 
     // Verification ----------------------------------------------------------------------------
 

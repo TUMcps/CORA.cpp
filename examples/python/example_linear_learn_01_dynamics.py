@@ -41,7 +41,6 @@ import matplotlib.pyplot as plt
 
 # Ground Truth ------------------------------------------------------------------------------
 
-
 time_step = 0.1
 t_final = 2.0
 X0 = Zonotope(Tensor([1.0, 0.0]), 0.1 * eye(2))
@@ -55,8 +54,8 @@ x0 = X0.rand_point(20, Rng(0))  # the simulation takes the points as rows
 truth = LinearSys(A_true).simulate(x0, time_step=time_step, t_final=t_final)
 measurements = truth + 0.01 * torch.randn_like(truth)
 
-# Learning ----------------------------------------------------------------------------------
 
+# Learning ----------------------------------------------------------------------------------
 
 class LearnedSystem(nn.Module):
     """x' = A x with a learnable A; the loss of the reachable sets against the measurements."""
@@ -89,10 +88,12 @@ for step in range(301):
     if step % 50 == 0:
         print(f"step {step:3d}: outside {outside.item():.4f}, width {width.item():.3f}")
 
+
 # Evaluation --------------------------------------------------------------------------------
 
 print("learned A:", model.A.detach().numpy().round(2).tolist())
 print("true A:   ", A_true.numpy().round(2).tolist())
+
 
 # Visualization -----------------------------------------------------------------------------
 

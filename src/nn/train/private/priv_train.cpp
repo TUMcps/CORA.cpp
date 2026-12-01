@@ -60,6 +60,7 @@ class GeneratorState {
     torch::Tensor saved_;
 };
 
+
 // The data ----------------------------------------------------------------------------------------
 
 /// The rows of (x, t) as a torch dataset of whole batches: one index_select per batch, on the

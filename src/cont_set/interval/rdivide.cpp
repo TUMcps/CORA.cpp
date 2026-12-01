@@ -78,6 +78,7 @@ Interval Interval::rdivide(const Tensor &denominator) const {
     return with(lo, hi);
 }
 
+
 // Numbers by interval -----------------------------------------------------------------------------
 
 Interval Interval::rdivide(const Tensor &numerator, const Interval &denominator) {

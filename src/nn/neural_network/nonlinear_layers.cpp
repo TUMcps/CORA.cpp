@@ -55,6 +55,7 @@ namespace {
 
 using Layer = NeuralNetwork::Layer;
 
+
 // The helpers -------------------------------------------------------------------------------------
 
 /// The zeros of n values.
@@ -178,6 +179,7 @@ NeuralNetwork::group_sort_layer(int64_t n, int64_t group_size, int64_t previous)
     layer.group_size = group_size;
     return {{layer}, {Activation::group_sort}};
 }
+
 
 // Max pooling -------------------------------------------------------------------------------------
 

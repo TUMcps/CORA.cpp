@@ -112,6 +112,7 @@ class Interval : public ContSet {
     /// intervalMatrix does for a box).
     Mask contains(const Tensor &p, const std::string &method, Tol tol = std::nullopt) const;
 
+
     // Interval matrices ---------------------------------------------------------------------------
 
     /// The interval matrix C +- |D|, entrywise [C - |D|, C + |D|] (CORA's intervalMatrix(C, D));
@@ -141,6 +142,7 @@ class Interval : public ContSet {
     /// per batch member (the batch flattened), as CORA's intervalMatrix vertices; at most 20
     /// entries.
     std::vector<Tensor> vertex_matrices() const;
+
 
     // Construction and combination ----------------------------------------------------------------
 
@@ -217,6 +219,7 @@ class Interval : public ContSet {
     /// Whether no bound is infinite (an empty interval is bounded): a mask of the batch shape.
     Mask is_bounded() const;
 
+
     // Comparison and predicates -------------------------------------------------------------------
 
     /// Whether no coordinate has a width within tol of zero (as within_tol); false for an empty
@@ -249,6 +252,7 @@ class Interval : public ContSet {
 
     /// Whether this box lies strictly in I2 (CORA's lt, I < I2): inf2 < inf and sup < sup2.
     bool less(const Interval &I2) const;
+
 
     // Arithmetic ----------------------------------------------------------------------------------
 
@@ -318,6 +322,7 @@ class Interval : public ContSet {
     /// half_width (one, inf, fro); -Inf for an empty interval.
     Tensor norm(Tensor::Norm type = Tensor::Norm::two, const std::string &method = "ub") const;
 
+
     // Embedding -----------------------------------------------------------------------------------
 
     /// The box in n dimensions with coordinate dims[j] (0-based) the j-th coordinate of this box
@@ -355,6 +360,7 @@ class Interval : public ContSet {
     /// interval matrix, folded from the last factor (CORA's prod); default dim: 1, or 2 for a row.
     Interval prod(std::optional<int> dim = std::nullopt) const;
 
+
     // Embedding and cutting -----------------------------------------------------------------------
 
     /// The boxes of the equal grid cut: splits per coordinate, splits^n boxes in the order of
@@ -383,6 +389,7 @@ class Interval : public ContSet {
     /// in every member of a batch).
     Zonotope zonotope() const;
 
+
     // Rounding and signs --------------------------------------------------------------------------
 
     /// The bounds rounded to digits decimals, halves away from zero (CORA's round); type
@@ -396,6 +403,7 @@ class Interval : public ContSet {
     /// "emptySet", "fullspace", "interval", "zonotope", "capsule", ... ; for a batch whether all
     /// members are. tol default: the repository tolerance. Not a returned set: convert instead.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
+
 
     // Points and functions ------------------------------------------------------------------------
 

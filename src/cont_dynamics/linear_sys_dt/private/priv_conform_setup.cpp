@@ -131,6 +131,7 @@ ConformSuite priv_conform_suite(const Trajectory &suite, const DiscreteProblem &
     return s;
 }
 
+
 // The Augmented Problem ---------------------------------------------------------------------------
 
 ConformSetup priv_conform_setup(const LinearSysDT &sys, const Trajectory &suite,
@@ -162,6 +163,7 @@ ConformSetup priv_conform_setup(const LinearSysDT &sys, const Trajectory &suite,
     return ConformSetup{std::move(s), LinearSysDT(A, B, sys.c(), sys.C(), D, sys.k(), std::nullopt,
                                                   std::nullopt, sys.time_step())};
 }
+
 
 // The Output Sets ---------------------------------------------------------------------------------
 
@@ -198,6 +200,7 @@ ConformData priv_conform_data(const ConformSetup &s) {
     if (s.U) D = G.D.expand_dims(0);
     return priv_conform_data(s, G.C.expand_dims(0), D, *G.y, true);
 }
+
 
 // The Conformant Sets -----------------------------------------------------------------------------
 
@@ -249,6 +252,7 @@ ConformResult priv_conform_result(const DiscreteProblem &problem, const ConformS
     return result;
 }
 
+
 // The Linearized Runs -----------------------------------------------------------------------------
 
 GOModel priv_go_time_varying(const Tensor &A, const std::optional<Tensor> &B, const Tensor &C,
@@ -287,6 +291,7 @@ GOModel priv_go_time_varying(const Tensor &A, const std::optional<Tensor> &B, co
     }
     return G;
 }
+
 
 // The Checks of the Data --------------------------------------------------------------------------
 

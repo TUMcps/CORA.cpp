@@ -43,6 +43,7 @@ int main(int argc, char **argv) {
     const int64_t M = long_run ? 400 : 100, K = long_run ? 6 : 4;
     Rng rng(0);
 
+
     // System Dynamics -------------------------------------------------------------------------
 
     // CORA's example: x+ = (0.99 x1 + 0.2 x2, -0.1 x1 + 0.5 x2 / (1 + x2^2)), dt = 1
@@ -52,6 +53,7 @@ int main(int argc, char **argv) {
                                      -0.1 * x[0] + 0.5 * x[1] / (1.0 + x[1] * x[1])};
         },
         2, 1.0);
+
 
     // Data ------------------------------------------------------------------------------------
 
@@ -63,6 +65,7 @@ int main(int argc, char **argv) {
                              .reshape(Shape{M, 1, K, 2});
     const Trajectory data(std::nullopt, Tensor::stack(run.x, 1).expand_dims(1) + noise,
                           std::nullopt, {}, 1.0);
+
 
     // Identification and Evaluation -----------------------------------------------------------
 

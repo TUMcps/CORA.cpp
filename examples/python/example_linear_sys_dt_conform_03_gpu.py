@@ -59,12 +59,14 @@ with backend("torch"):
     suite = Trajectory(u=u, x=x0[:, None, None], y=torch.stack(ys, 1), time_step=dt)
     shape = Zonotope(torch.zeros(4, **gpu), torch.vstack([torch.eye(4, **gpu), torch.ones(1, 4, **gpu)]))
 
+
     # Conformance Synthesis --------------------------------------------------------------------
 
     start = time.perf_counter()
     result = sys.conform(suite, shape, input_set=shape)
     result.cost.backward()
     elapsed = time.perf_counter() - start
+
 
 # Evaluation ---------------------------------------------------------------------------------
 

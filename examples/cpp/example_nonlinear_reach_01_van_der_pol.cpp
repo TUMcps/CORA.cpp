@@ -39,11 +39,13 @@ int main() {
     const double t_final = 6.74;
     const Zonotope R0(Tensor({1.4, 2.3}), Tensor({{0.05, 0.0}, {0.0, 0.05}}));
 
+
     // Reachability Settings -------------------------------------------------------------------
 
     const double time_step = 0.005;
     const int taylor_terms = 4;
     const int zonotope_order = 50;
+
 
     // System Dynamics -------------------------------------------------------------------------
 
@@ -53,6 +55,7 @@ int main() {
             return std::vector<Expr>{x[1], mu * (1 - x[0] * x[0]) * x[1] - x[0]};
         },
         2);
+
 
     // Reachability Analysis -------------------------------------------------------------------
 
@@ -66,11 +69,13 @@ int main() {
 
     std::cout << "computation time of reachable set: " << computation_time.count() << " s\n";
 
+
     // Simulation ------------------------------------------------------------------------------
 
     cora::Rng rng(0);
     const std::vector<Tensor> traj = vdp.simulate_random(
         {.initial_set = R0, .t_final = t_final}, alg::RungeKutta4{.time_step = time_step}, 10, rng);
+
 
     // Evaluation ------------------------------------------------------------------------------
 
@@ -81,6 +86,7 @@ int main() {
         widest = std::max({widest, hi[0] - lo[0], hi[1] - lo[1]});
     }
     std::cout << "steps: " << R.time_interval.size() << ", widest enclosure: " << widest << "\n";
+
 
     // Visualization ---------------------------------------------------------------------------
 

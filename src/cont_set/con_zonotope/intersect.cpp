@@ -43,7 +43,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Two constrained zonotopes -----------------------------------------------------------------------
 
 /// Why the intersection is refused, if it is: the sets must have the same dimension.
@@ -63,6 +62,7 @@ ConZonotope aux_intersection(const ConZonotope &cz, const ConZonotope &S) {
 std::vector<double> aux_rows(const Tensor &R) {
     return R.shape()[0] == 0 ? std::vector<double>{} : R.data();
 }
+
 
 // A polytope --------------------------------------------------------------------------------------
 

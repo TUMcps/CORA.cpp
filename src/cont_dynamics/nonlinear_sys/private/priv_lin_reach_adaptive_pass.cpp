@@ -54,7 +54,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The linear step ---------------------------------------------------------------------------------
 
 /// One step of x' = A (x - x*) + v, v in V, from R (oneStepFloat): the linear system's step from

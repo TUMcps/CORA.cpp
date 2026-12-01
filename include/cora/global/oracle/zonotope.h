@@ -58,6 +58,7 @@ class Zonotope {
     /// c and G rounded into `dtype`; the rounding errors are added to the error box.
     Zonotope round_to(const std::string &dtype, const std::string &mode = "nearest") const;
 
+
     // Linear and Minkowski operations ----------------------------------------------------------
 
     /// M * Z for a matrix or an interval matrix.
@@ -79,6 +80,7 @@ class Zonotope {
 
     /// CORA's reduce(Z, 'adaptive', diag_percent) (CORALean's reduceAdaptive).
     Zonotope reduce_adaptive(double diag_percent) const;
+
 
     // Set operations ---------------------------------------------------------------------------
 
@@ -121,6 +123,7 @@ class Zonotope {
 
     static Zonotope origin(int64_t n);
 
+
     // Selection and reshaping ------------------------------------------------------------------
 
     Zonotope project(const std::vector<int64_t> &dims) const;
@@ -151,6 +154,7 @@ class Zonotope {
     /// generators of this one minus those of Z2, shrunk by rho, certified inside by the oracle;
     /// nothing if the check does not go through.
     std::optional<Zonotope> mink_diff_aligned(const Zonotope &Z2, double rho) const;
+
 
     // Tensor images ------------------------------------------------------------------------------
 
@@ -194,6 +198,7 @@ class Zonotope {
     /// CORA's isIntersecting_(Z, S, 'approx', tol): false (certain) if the boxes are apart.
     bool is_intersecting_approx(const Zonotope &Z2, double tol) const;
     bool is_intersecting_approx(const Interval &I, double tol) const;
+
 
     // Numbers ----------------------------------------------------------------------------------
 

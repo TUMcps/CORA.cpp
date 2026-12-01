@@ -34,7 +34,6 @@ namespace cora::lean {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Dtypes ------------------------------------------------------------------------------------------
 
 /// The process default dtype (guarded by its mutex) and this thread's scope (null: the default).
@@ -192,6 +191,7 @@ DTypeScope::DTypeScope(const std::string &spec) : dtype_(spec), previous_(scoped
 }
 
 DTypeScope::~DTypeScope() { scoped_dtype = previous_; }
+
 
 // Calls ------------------------------------------------------------------------------------
 

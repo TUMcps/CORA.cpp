@@ -39,7 +39,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The columns -------------------------------------------------------------------------------------
 
 /// The generators of one half, as columns of n entries, with their exponents.

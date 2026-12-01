@@ -38,6 +38,7 @@ Wire aux_list(const std::vector<T> &items) {
     return Wire(std::move(list), dtype);
 }
 
+
 // Decoding ----------------------------------------------------------------------------------------
 
 // Decoding by type: the dtype names what the response's values are in.
@@ -285,6 +286,7 @@ Wire::Wire(const std::vector<Zonotope> &Zs) : Wire(aux_list(Zs)) {}
 Wire::Wire(const std::vector<Polytope> &Ps) : Wire(aux_list(Ps)) {}
 Wire::Wire(const std::vector<PolyZonotope> &Ps) : Wire(aux_list(Ps)) {}
 
+
 // Lists ---------------------------------------------------------------------------------------
 
 Wire::Wire(const std::vector<std::vector<Tensor>> &Tss) {
@@ -316,6 +318,7 @@ Wire number(double x) {
     j.text = text.str();
     return Wire(j, "");
 }
+
 
 // Requests -----------------------------------------------------------------------------------
 
@@ -362,6 +365,7 @@ template std::optional<int64_t> Reply::get<std::optional<int64_t>>(const char *)
 template std::optional<Tensor> Reply::get<std::optional<Tensor>>(const char *) const;
 template std::optional<Interval> Reply::get<std::optional<Interval>>(const char *) const;
 template std::optional<Zonotope> Reply::get<std::optional<Zonotope>>(const char *) const;
+
 
 // Replies ----------------------------------------------------------------------------------------
 

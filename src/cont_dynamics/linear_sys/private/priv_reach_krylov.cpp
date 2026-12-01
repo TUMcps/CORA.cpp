@@ -57,7 +57,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The subspaces -----------------------------------------------------------------------------------
 
 /// The center and the generators of the zonotope as host vectors; none for a zero vector.
@@ -124,6 +123,7 @@ Zonotope aux_with_error(const Tensor &points, const Tensor &radius) {
     if (!(radius.max().item() > 0)) return {c.squeeze(-1), rows};
     return {c.squeeze(-1), Tensor::concat({rows, radius.diag()}, -2)};
 }
+
 
 // The homogeneous solution ------------------------------------------------------------------------
 
@@ -211,6 +211,7 @@ class Homogeneous {
     alg::Krylov alg_;
     std::vector<std::optional<Vector>> vectors_;
 };
+
 
 // The input solution ------------------------------------------------------------------------------
 

@@ -282,6 +282,7 @@ NnLayer NnLayer::poly(const cora::Tensor &coeffs, const cora::Tensor &d) {
     return layer;
 }
 
+
 // The linear layers of the port -------------------------------------------------------------------
 
 // each a kind, the tensor whose dtype the weights have, and its fields on the wire
@@ -327,6 +328,7 @@ NnLayer NnLayer::lip_linear(const cora::Tensor &W, const cora::Tensor &b, double
                               .set("b", aux_column(b).to_json())
                               .set("lambda", Tensor::encode(lambda)));
 }
+
 
 // The lines ---------------------------------------------------------------------------------------
 
@@ -408,6 +410,7 @@ Tensor backward_bound(const std::vector<CrownLayer> &layers, const cora::Tensor 
     return reply.get<Tensor>("lower");
 }
 
+
 // The evaluations ---------------------------------------------------------------------------------
 
 Json layers_json(const std::vector<NnLayer> &layers, std::string &dtype) {
@@ -485,6 +488,7 @@ std::vector<Taylm> nn_evaluate_taylm(const std::vector<NnLayer> &layers,
     return out;
 }
 
+
 // The graph networks ------------------------------------------------------------------------------
 
 // the graph network on the zonotope, the last output with its error box
@@ -495,6 +499,7 @@ Zonotope evaluate_graph(const std::vector<NnGraphLayer> &layers, const Zonotope 
     return ask("neuralNetwork.evaluateGraph", {{"layers", Wire(list, dtype)}, {"Z", Z}})
         .get<Zonotope>("Z");
 }
+
 
 // The forms ---------------------------------------------------------------------------------------
 
@@ -535,6 +540,7 @@ std::vector<NnDense> normal_form(const NeuralNetwork &nn) {
     }
     return out;
 }
+
 
 // The passes of a ReLU chain ----------------------------------------------------------------------
 
@@ -627,6 +633,7 @@ NnZonoGrad backprop_zonotope_batch_layer(const NnLayer &layer, const cora::Tenso
     return aux_zono_grad(r);
 }
 
+
 // The attack and the structure --------------------------------------------------------------------
 
 Interval compute_fgsm_attack(const NeuralNetwork &nn, const cora::Tensor &x, const cora::Tensor &t,
@@ -700,6 +707,7 @@ ZonoBatchCount prepare_zono_batch_eval(const NeuralNetwork &nn, double num_init_
     return out;
 }
 
+
 // The weights and the orders ----------------------------------------------------------------------
 
 // the chain read at the current dtype, sent at the cast's: the reply's entries are of that dtype
@@ -748,6 +756,7 @@ std::vector<std::vector<int64_t>> refine(const NeuralNetwork &nn,
     if (!orders.empty()) args.push_back({"orders", orders});
     return ask("neuralNetwork.refine", args).get<std::vector<std::vector<int64_t>>>("orders");
 }
+
 
 // The weights on given units ----------------------------------------------------------------------
 
@@ -888,6 +897,7 @@ NnConZono evaluate_con_zonotope(const NeuralNetwork &nn, const cora::Tensor &c,
     return {false, r.get<Tensor>("c").gather(), r.get<Tensor>("G").gather(),
             r.get<Tensor>("A").gather(), r.get<Tensor>("b").gather()};
 }
+
 
 // The regions of a ReLU polynomial ----------------------------------------------------------------
 

@@ -37,6 +37,7 @@ int main() {
     const ReachSet R = sys.reach({.initial_set = X0, .t_final = 3.0},
                                  alg::Standard{.time_step = 0.1, .taylor_terms = 6});
 
+
     // Figures ---------------------------------------------------------------------------------
 
     use_cora_colors("CORA:contDynamics");
@@ -62,6 +63,7 @@ int main() {
     grid.at(1, 1).xlabel = "$x_1$";
     grid.at(1, 1).ylabel = "$x_2$";
     grid.at(1, 1).zlabel = "$x_3$";
+
 
     // TikZ Export -----------------------------------------------------------------------------
 

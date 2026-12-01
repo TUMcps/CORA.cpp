@@ -51,7 +51,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The functions -----------------------------------------------------------------------------------
 
 /// The function and its derivative.
@@ -88,6 +87,7 @@ Monotone aux_function(Activation a) {
     if (a == Activation::root) return aux_root();
     return aux_inv_sqrt();
 }
+
 
 // The inner extremum ------------------------------------------------------------------------------
 

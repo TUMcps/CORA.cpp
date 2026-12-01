@@ -43,7 +43,6 @@
 #include <vector>
 
 namespace cora {
-
 // The dynamics and the results of its operations --------------------------------------------------
 
 /// The right-hand side of x' = f(x): the n components, given the states x[0], ..., x[n-1].
@@ -94,6 +93,7 @@ struct NonlinearStep {
     Tensor error;
 };
 
+
 // The polynomial zonotopes of alg poly ------------------------------------------------------------
 
 /// The sets of reach with alg::Polynomialization: the same fields as NonlinearStep.
@@ -117,6 +117,7 @@ struct PolyReachSet {
     double time_step = 0;     ///< the fixed step size; 0 for an adaptive algorithm
     std::vector<double> time; ///< the times of the time_point sets (the adaptive algorithms only)
 };
+
 
 // The System --------------------------------------------------------------------------------------
 

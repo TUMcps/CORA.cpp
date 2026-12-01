@@ -52,6 +52,7 @@ namespace {
 constexpr double kInf = std::numeric_limits<double>::infinity();
 using Status = LinProgResult::Status;
 
+
 // Linear programs ---------------------------------------------------------------------------------
 
 /// Appends the row (a followed by zeros up to `width`, with a placed at `offset`) to a flat matrix.
@@ -196,6 +197,7 @@ bool aux_meets_vertices(const HostH &H, const Rows &V) {
     lp.lb.assign(n + p, -kInf);
     return linprog(lp).status != Status::infeasible;
 }
+
 
 // The tests ---------------------------------------------------------------------------------------
 
@@ -354,6 +356,7 @@ bool Polytope::is_intersecting(const ZonoBundle &S, const std::string &method, T
     return aux_meets_set(*this, S, method, tol,
                          [&](const HostH &H) { return aux_meets_bundle(H, S); });
 }
+
 
 // Points ------------------------------------------------------------------------------------------
 

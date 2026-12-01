@@ -43,7 +43,6 @@
 #include <vector>
 
 namespace cora {
-
 // The dynamics and the results of its operations --------------------------------------------------
 
 /// The right-hand side of f or g, given the symbolic x[0..n-1], y[0..p-1] and u[0..m-1].
@@ -97,6 +96,7 @@ struct DaeTrajectory {
 };
 
 struct DaeReachProblem; // after the class: it holds a decomposition into systems
+
 
 // The System --------------------------------------------------------------------------------------
 
@@ -177,6 +177,7 @@ class NonlinDASys {
     std::vector<Expr> f_, g_, jacobian_; ///< the rows of f then g; jacobian_ row-major (i, j)
     std::shared_ptr<Second> second_;
 };
+
 
 // The decomposition -----------------------------------------------------------------------------
 

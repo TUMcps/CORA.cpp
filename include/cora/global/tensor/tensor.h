@@ -119,6 +119,7 @@ struct Device {
     friend bool operator!=(Device a, Device b) { return !(a == b); }
 };
 
+
 // Operation Table ---------------------------------------------------------------------------------
 
 /// Whether gradients pass an operation: everywhere, piecewise (the branch taken, held fixed), or
@@ -172,6 +173,7 @@ class GradientsScope {
   private:
     bool previous_;
 };
+
 
 // Tensor ------------------------------------------------------------------------------------------
 
@@ -381,6 +383,7 @@ class Tensor {
     Tensor ones_like() const { return full_like(shape(), 1.0); }
     Tensor eye_like() const;
 
+
     // Access --------------------------------------------------------------------------------------
 
     const Impl &impl() const { return *impl_; }
@@ -408,6 +411,7 @@ class Tensor {
     /// The same values on `device` ("cpu", "gpu", "cuda:1"), or in another dtype.
     Tensor to(const std::string &device) const;
     Tensor to(DType dtype) const;
+
 
     // Elementwise ---------------------------------------------------------------------------------
 
@@ -554,6 +558,7 @@ class Tensor {
     Tensor max() const;
     Tensor min() const;
 
+
     // Shape and selection -------------------------------------------------------------------------
 
     Tensor reshape(const Shape &shape) const;
@@ -584,6 +589,7 @@ class Tensor {
     Tensor tril(int64_t k = 0) const;
     Tensor triu(int64_t k = 0) const;
     static Tensor block_diag(const std::vector<Tensor> &blocks);
+
 
     // Sorting -------------------------------------------------------------------------------------
 
@@ -628,6 +634,7 @@ class Tensor {
     Tensor matrix_norm(Norm ord = Norm::fro) const;
     /// The 1, 2 or inf norm along `axis`.
     Tensor vector_norm(Norm ord, int axis, bool keepdims = false) const;
+
 
     // Fused primitives ----------------------------------------------------------------------------
 
@@ -677,6 +684,7 @@ class Tensor {
 namespace backend_id {
 inline constexpr uint8_t eigen = 0, lean = 1, torch = 2;
 }
+
 
 // Backend Selection -------------------------------------------------------------------------------
 

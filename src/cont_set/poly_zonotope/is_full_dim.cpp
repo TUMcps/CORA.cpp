@@ -43,6 +43,7 @@ namespace {
 
 using Matrix = std::vector<std::vector<double>>;
 
+
 // The inverse ------------------------------------------------------------------------------------
 
 /// CORALean's basisInverse: Gauss-Jordan elimination of P (n x n) without pivoting.
@@ -67,6 +68,7 @@ Matrix aux_basis_inverse(Matrix A) {
     }
     return B;
 }
+
 
 // The certificate --------------------------------------------------------------------------------
 

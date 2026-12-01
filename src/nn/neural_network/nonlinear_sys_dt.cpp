@@ -98,6 +98,7 @@ Tensor NetworkSystemDT::next_state(const Tensor &x, const Tensor &u) const {
     return x;
 }
 
+
 // The output and its Jacobians --------------------------------------------------------------------
 
 Tensor NetworkSystemDT::output(const Tensor &x, const Tensor &u) const {

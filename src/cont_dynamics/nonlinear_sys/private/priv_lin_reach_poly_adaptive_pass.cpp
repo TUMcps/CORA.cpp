@@ -69,13 +69,17 @@ priv_lin_reach_poly_adaptive_pass(const NonlinearSys &sys, const std::optional<Z
     const std::optional<PolySeries> series = PolySeries::make(J.A, dt, alg.taylor_terms);
     if (!series) return std::nullopt;
 
+
     // The static error ----------------------------------------------------------------------------
+
     // the start set relative to x*, and the static error over it
     const PolyZonotope Rdelta = R.plus(xs_t.squeeze(-1) * -1.0);
     const PolyStatic S = priv_precomp_stat_error_adaptive(sys, xs, U, alg.zeta_z, Rdelta);
     const Zonotope Vsz = S.Vstat.zonotope();
 
+
     // The error loop ------------------------------------------------------------------------------
+
     // the error loop: the window with the admissible error as input, the error over its region
     std::optional<Zonotope> Verror;
     const std::optional<Vec> found =

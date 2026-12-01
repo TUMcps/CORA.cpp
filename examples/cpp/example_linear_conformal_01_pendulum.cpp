@@ -47,6 +47,7 @@ int main() {
     const double alpha = 0.1;  // the miss rate: coverage of at least 1 - alpha is guaranteed
     const double noise = 0.01; // standard deviation of the measurement noise
 
+
     // Ground Truth and Model ------------------------------------------------------------------
 
     // the damped pendulum: the angle and the angular velocity
@@ -58,6 +59,7 @@ int main() {
     const LinearSys model(Tensor({{0.0, 1.0}, {-1.0, -0.2}}));
     const ReachSet R = model.reach({.initial_set = X0, .t_final = t_final},
                                    alg::Standard{.time_step = time_step, .taylor_terms = 6});
+
 
     // Conformal Prediction --------------------------------------------------------------------
 
@@ -98,6 +100,7 @@ int main() {
         static_cast<std::size_t>(std::ceil((calibration.size() + 1) * (1 - alpha))));
     const double radius = calibration[rank - 1];
 
+
     // Evaluation ------------------------------------------------------------------------------
 
     const std::vector<double> test = scores(measure(1000, 3));
@@ -110,6 +113,7 @@ int main() {
     // the guarantee is on average over calibration sets: one set of 200 varies by about +-0.02
     std::cout << "coverage with the conformal radius: " << coverage(radius) << " (target "
               << 1 - alpha << ")\n";
+
 
     // Visualization ---------------------------------------------------------------------------
 

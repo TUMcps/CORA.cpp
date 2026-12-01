@@ -81,6 +81,7 @@ CORA_FROM_NUMBERS std::vector<double> NeuralNetwork::merge_buckets(Activation ac
     return buckets;
 }
 
+
 // The polynomials of the regions ------------------------------------------------------------------
 
 std::vector<RegionPoly>

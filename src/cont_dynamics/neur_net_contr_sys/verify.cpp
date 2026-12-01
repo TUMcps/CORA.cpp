@@ -70,6 +70,7 @@ std::pair<int64_t, std::size_t> aux_violating_run(const TimedSpecifications &spe
     return {-1, 0};
 }
 
+
 // The sets of a run -------------------------------------------------------------------------------
 
 /// The enclosing zonotope of a set.
@@ -91,6 +92,7 @@ template <class S>
 bool aux_verified(const TimedSpecifications &specs, const ClosedLoopReach<S> &R) {
     return R.completed && priv_holds_reach(specs, R, [](const S &s) { return aux_zonotope(s); });
 }
+
 
 // The splitting ----------------------------------------------------------------------------------
 
@@ -199,6 +201,7 @@ void aux_run_tree(const NeurNetContrSys &sys, const S &X0, const std::optional<Z
     if (tree.failure) std::rethrow_exception(tree.failure);
 }
 
+
 // The verdict -------------------------------------------------------------------------------------
 
 template <class S>
@@ -284,6 +287,7 @@ std::vector<Interval> NeurNetContrSys::split_pieces(const Interval &box, int lev
     }
     return pieces;
 }
+
 
 // The verdicts ------------------------------------------------------------------------------------
 

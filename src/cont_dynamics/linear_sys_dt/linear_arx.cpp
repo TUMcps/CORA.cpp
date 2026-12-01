@@ -91,6 +91,7 @@ LinearARX LinearSysDT::linear_arx(const std::string &method) const {
     }
     const Tensor B = Tensor::concat(Bp, 1), D = Tensor::concat(Dp, 1);
 
+
     // The Markov Parameters --------------------------------------------------------------------
 
     // C A^i B' for i = 0..n and C A^i for i = 0..n
@@ -116,6 +117,7 @@ LinearARX LinearSysDT::linear_arx(const std::string &method) const {
         }
         return LinearARX(Tensor::stack(Abar, 0), Tensor::stack(Bbar, 0), time_step_);
     }
+
 
     // The Deadbeat Observer --------------------------------------------------------------------
 

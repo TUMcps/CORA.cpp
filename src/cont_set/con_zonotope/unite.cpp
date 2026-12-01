@@ -45,7 +45,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Why the union is refused, if it is: the method or the order (tedrake fails in CORA), a batch,
@@ -70,6 +69,7 @@ detail::Refusal aux_refusal(const ConZonotope &cz, const std::vector<ConZonotope
         if (const detail::Refusal r = priv_pair_refusal("unite", cz, S, true)) return r;
     return std::nullopt;
 }
+
 
 // The union ---------------------------------------------------------------------------------------
 
@@ -113,6 +113,7 @@ ConZonotope aux_unite(const ConZonotope &cz, const std::vector<ConZonotope> &oth
 // ===========================================  MAIN  =========================================== //
 
 // Overloads ---------------------------------------------------------------------------------------
+
 ConZonotope ConZonotope::unite(const std::vector<ConZonotope> &others, const std::string &method,
                                std::optional<int> order) const {
     detail::Entry entry;

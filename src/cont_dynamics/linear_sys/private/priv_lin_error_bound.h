@@ -45,6 +45,7 @@ class LinErrorBound {
 
     LinErrorBound(double emax, double t_final);
 
+
     // Errors and bounds ---------------------------------------------------------------------------
 
     double emax, t_final;
@@ -69,6 +70,7 @@ class LinErrorBound {
     double bisect_ub_time_step_nonacc = 0, bisect_ub_nonacc = 0, bisect_ub_nonacc_perc = 0;
     bool bisect_lb_accok = true, bisect_lb_nonaccok = true;
     bool bisect_ub_accok = true, bisect_ub_nonaccok = true;
+
 
     // Operations ----------------------------------------------------------------------------------
 

@@ -50,7 +50,6 @@
 #include <vector>
 
 namespace cora {
-
 // Results -----------------------------------------------------------------------------------------
 
 /// A trajectory that violates a specification: the state at time 0 and the time it is violated.
@@ -134,6 +133,7 @@ class LinearSysDT;
 class Trajectory;
 struct LinearFit;
 
+
 // The System --------------------------------------------------------------------------------------
 
 class LinearSys {
@@ -187,6 +187,7 @@ class LinearSys {
                                         const alg::LinearSimulate &alg, int64_t points,
                                         Rng &rng) const;
 
+
     // The building blocks of reach ----------------------------------------------------------------
 
     /// The interval matrix F(A, time_step, taylor_terms) that encloses the curvature of the
@@ -203,6 +204,7 @@ class LinearSys {
 
     /// What the input u(t) in U (needs B) adds over one step of reach.
     InputSolution input_solution(const Zonotope &U, double time_step, int taylor_terms) const;
+
 
     // The steps of reach -------------------------------------------------------------------------
 

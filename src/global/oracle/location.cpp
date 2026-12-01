@@ -143,8 +143,8 @@ ZonoBundle Location::guard_intersect_zono_girard(const std::vector<cora::Tensor>
         .get<ZonoBundle>("zB");
 }
 
-// The polytope guards ------------------------------------------------------------------------
 
+// The polytope guards ------------------------------------------------------------------------
 
 // The bases, the sets, the polytope guard, the box method and the passes of the box.
 ZonoBundle Location::guard_intersect_nondet_guard(const std::vector<cora::Tensor> &Bs,
@@ -167,6 +167,7 @@ ZonoBundle Location::guard_intersect_con_zonotope(const std::vector<cora::Tensor
     operands.push_back({"guardOrder", guard_order});
     return ask("location.guardIntersect_conZonotope", operands).get<ZonoBundle>("zB");
 }
+
 
 // The reset ---------------------------------------------------------------------------------
 

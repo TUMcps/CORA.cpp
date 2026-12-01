@@ -85,6 +85,7 @@ cora::ConPolyZono ConPolyZono::gather() const {
     return {P, cora::PolyLevelSet(R.generators().matrix_transpose(), b, R.exponents(), p)};
 }
 
+
 // The conversions and constructors -----------------------------------------------------------
 
 ConPolyZono ConPolyZono::from_zonotope(const cora::Zonotope &Z) {
@@ -104,6 +105,7 @@ ConPolyZono ConPolyZono::origin(int64_t n) {
 }
 
 ConPolyZono ConPolyZono::empty(int64_t n) { return of_reply(ask("conPolyZono.empty", {{"n", n}})); }
+
 
 // Operations ---------------------------------------------------------------------------------
 
@@ -188,6 +190,7 @@ std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split_longest_gen() const {
     const Reply r = ask("conPolyZono.splitLongestGen", {{"cPZ", Wire(json_, dtype_)}});
     return {of_reply(r, "cPZ1"), of_reply(r, "cPZ2")};
 }
+
 
 // The queries --------------------------------------------------------------------------------
 

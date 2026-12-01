@@ -52,7 +52,9 @@ void aux_put(OutputArchive &a, const std::string &key, const std::string &v) {
     a.write(key, c10::IValue(v));
 }
 
+
 // The options -------------------------------------------------------------------------------------
+
 void aux_save_optim(OutputArchive &a, const std::string &k, const OptimizerOptions &o) {
     // the kind and every hyperparameter of either kind
     aux_put(a, k + ".kind", int64_t(o.kind));
@@ -121,7 +123,9 @@ void aux_save_options(OutputArchive &a, const AgentOptions &o) {
     aux_put(a, "ramp_episodes", int64_t(o.ramp_episodes));
 }
 
+
 // The networks ------------------------------------------------------------------------------------
+
 /// A network of the agent: its module's parameters (W0, b0, ...), its target's, the activations
 /// and the state of its optimizer, as one nested archive.
 void aux_save_network(OutputArchive &archive, const std::string &key, NeuralNetworkModule &module,

@@ -41,12 +41,12 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Extremes ----------------------------------------------------------------------------------------
 
 /// CORALean's maximum and minimum of tensors: b where a <= b, else a (and a, else b).
 Tensor aux_vmax(const Tensor &a, const Tensor &b) { return Tensor::where(a.less_equal(b), b, a); }
 Tensor aux_vmin(const Tensor &a, const Tensor &b) { return Tensor::where(a.less_equal(b), a, b); }
+
 
 // The order of CORA -------------------------------------------------------------------------------
 
@@ -73,6 +73,7 @@ std::pair<Tensor, Tensor> aux_pass_cora(const Tensor &A, const CoraParts &parts,
     return {Tensor::where(parts.negative, implied, low).max(1),
             Tensor::where(parts.positive, implied, up).min(1)};
 }
+
 
 // The order of CORALean ---------------------------------------------------------------------------
 

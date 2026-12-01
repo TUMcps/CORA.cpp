@@ -94,7 +94,9 @@ PolyZonotope PolyZonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
             CORA_CHECK(k >= 0 && k < n, Error::wrong_value,
                        [] { return std::string("cubic_map: ind outside the matrices"); });
 
+
     // The exact image -----------------------------------------------------------------------------
+
     // the exact image of the dependent set, one output after the other
     const PolyZonotope D = priv_absorb_rounding(*this);
     const Tensor Zext = Tensor::concat({D.center().expand_dims(0), D.generators()}, -2);
@@ -104,7 +106,10 @@ PolyZonotope PolyZonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
     outputs.reserve(T.size());
     for (std::size_t i = 0; i < T.size(); ++i)
         outputs.push_back(aux_output(Zext, T[i], ind.empty() ? all : ind[i]));
+
+
     // The triples ---------------------------------------------------------------------------------
+
     // the exponents of the triples, the first column the slowest
     Exponents E;
     E.reserve(std::size_t(N * N * N));

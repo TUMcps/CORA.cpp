@@ -58,7 +58,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Gains -------------------------------------------------------------------------------------------
 
 /// The zonotope for the gain lambda (n, k): CORA's aux_zonotopeFromLambda.
@@ -102,6 +101,7 @@ Tensor aux_gain_wang_frad(const Zonotope &Z, const Zonotope::StripObserver &aux)
                      aux.F.matmul(aux.F.matrix_transpose());
     return Rbar.matmul(aux.C.matrix_transpose()).matmul(S.inv());
 }
+
 
 // Bravo -------------------------------------------------------------------------------------------
 
@@ -148,7 +148,10 @@ Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Ten
     detail::Entry entry;
     const Refusal refusal = priv_strip_refusal(dim(), C, phi, y);
     CORA_CHECK(!refusal, refusal->first, [&] { return "intersect_strip: " + refusal->second; });
+
+
     // The methods ---------------------------------------------------------------------------------
+
     // the methods CORA has, and which of them are supported
     const bool known = method == "normGen" || method == "svd" || method == "radius" ||
                        method == "alamo-FRad" || method == "alamo-volume" ||

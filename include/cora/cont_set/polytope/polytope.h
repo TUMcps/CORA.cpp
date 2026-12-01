@@ -118,6 +118,7 @@ class Polytope : public ContSet {
     /// to its affine hull first). Not a batch.
     static Polytope enclose_points(const Tensor &points);
 
+
     // Data ----------------------------------------------------------------------------------------
 
     /// Whether the halfspace form (A, b, Ae, be) or the vertex form V is held.
@@ -141,6 +142,7 @@ class Polytope : public ContSet {
     /// CORA's constraints: the held halfspaces, or those computed from the vertices (the affine
     /// hull as equalities, the facets of the hull as unit-normal inequalities). Not a batch.
     Constraints constraints() const;
+
 
     // Conversions and queries ---------------------------------------------------------------------
 
@@ -171,6 +173,7 @@ class Polytope : public ContSet {
                   Tol tol = std::nullopt) const;
     bool contains(const ContSet &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
+
 
     // Linear programs in a box --------------------------------------------------------------------
 
@@ -214,6 +217,7 @@ class Polytope : public ContSet {
 
     /// The programs of the set in the box (what a constrained zonotope asks of its factors).
     LinearPrograms linear_programs(std::vector<double> lb, std::vector<double> ub) const;
+
 
     // Combining with other sets -------------------------------------------------------------------
 
@@ -288,6 +292,7 @@ class Polytope : public ContSet {
     Polytope half_scaled_left(int64_t k) const;
     Polytope half_scaled_right(int64_t k) const;
 
+
     // Queries -------------------------------------------------------------------------------------
 
     /// Whether the set is also a set of the CORA type ("origin", "point", "interval", "hyperplane",
@@ -334,6 +339,7 @@ class Polytope : public ContSet {
     /// Inf for the empty set, 0 for a set that meets (CORA's distance). Not a batch.
     double distance(const Polytope &S) const;
     Tensor distance(const Tensor &points) const;
+
 
     // Maps and sums -------------------------------------------------------------------------------
 
@@ -398,6 +404,7 @@ class Polytope : public ContSet {
     /// closure of the difference. Only full-dimensional operands (CORA's other branches are
     /// Error::not_supported); a corrected version of CORA's, which keeps only the last piece.
     std::vector<Polytope> set_difference(const Polytope &S) const;
+
 
     // Conversions ---------------------------------------------------------------------------------
 

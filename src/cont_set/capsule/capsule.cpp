@@ -113,6 +113,7 @@ Capsule::Capsule(const Tensor &c, const Tensor &g) : Capsule(c, g, 0.0) {}
 
 Capsule::Capsule(const Tensor &c) : Capsule(c, c.defined() ? c.zeros_like() : Tensor(), 0.0) {}
 
+
 // From the other sets -----------------------------------------------------------------------------
 
 Capsule::Capsule(const Interval &I) : ContSet(kClassId) {

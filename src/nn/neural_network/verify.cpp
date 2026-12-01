@@ -57,7 +57,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The chunks of cases -----------------------------------------------------------------------------
 
 /// The rows of polytopes per chunk of cases at most (NnProblem::case_chunks).
@@ -81,6 +80,7 @@ std::string aux_chunks(NnProblem &problem, const std::vector<std::vector<int64_t
     return "unsat";
 }
 
+
 // Out of memory -----------------------------------------------------------------------------------
 
 /// Whether error is out of memory: then the device's cache freed and the count of `what` in stats.
@@ -91,6 +91,7 @@ bool aux_out_of_memory(const NnProblem &problem, const std::exception &error,
     stats[what] += 1;
     return true;
 }
+
 
 // The order of the strategies ---------------------------------------------------------------------
 

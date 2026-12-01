@@ -46,6 +46,7 @@ using cora::bench::make_verify;
 
 using Vars = std::vector<Expr>;
 
+
 // The plant ------------------------------------------------------------------------------------
 
 /// dynamics_quad.m (tau = 0) with the report's x8', x9'; CORACPP_QUAD_SCRIPT=1 takes the
@@ -74,6 +75,7 @@ NonlinearSys aux_quad() {
         },
         12, 3};
 }
+
 
 // The instances ----------------------------------------------------------------------------------
 

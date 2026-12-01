@@ -52,7 +52,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The star set ------------------------------------------------------------------------------------
 
 /// The star set c + G x (G (n, k)), C x <= d (C (r, k)), l <= x <= u, row-major on the host.
@@ -137,6 +136,7 @@ bool aux_star(const ConZonotope &X, Star &S) {
     return true;
 }
 
+
 // The layers --------------------------------------------------------------------------------------
 
 /// A linear layer: c = W c + b, G = W G.
@@ -211,6 +211,7 @@ void aux_relu(Star &S, std::size_t j, bool bound_approx) {
     S.u.push_back(up);
     S.k = k + 1;
 }
+
 
 // Back to a constrained zonotope ------------------------------------------------------------------
 

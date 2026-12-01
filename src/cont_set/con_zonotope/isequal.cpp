@@ -38,7 +38,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Comparisons -------------------------------------------------------------------------------------
 
 /// Whether the columns of M1 and M2 (r x k each) agree up to order: each column of M1 takes the
@@ -81,6 +80,7 @@ bool aux_equal(const ConZonotope &cz, const ConZonotope &S, double tol) {
     return aux_holds(S, priv_vertex_candidates(cz), tol) &&
            aux_holds(cz, priv_vertex_candidates(S), tol);
 }
+
 
 // The answer --------------------------------------------------------------------------------------
 

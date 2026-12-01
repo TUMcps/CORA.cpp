@@ -109,6 +109,7 @@ class ConZonotope : public ContSet {
     /// columns, which and_ and cartProd_ mishandle; docs/cora-differences.md).
     static ConZonotope empty(int64_t n);
 
+
     // Conversions ---------------------------------------------------------------------------------
 
     /// A zonotope that contains the set (CORA's zonotope): method "nullSpace" (default) takes the
@@ -124,6 +125,7 @@ class ConZonotope : public ContSet {
     /// The same set in halfspace form (CORA's polytope): the facets of the zonotope [c; -b],
     /// [G; A], cut at 0 in the last coordinates. Not a batch.
     Polytope polytope() const;
+
 
     // Queries -------------------------------------------------------------------------------------
 
@@ -149,6 +151,7 @@ class ConZonotope : public ContSet {
     /// supportFunc_ with 'range'): two linear programs over the factors, with or without
     /// constraints; the empty box if the set is empty. Not a batch.
     Interval support_function_range(const Tensor &d) const;
+
 
     // Combining with other sets -------------------------------------------------------------------
 
@@ -283,6 +286,7 @@ class ConZonotope : public ContSet {
     ConZonotope intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                                 const StripObserver &aux) const;
 
+
     // Maps and sums -------------------------------------------------------------------------------
 
     /// The origin {0} in n dimensions (no generators, no constraints), n >= 1.
@@ -303,6 +307,7 @@ class ConZonotope : public ContSet {
     /// be unbounded). CORA's lift_ projects onto dims, the inverse permutation
     /// (docs/cora-differences.md).
     ConZonotope lift(int64_t N, const std::vector<int64_t> &dims) const;
+
 
     // Reductions and queries ----------------------------------------------------------------------
 
@@ -374,6 +379,7 @@ class ConZonotope : public ContSet {
     /// or a point (n): method "exact" (default), "inner:vertices" or "inner:Vinod". Not a batch.
     using ContSet::mink_diff;
     ConZonotope mink_diff(const Tensor &p) const;
+
 
     // Bounds of batches ---------------------------------------------------------------------------
 

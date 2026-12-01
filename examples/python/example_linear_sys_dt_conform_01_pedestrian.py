@@ -46,6 +46,7 @@ A = np.eye(4) + dt * np.eye(4, k=2)                   # x = (position, velocity)
 B = np.hstack([np.vstack([5e-5 * np.eye(2), dt * np.eye(2)]), np.zeros((4, 2))])
 sys = LinearSysDT(A, dt, B=B, C=np.eye(2, 4), D=np.eye(2, 4, k=2))  # input = (accel., noise)
 
+
 # Test Suite ---------------------------------------------------------------------------------
 
 rng = np.random.default_rng(1)
@@ -58,12 +59,14 @@ ys = [np.asarray(sys.simulate(x0 + 0.01 * rng.uniform(-1, 1, (M, 4)), (K - 1) * 
       for _ in range(S)]
 suite = Trajectory(u=u, x=x0[:, None, None], y=np.stack(ys, 1), time_step=dt)
 
+
 # Conformance Synthesis ----------------------------------------------------------------------
 
 shape = Zonotope(np.zeros(4), np.vstack([np.eye(4), np.ones((1, 4))]))
 start = time.perf_counter()
 result = sys.conform(suite, shape, input_set=shape)
 print(f"computation time of conform: {time.perf_counter() - start:.3f} s")
+
 
 # Evaluation ---------------------------------------------------------------------------------
 
@@ -72,6 +75,7 @@ print("scaling factors of R0 and U:", np.round(np.asarray(result.scaling), 4))
 sets = result.sets
 check = sys.isconform(suite, sets.initial_set, input_set=sets.input_set)
 print(f"every measurement in its reachable set: {check.conform}")
+
 
 # Visualization ------------------------------------------------------------------------------
 

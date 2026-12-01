@@ -41,7 +41,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The queue ---------------------------------------------------------------------------------------
 
 /// A set waiting for its location (CORA's list): where, when, and which branch made it.
@@ -51,6 +50,7 @@ struct Pending {
     TimeRange time;
     int64_t parent;
 };
+
 
 // The checks --------------------------------------------------------------------------------------
 
@@ -115,6 +115,7 @@ void aux_validate(const HybridAutomaton &HA, const HybridReachProblem &p,
                        ", but there are " + std::to_string(count);
             });
 }
+
 
 // The specifications per location -----------------------------------------------------------------
 

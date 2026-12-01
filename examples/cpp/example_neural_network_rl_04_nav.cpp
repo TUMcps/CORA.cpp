@@ -135,6 +135,7 @@ int main(int argc, char **argv) {
     const int64_t episodes = paper ? 300 : 100;
     const int depth = paper ? 9 : 4;
 
+
     // Environment ---------------------------------------------------------------------------------
 
     const NonlinearSys plant(
@@ -167,6 +168,7 @@ int main(int argc, char **argv) {
         },
         [&](const torch::Tensor &x) { return inside(x).any(1); }, env_options);
 
+
     // Agents --------------------------------------------------------------------------------------
 
     const int64_t w = paper ? 64 : 32;
@@ -187,6 +189,7 @@ int main(int argc, char **argv) {
     set.actor.method = SetActor{0.003, 0.5, held};
     set.critic.method = SetCritic{0.0003, held};
     DdpgAgent point_agent(actor, critic, point), set_agent(actor, critic, set);
+
 
     // Training and verification -------------------------------------------------------------------
 

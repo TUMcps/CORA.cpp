@@ -33,6 +33,7 @@ NeuralNetwork::NeuralNetwork(std::vector<Layer> layers)
           return relus;
       }()) {}
 
+
 // With an activation per layer --------------------------------------------------------------------
 
 NeuralNetwork::NeuralNetwork(std::vector<Layer> layers, std::vector<Activation> activations)

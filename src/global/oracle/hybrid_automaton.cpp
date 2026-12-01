@@ -126,6 +126,7 @@ std::vector<HybridBranch> HybridAutomaton::reach(const std::vector<HybridLocatio
     return branches;
 }
 
+
 // The automaton -----------------------------------------------------------------------------------
 
 std::vector<HybridBranch> HybridAutomaton::reach(const cora::HybridAutomaton &HA,

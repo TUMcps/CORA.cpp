@@ -46,6 +46,7 @@ int main(int argc, char **argv) {
         torch::TensorOptions().dtype(torch::kDouble).device(torch::kCUDA);
     const int64_t M = long_run ? 20000 : 1000, K = 50;
 
+
     // System Dynamics -------------------------------------------------------------------------
 
     // CORA's example model
@@ -53,6 +54,7 @@ int main(int argc, char **argv) {
         torch::tensor({-0.4, 0.6, 0.6, -0.4, 0.1, 0.0, 0.2, -0.5}, gpu).reshape({2, 2, 2});
     const torch::Tensor B = torch::tensor({0.0, 0.0, 0.3, -0.7, 0.1, 0.0}, gpu).reshape({3, 2, 1});
     const LinearARX truth(from_torch(A), from_torch(B), 0.1);
+
 
     // Data ------------------------------------------------------------------------------------
 
@@ -66,6 +68,7 @@ int main(int argc, char **argv) {
                           y + from_torch(1e-3 * torch::randn({M, 1, K, 2}, gpu)), {}, 0.1);
     std::cout << "the runs live on " << data.y()->device() << "\n";
 
+
     // Identification --------------------------------------------------------------------------
 
     auto start = std::chrono::steady_clock::now();
@@ -74,6 +77,7 @@ int main(int argc, char **argv) {
               << " ("
               << std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count()
               << " s)\n";
+
 
     // Reachability and its gradient -----------------------------------------------------------
 

@@ -49,6 +49,7 @@ class Ellipsoid {
     /// Whether the error box is empty (all zero).
     bool exact() const;
 
+
     // Operations ---------------------------------------------------------------------------------
 
     /// The center q (`ellipsoid.center`), a column.

@@ -61,6 +61,7 @@ bool aux_same_rows(const std::vector<std::vector<double>> &A,
     return true;
 }
 
+
 // The generators ---------------------------------------------------------------------------------
 
 /// The rows of G with the exponents (reordered to the identifiers `position` of `rows`) appended.
@@ -92,6 +93,7 @@ std::vector<std::vector<double>> aux_independent(const PolyZonotope &P) {
                          g.begin() + std::ptrdiff_t((j + 1) * n));
     return out;
 }
+
 
 // The comparison ---------------------------------------------------------------------------------
 

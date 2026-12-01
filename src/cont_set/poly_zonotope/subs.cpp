@@ -40,7 +40,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The polynomials ---------------------------------------------------------------------------------
 
 /// A polynomial in the factors of inner: a coefficient per term (m, 1) and the exponents of each.
@@ -48,6 +47,7 @@ struct Poly {
     Tensor coef;
     Exponents E;
 };
+
 
 // The product -------------------------------------------------------------------------------------
 

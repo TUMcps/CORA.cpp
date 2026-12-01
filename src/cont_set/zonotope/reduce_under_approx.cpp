@@ -60,7 +60,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Choosing generators -----------------------------------------------------------------------------
 
 /// The generators by decreasing squared length (equal ones keep their order): the first N, and
@@ -78,6 +77,7 @@ Tensor aux_without(const Tensor &G, int64_t i, int64_t j) {
         if (k != i && k != j) keep.push_back(k);
     return priv_select_generators(G, keep, -1);
 }
+
 
 // The reductions ----------------------------------------------------------------------------------
 
@@ -139,6 +139,7 @@ Tensor aux_raghuraman_pattern(const Tensor &big, const Tensor &small) {
     const Tensor chosen = products.arange_like(kept).reshape({1, kept}).equal(aligned);
     return Tensor::concat({big.eye_like(kept), chosen.multiply(products.sign())}, 0);
 }
+
 
 // The methods -------------------------------------------------------------------------------------
 

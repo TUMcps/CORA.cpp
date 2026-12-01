@@ -315,6 +315,7 @@ PolyZonotope priv_reduce_adaptive_poly(const PolyZonotope &Z, double diagpercent
     return aux_compact(aux_reduce_by(Z, a, keep, keep_i, aux_drop_radius(a, drop, drop_i)));
 }
 
+
 // The dependent generators ------------------------------------------------------------------------
 
 PolyZonotope priv_reduce_only_dep(const PolyZonotope &Z, int order) {
@@ -337,6 +338,7 @@ PolyZonotope priv_reduce_only_dep(const PolyZonotope &Z, int order) {
 }
 
 // The sets of CORALean's float layer -------------------------------------------------------------
+
 
 // The sums ----------------------------------------------------------------------------------------
 
@@ -391,6 +393,7 @@ PolyZonotope priv_poly_exact_plus(const PolyZonotope &Z1, const PolyZonotope &Z2
             std::move(id),
             detail::Verbatim{}};
 }
+
 
 // The hull of two sets ----------------------------------------------------------------------------
 
@@ -449,6 +452,7 @@ PolyZonotope priv_poly_lin_comb(const PolyZonotope &Z1, const PolyZonotope &Z2) 
             std::move(id),
             detail::Verbatim{}};
 }
+
 
 // The map by an interval matrix -------------------------------------------------------------------
 
@@ -511,6 +515,7 @@ PolyZonotope priv_poly_interval_map(const Interval &M, const PolyZonotope &Z) {
             detail::Verbatim{}};
 }
 
+
 // The restructuring -------------------------------------------------------------------------------
 
 PolyZonotope priv_restructure(const PolyZonotope &Z) {
@@ -527,6 +532,7 @@ PolyZonotope priv_restructure(const PolyZonotope &Z) {
 PolyZonotope priv_absorb_independent(const PolyZonotope &Z, int64_t above) {
     return aux_make_dependent(Z, Z.independent_generators(), Z.dim(), above);
 }
+
 
 // The volume --------------------------------------------------------------------------------------
 

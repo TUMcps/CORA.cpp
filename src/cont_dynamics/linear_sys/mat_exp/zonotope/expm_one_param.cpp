@@ -45,7 +45,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The coefficients of the powers ------------------------------------------------------------------
 
 /// T[k][i] for k = 0 to N and i = 0 to k: the coefficient of b^i in (C + b G)^k.
@@ -82,6 +81,7 @@ std::vector<std::vector<Tensor>> aux_input_coefficients(const std::vector<std::v
         }
     return U;
 }
+
 
 // The sums of the series --------------------------------------------------------------------------
 

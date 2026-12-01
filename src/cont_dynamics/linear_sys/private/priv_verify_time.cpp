@@ -123,6 +123,7 @@ VerifyTime VerifyTime::unify(const std::vector<VerifyTime> &times) {
     return out;
 }
 
+
 // The exact intervals -----------------------------------------------------------------------------
 
 void priv_verify_setdiff_exact(ExactIntervals &U, const ExactTime &t0, const ExactTime &t1) {

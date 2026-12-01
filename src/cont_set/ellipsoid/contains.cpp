@@ -53,7 +53,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Search ------------------------------------------------------------------------------------------
 
 // The search keeps CORA's layout: points and generators are the columns of P and G (n, N).
@@ -104,6 +103,7 @@ bool aux_contains_zonotope(const Ellipsoid &E, const Tensor &c, const Tensor &G,
     const double total = std::accumulate(norms.begin(), norms.end(), 0.0);
     return aux_inside(E, all, norms, order, 0, all.zeros_like({E.dim(), 1}), total, tol);
 }
+
 
 // Refusals ----------------------------------------------------------------------------------------
 

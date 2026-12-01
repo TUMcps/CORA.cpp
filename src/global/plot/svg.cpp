@@ -40,7 +40,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Text and Ticks ----------------------------------------------------------------------------------
 
 // A number with up to four significant digits and no trailing zeros.
@@ -128,6 +127,7 @@ std::vector<double> aux_ticks(double lo, double hi) {
         ticks.push_back(t);
     return ticks;
 }
+
 
 // Layers ------------------------------------------------------------------------------------------
 
@@ -237,6 +237,7 @@ void aux_surfaces(std::ostringstream &out, const Figure &fig, const Frame &f) {
     }
 }
 
+
 // Axes --------------------------------------------------------------------------------------------
 
 // The frame, ticks and axis titles of a 2-D figure; a shared axis leaves its labels out.
@@ -269,6 +270,7 @@ void aux_axes(std::ostringstream &out, const Figure &fig, const Frame &f, double
         out << "<text transform=\"translate(16 " << top + ph / 2 << ") rotate(-90)\" "
             << "text-anchor=\"middle\" font-size=\"14\">" << aux_text(fig.ylabel) << "</text>\n";
 }
+
 
 // Legend ------------------------------------------------------------------------------------------
 
@@ -355,6 +357,7 @@ void aux_three_dimensional(std::ostringstream &out, const Figure &fig, Frame f) 
     aux_box(out, fig, f, l);
     aux_surfaces(out, fig, f);
 }
+
 
 // Documents ---------------------------------------------------------------------------------------
 

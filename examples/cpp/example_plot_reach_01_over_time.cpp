@@ -38,6 +38,7 @@ int main() {
     const Zonotope X0(Tensor({1, 0}), Tensor({{0.1, 0}, {0, 0.1}}));
     const LinearSys sys(Tensor({{-0.1, 1}, {-1, -0.1}}));
 
+
     // Reachability Analysis -------------------------------------------------------------------
 
     const ReachSet R = sys.reach({.initial_set = X0, .t_final = t_final},
@@ -45,6 +46,7 @@ int main() {
     cora::Rng rng(0);
     const std::vector<Tensor> x = sys.simulate_random({.initial_set = X0, .t_final = t_final},
                                                       alg::Exact{.time_step = time_step}, 10, rng);
+
 
     // Visualization ---------------------------------------------------------------------------
 

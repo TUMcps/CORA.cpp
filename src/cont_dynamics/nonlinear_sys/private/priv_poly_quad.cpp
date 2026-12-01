@@ -58,6 +58,7 @@ std::vector<Vec> aux_columns(const Tensor &c, const Tensor &G) {
     return out;
 }
 
+
 // The columns -------------------------------------------------------------------------------------
 
 /// Columns of m entries each, side by side in one array (the column c is at data[c * m]).

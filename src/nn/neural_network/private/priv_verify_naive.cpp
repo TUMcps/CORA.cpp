@@ -38,7 +38,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Splits ------------------------------------------------------------------------------------------
 
 /// The host values of an argmax per row.
@@ -66,6 +65,7 @@ void aux_split(Tensor &lo, Tensor &hi, Tensor &cases, const std::vector<int64_t>
     hi = Tensor::concat(his, 0);
     cases = Tensor::concat(cs, 0);
 }
+
 
 // The bounding ------------------------------------------------------------------------------------
 

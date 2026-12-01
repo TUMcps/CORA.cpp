@@ -53,7 +53,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Updates -----------------------------------------------------------------------------------------
 
 /// The data of an update: the innovation delta = y - C q and its squared norm.

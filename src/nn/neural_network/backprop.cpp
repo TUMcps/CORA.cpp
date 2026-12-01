@@ -48,7 +48,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The boxes ---------------------------------------------------------------------------------------
 
 /// The boxes of the pre-activations of every layer (rows (B, out)) by interval arithmetic from the
@@ -66,6 +65,7 @@ std::vector<std::pair<Tensor, Tensor>> aux_boxes(const NeuralNetwork &nn, const 
     }
     return pre;
 }
+
 
 // The gradient over a box -------------------------------------------------------------------------
 
@@ -161,6 +161,7 @@ Tensor NeuralNetwork::backprop(const Tensor &x, const Tensor &grad_out) const {
     }
     return g;
 }
+
 
 // The gradient over a box -------------------------------------------------------------------------
 

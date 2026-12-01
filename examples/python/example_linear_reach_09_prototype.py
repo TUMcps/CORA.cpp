@@ -45,15 +45,18 @@ t_final = 2.0
 
 R0 = Zonotope(Tensor([1.0, 0.5]), Tensor([[0.1, 0.0], [0.0, 0.1]]))
 
+
 # System Dynamics ---------------------------------------------------------------------------
 
 sys = LinearSys(Tensor([[-1.0, 0.0], [0.0, -2.0]]))
+
 
 # Reachability Analysis ---------------------------------------------------------------------
 
 Rprototype = sys.reach(R0, t_final=t_final, alg="euler", time_step=0.1)
 
 Rstandard = sys.reach(R0, t_final=t_final, alg="standard", time_step=0.1)
+
 
 # Evaluation --------------------------------------------------------------------------------
 

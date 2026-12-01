@@ -93,6 +93,7 @@ PolyZonotope PolyZonotope::from_interval(const cora::Interval &I) {
     return aux_set("interval.polyZonotope", {{"I", Interval(I)}});
 }
 
+
 // Operations ---------------------------------------------------------------------------------
 
 // the sums: a polynomial zonotope, a zonotope, a box, a point
@@ -171,6 +172,7 @@ std::pair<PolyZonotope, PolyZonotope> PolyZonotope::split_longest_gen() const {
     return {r.get<PolyZonotope>("P1"), r.get<PolyZonotope>("P2")};
 }
 
+
 // Identifiers and structure -----------------------------------------------------------------------
 
 // the identifiers renamed
@@ -201,6 +203,7 @@ std::pair<PolyZonotope, PolyZonotope> PolyZonotope::only_id(const std::vector<in
 PolyZonotope PolyZonotope::no_indep() const {
     return aux_set("polyZonotope.noIndep", {{"P", *this}});
 }
+
 
 // Values and maps ---------------------------------------------------------------------------------
 
@@ -267,6 +270,7 @@ PolyZonotope PolyZonotope::outer_approx(double tol, const std::vector<int64_t> &
     return aux_set("polyZonotope.outerApprox", {{"P", *this}, {"tol", tol}, {"ids", ids}});
 }
 
+
 // Predicates --------------------------------------------------------------------------------------
 
 // the oracle takes no tolerance, tol = 0 is its only value
@@ -298,6 +302,7 @@ Interval PolyZonotope::interval() const {
 int64_t PolyZonotope::dim() const {
     return ask("polyZonotope.dim", {{"P", *this}}).get<int64_t>("value");
 }
+
 
 // Crossing -----------------------------------------------------------------------------------
 

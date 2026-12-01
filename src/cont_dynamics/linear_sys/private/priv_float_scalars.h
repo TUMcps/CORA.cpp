@@ -27,8 +27,8 @@
 #include <vector>
 
 namespace cora {
-
 // The scalars -------------------------------------------------------------------------------------
+
 // Every rounded operation of CORALean's float layer is the machine's at nearest, in its order.
 
 /// k!, the product (k) * ((k-1) * ...) of CORALean's factorialDown.
@@ -74,6 +74,7 @@ inline double priv_float_corr_coeff_low_tight(int i) {
     return std::max(bernoulli, -(q * std::exp(x)));
 }
 
+
 // The interval matrices ---------------------------------------------------------------------------
 
 /// The largest row sum of the magnitudes of the entries, each sum nested to the right, floored at
@@ -102,7 +103,9 @@ inline Interval priv_float_symmetric(const Tensor &like, double w) {
     return Interval::matrix(like.zeros_like() - w, like.zeros_like() + w);
 }
 
+
 // The dense matrices ------------------------------------------------------------------------------
+
 // Row-major (n, n) matrices of doubles, CORALean's Mat at nearest (closed form, poly window).
 
 /// A row-major (n, n) matrix of doubles.
@@ -192,6 +195,7 @@ inline double priv_float_halved(double dt, int s) {
     for (int i = 0; i < s; ++i) dt *= 0.5;
     return dt;
 }
+
 
 // The sets ----------------------------------------------------------------------------------------
 

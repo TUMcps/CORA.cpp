@@ -62,7 +62,6 @@ namespace oracle = test::oracle;
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Random formulas ---------------------------------------------------------------------------------
 
 /// A whole number in [0, k).
@@ -130,6 +129,7 @@ Stl aux_formula(oracle::Random &rnd, const std::vector<StlExpr> &x, int depth) {
         return a.implies(b);
     }
 }
+
 
 // The comparisons ---------------------------------------------------------------------------------
 

@@ -101,6 +101,7 @@ EmptyMask::EmptyMask(const Shape &batch, std::vector<uint8_t> flags) {
     flags_ = std::move(flags);
 }
 
+
 // Queries -----------------------------------------------------------------------------------------
 
 std::vector<uint8_t> EmptyMask::flags(const Shape &batch) const {
@@ -108,6 +109,7 @@ std::vector<uint8_t> EmptyMask::flags(const Shape &batch) const {
     if (state_ != State::mixed) return std::vector<uint8_t>(batch.numel(), state_ == State::all);
     return aux_broadcast(shape_, flags_, batch);
 }
+
 
 // Combination -------------------------------------------------------------------------------------
 

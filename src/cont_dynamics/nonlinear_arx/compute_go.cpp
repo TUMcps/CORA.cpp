@@ -56,6 +56,7 @@ GOModel NonlinearARX::compute_go(int64_t steps, const Tensor &y0,
         m > 0 ? std::optional<Tensor>(priv_arx_inputs(u, Y0, 1, K, m, false)) : std::nullopt;
     const Tensor I = Y0.eye_like(n);
 
+
     // The Recursion along the Run -------------------------------------------------------------
 
     // the shift of the window and the selectors of its last block
@@ -116,6 +117,7 @@ GOModel NonlinearARX::compute_go(int64_t steps, const Tensor &y0,
             Ds.push_back(last.matmul(Bcoef));
         }
     }
+
 
     // The GO Model ----------------------------------------------------------------------------
 

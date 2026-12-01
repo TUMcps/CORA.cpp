@@ -41,10 +41,10 @@ import matplotlib.pyplot as plt
 
 # Parameters --------------------------------------------------------------------------------
 
-
 radius = 0.7                       # the circle that separates the classes
 epsilons = [0.01, 0.03, 0.06, 0.1]  # half-widths of the perturbation boxes
 plot_eps = 0.06                     # the perturbation shown in the figure
+
 
 # Training ----------------------------------------------------------------------------------
 
@@ -71,6 +71,7 @@ points, truth = sample(400)
 predicted = model(points).argmax(dim=1)
 print(f"training loss {loss.item():.3f}, test accuracy {(predicted == truth).double().mean().item():.3f}")
 
+
 # Verification ------------------------------------------------------------------------------
 
 # The network of cora has the weights of the torch model.
@@ -95,6 +96,7 @@ for eps in epsilons:
     stays = (model(points + noise).argmax(dim=-1) == predicted).all(dim=0)
     assert not bool((certified & ~stays).any()), "a certified point changed its class"
     print(f"{eps:5.2f}   {certified.double().mean().item():8.1%}   {stays.double().mean().item():8.1%}")
+
 
 # Visualization -----------------------------------------------------------------------------
 

@@ -54,6 +54,7 @@ constexpr double kInfinity = std::numeric_limits<double>::infinity();
 /// The polish: Adam's floor of the second moment's root, and the loss within which it starts.
 const double kAdamFloor = 5.0e7 * machine_eps(), kPolishGate = 5.0e11 * machine_eps();
 
+
 // The center --------------------------------------------------------------------------------------
 
 /// CORA's 'center': the center of every box.
@@ -69,6 +70,7 @@ class CenterAttack : public Attack {
         return result;
     }
 };
+
 
 // PGD and FGSM ------------------------------------------------------------------------------------
 
@@ -341,6 +343,7 @@ class PgdAttack : public Attack {
 Tensor priv_sign_step(const Tensor &x, const Tensor &g, const Tensor &alpha) {
     return x - alpha.multiply(g.sign());
 }
+
 
 // The registry ------------------------------------------------------------------------------------
 

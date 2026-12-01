@@ -25,22 +25,27 @@ from cora import backend, eye, LinearSys, Tensor, Zonotope
 
 def reach_oscillator():
     """The reachable set of a damped oscillator, on whichever backend is current."""
+
+
     # Parameters ----------------------------------------------------------------------------
 
     R0 = Zonotope(Tensor([1.0, 0.0]), 0.1 * eye(2))
+
 
     # System Dynamics -----------------------------------------------------------------------
 
     sys = LinearSys(Tensor([[-0.1, 1.0], [-1.0, -0.1]]))
 
+
     # Reachability Analysis -----------------------------------------------------------------
 
     return sys.reach(R0, time_step=0.1, t_final=1.0, taylor_terms=8)
 
+
 # Backends ----------------------------------------------------------------------------------
 
-
 backends = ["eigen", "torch"]
+
 
 # Reachability Analysis ---------------------------------------------------------------------
 
@@ -51,6 +56,7 @@ for spec in backends:
         R = reach_oscillator()
     centers[spec] = R.time_interval[-1].center
     print(f"{spec}: the last center is {centers[spec]} ({type(centers[spec]).__module__})")
+
 
 # Evaluation --------------------------------------------------------------------------------
 

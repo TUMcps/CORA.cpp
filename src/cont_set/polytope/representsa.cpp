@@ -47,6 +47,7 @@ namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
+
 // The empty object --------------------------------------------------------------------------------
 
 /// Whether the polytope has no constraint and no vertex in the forms it holds (CORA's
@@ -64,6 +65,7 @@ bool aux_empty_object_answer(const Polytope &P, const std::string &type) {
     if (type == "fullspace") return P.is_h_rep();
     return P.dim() == 0 || (P.is_v_rep() && P.V().numel() == 0);
 }
+
 
 // Tests of the set --------------------------------------------------------------------------------
 

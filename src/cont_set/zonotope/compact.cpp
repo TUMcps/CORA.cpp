@@ -36,7 +36,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Zero generators ---------------------------------------------------------------------------------
 
 /// The generators of norm > tol (and not all zero), CORA's nonzeroFilter; of a batch, those that
@@ -49,6 +48,7 @@ Tensor aux_nonzero_filter(const Tensor &G, double tol) {
     while (keep.ndim() > 1) keep = keep.any(0);
     return priv_select_generators(G, keep.nonzero());
 }
+
 
 // Parallel generators -----------------------------------------------------------------------------
 

@@ -36,6 +36,7 @@ if args.save:
 
 set_default_backend("torch")
 
+
 # Init ---------------------------------------------------------------------------------------
 
 # init zonotope
@@ -48,6 +49,7 @@ A = Tensor([[Tensor.cos(phi), Tensor.sin(phi)], [-Tensor.sin(phi), Tensor.cos(ph
 # diplay
 print(A)
 print(Z)
+
 
 # Visualization -----------------------------------------------------------------------------
 

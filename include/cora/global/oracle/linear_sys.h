@@ -39,7 +39,6 @@
 #include <vector>
 
 namespace cora::lean {
-
 // The results -------------------------------------------------------------------------------------
 
 struct ReachSet {
@@ -160,6 +159,7 @@ struct VerifyKrylovPass {
     std::vector<VerifyKrylovDirectionResult> dirs;
 };
 
+
 // The system --------------------------------------------------------------------------------------
 
 class LinearSys {
@@ -170,6 +170,7 @@ class LinearSys {
     /// x' = A x + B u with y = C x; B (n, m) and C (p, n) are optional (no input; C = I).
     LinearSys(const cora::Tensor &A, const std::optional<cora::Tensor> &B,
               const std::optional<cora::Tensor> &C = std::nullopt);
+
 
     // Reach ---------------------------------------------------------------------------------------
 
@@ -192,6 +193,7 @@ class LinearSys {
 
     /// The output set C R of a set of the state space (`linearSys.outputSet` with no input).
     Zonotope output_set(const cora::Zonotope &R) const;
+
 
     // Solutions and steps -------------------------------------------------------------------------
 

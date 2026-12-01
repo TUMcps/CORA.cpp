@@ -46,6 +46,7 @@ class ConZonotope {
     /// The dtype of the values.
     const std::string &dtype() const noexcept { return dtype_; }
 
+
     // Crossing ------------------------------------------------------------------------------------
 
     /// The nominal part c, G and the equalities (Ae, be) as the oracle returns them; throws if a
@@ -80,6 +81,7 @@ class ConZonotope {
 
     /// The box at the multipliers of the oracle's own exact simplex, which it returns.
     Cert interval_cert() const;
+
 
     // Set operations ---------------------------------------------------------------------------
 

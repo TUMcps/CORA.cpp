@@ -76,6 +76,7 @@ int main(int argc, char **argv) {
     const double dt = 0.01, horizon = long_run ? 10.0 : 6.0;
     const int64_t K = int64_t(std::round(horizon / dt));
 
+
     // Data ------------------------------------------------------------------------------------
 
     // runs from random temperatures in [15, 25], the outside at a random constant in [18, 22]
@@ -99,6 +100,7 @@ int main(int argc, char **argv) {
     }
     const Tensor x = Tensor::stack(xs, 0), u = Tensor::stack(us, 0);
 
+
     // Identification --------------------------------------------------------------------------
 
     const auto start = std::chrono::steady_clock::now();
@@ -114,6 +116,7 @@ int main(int argc, char **argv) {
                   << A[3] << "], c = [" << c[0] << " " << c[1] << "], " << L.transitions().size()
                   << " transitions\n";
     }
+
 
     // Evaluation ------------------------------------------------------------------------------
 

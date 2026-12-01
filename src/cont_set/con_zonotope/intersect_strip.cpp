@@ -48,7 +48,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The set of the strips ---------------------------------------------------------------------------
 
 /// The set of the zonotope Z that the gain made (center, generators), with the constraints of cz
@@ -66,6 +65,7 @@ ConZonotope aux_with_strips(const ConZonotope &cz, const Zonotope &Z, const Tens
     // the rows of cz leave the k new factors free
     return {Z.center(), Z.generators(), cz.factor_polytope().pad_left(k).stack_rows(rows)};
 }
+
 
 // Refusals ----------------------------------------------------------------------------------------
 

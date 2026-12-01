@@ -154,6 +154,7 @@ PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Exponents E, std::vect
     : ContSet(kClassId), c_(std::move(c)), G_(std::move(G)), GI_(std::move(GI)), E_(std::move(E)),
       id_(std::move(id)) {}
 
+
 // From the other sets -----------------------------------------------------------------------------
 
 // the zonotope: its generators are dependent with the identity exponents

@@ -60,7 +60,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Directions --------------------------------------------------------------------------------------
 
 /// One direction l = C' (normal) with the support value its set must stay below.
@@ -72,6 +71,7 @@ struct Direction {
     bool zero = false;                 ///< the direction is zero: the support function is 0
     size_t group = 0; ///< the specification of the direction: one of its rows must hold per step
 };
+
 
 // The pass ----------------------------------------------------------------------------------------
 
@@ -146,7 +146,10 @@ VerifyResult priv_verify_ra_krylov(const LinearSys &sys, const Zonotope &R0, con
     // the first step size, the grid of the restart windows of every direction
     const double dt0 = alg.time_step > 0 ? alg.time_step : t_final / 1000.0;
     const auto steps0 = int64_t(std::ceil(t_final / dt0));
+
+
     // Directions ----------------------------------------------------------------------------------
+
     // one direction C' l and its restart windows per halfspace of the specifications
     std::vector<Direction> dirs;
     int64_t order = 15;

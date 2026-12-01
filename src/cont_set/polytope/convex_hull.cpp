@@ -37,9 +37,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
-// The second operand ------------------------------------------------------------------------------
-
 // The second operand ------------------------------------------------------------------------------
 
 /// The corners of the box (n) as points: its sign patterns of lower and upper bounds.
@@ -74,6 +71,9 @@ struct Operand {
     std::function<Rows()> list;     // the vertices, asked for when the hull is formed
     std::optional<Tensor> vertices; // the vertices as given, if the operand has them
 };
+
+
+// The hull and its refusal ------------------------------------------------------------------------
 
 /// The hull of the vertices of two sets in n dimensions: a vertex polytope of the extreme ones.
 Polytope aux_hull(const Polytope &P, const Operand &S) {

@@ -101,6 +101,7 @@ class Ellipsoid : public ContSet {
     /// uniform in the volume, "extreme" uniform on the boundary. A point repeats its center.
     Tensor rand_point(int64_t N, Rng &rng, const std::string &type) const;
 
+
     // Queries -------------------------------------------------------------------------------------
 
     /// Always false: an ellipsoid holds numbers (CORA's isnan).
@@ -168,12 +169,14 @@ class Ellipsoid : public ContSet {
     /// of this ellipsoid and E2 (CORA's isBadDir). Needs Q positive definite. Not a batch.
     std::vector<bool> is_bad_dir(const Ellipsoid &E2, const Tensor &L) const;
 
+
     // Constructing from data ----------------------------------------------------------------------
 
     /// An ellipsoid that contains the points (p, n), one per row (CORA's enclosePoints): method
     /// "cov" (default) takes the mean as the center and the covariance's axes, scaled to the
     /// farthest point.
     static Ellipsoid enclose_points(const Tensor &points, const std::string &method = "cov");
+
 
     // Combining with other sets -------------------------------------------------------------------
 
@@ -247,6 +250,7 @@ class Ellipsoid : public ContSet {
     /// permutation: an ellipsoid is bounded, so new dimensions cannot be added).
     Ellipsoid lift(int64_t N, const std::vector<int64_t> &dims) const;
 
+
     // Unions and conversions ---------------------------------------------------------------------
 
     /// A set that holds both ellipsoids (CORA's or, method "outer"), or this one for "inner": an
@@ -262,6 +266,7 @@ class Ellipsoid : public ContSet {
     /// modes need the equal-area partition of the sphere: Error::not_supported.
     Zonotope zonotope(const std::string &method = "outer:box",
                       std::optional<int64_t> number_of_generators = std::nullopt) const;
+
 
     // Enclosing ellipsoids ------------------------------------------------------------------------
 

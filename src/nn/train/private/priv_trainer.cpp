@@ -37,7 +37,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The schedules -----------------------------------------------------------------------------------
 
 /// The iterations (1-based) at which to validate or print: the first, every `freq`-th, the last.
@@ -71,6 +70,7 @@ FitRun::FitRun(NeuralNetworkModule &model, Loss &loss, torch::optim::Optimizer &
     if (validating) validate_at_ = aux_iterations(options.val_freq, total);
     if (log_) *log_ << "Epoch  Iteration      Time   Loss (train)     Loss (val)\n";
 }
+
 
 // The run -----------------------------------------------------------------------------------------
 

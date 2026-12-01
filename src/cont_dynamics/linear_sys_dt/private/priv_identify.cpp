@@ -131,6 +131,7 @@ Tensor priv_simulation_error(const Tensor &M, const Trajectory &trajectories) {
     return error / double(K);
 }
 
+
 // The Simulation Fit ------------------------------------------------------------------------------
 
 Tensor priv_simulation_fit(const Tensor &M0, const Trajectory &trajectories, int max_iterations,

@@ -54,12 +54,12 @@ import matplotlib.pyplot as plt
 
 # Parameters --------------------------------------------------------------------------------
 
-
 time_step = 0.1
 t_final = 3.0
 X0 = Zonotope(Tensor([1.2, 0.0]), 0.2 * eye(2))
 alpha = 0.1        # the miss rate: coverage of at least 1 - alpha is guaranteed
 noise = 0.01       # standard deviation of the measurement noise
+
 
 # Ground Truth ------------------------------------------------------------------------------
 
@@ -76,6 +76,7 @@ def measure(count, seed):
 
 
 train, calibration, test = measure(30, 1), measure(200, 2), measure(1000, 3)
+
 
 # Learning ----------------------------------------------------------------------------------
 
@@ -95,8 +96,8 @@ with torch.no_grad():
 inf = torch.stack([Z.interval().inf for Z in R.time_point])[:, None, :]  # (steps + 1, 1, 2)
 sup = torch.stack([Z.interval().sup for Z in R.time_point])[:, None, :]
 
-# Conformal Prediction ----------------------------------------------------------------------
 
+# Conformal Prediction ----------------------------------------------------------------------
 
 def scores(trajectories):
     """How far every trajectory (steps + 1, N, 2) leaves the reachable boxes at its worst time."""
@@ -109,6 +110,7 @@ n = calibration.shape[1]
 level = min(1.0, math.ceil((n + 1) * (1 - alpha)) / n)
 radius = torch.quantile(scores(calibration), level, interpolation="higher").item()
 
+
 # Evaluation --------------------------------------------------------------------------------
 
 covered = (scores(test) <= radius).double().mean().item()
@@ -117,6 +119,7 @@ print(f"conformal radius: {radius:.4f}")
 print(f"coverage of the reachable set alone: {plain:.3f}")
 # The guarantee is on average over calibration sets: one set of 200 varies by about +-0.02.
 print(f"coverage with the conformal radius: {covered:.3f} (target {1 - alpha:.2f})")
+
 
 # Visualization -----------------------------------------------------------------------------
 

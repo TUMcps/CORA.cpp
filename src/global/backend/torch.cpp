@@ -35,6 +35,7 @@ using Norm = Tensor::Norm;
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
+
 // Matrix Exponential ------------------------------------------------------------------------------
 
 /// `e^A` with a hand-written backward pass: the gradient of `<G, e^A>` with respect to `A`
@@ -57,6 +58,7 @@ struct ExpmFunction : torch::autograd::Function<ExpmFunction> {
         return {big.narrow(-2, 0, n).narrow(-1, n, n)};
     }
 };
+
 
 // Tensor ------------------------------------------------------------------------------------------
 
@@ -378,6 +380,7 @@ struct TorchTensor : Tensor::Impl {
     }
 };
 
+
 // Backend -----------------------------------------------------------------------------------------
 
 /// Makes libtorch tensors on one default device.
@@ -396,6 +399,7 @@ struct TorchBackend : Tensor::Backend {
                                              custom_backward);
     }
 };
+
 
 // Precision ---------------------------------------------------------------------------------------
 

@@ -794,6 +794,7 @@ def check_other_file(path, lines):
             if run == MAX_CODE_RUN + 1:
                 issues.append(f"line {i - MAX_CODE_RUN + 1}: more than {MAX_CODE_RUN} lines of code "
                               "without a comment; add a line saying what the next step does")
+    check_sections(lines, None, issues)
     return issues
 
 
@@ -865,6 +866,56 @@ def banner(name):
     return "// " + "=" * ((fill + 1) // 2) + f"  {name}  " + "=" * (fill // 2) + " //"
 
 
+def section_gaps(lines, lang):
+    """The section lines with the empty lines they should have: [(line index, empty lines above
+    wanted or None, found above, found below)]; see CONTRIBUTING.md for the rule and its exceptions."""
+    # `lang` is 'cpp', 'py' or None (a file without a comment scan: shell, CMake, .def)
+    code = scan(lines, lang) if lang else [(line, "line" if SECTION.match(line) else None) for line in lines]
+    out = []
+    # only a comment is a section line, not a line of a string
+    for i, line in enumerate(lines):
+        if not SECTION.match(line) or code[i][1] != "line":
+            continue
+        # count the empty lines above and below the section line
+        above = 0
+        while i - above - 1 >= 0 and not lines[i - above - 1].strip():
+            above += 1
+        below = 0
+        while i + below + 1 < len(lines) and not lines[i + below + 1].strip():
+            below += 1
+        # the line above decides which exception applies
+        previous = i - above - 1
+        if previous < 0:
+            want = 0
+        else:
+            # a marker or a banner keeps its spacing; a block start has none; a section line one
+            before, text = lines[previous], code[previous][0].rstrip()
+            if before in MARKERS or BANNER.match(before) or FIELD_COMMENT.match(before):
+                want = None
+            elif text.endswith(("{", ":")) and not before.lstrip().startswith(("//", "#")):
+                want = 0
+            elif SECTION.match(before):
+                want = 1  # a section line right below another: the empty line below that one
+            else:
+                want = 2
+        # and the section line is recorded with what it has and what it should have
+        out.append((i, want, above, below))
+    return out
+
+
+def check_sections(lines, lang, issues):
+    """A section line has two empty lines above and one below (see section_gaps)."""
+    for i, want, above, below in section_gaps(lines, lang):
+        # above: two empty lines, or what the exception says; below: exactly one
+        if want is not None and above != want:
+            words = {0: "no empty line above it (it opens a block)",
+                     1: "one empty line above it (it follows a section line)"}
+            what = words.get(want, "two empty lines above it")
+            issues.append(f"line {i + 1}: a section line has {what}, not {above}")
+        if below != 1 and i + below + 1 < len(lines):
+            issues.append(f"line {i + 1}: a section line has exactly one empty line below it, not {below}")
+
+
 def check_file(path, lines):
     """All layout checks of one C++ or Python file (path relative to the repository)."""
     lang = language(path)
@@ -877,6 +928,7 @@ def check_file(path, lines):
     if len(at["BEGIN"]) == 1 and len(at["END"]) == 1:
         check_comments(lines, lang, issues, at["BEGIN"][0], at["END"][0])
     check_function_docs(lines, lang, issues)
+    check_sections(lines, lang, issues)
     if lang == "py":
         check_imports(path, lines, issues)
     return issues
@@ -939,6 +991,8 @@ BANNER = re.compile(r"^// =+  (\S.*?)  =+ //$")  # the banner of a function in b
 FIELD_COMMENT = re.compile(r"^// (Authors|Written|Last update|Reviewed):")
 
 SECTION = re.compile(r"^\s*(//|#) [A-Z][A-Za-z ]+ -{10,}$")
+
+MARKERS = {marker(n, lang) for n in ("BEGIN", "AUXILIARY", "MAIN", "END") for lang in ("cpp", "py")}
 
 INCLUDE_LIKE = re.compile(r"^\s*(#|using\b|extern\b|namespace\s+\w+\s*=)")
 

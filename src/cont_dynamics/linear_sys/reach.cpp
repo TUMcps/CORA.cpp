@@ -54,7 +54,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The steps ---------------------------------------------------------------------------------------
 
 /// The step's propagation e^{A dt}, its correction matrix F and the number of steps.
@@ -135,6 +134,7 @@ ReachSet LinearSys::reach(const ReachProblem &problem, const alg::LinearReach &a
     R.time_step = std::visit([](const auto &a) { return a.time_step; }, alg);
     return R;
 }
+
 
 // Krylov ------------------------------------------------------------------------------------------
 

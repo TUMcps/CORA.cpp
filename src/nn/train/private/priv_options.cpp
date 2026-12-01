@@ -154,6 +154,7 @@ void OptimizerOptions::validate() const {
                   "optim: the moment decays beta1 and beta2 have to be below 1");
 }
 
+
 // The methods -------------------------------------------------------------------------------------
 
 void validate(const MethodOptions &options) {
@@ -238,6 +239,7 @@ Objective objective_of(const std::string &name) {
               "options.nn.train.loss has to be 'mse' or 'softmax+log' (or a function), got '" +
                   name + "'");
 }
+
 
 // The trainer -------------------------------------------------------------------------------------
 

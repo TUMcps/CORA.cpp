@@ -180,6 +180,7 @@ std::vector<Tensor> priv_half_hessians(const Tensor &like, const Hessian &Hp, in
     return Q;
 }
 
+
 // The linearization and the error loop ------------------------------------------------------------
 
 AdaptiveLinearization priv_linearize_adaptive(const NonlinearSys &sys,
@@ -226,6 +227,7 @@ std::optional<Vec> priv_error_loop_adaptive(const Vec &error_adm, int fuel,
     }
     return std::nullopt;
 }
+
 
 // VerrorDyn ---------------------------------------------------------------------------------------
 

@@ -40,7 +40,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The optimized slopes ----------------------------------------------------------------------------
 
 /// The best lower bounds (B, R) of the rows (R, n) times layer top's input over `iterations`
@@ -97,6 +96,7 @@ Tensor aux_optimized(const ZonoPropagation &out, const ZonoNet &net, const ZonoB
     }
 }
 
+
 // The copies of the operands of a product ---------------------------------------------------------
 
 /// Per neuron of layer k's input the first neuron with the same affine form of the earlier
@@ -151,6 +151,7 @@ std::vector<int64_t> aux_same_forms(const ZonoNet &net, std::size_t k, const Ten
         if (equal[std::size_t(i)] <= 0) same[std::size_t(i)] = i;
     return same;
 }
+
 
 // The windows of a convolution chain --------------------------------------------------------------
 
@@ -255,6 +256,7 @@ aux_window_bounds(const ZonoNet &net, const ZonoBounds &bounds, const std::vecto
     return {v.slice(1, 0, group), v.slice(1, group, 2 * group).negative()};
 }
 
+
 // The chunks of the windows -----------------------------------------------------------------------
 
 /// aux_window_bounds for the neurons idx of layer k in chunks of the budget, their bounds
@@ -355,6 +357,7 @@ void priv_adam_slopes(std::vector<Tensor> &alpha, std::vector<Tensor> &m1, std::
         alpha[k] = (alpha[k] + move * step).maximum(0.0).minimum(upper);
     }
 }
+
 
 // The bounds of the layer inputs ------------------------------------------------------------------
 

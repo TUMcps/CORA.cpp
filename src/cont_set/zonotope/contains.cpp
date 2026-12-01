@@ -56,7 +56,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Points ------------------------------------------------------------------------------------------
 
 /// Whether each of the points (n x N, column by column on the host) is in the zonotope: the norm
@@ -105,6 +104,7 @@ std::vector<double> aux_contains_matrix(const Zonotope &Z, const Tensor &p, doub
     }
     return aux_contains_points(priv_host_zonotope(aux_prepared(Z, tol)), p.data(), N, tol);
 }
+
 
 // Sets --------------------------------------------------------------------------------------------
 
@@ -163,6 +163,7 @@ std::optional<std::pair<Error::Id, std::string>> aux_refusal(bool batch, const s
         return Reason{Error::not_supported, "the method '" + method + "' is not supported"};
     return std::nullopt;
 }
+
 
 // Matrices ----------------------------------------------------------------------------------------
 

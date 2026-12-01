@@ -157,6 +157,7 @@ struct Instance {
     Json expected;
 };
 
+
 // Loading ---------------------------------------------------------------------------------------
 
 inline std::string read_file(const std::string &path) {
@@ -213,6 +214,7 @@ inline Tensor read_tensor(const Json &matrices, const std::string &bin, const st
     return Tensor::from_data(read_matrix(entry, bin),
                              {entry["shape"][0].integer(), entry["shape"][1].integer()});
 }
+
 
 // Specifications --------------------------------------------------------------------------------
 
@@ -275,6 +277,7 @@ inline Instance load_instance(const std::string &name) {
     inst.expected = meta["expected"];
     return inst;
 }
+
 
 // Running ---------------------------------------------------------------------------------------
 

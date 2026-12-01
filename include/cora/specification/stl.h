@@ -97,7 +97,9 @@ class StlExpr {
     /// for an empty name or n < 1.
     static std::vector<StlExpr> variables(const std::string &name, int64_t n);
 
+
     // Inspection ----------------------------------------------------------------------------------
+
     StlExprKind kind() const;
 
     /// The value of a number.
@@ -121,7 +123,9 @@ class StlExpr {
     /// products with a number (the predicate is then linear, CORA's isLinearPredicate).
     bool is_linear() const;
 
+
     // Arithmetic ----------------------------------------------------------------------------------
+
     /// The sum of two expressions; a numeric left operand moves to the right.
     StlExpr plus(const StlExpr &other) const;
 
@@ -185,7 +189,9 @@ class Stl {
     /// The formula true or false (CORA's stl(true), stl(false)).
     explicit Stl(bool value);
 
+
     // Construction --------------------------------------------------------------------------------
+
     /// The comparison `e1 op e2` with the sides arranged as lt, le, gt, ge do (CORA's lt.m).
     static Stl compare(StlCmp op, const StlExpr &e1, const StlExpr &e2);
 
@@ -209,7 +215,9 @@ class Stl {
     /// The same formula carrying the identifier id (CORA's id of an atomic sub-formula).
     Stl with_id(int64_t id) const;
 
+
     // Inspection ----------------------------------------------------------------------------------
+
     StlKind kind() const;
 
     /// The operand of ~, finally, globally, next; the left operand of and, or, until, release.
@@ -232,7 +240,9 @@ class Stl {
     /// The identifier of an atomic sub-formula (0 for none).
     int64_t id() const;
 
+
     // Operations ----------------------------------------------------------------------------------
+
     /// Same structure; and, or and comparisons' operands compare as isequal of CORA, window bounds
     /// by value (identifiers are ignored).
     bool isequal(const Stl &other) const;
@@ -297,6 +307,7 @@ class Stl {
     std::shared_ptr<const Node> node_;
     explicit Stl(std::shared_ptr<const Node> node) : node_(std::move(node)) {}
 };
+
 
 // Operators ---------------------------------------------------------------------------------------
 

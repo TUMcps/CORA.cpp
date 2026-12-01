@@ -61,6 +61,7 @@ namespace cora::python {
 
 namespace py = pybind11;
 
+
 // Arrays ------------------------------------------------------------------------------------------
 
 /// A numpy array or torch tensor in a signature: the stubs (scripts/stubs.py) show it as `Array`.
@@ -218,6 +219,7 @@ inline Tensor matrix_of(const py::handle &o, const char *what) {
     return t;
 }
 
+
 // Sets --------------------------------------------------------------------------------------------
 
 /// Any cora set as a Set: a copy of a library set, the object itself for a Python subclass.
@@ -294,6 +296,7 @@ inline py::object object_of(const Set &S) {
         return py::cast(&S.get(), py::return_value_policy::reference);
     }
 }
+
 
 // Option structs ----------------------------------------------------------------------------------
 

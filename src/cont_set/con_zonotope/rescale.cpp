@@ -47,7 +47,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Elimination -------------------------------------------------------------------------------------
 
 /// The constraints [A b] (p x (m+1), row-major) and the order of the generator columns.
@@ -163,7 +162,9 @@ ConZonotope ConZonotope::rescale(const std::string &method) const {
     CORA_CHECK(A().numel() != 0, Error::special_error,
                [] { return std::string("rescale: no constraints left!"); });
 
+
     // Rescaling -----------------------------------------------------------------------------------
+
     // the ranges of the factors, of a set whose generators and constraints may be permuted
     Tensor G = G_.matrix_transpose();
     Polytope F = F_;

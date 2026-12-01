@@ -60,6 +60,7 @@ class ConPolyZono {
     /// The set as CORA.cpp's, the identifiers 1..p; throws if the error box or a slack is not 0.
     cora::ConPolyZono gather() const;
 
+
     // Operations ----------------------------------------------------------------------------------
 
     ConPolyZono linear_map(const Tensor &M) const;

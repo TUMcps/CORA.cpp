@@ -46,6 +46,7 @@ namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
+
 // The halfspace tests -----------------------------------------------------------------------------
 
 /// The vertices of a one-dimensional set as numbers: none if empty.
@@ -87,6 +88,7 @@ bool aux_slack_positive(const HostH &H) {
     if (r.status == LinProgResult::Status::unbounded) return true;
     return !within_tol(0.0, r.fval, numerics::kPolytopeFullDim);
 }
+
 
 // The subspace ------------------------------------------------------------------------------------
 
@@ -154,6 +156,7 @@ Rows aux_halfspace_span(const Polytope &P) {
     }
     return span;
 }
+
 
 // The vertex form ---------------------------------------------------------------------------------
 

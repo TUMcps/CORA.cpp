@@ -29,6 +29,7 @@ namespace {
 /// A point as a vector (n): a column (n, 1) loses its last axis.
 Tensor aux_vector(const Tensor &p) { return p.ndim() >= 2 && p.size(-1) == 1 ? p.squeeze(-1) : p; }
 
+
 // The series -------------------------------------------------------------------------------------
 
 /// The data of a step of length r: the powers of [A] and what the sets of the step are made of.
@@ -105,7 +106,9 @@ std::optional<int> priv_float_order(const Tensor &A, double time_step, int taylo
     return std::nullopt;
 }
 
+
 // The step ----------------------------------------------------------------------------------------
+
 // The matrices of the step: the powers and terms, [e^{A dt}] and [F]
 struct FloatStepper::Matrices {
     Matrices(const Tensor &A, int order, double time_step)
@@ -150,6 +153,7 @@ FloatStep FloatStepper::step(const Tensor &xs, const Zonotope &V, const Zonotope
     const auto back = [&](const Zonotope &Z) { return Zonotope(Z.center() + x, Z.generators()); };
     return FloatStep{back(Hti.plus(PU)), back(Htp.plus(PU))};
 }
+
 
 // The run -----------------------------------------------------------------------------------------
 

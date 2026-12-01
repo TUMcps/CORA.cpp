@@ -57,7 +57,6 @@ def certified(net, x, t, eps):
     return (Y.support_function(t.flip(1) - t) < 0).double().mean().item()
 
 
-
 # Data -------------------------------------------------------------------------------------------
 
 torch.manual_seed(1)
@@ -68,6 +67,8 @@ if device.startswith("cuda") and not torch.cuda.is_available():
     device = "cpu"
 # drawn on the CPU (the same values on every device), then moved to the device
 x, t = (a.to(device) for a in problem(300))
+
+
 # Training -----------------------------------------------------------------------------------------
 
 net = new_network().to("float64", device)

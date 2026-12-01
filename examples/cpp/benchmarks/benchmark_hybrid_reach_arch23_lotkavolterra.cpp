@@ -92,6 +92,7 @@ PolyZonotope aux_poly(const Set &S) {
     return S.is<PolyZonotope>() ? S.as<PolyZonotope>() : PolyZonotope(S.as<Zonotope>());
 }
 
+
 // The continuation of a branch --------------------------------------------------------------------
 
 /// aux_isIntersectingPCA: whether the ring may meet the set, by Taylor models over its PCA box.
@@ -331,6 +332,7 @@ std::optional<Interval> aux_flow_box(double lo, double hi, const alg::HybridStan
     return hull;
 }
 
+
 // The pieces of the initial box -------------------------------------------------------------------
 
 /// What the pieces of the initial box gave: the sets alive at T, and how each piece was reached.
@@ -360,6 +362,7 @@ void aux_cover(const HybridAutomaton &HA, const alg::HybridStandard &a, double l
             out.alive.push_back({-1, -1, *box});
     }
 }
+
 
 // The witnesses -----------------------------------------------------------------------------------
 
@@ -407,6 +410,7 @@ std::vector<Trajectory> aux_witnesses(int count) {
     }
     return out;
 }
+
 
 // The verdict -------------------------------------------------------------------------------------
 

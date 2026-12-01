@@ -37,9 +37,11 @@ ReachSet reach_oscillator() {
 
     const Zonotope R0(Tensor({1.0, 0.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
 
+
     // System Dynamics ---------------------------------------------------------------------
 
     const LinearSys sys(Tensor({{-0.1, 1.0}, {-1.0, -0.1}}));
+
 
     // Reachability Analysis ---------------------------------------------------------------
 
@@ -58,6 +60,7 @@ int main() {
     backends.push_back("torch");
 #endif
 
+
     // Reachability Analysis -------------------------------------------------------------------
 
     std::vector<std::vector<double>> centers;
@@ -68,6 +71,7 @@ int main() {
         std::cout << spec << ": the last center is (" << centers.back()[0] << ", "
                   << centers.back()[1] << ")\n";
     }
+
 
     // Evaluation ------------------------------------------------------------------------------
 

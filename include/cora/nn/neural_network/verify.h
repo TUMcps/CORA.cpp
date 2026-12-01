@@ -49,6 +49,7 @@ namespace cora {
 
 class NeuralNetwork;
 
+
 // The property ------------------------------------------------------------------------------------
 
 /// The property of an instance, its polytopes stacked: case k has the input box [lo_k, hi_k], and
@@ -62,6 +63,7 @@ struct NnProperty {
 /// The check of a counterexample: its output if the point x (a float32 input as float64 values)
 /// passes it, else nothing. Unset: the network's float64 output lies in a polytope of a case.
 using ConfirmFn = std::function<std::optional<std::vector<double>>(const std::vector<double> &x)>;
+
 
 // The options -------------------------------------------------------------------------------------
 
@@ -267,6 +269,7 @@ NnVerifyOptions cora_vnncomp_options(const std::string &category);
 /// backward_bound, alpha_method by benchmark).
 NnVerifyOptions vnncomp_options(const std::string &category);
 
+
 // The result --------------------------------------------------------------------------------------
 
 /// The verdict ("sat", "unsat", "unknown"), for sat the counterexample (x, y), and the counts.
@@ -276,6 +279,7 @@ struct NnVerifyResult {
     std::map<std::string, double> stats;
     std::string note; ///< why the bounding was not used, if it was not
 };
+
 
 // The problem -------------------------------------------------------------------------------------
 
@@ -355,6 +359,7 @@ class NnProblem {
     /// The boxes and the polytopes as tensors (the constructor and subproblem).
     void aux_set_property(const NnProperty &property);
 };
+
 
 // The strategies ----------------------------------------------------------------------------------
 

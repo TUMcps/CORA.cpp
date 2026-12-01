@@ -24,18 +24,20 @@ from cora import eye, LinearSys, Polytope, Specification, Tensor, Zonotope
 
 # Parameters --------------------------------------------------------------------------------
 
-
 t_final = 6.0
 R0 = Zonotope(Tensor([1.0, 0.0]), 0.1 * eye(2))
+
 
 # Reachability Settings ---------------------------------------------------------------------
 
 time_step = 0.1
 taylor_terms = 8
 
+
 # System Dynamics ---------------------------------------------------------------------------
 
 sys = LinearSys(Tensor([[-0.1, 1.0], [-1.0, -0.1]]))
+
 
 # Specifications ----------------------------------------------------------------------------
 
@@ -47,9 +49,11 @@ spec_safe = Specification.safe_set(Polytope(Tensor(x1), Tensor([1.2])))
 # Never touch x1 <= -0.75, a wall on the left.
 spec_unsafe = Specification.unsafe_set(Polytope(Tensor(x1), Tensor([-0.75])))
 
+
 # Reachability Analysis ---------------------------------------------------------------------
 
 R = sys.reach(R0, time_step=time_step, t_final=t_final, taylor_terms=taylor_terms)
+
 
 # Verification ------------------------------------------------------------------------------
 

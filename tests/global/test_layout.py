@@ -332,6 +332,54 @@ class OtherFiles(unittest.TestCase):
         self.assertEqual(layout.check_other_file("include/t.def", text.split("\n")), [])
 
 
+class Sections(unittest.TestCase):
+    def fails(self, text, message, name="test_plus.cpp"):
+        found = check(text, name)
+        self.assertTrue(any(message in issue for issue in found), found)
+
+    def test_two_empty_lines_above_and_one_below(self):
+        with_section = CPP_TEST.replace("    helper();\n", f"    helper();\n\n\n{SECTION_LINE}\n\n    return 1;\n")
+        self.assertEqual(check(with_section), [])
+        # one empty line above, three above, none below, two below
+        self.fails(with_section.replace(f"\n\n\n{SECTION_LINE}", f"\n\n{SECTION_LINE}"), "two empty lines above")
+        self.fails(with_section.replace(f"\n\n\n{SECTION_LINE}", f"\n\n\n\n{SECTION_LINE}"), "two empty lines above")
+        self.fails(with_section.replace(f"{SECTION_LINE}\n\n", f"{SECTION_LINE}\n"), "one empty line below")
+        self.fails(with_section.replace(f"{SECTION_LINE}\n\n", f"{SECTION_LINE}\n\n\n"), "one empty line below")
+
+    def test_the_start_of_a_block_has_none_above(self):
+        opening = CPP_TEST.replace("int main() {\n", f"int main() {{\n{SECTION_LINE}\n\n")
+        self.assertEqual(check(opening), [])
+        self.fails(opening.replace("{\n" + SECTION_LINE, "{\n\n" + SECTION_LINE), "no empty line above")
+        # a Python block: after the colon of its first line
+        module = PY_MODULE.replace("    # the sum\n", f"    {PY_SECTION}\n\n    # the sum\n")
+        self.assertEqual(check(module, "plus.py"), [])
+        self.fails(module.replace(f"\n    {PY_SECTION}", f"\n\n    {PY_SECTION}"), "no empty line above", "plus.py")
+
+    def test_after_a_marker_the_marker_rule_decides(self):
+        # the section line right under MAIN, one empty line between
+        after = CPP_TEST.replace(f"{MAIN}\n\n", f"{MAIN}\n\n{SECTION_LINE}\n\n")
+        self.assertEqual(check(after), [])
+        self.fails(after.replace(f"{SECTION_LINE}\n\n", f"{SECTION_LINE}\n"), "one empty line below")
+
+    def test_a_section_right_below_another_has_one_empty_line(self):
+        two = CPP_TEST.replace("    helper();\n", f"    helper();\n\n\n{SECTION_LINE}\n\n{SECTION_LINE}\n\n")
+        self.assertEqual(check(two), [])
+
+    def test_python_sections_follow_the_same_rule(self):
+        body = f"    x = 1\n\n\n    {PY_SECTION}\n\n    return helper(a) + b\n"
+        module = PY_MODULE.replace("    return helper(a) + b\n", body)
+        self.assertEqual(check(module, "plus.py"), [])
+        short = module.replace(f"\n\n\n    {PY_SECTION}", f"\n\n    {PY_SECTION}")
+        self.fails(short, "two empty lines above", "plus.py")
+
+    def test_a_shell_file_follows_the_rule(self):
+        # a section in a shell file, then without one of the empty lines above
+        text = SH.replace("echo hi\n", "echo hi\n\n\n# Steps " + "-" * 20 + "\n\necho ho\n")
+        self.assertEqual(layout.check_other_file("scripts/run.sh", text.split("\n")), [])
+        found = layout.check_other_file("scripts/run.sh", text.replace("\n\n\n# Steps", "\n\n# Steps").split("\n"))
+        self.assertTrue(any("two empty lines above" in issue for issue in found), found)
+
+
 class Waivers(unittest.TestCase):
     def test_a_waiver_needs_a_reason(self):
         # waivers need reasons
@@ -361,6 +409,10 @@ PY_MODULE = ('"""plus - the sum\n"""\n\n# Authors:       Claude Sonnet 5.5\n# Wr
              f"{PY_BEGIN}\n\nimport os\n\n\ndef plus(a, b):\n    # the sum\n    return helper(a) + b\n\n\n"
              f"{PY_AUX}\n\ndef helper(a):\n    # the helper\n    return a\n\n{PY_END}\n")
 
+
+# a section line of a C++ function and of a Python one
+SECTION_LINE = "    // Parameters " + "-" * 40
+PY_SECTION = "# Parameters " + "-" * 40
 
 FIELDS = ("// Authors:       Claude Opus 5.5\n// Written:       02-November-2026\n// Last update:   ---\n"
           "// Reviewed:      ---\n")

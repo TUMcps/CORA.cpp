@@ -45,7 +45,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Helpers -----------------------------------------------------------------------------------------
 
 /// Whether the series of order N converges for the norm bound a (CORA: a < N + 2) in every member.

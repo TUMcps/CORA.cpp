@@ -63,6 +63,7 @@ namespace {
 constexpr double kInf = std::numeric_limits<double>::infinity();
 constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
 
+
 // Sets on the host --------------------------------------------------------------------------------
 
 /// A zonotope c + G [-1,1]^m on the host (G row-major, n x m).
@@ -127,6 +128,7 @@ double aux_row_dot(const Poly &P, int row, const std::vector<double> &x) {
     for (int k = 0; k < P.dim; ++k) v += P.A[row * P.dim + k] * x[k];
     return v;
 }
+
 
 // Containment and intersection --------------------------------------------------------------------
 
@@ -293,6 +295,7 @@ bool aux_intersection_check_fast(const ZHost &Z, const Poly &F) {
     return d <= numerics::kLpDistanceZero;
 }
 
+
 // Specifications ----------------------------------------------------------------------------------
 
 /// The polytope of the halfspaces of a specification with unit normals (scaling does not change
@@ -373,6 +376,7 @@ void aux_get_sets_from_spec(const std::vector<Specification> &specs, int64_t p, 
             P.time = VerifyTime({{0.0, t_final}});
         }
 }
+
 
 // Distances of points -----------------------------------------------------------------------------
 
@@ -465,6 +469,7 @@ double aux_distance_poly_point(const Poly &P, const std::vector<double> &p) {
     // the optimal value of the linear program, else NaN
     return r.status == LinProgResult::Status::optimal ? r.fval : kNaN;
 }
+
 
 // Initial error -----------------------------------------------------------------------------------
 
@@ -707,6 +712,7 @@ double aux_init_error(const Tensor &A, const std::optional<Tensor> &C, const Ten
     return err;
 }
 
+
 // The sound pass ----------------------------------------------------------------------------------
 
 /// The share of the horizon by which the tuning's unverified times are widened: the exact ends of
@@ -731,6 +737,7 @@ double aux_unverified_length(const std::vector<ExactIntervals> &unsat) {
         for (const auto &iv : U) total += (iv[1] - iv[0]).nearest();
     return total;
 }
+
 
 // The sound problem and its grids -----------------------------------------------------------------
 
@@ -825,6 +832,7 @@ std::vector<VerifyGridStep> aux_grid(const AdaptiveResult &R, const ExactTime &T
     }
     return grid;
 }
+
 
 // The witnesses -----------------------------------------------------------------------------------
 
@@ -948,7 +956,9 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
     };
     [[maybe_unused]] const VerifyFlushDenormals flush; // a no-op off x86
 
+
     // The system and the input in canonical form ------------------------------------------------
+
     const Tensor &A = sys.A();
     const CanonicalInput input = priv_canonical_input(sys, U);
     const int64_t n = input.n, p = input.p;
@@ -966,7 +976,9 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
     std::vector<ExactIntervals> unsat(specs.size(), ExactIntervals{{ExactTime(), T}});
     const double margin = kTimeMargin * t_final;
 
+
     // Adaptive loop ------------------------------------------------------------------------------
+
     // The maximum allowed error: an estimate from simulations (CORA centers U), then refined.
     const Tensor no_input = A.zeros_like({n, 1});
     double emax = aux_init_error(A, sys.C(), no_input, R0, safe_sets, unsafe_sets, t_final);
@@ -1054,7 +1066,9 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
             return finish();
         };
 
+
         // Safe sets -------------------------------------------------------------------------------
+
         // The outer approximation inside the safe sets, the inner one not inside: unsafe.
         for (const Poly &P : safe_sets)
             for (std::size_t j = 0; j < R.time_interval.size(); ++j) {
@@ -1075,7 +1089,9 @@ VerifyResult priv_verify_ra_zonotope(const LinearSys &sys, const Zonotope &R0, c
                 if (d > d_gi) d_gi = d, ind_gi = static_cast<int>(j);
             }
 
+
         // Unsafe sets -----------------------------------------------------------------------------
+
         // The outer approximation outside the unsafe sets, the inner one inside: unsafe.
         for (const Poly &P : unsafe_sets)
             for (std::size_t j = 0; j < R.time_interval.size(); ++j) {

@@ -48,6 +48,7 @@ std::vector<double> priv_hash_vector(std::size_t p) {
     return v;
 }
 
+
 // The columns -----------------------------------------------------------------------------------
 
 std::vector<int64_t> priv_least_equal_column(const Exponents &E) {
@@ -203,6 +204,7 @@ MergedColumns priv_merge_columns(const Tensor &G, const Exponents &E) {
     return {priv_rows(all, nonzero), std::move(kept)};
 }
 
+
 // The identifiers -------------------------------------------------------------------------------
 
 MergedIds priv_merge_ids(const std::vector<int64_t> &id1, const std::vector<int64_t> &id2) {
@@ -232,6 +234,7 @@ Exponents priv_extend_exponents(const Exponents &E, const std::vector<std::size_
         for (std::size_t i = 0; i < position.size(); ++i) out[j][position[i]] = E[j][i];
     return out;
 }
+
 
 // The constants ---------------------------------------------------------------------------------
 

@@ -39,6 +39,7 @@ std::pair<Tensor, Tensor> priv_fourier_motzkin(const Tensor &A, const Tensor &b,
                                                Tensor bu, int64_t passes, FmOrder order,
                                                double tighter);
 
+
 // Floats ------------------------------------------------------------------------------------------
 
 /// CORALean's `maximum` and `minimum` of two floats: the larger or smaller one, a NaN is kept.
@@ -50,11 +51,13 @@ inline std::vector<double> priv_host_rows(const Tensor &T) {
     return T.shape()[0] == 0 ? std::vector<double>{} : T.data();
 }
 
+
 // Columns -----------------------------------------------------------------------------------------
 
 /// The constraint offset b (..., p) as CORA's column (..., p, 1), on which the algorithms of the
 /// class run (a view of the stored vector, the bits unchanged).
 inline Tensor priv_b_column(const ConZonotope &cz) { return cz.b().expand_dims(-1); }
+
 
 // Pairs and compaction ---------------------------------------------------------------------------
 
@@ -95,6 +98,7 @@ ConZonotope priv_minkowski_sum(const ConZonotope &cz1, const ConZonotope &cz2);
 ConZonotope priv_agreement(const ConZonotope &cz1, const ConZonotope &cz2, const Tensor &Mc,
                            const Tensor &MG);
 
+
 // Corners and vertices ----------------------------------------------------------------------------
 
 /// Points of a single constrained zonotope that contain its vertices, as columns (n, K): none if
@@ -104,6 +108,7 @@ Tensor priv_vertex_candidates(const ConZonotope &cz);
 /// The convex hull of the points (2, K) as a polygon, counter-clockwise (a point or a segment for
 /// a flat set, none for K = 0).
 Outline priv_hull_polygon(const Tensor &V);
+
 
 // Linear programs ---------------------------------------------------------------------------------
 

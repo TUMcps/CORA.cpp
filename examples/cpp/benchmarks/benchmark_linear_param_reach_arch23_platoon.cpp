@@ -40,6 +40,7 @@ using cora::bench::column;
 using cora::bench::matrix;
 using cora::bench::vec;
 
+
 // The model ---------------------------------------------------------------------------------------
 
 /// The controlled system A_c of the scripts.
@@ -81,6 +82,7 @@ LinParamSys aux_switching(ParamType type) {
     return LinParamSys(Zonotope::matrix(A_mid, A_gen.expand_dims(0)), aux_B(), std::nullopt, type);
 }
 
+
 // The checks --------------------------------------------------------------------------------------
 
 /// The lowest bound of x1, x4 and x7 over the sets.
@@ -95,6 +97,7 @@ double aux_lowest(const std::vector<Zonotope> &sets) {
 bool aux_above(const std::vector<Zonotope> &sets, double bound) {
     return aux_lowest(sets) >= -bound;
 }
+
 
 // The instances -----------------------------------------------------------------------------------
 

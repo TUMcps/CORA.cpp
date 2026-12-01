@@ -48,7 +48,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Why the method is refused, if it is: an unknown one, or one that is not ported.
@@ -98,6 +97,7 @@ detail::Refusal aux_zonotope_refusal(const ConZonotope &cz, const Zonotope &Z,
                                      "test one by one")};
     return std::nullopt;
 }
+
 
 // Points ------------------------------------------------------------------------------------------
 

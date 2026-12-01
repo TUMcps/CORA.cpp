@@ -43,6 +43,7 @@ int main(int argc, char **argv) {
     const double dt = 0.1;
     Rng rng(0);
 
+
     // System Dynamics -------------------------------------------------------------------------
 
     const NonlinearSysDT sys(
@@ -55,6 +56,7 @@ int main(int argc, char **argv) {
             return std::vector<Expr>{x[0], x[0] * x[1]};
         },
         2);
+
 
     // Test Suite ------------------------------------------------------------------------------
 
@@ -87,6 +89,7 @@ int main(int argc, char **argv) {
     }
     const Tensor y = Tensor::stack(samples, 1) + Tensor::like(x0, offset, {M, 1, 1, 2});
     const Trajectory suite(u, x0.reshape(Shape{M, 1, 1, 2}), y, {}, dt);
+
 
     // Conformance Synthesis -------------------------------------------------------------------
 

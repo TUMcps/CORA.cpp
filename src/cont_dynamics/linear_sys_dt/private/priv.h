@@ -28,7 +28,6 @@
 #include <vector>
 
 namespace cora {
-
 // Signals and Steps -------------------------------------------------------------------------------
 
 /// A signal of M runs over `length` time points of `dim` components (M, length, dim), from one
@@ -39,6 +38,7 @@ Tensor priv_signal(const Tensor &a, int64_t M, int64_t length, int64_t dim, cons
 int64_t priv_steps(const LinearSysDT &sys, double t_final, const char *op);
 /// The same for the sampling time dt.
 int64_t priv_steps(double dt, double t_final, const char *op);
+
 
 // The Data of Conformance -------------------------------------------------------------------------
 
@@ -93,6 +93,7 @@ ConformData priv_conform_data(const ConformSuite &s, const Tensor &C,
 /// The data of a linear system at the centers of its sets.
 ConformData priv_conform_data(const ConformSetup &s);
 
+
 // The Program -------------------------------------------------------------------------------------
 
 /// The solution of the program: feasibility, the cost (with the gradient of the optimal value on
@@ -130,6 +131,7 @@ struct ConformSolved {
 /// The program of one run; `gradient`: the cost carries the gradient of the optimal value.
 ConformSolved priv_conform_solve(const ConformData &data, const alg::ConformWhite &alg,
                                  const ConformRun &run, bool gradient);
+
 
 // The Results -------------------------------------------------------------------------------------
 

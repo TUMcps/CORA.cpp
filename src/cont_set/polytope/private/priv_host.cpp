@@ -96,6 +96,7 @@ Tensor priv_vector_tensor(const Tensor &like, const Row &values) {
     return Tensor::like(like, values, {int64_t(values.size())});
 }
 
+
 // Small linear algebra ----------------------------------------------------------------------------
 
 double priv_dot(const Row &a, const Row &b) {
@@ -134,6 +135,7 @@ std::optional<Row> priv_solve(Rows M, Row r, double pivot_tol) {
     }
     return x;
 }
+
 
 // Predicates --------------------------------------------------------------------------------------
 
@@ -174,6 +176,7 @@ bool priv_polytope_is_bounded(const Polytope &P) {
     }
     return priv_is_bounded(priv_host_h(P.constraints()));
 }
+
 
 // Vertices ----------------------------------------------------------------------------------------
 
@@ -219,6 +222,7 @@ Tensor priv_place(const Tensor &M, int64_t N, const std::vector<int64_t> &dims, 
     return Tensor::concat({M, zero}, axis).take(source, axis);
 }
 
+
 // Hull weights ------------------------------------------------------------------------------------
 
 Polytope::Constraints priv_half_scaled(const Polytope::Constraints &C, int64_t k, bool left) {
@@ -231,6 +235,7 @@ Polytope::Constraints priv_half_scaled(const Polytope::Constraints &C, int64_t k
     };
     return {rows(C.A, C.b), C.b * 0.5, rows(C.Ae, C.be), C.be * 0.5};
 }
+
 
 // A box -------------------------------------------------------------------------------------------
 

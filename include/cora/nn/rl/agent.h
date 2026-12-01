@@ -60,7 +60,6 @@
 #include <vector>
 
 namespace cora {
-
 // The records -------------------------------------------------------------------------------------
 
 /// CORA's learnHistory: per episode the mean losses of its updates (center and size of the actor

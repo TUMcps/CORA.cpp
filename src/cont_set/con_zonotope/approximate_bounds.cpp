@@ -60,6 +60,7 @@ constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
 
 using Bounds = ConZonotope::Bounds;
 
+
 // Fourier Motzkin ---------------------------------------------------------------------------------
 
 /// Bounds of the factors of {|x|_inf <= 1, A x <= b} (A (B, p, q), b (B, p, 1)) as columns
@@ -73,6 +74,7 @@ std::pair<Tensor, Tensor> aux_fourier_motzkin(const Tensor &A, const Tensor &b, 
                              max_iter, fm, numerics::kBoundTighter);
     return {bl.expand_dims(-1), bu.expand_dims(-1)};
 }
+
 
 // Linear programs ---------------------------------------------------------------------------------
 
@@ -133,6 +135,7 @@ Bounds aux_exact(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor
     return {lt - dr, ut + dr, Tensor::like(c, bl, {B, q, 1}), Tensor::like(c, bu, {B, q, 1})};
 }
 
+
 // The method --------------------------------------------------------------------------------------
 
 /// The bounds of one batch of sets by the method of the options.
@@ -148,6 +151,7 @@ Bounds aux_bound(const Tensor &c, const Tensor &G, const Tensor &dr, const Tenso
     const Tensor radius = dr + G.abs().matmul((bu - bl) * 0.5);
     return {center - radius, center + radius, bl, bu};
 }
+
 
 // Unions ------------------------------------------------------------------------------------------
 

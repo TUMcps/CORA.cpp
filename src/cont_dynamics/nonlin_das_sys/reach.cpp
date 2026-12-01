@@ -38,7 +38,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The checks --------------------------------------------------------------------------------------
 
 /// Whether M is a matrix of the shape (rows, columns).
@@ -191,6 +190,7 @@ DaeStep NonlinDASys::post(const DaeStep &step, const DaeReachProblem &problem,
     next.time_interval = next.time_interval.reduce(options.zonotope_order);
     return next;
 }
+
 
 // The reachable sets ------------------------------------------------------------------------------
 

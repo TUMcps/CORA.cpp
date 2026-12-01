@@ -68,6 +68,7 @@ HostConZonotope priv_host_con_zonotope(const ConZonotope &cz) {
             cz.factor_programs()};
 }
 
+
 // Ranges and supports -----------------------------------------------------------------------------
 
 std::optional<std::pair<double, double>> priv_range(const HostConZonotope &H,
@@ -87,6 +88,7 @@ std::optional<PrivSupport> priv_support(const HostConZonotope &H, const std::vec
         for (int64_t j = 0; j < H.m; ++j) point[i] += H.G[i * H.m + j] * best->x[j];
     return PrivSupport{aux_offset(H, d) + best->value, point};
 }
+
 
 // Emptiness and ranges ----------------------------------------------------------------------------
 

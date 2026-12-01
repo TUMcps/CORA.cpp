@@ -61,6 +61,7 @@ Tensor priv_flow_step(const Location &loc, const Tensor &x, const std::optional<
               "simulate: a location of a linear parametric system has no single flow");
 }
 
+
 // The Regions -------------------------------------------------------------------------------------
 
 bool priv_region_contains(const Region &R, const Tensor &x, double tol, const char *op) {

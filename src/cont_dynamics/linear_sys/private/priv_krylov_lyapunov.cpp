@@ -174,6 +174,7 @@ LyapunovCertificate priv_lyapunov_certificate(const SparseMatrix &A, const std::
     return c;
 }
 
+
 // The weight of a matrix --------------------------------------------------------------------------
 
 const LyapunovCertificate &HostMatVec::lyapunov() const {
@@ -209,6 +210,7 @@ const LyapunovCertificate &HostMatVec::lyapunov() const {
     slot.formed = true;
     return slot.certificate;
 }
+
 
 // The restarted error -----------------------------------------------------------------------------
 

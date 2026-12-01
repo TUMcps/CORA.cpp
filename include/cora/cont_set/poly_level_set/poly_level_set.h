@@ -54,6 +54,7 @@ class PolyLevelSet {
     int64_t num_monomials() const noexcept { return int64_t(R_.size()); }
     int64_t num_vars() const noexcept { return p_; }
 
+
     // Conversions ---------------------------------------------------------------------------------
 
     /// The polynomial A mu_R(x) - b as a polynomial zonotope of the m rows over the factors ids:
@@ -65,6 +66,7 @@ class PolyLevelSet {
 
     /// Whether the points x (N, p) are in the box and meet every row within tol (LevelSet's test).
     bool contains(const Tensor &x, Tol tol = std::nullopt) const;
+
 
     // Operations ----------------------------------------------------------------------------------
 

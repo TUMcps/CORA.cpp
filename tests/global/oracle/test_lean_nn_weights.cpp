@@ -90,6 +90,7 @@ void aux_check_point(const std::string &what, const Tensor &mine, const lean::In
     oracle::check(what + " sup", mine.reshape(hi.shape()), hi);
 }
 
+
 // The random networks -----------------------------------------------------------------------------
 
 /// generateRandom: CORA.cpp's network of the options against the oracle's on the same units.
