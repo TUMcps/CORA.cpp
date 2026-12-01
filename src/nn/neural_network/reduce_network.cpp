@@ -333,6 +333,91 @@ void aux_check_positive(const Box &box) {
                                                     "positive for input compression."));
 }
 
+/// Raises if the input compression is on (and the rates reduce) and the input is not positive.
+void aux_check_compression(const Zonotope &X, const ReduceOptions &options,
+                           const std::vector<double> &rate) {
+    if (!options.input_compression) return;
+    if (!rate.empty() && *std::min_element(rate.begin(), rate.end()) == 1.0) return;
+    aux_check_positive(aux_box(X));
+}
+
+// The steps ---------------------------------------------------------------------------------------
+
+/// The chain of dense layers of a network in normal form.
+Chain aux_chain(const NeuralNetwork &normal) {
+    Chain c;
+    for (std::size_t k = 0; k < normal.layers().size(); ++k) {
+        const Layer &L = normal.layers()[k];
+        c.W.push_back(L.plan ? L.dense() : L.W);
+        c.b.push_back(L.b);
+        c.act.push_back(normal.activations()[k]);
+    }
+    c.dc.assign(c.size(), Tensor());
+    c.dr.assign(c.size(), Tensor());
+    c.merged.assign(c.size(), Tensor());
+    return c;
+}
+
+/// The set after the input compression, which is a layer of the chain: the identity reduced by a
+/// ReLU's buckets, then its map back (and a ReLU); the tolerance and the rate get its entry.
+Zonotope aux_compress_input(Chain &c, const Zonotope &S0, const ReduceOptions &plain,
+                            std::vector<double> &tol, std::vector<double> &rate) {
+    Zonotope S = S0;
+    Chain comp = aux_compression_chain(S.center(), S.dim());
+    aux_reduce(comp, S, plain, {tol[0], tol[0]},
+               rate.empty() ? std::vector<double>() : std::vector<double>{rate[0], rate[0]});
+    // the set at the kept coordinates, and the layer that maps them back (then a ReLU)
+    S = aux_affine_set(comp, 0, S);
+    c.W.insert(c.W.begin(), comp.W[1]);
+    c.b.insert(c.b.begin(), comp.b[1]);
+    c.dc.insert(c.dc.begin(), comp.dc[1]);
+    c.dr.insert(c.dr.begin(), comp.dr[1]);
+    c.act.insert(c.act.begin(), Activation::relu);
+    c.merged.insert(c.merged.begin(), Tensor());
+    tol.insert(tol.begin(), tol[0]);
+    if (!rate.empty()) rate.insert(rate.begin(), rate[0]);
+    return S;
+}
+
+/// The output set of the reduced chain and the neurons per layer before the reduction (including
+/// the input compression); a rate of 1 asks for no reduction: the set goes through the chain as it
+/// is.
+std::pair<Zonotope, std::vector<int64_t>> aux_reduce_chain(Chain &c, const Zonotope &X,
+                                                           const ReduceOptions &options,
+                                                           std::vector<double> &tol,
+                                                           std::vector<double> &rate) {
+    ReduceOptions plain = options;
+    plain.input_compression = false;
+    std::vector<int64_t> before = aux_counts(c);
+    if (!rate.empty() && *std::min_element(rate.begin(), rate.end()) == 1.0)
+        return {aux_forward(c, X), before};
+    Zonotope S = X;
+    if (options.input_compression) {
+        S = aux_compress_input(c, S, plain, tol, rate);
+        before = aux_counts(c);
+    }
+    return {aux_reduce(c, S, plain, tol, rate), before};
+}
+
+/// The network of the reduced layers, with the rate of neurons that stay: the target, or the ratio
+/// of the counts.
+ReducedNetwork aux_reduced_network(const Chain &c, const std::vector<double> &rate,
+                                   const std::vector<int64_t> &before, const Zonotope &S) {
+    std::vector<NeuralNetwork::Layer> layers;
+    layers.reserve(c.size());
+    for (std::size_t k = 0; k < c.size(); ++k)
+        layers.push_back(NeuralNetwork::Layer{c.W[k], c.b[k]});
+    ReducedNetwork out{NeuralNetwork(layers, c.act), c.dc, c.dr, c.merged, {}, S};
+    if (!rate.empty()) {
+        out.reduction_rate = rate;
+        return out;
+    }
+    const std::vector<int64_t> after = aux_counts(c);
+    for (std::size_t i = 0; i < after.size(); ++i)
+        out.reduction_rate.push_back(double(after[i]) / double(before[i]));
+    return out;
+}
+
 } // namespace
 
 
@@ -344,75 +429,25 @@ ReducedNetwork NeuralNetwork::compute_reduced_network(const Zonotope &X,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(X, input_dim(), options.min_searches);
 
-    // the normal form as a chain of dense layers
+    // 1. the normal form as a chain of dense layers
     const NeuralNetwork normal = normal_form();
-    if (checks.on()) aux_check_activations(normal.activations_);
+    if (checks.on()) aux_check_activations(normal.activations());
+    Chain c = aux_chain(normal);
 
-    Chain c;
-    for (std::size_t k = 0; k < normal.layers_.size(); ++k) {
-        const Layer &L = normal.layers_[k];
-        const Activation a = normal.activations_[k];
-        c.W.push_back(L.plan ? L.dense() : L.W);
-        c.b.push_back(L.b);
-        c.act.push_back(a);
-    }
-    c.dc.assign(c.size(), Tensor());
-    c.dr.assign(c.size(), Tensor());
-    c.merged.assign(c.size(), Tensor());
-    // the tolerance and the rate: one value for all layers or one per layer
+    // 2. the tolerance and the rate: one value for all layers or one per layer
     if (checks.on()) aux_check_rates(options.bucket_tol, options.reduction_rate, c.size());
-
     std::vector<double> tol = aux_per_layer(
         options.bucket_tol.empty() ? std::vector<double>{kBucketWidth} : options.bucket_tol,
         c.size());
     std::vector<double> rate = aux_per_layer(options.reduction_rate, c.size());
     if (options.reduction_rate.empty()) rate.clear();
-    // a rate of 1 asks for no reduction: the set goes through the normal form as it is
-    Zonotope S = X;
-    ReduceOptions plain = options;
-    plain.input_compression = false;
-    std::vector<int64_t> before = aux_counts(c);
-    if (!rate.empty() && *std::min_element(rate.begin(), rate.end()) == 1.0) {
-        S = aux_forward(c, S);
-    } else {
-        if (options.input_compression) {
-            // the input must be positive; the identity reduced by a ReLU's buckets, then its map
-            const Box box = aux_box(S);
-            if (checks.on()) aux_check_positive(box);
 
-            Chain comp = aux_compression_chain(S.center(), S.dim());
-            aux_reduce(comp, S, plain, {tol[0], tol[0]},
-                       rate.empty() ? std::vector<double>()
-                                    : std::vector<double>{rate[0], rate[0]});
-            // the set at the kept coordinates, and the layer that maps them back (then a ReLU)
-            S = aux_affine_set(comp, 0, S);
-            c.W.insert(c.W.begin(), comp.W[1]);
-            c.b.insert(c.b.begin(), comp.b[1]);
-            c.dc.insert(c.dc.begin(), comp.dc[1]);
-            c.dr.insert(c.dr.begin(), comp.dr[1]);
-            c.act.insert(c.act.begin(), Activation::relu);
-            c.merged.insert(c.merged.begin(), Tensor());
-            tol.insert(tol.begin(), tol[0]);
-            if (!rate.empty()) rate.insert(rate.begin(), rate[0]);
-            before = aux_counts(c);
-        }
-        S = aux_reduce(c, S, plain, tol, rate);
-    }
+    // 3. the reduction of the chain (a rate of 1: none); the compressed input must be positive
+    if (checks.on()) aux_check_compression(X, options, rate);
+    const auto [S, before] = aux_reduce_chain(c, X, options, tol, rate);
 
-    // the network of the reduced layers
-    std::vector<Layer> layers;
-    layers.reserve(c.size());
-    for (std::size_t k = 0; k < c.size(); ++k) layers.push_back(Layer{c.W[k], c.b[k]});
-    ReducedNetwork out{NeuralNetwork(layers, c.act), c.dc, c.dr, c.merged, {}, S};
-    // the rate of neurons that stay: the target, or the ratio of the counts
-    if (!rate.empty()) {
-        out.reduction_rate = rate;
-    } else {
-        const std::vector<int64_t> after = aux_counts(c);
-        for (std::size_t i = 0; i < after.size(); ++i)
-            out.reduction_rate.push_back(double(after[i]) / double(before[i]));
-    }
-    return out;
+    // 4. the network of the reduced layers
+    return aux_reduced_network(c, rate, before, S);
 }
 
 } // namespace cora

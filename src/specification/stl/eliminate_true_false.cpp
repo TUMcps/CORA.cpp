@@ -21,9 +21,97 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/global/error.h"
 #include "cora/specification/stl.h"
 
 namespace cora {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// The rules ---------------------------------------------------------------------------------------
+
+/// Whether the formula is the constant of the kind.
+bool aux_is(const Stl &p, StlKind k) { return p.kind() == k; }
+
+/// phi and psi: false if either is false, the other if one is true.
+Stl aux_and(const Stl &f) {
+    const Stl l = f.lhs().eliminate_true_false(), r = f.rhs().eliminate_true_false();
+    if (aux_is(l, StlKind::false_) || aux_is(r, StlKind::false_)) return Stl(false);
+    if (aux_is(l, StlKind::true_)) return r;
+    return aux_is(r, StlKind::true_) ? l : l.and_(r);
+}
+
+/// phi or psi: true if either is true, the other if one is false.
+Stl aux_or(const Stl &f) {
+    const Stl l = f.lhs().eliminate_true_false(), r = f.rhs().eliminate_true_false();
+    if (aux_is(l, StlKind::true_) || aux_is(r, StlKind::true_)) return Stl(true);
+    if (aux_is(l, StlKind::false_)) return r;
+    return aux_is(r, StlKind::false_) ? l : l.or_(r);
+}
+
+/// not phi: the negated constant for a constant.
+Stl aux_not(const Stl &f) {
+    const Stl in = f.lhs().eliminate_true_false();
+    if (aux_is(in, StlKind::false_) || aux_is(in, StlKind::true_))
+        return Stl(aux_is(in, StlKind::false_));
+    return in.not_();
+}
+
+/// next, finally and globally: a constant operand decides.
+Stl aux_temporal(const Stl &f) {
+    const Stl in = f.lhs().eliminate_true_false();
+    if (aux_is(in, StlKind::false_) || aux_is(in, StlKind::true_)) return in;
+    if (f.kind() == StlKind::next) return in.next(f.from());
+    return f.kind() == StlKind::finally ? in.finally(f.interval()) : in.globally(f.interval());
+}
+
+/// phi until psi.
+Stl aux_until(const Stl &f) {
+    const Stl l = f.lhs().eliminate_true_false(), r = f.rhs().eliminate_true_false();
+    if (aux_is(l, StlKind::true_)) return r.finally(f.interval());
+    // CORA rewrites phi U true to true; CORALean keeps the node (see docs/cora-differences.md)
+    if (aux_is(r, StlKind::true_)) return l.until(r, f.interval());
+    return aux_is(r, StlKind::false_) ? Stl(false) : l.until(r, f.interval());
+}
+
+/// phi release psi.
+Stl aux_release(const Stl &f) {
+    const Stl l = f.lhs().eliminate_true_false(), r = f.rhs().eliminate_true_false();
+    if (aux_is(l, StlKind::false_)) return r.globally(f.interval());
+    if (aux_is(r, StlKind::true_) || aux_is(l, StlKind::true_)) return Stl(true);
+    return l.release(r, f.interval());
+}
+
+/// The rule of the formula's operator; a constant or a comparison stays.
+Stl aux_eliminate(const Stl &f) {
+    // the operator decides which rule applies
+    switch (f.kind()) {
+    case StlKind::and_:
+        return aux_and(f);
+    case StlKind::or_:
+        return aux_or(f);
+    case StlKind::not_:
+        return aux_not(f);
+    // the temporal operators of one operand
+    case StlKind::next:
+    case StlKind::finally:
+    case StlKind::globally:
+        return aux_temporal(f);
+    case StlKind::until:
+        return aux_until(f);
+    case StlKind::release:
+        return aux_release(f);
+    case StlKind::true_:
+    case StlKind::false_:
+    case StlKind::comparison:
+        return f;
+    }
+    CORA_FAIL(Error::report_to_dev, "eliminate_true_false: unknown formula kind");
+}
+
+} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
@@ -32,55 +120,11 @@ Stl Stl::eliminate_true_false() const {
     // check inputs
     InputChecks checks;
 
-    // an identified sub-formula stays as it is
+    // 1. an identified sub-formula stays as it is
     if (id() != 0) return *this;
-    const auto is = [](const Stl &p, StlKind k) { return p.kind() == k; };
-    switch (kind()) {
-    case StlKind::and_: {
-        const Stl l = lhs().eliminate_true_false(), r = rhs().eliminate_true_false();
-        if (is(l, StlKind::false_) || is(r, StlKind::false_)) return Stl(false);
-        if (is(l, StlKind::true_)) return r;
-        return is(r, StlKind::true_) ? l : l.and_(r);
-    }
-    case StlKind::or_: {
-        const Stl l = lhs().eliminate_true_false(), r = rhs().eliminate_true_false();
-        if (is(l, StlKind::true_) || is(r, StlKind::true_)) return Stl(true);
-        if (is(l, StlKind::false_)) return r;
-        return is(r, StlKind::false_) ? l : l.or_(r);
-    }
-    case StlKind::not_: {
-        const Stl in = lhs().eliminate_true_false();
-        if (is(in, StlKind::false_) || is(in, StlKind::true_)) return Stl(is(in, StlKind::false_));
-        return in.not_();
-    }
-    // a constant operand decides next, finally and globally
-    case StlKind::next:
-    case StlKind::finally:
-    case StlKind::globally: {
-        const Stl in = lhs().eliminate_true_false();
-        if (is(in, StlKind::false_) || is(in, StlKind::true_)) return in;
-        if (kind() == StlKind::next) return in.next(from());
-        return kind() == StlKind::finally ? in.finally(interval()) : in.globally(interval());
-    }
-    case StlKind::until: {
-        const Stl l = lhs().eliminate_true_false(), r = rhs().eliminate_true_false();
-        if (is(l, StlKind::true_)) return r.finally(interval());
-        // CORA rewrites phi U true to true; CORALean keeps the node (see docs/cora-differences.md)
-        if (is(r, StlKind::true_)) return l.until(r, interval());
-        return is(r, StlKind::false_) ? Stl(false) : l.until(r, interval());
-    }
-    case StlKind::release: {
-        const Stl l = lhs().eliminate_true_false(), r = rhs().eliminate_true_false();
-        if (is(l, StlKind::false_)) return r.globally(interval());
-        if (is(r, StlKind::true_) || is(l, StlKind::true_)) return Stl(true);
-        return l.release(r, interval());
-    }
-    case StlKind::true_:
-    case StlKind::false_:
-    case StlKind::comparison:
-        return *this;
-    }
-    CORA_FAIL(Error::report_to_dev, "eliminate_true_false: unknown formula kind");
+
+    // 2. the rule of the operator: a constant operand decides
+    return aux_eliminate(*this);
 }
 
 } // namespace cora

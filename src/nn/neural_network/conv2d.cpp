@@ -254,6 +254,111 @@ void aux_check_windows(const std::vector<int64_t> &index, int64_t m, int64_t inp
                       std::string("Layer::gather_windows: an index is out of range"));
 }
 
+// The steps of the plans -------------------------------------------------------------------------
+
+/// The sizes and counts of the plan of a convolution of the input (channels, height, width) by the
+/// kernel (out channels, in channels per group, height, width).
+void aux_conv_counts(NeuralNetwork::LinearPlan &plan, const std::vector<int64_t> &k,
+                     const std::vector<int64_t> &input, const NeuralNetwork::Conv2d &spec) {
+    const int64_t cin = input[0], H = input[1], Wd = input[2], cout = k[0], kh = k[2], kw = k[3];
+    const auto [sh, sw] = spec.stride;
+    const auto [dh, dw] = spec.dilation;
+    const int64_t Ho = (H + spec.pads[0] + spec.pads[2] - dh * (kh - 1) - 1) / sh + 1;
+    const int64_t Wo = (Wd + spec.pads[1] + spec.pads[3] - dw * (kw - 1) - 1) / sw + 1;
+    plan.conv = true;
+    plan.cin = cin;
+    plan.cout = cout;
+    plan.pixels_in = H * Wd;
+    plan.pixels_out = Ho * Wo;
+    plan.offsets = kh * kw;
+    plan.in = cin * H * Wd;
+    plan.out = cout * Ho * Wo;
+    plan.size = {H, Wd};
+    plan.size_out = {Ho, Wo};
+}
+
+/// The patch and fold lists of the tensors' convolution (derived.cpp), its kernel and spec, and the
+/// largest mass of the kernel per output and per input channel.
+void aux_conv_lists(NeuralNetwork::LinearPlan &plan, const Tensor &kernel,
+                    const NeuralNetwork::Conv2d &spec) {
+    const std::vector<int64_t> k = kernel.shape();
+    plan.spec = {spec.stride, spec.dilation, spec.pads, spec.groups};
+    derived::ConvLists lists =
+        derived::conv_lists(plan.size[0], plan.size[1], k[2], k[3], plan.spec);
+    plan.patch = std::move(lists.patch);
+    plan.col2im = std::move(lists.col2im);
+    plan.fold = lists.fold;
+    plan.kernel = kernel;
+    plan.abs_kernel = kernel.abs();
+    const int64_t per = (plan.cin / spec.groups) * k[2] * k[3];
+    plan.mass_out = plan.abs_kernel.reshape({plan.cout, per}).sum(1).max().item();
+    plan.mass_in =
+        plan.abs_kernel.sum(0).reshape({plan.cin / spec.groups, k[2] * k[3]}).sum(1).max().item();
+}
+
+/// The kernel as (cin offsets, cout), zero between groups, and transposed as (cout offsets, cin),
+/// on the kernel's backend, and their absolute values.
+void aux_kernel_matrices(NeuralNetwork::LinearPlan &plan, const Tensor &kernel, int64_t groups) {
+    const std::vector<double> kv = kernel.data();
+    const int64_t cin = plan.cin, cout = plan.cout, KK = plan.offsets;
+    const int64_t cg = cin / groups, og = cout / groups;
+    std::vector<double> M(std::size_t(cin * KK * cout), 0.0);
+    for (int64_t o = 0; o < cout; ++o)
+        for (int64_t j = 0; j < cg; ++j)
+            for (int64_t kk = 0; kk < KK; ++kk) {
+                const int64_t ci = (o / og) * cg + j;
+                const double v = kv[std::size_t((o * cg + j) * KK + kk)];
+                M[std::size_t((ci * KK + kk) * cout + o)] = v;
+            }
+    plan.K = Tensor::like(kernel, M, {cin * KK, cout});
+    plan.KT = plan.K.matrix_transpose();
+    plan.abs_k = plan.K.abs();
+    plan.abs_kt = plan.KT.abs();
+}
+
+/// The counts of the plan of all windows of a convolution side by side: one window's sizes.
+void aux_window_counts(NeuralNetwork::LinearPlan &plan, const NeuralNetwork::LinearPlan &c,
+                       int64_t B, int64_t m_out, int64_t m_in) {
+    plan.conv = true;
+    plan.windows = B;
+    plan.cin = c.cin;
+    plan.cout = c.cout;
+    plan.offsets = c.offsets;
+    plan.pixels_in = B * m_in;
+    plan.pixels_out = B * m_out;
+    plan.in = c.cin * m_in;
+    plan.out = c.cout * m_out;
+}
+
+/// Each window's patch entries: the slot of the input pixel in its window (none: zero); the
+/// transpose folds the patches back onto each window's input pixels.
+void aux_window_patches(NeuralNetwork::LinearPlan &plan, const NeuralNetwork::LinearPlan &c,
+                        const std::vector<int64_t> &out_pixels, int64_t m_out,
+                        const std::vector<int64_t> &in_pixels, int64_t m_in) {
+    const int64_t B = plan.windows, KK = c.offsets;
+    const int64_t P = plan.pixels_out, HW = plan.pixels_in;
+    plan.patch.assign(std::size_t(P * KK), HW);
+    std::vector<std::vector<int64_t>> entries(static_cast<std::size_t>(HW));
+    for (int64_t w = 0; w < B; ++w) {
+        const auto first = in_pixels.begin() + std::ptrdiff_t(w * m_in);
+        for (int64_t s = 0; s < m_out; ++s) {
+            const int64_t o = out_pixels[std::size_t(w * m_out + s)];
+            for (int64_t kk = 0; o >= 0 && kk < KK; ++kk) {
+                const int64_t i = c.patch[std::size_t(kk * c.pixels_out + o)];
+                if (i >= c.pixels_in) continue;
+                // the window's input pixels are sorted (after them: -1)
+                const auto end = std::find(first, first + std::ptrdiff_t(m_in), int64_t(-1));
+                const auto at = std::lower_bound(first, end, i);
+                if (at == end || *at != i) continue;
+                const int64_t slot = w * m_in + int64_t(at - first), e = kk * P + w * m_out + s;
+                plan.patch[std::size_t(e)] = slot;
+                entries[std::size_t(slot)].push_back(e);
+            }
+        }
+    }
+    aux_fold(plan, entries);
+}
+
 } // namespace
 
 
@@ -267,63 +372,21 @@ NeuralNetwork::Layer NeuralNetwork::Layer::conv2d(const Tensor &kernel, const Te
     // check inputs
     InputChecks checks;
 
+    // 1. the sizes and counts of the plan
     const std::vector<int64_t> k = kernel.shape();
-
     if (checks.on()) aux_check_inputs(k, input, spec);
-
-    // the sizes of the input and the output
     auto plan = std::make_shared<LinearPlan>();
-    const int64_t cin = input[0], H = input[1], Wd = input[2], cout = k[0], kh = k[2], kw = k[3];
-    const auto [sh, sw] = spec.stride;
-    const auto [dh, dw] = spec.dilation;
-    const int64_t Ho = (H + spec.pads[0] + spec.pads[2] - dh * (kh - 1) - 1) / sh + 1;
-    const int64_t Wo = (Wd + spec.pads[1] + spec.pads[3] - dw * (kw - 1) - 1) / sw + 1;
+    aux_conv_counts(*plan, k, input, spec);
+    if (checks.on()) aux_check_late(plan->size_out[0], plan->size_out[1]);
 
-    if (checks.on()) aux_check_late(Ho, Wo);
+    // 2. the patch and fold lists of the convolution, its kernel and masses
+    aux_conv_lists(*plan, kernel, spec);
 
-    // the plan's counts
-    plan->conv = true;
-    plan->cin = cin;
-    plan->cout = cout;
-    plan->pixels_in = H * Wd;
-    plan->pixels_out = Ho * Wo;
-    plan->offsets = kh * kw;
-    plan->in = cin * H * Wd;
-    plan->out = cout * Ho * Wo;
-    const int64_t KK = plan->offsets;
-    // the patch and fold lists of the tensors' convolution (derived.cpp), its kernel and spec
-    plan->spec = {spec.stride, spec.dilation, spec.pads, spec.groups};
-    derived::ConvLists lists = derived::conv_lists(H, Wd, kh, kw, plan->spec);
-    plan->patch = std::move(lists.patch);
-    plan->col2im = std::move(lists.col2im);
-    plan->fold = lists.fold;
-    plan->kernel = kernel;
-    plan->abs_kernel = kernel.abs();
-    plan->size = {H, Wd};
-    plan->size_out = {Ho, Wo};
-    const int64_t per = (cin / spec.groups) * kh * kw;
-    plan->mass_out = plan->abs_kernel.reshape({cout, per}).sum(1).max().item();
-    plan->mass_in =
-        plan->abs_kernel.sum(0).reshape({cin / spec.groups, kh * kw}).sum(1).max().item();
-    // the kernel as (cin offsets, cout), zero between groups, and transposed as (cout offsets, cin)
-    const std::vector<double> kv = kernel.data();
-    const int64_t cg = cin / spec.groups, og = cout / spec.groups;
-    std::vector<double> M(std::size_t(cin * KK * cout), 0.0);
-    for (int64_t o = 0; o < cout; ++o)
-        for (int64_t j = 0; j < cg; ++j)
-            for (int64_t kk = 0; kk < KK; ++kk) {
-                const int64_t ci = (o / og) * cg + j;
-                const double v = kv[std::size_t((o * cg + j) * KK + kk)];
-                M[std::size_t((ci * KK + kk) * cout + o)] = v;
-            }
-    // the matrices on the kernel's backend, and their absolute values
-    plan->K = Tensor::like(kernel, M, {cin * KK, cout});
-    plan->KT = plan->K.matrix_transpose();
-    plan->abs_k = plan->K.abs();
-    plan->abs_kt = plan->KT.abs();
-
+    // 3. the kernel as matrices, zero between groups, and their absolute values
+    aux_kernel_matrices(*plan, kernel, spec.groups);
     if (checks.on()) aux_check_late(check_bias, bias, plan);
 
+    // 4. the layer of the plan
     Layer layer{Tensor(), bias};
     layer.plan = plan;
     return layer;
@@ -429,47 +492,19 @@ NeuralNetwork::Layer NeuralNetwork::Layer::conv_windows(const Layer &conv,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(conv, m_out, m_in, out_pixels, in_pixels);
 
-    // the plan of all windows side by side: one window's sizes, the lists of all
-    const LinearPlan &c = *conv.plan;
-    const int64_t B = int64_t(out_pixels.size()) / m_out, KK = c.offsets;
+    // 1. the plan of all windows side by side: one window's sizes, the lists of all
+    const NeuralNetwork::LinearPlan &c = *conv.plan;
     auto plan = std::make_shared<LinearPlan>();
-    plan->conv = true;
-    plan->windows = B;
-    plan->cin = c.cin;
-    plan->cout = c.cout;
-    plan->offsets = KK;
-    plan->pixels_in = B * m_in;
-    plan->pixels_out = B * m_out;
-    plan->in = c.cin * m_in;
-    plan->out = c.cout * m_out;
-    // each window's patch entries: the slot of the input pixel in its window (none: zero)
-    const int64_t P = plan->pixels_out, HW = plan->pixels_in;
-    plan->patch.assign(std::size_t(P * KK), HW);
-    std::vector<std::vector<int64_t>> entries(static_cast<std::size_t>(HW));
-    for (int64_t w = 0; w < B; ++w) {
-        const auto first = in_pixels.begin() + std::ptrdiff_t(w * m_in);
-        for (int64_t s = 0; s < m_out; ++s) {
-            const int64_t o = out_pixels[std::size_t(w * m_out + s)];
-            for (int64_t kk = 0; o >= 0 && kk < KK; ++kk) {
-                const int64_t i = c.patch[std::size_t(kk * c.pixels_out + o)];
-                if (i >= c.pixels_in) continue;
-                // the window's input pixels are sorted (after them: -1)
-                const auto end = std::find(first, first + std::ptrdiff_t(m_in), int64_t(-1));
-                const auto at = std::lower_bound(first, end, i);
-                if (at == end || *at != i) continue;
-                const int64_t slot = w * m_in + int64_t(at - first), e = kk * P + w * m_out + s;
-                plan->patch[std::size_t(e)] = slot;
-                entries[std::size_t(slot)].push_back(e);
-            }
-        }
-    }
-    // the transpose folds the patches back onto each window's input pixels
-    aux_fold(*plan, entries);
-    // the convolution's own kernel matrices
+    aux_window_counts(*plan, c, int64_t(out_pixels.size()) / m_out, m_out, m_in);
+    aux_window_patches(*plan, c, out_pixels, m_out, in_pixels, m_in);
+
+    // 2. the convolution's own kernel matrices
     plan->K = c.K;
     plan->KT = c.KT;
     plan->abs_k = c.abs_k;
     plan->abs_kt = c.abs_kt;
+
+    // 3. the layer of the plan
     Layer layer{Tensor(), c.K.zeros_like({plan->out})};
     layer.plan = plan;
     return layer;

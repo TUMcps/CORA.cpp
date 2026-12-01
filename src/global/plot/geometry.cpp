@@ -27,6 +27,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <optional>
 
 namespace cora {
 
@@ -137,6 +138,101 @@ std::vector<Point3> aux_merge(const std::vector<Point3> &p, const std::vector<Tr
     return aux_planar_hull(pts, p[first.a], first.n, e1, eps);
 }
 
+// The steps of the hull ---------------------------------------------------------------------------
+
+using Faces = std::vector<std::vector<Point3>>;
+
+// The tolerance of the hull: a share of the largest extent of the points.
+double aux_hull_tolerance(const std::vector<Point3> &p) {
+    Point3 lo = p[0], hi = p[0];
+    for (const Point3 &v : p)
+        for (int k = 0; k < 3; ++k) {
+            lo[k] = std::min(lo[k], v[k]);
+            hi[k] = std::max(hi[k], v[k]);
+        }
+    return numerics::kHullExtent *
+           std::max({hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], numerics::kTiny});
+}
+
+// The tetrahedron the hull grows from: four point indices and a point inside.
+struct Simplex {
+    std::size_t i0 = 0, i1 = 0, i2 = 0, i3 = 0;
+    Point3 inside{};
+};
+
+// A tetrahedron of the points (a point, a segment or a planar set is its own hull).
+std::optional<Faces> aux_simplex(const std::vector<Point3> &p, double eps, Simplex &s) {
+    const std::size_t i0 = 0;
+    const auto [i1, d1] =
+        aux_farthest(p.size(), [&](std::size_t i) { return norm(sub(p[i], p[i0])); });
+    if (d1 <= eps) return Faces{{p[i0]}};
+    const Point3 u = scale(sub(p[i1], p[i0]), 1 / d1);
+    const auto [i2, d2] =
+        aux_farthest(p.size(), [&](std::size_t i) { return norm(cross(u, sub(p[i], p[i0]))); });
+    if (d2 <= eps) { // a segment: the ends along u
+        const auto lowest =
+            aux_farthest(p.size(), [&](std::size_t i) { return -dot(u, sub(p[i], p[i0])); });
+        const auto highest =
+            aux_farthest(p.size(), [&](std::size_t i) { return dot(u, sub(p[i], p[i0])); });
+        return Faces{{p[lowest.first], p[highest.first]}};
+    }
+    Point3 n = cross(u, sub(p[i2], p[i0]));
+    n = scale(n, 1 / norm(n));
+    const auto [i3, d3] =
+        aux_farthest(p.size(), [&](std::size_t i) { return std::abs(dot(n, sub(p[i], p[i0]))); });
+    if (d3 <= eps) return Faces{aux_planar_hull(p, p[i0], n, u, eps)};
+    s = {i0, i1, i2, i3, scale(add(add(p[i0], p[i1]), add(p[i2], p[i3])), 0.25)};
+    return std::nullopt;
+}
+
+// The triangles of the hull: a point above faces replaces them by the cone to the horizon.
+std::vector<Triangle> aux_grow(const std::vector<Point3> &p, const Simplex &s, double eps) {
+    const auto [i0, i1, i2, i3, inside] = s;
+    // the simplex first, then each other point
+    std::vector<Triangle> tris = {
+        aux_triangle(p, i0, i1, i2, inside), aux_triangle(p, i0, i1, i3, inside),
+        aux_triangle(p, i0, i2, i3, inside), aux_triangle(p, i1, i2, i3, inside)};
+    for (std::size_t k = 0; k < p.size(); ++k) {
+        if (k == i0 || k == i1 || k == i2 || k == i3) continue;
+        std::vector<std::size_t> visible;
+        for (std::size_t t = 0; t < tris.size(); ++t)
+            if (tris[t].alive && dot(tris[t].n, p[k]) - tris[t].d > eps) visible.push_back(t);
+        // a point is visible if it lies above a face
+        if (visible.empty()) continue;
+        // the edges of the visible part whose neighbor across is not visible form the horizon
+        std::vector<std::pair<std::size_t, std::size_t>> edges;
+        for (std::size_t t : visible)
+            for (const auto &e :
+                 {std::make_pair(tris[t].a, tris[t].b), std::make_pair(tris[t].b, tris[t].c),
+                  std::make_pair(tris[t].c, tris[t].a)})
+                edges.push_back(e);
+        for (std::size_t t : visible) tris[t].alive = false;
+        for (const auto &[a, b] : edges) {
+            const bool twin =
+                std::find(edges.begin(), edges.end(), std::make_pair(b, a)) != edges.end();
+            if (!twin) tris.push_back(aux_triangle(p, a, b, k, inside));
+        }
+    }
+    return tris;
+}
+
+// The triangles of one plane are merged into one face.
+Faces aux_faces(const std::vector<Point3> &p, const std::vector<Triangle> &tris, double eps) {
+    Faces faces;
+    std::vector<bool> done(tris.size(), false);
+    for (std::size_t t = 0; t < tris.size(); ++t) {
+        if (!tris[t].alive || done[t]) continue;
+        std::vector<std::size_t> group = {t};
+        for (std::size_t s = t + 1; s < tris.size(); ++s)
+            if (tris[s].alive && !done[s] && dot(tris[t].n, tris[s].n) > 1 - numerics::kCoplanar &&
+                std::abs(tris[t].d - tris[s].d) <= 10 * eps)
+                group.push_back(s);
+        for (std::size_t s : group) done[s] = true;
+        faces.push_back(aux_merge(p, tris, group, eps));
+    }
+    return faces;
+}
+
 } // namespace
 
 
@@ -175,74 +271,16 @@ Outline thin_polygon(const Outline &polygon, Point resolution, bool closed) {
 // Hull --------------------------------------------------------------------------------------------
 
 std::vector<std::vector<Point3>> hull_faces(const std::vector<Point3> &p) {
+    // 1. no points, no faces; the tolerance is a share of the extent
     if (p.empty()) return {};
-    Point3 lo = p[0], hi = p[0];
-    for (const Point3 &v : p)
-        for (int k = 0; k < 3; ++k) {
-            lo[k] = std::min(lo[k], v[k]);
-            hi[k] = std::max(hi[k], v[k]);
-        }
-    const double eps = numerics::kHullExtent *
-                       std::max({hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], numerics::kTiny});
-    // The first point, the farthest from it, from their line, from their plane: a tetrahedron.
-    const std::size_t i0 = 0;
-    const auto [i1, d1] =
-        aux_farthest(p.size(), [&](std::size_t i) { return norm(sub(p[i], p[i0])); });
-    if (d1 <= eps) return {{p[i0]}};
-    const Point3 u = scale(sub(p[i1], p[i0]), 1 / d1);
-    const auto [i2, d2] =
-        aux_farthest(p.size(), [&](std::size_t i) { return norm(cross(u, sub(p[i], p[i0]))); });
-    if (d2 <= eps) { // a segment: the ends along u
-        const auto lowest =
-            aux_farthest(p.size(), [&](std::size_t i) { return -dot(u, sub(p[i], p[i0])); });
-        const auto highest =
-            aux_farthest(p.size(), [&](std::size_t i) { return dot(u, sub(p[i], p[i0])); });
-        return {{p[lowest.first], p[highest.first]}};
-    }
-    Point3 n = cross(u, sub(p[i2], p[i0]));
-    n = scale(n, 1 / norm(n));
-    const auto [i3, d3] =
-        aux_farthest(p.size(), [&](std::size_t i) { return std::abs(dot(n, sub(p[i], p[i0]))); });
-    if (d3 <= eps) return {aux_planar_hull(p, p[i0], n, u, eps)};
-    const Point3 inside = scale(add(add(p[i0], p[i1]), add(p[i2], p[i3])), 0.25);
-    std::vector<Triangle> tris = {
-        aux_triangle(p, i0, i1, i2, inside), aux_triangle(p, i0, i1, i3, inside),
-        aux_triangle(p, i0, i2, i3, inside), aux_triangle(p, i1, i2, i3, inside)};
-    for (std::size_t k = 0; k < p.size(); ++k) {
-        if (k == i0 || k == i1 || k == i2 || k == i3) continue;
-        std::vector<std::size_t> visible;
-        for (std::size_t t = 0; t < tris.size(); ++t)
-            if (tris[t].alive && dot(tris[t].n, p[k]) - tris[t].d > eps) visible.push_back(t);
-        // a point is visible if it lies above a face
-        if (visible.empty()) continue;
-        // The edges of the visible part whose neighbor across is not visible form the horizon.
-        std::vector<std::pair<std::size_t, std::size_t>> edges;
-        for (std::size_t t : visible)
-            for (const auto &e :
-                 {std::make_pair(tris[t].a, tris[t].b), std::make_pair(tris[t].b, tris[t].c),
-                  std::make_pair(tris[t].c, tris[t].a)})
-                edges.push_back(e);
-        for (std::size_t t : visible) tris[t].alive = false;
-        for (const auto &[a, b] : edges) {
-            const bool twin =
-                std::find(edges.begin(), edges.end(), std::make_pair(b, a)) != edges.end();
-            if (!twin) tris.push_back(aux_triangle(p, a, b, k, inside));
-        }
-    }
-    // The triangles of one plane are merged into one face.
-    std::vector<std::vector<Point3>> faces;
-    std::vector<bool> done(tris.size(), false);
-    for (std::size_t t = 0; t < tris.size(); ++t) {
-        if (!tris[t].alive || done[t]) continue;
-        std::vector<std::size_t> group = {t};
-        for (std::size_t s = t + 1; s < tris.size(); ++s)
-            if (tris[s].alive && !done[s] && dot(tris[t].n, tris[s].n) > 1 - numerics::kCoplanar &&
-                std::abs(tris[t].d - tris[s].d) <= 10 * eps)
-                group.push_back(s);
-        for (std::size_t s : group) done[s] = true;
-        faces.push_back(aux_merge(p, tris, group, eps));
-    }
-    return faces;
+    const double eps = aux_hull_tolerance(p);
+
+    // 2. a tetrahedron of the points; a point, a segment or a planar set is its own hull
+    Simplex simplex;
+    if (const std::optional<Faces> flat = aux_simplex(p, eps, simplex)) return *flat;
+
+    // 3. the triangles of the hull, merged into one face per plane
+    return aux_faces(p, aux_grow(p, simplex, eps), eps);
 }
 
 // Legend ------------------------------------------------------------------------------------------
