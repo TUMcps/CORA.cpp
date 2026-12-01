@@ -25,6 +25,7 @@
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <vector>
@@ -86,7 +87,8 @@ KMeans aux_replicate(const Tensor &points, int64_t k, int iterations, Rng &rng) 
         // the nearest center of every point
         const Tensor dist = aux_distances(points, c.centers);
         const std::vector<double> lab = dist.argmin(1).data();
-        std::vector<int64_t> labels(lab.begin(), lab.end());
+        std::vector<int64_t> labels(lab.size());
+        std::transform(lab.begin(), lab.end(), labels.begin(), [](double l) { return int64_t(l); });
         const bool changed = labels != c.labels;
         c.labels = labels;
         c.cost = dist.min(1).sum().item();
