@@ -209,7 +209,7 @@ int main() {
                   "a set-valued step needs the functions of the sets");
             // the functions of the sets
             env.set_set_functions(
-                [](const ReachSet &R) {
+                [](const ReachSet<> &R) {
                     // the direction on the device of the sets (the environment's)
                     const Zonotope &last = R.time_point.back();
                     return -last
@@ -217,7 +217,7 @@ int main() {
                                     {1.0, 0.0, 0.0}, to_torch(last.center()).options())))
                                 .item();
                 },
-                [](const ReachSet &) { return false; });
+                [](const ReachSet<> &) { return false; });
             // states 0.5 +- 0.1, 0 +- 0.2 and an action 1 +- 0.5 sharing the first generator
             const Zonotope X(from_torch(torch::tensor({0.5, 0.0}, sets)),
                              from_torch(torch::tensor({{0.1, 0.0}, {0.0, 0.2}}, sets)));

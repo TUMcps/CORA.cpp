@@ -49,7 +49,7 @@
 namespace cora {
 
 struct BenchmarkResult {
-    ReachSet reach;
+    ReachSet<> reach;
     double reward = 0.0, reward_adv_naive = 0.0, reward_adv_grad = 0.0;
     /// the reachability analysis of a step failed: `reward` then holds CORA's -1e8 of that step
     bool failed = false;

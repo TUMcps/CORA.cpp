@@ -113,7 +113,7 @@ int main(int argc, char **argv) {
         env_options);
     // the same for sets: the worst case of x1 + 0.01 x2 over the reachable set at the end
     env.set_set_functions(
-        [](const ReachSet &R) {
+        [](const ReachSet<> &R) {
             // the directions on the device of the sets (the environment's)
             const Zonotope &last = R.time_point.back();
             const torch::TensorOptions on = to_torch(last.center()).options();
@@ -122,7 +122,7 @@ int main(int argc, char **argv) {
             return -std::max(std::abs(-last.support_function(w_negative).item()),
                              std::abs(last.support_function(w).item()));
         },
-        [](const ReachSet &R) {
+        [](const ReachSet<> &R) {
             return to_torch(R.time_point.front().center()).norm().item<double>() < 0.05;
         });
 

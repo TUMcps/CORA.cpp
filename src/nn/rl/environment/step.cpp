@@ -73,7 +73,7 @@ StepResult CtrlEnvironment::step(const torch::Tensor &action) {
     alg::RungeKutta4 rk;
     rk.time_step = options_.dt / double(samples);
     rk.max_step = options_.max_step;
-    const torch::Tensor x = aux_stack(plant_.simulate(problem, rk));
+    const torch::Tensor x = aux_stack(plant_.simulate(problem, rk).points());
     const double t0 = double(step_number_ - 1) * options_.dt;
     const torch::Tensor t =
         t0 + options_.dt / double(samples) * torch::arange(samples + 1, tensor_options_);

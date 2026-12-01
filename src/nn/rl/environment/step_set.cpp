@@ -89,7 +89,7 @@ SetStep CtrlEnvironment::step_set(const Zonotope &state, const Zonotope &action,
     out.reward = set_reward_(out.reach);
     // the next states: the last time point without the action's dimensions
     out.state = aux_project(out.reach.time_point.back(), n);
-    ReachSet projected = out.reach;
+    ReachSet<> projected = out.reach;
     for (Zonotope &Z : projected.time_point) Z = aux_project(Z, n);
     out.done = step_number == options_.max_steps ||
                (set_collision_(projected) && options_.collision_check);
