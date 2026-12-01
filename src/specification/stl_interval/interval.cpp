@@ -1,20 +1,27 @@
 // interval - the closed Interval of the bounds of the interval
 //
-// Syntax:   Interval J = I.interval();
-// Inputs:   (none)
-// Outputs:  J - the closed one-dimensional Interval
-// See also: stl_interval.h
+// Syntax:
+//           Interval J = I.interval();
 //
-// CORA: specification/@stlInterval/interval.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           (none)
+//
+// Outputs:
+//           J - the closed one-dimensional Interval
+//
+// See also: stl_interval.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/specification/stl_interval.h"
+// CORA authors: Florian Lercher
+// CORA: specification/@stlInterval/interval.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/stl_interval.h"
 
 namespace cora {
 

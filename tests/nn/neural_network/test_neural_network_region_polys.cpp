@@ -5,16 +5,19 @@
 // enclose the activation within their error. Property: on random tolerances and domains (fixed
 // seed), every region is within the tolerance and encloses the activation, and a region whose
 // constant fit is within the tolerance takes the constant (CORA lowers the order down to 0).
-//
-// CORA: nn/layers/nonlinear/@nnActivationLayer/getMergeBuckets.m
-// CORA: nn/layers/nonlinear/nnReLULayer.m
-// CORA: nn/layers/nonlinear/@nnActivationLayer/findRegionPolys.m
-// PROPERTY: nn/layers/nonlinear/@nnActivationLayer/findRegionPolys.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       23-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/layers/nonlinear/@nnActivationLayer/getMergeBuckets.m
+// CORA: nn/layers/nonlinear/nnReLULayer.m
+// CORA: nn/layers/nonlinear/@nnActivationLayer/findRegionPolys.m
+// PROPERTY: nn/layers/nonlinear/@nnActivationLayer/findRegionPolys.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -27,8 +30,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

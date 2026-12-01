@@ -4,25 +4,30 @@
 // (n+, n)). Without B the input does not enter; without c there is no offset. evaluate maps a
 // set (a zonotope or a zonotope bundle, with the input set) or points.
 //
-// Syntax:     LinearReset reset(A);   LinearReset reset(A, B, c);   reset.evaluate(X, U);
-// Operations: evaluate (evaluate.cpp); the constructor checks its input (linear_reset.cpp)
-// See also:   cora/hybrid_dynamics/transition/transition.h
+// Syntax:
+//           LinearReset reset(A);   LinearReset reset(A, B, c);   reset.evaluate(X, U);
 //
-// CORA: hybridDynamics/@linearReset/linearReset.m
-// CORA authors: Mark Wetzlinger
+// Operations:
+//           evaluate (evaluate.cpp); the constructor checks its input (linear_reset.cpp)
+//
+// See also: cora/hybrid_dynamics/transition/transition.h
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: hybridDynamics/@linearReset/linearReset.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/set.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 
 #include <optional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

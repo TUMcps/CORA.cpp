@@ -2,21 +2,22 @@
 //
 // Bit for bit at nearest. The identity input matrix is
 // not compared for is_canonical_form: the oracle has no noise matrix on the wire.
-//
-// ORACLE: contDynamics/@linearSys/canonicalForm.m
-// ORACLE: contDynamics/@linearSys/isCanonicalForm.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contDynamics/@linearSys/canonicalForm.m
+// ORACLE: contDynamics/@linearSys/isCanonicalForm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/global/oracle/linear_sys.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

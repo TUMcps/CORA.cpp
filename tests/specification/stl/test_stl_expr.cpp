@@ -1,14 +1,17 @@
 // test_stl_expr - the arithmetic of STL expressions
-//
-// CORA: specification/@stl/stl.m
-// CORA: specification/@stl/plus.m
-// CORA: specification/@stl/minus.m
-// CORA: specification/@stl/times.m
-// CORA authors: Florian Lercher
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/stl.m
+// CORA: specification/@stl/plus.m
+// CORA: specification/@stl/minus.m
+// CORA: specification/@stl/times.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/settings.h"
 #include "cora/specification/stl.h"
@@ -17,8 +20,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

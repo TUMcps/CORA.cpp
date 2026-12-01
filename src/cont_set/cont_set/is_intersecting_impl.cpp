@@ -2,22 +2,29 @@
 //
 // Error::noops without a pair.
 //
-// Syntax:   res = detail::is_intersecting_impl(S1, S2, tol);
-// Inputs:   S1, S2 - sets of one dimension
-//           tol - as is_intersecting (not checked)
-// Outputs:  res - what the table has for the classes, as is_intersecting
-// See also: is_intersecting, registry
+// Syntax:
+//           res = detail::is_intersecting_impl(S1, S2, tol);
 //
-// CORA: contSet/@contSet/isIntersecting_.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           S1, S2 - sets of one dimension
+//           tol - as is_intersecting (not checked)
+//
+// Outputs:
+//           res - what the table has for the classes, as is_intersecting
+//
+// See also: is_intersecting, registry
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/registry.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@contSet/isIntersecting_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/registry.h"
 
 namespace cora {
 

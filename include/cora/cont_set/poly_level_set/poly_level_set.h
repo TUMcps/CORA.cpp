@@ -9,26 +9,31 @@
 // point is the LevelSet of the rows. Not a ContSet: a set of factors, with no center, interval or
 // plot of its own.
 //
-// Syntax:     PolyLevelSet P(A, b, R, p);   PolyLevelSet::none(like, p);
-// Operations: lhs, level_set, contains, cart_prod, and_rows, pad_vars, reindex_vars, copies,
-//             compact, get_subset (poly_level_set.cpp)
-// See also:   cora/cont_set/con_poly_zono/con_poly_zono.h, cora/cont_set/level_set/level_set.h
+// Syntax:
+//           PolyLevelSet P(A, b, R, p);   PolyLevelSet::none(like, p);
 //
-// CORA.cpp only: CORALean's PolyLevelSet, the constraint object of conPolyZono (CORA's A, b, EC)
+// Operations:
+//           lhs, level_set, contains, cart_prod, and_rows, pad_vars, reindex_vars, copies,
+//           compact, get_subset (poly_level_set.cpp)
+//
+// See also: cora/cont_set/con_poly_zono/con_poly_zono.h, cora/cont_set/level_set/level_set.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORALean's PolyLevelSet, the constraint object of conPolyZono (CORA's A, b, EC)
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/level_set/level_set.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 
 #include <cstdint>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

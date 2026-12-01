@@ -1,21 +1,22 @@
 // test_linear_sys_particular_solution_time_varying - the input solution with the terms apart
 //
 // The terms of the series stay apart, so the set exceeds the image of U under the integral.
-//
-// CORA: contDynamics/@linearSys/particularSolution_timeVarying.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/particularSolution_timeVarying.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_steps_testing.h"
 
 using namespace cora;
 using namespace test::steps;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

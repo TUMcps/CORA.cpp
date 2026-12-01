@@ -12,25 +12,35 @@
 // differ in the input and the start set only. The stepper is not admissible when no order below eta
 // + 4096 encloses e^{|A| dt}, or no s < 128 halves A dt to a norm of at most 1/2.
 //
-// Syntax:   const ClosedFormStepper stepper(A, time_step, taylor_terms);
+// CORALean's float definition (LinearSys.oneStepClosedFormFloat).
+//
+// Syntax:
+//           const ClosedFormStepper stepper(A, time_step, taylor_terms);
 //           auto S = stepper.step(X, U, u);
-// Inputs:   A - state matrix (n, n)
+//
+// Inputs:
+//           A - state matrix (n, n)
 //           time_step - step size
 //           taylor_terms - order of the series eta (raised to the admissible order eta_e)
 //           X - start set
 //           U - time-varying input set
 //           u - constant input (n, 1)
-// Outputs:  S - time_point (Rtp) and time_interval (Rti)
-// See also: priv_float_step.h (the step of reachFloatInput), LinearSys::one_step
 //
-// CORA.cpp only: CORA evaluates oneStep with expm and A^-1; this is its closed form in
-// CORALean's float definition (LinearSys.oneStepClosedFormFloat).
+// Outputs:
+//           S - time_point (Rtp) and time_interval (Rti)
+//
+// See also: priv_float_step.h (the step of reachFloatInput), LinearSys::one_step
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   16-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: CORA evaluates oneStep with expm and A^-1; this is its closed form in
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 
@@ -38,8 +48,6 @@
 #include <optional>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

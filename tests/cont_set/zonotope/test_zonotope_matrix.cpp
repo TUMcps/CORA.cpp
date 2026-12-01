@@ -1,12 +1,15 @@
 // test_zonotope_matrix - Zonotope::matrix: the constructor of a matrix zonotope and its checks
-//
-// CORA: matrixSet/@matZonotope/matZonotope.m
-// PROPERTY: matrixSet/@matZonotope/matZonotope.m
-// CORA authors: Matthias Althoff, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Tobias Ladner
+// CORA: matrixSet/@matZonotope/matZonotope.m
+// PROPERTY: matrixSet/@matZonotope/matZonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/matrix_zonotope_testing.h"
 
@@ -14,8 +17,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

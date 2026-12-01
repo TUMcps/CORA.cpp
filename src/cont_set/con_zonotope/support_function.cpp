@@ -3,25 +3,32 @@
 // Without constraints the formula of the zonotope; with constraints a linear program over the
 // factors. The empty set has the value -Inf. A set with constraints is not a batch.
 //
-// Syntax:   rho = cz.support_function(d);   I = cz.support_function_range(d);
-// Inputs:   d - direction (..., n)
-// Outputs:  rho - max_{x in cz} d'x, shape (...), or the range [min, max] as a box
-// See also: priv_support, Zonotope::support_function
+// Syntax:
+//           rho = cz.support_function(d);   I = cz.support_function_range(d);
 //
-// CORA: contSet/@conZonotope/supportFunc_.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           d - direction (..., n)
+//
+// Outputs:
+//           rho - max_{x in cz} d'x, shape (...), or the range [min, max] as a box
+//
+// See also: priv_support, Zonotope::support_function
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@conZonotope/supportFunc_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "global/format.h"
 
 #include <limits>
 #include <string>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

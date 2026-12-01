@@ -7,24 +7,31 @@
 // "capsule", "ellipsoid", "conHyperplane", "parallelotope" and "polygon" are Error::not_supported,
 // as in CORA. The converted set is not returned. Not a batch.
 //
-// Syntax:   bool res = bundle.representsa(type);   bool res = bundle.representsa(type, tol);
-// Inputs:   type - CORA's name of a set type
-//           tol - what counts as zero; default: the repository tolerance
-// Outputs:  res - whether the set is exactly such a set
-// See also: ConZonotope::representsa, Zonotope::representsa
+// Syntax:
+//           bool res = bundle.representsa(type);   bool res = bundle.representsa(type, tol);
 //
-// CORA: contSet/@zonoBundle/representsa_.m
-// CORA authors: Mark Wetzlinger, Niklas Kochdumper
+// Inputs:
+//           type - CORA's name of a set type
+//           tol - what counts as zero; default: the repository tolerance
+//
+// Outputs:
+//           res - whether the set is exactly such a set
+//
+// See also: ConZonotope::representsa, Zonotope::representsa
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger, Niklas Kochdumper
+// CORA: contSet/@zonoBundle/representsa_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/cont_set/private/priv_set_type.h"
 #include "cont_set/zono_bundle/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

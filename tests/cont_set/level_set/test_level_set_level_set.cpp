@@ -1,22 +1,23 @@
 // test_level_set_level_set - LevelSet: the constructor, the dimension, the constraints
-//
-// CORA: contSet/@levelSet/levelSet.m
-// CORA: contSet/@levelSet/dim.m
-// CORA: contSet/@levelSet/empty.m
-// CORA: contSet/@levelSet/Inf.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@levelSet/levelSet.m
+// CORA: contSet/@levelSet/dim.m
+// CORA: contSet/@levelSet/empty.m
+// CORA: contSet/@levelSet/Inf.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "level_set_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

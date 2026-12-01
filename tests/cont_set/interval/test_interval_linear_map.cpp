@@ -1,11 +1,14 @@
 // test_interval_linear_map - interval linear_map: the interval hull of the image
-//
-// CORA: contSet/@interval/mtimes.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/mtimes.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/rng.h"
@@ -15,8 +18,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

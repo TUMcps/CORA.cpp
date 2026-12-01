@@ -5,14 +5,17 @@
 // polynomial template holds; on CORA's example the fit of "dmd" is MATLAB CORA's; on noisy runs
 // (fixed seed) "opt" simulates with no larger error than "dmd"; a second call gives the same
 // model; wrong calls are refused, and the checks off do not change the fit.
-//
-// CORA: contDynamics/@nonlinearSysDT/identify.m
-// PROPERTY: contDynamics/@nonlinearSysDT/identify.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contDynamics/@nonlinearSysDT/identify.m
+// PROPERTY: contDynamics/@nonlinearSysDT/identify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys_dt/matlab_reference_identify.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
@@ -22,8 +25,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

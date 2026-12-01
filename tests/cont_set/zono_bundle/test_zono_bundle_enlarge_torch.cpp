@@ -1,18 +1,18 @@
 // test_zono_bundle_enlarge_torch - ZonoBundle::enlarge: gradients through torch
 //
 // Each member is scaled about its center: differentiable in the members and in the factor.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "zono_bundle_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

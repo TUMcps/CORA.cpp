@@ -7,12 +7,15 @@
 
 The constructors and the functions are also plain functions of the package (`cora.zeros`,
 `cora.sin`, ...); `cora.sin`, `cos` and `exp` also take the symbolic states of a NonlinearSys.
-
-Authors:       Claude Sonnet 5.5
-Written:       01-October-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       01-October-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -37,7 +40,6 @@ from ._cora import tanh as _tanh_expr
 if TYPE_CHECKING:
     from ._cora import Array
 
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def default_tol(dtype="float64"):
     """The tolerance of a dtype when no `tol`, `cora.tolerance` or `cora.set_default_tolerance`

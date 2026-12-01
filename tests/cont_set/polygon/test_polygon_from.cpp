@@ -1,11 +1,14 @@
 // test_polygon_from - Polygon::from: a two-dimensional set as a polygon
-//
-// CORA: contSet/@polygon/polygon.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@polygon/polygon.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polygon_testing.h"
 
@@ -15,8 +18,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

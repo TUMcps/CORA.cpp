@@ -1,14 +1,22 @@
 // interval - lean::Interval, a box (or interval matrix) of exact values, and its oracle operations
 //
-// Syntax:     lean::Interval I(inf, sup);   lean::Interval J = I.plus(I2).sin();   J.gather();
-// Values:     the bounds are exact; an operation returns the box the oracle proves to enclose the
-//             real result (outward rounded), so a box has no separate error part
-// Operations: one method per `interval.*` op of the oracle, named as CORA.cpp names CORA's: `and`
-//             is intersect, `or` is unite, `mtimes` is linear_map, `Inf` is unbounded
-// Options:    CORA's option names, 0-based indices (as the oracle); `p` and `k` tune the elementary
-//             functions (CORA has no such argument); `tol` is accepted at 0 only
-// See also:   lean/tensor.h, lean/zonotope.h, lean/request.h
+// Syntax:
+//           lean::Interval I(inf, sup);   lean::Interval J = I.plus(I2).sin();   J.gather();
 //
+// Values:
+//           the bounds are exact; an operation returns the box the oracle proves to enclose the
+//           real result (outward rounded), so a box has no separate error part
+//
+// Operations:
+//           one method per `interval.*` op of the oracle, named as CORA.cpp names CORA's: `and`
+//           is intersect, `or` is unite, `mtimes` is linear_map, `Inf` is unbounded
+//
+// Options:
+//           CORA's option names, 0-based indices (as the oracle); `p` and `k` tune the elementary
+//           functions (CORA has no such argument); `tol` is accepted at 0 only
+//
+// See also: lean/tensor.h, lean/zonotope.h, lean/request.h
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   21-November-2026
@@ -16,13 +24,13 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/tensor.h"
 
 #include <optional>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

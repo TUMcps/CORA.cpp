@@ -1,10 +1,13 @@
 """test_benchmark_data - the ARCH-COMP AFF files of examples/benchmarks/data: format, consistency.
-
-Authors:       Tobias Ladner, Claude Opus 5.5
-Written:       02-November-2026
-Last update:   09-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner, Claude Opus 5.5
+# Written:       02-November-2026
+# Last update:   09-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import glob
 import json
 import os
@@ -15,8 +18,6 @@ import unittest
 
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 

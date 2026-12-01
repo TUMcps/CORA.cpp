@@ -3,20 +3,30 @@
 // The methods of VerifyTime: queries on a sorted sequence of disjoint time intervals, and the
 // removal of a verified interval.
 //
-// Syntax:   VerifyTime T({{0, 2}});   T.setdiff(0.5, 1);   bool hit = T.is_intersecting(0, 0.1);
-// Inputs:   bounds - the pairs, in order
-// Outputs:  R - the queries of priv_verifyTime.h
+// Syntax:
+//           VerifyTime T({{0, 2}});   T.setdiff(0.5, 1);   bool hit = T.is_intersecting(0, 0.1);
+//
+// Inputs:
+//           bounds - the pairs, in order
+//
+// Outputs:
+//           R - the queries of priv_verifyTime.h
+//
 // See also: priv_reach_adaptive, priv_verify_ra_zonotope
+//
 // References:
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and
 //        outer-approximations of reachable sets", IEEE TAC, 2023.
-//
-// CORA: global/classes/verifyTime.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: global/classes/verifyTime.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_verify_time.h"
 #include "cora/global/tensor/tolerance.h"
@@ -26,8 +36,6 @@
 #include <cmath>
 #include <limits>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

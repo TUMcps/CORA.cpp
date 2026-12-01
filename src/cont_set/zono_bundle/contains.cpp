@@ -7,27 +7,34 @@
 // "exact:polytope" asks the polytope of the bundle, as CORA does. "approx" is "exact" for points;
 // it takes no set.
 //
-// Syntax:   res = bundle.contains(p);   res = bundle.contains(S, "exact", tol);
-// Inputs:   S - points (..., n), one per row,, a zonotope, a box or a bundle of the dimension of
-// bundle
+// Syntax:
+//           res = bundle.contains(p);   res = bundle.contains(S, "exact", tol);
+//
+// Inputs:
+//           S - points (..., n), one per row,, a zonotope, a box or a bundle of the dimension of
+//             the bundle
 //           method - "exact" (default), "exact:zonotope", "exact:polytope" or "approx"
 //           tol - relaxes the norm of the points and the facet tests; default: the repository one
-// Outputs:  res - true if all points (S) are in the bundle; not for a batch
-// See also: is_intersecting, Zonotope::contains, ConZonotope::contains
 //
-// CORA: contSet/@zonoBundle/contains_.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
+// Outputs:
+//           res - true if all points (S) are in the bundle; not for a batch
+//
+// See also: is_intersecting, Zonotope::contains, ConZonotope::contains
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
+// CORA: contSet/@zonoBundle/contains_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zono_bundle/private/priv.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

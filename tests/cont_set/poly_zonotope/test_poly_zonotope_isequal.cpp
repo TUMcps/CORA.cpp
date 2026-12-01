@@ -4,22 +4,23 @@
 // exponent breaks it, the generator order and the sign of independent generators do not matter,
 // and renamed (reordered) identifiers are aligned. A zonotope or a box is compared as a polynomial
 // zonotope.
-//
-// CORA: contSet/@polyZonotope/isequal.m
-// PROPERTY: contSet/@polyZonotope/isequal.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/isequal.m
+// PROPERTY: contSet/@polyZonotope/isequal.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

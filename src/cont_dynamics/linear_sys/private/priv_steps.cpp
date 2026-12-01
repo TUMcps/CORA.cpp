@@ -1,16 +1,17 @@
 // priv_steps - the building blocks of one step of reach on a partitioned state
 //
 // See also: priv_steps.h
-//
-// CORA.cpp only: CORA calls these through getTaylor and the block_* helpers.
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv_steps.h"
+// CORA.cpp only: CORA calls these through getTaylor and the block_* helpers.
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv_steps.h"
 
 namespace cora {
 

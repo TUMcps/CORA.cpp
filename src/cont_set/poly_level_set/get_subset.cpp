@@ -1,0 +1,46 @@
+// get_subset - the get_subset of PolyLevelSet
+//
+// Syntax:
+//           res = P.get_subset(k, cen, rad);
+//
+// Inputs:
+//           k - a int64_t
+//           cen - a double
+//           rad - a double
+//
+// Outputs:
+//           res - a PolyLevelSet
+//
+// See also: poly_level_set
+
+// Authors:       Claude Opus 5.5
+// Written:       25-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
+#include "cora/cont_set/poly_level_set/poly_level_set.h"
+#include "cora/global/error.h"
+#include "global/format.h"
+
+#include <cstdint>
+#include <string>
+#include <utility>
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+PolyLevelSet PolyLevelSet::get_subset(int64_t k, double cen, double rad) const {
+    ExpandedColumns x = priv_get_subset_expand(A_.matrix_transpose(), R_, std::size_t(k), cen, rad);
+    return {x.G.matrix_transpose(), b_, std::move(x.E), p_};
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

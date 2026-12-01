@@ -9,10 +9,17 @@
 // the tensor order are updated. A pass that fails halves the step size. CORALean's
 // linReachAdaptiveFloat, whose locals the structure Loop holds.
 //
-// Syntax:   AdaptiveState next = priv_lin_reach_adaptive(sys, U, alg, t_final, state);
-// Inputs:   see the declarations in priv_adaptive.h
-// Outputs:  next - the state after the step, its sets unreduced
+// Syntax:
+//           AdaptiveState next = priv_lin_reach_adaptive(sys, U, alg, t_final, state);
+//
+// Inputs:
+//           see the declarations in priv_adaptive.h
+//
+// Outputs:
+//           next - the state after the step, its sets unreduced
+//
 // See also: priv_lin_reach_adaptive_pass.cpp, priv_tune_adaptive.cpp
+//
 // References:
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Reachability analysis of nonlinear systems with
 //        uncertain parameters using conservative linearization", CDC 2008.
@@ -22,20 +29,21 @@
 //        analysis of nonlinear systems", HSCC 2021.
 //    [4] M. Wetzlinger et al. "Adaptive reachability algorithms for nonlinear systems using
 //        abstraction error analysis", Nonlinear Analysis: Hybrid Systems, 2022.
-//
-// CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive_step.h"
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

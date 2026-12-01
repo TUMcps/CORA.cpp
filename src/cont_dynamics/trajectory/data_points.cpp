@@ -5,26 +5,33 @@
 // point, a backward one at the last and central ones between (CORA's aux_derivative). The
 // differences are one matrix of weights on the time axis, so they run on the device of the data.
 //
-// Syntax:   P = T.data_points();   P = T.data_points(false);
-// Inputs:   T - trajectories with states x of one realization each
-//           derivatives - whether to compute dx
-// Outputs:  P - x, x_next, dx, u as rows (M (K - 1), .)
-// See also: uniform_time_step
+// Syntax:
+//           P = T.data_points();   P = T.data_points(false);
 //
-// CORA: global/classes/@trajectory/getDataPoints.m
-// CORA authors: Niklas Kochdumper, Laura Luetzow
+// Inputs:
+//           T - trajectories with states x of one realization each
+//           derivatives - whether to compute dx
+//
+// Outputs:
+//           P - x, x_next, dx, u as rows (M (K - 1), .)
+//
+// See also: uniform_time_step
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Laura Luetzow
+// CORA: global/classes/@trajectory/getDataPoints.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/error.h"
 #include "cora/global/settings.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

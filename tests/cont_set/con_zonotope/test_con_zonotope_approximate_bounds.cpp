@@ -1,12 +1,15 @@
 // test_con_zonotope_approximate_bounds - ConZonotope::approximate_bounds: bounds of a batch
-//
-// CORA: contSet/@conZonotope/approximateBoundsWithGPU.m
-// PROPERTY: contSet/@conZonotope/approximateBoundsWithGPU.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Lukas Koller
+// CORA: contSet/@conZonotope/approximateBoundsWithGPU.m
+// PROPERTY: contSet/@conZonotope/approximateBoundsWithGPU.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 
@@ -15,8 +18,6 @@ using test::check;
 using test::close;
 
 using Options = ConZonotope::BoundsOptions;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

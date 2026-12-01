@@ -8,30 +8,38 @@
 //    Htp <- e^{A dt} Htp + Pu;  Hti <- e^{A dt} Hti + Pu;  PU <- PU + e^{A dt k} PU_1
 //    R_k = Hti + PU + C_input;  timePoint_k = Htp + PU
 //
-// Syntax:   R = priv_reach_standard(X0, e_adt, F, steps);
+// Syntax:
+//           R = priv_reach_standard(X0, e_adt, F, steps);
 //           R = priv_reach_standard(X0, e_adt, F, in, steps, zonotope_order);
-// Inputs:   X0 - initial set
+//
+// Inputs:
+//           X0 - initial set
 //           e_adt - e^{A dt}
 //           F - correction matrix
 //           steps - number of steps
 //           in - the input solution of one step
 //           zonotope_order - order that bounds the sets
-// Outputs:  R - the reachable sets, see LinearSys::reach
+//
+// Outputs:
+//           R - the reachable sets, see LinearSys::reach
+//
 // See also: priv_reach_wrappingfree
+//
 // References:
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
-//
-// CORA: contDynamics/@linearSys/private/priv_reach_standard.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   09-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv.h"
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@linearSys/private/priv_reach_standard.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv.h"
 
 namespace cora {
 

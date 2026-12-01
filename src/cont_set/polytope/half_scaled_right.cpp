@@ -6,21 +6,28 @@
 // definition splits each in two inequalities). A polytope in vertex form is converted by
 // constraints first (not a batch). The empty-set flag is not kept (w = 1 holds y = 0).
 //
-// Syntax:   Pres = P.half_scaled_right(k);
-// Inputs:   P - polytope of dimension n
-//           k - the coordinates of the other set, k >= 0
-// Outputs:  Pres - a polytope of dimension k + n + 1
-// See also: half_scaled_left, ConZonotope::convex_hull
+// Syntax:
+//           Pres = P.half_scaled_right(k);
 //
-// CORA.cpp only: CORALean's HPolytope.halfScaledRight, the rows of conZonotope's convHull_
+// Inputs:
+//           P - polytope of dimension n
+//           k - the coordinates of the other set, k >= 0
+//
+// Outputs:
+//           Pres - a polytope of dimension k + n + 1
+//
+// See also: half_scaled_left, ConZonotope::convex_hull
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
+// CORA.cpp only: CORALean's HPolytope.halfScaledRight, the rows of conZonotope's convHull_
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
 
 namespace cora {
 

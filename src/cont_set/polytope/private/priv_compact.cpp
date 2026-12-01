@@ -2,12 +2,24 @@
 //
 // The function returns true if the set is found to be empty (H is then cleared).
 //
-// Syntax:   priv_normalize_rows(H);   bool empty = priv_compact_all(H, tol, minimal);
-// Inputs:   H - a single polytope in halfspace form
-//           tol - the tolerance of "is zero" and "is aligned"
-// Outputs:  H - without rows 0 <= b, aligned rows and rows that no point needs
-// See also: Polytope::compact, priv_linear_programs
+// Syntax:
+//           priv_normalize_rows(H);   bool empty = priv_compact_all(H, tol, minimal);
 //
+// Inputs:
+//           H - a single polytope in halfspace form
+//           tol - the tolerance of "is zero" and "is aligned"
+//
+// Outputs:
+//           H - without rows 0 <= b, aligned rows and rows that no point needs
+//
+// See also: Polytope::compact, priv_linear_programs
+
+// Authors:       Claude Sonnet 5.5
+// Written:       04-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
 // CORA: contSet/@polytope/private/priv_normalizeConstraints.m
 // CORA: contSet/@polytope/private/priv_equalityToInequality.m
 // CORA: contSet/@polytope/private/priv_compact_zeros.m
@@ -18,11 +30,8 @@
 // CORA: contSet/@polytope/private/priv_compact_2D.m
 // CORA: contSet/@polytope/private/priv_compact_nD.m
 // CORA: contSet/@polytope/private/priv_compact_all.m
-// CORA authors: Mark Wetzlinger
-// Authors:       Claude Sonnet 5.5
-// Written:       04-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
 #include "cora/global/within_tol.h"
@@ -30,8 +39,6 @@
 #include <algorithm>
 #include <cmath>
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

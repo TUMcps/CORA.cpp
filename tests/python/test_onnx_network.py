@@ -12,12 +12,14 @@ of a row and a constant matrix takes the weights themselves; the backend is torc
 convolution, eigen else; a binarized network lowers to sign layers, its output Softmax dropped
 for a property that only compares outputs; vit_2023's, nn4sys' and ml4acopf's shapes lower and
 equal the graph; ReluSplitter's pairs relu(t), relu(-t) merge into the next layer.
-
-Authors:       Claude Opus 5.5
-Written:       21-November-2026
-Last update:   29-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       21-November-2026
+# Last update:   29-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import os
 import subprocess
@@ -43,8 +45,6 @@ if not cora.has_torch:
 
 from cora.onnx_network import OnnxNetwork, _constant_matrix
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class TorchRun(unittest.TestCase):
     def test_every_operator_agrees_with_onnxruntime(self):

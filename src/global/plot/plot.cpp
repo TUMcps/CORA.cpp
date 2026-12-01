@@ -1,17 +1,26 @@
 // plot - draws sets, reachable sets, specifications and trajectories into a figure
 //
-// Syntax:   plot(fig, S, dims, options);   plot(fig, R, dims, options);   plot(fig, spec, dims)
+// Syntax:
+//           plot(fig, S, dims, options);   plot(fig, R, dims, options);   plot(fig, spec, dims)
 //           plot_over_time(fig, R, dim, options);   plot_rand_point(fig, S, dims, N, rng)
-// Inputs:   dims - the one, two or three dimensions to show (0-based)
-//           options - see PlotOptions
-// Outputs:  -   (the figure has new layers)
-// See also: cora/global/plot/figure.h, contSet/zonotope/vertices, contSet/zonotope/project
 //
-// CORA.cpp only: CORA plots through MATLAB figures; this draws into a Figure.
+// Inputs:
+//           dims - the one, two or three dimensions to show (0-based)
+//           options - see PlotOptions
+//
+// Outputs:
+//           -   (the figure has new layers)
+//
+// See also: cora/global/plot/figure.h, contSet/zonotope/vertices, contSet/zonotope/project
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   21-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: CORA plots through MATLAB figures; this draws into a Figure.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/plot/plot.h"
 #include "cora/cont_set/polytope/polytope.h"
@@ -19,8 +28,6 @@
 #include "cora/global/plot/geometry.h"
 
 #include <stdexcept>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

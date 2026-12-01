@@ -1,11 +1,12 @@
 """test_polygon - the Polygon class in Python: constructors, queries, maps and Boolean operations.
-
-CORA authors: Niklas Kochdumper, Tobias Ladner, Mark Wetzlinger
-Authors:       Claude Opus 5.5
-Written:       25-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       25-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Niklas Kochdumper, Tobias Ladner, Mark Wetzlinger
 # CORA: contSet/@polygon/polygon.m
 # CORA: contSet/@polygon/dim.m
 # CORA: contSet/@polygon/empty.m
@@ -38,12 +39,12 @@ Reviewed:      ---
 # CORA: contSet/@polygon/splitIntoConvexSets.m
 # CORA: contSet/@polygon/randPoint_.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import matplotlib
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 # the Agg backend draws without a display; it is chosen before pyplot is imported
 matplotlib.use("Agg")

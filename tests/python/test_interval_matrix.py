@@ -2,13 +2,14 @@
 
 The constructors, the bounds, the sums, the norms, the squares, the powers and the matrix
 exponential (cora.mat_exp).
-
-CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner, Ivan Brkan, Victor Gassmann
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-Written:       03-November-2026
-Last update:   17-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+# Written:       03-November-2026
+# Last update:   17-November-2026
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner, Ivan Brkan, Victor Gassmann
 # CORA: matrixSet/@intervalMatrix/abs.m
 # CORA: matrixSet/@intervalMatrix/center.m
 # CORA: matrixSet/@intervalMatrix/contains.m
@@ -41,13 +42,13 @@ Reviewed:      ---
 # CORA: matrixSet/@intervalMatrix/vertices.m
 # CORA: matrixSet/@intervalMatrix/volume.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Bounds(unittest.TestCase):
     def setUp(self):

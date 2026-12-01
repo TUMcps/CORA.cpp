@@ -2,13 +2,16 @@
 //
 // autograd and with the hand-written backward pass of the matrix exponential, against central
 // differences.
-//
-// CORA: contDynamics/@linearSys/reach.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/reach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_testing.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
@@ -18,8 +21,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

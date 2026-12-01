@@ -5,25 +5,30 @@
 // level set. Every code path that worked on the polytope still does, unchanged; an operation
 // that is not ported for level sets refuses them with Error::not_supported, naming itself.
 //
-// Syntax:     Region r = polytope;   Region r = LevelSet(f, n, CompOp::eq);
-//             const Polytope &P = region_polytope(r, "potInt");
-// Operations: region_dim, region_polytope, region_level_set
-// See also:   cora/hybrid_dynamics/location/location.h, transition.h
+// Syntax:
+//           Region r = polytope;   Region r = LevelSet(f, n, CompOp::eq);
+//           const Polytope &P = region_polytope(r, "potInt");
 //
-// CORA.cpp only: CORA's invariant and guard are any contSet; here the classes a location handles
+// Operations:
+//           region_dim, region_polytope, region_level_set
+//
+// See also: cora/hybrid_dynamics/location/location.h, transition.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORA's invariant and guard are any contSet; here the classes a location handles
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/level_set/level_set.h"
 #include "cora/cont_set/polytope/polytope.h"
 
 #include <variant>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

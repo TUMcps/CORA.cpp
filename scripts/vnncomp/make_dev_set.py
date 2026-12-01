@@ -11,16 +11,24 @@ source commit, the instances identical to official ones, which are left out unle
 --keep-official) and, where the generator knows it, the expected verdicts. The same seed gives
 the same instances.
 
-Syntax:   python scripts/vnncomp/make_dev_set.py <benchmark> --seed S --out DIR
-Inputs:   --sources, --official, --python, --cache: clones, benchmarks, Python, datasets
-Outputs:  DIR/<benchmark>/{1.0,2.0}/{instances.csv,onnx/,vnnlib/}, manifest.json, expected.csv
-See also: scripts/vnncomp/run_dev_set.py, docs/nn_verification.md
+Syntax:
+          python scripts/vnncomp/make_dev_set.py <benchmark> --seed S --out DIR
 
-Authors:       Claude Opus 5.5
-Written:       21-November-2026
-Last update:   29-November-2026
-Reviewed:      ---
+Inputs:
+          --sources, --official, --python, --cache: clones, benchmarks, Python, datasets
+
+Outputs:
+          DIR/<benchmark>/{1.0,2.0}/{instances.csv,onnx/,vnnlib/}, manifest.json, expected.csv
+
+See also: scripts/vnncomp/run_dev_set.py, docs/nn_verification.md
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       21-November-2026
+# Last update:   29-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import argparse
 import csv
@@ -34,8 +42,6 @@ import sys
 
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main():
     # the benchmark and seed, where the sources, Python and outputs are

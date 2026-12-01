@@ -1,22 +1,22 @@
 // test_polytope_reduce - Polytope::reduce: an enclosure by random halfspaces
 //
-// CORA: contSet/@polytope/reduce.m
-// PROPERTY: contSet/@polytope/reduce.m
-//
 // Property: the result contains the set and has at most 2 order n rows
-//
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polytope/reduce.m
+// PROPERTY: contSet/@polytope/reduce.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "polytope_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

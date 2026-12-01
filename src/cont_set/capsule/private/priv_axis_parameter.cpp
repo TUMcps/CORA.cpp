@@ -2,22 +2,29 @@
 //
 // This is CORA's case split on |proj| < |g|; a zero generator gives 0.
 //
-// Syntax:   Tensor t = priv_axis_parameter(g, d);
-// Inputs:   g - the generator (..., n, 1)
-//           d - the points relative to the center (..., n, N)
-// Outputs:  t - (..., 1, N): d'g / g'g clipped to [-1, 1], the nearest point c + t g of the axis
-// See also: priv_axis_distance, Capsule::enclose_points
+// Syntax:
+//           Tensor t = priv_axis_parameter(g, d);
 //
-// CORA: contSet/@capsule/contains_.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           g - the generator (..., n, 1)
+//           d - the points relative to the center (..., n, N)
+//
+// Outputs:
+//           t - (..., 1, N): d'g / g'g clipped to [-1, 1], the nearest point c + t g of the axis
+//
+// See also: priv_axis_distance, Capsule::enclose_points
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/capsule/private/priv.h"
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@capsule/contains_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/capsule/private/priv.h"
 
 namespace cora {
 

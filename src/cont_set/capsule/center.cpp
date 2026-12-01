@@ -3,23 +3,30 @@
 // For the empty capsule NaN, as for the empty box (CORA's has no entries, (n, 0)). A batch gives
 // the stored centers.
 //
-// Syntax:   c = C.center();
-// Inputs:   -
-// Outputs:  c - the stored center c (..., n), the middle of the axis
-// See also: Capsule::c, ContSet::center
+// Syntax:
+//           c = C.center();
 //
-// CORA: contSet/@capsule/center.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           c - the stored center c (..., n), the middle of the axis
+//
+// See also: Capsule::c, ContSet::center
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@capsule/center.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/capsule/capsule.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

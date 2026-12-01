@@ -1,11 +1,12 @@
 """test_nn_nonlinear_layers - CORA's exp, softmax, max-pool layers, batches and gradients, in Python.
-
-CORA authors: Tobias Ladner, Lukas Koller
-Authors:       Claude Sonnet 5.5
-Written:       23-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       23-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Tobias Ladner, Lukas Koller
 # CORA: nn/layers/nonlinear/nnExpLayer.m
 # CORA: nn/layers/nonlinear/nnSoftmaxLayer.m
 # CORA: nn/layers/nonlinear/nnMaxPool2DLayer.m
@@ -27,13 +28,13 @@ Reviewed:      ---
 # CORA: nn/layers/nonlinear/nnSquareLayer.m
 # CORA: nn/layers/linear/nnConv2DLayer.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def network():
     """Two inputs, a sigmoid layer of three, a ReLU layer of two, an output."""

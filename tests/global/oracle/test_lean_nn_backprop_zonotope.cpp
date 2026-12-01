@@ -1,10 +1,5 @@
 // test_lean_nn_backprop_zonotope - the zonotope batch's gradients with the lines held, CORALean
 //
-// ORACLE: nn/@neuralNetwork/backpropZonotopeBatch.m
-// ORACLE: nn/@neuralNetwork/backpropZonotopeBatch_.m
-// ORACLE: nn/layers/nonlinear/@nnActivationLayer/backpropZonotopeBatch.m
-// ORACLE: nn/layers/linear/nnLinearLayer.m
-//
 // CORA.cpp's backprop_zonotope_batch (exact false, every error a generator) against the oracle,
 // bit for bit: ReLU and identity chains of one to three layers, a zonotope of h generators
 // forward, random gradients of the output's center and of all its generators backward; the
@@ -13,11 +8,18 @@
 // a linear layer as a network of that layer alone, a ReLU as one behind the identity map. CORA.cpp
 // keeps a batch in rows (B, n) and (B, q, n); one row per request, the oracle's columns transposed.
 // A zero of a sum of zero products has the sign of its order, so -0 and 0 are one value (x + 0).
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: nn/@neuralNetwork/backpropZonotopeBatch.m
+// ORACLE: nn/@neuralNetwork/backpropZonotopeBatch_.m
+// ORACLE: nn/layers/nonlinear/@nnActivationLayer/backpropZonotopeBatch.m
+// ORACLE: nn/layers/linear/nnLinearLayer.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/neural_network.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -32,8 +34,6 @@ using namespace cora;
 
 namespace oracle = test::oracle;
 using Layer = NeuralNetwork::Layer;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

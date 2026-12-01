@@ -1,11 +1,14 @@
 // test_polygon_is_bounded - Polygon::is_bounded: always true
-//
-// CORA: contSet/@polygon/isBounded.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contSet/@polygon/isBounded.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polygon_testing.h"
 
@@ -13,8 +16,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

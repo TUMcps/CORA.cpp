@@ -1,15 +1,15 @@
 // sets - random batches of intervals and zonotopes as Eigen matrices
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "sets.h"
 
 #include "cora/global/threads.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::comp {
 

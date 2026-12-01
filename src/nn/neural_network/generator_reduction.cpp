@@ -9,25 +9,33 @@
 // A batch whose generators fit (q <= max_gens - n) is returned unchanged, where CORA's indexing
 // would fail. The center and the radius dr of the interval center are untouched.
 //
-// Syntax:   generator_reduction() - the reduction, e.g.
+// Syntax:
+//           generator_reduction() - the reduction, e.g.
 //           ZonotopeBatch R = NeuralNetwork::reduce_generators(Z, max_gens);
-// Inputs:   Z - the batch (c (B, n), G (B, q, n), dr (B, n) or undefined); max_gens >= n
-// Outputs:  R - the reduced batch with max_gens generators
-// See also: cora/nn/neural_network/neural_network.h, evaluate_batch.cpp
-// References: none (CORA's layer, no paper's algorithm)
 //
-// CORA: nn/layers/linear/nnGeneratorReductionLayer.m
-// CORA authors: Tobias Ladner, Lukas Koller
+// Inputs:
+//           Z - the batch (c (B, n), G (B, q, n), dr (B, n) or undefined); max_gens >= n
+//
+// Outputs:
+//           R - the reduced batch with max_gens generators
+//
+// See also: cora/nn/neural_network/neural_network.h, evaluate_batch.cpp
+//
+// References: none (CORA's layer, no paper's algorithm)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/layers/linear/nnGeneratorReductionLayer.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/error.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

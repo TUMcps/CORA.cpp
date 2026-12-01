@@ -2,12 +2,15 @@
 //
 // The constructor forwards to the member of the source class, so both spellings give the same set;
 // the arrows CORA defines by an algorithm that is not ported raise Error::not_supported.
-//
-// CORA.cpp only: CORA writes each arrow as a function named after the target, on the source.
+
 // Authors:       Claude Opus 5.5
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: CORA writes each arrow as a function named after the target, on the source.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
@@ -21,8 +24,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

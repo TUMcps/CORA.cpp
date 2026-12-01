@@ -1,15 +1,17 @@
 // test_polytope_reduce_over_domain - Polytope::reduce_over_domain: one halfspace for a box
 //
-// CORA: contSet/@polytope/reduceOverDomain.m
-// PROPERTY: contSet/@polytope/reduceOverDomain.m
-//
 // Property: over the domain the outer halfspace contains the set and the inner one lies inside it
-//
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polytope/reduceOverDomain.m
+// PROPERTY: contSet/@polytope/reduceOverDomain.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -17,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

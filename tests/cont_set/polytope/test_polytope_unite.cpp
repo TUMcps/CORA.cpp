@@ -1,23 +1,23 @@
 // test_polytope_unite - Polytope::unite: the convex hull of the union
 //
-// CORA: contSet/@polytope/or.m
-// PROPERTY: contSet/@polytope/or.m
-//
 // Property: the result contains both sets and has the vertices of their hull
-//
-// CORA authors: Viktor Kotsev
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev
+// CORA: contSet/@polytope/or.m
+// PROPERTY: contSet/@polytope/or.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

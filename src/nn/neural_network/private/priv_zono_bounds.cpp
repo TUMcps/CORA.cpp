@@ -7,18 +7,22 @@
 // line. Each bound is intersected with the zonotope's; ZonoNet::forward then builds its lines at
 // the intersection. Every bound holds for the true inputs of the boxes, so any line valid on it is.
 // The optimized slopes keep each row's best bound over all steps (each step's bound holds).
+//
 // References:
 //    [1] H. Zhang, T.-W. Weng, P.-Y. Chen, C.-J. Hsieh, L. Daniel. "Efficient neural network
 //        robustness certification with general activation functions", NeurIPS 2018.
 //    [2] K. Xu, H. Zhang, S. Wang, Y. Wang, S. Jana, X. Lin, C.-J. Hsieh. "Fast and complete:
 //        enabling complete neural network verification with rapid and massively parallel
 //        incomplete verifiers", ICLR 2021.
-//
-// CORA.cpp only: CORA's verify takes the zonotope's own bounds
+
 // Authors:       Claude Opus 5.5
 // Written:       23-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: CORA's verify takes the zonotope's own bounds
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tolerance.h"
 #include "global/tensor/device_memory.h"
@@ -30,8 +34,6 @@
 #include <cstdint>
 #include <exception>
 #include <map>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

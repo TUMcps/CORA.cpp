@@ -2,22 +2,29 @@
 //
 // An empty operand returns the other; nothing rounds.
 //
-// Syntax:   Interval R = I.convex_hull(I2);
-// Inputs:   I2 - interval of the dimension of I
-// Outputs:  R - [min(inf, inf2), max(sup, sup2)], CORA's or
-// See also: enclose, Interval::intersect
+// Syntax:
+//           Interval R = I.convex_hull(I2);
 //
-// CORA: contSet/@interval/convHull_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           I2 - interval of the dimension of I
+//
+// Outputs:
+//           R - [min(inf, inf2), max(sup, sup2)], CORA's or
+//
+// See also: enclose, Interval::intersect
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@interval/convHull_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
+#include "global/format.h"
 
 namespace cora {
 

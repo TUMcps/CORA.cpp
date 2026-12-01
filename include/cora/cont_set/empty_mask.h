@@ -5,24 +5,27 @@
 // the shapes of the set (n stays) and is not read. The mask lives in ContSet, so every class
 // adopts it the same way; a set without empty members holds no flags at all.
 //
-// Syntax:   EmptyMask none;   EmptyMask all = EmptyMask::all();   bool e = S.empty_mask().all();
-// See also: cont_set/cont_set.h, cont_set/interval/interval.h
+// Syntax:
+//           EmptyMask none;   EmptyMask all = EmptyMask::all();   bool e = S.empty_mask().all();
 //
-// CORA.cpp only: CORA stores an empty set in its data (zeros(n, 0), an infeasible constraint).
+// See also: cont_set/cont_set.h, cont_set/interval/interval.h
+
 // Authors:       Claude Opus 5.5, Tobias Ladner
 // Written:       19-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: CORA stores an empty set in its data (zeros(n, 0), an infeasible constraint).
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tensor.h"
 
 #include <cstdint>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

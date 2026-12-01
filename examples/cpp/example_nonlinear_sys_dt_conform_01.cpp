@@ -7,14 +7,20 @@
 // every test case (the corrupted ones blow up the sets), then with two outliers found by the
 // search, and with the Frobenius cost. With --long there are more test cases and realizations.
 //
-// Syntax:   build/examples/cpp/example_nonlinear_sys_dt_conform_01 [--long]
-// Outputs:  the cost, the outliers and the time of every synthesis
-// See also: example_linear_sys_dt_conform_01_pedestrian, example_hybrid_automaton_identify_01
+// Syntax:
+//           build/examples/cpp/example_nonlinear_sys_dt_conform_01 [--long]
 //
+// Outputs:
+//           the cost, the outliers and the time of every synthesis
+//
+// See also: example_linear_sys_dt_conform_01_pedestrian, example_hybrid_automaton_identify_01
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
@@ -27,8 +33,6 @@
 #include <vector>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

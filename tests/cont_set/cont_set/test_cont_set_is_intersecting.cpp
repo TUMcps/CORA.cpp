@@ -1,13 +1,16 @@
 // test_cont_set_is_intersecting - is_intersecting of two sets: tol and the dimensions are checked
 //
 // dimensions are checked
-//
-// CORA: contSet/@contSet/isIntersecting.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@contSet/isIntersecting.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/registry.h"
@@ -18,8 +21,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

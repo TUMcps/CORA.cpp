@@ -3,22 +3,29 @@
 // The value for the box method of CORA's supportFunc_ with type upper: d'c plus the sum of the
 // absolute values of d' times the generators of the enclosing zonotope.
 //
-// Syntax:   v = pZ.support_function(d);
-// Inputs:   d - direction (n)
-// Outputs:  v - the bound, a number ()
-// See also: zonotope, interval
+// Syntax:
+//           v = pZ.support_function(d);
 //
-// CORA: contSet/@polyZonotope/supportFunc_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           d - direction (n)
+//
+// Outputs:
+//           v - the bound, a number ()
+//
+// See also: zonotope, interval
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/poly_zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/supportFunc_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

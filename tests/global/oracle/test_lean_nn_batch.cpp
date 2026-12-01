@@ -1,23 +1,25 @@
 // test_lean_nn_batch - evaluate_zonotope_batch against the CORALean oracle
 //
-// ORACLE: nn/@neuralNetwork/evaluateZonotopeBatch.m
-// ORACLE: nn/layers/linear/nnConv2DLayer.m
-// ORACLE: nn/layers/nonlinear/nnSquareLayer.m
-// ORACLE: nn/layers/linear/nnConvTranspose2DLayer.m
-// ORACLE: nn/layers/other/nnReshapeLayer.m
-// ORACLE: nn/layers/nnLayer.m
-//
 // The oracle's neuralNetwork.evaluate at poly_method "singh" on a zonotope, with the layer kinds
 // linear, conv, relu, sign and square: the batch of one zonotope through the network (an error
 // generator per neuron of every activation layer, in the order of the neurons) has the oracle's
 // center and generators, without the zero generators that the oracle's linear layers add. A
 // ConvTranspose of stride 1 is the conv kind with the flipped kernel and the pads k - 1 - p, a
 // reshape the linear kind of its permutation matrix.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: nn/@neuralNetwork/evaluateZonotopeBatch.m
+// ORACLE: nn/layers/linear/nnConv2DLayer.m
+// ORACLE: nn/layers/nonlinear/nnSquareLayer.m
+// ORACLE: nn/layers/linear/nnConvTranspose2DLayer.m
+// ORACLE: nn/layers/other/nnReshapeLayer.m
+// ORACLE: nn/layers/nnLayer.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/neural_network.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -27,8 +29,6 @@ using namespace cora;
 
 namespace oracle = test::oracle;
 using Layer = NeuralNetwork::Layer;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

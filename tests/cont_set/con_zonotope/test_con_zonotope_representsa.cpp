@@ -1,19 +1,20 @@
 // test_con_zonotope_representsa - ConZonotope::representsa: whether it is a set of another type
-//
-// CORA: contSet/@conZonotope/representsa_.m
-// CORA authors: Mark Wetzlinger, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Niklas Kochdumper
+// CORA: contSet/@conZonotope/representsa_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

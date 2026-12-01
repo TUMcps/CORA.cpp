@@ -3,14 +3,20 @@
 // The reachable set of a damped oscillator in the phase plane (one region, the union of the
 // sets of all steps), one state over time, simulations, and an unsafe set.
 //
-// Syntax:   build/examples/cpp/example_plot_reach_01_over_time
-// Outputs:  example_plot_reach_01_over_time_plane.svg and _x1.svg
-// See also: example_plot_reach_01_over_time of the Python examples, example_plot_tikz_01_group
+// Syntax:
+//           build/examples/cpp/example_plot_reach_01_over_time
 //
+// Outputs:
+//           example_plot_reach_01_over_time_plane.svg and _x1.svg
+//
+// See also: example_plot_reach_01_over_time of the Python examples, example_plot_tikz_01_group
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_set/polytope/polytope.h"
@@ -21,8 +27,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

@@ -2,20 +2,27 @@
 //
 // The squares are summed from the last row up as CORALean's sqSumUp.
 //
-// Syntax:   Tensor len = priv_norm(x);
-// Inputs:   x - columns (..., n, N)
-// Outputs:  len - (..., 1, N): the root of the sum of squares
-// See also: priv_axis_distance
+// Syntax:
+//           Tensor len = priv_norm(x);
 //
-// CORA.cpp only: MATLAB calls norm and vecnorm
+// Inputs:
+//           x - columns (..., n, N)
+//
+// Outputs:
+//           len - (..., 1, N): the root of the sum of squares
+//
+// See also: priv_axis_distance
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/capsule/private/priv.h"
+// CORA.cpp only: MATLAB calls norm and vecnorm
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/capsule/private/priv.h"
 
 namespace cora {
 

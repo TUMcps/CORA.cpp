@@ -3,14 +3,17 @@
 // A factor alpha in [-1, 1] is halved by alpha = (beta + 1) / 2 and alpha = (beta - 1) / 2: the
 // first half at beta is the original set at (beta + 1) / 2, the second at (beta - 1) / 2. A hand
 // case with the exponents 1 and 2, the stated property on random sets, and the arguments.
-//
-// CORA: contSet/@polyZonotope/splitDepFactor.m
-// PROPERTY: contSet/@polyZonotope/splitDepFactor.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/splitDepFactor.m
+// PROPERTY: contSet/@polyZonotope/splitDepFactor.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
@@ -20,8 +23,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -9,17 +9,21 @@
 // arguments through their field lists; a keyword that fits none is refused with the closest name.
 // Only conversion lives here, no computation.
 //
-// Syntax:   Tensor t = tensor_of(obj);   py::object o = values(t);   Set S = set_of(obj);
+// Syntax:
+//           Tensor t = tensor_of(obj);   py::object o = values(t);   Set S = set_of(obj);
 //           ReachProblem p = fill<ReachProblem>(kwargs);   auto alg =
 //           algorithm<alg::LinearReach>("standard", kwargs);
-// See also: bindings.cpp, cora/global/options.h
 //
+// See also: bindings.cpp, cora/global/options.h
+
 // Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
@@ -50,8 +54,6 @@
 #include "cora/global/backend/torch.h"
 #include <torch/extension.h>
 #endif
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::python {
 

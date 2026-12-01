@@ -4,21 +4,22 @@
 // seed) C_k y0 + sum_j D_kj u(j) is the simulated output and A_k, B_k give the windows; the
 // nominal outputs are those of simulate; wrong calls are refused, and the checks off do not change
 // the model.
-//
-// CORA: contDynamics/@linearARX/computeGO.m
-// PROPERTY: contDynamics/@linearARX/computeGO.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@linearARX/computeGO.m
+// PROPERTY: contDynamics/@linearARX/computeGO.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_arx/arx_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

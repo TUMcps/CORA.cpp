@@ -1,20 +1,21 @@
 // test_ellipsoid_enclose_points - Ellipsoid::enclose_points: an ellipsoid around a point cloud
-//
-// CORA: contSet/@ellipsoid/enclosePoints.m
-// PROPERTY: contSet/@ellipsoid/enclosePoints.m
-// CORA authors: Niklas Kochdumper, Victor Gassmann
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Victor Gassmann
+// CORA: contSet/@ellipsoid/enclosePoints.m
+// PROPERTY: contSet/@ellipsoid/enclosePoints.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "ellipsoid_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

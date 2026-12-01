@@ -1,20 +1,27 @@
 // empty - the empty ellipsoid of n dimensions, as CORA's ellipsoid.empty
 //
-// Syntax:   Ellipsoid E = Ellipsoid::empty(n);
-// Inputs:   n - dimension, n >= 0 (default 0)
-// Outputs:  E - the ellipsoid of the center 0 (n) and Q = 0 (n, n), flagged empty in empty_mask()
-// See also: Ellipsoid::Ellipsoid, EmptySet::empty
+// Syntax:
+//           Ellipsoid E = Ellipsoid::empty(n);
 //
-// CORA: contSet/@ellipsoid/empty.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           n - dimension, n >= 0 (default 0)
+//
+// Outputs:
+//           E - the ellipsoid of the center 0 (n) and Q = 0 (n, n), flagged empty in empty_mask()
+//
+// See also: Ellipsoid::Ellipsoid, EmptySet::empty
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/ellipsoid/ellipsoid.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@ellipsoid/empty.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/ellipsoid/ellipsoid.h"
 
 namespace cora {
 

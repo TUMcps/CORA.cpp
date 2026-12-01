@@ -9,14 +9,20 @@
 // the (1 - alpha) quantile of the scores makes a new trajectory stay inside with probability at
 // least 1 - alpha, whatever the error of the model is, as long as trajectories are exchangeable.
 //
-// Syntax:   build/examples/cpp/example_linear_conformal_01_pendulum
-// Outputs:  the conformal radius, the coverage on test trajectories, and the figure as an SVG file
-// See also: example_linear_learn_02_conformal of the Python examples (which learns the model)
+// Syntax:
+//           build/examples/cpp/example_linear_conformal_01_pendulum
 //
+// Outputs:
+//           the conformal radius, the coverage on test trajectories, and the figure as an SVG file
+//
+// See also: example_linear_learn_02_conformal of the Python examples (which learns the model)
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -29,8 +35,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

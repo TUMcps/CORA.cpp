@@ -7,19 +7,20 @@ the C++ examples (cora/global/banner.h) do not either.
 
     ==== CORA START ====   CORA.cpp | <example> | default backend: <name>
     ==== CORA END ====     CORA.cpp | <example> | runtime: <seconds>
-
-Authors:       Claude Sonnet 5.5
-Written:       01-October-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       01-October-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import atexit
 import os
 import sys
 import time
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def block(title):
     """A line of `=` of the block's width with the title in its middle."""

@@ -8,15 +8,21 @@ the run (MiB, from wait4), torch's peak on a GPU, the attack's and the branch an
 seconds, the boxes bounded and the bounding method. Result files go to OUT_DIR/results/.
 --one-per-network runs the first instance of each network only: a memory sweep of a dev set.
 
-Syntax:   python scripts/vnncomp/run_dev_set.py DIR --out results.csv [--version 2.0] [--jobs 3]
-Inputs:   --max-timeout T (caps the timeouts), --limit N, --threads K, --tool DIR, --one-per-network
-See also: scripts/vnncomp/score.py, scripts/vnncomp/make_dev_set.py
+Syntax:
+          python scripts/vnncomp/run_dev_set.py DIR --out results.csv [--version 2.0] [--jobs 3]
 
-Authors:       Claude Opus 5.5
-Written:       21-November-2026
-Last update:   26-November-2026
-Reviewed:      ---
+Inputs:
+          --max-timeout T (caps the timeouts), --limit N, --threads K, --tool DIR, --one-per-network
+
+See also: scripts/vnncomp/score.py, scripts/vnncomp/make_dev_set.py
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       21-November-2026
+# Last update:   26-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import argparse
 import ast
@@ -28,8 +34,6 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])

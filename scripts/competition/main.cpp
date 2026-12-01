@@ -4,11 +4,13 @@
 //     coracpp run <params> <results file>  one instance in this process
 //     coracpp env                          what the worker runs on
 //     coracpp check                        every operation once, as an install smoke test
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/threads.h"
 #include "instance.h"
@@ -17,8 +19,6 @@
 #include <iostream>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

@@ -3,14 +3,17 @@
 // On CORA's example and a suite of the reference: the cost and the factors of "gen" and "half"
 // agree with MATLAB CORA; random convex combinations of the realizations (seeded) leave the cost;
 // wrong problems are refused, the checks off change nothing.
-//
-// CORA: contDynamics/@contDynamics/conform.m
-// PROPERTY: contDynamics/@contDynamics/conform.m
-// CORA authors: Matthias Althoff, Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Laura Luetzow
+// CORA: contDynamics/@contDynamics/conform.m
+// PROPERTY: contDynamics/@contDynamics/conform.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_arx/arx_testing.h"
 #include "cont_dynamics/linear_arx/matlab_reference_arx_conform.h"
@@ -21,8 +24,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

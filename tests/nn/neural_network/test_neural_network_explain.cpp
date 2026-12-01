@@ -7,16 +7,19 @@
 // found by the gradient attack, and a regression network is judged by the radius of its output.
 // The attack moves every unmasked feature by epsilon along the sign of the gradient. CORALean has
 // no explanation, so these are property tests.
-//
-// CORA: nn/@neuralNetwork/explain.m
-// CORA: nn/@neuralNetwork/computeFGSMAttack.m
-// PROPERTY: nn/@neuralNetwork/explain.m
-// PROPERTY: nn/@neuralNetwork/computeFGSMAttack.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: nn/@neuralNetwork/explain.m
+// CORA: nn/@neuralNetwork/computeFGSMAttack.m
+// PROPERTY: nn/@neuralNetwork/explain.m
+// PROPERTY: nn/@neuralNetwork/computeFGSMAttack.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -28,8 +31,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

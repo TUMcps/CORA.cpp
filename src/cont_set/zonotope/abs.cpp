@@ -2,21 +2,28 @@
 //
 // The result is not the image of Z under abs, but it bounds |x| for every x in Z.
 //
-// Syntax:   Zres = Z.abs();
-// Inputs:   -
-// Outputs:  Zres - the zonotope (|c|, |G|), which holds the corner |c| + sum_j |G_j|
-// See also: box, interval
+// Syntax:
+//           Zres = Z.abs();
 //
-// CORA: contSet/@zonotope/abs.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           Zres - the zonotope (|c|, |G|), which holds the corner |c| + sum_j |G_j|
+//
+// See also: box, interval
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/zonotope/zonotope.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/abs.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zonotope/zonotope.h"
 
 namespace cora {
 

@@ -5,12 +5,15 @@
 // then the strict lower triangle of M + M' as generators. The caller's nonzeroFilter and the box of
 // a single nonzero output are applied to the oracle's set. The inputs are random zonotopes and the
 // recorded calls of TRAF22 and ROBE25_1 (data/quad_map_steps.txt, dumped from CORA.cpp).
-//
-// ORACLE: contSet/@zonotope/quadMap.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ORACLE: contSet/@zonotope/quadMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
@@ -23,8 +26,6 @@
 using namespace cora;
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

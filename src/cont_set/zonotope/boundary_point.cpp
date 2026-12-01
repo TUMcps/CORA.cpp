@@ -3,26 +3,33 @@
 // t comes from the zonotope norm of dir for the center, from a linear program for another start,
 // and directly for n = 1.
 //
-// Syntax:   x = Z.boundary_point(dir);   x = Z.boundary_point(dir, start);
-// Inputs:   dir - direction, a nonzero vector (n)
-//           start - a point (n) of Z the ray starts at (default: the center)
-// Outputs:  x - start + t dir for the largest t that stays in Z; not for a batch
-// See also: contains, support_function
+// Syntax:
+//           x = Z.boundary_point(dir);   x = Z.boundary_point(dir, start);
 //
-// CORA: contSet/@zonotope/boundaryPoint.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           dir - direction, a nonzero vector (n)
+//           start - a point (n) of Z the ray starts at (default: the center)
+//
+// Outputs:
+//           x - start + t dir for the largest t that stays in Z; not for a batch
+//
+// See also: contains, support_function
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@zonotope/boundaryPoint.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/linprog.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

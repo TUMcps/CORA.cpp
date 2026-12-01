@@ -1,16 +1,18 @@
 // test_lean_con_zonotope_fourier_motzkin - Fourier-Motzkin in CORALean's order against the oracle
 //
-// ORACLE: contSet/@conZonotope/approximateBoundsWithGPU.m
-//
 // The factor bounds of {x in [-1, 1]^q | A x <= b} after k passes of Koller et al., ICLR 2026,
 // Prop. 3 in CORALean's order (the sum of a row's other terms as Interval.contractHalfspace sums
 // them, the rows in order) are conZonotope.fourierMotzkinBounds bit for bit, for random feasible
 // systems of a batch and 1, 3 and 8 passes; the order of approximate_bounds is that option.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@conZonotope/approximateBoundsWithGPU.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/oracle/con_zonotope.h"
@@ -19,8 +21,6 @@
 using namespace cora;
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

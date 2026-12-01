@@ -5,20 +5,29 @@
 // sup = 0 (CORA mistakes it for the opposite ray when n < 0); I ./ D is I .* (1 ./ D).
 // Error::out_of_domain where D = [0, 0] or a quotient is NaN.
 //
-// Syntax:   Interval R = I.rdivide(d);   Interval R = Interval::rdivide(n, D);
+// Syntax:
+//           Interval R = I.rdivide(d);   Interval R = Interval::rdivide(n, D);
 //           Interval R = I.rdivide(D);
-// Inputs:   d - numbers that broadcast to the bounds
+//
+// Inputs:
+//           d - numbers that broadcast to the bounds
 //           n - numbers, one or of the shape of the bounds of D
 //           D - the denominator, a box
-// Outputs:  R - the hull of the quotients, in the shape of the broadcast operands
-// See also: divide, times
 //
-// CORA: contSet/@interval/rdivide.m
-// CORA authors: Dmitry Grebenyuk
+// Outputs:
+//           R - the hull of the quotients, in the shape of the broadcast operands
+//
+// See also: divide, times
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Dmitry Grebenyuk
+// CORA: contSet/@interval/rdivide.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/private/priv_broadcastable.h"
 #include "cont_set/interval/private/priv_check_nan.h"
@@ -27,8 +36,6 @@
 #include "global/format.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

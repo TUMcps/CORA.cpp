@@ -2,22 +2,29 @@
 //
 // A coordinate outside [0, n).
 //
-// Syntax:   detail::Refusal r = priv_coordinate_refusal(N, n, "split");
-// Inputs:   N - the coordinate (0-based)
+// Syntax:
+//           detail::Refusal r = priv_coordinate_refusal(N, n, "split");
+//
+// Inputs:
+//           N - the coordinate (0-based)
 //           n - the dimension of the set
 //           who - the name of the operation, for the message
-// Outputs:  r - the identifier and the message of the refusal, or nothing
-// See also: ConZonotope::split, ZonoBundle::split
 //
-// CORA.cpp only: CORA checks the coordinate in each split
+// Outputs:
+//           r - the identifier and the message of the refusal, or nothing
+//
+// See also: ConZonotope::split, ZonoBundle::split
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/cont_set/private/priv_coordinate.h"
+// CORA.cpp only: CORA checks the coordinate in each split
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/cont_set/private/priv_coordinate.h"
 
 namespace cora {
 

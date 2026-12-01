@@ -6,22 +6,32 @@
 // "inner:RaghuramanKoeln" and "outer:scaling" are not supported, nor a minuend that is not full-
 // dimensional. Where CORA returns the empty set, CORA.cpp raises empty_set.
 //
-// Syntax:   Zres = Z.mink_diff(S);   Zres = Z.mink_diff(S, "outer");
-// Inputs:   S - the subtrahend: a zonotope, a box (with a warning) or a point
+// Syntax:
+//           Zres = Z.mink_diff(S);   Zres = Z.mink_diff(S, "outer");
+//
+// Inputs:
+//           S - the subtrahend: a zonotope, a box (with a warning) or a point
 //           method - "approx" (default), "inner", "exact", "outer" or "outer:coarse"
-// Outputs:  Zres - the center c - c2 and the generators of Z scaled; not a batch
+//
+// Outputs:
+//           Zres - the center c - c2 and the generators of Z scaled; not a batch
+//
 // See also: plus, contains
+//
 // References:
 //    [1] M. Althoff. "On computing the Minkowski difference of zonotopes", arXiv:1512.02794, 2015.
 //    [2] V. Raghuraman, J. P. Koeln. "Set operations and order reductions for constrained
 //        zonotopes", Automatica 139, 2022, 110204.
-//
-// CORA: contSet/@zonotope/minkDiff.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@zonotope/minkDiff.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -32,8 +42,6 @@
 
 #include <limits>
 #include <optional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -3,12 +3,15 @@
 // TorchTensor implements the operations of Tensor::Impl on torch::Tensor, so autograd
 // differentiates through them; TorchBackend makes tensors from host numbers. Masks and indices
 // are tensors of the operand's dtype, as on the other backends.
-//
-// CORA.cpp only: the backends of Tensor replace MATLAB's matrices.
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: the backends of Tensor replace MATLAB's matrices.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/backend/torch.h"
 #include "cora/global/error.h"
@@ -18,8 +21,6 @@
 
 #include <limits>
 #include <mutex>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -3,23 +3,30 @@
 // The bound: the upper bound of every row of the box around C*Z is below d. For a batch, true if
 // it holds for every member.
 //
-// Syntax:   res = Z.constraints_satisfied(C, d);
-// Inputs:   C - matrix (k, n)
-//           d - offsets (..., k)
-// Outputs:  res - true if C x < d holds for every x in Z, by a bound; false says nothing
-// See also: interval, linear_map
+// Syntax:
+//           res = Z.constraints_satisfied(C, d);
 //
-// CORA: contSet/@zonotope/constrSat.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           C - matrix (k, n)
+//           d - offsets (..., k)
+//
+// Outputs:
+//           res - true if C x < d holds for every x in Z, by a bound; false says nothing
+//
+// See also: interval, linear_map
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/zonotope/zonotope.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/constrSat.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "global/format.h"
 
 namespace cora {
 

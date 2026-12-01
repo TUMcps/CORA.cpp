@@ -2,25 +2,32 @@
 //
 // The basis are the leading left singular vectors of the generators.
 //
-// Syntax:   res = Z.is_full_dim();   res = Z.is_full_dim(tol);
+// Syntax:
+//           res = Z.is_full_dim();   res = Z.is_full_dim(tol);
 //           [res, subspace] = Z.is_full_dim_subspace(tol);
-// Inputs:   tol - singular values up to tol count as zero; default: the repository tolerance
-// Outputs:  res - true if the generators span the space
-//           subspace - the identity if so, else an orthonormal basis (n, r) of their span
-// See also: is_bounded, compact
 //
-// CORA: contSet/@zonotope/isFullDim.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
+// Inputs:
+//           tol - singular values up to tol count as zero; default: the repository tolerance
+//
+// Outputs:
+//           res - true if the generators span the space
+//           subspace - the identity if so, else an orthonormal basis (n, r) of their span
+//
+// See also: is_bounded, compact
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
+// CORA: contSet/@zonotope/isFullDim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/tensor/tolerance.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

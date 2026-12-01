@@ -5,25 +5,32 @@
 // one; the factors that the programs fix are left out here (docs/cora-differences.md). Not a
 // batch.
 //
-// Syntax:   res = cz.is_full_dim();   res = cz.is_full_dim(tol);
+// Syntax:
+//           res = cz.is_full_dim();   res = cz.is_full_dim(tol);
 //           [res, subspace] = cz.is_full_dim_subspace(tol);
-// Inputs:   tol - singular values up to tol count as zero; default: the repository tolerance
-// Outputs:  res - true if the generators, restricted to the free directions, have rank n
-//           subspace - the identity if so, else an orthonormal basis (n, r) of their span
-// See also: is_bounded, Zonotope::is_full_dim
 //
-// CORA: contSet/@conZonotope/isFullDim.m
-// CORA authors: Niklas Kochdumper, Adrian Kulmburg
+// Inputs:
+//           tol - singular values up to tol count as zero; default: the repository tolerance
+//
+// Outputs:
+//           res - true if the generators, restricted to the free directions, have rank n
+//           subspace - the identity if so, else an orthonormal basis (n, r) of their span
+//
+// See also: is_bounded, Zonotope::is_full_dim
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Adrian Kulmburg
+// CORA: contSet/@conZonotope/isFullDim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
 #include "global/blocks.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

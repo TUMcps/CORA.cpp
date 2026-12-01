@@ -7,18 +7,21 @@
 // rule with the slopes of the lines fixed. A network of convolutions has its dense twin's
 // gradients, and a wrong size is refused. (CORALean's neuralNetwork.backwardBound is CROWN's
 // bound, not a gradient: there is no oracle test.)
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       23-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Lukas Koller
 // PROPERTY: nn/@neuralNetwork/backpropZonotopeBatch.m
 // PROPERTY: nn/@neuralNetwork/backpropZonotopeBatch_.m
 // PROPERTY: nn/layers/nonlinear/@nnActivationLayer/backpropZonotopeBatch.m
 // CORA: nn/@neuralNetwork/backpropZonotopeBatch.m
 // CORA: nn/@neuralNetwork/backpropZonotopeBatch_.m
 // CORA: nn/layers/nonlinear/@nnActivationLayer/backpropZonotopeBatch.m
-// CORA authors: Lukas Koller
-// Authors:       Claude Sonnet 5.5
-// Written:       23-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -31,8 +34,6 @@
 using namespace cora;
 using test::check;
 using Layer = NeuralNetwork::Layer;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -3,12 +3,15 @@
 // The oracle answers the squared length rounded up (its `normSq`, the float definition has no
 // square root). On the lean backend CORA.cpp's norm is the correctly rounded root of the same sum
 // of squares, so it equals the root of the oracle's number bit for bit.
-//
-// ORACLE: contSet/@interval/norm_.m
+
 // Authors:       Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@interval/norm_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/interval.h"
@@ -17,8 +20,6 @@
 #include <cmath>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

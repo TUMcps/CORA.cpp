@@ -8,15 +8,22 @@ it leaves the reachable boxes at its worst time, and enlarging the boxes by the 
 of the scores makes a new trajectory stay inside with probability at least 1 - alpha, whatever the
 error of the model is, as long as trajectories are exchangeable.
 
-Syntax:   PYTHONPATH=build python examples/python/example_linear_learn_02_conformal.py [--save FILE]
-Outputs:  the learned matrix, the conformal radius, the coverage on test trajectories, and the figure
-See also: example_linear_learn_01_dynamics, example_nonlinear_reach_01_vanDerPol
+Syntax:
+          PYTHONPATH=build python examples/python/example_linear_learn_02_conformal.py [--save FILE]
 
-Authors:       Claude Sonnet 5.5
-Written:       29-September-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the learned matrix, the conformal radius, the coverage on test trajectories, and the figure
+
+See also: example_linear_learn_01_dynamics, example_nonlinear_reach_01_vanDerPol
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       29-September-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import math
 
@@ -34,8 +41,6 @@ from cora import (
 )
 import torch
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--save", metavar="FILE", help="write the figure instead of showing it")

@@ -8,18 +8,21 @@
 // generators keeps the enclosure, and that refine raises the orders its heuristic names. CORALean
 // has the float polynomial evaluation (Layer.activationPoly) but the oracle serves no op for it
 // (docs/oracle-requests.md), so these are property tests.
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       13-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Niklas Kochdumper
 // CORA: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotopeNeuron.m
 // CORA: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
 // CORA: nn/layers/nonlinear/@nnActivationLayer/nnActivationLayer.m
 // PROPERTY: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotopeNeuron.m
 // PROPERTY: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
 // PROPERTY: nn/layers/nonlinear/@nnActivationLayer/nnActivationLayer.m
-// CORA authors: Tobias Ladner, Niklas Kochdumper
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       13-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -31,8 +34,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

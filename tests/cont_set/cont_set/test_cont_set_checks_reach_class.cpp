@@ -3,13 +3,16 @@
 // Every operation of ContSet and every pair of the registry validates what it owns, then hands over
 // to the class: the class's own entry must be the outermost one, as for a direct call, so that its
 // checks are not skipped (#48). A probe set records, in each hook, whether an entry would check.
-//
-// CORA: contSet/@contSet/contSet.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       16-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@contSet/contSet.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/registry.h"
@@ -23,8 +26,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -3,25 +3,32 @@
 // For an ellipsoid around the origin the largest norm is the root of the largest eigenvalue of Q;
 // the empty ellipsoid has -Inf. CORA refuses other norms and a center other than 0.
 //
-// Syntax:   val = E.norm();
-// Inputs:   -
-// Outputs:  val - the largest 2-norm, (...)
-// See also: radius, ContSet::norm
+// Syntax:
+//           val = E.norm();
 //
-// CORA: contSet/@ellipsoid/norm_.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           -
+//
+// Outputs:
+//           val - the largest 2-norm, (...)
+//
+// See also: radius, ContSet::norm
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/norm_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "global/format.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

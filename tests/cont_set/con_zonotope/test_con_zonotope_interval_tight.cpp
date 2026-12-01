@@ -3,12 +3,15 @@
 // A segment is boxed exactly by one pass; no pass gives the box of the zonotope; a set without
 // points is the empty box. On random sets the box holds every point of the set, and more passes
 // never give a larger box (the stated properties).
-//
-// CORA.cpp only: tests interval_tight, the float replacement of the programs of interval
+
 // Authors:       Claude Sonnet 5.5
 // Written:       10-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: tests interval_tight, the float replacement of the programs of interval
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 
@@ -16,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,27 +1,39 @@
 // oracle_testing - what a test against the CORALean oracle shares
 //
-// Syntax:     if (!test::oracle::available()) return 0;
-//             test::oracle::run("zonotope.supportFunc", [](test::oracle::Random &rnd) { ... });
-//             test::oracle::check(Z.support_function(d), lean::Zonotope(Z).support_function(d));
-// Passes:     run calls the body once per pass with the same random operands: "lean" (CORA.cpp on
-//             the lean backend against the oracle at dtype nearest: bit for bit) and one per other
-//             backend (the same body there against the same oracle answer, within tol: the backend
-//             sanity check); $CORACPP_ORACLE_PASS (lean, eigen, torch) runs one pass only
-// Results:    double, Tensor, the sets, bool, indices, pairs; bools and counts exact in every pass
-// Tolerance:  the backend pass compares by within_tol; a body that needs another tolerance passes
-//             run(op, body, Tolerance{tol, "reason"})
-// Skip:       available() is false, with a note, unless CORACPP_ORACLE is set; run skips an op the
-//             oracle does not serve (`lean::serves`), naming it once on stderr; serves(op) asks for
-//             another op, nearest_is_strict() for a check that needs the strict order at nearest.
-//             With CORACPP_REQUIRE_ORACLE (every CI job with the oracle) each skip is a failure
-// See also:   testing.h, cora/global/oracle/request.h
+// Syntax:
+//           if (!test::oracle::available()) return 0;
+//           test::oracle::run("zonotope.supportFunc", [](test::oracle::Random &rnd) { ... });
+//           test::oracle::check(Z.support_function(d), lean::Zonotope(Z).support_function(d));
 //
+// Passes:
+//           run calls the body once per pass with the same random operands: "lean" (CORA.cpp on
+//           the lean backend against the oracle at dtype nearest: bit for bit) and one per other
+//           backend (the same body there against the same oracle answer, within tol: the backend
+//           sanity check); $CORACPP_ORACLE_PASS (lean, eigen, torch) runs one pass only
+//
+// Results:
+//           double, Tensor, the sets, bool, indices, pairs; bools and counts exact in every pass
+//
+// Tolerance:
+//           the backend pass compares by within_tol; a body that needs another tolerance passes
+//           run(op, body, Tolerance{tol, "reason"})
+//
+// Skip:
+//           available() is false, with a note, unless CORACPP_ORACLE is set; run skips an op the
+//           oracle does not serve (`lean::serves`), naming it once on stderr; serves(op) asks for
+//           another op, nearest_is_strict() for a check that needs the strict order at nearest.
+//           With CORACPP_REQUIRE_ORACLE (every CI job with the oracle) each skip is a failure
+//
+// See also: testing.h, cora/global/oracle/request.h
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/oracle/capsule.h"
@@ -47,8 +59,6 @@
 #include <random>
 #include <set>
 #include <sstream>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test::oracle {
 

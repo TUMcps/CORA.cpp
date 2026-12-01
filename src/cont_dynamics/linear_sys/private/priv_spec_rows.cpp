@@ -5,23 +5,30 @@
 // and -Ae y <= -be. A polytope given by vertices is converted by Polytope::constraints. Any other
 // set, a custom specification or a polytope without constraints is refused.
 //
-// Syntax:   std::vector<SpecRow> rows = priv_spec_rows(spec);
-// Inputs:   spec - a safe set or an unsafe set whose set is a Polytope
-// Outputs:  rows - the halfspaces {y | a'y <= b}; their intersection is the polytope
-// See also: verify, priv_verify_ra_zonotope, priv_verify_ra_support_function
+// Syntax:
+//           std::vector<SpecRow> rows = priv_spec_rows(spec);
 //
-// CORA: contDynamics/@linearSys/verify.m
-// CORA authors: Tobias Ladner, Mark Wetzlinger, Niklas Kochdumper
+// Inputs:
+//           spec - a safe set or an unsafe set whose set is a Polytope
+//
+// Outputs:
+//           rows - the halfspaces {y | a'y <= b}; their intersection is the polytope
+//
+// See also: verify, priv_verify_ra_zonotope, priv_verify_ra_support_function
+
 // Authors:       Claude Sonnet 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner, Mark Wetzlinger, Niklas Kochdumper
+// CORA: contDynamics/@linearSys/verify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys/private/priv_verify.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -12,13 +12,16 @@
 // the oracle prints out of range), where [e^{A dt}] is the order-16 enclosure at A dt / 2^s squared
 // s times (the halvings s agree with CORALean's halvingsFloat, which is none only where no order is
 // admissible either).
-//
-// ORACLE: contSet/@zonotope/mtimes.m
-// ORACLE: contDynamics/@linearSys/oneStep.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ORACLE: contSet/@zonotope/mtimes.m
+// ORACLE: contDynamics/@linearSys/oneStep.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_closed_form_step.h"
 #include "cora/global/oracle/linear_sys.h"
@@ -29,8 +32,6 @@
 #include <vector>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

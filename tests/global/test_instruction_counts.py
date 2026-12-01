@@ -1,27 +1,34 @@
 """test_instruction_counts - checks the parsing and the comparison of scripts/ci/instruction_counts.py.
 
-Syntax:   python tests/global/test_instruction_counts.py
-Checks:   the counts of callgrind's and perf's output are read; growth above the threshold is
-          reported, a decrease or growth below it is not.
-Exit code: 0 if all checks pass, else 1.
+Syntax:
+          python tests/global/test_instruction_counts.py
 
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   03-November-2026
-Reviewed:      ---
+Checks:
+          the counts of callgrind's and perf's output are read; growth above the threshold is
+          reported, a decrease or growth below it is not.
+
+Exit code:
+          0 if all checks pass, else 1.
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   03-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import os
 import sys
 import unittest
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts", "ci"))
 
 import instruction_counts as ic  # noqa: E402
 
 
+# the parsing and the comparison of the instruction counts
 class InstructionCountsTest(unittest.TestCase):
     def test_callgrind_output(self):
         text = "==12== Events    : Ir\n==12== Collected : 1234567\n==12==\n==12== I   refs:      1,234,567\n"

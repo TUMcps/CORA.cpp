@@ -3,23 +3,30 @@
 // CORA computes the hull of C and M * Cplus and never adds Cplus, so it misses the documented M *
 // C + Cplus (CORALean's enclose_cora_counterexample); the sum waits for capsule plus.
 //
-// Syntax:   Cres = C.enclose(S);   Cres = C.enclose(M, Cplus);
-// Inputs:   S - capsule of the dimension of C
-//           M, Cplus - a matrix and a capsule for the second form
-// Outputs:  Cres - the convex hull of C and S; the second form is refused
-// See also: convex_hull
+// Syntax:
+//           Cres = C.enclose(S);   Cres = C.enclose(M, Cplus);
 //
-// CORA: contSet/@capsule/enclose.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           S - capsule of the dimension of C
+//           M, Cplus - a matrix and a capsule for the second form
+//
+// Outputs:
+//           Cres - the convex hull of C and S; the second form is refused
+//
+// See also: convex_hull
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/cont_set/private/priv_noops.h"
-#include "cora/cont_set/capsule/capsule.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@capsule/enclose.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/cont_set/private/priv_noops.h"
+#include "cora/cont_set/capsule/capsule.h"
 
 namespace cora {
 

@@ -2,23 +2,30 @@
 //
 // CORA answers false for every capsule; the constructor refuses non-finite entries, so it is true.
 //
-// Syntax:   res = C.isnan();
-// Inputs:   -
-// Outputs:  res - false
-// See also: is_bounded
+// Syntax:
+//           res = C.isnan();
 //
-// CORA: contSet/@capsule/isnan.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           -
+//
+// Outputs:
+//           res - false
+//
+// See also: is_bounded
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner
+// CORA: contSet/@capsule/isnan.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

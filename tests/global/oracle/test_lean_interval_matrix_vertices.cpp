@@ -3,12 +3,15 @@
 // The oracle lists the 2^(m n) corner matrices with repetitions; CORA.cpp's distinct ones, sorted
 // as CORA's unique does, are those of the oracle after the same sorting (equal bounds repeat
 // nothing here: the boxes have a positive radius).
-//
-// ORACLE: matrixSet/@intervalMatrix/vertices.m
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: matrixSet/@intervalMatrix/vertices.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "oracle_testing.h"
@@ -17,8 +20,6 @@
 #include <cstring>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

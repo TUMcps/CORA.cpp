@@ -3,25 +3,32 @@
 // CORA takes the hyperplane as a set and normalizes its constraint; CORA.cpp takes the
 // constraint.
 //
-// Syntax:   R = S.project_on_hyperplane(c, d);
-// Inputs:   S - set of dimension n
+// Syntax:
+//           R = S.project_on_hyperplane(c, d);
+//
+// Inputs:
+//           S - set of dimension n
 //           c - normal of the hyperplane {x | c'x = d}, a nonzero vector (..., n)
 //           d - its offset, a number (...)
-// Outputs:  R - (I - c c') S + d c with c and d divided by the length of c
-// See also: linear_map, minus
 //
-// CORA: contSet/@contSet/projectOnHyperplane.m
-// CORA authors: Niklas Kochdumper
+// Outputs:
+//           R - (I - c c') S + d c with c and d divided by the length of c
+//
+// See also: linear_map, minus
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@contSet/projectOnHyperplane.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/set.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -4,11 +4,17 @@
 // negative parts, dt^i / i!, e^{A dt} and the correction matrices F, G per time step size (a step
 // size counts as used before if it matches up to 1e-10).
 //
-// Syntax:   TaylorLinSys taylor(A);   Tensor e_adt = taylor.e_adt(0.1);   auto F = taylor.F(0.1);
-// Inputs:   A - system matrix (n, n)
-// Outputs:  R - the cached quantities; F and G are empty if their Taylor sums do not converge
-// See also: priv_reach_adaptive, priv_verify_ra_zonotope
+// Syntax:
+//           TaylorLinSys taylor(A);   Tensor e_adt = taylor.e_adt(0.1);   auto F = taylor.F(0.1);
 //
+// Inputs:
+//           A - system matrix (n, n)
+//
+// Outputs:
+//           R - the cached quantities; F and G are empty if their Taylor sums do not converge
+//
+// See also: priv_reach_adaptive, priv_verify_ra_zonotope
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
@@ -16,12 +22,12 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 
 #include <optional>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

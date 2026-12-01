@@ -1,11 +1,14 @@
 // test_polygon_isequal - Polygon::isequal: whether the pieces cover each other
-//
-// CORA: contSet/@polygon/isequal.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polygon/isequal.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polygon_testing.h"
 
@@ -13,8 +16,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

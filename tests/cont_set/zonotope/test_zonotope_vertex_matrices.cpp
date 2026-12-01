@@ -1,19 +1,20 @@
 // test_zonotope_vertex_matrices - the corner matrices of a matrix zonotope
-//
-// CORA: matrixSet/@matZonotope/vertices.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@matZonotope/vertices.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/matrix_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

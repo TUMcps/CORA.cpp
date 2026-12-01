@@ -1,18 +1,18 @@
 // test_polytope_minus_torch - Polytope minus: gradients through torch
 //
 // The set shifted by -v: differentiable in the set and the point, in both forms.
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       07-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "polytope_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

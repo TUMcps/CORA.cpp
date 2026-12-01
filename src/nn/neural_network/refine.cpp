@@ -9,35 +9,43 @@
 // order_pattern is CORA's getOrderPattern: the orders of the refinable layers' neurons, and
 // without orders resetApproxOrder's (all 1); the orders are an argument here, not a layer's state.
 //
-// Syntax:   pattern = nn.order_pattern(orders);
+// Syntax:
+//           pattern = nn.order_pattern(orders);
 //           orders = nn.refine(orders, nn.approx_errors(X));
 //           orders = nn.refine(orders, errors, {.max_order = 4, .type = RefineType::neuron});
-// Inputs:   orders - per layer: none (order 1), one value, or one per neuron
+//
+// Inputs:
+//           orders - per layer: none (order 1), one value, or one per neuron
 //           heuristic - per layer, one value per neuron (approx_errors)
 //           options - max_order (5), type (layer), heuristic (approx_error), gamma (0.1)
-// Outputs:  orders - one entry per neuron of every layer
+//
+// Outputs:
+//           orders - one entry per neuron of every layer
+//
 // See also: cora/nn/neural_network/neural_network.h, evaluate.cpp
+//
 // References:
 //    [1] T. Ladner, M. Althoff. "Automatic abstraction refinement in neural network verification
 //        using sensitivity analysis", HSCC 2023.
-//
-// CORA: nn/@neuralNetwork/refine.m
-// CORA: nn/@neuralNetwork/getRefinableLayers.m
-// CORA: nn/@neuralNetwork/getOrderPattern.m
-// CORA: nn/@neuralNetwork/resetApproxOrder.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       13-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: nn/@neuralNetwork/refine.m
+// CORA: nn/@neuralNetwork/getRefinableLayers.m
+// CORA: nn/@neuralNetwork/getOrderPattern.m
+// CORA: nn/@neuralNetwork/resetApproxOrder.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "global/format.h"
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

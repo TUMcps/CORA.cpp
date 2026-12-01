@@ -10,20 +10,26 @@
 // lines move with the bounds), or CORA's backpropZonotopeBatch with its exact_backprop
 // (custom_backward). The F-radius of a zero set has the gradient 0.
 //
-// Syntax:   auto loss = priv_set_loss(SetOptions{});   LossValue v = (*loss)(net, x, t);
+// Syntax:
+//           auto loss = priv_set_loss(SetOptions{});   LossValue v = (*loss)(net, x, t);
+//
 // See also: cora/nn/train/loss.h, priv_loss_common.h
+//
 // References:
 //    [1] L. Koller, T. Ladner, M. Althoff. "Set-based training for neural network verification",
 //        Transactions on Machine Learning Research, 2025.
-//
-// CORA: nn/@neuralNetwork/train.m
-// CORA: nn/@neuralNetwork/evaluateZonotopeBatch.m
-// CORA: nn/@neuralNetwork/backpropZonotopeBatch.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/train.m
+// CORA: nn/@neuralNetwork/evaluateZonotopeBatch.m
+// CORA: nn/@neuralNetwork/backpropZonotopeBatch.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "nn/train/private/priv_loss_common.h"
 #include "nn/train/private/priv_losses.h"
@@ -31,8 +37,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

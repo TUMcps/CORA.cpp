@@ -11,17 +11,21 @@
 // env_flag(name) reads an on/off switch such as CORACPP_BENCHMARK_VERBOSE by its value: unset,
 // empty and "0" are off.
 //
-// Syntax:   return cora::bench::run_family(argc, argv, {"A01", "A02"}, run_one);
+// Syntax:
+//           return cora::bench::run_family(argc, argv, {"A01", "A02"}, run_one);
 //           cora::bench::require_memory_gb(24);   // in run_one, before the work
 //           cora::bench::print_line("Platoon", "PLAA01-BND42", verified, seconds);
-// See also: benchmark_data.h, benchmark_hybrid.h
 //
+// See also: benchmark_data.h, benchmark_hybrid.h
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms.h"
 
@@ -33,8 +37,6 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::bench {
 

@@ -2,21 +2,28 @@
 //
 // x' = A x + B u with u in U becomes x' = A x + u' with u' in u_trans + GU [-1, 1]^k.
 //
-// Syntax:   CanonicalInput in = priv_canonical_input(sys, U);
-// Inputs:   sys - linear system
-//           U - input zonotope (checked by verify; without B it is zero)
-// Outputs:  in - u_trans = B center(U) (n, 1); GU = B generators(U), (n, 0) if all are zero
-// See also: priv_verify_ra_support_function, priv_verify_ra_zonotope
+// Syntax:
+//           CanonicalInput in = priv_canonical_input(sys, U);
 //
-// CORA.cpp only: the part of canonicalForm that verify uses, without building the system
+// Inputs:
+//           sys - linear system
+//           U - input zonotope (checked by verify; without B it is zero)
+//
+// Outputs:
+//           in - u_trans = B center(U) (n, 1); GU = B generators(U), (n, 0) if all are zero
+//
+// See also: priv_verify_ra_support_function, priv_verify_ra_zonotope
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv_verify.h"
+// CORA.cpp only: the part of canonicalForm that verify uses, without building the system
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv_verify.h"
 
 namespace cora {
 

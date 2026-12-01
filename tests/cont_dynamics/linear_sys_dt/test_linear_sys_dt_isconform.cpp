@@ -4,16 +4,19 @@
 // V (fixed seed) conforms to these sets; a moved measurement is flagged where it is; without U the
 // same suite does not conform (CORA's isconform_dyn leaves U out); for the infinite horizon the
 // first step decides (Corollary 1 of Liu et al.); wrong problems are refused.
-//
-// CORA: contDynamics/@contDynamics/isconform.m
-// CORA: contDynamics/@linearSysDT/isconform_dyn.m
-// PROPERTY: contDynamics/@contDynamics/isconform.m
-// PROPERTY: contDynamics/@linearSysDT/isconform_dyn.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@contDynamics/isconform.m
+// CORA: contDynamics/@linearSysDT/isconform_dyn.m
+// PROPERTY: contDynamics/@contDynamics/isconform.m
+// PROPERTY: contDynamics/@linearSysDT/isconform_dyn.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "testing.h"
@@ -22,8 +25,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -2,25 +2,32 @@
 //
 // The largest value of d'x over the capsule: d'c + |d'g| + r |d|. The empty capsule has -Inf.
 //
-// Syntax:   val = C.support_function(d);
-// Inputs:   d - direction (..., n)
-// Outputs:  val - the maximum, (...)
-// See also: interval
+// Syntax:
+//           val = C.support_function(d);
 //
-// CORA: contSet/@capsule/supportFunc_.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           d - direction (..., n)
+//
+// Outputs:
+//           val - the maximum, (...)
+//
+// See also: interval
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@capsule/supportFunc_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
 #include "global/format.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

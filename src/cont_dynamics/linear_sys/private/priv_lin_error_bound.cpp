@@ -5,21 +5,31 @@
 // consistency check at the end, the allocation of emax to the reduction error, and the prediction
 // of the next time step size by approximation functions or bisection.
 //
-// Syntax:   LinErrorBound errs(emax, t_final);   errs.next_bounds(time_step, t, k, kIter);
-// Inputs:   emax - error margin
+// Syntax:
+//           LinErrorBound errs(emax, t_final);   errs.next_bounds(time_step, t, k, kIter);
+//
+// Inputs:
+//           emax - error margin
 //           t_final - time horizon
-// Outputs:  R - the bounds and checks of priv_linErrorBound.h
+//
+// Outputs:
+//           R - the bounds and checks of priv_linErrorBound.h
+//
 // See also: priv_reach_adaptive
+//
 // References:
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and
 //        outer-approximations of reachable sets", IEEE TAC, 2023.
-//
-// CORA: contDynamics/@linearSys/private/priv_reach_adaptive.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   03-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/private/priv_reach_adaptive.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_lin_error_bound.h"
 #include "cora/global/error.h"
@@ -29,8 +39,6 @@
 #include <cmath>
 #include <numeric>
 #include <stdexcept>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

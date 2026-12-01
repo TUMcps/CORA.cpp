@@ -1,16 +1,17 @@
 // priv_node - the nodes of STL expressions and formulas, and the access of the operations to them
-//
-// CORA.cpp only: the representation of CORA's stl objects as trees of immutable nodes
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the representation of CORA's stl objects as trees of immutable nodes
+
 #pragma once
 
-#include "cora/specification/stl.h"
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/stl.h"
 
 namespace cora {
 

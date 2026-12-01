@@ -3,24 +3,31 @@
 // A different dimension gives false. CORA compares with a strict <, so a tolerance of 0 never
 // holds there. Of a batch: every member.
 //
-// Syntax:   res = C.isequal(S);   res = C.isequal(S, tol);
-// Inputs:   S - capsule
-//           tol - centers, generators and radii agree as within_tol; default: the repository one
-// Outputs:  res - true if both are empty, or neither is and they agree up to tol
-// See also: contains, Interval::isequal
+// Syntax:
+//           res = C.isequal(S);   res = C.isequal(S, tol);
 //
-// CORA: contSet/@capsule/isequal.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           S - capsule
+//           tol - centers, generators and radii agree as within_tol; default: the repository one
+//
+// Outputs:
+//           res - true if both are empty, or neither is and they agree up to tol
+//
+// See also: contains, Interval::isequal
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@capsule/isequal.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/global/within_tol.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

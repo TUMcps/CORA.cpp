@@ -2,14 +2,15 @@
 
 is_intersecting, lift, norm, minnorm, intersect_strip, enclose_points, enclose_many and mink_diff
 of Zonotope in Python, on numpy and Eigen alone.
-
-CORA authors: Matthias Althoff, Mark Wetzlinger, Niklas Kochdumper, Adrian Kulmburg,
-              Tobias Ladner, Victor Gassmann
-Authors:       Tobias Ladner
-Written:       03-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner
+# Written:       03-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Mark Wetzlinger, Niklas Kochdumper, Adrian Kulmburg,
+#               Tobias Ladner, Victor Gassmann
 # CORA: contSet/@zonotope/exactPlus.m
 # CORA: contSet/@zonotope/generatorLength.m
 # CORA: contSet/@zonotope/isBounded.m
@@ -24,14 +25,14 @@ Reviewed:      ---
 # CORA: contSet/@zonotope/encloseMany.m
 # CORA: contSet/@zonotope/minkDiff.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 import warnings
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class ExactPlus(unittest.TestCase):
     def test_by_hand(self):

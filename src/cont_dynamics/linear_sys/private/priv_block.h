@@ -4,25 +4,32 @@
 // blocks: the block i of M S is the sum over j of M(i, j) S_j, which drops the dependence of the
 // blocks on each other and costs less than the product of the whole set.
 //
-// Syntax:   std::vector<Zonotope> Xb = priv_decompose(X, blocks);   priv_recompose(Xb);
+// Syntax:
+//           std::vector<Zonotope> Xb = priv_decompose(X, blocks);   priv_recompose(Xb);
 //           priv_block_mtimes(M, blocks, Xb);   priv_block_plus(Xb, Yb);
-// Inputs:   blocks - first and last coordinate of each block (0-based, inclusive)
+//
+// Inputs:
+//           blocks - first and last coordinate of each block (0-based, inclusive)
 //           M - matrix (..., n, n) or interval matrix
 //           Xb - one zonotope per block
-// Outputs:  the blocks of the result, or the whole set for priv_recompose
-// See also: priv_steps.h, priv_reach_decomp
 //
-// CORA.cpp only: CORA spreads these over block_mtimes, block_operation, block_zeros and recompose.
+// Outputs:
+//           the blocks of the result, or the whole set for priv_recompose
+//
+// See also: priv_steps.h, priv_reach_decomp
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORA spreads these over block_mtimes, block_operation, block_zeros and recompose.
+
 #pragma once
 
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
 
 namespace cora {
 

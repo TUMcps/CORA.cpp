@@ -6,22 +6,29 @@
 // Zdelta is the zonotope of Rdelta, reduced to error_order, with the input 0. It is computed
 // once per step, as the error of the step changes while the loop of priv_poly_reach runs.
 //
-// Syntax:   PolyStaticError s = priv_precomp_stat_error(sys, Rdelta, lin, has_inputs, alg);
-// Inputs:   Rdelta - the set relative to lin.x_star
-//           has_inputs - whether the system has inputs
-// Outputs:  s - the Hessians, Zdelta and the static error
-// See also: priv_abstrerr_poly, priv_poly_reach
+// Syntax:
+//           PolyStaticError s = priv_precomp_stat_error(sys, Rdelta, lin, has_inputs, alg);
 //
-// CORA: contDynamics/@contDynamics/private/priv_precompStatError.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+// Inputs:
+//           Rdelta - the set relative to lin.x_star
+//           has_inputs - whether the system has inputs
+//
+// Outputs:
+//           s - the Hessians, Zdelta and the static error
+//
+// See also: priv_abstrerr_poly, priv_poly_reach
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/nonlinear_sys/private/priv.h"
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contDynamics/@contDynamics/private/priv_precompStatError.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/nonlinear_sys/private/priv.h"
 
 namespace cora {
 

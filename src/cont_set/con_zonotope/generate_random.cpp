@@ -3,27 +3,35 @@
 // A random zonotope gives the center and generators. With constraints, the factors of a random
 // point of the box satisfy them: A x0 = b for a random A in [-5, 5] and x0 in [-1, 1].
 //
-// Syntax:   ConZonotope cz = ConZonotope::generate_random(rng);   ConZonotope::generate_random(rng,
-// n, c, m, p); Inputs:   rng - random numbers
+// Syntax:
+//           ConZonotope cz = ConZonotope::generate_random(rng);
+//           ConZonotope::generate_random(rng, n, c, m, p);
+//
+// Inputs:
+//           rng - random numbers
 //           dimension - n (default: that of center, else 1..10)
 //           center - the center (n) (default: 5 randn)
 //           nr_generators - default 2 n
 //           nr_constraints - default random from 0 to nr_generators - n
-// Outputs:  cz - a constrained zonotope; no constraints if there are none
-// See also: Zonotope::generate_random
 //
-// CORA: contSet/@conZonotope/generateRandom.m
-// CORA authors: Niklas Kochdumper
+// Outputs:
+//           cz - a constrained zonotope; no constraints if there are none
+//
+// See also: Zonotope::generate_random
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/generateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/cont_set/private/priv_random_dimension.h"
 #include "cora/global/rng.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

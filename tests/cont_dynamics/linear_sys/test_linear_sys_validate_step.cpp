@@ -1,20 +1,21 @@
 // test_linear_sys_validate_step - validate_step: the checks that every step operation shares
 //
 // The set must be in the state space, the step positive and the series at least one term long.
-//
-// CORA.cpp only: tests validate_step, which has no CORA counterpart (validateOptions)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: tests validate_step, which has no CORA counterpart (validateOptions)
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_steps_testing.h"
 
 using namespace cora;
 using namespace test::steps;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

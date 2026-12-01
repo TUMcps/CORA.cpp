@@ -8,21 +8,31 @@
 // add from the last term to the first and a norm is the root of the sum of squares, as CORALean's
 // sumUp and normUp at nearest.
 //
-// Syntax:   ReachSet R = priv_reach_adaptive(sys, problem, alg);
-// Inputs:   see the declarations below
-// Outputs:  R - the sets over and at the end of the steps, and the step times
+// Syntax:
+//           ReachSet R = priv_reach_adaptive(sys, problem, alg);
+//
+// Inputs:
+//           see the declarations below
+//
+// Outputs:
+//           R - the sets over and at the end of the steps, and the step times
+//
 // See also: reach.cpp
+//
 // References:
 //    [1] M. Wetzlinger, A. Kulmburg, A. Le Penven and M. Althoff. "Adaptive Reachability
 //        Algorithms for Nonlinear Systems Using Abstraction Error Analysis", NAHS, 2022.
-//
-// CORA.cpp only: the declarations of the private functions of the adaptive algorithm.
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   16-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: the declarations of the private functions of the adaptive algorithm.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "global/exact_time.h"
@@ -31,8 +41,6 @@
 #include <functional>
 #include <optional>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

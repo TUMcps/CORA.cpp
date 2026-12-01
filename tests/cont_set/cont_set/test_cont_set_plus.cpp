@@ -1,11 +1,14 @@
 // test_cont_set_plus - plus of two sets: the registry picks the pair, operands in CORA's order
-//
-// CORA: contSet/@contSet/plus.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contSet/@contSet/plus.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/registry.h"
@@ -15,8 +18,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

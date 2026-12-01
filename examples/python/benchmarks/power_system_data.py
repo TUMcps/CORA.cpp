@@ -10,16 +10,25 @@ benchmark program parses them. The state, input and constraint counts are those 
 2 per bus constraints (one less with a slack bus). The folder of the cases defaults to
 models/powerSystems next to the converted folder.
 
-Syntax:   python examples/python/benchmarks/power_system_data.py <converted folder> [cases folder]
-Inputs:   the folder of the <case>_dyn.m and <case>_con.m files, and that of the cases (optional)
-Outputs:  examples/benchmarks/data/TSPS25.json
-See also: benchmark_nonlinear_das_reach_arch23_powersystem.cpp, heat3d_data.py
+Syntax:
+          python examples/python/benchmarks/power_system_data.py <converted folder> [cases folder]
 
-Authors:       Claude Sonnet 5.5
-Written:       11-November-2026
-Last update:   ---
-Reviewed:      ---
+Inputs:
+          the folder of the <case>_dyn.m and <case>_con.m files, and that of the cases (optional)
+
+Outputs:
+          examples/benchmarks/data/TSPS25.json
+
+See also: benchmark_nonlinear_das_reach_arch23_powersystem.cpp, heat3d_data.py
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       11-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import json
 import os
 import re
@@ -27,8 +36,6 @@ import sys
 
 import scipy.io
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main():
     if len(sys.argv) < 2:

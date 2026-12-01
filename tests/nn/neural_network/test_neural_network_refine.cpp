@@ -3,7 +3,13 @@
 // After an evaluation each neuron has the radius of its approximation error. refine raises the
 // orders by one: all refinable neurons, the layer of the largest norm, or the neurons above gamma
 // times the largest heuristic in its layer, up to max_order. A property test on the choices.
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       13-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// CORA authors: Tobias Ladner
 // CORA: nn/@neuralNetwork/refine.m
 // CORA: nn/@neuralNetwork/getRefinableLayers.m
 // PROPERTY: nn/@neuralNetwork/refine.m
@@ -11,11 +17,8 @@
 // CORA: nn/@neuralNetwork/resetApproxOrder.m
 // PROPERTY: nn/@neuralNetwork/getOrderPattern.m
 // PROPERTY: nn/@neuralNetwork/resetApproxOrder.m
-// CORA authors: Tobias Ladner
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       13-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -25,8 +28,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

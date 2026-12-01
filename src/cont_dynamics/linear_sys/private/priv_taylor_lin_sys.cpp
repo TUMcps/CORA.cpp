@@ -4,17 +4,26 @@
 // priv_correctionMatrixInput for an adaptive truncation order: the series stops when a term no
 // longer changes the sums in floating-point precision and fails after 75 terms.
 //
-// Syntax:   TaylorLinSys taylor(A);   Tensor e_adt = taylor.e_adt(0.1);   auto F = taylor.F(0.1);
-// Inputs:   A - system matrix (n, n)
-// Outputs:  R - the cached quantities of priv_taylorLinSys.h
-// See also: priv_reach_adaptive, priv_verify_ra_zonotope
+// Syntax:
+//           TaylorLinSys taylor(A);   Tensor e_adt = taylor.e_adt(0.1);   auto F = taylor.F(0.1);
 //
-// CORA: global/classes/taylorLinSys.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           A - system matrix (n, n)
+//
+// Outputs:
+//           R - the cached quantities of priv_taylorLinSys.h
+//
+// See also: priv_reach_adaptive, priv_verify_ra_zonotope
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: global/classes/taylorLinSys.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_taylor_lin_sys.h"
 #include "cont_dynamics/linear_sys/private/priv_verify.h"
@@ -24,8 +33,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,11 +1,14 @@
 // test_zonotope_vertices - zonotope vertices: the corners of a planar zonotope, counter-clockwise
-//
-// CORA: contSet/@zonotope/vertices_.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Daniel Heß
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Daniel Heß
+// CORA: contSet/@zonotope/vertices_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -14,8 +17,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

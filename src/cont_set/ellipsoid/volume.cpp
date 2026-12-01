@@ -2,18 +2,28 @@
 //
 // The volume of the unit ball of n dimensions times sqrt(det Q); 0 for the empty ellipsoid.
 //
-// Syntax:   vol = E.volume();
-// Inputs:   -
-// Outputs:  vol - the volume, (...)
-// See also: semi_axes, Capsule::volume
-// References: none (CORA's one entry cannot be confirmed)
+// Syntax:
+//           vol = E.volume();
 //
-// CORA: contSet/@ellipsoid/volume_.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           -
+//
+// Outputs:
+//           vol - the volume, (...)
+//
+// See also: semi_axes, Capsule::volume
+//
+// References: none (CORA's one entry cannot be confirmed)
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/volume_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
@@ -21,8 +31,6 @@
 
 #include <cmath>
 #include <numbers>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

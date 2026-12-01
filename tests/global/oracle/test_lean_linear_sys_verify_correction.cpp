@@ -7,13 +7,16 @@
 // norm only the scales bring down, an upper-triangular and a nilpotent matrix, and a step too large
 // for the sums to stop (both empty). Tagged CORA, not ORACLE: the rest of the algorithm is not yet
 // bit for bit.
-//
-// CORA: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_verify_correction.h"
 #include "cora/global/oracle/linear_sys.h"
@@ -24,8 +27,6 @@
 #include <vector>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

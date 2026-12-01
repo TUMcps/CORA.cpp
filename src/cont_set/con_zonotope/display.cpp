@@ -1,22 +1,29 @@
 // display - the text that describes a constrained zonotope, as CORA's conZonotope.display
 //
-// Syntax:   std::string text = cz.display();   std::cout << cz;
-// Inputs:   cz - constrained zonotope
-// Outputs:  text - its dimension, center, generators and constraints (a batch: only the shapes)
-// See also: Zonotope display, src/global/format.h
+// Syntax:
+//           std::string text = cz.display();   std::cout << cz;
 //
-// CORA: contSet/@conZonotope/display.m
-// CORA authors: Dmitry Grebenyuk, Mark Wetzlinger
+// Inputs:
+//           cz - constrained zonotope
+//
+// Outputs:
+//           text - its dimension, center, generators and constraints (a batch: only the shapes)
+//
+// See also: Zonotope display, src/global/format.h
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Dmitry Grebenyuk, Mark Wetzlinger
+// CORA: contSet/@conZonotope/display.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

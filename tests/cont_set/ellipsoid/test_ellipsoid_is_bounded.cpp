@@ -1,18 +1,19 @@
 // test_ellipsoid_is_bounded - Ellipsoid::is_bounded: always true
-//
-// CORA: contSet/@ellipsoid/isBounded.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@ellipsoid/isBounded.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "ellipsoid_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

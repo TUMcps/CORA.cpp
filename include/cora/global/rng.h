@@ -6,9 +6,11 @@
 // The output is split into fixed-size chunks, each from its own stream, so the numbers do not
 // depend on how many threads filled them.
 //
-// Syntax:   Rng rng(seed);   rng.uniform(out, n, lo, hi);   rng.normal(out, n, scale);
-// See also: contSet/zonotope/generate_random.cpp
+// Syntax:
+//           Rng rng(seed);   rng.uniform(out, n, lo, hi);   rng.normal(out, n, scale);
 //
+// See also: contSet/zonotope/generate_random.cpp
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
@@ -16,10 +18,10 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include <cstddef>
 #include <cstdint>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

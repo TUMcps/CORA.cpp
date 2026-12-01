@@ -1,20 +1,21 @@
 // test_ellipsoid_generators - Ellipsoid::generators: G with G G' = Q
-//
-// CORA: contSet/@ellipsoid/generators.m
-// PROPERTY: contSet/@ellipsoid/generators.m
-// CORA authors: Adrian Kulmburg
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Adrian Kulmburg
+// CORA: contSet/@ellipsoid/generators.m
+// PROPERTY: contSet/@ellipsoid/generators.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "ellipsoid_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

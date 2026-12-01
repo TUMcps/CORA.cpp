@@ -1,13 +1,16 @@
 // test_fullspace_generate_random - Fullspace generate_random: the whole space of a given or random
 //
 // dimension
-//
-// CORA: contSet/@fullspace/generateRandom.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@fullspace/generateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/fullspace/fullspace.h"
 #include "cora/global/rng.h"
@@ -17,8 +20,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

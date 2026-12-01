@@ -1,20 +1,27 @@
 // empty - the empty set of n dimensions, as CORA's emptySet.empty
 //
-// Syntax:   EmptySet E = EmptySet::empty(n);
-// Inputs:   n - dimension, n >= 0 (default 0)
-// Outputs:  E - the empty set of n dimensions
-// See also: EmptySet::EmptySet, Interval::empty
+// Syntax:
+//           EmptySet E = EmptySet::empty(n);
 //
-// CORA: contSet/@emptySet/empty.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           n - dimension, n >= 0 (default 0)
+//
+// Outputs:
+//           E - the empty set of n dimensions
+//
+// See also: EmptySet::EmptySet, Interval::empty
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/empty_set/empty_set.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@emptySet/empty.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/empty_set/empty_set.h"
 
 namespace cora {
 

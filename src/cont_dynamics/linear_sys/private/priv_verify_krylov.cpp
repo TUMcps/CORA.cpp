@@ -4,19 +4,28 @@
 // nested to the right (from the last term), maximumOver from the last element, CORALean's maximum,
 // minimum and absolute, the corner products of Interval.mulLo and mulHi.
 //
-// Syntax:   VerifyKrylovStepper s(vectors, windows, ratio, dt);   auto b = s.next();
-// Inputs:   vectors - the initial set and the input in the state space
+// Syntax:
+//           VerifyKrylovStepper s(vectors, windows, ratio, dt);   auto b = s.next();
+//
+// Inputs:
+//           vectors - the initial set and the input in the state space
 //           windows - the restart windows of the direction
 //           ratio - steps per step of the windows
 //           dt - step size
-// Outputs:  b - the bound over the next step
-// See also: priv_verify_krylov.h, priv_verify_ra_krylov.cpp
 //
-// CORA.cpp only: the float definition of CORALean's LinearSys.verifyKrylovBoundsFloat.
+// Outputs:
+//           b - the bound over the next step
+//
+// See also: priv_verify_krylov.h, priv_verify_ra_krylov.cpp
+
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: the float definition of CORALean's LinearSys.verifyKrylovBoundsFloat.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_verify_krylov.h"
 #include "cont_dynamics/linear_sys/private/priv_krylov_rounding.h"
@@ -26,8 +35,6 @@
 #include <algorithm>
 #include <cmath>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

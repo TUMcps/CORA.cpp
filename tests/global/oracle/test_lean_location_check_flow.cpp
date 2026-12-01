@@ -4,20 +4,21 @@
 // A set is dropped only if the flow at the center of its projection onto the hyperplane and the
 // upper bound of the flow set along the normal are both not positive (`location.checkFlow`), with
 // the input set B U + c. The normal is the unit outward normal the caller chose.
-//
-// ORACLE: hybridDynamics/@location/checkFlow.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: hybridDynamics/@location/checkFlow.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/location.h"
 #include "hybrid_dynamics/location/private/priv.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

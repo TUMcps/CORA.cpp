@@ -1,20 +1,21 @@
 // test_zonotope_matrix_reduce - matrix zonotope reduce: a matrix zonotope with fewer generators
-//
-// CORA: matrixSet/@matZonotope/reduce.m
-// PROPERTY: matrixSet/@matZonotope/reduce.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@matZonotope/reduce.m
+// PROPERTY: matrixSet/@matZonotope/reduce.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/matrix_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

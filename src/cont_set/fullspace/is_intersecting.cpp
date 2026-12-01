@@ -2,24 +2,31 @@
 //
 // Error::not_supported in R^0. CORA's type argument has no effect and is not offered.
 //
-// Syntax:   bool b = F.is_intersecting(S);   bool b = F.is_intersecting(S, tol);
-// Inputs:   S - a set of the dimension of F (points p: the interval [p, p])
-//           tol - checked and otherwise unused; default: the repository tolerance
-// Outputs:  b - true unless S is empty (an EmptySet or an interval without columns)
-// See also: contains, Interval::is_intersecting
+// Syntax:
+//           bool b = F.is_intersecting(S);   bool b = F.is_intersecting(S, tol);
 //
-// CORA: contSet/@fullspace/isIntersecting_.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           S - a set of the dimension of F (points p: the interval [p, p])
+//           tol - checked and otherwise unused; default: the repository tolerance
+//
+// Outputs:
+//           b - true unless S is empty (an EmptySet or an interval without columns)
+//
+// See also: contains, Interval::is_intersecting
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@fullspace/isIntersecting_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/fullspace/fullspace.h"
 
 #include "cont_set/fullspace/private/priv_represents_empty.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

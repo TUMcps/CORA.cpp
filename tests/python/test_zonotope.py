@@ -1,12 +1,13 @@
 """test_zonotope - the Zonotope class in Python: one set or a batch, on torch or numpy.
-
-CORA authors: Tobias Ladner, Matthias Althoff, Mark Wetzlinger, Adrian Kulmburg,
-              Severin Prenitzer, Niklas Kochdumper
-Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
-Written:       29-September-2026
-Last update:   04-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+# Written:       29-September-2026
+# Last update:   04-November-2026
+# Reviewed:      ---
+
+# CORA authors: Tobias Ladner, Matthias Althoff, Mark Wetzlinger, Adrian Kulmburg,
+#               Severin Prenitzer, Niklas Kochdumper
 # CORA: contSet/@contSet/linComb.m
 # CORA: contSet/@zonotope/generateRandom.m
 # CORA: contSet/@zonotope/interval.m
@@ -15,6 +16,8 @@ Reviewed:      ---
 # CORA: contSet/@zonotope/randPoint_.m
 # CORA: contSet/@zonotope/supportFunc_.m
 # CORA: contSet/@zonotope/zonotope.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import itertools
 import unittest
@@ -33,7 +36,6 @@ import cora
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
     raise unittest.SkipTest("needs a build with torch")
 
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Construction(unittest.TestCase):
     def test_torch_arrays_stay_torch(self):

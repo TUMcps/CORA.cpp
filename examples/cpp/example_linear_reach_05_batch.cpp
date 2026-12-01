@@ -4,14 +4,20 @@
 // of shape (4, 2, 2)), and the call is the one of a single set. libtorch broadcasts the leading
 // dimensions of the set and of the system, so a batch of systems works the same way.
 //
-// Syntax:   build/examples/cpp/example_linear_reach_05_batch
-// Outputs:  the shape of the result, and whether each member equals its own single run
-// See also: example_linear_reach_01_5dim, example_linear_reach_06_gpu
+// Syntax:
+//           build/examples/cpp/example_linear_reach_05_batch
 //
+// Outputs:
+//           the shape of the result, and whether each member equals its own single run
+//
+// See also: example_linear_reach_01_5dim, example_linear_reach_06_gpu
+
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/global/backend/torch.h"
@@ -21,8 +27,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

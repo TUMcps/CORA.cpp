@@ -2,18 +2,18 @@
 //
 // The vertices map linearly: differentiable in the matrix and the vertices. The halfspaces of
 // a square matrix are mapped by its inverse.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       07-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "polytope_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

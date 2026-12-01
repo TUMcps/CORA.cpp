@@ -1,4 +1,4 @@
-// neur_net_contr_sys - the class of neural network controlled systems: construction and its checks
+// neur_net_contr_sys - the constructors of NeurNetContrSys
 //
 // The closed loop is the plant extended by the held network outputs (CORA's
 // aux_computeProperties for a nonlinearSys): f_ext(x, u_nn, u_ext) = (f(x, u_nn, u_ext), 0). The
@@ -7,18 +7,19 @@
 // system is built from the plant's expressions without substituting anything.
 //
 // See also: neur_net_contr_sys.h, reach.cpp
-//
-// CORA: contDynamics/@neurNetContrSys/neurNetContrSys.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contDynamics/@neurNetContrSys/neurNetContrSys.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
+#include "global/format.h"
 
 namespace cora {
 

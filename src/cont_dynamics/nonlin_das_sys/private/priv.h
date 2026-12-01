@@ -4,22 +4,25 @@
 // eliminates the algebraic variables, solves the affine system, and enlarges the linearization
 // error until it holds.
 //
-// Syntax:   DaeStep s = priv_dae_lin_reach(sys, R, y0, error_x, error_y, U, u_trans, dec, alg);
-// See also: nonlin_das_sys.h, reach.cpp, linearize.cpp
+// Syntax:
+//           DaeStep s = priv_dae_lin_reach(sys, R, y0, error_x, error_y, U, u_trans, dec, alg);
 //
-// CORA.cpp only: the declarations of the private functions of nonlin_das_sys.
+// See also: nonlin_das_sys.h, reach.cpp, linearize.cpp
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the declarations of the private functions of nonlin_das_sys.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 
 #include <optional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

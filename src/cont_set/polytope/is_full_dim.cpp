@@ -6,19 +6,28 @@
 // subspace (a basis of the directions of the affine hull) of a halfspace set is found by one linear
 // program per axis and step, as CORA does. Not a batch.
 //
-// Syntax:   bool res = P.is_full_dim();   auto [res, X] = P.is_full_dim_subspace(tol);
-// Inputs:   tol - the rank tolerance and that of flat opposite rows (default: repository's)
-// Outputs:  res - whether the interior is nonempty
-//           X - a basis (n, k) of the span of the set: the identity if res, else k < n columns
-// See also: Polytope::representsa, Polytope::rand_point
+// Syntax:
+//           bool res = P.is_full_dim();   auto [res, X] = P.is_full_dim_subspace(tol);
 //
-// CORA: contSet/@polytope/isFullDim.m
-// CORA: contSet/@polytope/private/priv_isFullDim_V.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// Inputs:
+//           tol - the rank tolerance and that of flat opposite rows (default: repository's)
+//
+// Outputs:
+//           res - whether the interior is nonempty
+//           X - a basis (n, k) of the span of the set: the identity if res, else k < n columns
+//
+// See also: Polytope::representsa, Polytope::rand_point
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/isFullDim.m
+// CORA: contSet/@polytope/private/priv_isFullDim_V.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
 #include "cora/global/linprog.h"
@@ -28,8 +37,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

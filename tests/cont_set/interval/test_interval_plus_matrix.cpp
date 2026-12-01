@@ -1,22 +1,23 @@
 // test_interval_plus_matrix - Interval plus: the sum with an interval matrix, a matrix, a
 //
 // number
-//
-// CORA: matrixSet/@intervalMatrix/plus.m
-// PROPERTY: matrixSet/@intervalMatrix/plus.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@intervalMatrix/plus.m
+// PROPERTY: matrixSet/@intervalMatrix/plus.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/interval_matrix_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

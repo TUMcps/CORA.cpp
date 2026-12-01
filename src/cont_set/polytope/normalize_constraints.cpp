@@ -5,22 +5,29 @@
 // divides each row by its Euclidean length (rows of length 0 stay). CORA applies every type to the
 // inequalities and the equalities. A vertex polytope has no rows (Error::special_error).
 //
-// Syntax:   Pres = P.normalize_constraints();   Pres = P.normalize_constraints("A");
-// Inputs:   type - "b" (default), "be", "A" or "Ae"
-// Outputs:  Pres - the polytope with the scaled rows
-// See also: Polytope::compact, Polytope::constraints
+// Syntax:
+//           Pres = P.normalize_constraints();   Pres = P.normalize_constraints("A");
 //
-// CORA: contSet/@polytope/normalizeConstraints.m
-// CORA: contSet/@polytope/private/priv_normalizeConstraints.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// Inputs:
+//           type - "b" (default), "be", "A" or "Ae"
+//
+// Outputs:
+//           Pres - the polytope with the scaled rows
+//
+// See also: Polytope::compact, Polytope::constraints
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/normalizeConstraints.m
+// CORA: contSet/@polytope/private/priv_normalizeConstraints.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
 
 namespace cora {
 

@@ -7,27 +7,35 @@
 // misses a box that touches the level set at inf f = 0; here an '==' row is decided as stated
 // (docs/cora-differences.md).
 //
-// Syntax:   res = ls.is_intersecting(S, tol);
-// Inputs:   S - a set of the dimension of ls
+// Syntax:
+//           res = ls.is_intersecting(S, tol);
+//
+// Inputs:
+//           S - a set of the dimension of ls
 //           tol - the tolerance
-// Outputs:  res - false if the set and the level set are disjoint
+//
+// Outputs:
+//           res - false if the set and the level set are disjoint
+//
 // See also: contains, fun_han
+//
 // References:
 //    [1] N. Kochdumper, M. Althoff. "Reachability analysis for hybrid systems with nonlinear guard
 //        sets", HSCC 2020.
-//
-// CORA: contSet/@levelSet/isIntersecting_.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@levelSet/isIntersecting_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/level_set/level_set.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

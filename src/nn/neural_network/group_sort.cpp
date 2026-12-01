@@ -7,29 +7,37 @@
 // values keep their order). CORA's backpropNumeric reads grad_out(perm) instead, which is the
 // inverse permutation for groups of two only; this is the permutation's transpose.
 //
-// Syntax:   group_sort() - the functions, e.g.
+// Syntax:
+//           group_sort() - the functions, e.g.
 //           Tensor y = priv_group_sort(x, g);   Tensor gx = priv_group_sort_t(x, gy, g);
-// Inputs:   x - rows (..., n)
+//
+// Inputs:
+//           x - rows (..., n)
 //           gy - the gradient at the output (..., n)
 //           g - the group size
-// Outputs:  y - the sorted rows
-//           gx - the gradient at the input
-// See also: cora/nn/neural_network/neural_network.h, evaluate.cpp, backprop.cpp
-// References: none (CORA's layer, no paper's algorithm)
 //
-// CORA: nn/layers/nonlinear/nnGroupSortLayer.m
-// CORA authors: Tobias Ladner, Lukas Koller
+// Outputs:
+//           y - the sorted rows
+//           gx - the gradient at the input
+//
+// See also: cora/nn/neural_network/neural_network.h, evaluate.cpp, backprop.cpp
+//
+// References: none (CORA's layer, no paper's algorithm)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/layers/nonlinear/nnGroupSortLayer.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/error.h"
 #include "nn/neural_network/private/priv_layers.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

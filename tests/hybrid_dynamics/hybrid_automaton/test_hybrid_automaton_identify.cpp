@@ -7,18 +7,21 @@
 // between 20 and 21, which leaves its row of A barely determined), and runs close to the data over
 // a second and near it over six. best_initial_location picks the location a run starts in
 // where two invariants hold its first state. Wrong data are refused.
-//
+
+// Authors:       Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
 // CORA: hybridDynamics/@hybridAutomaton/identify.m
 // CORA: hybridDynamics/@hybridAutomaton/private/priv_identify_clustering.m
 // CORA: hybridDynamics/@hybridAutomaton/private/priv_identify_decisionTree2automaton.m
 // CORA: hybridDynamics/@hybridAutomaton/bestInitialMode.m
 // PROPERTY: hybridDynamics/@hybridAutomaton/identify.m
 // PROPERTY: hybridDynamics/@hybridAutomaton/bestInitialMode.m
-// CORA authors: Niklas Kochdumper
-// Authors:       Claude Opus 5.5
-// Written:       30-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "hybrid_dynamics/hybrid_automaton/hybrid_testing.h"
@@ -29,8 +32,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

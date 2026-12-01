@@ -9,9 +9,12 @@
 # a CUDA build. Without it the tool is the Eigen CPU one and gpu instances report
 # unsupported, so an image without torch still installs.
 #
-# Syntax:   install_tool.sh [version]
-# Inputs:   version - the interface version string, "v1" by default
+# Syntax:
+#           install_tool.sh [version]
 #
+# Inputs:
+#           version - the interface version string, "v1" by default
+
 # Authors:       Claude Sonnet 5.5
 # Written:       01-October-2026
 # Last update:   ---

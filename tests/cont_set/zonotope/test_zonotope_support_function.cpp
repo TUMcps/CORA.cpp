@@ -1,13 +1,16 @@
 // test_zonotope_support_function - zonotope support_function: the closed form against the best
 //
 // corner of the generator cube
-//
-// CORA: contSet/@zonotope/supportFunc_.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   06-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonotope/supportFunc_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/rng.h"
@@ -20,8 +23,6 @@ using test::check;
 using test::close;
 using test::random_direction;
 using test::support;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -4,12 +4,15 @@
 // step, so the trace is uniform), the windows on and between the samples. The predicates are
 // evaluated at every sample in the same order on both sides (an integer power is the repeated
 // product), then CORA's until windows decide the verdict at the first sample.
-//
-// ORACLE: specification/@stl/modelCheckTrace.m
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: specification/@stl/modelCheckTrace.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/stl.h"
 #include "cora/global/oracle/tensor.h"
@@ -21,8 +24,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

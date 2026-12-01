@@ -1,11 +1,14 @@
 // test_cont_set_project - ContSet::project: the dimensions are checked, the result is a Set
-//
-// CORA: contSet/@contSet/project.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contSet/@contSet/project.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/registry.h"
@@ -15,8 +18,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

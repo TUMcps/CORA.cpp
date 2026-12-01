@@ -3,14 +3,20 @@
 // libtorch's autograd differentiates through the whole computation. The matrix exponential can
 // use a hand-written backward pass instead of autograd's own; the gradient is the same.
 //
-// Syntax:   build/examples/cpp/example_linear_reach_07_gradient
-// Outputs:  the total width of the enclosures and its gradient with respect to A
-// See also: example_linear_reach_05_batch
+// Syntax:
+//           build/examples/cpp/example_linear_reach_07_gradient
 //
+// Outputs:
+//           the total width of the enclosures and its gradient with respect to A
+//
+// See also: example_linear_reach_05_batch
+
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/global/backend/torch.h"
@@ -19,8 +25,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

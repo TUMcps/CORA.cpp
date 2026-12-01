@@ -4,23 +4,30 @@
 // ConPolyZono.interval: the constraint dropped). CORA bounds the constrained zonotope of the set
 // by linear programs, which is tighter. support_function is the zonotope's, an upper bound.
 //
-// Syntax:   I = cPZ.interval();   s = cPZ.support_function(d);
-// Inputs:   d - directions (..., n)
-// Outputs:  I - the box
-//           s - upper bounds of the support function
-// See also: con_poly_zono.h
+// Syntax:
+//           I = cPZ.interval();   s = cPZ.support_function(d);
 //
-// CORA: contSet/@conPolyZono/interval.m
-// CORA: contSet/@conPolyZono/supportFunc_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           d - directions (..., n)
+//
+// Outputs:
+//           I - the box
+//           s - upper bounds of the support function
+//
+// See also: con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/con_poly_zono/private/priv.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/interval.m
+// CORA: contSet/@conPolyZono/supportFunc_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_poly_zono/private/priv.h"
 
 namespace cora {
 

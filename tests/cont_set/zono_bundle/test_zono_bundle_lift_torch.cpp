@@ -1,18 +1,18 @@
 // test_zono_bundle_lift_torch - ZonoBundle::lift: gradients through torch
 //
 // A permutation of the rows: differentiable (a gather).
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "zono_bundle_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

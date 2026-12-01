@@ -3,22 +3,29 @@
 // The intersection of the polytopes of the members, each the facets of the zonotope (CORA's
 // polytope(Z)); the constraints of the members are stacked. Not a batch.
 //
-// Syntax:   Polytope P = bundle.polytope();
-// Inputs:   -
-// Outputs:  P - the same set as {x | A x <= b}
-// See also: con_zonotope, Polytope::intersect
+// Syntax:
+//           Polytope P = bundle.polytope();
 //
-// CORA: contSet/@zonoBundle/polytope.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           P - the same set as {x | A x <= b}
+//
+// See also: con_zonotope, Polytope::intersect
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/polytope/polytope.h"
-#include "cont_set/zono_bundle/private/priv.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonoBundle/polytope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/polytope/polytope.h"
+#include "cont_set/zono_bundle/private/priv.h"
 
 namespace cora {
 

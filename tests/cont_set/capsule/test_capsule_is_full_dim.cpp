@@ -1,19 +1,20 @@
 // test_capsule_is_full_dim - Capsule is_full_dim: a nonempty interior
-//
-// CORA: contSet/@capsule/isFullDim.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@capsule/isFullDim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "capsule_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

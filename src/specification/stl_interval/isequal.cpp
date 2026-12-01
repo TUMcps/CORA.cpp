@@ -1,23 +1,30 @@
 // isequal - whether two time intervals are equal up to a tolerance
 //
-// Syntax:   bool same = I.isequal(J, tol);   I == J
-// Inputs:   other - an interval
-//           tol - the tolerance of the bounds
-// Outputs:  same - whether they are equal
-// See also: stl_interval.h
+// Syntax:
+//           bool same = I.isequal(J, tol);   I == J
 //
-// CORA: specification/@stlInterval/isequal.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           other - an interval
+//           tol - the tolerance of the bounds
+//
+// Outputs:
+//           same - whether they are equal
+//
+// See also: stl_interval.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Florian Lercher
+// CORA: specification/@stlInterval/isequal.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/specification/stl_interval.h"
 
 #include "cora/global/within_tol.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

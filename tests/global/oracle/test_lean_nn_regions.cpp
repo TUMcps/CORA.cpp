@@ -1,18 +1,20 @@
 // test_lean_nn_regions - the polynomials of a ReLU region by region against CORALean
 //
-// ORACLE: nn/layers/nonlinear/@nnActivationLayer/findRegionPolys.m
-//
 // CORA.cpp against the oracle, bit for bit: find_region_polys of a ReLU on random tolerances,
 // orders and domains and on cases that lower the order to a line and to a constant. Every region
 // between the outer two (its ends, the regression polynomial and its radius) is compared, and a
 // domain the halving cannot close fails on both sides (CORA's notConverged). The fit takes only
 // arithmetic and sqrt (the Vandermonde powers are repeated products), so no libm is compared.
 // The test fails unless at least 4 of the 5 fixed and 30 of the 40 random cases are compared.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: nn/layers/nonlinear/@nnActivationLayer/findRegionPolys.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/neural_network.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -28,8 +30,6 @@
 using namespace cora;
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

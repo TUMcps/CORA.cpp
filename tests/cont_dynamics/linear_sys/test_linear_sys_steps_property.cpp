@@ -2,7 +2,12 @@
 //
 // On random systems and sets with fixed seeds, the exact state of every sampled start point and
 // constant input lies in the sets of every solution of a step, at its end and inside it.
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       06-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
 // PROPERTY: contDynamics/@linearSys/homogeneousSolution.m
 // PROPERTY: contDynamics/@linearSys/particularSolution_timeVarying.m
 // PROPERTY: contDynamics/@linearSys/particularSolution_constant.m
@@ -11,10 +16,8 @@
 // PROPERTY: contDynamics/@linearSys/initReach.m
 // PROPERTY: contDynamics/@linearSys/post.m
 // PROPERTY: contDynamics/@linearSys/errorSolution_adaptive.m
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       06-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_steps_testing.h"
 #include "cora/global/rng.h"
@@ -22,8 +25,6 @@
 using namespace cora;
 using namespace test::steps;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

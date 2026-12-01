@@ -2,22 +2,29 @@
 //
 // The pieces of both, nothing computed (CORALean's Polygon.or).
 //
-// Syntax:   Polygon U = pgon.unite(S);
-// Inputs:   S - a polygon
-// Outputs:  U - the union
-// See also: intersect, set_difference
+// Syntax:
+//           Polygon U = pgon.unite(S);
 //
-// CORA: contSet/@polygon/or.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           S - a polygon
+//
+// Outputs:
+//           U - the union
+//
+// See also: intersect, set_difference
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polygon/private/priv.h"
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polygon/or.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polygon/private/priv.h"
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

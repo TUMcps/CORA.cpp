@@ -4,26 +4,33 @@
 // one is a point (up to tol) the other contains it; two proper ellipsoids need the distance of
 // ellipsoids, a solver: Error::not_supported (CORA: noExactAlg).
 //
-// Syntax:   mask = E.is_intersecting(p);   res = E.is_intersecting(S, tol);
-// Inputs:   p - points (..., n), one per row
+// Syntax:
+//           mask = E.is_intersecting(p);   res = E.is_intersecting(S, tol);
+//
+// Inputs:
+//           p - points (..., n), one per row
 //           S - ellipsoid
 //           tol - default: the repository tolerance (docs/architecture.md)
-// Outputs:  res - whether they meet
-// See also: contains, distance
 //
-// CORA: contSet/@ellipsoid/isIntersecting_.m
-// CORA authors: Victor Gassmann, Mark Wetzlinger
+// Outputs:
+//           res - whether they meet
+//
+// See also: contains, distance
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Victor Gassmann, Mark Wetzlinger
+// CORA: contSet/@ellipsoid/isIntersecting_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

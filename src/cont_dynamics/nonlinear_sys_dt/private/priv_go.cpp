@@ -6,26 +6,30 @@
 // its initial state and inputs with the matrices of this time-varying linear system
 // (priv_go_time_varying).
 //
-// Syntax:   GOModel G = priv_go_linearized(sys, x0, u, K, r, s);
+// Syntax:
+//           GOModel G = priv_go_linearized(sys, x0, u, K, r, s);
+//
 // See also: nonlinear_sys_dt/compute_go.cpp, nonlinear_sys_dt/conform.cpp
+//
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
 //        2026.
-//
-// CORA: contDynamics/@nonlinearSysDT/computeGO.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@nonlinearSysDT/computeGO.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_go.h"
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

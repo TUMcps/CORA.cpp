@@ -8,25 +8,32 @@
 // half-sums, then the half-differences, the surplus of the longer block copied. Nothing is merged
 // and no zero generator dropped (CORA merges and moves constants to the center, same set).
 //
-// Syntax:   S = pZ.linear_combination(S2);
-// Inputs:   S2 - polynomial zonotope, zonotope or box of the dimension of pZ
-// Outputs:  S - the combination, with p1 + p2 + 1 factors
-// See also: enclose, exact_plus
+// Syntax:
+//           S = pZ.linear_combination(S2);
 //
-// CORA: contSet/@polyZonotope/linComb.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           S2 - polynomial zonotope, zonotope or box of the dimension of pZ
+//
+// Outputs:
+//           S - the combination, with p1 + p2 + 1 factors
+//
+// See also: enclose, exact_plus
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/linComb.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
 #include <algorithm>
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

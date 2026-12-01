@@ -3,20 +3,30 @@
 // The largest value of d'x over the ellipsoid: d'q + sqrt(d'Qd). A point (Q = 0 up to eps) gives
 // d'q, and the empty ellipsoid -Inf.
 //
-// Syntax:   val = E.support_function(d);
-// Inputs:   d - direction (..., n)
-// Outputs:  val - the maximum, (...)
+// Syntax:
+//           val = E.support_function(d);
+//
+// Inputs:
+//           d - direction (..., n)
+//
+// Outputs:
+//           val - the maximum, (...)
+//
 // See also: interval
+//
 // References:
 //    [1] A. Kurzhanski et al. "Ellipsoidal Toolbox manual", EECS Technical Report
 //        UCB/EECS-2006-46, 2006.
-//
-// CORA: contSet/@ellipsoid/supportFunc_.m
-// CORA authors: Victor Gassmann
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/supportFunc_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
@@ -24,8 +34,6 @@
 #include "global/format.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

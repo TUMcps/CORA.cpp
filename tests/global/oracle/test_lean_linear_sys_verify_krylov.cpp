@@ -8,12 +8,15 @@
 // the oracle, bit for bit at nearest, on systems of two to six states (a safe set that holds, one
 // that does not, an unsafe set, inputs, an output matrix, a non-normal matrix whose weight is in
 // use): the verdict of the last pass, every direction's windows (order, nu, error) and bounds.
-//
-// ORACLE: contDynamics/@linearSys/verify.m
+
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contDynamics/@linearSys/verify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_verify.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_krylov.h"
@@ -27,8 +30,6 @@
 #include <vector>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

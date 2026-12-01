@@ -5,7 +5,13 @@
 // every backend. A gather moves and zeroes entries. A network of convolutions evaluates at points
 // as the same network of dense layers, its batched zonotopes in verify are those of the dense one
 // up to rounding, and verify gives the same verdicts.
-//
+
+// Authors:       Claude Opus 5.5
+// Written:       22-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
 // CORA: nn/layers/linear/nnConv2DLayer.m
 // CORA: nn/layers/linear/nnConvTranspose2DLayer.m
 // CORA: nn/layers/other/nnReshapeLayer.m
@@ -13,11 +19,8 @@
 // PROPERTY: nn/layers/linear/nnConvTranspose2DLayer.m
 // PROPERTY: nn/layers/other/nnReshapeLayer.m
 // PROPERTY: nn/layers/nnLayer.m
-// CORA authors: Tobias Ladner, Lukas Koller
-// Authors:       Claude Opus 5.5
-// Written:       22-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -26,8 +29,6 @@
 
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

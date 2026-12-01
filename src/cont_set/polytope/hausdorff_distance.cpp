@@ -6,20 +6,30 @@
 // and Inf as in CORA). Two unbounded sets are at distance 0 if each holds the other (up to
 // 1e-10). Not a batch.
 //
-// Syntax:   double d = P.hausdorff_distance(P2);   d = P.hausdorff_distance(I);
+// Syntax:
+//           double d = P.hausdorff_distance(P2);   d = P.hausdorff_distance(I);
 //           d = P.hausdorff_distance(points);
-// Inputs:   P2, I - a polytope or a box of the dimension of P
-//           points - (N, n), one per row
-// Outputs:  d - the Euclidean Hausdorff distance
-// See also: Polytope::contains, Zonotope::hausdorff_distance_to_box
-// References: none (CORA's one entry cannot be confirmed)
 //
-// CORA: contSet/@polytope/hausdorffDist.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           P2, I - a polytope or a box of the dimension of P
+//           points - (N, n), one per row
+//
+// Outputs:
+//           d - the Euclidean Hausdorff distance
+//
+// See also: Polytope::contains, Zonotope::hausdorff_distance_to_box
+//
+// References: none (CORA's one entry cannot be confirmed)
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@polytope/hausdorffDist.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
@@ -27,8 +37,6 @@
 
 #include <algorithm>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

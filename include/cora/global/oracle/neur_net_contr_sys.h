@@ -1,20 +1,30 @@
 // neur_net_contr_sys - lean::NeurNetContrSys, the closed loop of a nonlinear plant by CORALean
 //
-// Syntax:     lean::NeurNetContrSys loop(plant, layers, 1, dt);
-//             auto sets = loop.reach(X0, U, t_final, alg, "singh");
-// Operations: reach (neurNetContrSys.reach): the state sets at the ends of the control periods
-// Outputs:    the oracle's float definition at a dtype of the unguaranteed ops (nearest)
-// Per period: the network's image appended to the state set (CORA's aux_appendU2X), the steps of
-//             alg lin with its error loop on the plant extended by the network's output, each end
-//             set reduced, and the projection to the plant's states
-// See also:   lean/nonlinear_sys.h, lean/neural_network.h, cont_dynamics/neur_net_contr_sys
+// Syntax:
+//           lean::NeurNetContrSys loop(plant, layers, 1, dt);
+//           auto sets = loop.reach(X0, U, t_final, alg, "singh");
 //
+// Operations:
+//           reach (neurNetContrSys.reach): the state sets at the ends of the control periods
+//
+// Outputs:
+//           the oracle's float definition at a dtype of the unguaranteed ops (nearest)
+//
+// Per period:
+//           the network's image appended to the state set (CORA's aux_appendU2X), the steps of
+//           alg lin with its error loop on the plant extended by the network's output, each end
+//           set reduced, and the projection to the plant's states
+//
+// See also: lean/nonlinear_sys.h, lean/neural_network.h, cont_dynamics/neur_net_contr_sys
+
 // Authors:       Claude Sonnet 5.5
 // Written:       13-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
@@ -24,8 +34,6 @@
 #include <optional>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

@@ -2,24 +2,31 @@
 //
 // Error::noops for a class without the operation or that cannot take the class of S2.
 //
-// Syntax:   R = S1.enclose(S2);
-// Inputs:   S1, S2 - sets of one dimension
-// Outputs:  R - a set of the class of S1 that encloses both
-// See also: convex_hull, Interval::enclose, Zonotope::enclose
+// Syntax:
+//           R = S1.enclose(S2);
 //
-// CORA: contSet/@contSet/enclose.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           S1, S2 - sets of one dimension
+//
+// Outputs:
+//           R - a set of the class of S1 that encloses both
+//
+// See also: convex_hull, Interval::enclose, Zonotope::enclose
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner
+// CORA: contSet/@contSet/enclose.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/cont_set/private/priv_noops.h"
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/set.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

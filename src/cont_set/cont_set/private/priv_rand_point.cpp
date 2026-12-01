@@ -2,21 +2,28 @@
 //
 // A negative number of points, and a type other than "standard" and "extreme".
 //
-// Syntax:   detail::Refusal r = priv_rand_point_refusal(N, type);
-// Inputs:   N - the number of points
-//           type - "standard" or "extreme"
-// Outputs:  r - the identifier and the message of the refusal, or nothing
-// See also: Zonotope::rand_point, ConZonotope::rand_point, ZonoBundle::rand_point
+// Syntax:
+//           detail::Refusal r = priv_rand_point_refusal(N, type);
 //
-// CORA.cpp only: CORA checks the type in each randPoint_
+// Inputs:
+//           N - the number of points
+//           type - "standard" or "extreme"
+//
+// Outputs:
+//           r - the identifier and the message of the refusal, or nothing
+//
+// See also: Zonotope::rand_point, ConZonotope::rand_point, ZonoBundle::rand_point
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/cont_set/private/priv_rand_point.h"
+// CORA.cpp only: CORA checks the type in each randPoint_
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/cont_set/private/priv_rand_point.h"
 
 namespace cora {
 

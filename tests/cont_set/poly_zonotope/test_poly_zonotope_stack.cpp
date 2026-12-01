@@ -2,14 +2,17 @@
 //
 // The stacked set has the points (x, y) of the two sets at the same factors; sets without
 // dependent generators are added to the center, as are three or four sets in pairs.
-//
-// CORA: contSet/@polyZonotope/stack.m
-// PROPERTY: contSet/@polyZonotope/stack.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polyZonotope/stack.m
+// PROPERTY: contSet/@polyZonotope/stack.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
@@ -17,8 +20,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

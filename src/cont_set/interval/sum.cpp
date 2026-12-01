@@ -2,21 +2,28 @@
 //
 // The sums nest to the right, as CORALean's sum, so the roundings agree with it.
 //
-// Syntax:   Interval R = I.sum();   Interval R = I.sum(dim);
-// Inputs:   dim - 1: down the rows, 2: along the columns; default: 1, or 2 for a single row
-// Outputs:  R - the bounds summed
-// See also: prod, plus
+// Syntax:
+//           Interval R = I.sum();   Interval R = I.sum(dim);
 //
-// CORA: contSet/@interval/sum.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           dim - 1: down the rows, 2: along the columns; default: 1, or 2 for a single row
+//
+// Outputs:
+//           R - the bounds summed
+//
+// See also: prod, plus
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/sum.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
 
 namespace cora {
 

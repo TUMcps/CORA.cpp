@@ -3,22 +3,29 @@
 // CORA's empty capsule has a center without columns and no radius. Here it is flagged in
 // empty_mask(), as every set; is_empty() is true when every member of a batch is flagged.
 //
-// Syntax:   Capsule C = Capsule::empty(n);   bool none = C.is_empty();
-// Inputs:   n - dimension, n >= 0 (default 0)
-// Outputs:  C - the origin with the radius 0, flagged empty
-// See also: origin, Capsule::is_empty
+// Syntax:
+//           Capsule C = Capsule::empty(n);   bool none = C.is_empty();
 //
-// CORA: contSet/@capsule/empty.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           n - dimension, n >= 0 (default 0)
+//
+// Outputs:
+//           C - the origin with the radius 0, flagged empty
+//
+// See also: origin, Capsule::is_empty
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
-#include "cont_set/capsule/private/priv.h"
-#include "cora/cont_set/capsule/capsule.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@capsule/empty.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/capsule/private/priv.h"
+#include "cora/cont_set/capsule/capsule.h"
 
 namespace cora {
 

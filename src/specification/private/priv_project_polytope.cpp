@@ -1,13 +1,18 @@
 // priv_project_polytope - the point of a polytope nearest to a point
 //
-// Syntax:   bool ok = priv_project_polytope(A, b, n, p, q);
-// See also: priv_project_polytope.h
+// Syntax:
+//           bool ok = priv_project_polytope(A, b, n, p, q);
 //
-// CORA.cpp only: stands in for CORAquadprog with H = I and f = -p, as robustness asks it
+// See also: priv_project_polytope.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: stands in for CORAquadprog with H = I and f = -p, as robustness asks it
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "specification/private/priv_project_polytope.h"
 
@@ -15,8 +20,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

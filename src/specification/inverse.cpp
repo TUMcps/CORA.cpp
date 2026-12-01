@@ -1,22 +1,29 @@
 // inverse - the inverse of specifications, as CORA's inverse
 //
-// Syntax:   specs2 = inverse(specs);
-// Inputs:   specs - untimed safe sets, or untimed unsafe sets (not both)
-// Outputs:  specs2 - the inverted specifications
-// See also: add
+// Syntax:
+//           specs2 = inverse(specs);
 //
-// CORA: specification/@specification/inverse.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           specs - untimed safe sets, or untimed unsafe sets (not both)
+//
+// Outputs:
+//           specs2 - the inverted specifications
+//
+// See also: add
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: specification/@specification/inverse.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/registry.h"
 #include "cora/specification/specification.h"
 #include "specification/private/priv_polytope_of.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

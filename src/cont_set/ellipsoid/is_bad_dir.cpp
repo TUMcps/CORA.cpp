@@ -3,25 +3,32 @@
 // lambda is the largest generalized eigenvalue of Q2 against Q1, tol the least tolerance of the
 // two.
 //
-// Syntax:   std::vector<bool> res = E1.is_bad_dir(E2, L);
-// Inputs:   E2 - an ellipsoid of the dimension of E1, E1 with Q positive definite;
-//           L - directions (k, n), one per row. Not a batch
-// Outputs:  res - per row l: sqrt(l' Q1 l) / sqrt(l' Q2 l) > 1 / lambda + tol
-// See also: is_bigger
+// Syntax:
+//           std::vector<bool> res = E1.is_bad_dir(E2, L);
 //
-// CORA: contSet/@ellipsoid/isBadDir.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           E2 - an ellipsoid of the dimension of E1, E1 with Q positive definite;
+//           L - directions (k, n), one per row. Not a batch
+//
+// Outputs:
+//           res - per row l: sqrt(l' Q1 l) / sqrt(l' Q2 l) > 1 / lambda + tol
+//
+// See also: is_bigger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/isBadDir.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/ellipsoid/private/priv.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

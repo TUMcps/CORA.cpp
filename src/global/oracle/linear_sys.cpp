@@ -1,12 +1,15 @@
 // linear_sys - lean::LinearSys, the reachability of x' = A x + B u computed by CORALean
 //
 // See also: lean/zonotope.h
-//
-// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/linear_sys.h"
 #include "cora/global/error.h"
@@ -16,8 +19,6 @@
 
 #include <cmath>
 #include <stdexcept>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

@@ -1,20 +1,27 @@
 // intersect_impl - the intersection of two sets with no check, as CORA's contSet.and_
 //
-// Syntax:   S = detail::intersect_impl(S1, S2);
-// Inputs:   S1, S2 - sets of one dimension (not checked)
-// Outputs:  S - what the table has for the classes, as intersect; Error::noops without a pair
-// See also: intersect, registry
+// Syntax:
+//           S = detail::intersect_impl(S1, S2);
 //
-// CORA: contSet/@contSet/and_.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           S1, S2 - sets of one dimension (not checked)
+//
+// Outputs:
+//           S - what the table has for the classes, as intersect; Error::noops without a pair
+//
+// See also: intersect, registry
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/registry.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@contSet/and_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/registry.h"
 
 namespace cora {
 

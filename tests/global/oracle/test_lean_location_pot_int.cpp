@@ -4,20 +4,21 @@
 // a guard unless a row of the guard lies strictly beyond its support function. The transitions into
 // the final location are skipped, and the pairs come guard by guard. A guard with an equality row
 // separates a set on either side of the hyperplane (CORALean tests both halves of the row).
-//
-// ORACLE: hybridDynamics/@location/potInt.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ORACLE: hybridDynamics/@location/potInt.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/location.h"
 #include "hybrid_dynamics/location/private/priv.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

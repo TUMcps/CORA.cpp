@@ -3,22 +3,29 @@
 // CORA defines minus for a vector subtrahend only; the Minkowski difference is
 // mink_diff. The offsets become b - A v and be - Ae v, the vertices V - v.
 //
-// Syntax:   Pres = P.minus(v);   Pres = P - v;
-// Inputs:   v - a vector (..., n)
-// Outputs:  Pres - {x - v | x in P}
-// See also: Polytope::plus, Polytope::mink_diff
+// Syntax:
+//           Pres = P.minus(v);   Pres = P - v;
 //
-// CORA: contSet/@polytope/minus.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// Inputs:
+//           v - a vector (..., n)
+//
+// Outputs:
+//           Pres - {x - v | x in P}
+//
+// See also: Polytope::plus, Polytope::mink_diff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/minus.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

@@ -4,7 +4,7 @@
 // [0.3; -0.7]; [0.1; 0]}, dt 0.1): one test case of 3 realizations and 6 time points, the window of
 // the first two outputs of the first realization as the initial state, and conform ('interval',
 // robustness 1e-9) from R0 = zonotope([0 I]) (4) and U = zonotope([0 1]) with 'gen' and 'half'.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
@@ -12,9 +12,9 @@
 
 #pragma once
 
-#include <vector>
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include <vector>
 
 namespace matlab_reference_arx_conform {
 

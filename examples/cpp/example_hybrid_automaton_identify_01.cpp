@@ -7,14 +7,20 @@
 // and compared with them (a run that leaves a location where no guard takes it stops, and is
 // counted). With --long there are more and longer runs.
 //
-// Syntax:   build/examples/cpp/example_hybrid_automaton_identify_01 [--long]
-// Outputs:  the locations and their flows, the error of the identified runs, the times
-// See also: example_nonlinear_sys_dt_identify_01, example_nonlinear_sys_dt_conform_01
+// Syntax:
+//           build/examples/cpp/example_hybrid_automaton_identify_01 [--long]
 //
+// Outputs:
+//           the locations and their flows, the error of the identified runs, the times
+//
+// See also: example_nonlinear_sys_dt_identify_01, example_nonlinear_sys_dt_conform_01
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
@@ -26,8 +32,6 @@
 #include <vector>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

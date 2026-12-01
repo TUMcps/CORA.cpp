@@ -1,21 +1,22 @@
 // test_poly_zonotope_is_bounded - PolyZonotope is_bounded: a polynomial zonotope is bounded
 //
 // Every polynomial zonotope is: the factors range over [-1, 1].
-//
-// CORA: contSet/@polyZonotope/isBounded.m
-// PROPERTY: contSet/@polyZonotope/isBounded.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/isBounded.m
+// PROPERTY: contSet/@polyZonotope/isBounded.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "poly_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

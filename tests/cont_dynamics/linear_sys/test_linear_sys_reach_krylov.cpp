@@ -2,14 +2,17 @@
 //
 // with alg::Standard on a heat grid, enclosure of trajectories (constant inputs), a sparse A,
 // checks
-//
-// CORA: contDynamics/@linearSys/private/priv_reach_krylov.m
-// PROPERTY: contDynamics/@linearSys/private/priv_reach_krylov.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linearSys/private/priv_reach_krylov.m
+// PROPERTY: contDynamics/@linearSys/private/priv_reach_krylov.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_testing.h"
 #include "cora/global/rng.h"
@@ -22,8 +25,6 @@
 using namespace cora;
 using test::check;
 using namespace test::lin;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

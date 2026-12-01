@@ -2,23 +2,30 @@
 //
 // Without Y, the lower bound inf. MATLAB's dim and nanflag options are not offered.
 //
-// Syntax:   Interval R = I.min(Y);   Tensor lb = I.min();
-// Inputs:   Y - a set (its interval hull is used) or a number or array of the shape of the bounds
-// Outputs:  R - [min(inf, inf_Y), min(sup, sup_Y)]: exactly the entrywise minima of members
-// See also: max, unite
+// Syntax:
+//           Interval R = I.min(Y);   Tensor lb = I.min();
 //
-// CORA: contSet/@interval/min.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           Y - a set (its interval hull is used) or a number or array of the shape of the bounds
+//
+// Outputs:
+//           R - [min(inf, inf_Y), min(sup, sup_Y)]: exactly the entrywise minima of members
+//
+// See also: max, unite
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner
+// CORA: contSet/@interval/min.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/private/priv_broadcastable.h"
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

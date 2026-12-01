@@ -3,22 +3,29 @@
 // Column j of every row is multiplied by d_j, the offsets stay: {y | diag(d) y in P}. A polytope
 // in vertex form is converted by constraints first (not a batch). The empty-set flag is kept.
 //
-// Syntax:   Pres = P.scale_cols(d);
-// Inputs:   P - polytope of dimension n
-//           d - the scales (..., n), of the batch shape of P or broadcast to it
-// Outputs:  Pres - {y | diag(d) y in P}, in halfspace form
-// See also: rescale_cols, select_cols
+// Syntax:
+//           Pres = P.scale_cols(d);
 //
-// CORA.cpp only: the scaling step of CORALean's HPolytope.rescaleCols
+// Inputs:
+//           P - polytope of dimension n
+//           d - the scales (..., n), of the batch shape of P or broadcast to it
+//
+// Outputs:
+//           Pres - {y | diag(d) y in P}, in halfspace form
+//
+// See also: rescale_cols, select_cols
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
-#include "global/format.h"
+// CORA.cpp only: the scaling step of CORALean's HPolytope.rescaleCols
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

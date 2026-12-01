@@ -2,13 +2,16 @@
 //
 // The matrix set, B and c are kept; c defaults to zero; the dimensions are those of A and B.
 // Shapes that do not fit are refused, and with the checks off the system is the same.
-//
-// CORA: contDynamics/@linParamSys/linParamSys.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linParamSys/linParamSys.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
 #include "testing.h"
@@ -17,8 +20,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

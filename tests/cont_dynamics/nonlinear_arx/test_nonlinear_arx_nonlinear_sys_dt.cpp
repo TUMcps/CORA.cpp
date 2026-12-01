@@ -3,21 +3,22 @@
 // The NonlinearSysDT of CORA's example has p q states and (p + 1) m inputs, and run under the
 // stacked inputs of every step it ends in the last window of the model's run; at random windows
 // and inputs (fixed seed) its step is the shift and f; the checks off do not change it.
-//
-// CORA: contDynamics/@nonlinearARX/nonlinearSysDT.m
-// PROPERTY: contDynamics/@nonlinearARX/nonlinearSysDT.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@nonlinearARX/nonlinearSysDT.m
+// PROPERTY: contDynamics/@nonlinearARX/nonlinearSysDT.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_arx/arx_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

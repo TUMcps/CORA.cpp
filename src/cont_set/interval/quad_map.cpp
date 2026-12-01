@@ -2,23 +2,30 @@
 //
 // x1 is in I and x2 in I2; the boxes are bounded vectors. One coordinate per matrix.
 //
-// Syntax:   Ires = I.quad_map(Q);   Ires = I.quad_map(I2, Q);
-// Inputs:   Q - the matrices of the outputs, Q[i] (n, n): output i is x' Q[i] x (or x1' Q[i] x2)
-// Outputs:  Ires - the interval hull of the quad_map of the zonotopes of the boxes
-// See also: Zonotope::quad_map
+// Syntax:
+//           Ires = I.quad_map(Q);   Ires = I.quad_map(I2, Q);
 //
-// CORA: contSet/@interval/quadMap.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           Q - the matrices of the outputs, Q[i] (n, n): output i is x' Q[i] x (or x1' Q[i] x2)
+//
+// Outputs:
+//           Ires - the interval hull of the quad_map of the zonotopes of the boxes
+//
+// See also: Zonotope::quad_map
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@interval/quadMap.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/zonotope/zonotope.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

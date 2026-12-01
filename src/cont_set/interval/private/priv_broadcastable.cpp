@@ -1,16 +1,17 @@
 // priv_broadcastable - whether two shapes broadcast to one, and whether numbers fit the elements
 //
 // See also: priv_broadcastable.h
-//
-// CORA.cpp only: MATLAB broadcasts implicitly; the shape check is explicit.
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/interval/private/priv_broadcastable.h"
+// CORA.cpp only: MATLAB broadcasts implicitly; the shape check is explicit.
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/interval/private/priv_broadcastable.h"
 
 namespace cora {
 

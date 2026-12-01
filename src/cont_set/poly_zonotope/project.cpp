@@ -2,23 +2,30 @@
 //
 // Exact: the rows of c, G and GI are picked, the factors stay.
 //
-// Syntax:   S = pZ.project(dims);
-// Inputs:   dims - the 0-based dimensions to keep, in this order
-// Outputs:  S - the projection
-// See also: linear_map
+// Syntax:
+//           S = pZ.project(dims);
 //
-// CORA: contSet/@polyZonotope/project.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           dims - the 0-based dimensions to keep, in this order
+//
+// Outputs:
+//           S - the projection
+//
+// See also: linear_map
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/project.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 #include "global/select.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,13 +1,21 @@
 // ellipsoid - lean::Ellipsoid, an ellipsoid of exact values, computed by CORALean
 //
-// Syntax:     lean::Ellipsoid E(cora_E);   lean::Ellipsoid R = E.cart_prod(p);   R.gather();
-// Operations: one method per `ellipsoid.*` op of the oracle, named as CORA.cpp names CORA's
-//             (`cartProd` is cart_prod with a point, `isFullDim` is_full_dim, `isBigger` is_bigger)
-// Parts:      the oracle's set is {Q, q} and the error box E of the sound float operations; at
-//             dtype nearest the box is empty
-// Crossing:   nominal() returns Q and q as a cora::Ellipsoid, exactly or throws
-// See also:   lean/con_zonotope.h, lean/request.h, cora/cont_set/ellipsoid/ellipsoid.h
+// Syntax:
+//           lean::Ellipsoid E(cora_E);   lean::Ellipsoid R = E.cart_prod(p);   R.gather();
 //
+// Operations:
+//           one method per `ellipsoid.*` op of the oracle, named as CORA.cpp names CORA's
+//           (`cartProd` is cart_prod with a point, `isFullDim` is_full_dim, `isBigger` is_bigger)
+//
+// Parts:
+//           the oracle's set is {Q, q} and the error box E of the sound float operations; at
+//           dtype nearest the box is empty
+//
+// Crossing:
+//           nominal() returns Q and q as a cora::Ellipsoid, exactly or throws
+//
+// See also: lean/con_zonotope.h, lean/request.h, cora/cont_set/ellipsoid/ellipsoid.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
@@ -15,11 +23,11 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/tensor.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

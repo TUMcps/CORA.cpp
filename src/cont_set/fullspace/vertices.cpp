@@ -3,21 +3,28 @@
 // As CORA takes the vertices of interval(fs). R^0 is refused (Error::not_supported), as CORA
 // does.
 //
-// Syntax:   V = F.vertices();
-// Inputs:   -
-// Outputs:  V - the four corners of the unbounded box (+-Inf, +-Inf)
-// See also: vertices_3d, Interval::vertices
+// Syntax:
+//           V = F.vertices();
 //
-// CORA: contSet/@fullspace/vertices_.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           -
+//
+// Outputs:
+//           V - the four corners of the unbounded box (+-Inf, +-Inf)
+//
+// See also: vertices_3d, Interval::vertices
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/fullspace/fullspace.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@fullspace/vertices_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/fullspace/fullspace.h"
 
 namespace cora {
 

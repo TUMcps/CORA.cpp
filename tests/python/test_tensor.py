@@ -1,10 +1,13 @@
 """test_tensor - cora.Tensor: constructors and elementwise functions as static methods.
-
-Authors:       Claude Sonnet 5.5, Tobias Ladner
-Written:       29-September-2026
-Last update:   03-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Tobias Ladner
+# Written:       29-September-2026
+# Last update:   03-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import math
 import unittest
 
@@ -22,7 +25,6 @@ import cora
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
     raise unittest.SkipTest("needs a build with torch")
 
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Constructors(unittest.TestCase):
     def setUp(self):

@@ -1,21 +1,28 @@
 // display - the text that describes an ellipsoid, as CORA's ellipsoid.display
 //
-// Syntax:   std::string text = E.display();   std::cout << E;
-// Inputs:   E - ellipsoid
-// Outputs:  text - its dimension, center and shape matrix (a batch: only the shapes)
-// See also: Zonotope display, src/global/format.h
+// Syntax:
+//           std::string text = E.display();   std::cout << E;
 //
-// CORA: contSet/@ellipsoid/display.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           E - ellipsoid
+//
+// Outputs:
+//           text - its dimension, center and shape matrix (a batch: only the shapes)
+//
+// See also: Zonotope display, src/global/format.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/ellipsoid/ellipsoid.h"
-#include "global/format.h"
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/display.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/ellipsoid/ellipsoid.h"
+#include "global/format.h"
 
 namespace cora {
 

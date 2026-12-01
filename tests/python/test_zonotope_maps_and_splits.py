@@ -2,13 +2,14 @@
 
 quad_map, split, split_first_gen, split_longest_gen, reduce_under_approx and unite of Zonotope, and
 quad_map of Interval, in Python, on numpy and Eigen alone.
-
-CORA authors: Mark Wetzlinger, Matthias Althoff, Niklas Kochdumper, Tobias Ladner
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-Written:       03-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+# Written:       03-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Mark Wetzlinger, Matthias Althoff, Niklas Kochdumper, Tobias Ladner
 # CORA: contSet/@zonotope/origin.m
 # CORA: contSet/@zonotope/radius.m
 # CORA: contSet/@zonotope/rank.m
@@ -26,13 +27,13 @@ Reviewed:      ---
 # CORA: contSet/@zonotope/or.m
 # CORA: contSet/@interval/quadMap.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Origin(unittest.TestCase):
     def test_origin(self):

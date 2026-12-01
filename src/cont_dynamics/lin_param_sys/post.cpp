@@ -4,23 +4,30 @@
 // M1 + M2 of the step's mappings and get the input solution Rinput; both are reduced. CORA's
 // branch for an input that changes every step (uTransVec) is not ported.
 //
-// Syntax:   LinParamStep Rnext = sys.post(R, alg);
-// Inputs:   R - a step of init_reach or post
-//           alg - alg::LinParamStandard, the one of init_reach
-// Outputs:  Rnext - the sets of the next step, with the same mappings
-// See also: init_reach, reach
+// Syntax:
+//           LinParamStep Rnext = sys.post(R, alg);
 //
-// CORA: contDynamics/@linParamSys/post.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           R - a step of init_reach or post
+//           alg - alg::LinParamStandard, the one of init_reach
+//
+// Outputs:
+//           Rnext - the sets of the next step, with the same mappings
+//
+// See also: init_reach, reach
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_dynamics/lin_param_sys/private/priv.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linParamSys/post.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/lin_param_sys/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

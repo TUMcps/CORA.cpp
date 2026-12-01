@@ -1,10 +1,13 @@
 """test_make_dev_set - the sub-boxes and the 2.0-only comparison of scripts/vnncomp/make_dev_set.py
-
-Authors:       Claude Opus 5.5
-Written:       29-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       29-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import importlib.util
 import os
 import re
@@ -12,8 +15,6 @@ import unittest
 
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 

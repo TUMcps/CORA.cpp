@@ -1,18 +1,18 @@
 // test_con_zonotope_cart_prod_torch - ConZonotope cart_prod: gradients through torch
 //
 // The product is built of concatenations: differentiable in both operands.
-//
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "con_zonotope_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

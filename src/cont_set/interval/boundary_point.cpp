@@ -4,18 +4,27 @@
 // dir (start where dir is 0). The bound is (sup - start) / dir for dir > 0 and (start - inf) /
 // -dir for dir < 0, as CORALean evaluates it.
 //
-// Syntax:   Tensor x = I.boundary_point(dir);   Tensor x = I.boundary_point(dir, start);
-// Inputs:   dir - direction (..., n), not zero
-//           start - a point (..., n) of I, by default its center (required if that is NaN)
-// Outputs:  x - start + s dir for the largest s with x in I, (..., n); NaN for an empty box
-// See also: contains, center
+// Syntax:
+//           Tensor x = I.boundary_point(dir);   Tensor x = I.boundary_point(dir, start);
 //
-// CORA: contSet/@interval/boundaryPoint.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           dir - direction (..., n), not zero
+//           start - a point (..., n) of I, by default its center (required if that is NaN)
+//
+// Outputs:
+//           x - start + s dir for the largest s with x in I, (..., n); NaN for an empty box
+//
+// See also: contains, center
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@interval/boundaryPoint.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/tensor/tolerance.h"
@@ -23,8 +32,6 @@
 #include "global/format.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

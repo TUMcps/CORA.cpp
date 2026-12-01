@@ -1,14 +1,5 @@
 // test_lean_nn_forms - the network forms and the passes of a ReLU chain against CORALean
 //
-// ORACLE: nn/layers/nonlinear/@nnActivationLayer/getMergeBuckets.m
-// ORACLE: nn/layers/nonlinear/nnGroupSortLayer.m
-// ORACLE: nn/layers/linear/nnGeneratorReductionLayer.m
-// ORACLE: nn/@neuralNetwork/getNormalForm.m
-// ORACLE: nn/@neuralNetwork/propagateBounds.m
-// ORACLE: nn/@neuralNetwork/backprop.m
-// ORACLE: nn/@neuralNetwork/backpropIntervalBatch.m
-// ORACLE: nn/@neuralNetwork/calcSensitivity.m
-//
 // CORA.cpp's port against the oracle, bit for bit: merge_buckets of the ReLU, sigmoid and tanh
 // (nnLayer.mergeBuckets); a network of group_sort_layer at group sizes 1 to 8 on points with
 // ties (nnLayer.groupSort; no entry is +-0); reduce_generators of one zonotope to no, some and all
@@ -18,11 +9,22 @@
 // and from a layer without a ReLU after it; backprop at a point, backprop_interval_batch over a box
 // and sensitivity of ReLU and identity chains. A zero of a sum of zero products has the sign of
 // its order, so -0 and 0 are one value in the passes (x + 0).
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: nn/layers/nonlinear/@nnActivationLayer/getMergeBuckets.m
+// ORACLE: nn/layers/nonlinear/nnGroupSortLayer.m
+// ORACLE: nn/layers/linear/nnGeneratorReductionLayer.m
+// ORACLE: nn/@neuralNetwork/getNormalForm.m
+// ORACLE: nn/@neuralNetwork/propagateBounds.m
+// ORACLE: nn/@neuralNetwork/backprop.m
+// ORACLE: nn/@neuralNetwork/backpropIntervalBatch.m
+// ORACLE: nn/@neuralNetwork/calcSensitivity.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/neural_network.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -36,8 +38,6 @@ using namespace cora;
 
 namespace oracle = test::oracle;
 using Layer = NeuralNetwork::Layer;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -5,20 +5,34 @@ with the helpers, then END OF CODE; there is no MAIN marker. A trailing `if __na
 block stays last, below the helpers. Files under examples/ import with `from cora import <names>`
 (every `cora.X` becomes `X`); tests, scripts and library code keep `import cora`.
 
-Syntax:   python scripts/ci/convert_python_layout.py [--check] [--force] [FILE ...]
-Inputs:   FILE - the Python files to convert (default: every tracked .py file in the old layout)
-Outputs:  the converted files, rewritten in place, and a line per file that was skipped and why
-Checks:   after the move, the file's AST must equal the old one apart from the order of the
+Syntax:
+          python scripts/ci/convert_python_layout.py [--check] [--force] [FILE ...]
+
+Inputs:
+          FILE - the Python files to convert (default: every tracked .py file in the old layout)
+
+Outputs:
+          the converted files, rewritten in place, and a line per file that was skipped and why
+
+Checks:
+          after the move, the file's AST must equal the old one apart from the order of the
           top-level statements and the imports; a name that a helper defines and the operation
           needs while the module loads (a decorator, a default value, a base class) stops the file.
-Options:  --check lists what would change and writes nothing; --force writes despite a skipped check.
-Exit code: 0 if every file converted or already in the layout, 1 if one was skipped.
 
-Authors:       Claude Opus 5.5
-Written:       22-November-2026
-Last update:   ---
-Reviewed:      ---
+Options:
+          --check lists what would change and writes nothing; --force writes despite a skipped check.
+
+Exit code:
+          0 if every file converted or already in the layout, 1 if one was skipped.
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       22-November-2026
+# Last update:   01-December-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import ast
 import io
@@ -28,8 +42,6 @@ import subprocess
 import sys
 import tokenize
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -62,6 +74,7 @@ def main(argv=None):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import convert_docstring_layout  # noqa: E402
 import layout  # noqa: E402
 
 
@@ -104,7 +117,8 @@ def convert(path, old):
     if is_example(path):
         new = from_imports(path, new)
     verify(path, old, new)
-    return new
+    # the header in the docstring layout of convert_docstring_layout.py (imports below BEGIN CODE)
+    return convert_docstring_layout.convert(path, new)
 
 
 def has_code(lines, first, last):

@@ -8,22 +8,29 @@
 // its own equations. The sign of the algebraic error and the coupling of the subsystems are
 // corrected as CORALean does (docs/cora-differences.md).
 //
-// Syntax:     NonlinDASys sys(f, g, n, m, p);   (f and g on the symbolic x, y and u)
-//             DaeReachSet R = sys.reach({.initial_set = X0, .y0_guess = y0, .t_final = 1},
-//             alg::DaeLinearization{.time_step = 0.01});
-// Operations: reach, init_reach and post (reach.cpp), consistent_initial_state, steady_state,
-//             linearize, simulate (one file each); the constructor and the derivatives
-//             (nonlin_das_sys.cpp)
-// See also:   cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h, cora/global/expr.h
+// Syntax:
+//           NonlinDASys sys(f, g, n, m, p);   (f and g on the symbolic x, y and u)
+//           DaeReachSet R = sys.reach({.initial_set = X0, .y0_guess = y0, .t_final = 1},
+//           alg::DaeLinearization{.time_step = 0.01});
 //
-// CORA: contDynamics/@nonlinDASys/nonlinDASys.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+// Operations:
+//           reach, init_reach and post (reach.cpp), consistent_initial_state, steady_state,
+//           linearize, simulate (one file each); the constructor and the derivatives
+//           (nonlin_das_sys.cpp)
+//
+// See also: cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h, cora/global/expr.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@nonlinDASys/nonlinDASys.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
@@ -34,8 +41,6 @@
 #include <memory>
 #include <optional>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

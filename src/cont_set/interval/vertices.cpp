@@ -1,21 +1,28 @@
 // vertices - the corners of a two-dimensional box, as CORA's interval.vertices
 //
-// Syntax:   V = I.vertices();
-// Inputs:   -
-// Outputs:  V - one polygon per batch member: lower left, lower right, upper right, upper left
-// See also: project, Zonotope::vertices
+// Syntax:
+//           V = I.vertices();
 //
-// CORA: contSet/@interval/vertices_.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+// Inputs:
+//           -
+//
+// Outputs:
+//           V - one polygon per batch member: lower left, lower right, upper right, upper left
+//
+// See also: project, Zonotope::vertices
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
-#include "cora/global/error.h"
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contSet/@interval/vertices_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
+#include "cora/global/error.h"
 
 namespace cora {
 

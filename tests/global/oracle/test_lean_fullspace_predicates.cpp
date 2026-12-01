@@ -1,5 +1,10 @@
 // test_lean_fullspace_predicates - the predicates and the center of Fullspace against the oracle
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Written:       03-November-2026
+// Last update:   04-November-2026
+// Reviewed:      ---
+
 // ORACLE: contSet/@fullspace/center.m
 // ORACLE: contSet/@fullspace/contains_.m
 // ORACLE: contSet/@fullspace/isBounded.m
@@ -8,10 +13,8 @@
 // ORACLE: contSet/@fullspace/isequal.m
 // ORACLE: contSet/@fullspace/representsa_.m
 // ORACLE: contSet/@fullspace/vertices_.m
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-// Written:       03-November-2026
-// Last update:   04-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/fullspace/fullspace.h"
 #include "cora/global/oracle/fullspace.h"
@@ -20,8 +23,6 @@
 #include <set>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

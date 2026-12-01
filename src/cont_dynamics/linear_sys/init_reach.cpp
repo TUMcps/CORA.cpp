@@ -4,25 +4,32 @@
 // that post continues from: the homogeneous sets, the input solution of the step, the sum of the
 // input solutions so far and the constant part of the input. CORA's originContained is false.
 //
-// Syntax:   ReachStep s = sys.init_reach(R_init, U, u_trans, alg::Standard{.time_step = 0.1});
-// Inputs:   R_init - initial set (zonotope of the dimension of A)
+// Syntax:
+//           ReachStep s = sys.init_reach(R_init, U, u_trans, alg::Standard{.time_step = 0.1});
+//
+// Inputs:
+//           R_init - initial set (zonotope of the dimension of A)
 //           U - input set before B (zonotope of the dimension of the columns of B), or none
 //           u_trans - constant input (m, 1), or none (both need B)
 //           alg - alg::Standard or alg::WrappingFree
-// Outputs:  s - time_interval and time_point of the first step, and the state for post
-// See also: post, one_step, reach
 //
-// CORA: contDynamics/@linearSys/initReach.m
-// CORA authors: Mark Wetzlinger, Matthias Althoff
+// Outputs:
+//           s - time_interval and time_point of the first step, and the state for post
+//
+// See also: post, one_step, reach
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv_steps.h"
-#include "global/format.h"
+// CORA authors: Mark Wetzlinger, Matthias Althoff
+// CORA: contDynamics/@linearSys/initReach.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv_steps.h"
+#include "global/format.h"
 
 namespace cora {
 

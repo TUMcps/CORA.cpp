@@ -3,14 +3,17 @@
 // The sampled matrices equal MATLAB CORA's; runs of the sampled system under a constant input are
 // those of the continuous system at the sample times (two random starts, a fixed seed); dt 0 is
 // refused.
-//
-// CORA: contDynamics/@linearSys/linearSysDT.m
-// PROPERTY: contDynamics/@linearSys/linearSysDT.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linearSys/linearSysDT.m
+// PROPERTY: contDynamics/@linearSys/linearSysDT.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/matlab_reference_conform.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
@@ -19,8 +22,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

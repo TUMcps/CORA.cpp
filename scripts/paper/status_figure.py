@@ -7,26 +7,36 @@ same for one VNN-COMP instance per benchmark (`vnncomp.py`). The
 appendix has the same bars per CORA class. The numbers are those of coverage/ (`benchmarks.py`'s
 own summary), never re-derived; the colours are those of the paper's `cora-macs.sty`.
 
-Syntax:   python scripts/paper/status_figure.py [--check]
-Reads:    coverage/status.json, cora-inventory.json, coralean-status.json, out-of-scope.md,
-          benchmarks.json, vnncomp.json, and the AFF/NLN/AINNCS tables of examples/benchmarks/README.md
-Writes:   paper/generated/status.tikz and status-classes-<group>.tikz (the data only: the
-          captions and the appendix text are the paper's own)
-Checks:   --check compares the files on disk with what the tree gives now, and writes nothing
-Exit code: 0 if the files are written (or current), else 1 with the stale files.
+Syntax:
+          python scripts/paper/status_figure.py [--check]
 
-Authors:       Claude Opus 5.5
-Written:       24-November-2026
-Last update:   27-November-2026
-Reviewed:      ---
+Reads:
+          coverage/status.json, cora-inventory.json, coralean-status.json, out-of-scope.md,
+          benchmarks.json, vnncomp.json, and the AFF/NLN/AINNCS tables of examples/benchmarks/README.md
+
+Writes:
+          paper/generated/status.tikz and status-classes-<group>.tikz (the data only: the
+          captions and the appendix text are the paper's own)
+
+Checks:
+          --check compares the files on disk with what the tree gives now, and writes nothing
+
+Exit code:
+          0 if the files are written (or current), else 1 with the stale files.
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       24-November-2026
+# Last update:   27-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import re
 import sys
 from pathlib import Path
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "coverage"))

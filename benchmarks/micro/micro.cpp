@@ -2,19 +2,25 @@
 //
 // instructions
 //
-// Syntax:   micro            list the benchmarks
-//           micro <name>     run one: the setup, then the measured region (micro_measured_region)
-// Outputs:  the name and a checksum of the result (keeps the work from being optimized away)
-//
 // The set operations build against any commit with an install tree. The tensor operations need the
 // op table (cora/global/tensor/ops.def); against an older commit they are left out, and
 // instruction_counts.py reports them as new.
-// See also: scripts/ci/instruction_counts.py, which counts the instructions of the region only
 //
+// Syntax:
+//           micro            list the benchmarks
+//           micro <name>     run one: the setup, then the measured region (micro_measured_region)
+//
+// Outputs:
+//           the name and a checksum of the result (keeps the work from being optimized away)
+//
+// See also: scripts/ci/instruction_counts.py, which counts the instructions of the region only
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cora.h"
 
@@ -26,8 +32,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

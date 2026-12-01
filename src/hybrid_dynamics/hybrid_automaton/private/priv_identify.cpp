@@ -11,10 +11,13 @@
 // observed switch or jump (the total least squares plane of its crossing points), moved out to
 // hold the points of its location and the states it is entered with; its plane is the guard.
 //
-// Syntax:   HybridData d = priv_hybrid_data(T, 10);
+// Syntax:
+//           HybridData d = priv_hybrid_data(T, 10);
 //           HybridClusters c = priv_hybrid_clusters(d, alg);
 //           HybridAutomaton HA = priv_hybrid_automaton(d, c);
+//
 // See also: hybrid_automaton/identify.cpp
+//
 // References:
 //    [1] G. Ferrari-Trecate, M. Muselli, D. Liberati, M. Morari. "A clustering technique for the
 //        identification of piecewise affine systems", Automatica 39(2), 2003, pp. 205-217.
@@ -22,14 +25,17 @@
 //        pp. 1027-1035.
 //    [3] P. S. Bradley, O. L. Mangasarian. "k-plane clustering", Journal of Global Optimization
 //        16(1), 2000, pp. 23-32.
-//
-// CORA: hybridDynamics/@hybridAutomaton/private/priv_identify_clustering.m
-// CORA: hybridDynamics/@hybridAutomaton/private/priv_identify_decisionTree2automaton.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: hybridDynamics/@hybridAutomaton/private/priv_identify_clustering.m
+// CORA: hybridDynamics/@hybridAutomaton/private/priv_identify_decisionTree2automaton.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "hybrid_dynamics/hybrid_automaton/private/priv.h"
 
@@ -42,8 +48,6 @@
 #include <map>
 #include <tuple>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

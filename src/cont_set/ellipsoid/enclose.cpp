@@ -4,22 +4,29 @@
 // none is available, so the call is Error::not_supported after the checks. CORA's help says E2 =
 // M E + Eplus, its code takes M Eplus (docs/cora-differences.md); the code's form is kept.
 //
-// Syntax:   Ellipsoid R = E.enclose(E2);   Ellipsoid R = E.enclose(M, Eplus);
-// Inputs:   E2 - an ellipsoid of the dimension of E, or M (n, m) and Eplus of dimension m
-// Outputs:  R - would be the outer union: the minimum-volume ellipsoid that contains E and E2
-// See also: Zonotope::enclose, intersect
+// Syntax:
+//           Ellipsoid R = E.enclose(E2);   Ellipsoid R = E.enclose(M, Eplus);
 //
-// CORA: contSet/@ellipsoid/enclose.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           E2 - an ellipsoid of the dimension of E, or M (n, m) and Eplus of dimension m
+//
+// Outputs:
+//           R - would be the outer union: the minimum-volume ellipsoid that contains E and E2
+//
+// See also: Zonotope::enclose, intersect
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/cont_set/private/priv_noops.h"
-#include "cont_set/ellipsoid/private/priv.h"
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/enclose.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/cont_set/private/priv_noops.h"
+#include "cont_set/ellipsoid/private/priv.h"
 
 namespace cora {
 

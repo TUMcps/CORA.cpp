@@ -4,7 +4,7 @@
 # Of the two executables in the archive CORA.cpp runs the unsound one: it serves every dtype, nearest
 # included. Bump the tag and the hash together, to the values of that job's
 # `oracle-linux-x86_64.tar.xz.sha256`.
-#
+
 # Authors:       Claude Sonnet 5.5
 # Written:       30-September-2026
 # Last update:   ---

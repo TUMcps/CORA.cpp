@@ -1,18 +1,18 @@
 // test_zono_bundle_linear_map_torch - ZonoBundle linear_map: gradients through torch
 //
 // A matrix product of every member: differentiable in the matrix and the members.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "zono_bundle_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

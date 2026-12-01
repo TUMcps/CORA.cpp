@@ -3,23 +3,30 @@
 // The set at the end of the step is e^{A dt} X; the set over the step encloses X and that set and
 // adds the curvature enlargement F X (see correction_matrix_state).
 //
-// Syntax:   HomogeneousSolution H = sys.homogeneous_solution(X, time_step, taylor_terms);
-// Inputs:   X - initial set of the step (zonotope of the dimension of A)
+// Syntax:
+//           HomogeneousSolution H = sys.homogeneous_solution(X, time_step, taylor_terms);
+//
+// Inputs:
+//           X - initial set of the step (zonotope of the dimension of A)
 //           time_step - step size, positive
 //           taylor_terms - order of the series of F, at least 1
-// Outputs:  H - time_point (Htp), time_interval (Hti) and state_curvature (C_state)
-// See also: affine_solution, one_step, correction_matrix_state
 //
-// CORA: contDynamics/@linearSys/homogeneousSolution.m
-// CORA authors: Mark Wetzlinger
+// Outputs:
+//           H - time_point (Htp), time_interval (Hti) and state_curvature (C_state)
+//
+// See also: affine_solution, one_step, correction_matrix_state
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv_steps.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/homogeneousSolution.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv_steps.h"
 
 namespace cora {
 

@@ -6,27 +6,35 @@
 // frame of the principal axes of their generators. "tedrake" and "althoff", and an order
 // reduction (order), are Error::not_supported.
 //
-// Syntax:   Zu = Z.unite(Z2);   Zu = Z.unite({Z2, Z3}, "iterative");   Zu = Z.unite(I);
-// Inputs:   Zs - the other sets: zonotopes, a box (as its zonotope) or a point
+// Syntax:
+//           Zu = Z.unite(Z2);   Zu = Z.unite({Z2, Z3}, "iterative");   Zu = Z.unite(I);
+//
+// Inputs:
+//           Zs - the other sets: zonotopes, a box (as its zonotope) or a point
 //           method - "linprog" (default), "iterative" or "parallelotope"
-// Outputs:  Zu - a zonotope that contains the union. Not a batch
+//
+// Outputs:
+//           Zu - a zonotope that contains the union. Not a batch
+//
 // See also: enclose, convex_hull, reduce
+//
 // References:
 //    [1] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
-//
-// CORA: contSet/@zonotope/or.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contSet/@zonotope/or.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,12 +1,13 @@
 """test_ellipsoid - the Ellipsoid class in Python: constructors, queries and set operations.
-
-CORA authors: Adrian Kulmburg, Mark Wetzlinger, Matthias Althoff, Niklas Kochdumper,
-              Victor Gassmann
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-Written:       04-November-2026
-Last update:   19-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Written:       04-November-2026
+# Last update:   19-November-2026
+# Reviewed:      ---
+
+# CORA authors: Adrian Kulmburg, Mark Wetzlinger, Matthias Althoff, Niklas Kochdumper,
+#               Victor Gassmann
 # CORA: contSet/@ellipsoid/and_.m
 # CORA: contSet/@ellipsoid/cartProd_.m
 # CORA: contSet/@ellipsoid/center.m
@@ -25,13 +26,13 @@ Reviewed:      ---
 # CORA: contSet/@ellipsoid/isBounded.m
 # CORA: contSet/@ellipsoid/isFullDim.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Ellipsoid(unittest.TestCase):
     def setUp(self):

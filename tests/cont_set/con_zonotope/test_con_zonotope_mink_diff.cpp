@@ -1,12 +1,15 @@
 // test_con_zonotope_mink_diff - ConZonotope::mink_diff: {x | x + S in cz}
-//
-// CORA: contSet/@conZonotope/minkDiff.m
-// PROPERTY: contSet/@conZonotope/minkDiff.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@conZonotope/minkDiff.m
+// PROPERTY: contSet/@conZonotope/minkDiff.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 
@@ -14,8 +17,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

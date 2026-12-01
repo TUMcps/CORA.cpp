@@ -11,7 +11,7 @@
 //              result), sum (at most k*n*u times the same operation on |operands|, n its length),
 //              norm (at most k*n*u times the largest entry, n the matrix size, well-conditioned)
 // Read by tensor_ops() (C++ and Python), docs/tensor.md and the conventions test.
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   30-November-2026

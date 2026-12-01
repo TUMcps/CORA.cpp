@@ -10,15 +10,19 @@ and memory of the run (peak RSS, torch's peak on a GPU) and the counts of the at
 branch and bound. --prepare only checks that the files load. The timeout counts from
 VNNCOMP_START (seconds since the epoch, set by run_instance.sh), else from the start of Python.
 
-Syntax:   python scripts/vnncomp/run_instance.py CATEGORY ONNX VNNLIB RESULT TIMEOUT [--device D]
+Syntax:
+          python scripts/vnncomp/run_instance.py CATEGORY ONNX VNNLIB RESULT TIMEOUT [--device D]
           python scripts/vnncomp/run_instance.py --prepare CATEGORY ONNX VNNLIB
-See also: scripts/vnncomp/run_instance.sh, scripts/vnncomp/run_dev_set.py, cora.nn_verify
 
-Authors:       Claude Opus 5.5
-Written:       21-November-2026
-Last update:   26-November-2026
-Reviewed:      ---
+See also: scripts/vnncomp/run_instance.sh, scripts/vnncomp/run_dev_set.py, cora.nn_verify
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       21-November-2026
+# Last update:   26-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import argparse
 import json
@@ -31,8 +35,6 @@ import cora
 import cora.nn_verify
 import torch
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])

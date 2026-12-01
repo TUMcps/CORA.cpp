@@ -1,12 +1,15 @@
 // test_zonotope_matrix_norm - matrix zonotope norm: an upper bound of the norm of the set
-//
-// CORA: matrixSet/@matZonotope/norm.m
-// PROPERTY: matrixSet/@matZonotope/norm.m
-// CORA authors: Matthias Althoff, Victor Gassmann
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Victor Gassmann
+// CORA: matrixSet/@matZonotope/norm.m
+// PROPERTY: matrixSet/@matZonotope/norm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/matrix_zonotope_testing.h"
 
@@ -15,8 +18,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

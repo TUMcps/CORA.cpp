@@ -4,13 +4,16 @@
 // the start of a violating run), and the zonotope and the polynomial zonotope start agree. The
 // pieces of the split initial set cover it, and splitting verifies a specification that the
 // reach of the whole set cannot, with the same verdict on one thread and on several.
-//
-// CORA: contDynamics/@neurNetContrSys/verify.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contDynamics/@neurNetContrSys/verify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/rng.h"
@@ -22,8 +25,6 @@
 using namespace cora;
 using namespace fixture;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

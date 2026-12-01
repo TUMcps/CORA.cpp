@@ -3,22 +3,29 @@
 // CORA's polyZonotope has no vertices_ (its polygon method plots an outline); the sets that
 // plot over-approximate through zonotope().
 //
-// Syntax:   V = pZ.vertices();   V = pZ.vertices_3d();
-// Inputs:   -
-// Outputs:  an Error::not_supported
-// See also: zonotope
+// Syntax:
+//           V = pZ.vertices();   V = pZ.vertices_3d();
 //
-// CORA: contSet/@polyZonotope/polygon.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           an Error::not_supported
+//
+// See also: zonotope
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/poly_zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/polygon.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

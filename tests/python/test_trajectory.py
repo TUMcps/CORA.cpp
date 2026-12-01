@@ -1,22 +1,23 @@
 """test_trajectory - Trajectory in Python: ranks, resampling, data points and concat.
-
-CORA authors: Laura Luetzow, Niklas Kochdumper
-Authors:       Claude Opus 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Laura Luetzow, Niklas Kochdumper
 # CORA: global/classes/@trajectory/trajectory.m
 # CORA: global/classes/@trajectory/uniformTimeStepSize.m
 # CORA: global/classes/@trajectory/getDataPoints.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Trajectories(unittest.TestCase):
     def test_resampling_and_points(self):

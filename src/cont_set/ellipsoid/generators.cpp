@@ -3,21 +3,28 @@
 // One generator per row, as a zonotope's (#163): CORA's matrix transposed. The empty ellipsoid
 // has none, (0, n).
 //
-// Syntax:   Tensor G = E.generators();
-// Inputs:   -
-// Outputs:  G - sqrt(D) U' for the singular value decomposition Q = U D U', G' G = Q (..., n, n)
-// See also: ellipsoid_norm, Zonotope::generators
+// Syntax:
+//           Tensor G = E.generators();
 //
-// CORA: contSet/@ellipsoid/generators.m
-// CORA authors: Adrian Kulmburg
+// Inputs:
+//           -
+//
+// Outputs:
+//           G - sqrt(D) U' for the singular value decomposition Q = U D U', G' G = Q (..., n, n)
+//
+// See also: ellipsoid_norm, Zonotope::generators
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/ellipsoid/private/priv.h"
+// CORA authors: Adrian Kulmburg
+// CORA: contSet/@ellipsoid/generators.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/ellipsoid/private/priv.h"
 
 namespace cora {
 

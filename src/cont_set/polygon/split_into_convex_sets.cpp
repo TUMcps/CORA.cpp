@@ -4,21 +4,28 @@
 // polygon. CORA merges the triangles of its polyshape greedily, which the boundary
 // constructor does too.
 //
-// Syntax:   std::vector<Polytope> pieces = pgon.split_into_convex_sets();
-// Inputs:   -
-// Outputs:  pieces - vertex polytopes (k, 2)
-// See also: pieces, triangulation
+// Syntax:
+//           std::vector<Polytope> pieces = pgon.split_into_convex_sets();
 //
-// CORA: contSet/@polygon/splitIntoConvexSets.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           pieces - vertex polytopes (k, 2)
+//
+// See also: pieces, triangulation
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polygon/splitIntoConvexSets.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

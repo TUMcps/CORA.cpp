@@ -1,20 +1,27 @@
 // is_empty - whether a list of specifications is empty, as CORA's isempty
 //
-// Syntax:   res = is_empty(specs);
-// Inputs:   specs - a list of specifications
-// Outputs:  res - whether the list holds none
-// See also: add
+// Syntax:
+//           res = is_empty(specs);
 //
-// CORA: specification/@specification/isempty.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           specs - a list of specifications
+//
+// Outputs:
+//           res - whether the list holds none
+//
+// See also: add
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/specification/specification.h"
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: specification/@specification/isempty.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/specification.h"
 
 namespace cora {
 

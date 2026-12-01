@@ -4,24 +4,31 @@
 // column) or one input per step (a matrix with a column per step; one more if the outputs are
 // asked, as the output y(k) reads u(k)). Without an input, the input 0.
 //
-// Syntax:   T = sys.simulate({.initial_state = x0, .t_final = 1});
-// Inputs:   problem - initial_state (N, n), input or input_signal, t_final (a multiple of dt)
-// Outputs:  T - x[k] (N, n) at time k*dt, and y[k] (N, r) if asked
-// See also: reach
+// Syntax:
+//           T = sys.simulate({.initial_state = x0, .t_final = 1});
 //
-// CORA: contDynamics/@nonlinearSysDT/simulate.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+// Inputs:
+//           problem - initial_state (N, n), input or input_signal, t_final (a multiple of dt)
+//
+// Outputs:
+//           T - x[k] (N, n) at time k*dt, and y[k] (N, r) if asked
+//
+// See also: reach
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contDynamics/@nonlinearSysDT/simulate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

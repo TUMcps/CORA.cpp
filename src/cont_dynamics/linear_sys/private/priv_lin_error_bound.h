@@ -7,15 +7,22 @@
 // functions or bisection). Indices k (step) and kIter (trial of a step size within the step) are
 // 0-based here.
 //
-// Syntax:   LinErrorBound errs(emax, t_final);   errs.next_bounds(time_step, t, k, kIter);
-// Inputs:   emax - error margin
+// Syntax:
+//           LinErrorBound errs(emax, t_final);   errs.next_bounds(time_step, t, k, kIter);
+//
+// Inputs:
+//           emax - error margin
 //           t_final - time horizon
-// Outputs:  R - the bounds and checks below
+//
+// Outputs:
+//           R - the bounds and checks below
+//
 // See also: priv_reach_adaptive
+//
 // References:
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner-
 //        and outer-approximations of reachable sets", TAC, 2023.
-//
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
@@ -23,12 +30,12 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/cont_set.h"
 
 #include <limits>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,13 +1,16 @@
 // priv_poly_layer - the layer of order k on a polynomial zonotope, neuron by neuron
 //
 // See also: priv_layers.h
-//
-// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotope.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       13-November-2026
 // Last update:   16-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "nn/neural_network/private/priv_activation_poly.h"
 #include "nn/neural_network/private/priv_layers.h"
@@ -18,8 +21,6 @@
 #include <map>
 #include <numeric>
 #include <ranges>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

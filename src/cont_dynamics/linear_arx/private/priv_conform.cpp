@@ -5,26 +5,30 @@
 // v(k) enters the output y(k), and through the window every later output, as an input with B_0 =
 // I (CORA's augment_u_with_v); CORA refuses a disturbance W for ARX models, and so does this.
 //
-// Syntax:   ConformSuite s = priv_arx_conform_suite(suite, problem, p, q, m, dt, like, op);
+// Syntax:
+//           ConformSuite s = priv_arx_conform_suite(suite, problem, p, q, m, dt, like, op);
 //           ConformData d = priv_arx_conform_data(sys, s);
+//
 // See also: linear_arx/conform.cpp, nonlinear_arx/conform.cpp
+//
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
 //        2026.
-//
-// CORA: contDynamics/@linearARX/linearARX.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@linearARX/linearARX.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cora/global/error.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

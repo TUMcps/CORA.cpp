@@ -1,18 +1,19 @@
 // test_lean_interval_matrix_interval_matrix - Interval::from_center_delta against the oracle
-//
-// ORACLE: matrixSet/@intervalMatrix/intervalMatrix.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ORACLE: matrixSet/@intervalMatrix/intervalMatrix.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/interval_matrix_testing.h"
 #include "cora/cont_set/interval/interval.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

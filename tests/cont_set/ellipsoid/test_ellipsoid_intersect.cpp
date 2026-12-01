@@ -1,12 +1,15 @@
 // test_ellipsoid_intersect - Ellipsoid::intersect: with a point, and the ellipsoids that are points
-//
-// CORA: contSet/@ellipsoid/and_.m
-// PROPERTY: contSet/@ellipsoid/and_.m
-// CORA authors: Victor Gassmann
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/and_.m
+// PROPERTY: contSet/@ellipsoid/and_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "ellipsoid_testing.h"
 
@@ -14,8 +17,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

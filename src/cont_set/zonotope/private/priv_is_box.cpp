@@ -2,23 +2,30 @@
 //
 // Of a batch, true if it holds for every member.
 //
-// Syntax:   bool box = priv_is_box(Z, tol);
-// Inputs:   Z - zonotope
-//           tol - generator entries up to tol count as zero (as within_tol)
-// Outputs:  box - true if every generator has at most one entry beyond tol, or Z is one-dimensional
-// See also: Zonotope::intersect, Zonotope::contains
+// Syntax:
+//           bool box = priv_is_box(Z, tol);
 //
-// CORA: contSet/@zonotope/representsa_.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           Z - zonotope
+//           tol - generator entries up to tol count as zero (as within_tol)
+//
+// Outputs:
+//           box - true if every generator has at most one entry beyond tol, or Z is one-dimensional
+//
+// See also: Zonotope::intersect, Zonotope::contains
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zonotope/private/priv.h"
-#include "cora/global/within_tol.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@zonotope/representsa_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zonotope/private/priv.h"
+#include "cora/global/within_tol.h"
 
 namespace cora {
 

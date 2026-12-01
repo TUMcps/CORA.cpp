@@ -3,21 +3,28 @@
 // CORA also stores its 2^n vertices at infinity for n <= 8; vertices are not ported, so none are
 // held.
 //
-// Syntax:   Polytope P = Polytope::inf(n);
-// Inputs:   n - dimension, n >= 0 (default 0)
-// Outputs:  P - the polytope without constraints, which every point satisfies
-// See also: empty, Polytope::box
+// Syntax:
+//           Polytope P = Polytope::inf(n);
 //
-// CORA: contSet/@polytope/Inf.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           n - dimension, n >= 0 (default 0)
+//
+// Outputs:
+//           P - the polytope without constraints, which every point satisfies
+//
+// See also: empty, Polytope::box
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/polytope/polytope.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polytope/Inf.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/polytope/polytope.h"
 
 namespace cora {
 

@@ -1,18 +1,20 @@
 // priv_activation_box - the image of a box under an activation, neuron by neuron
 //
 // See also: priv_layers.h, evaluate_interval_batch.cpp, backprop.cpp
-// References: none (interval arithmetic of the activations)
 //
-// CORA.cpp only: the interval propagation of CORA's train, differentiable in the weights
+// References: none (interval arithmetic of the activations)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/global/error.h"
-#include "nn/neural_network/private/priv_layers.h"
+// CORA.cpp only: the interval propagation of CORA's train, differentiable in the weights
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/error.h"
+#include "nn/neural_network/private/priv_layers.h"
 
 namespace cora {
 

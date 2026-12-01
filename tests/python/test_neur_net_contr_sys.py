@@ -1,23 +1,24 @@
 """test_neur_net_contr_sys - NeurNetContrSys and the activations of NeuralNetwork in Python.
-
-CORA authors: Niklas Kochdumper, Tobias Ladner
-Authors:       Claude Sonnet 5.5
-Written:       11-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       11-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Niklas Kochdumper, Tobias Ladner
 # CORA: contDynamics/@neurNetContrSys/neurNetContrSys.m
 # CORA: contDynamics/@neurNetContrSys/reach.m
 # CORA: contDynamics/@neurNetContrSys/simulate.m
 # CORA: contDynamics/@neurNetContrSys/verify.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Activations(unittest.TestCase):
     def test_points_follow_the_activations(self):

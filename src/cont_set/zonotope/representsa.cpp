@@ -5,28 +5,35 @@
 // (Error::not_supported), as CORA does, and so is "polygon", for which CORA's switch has no case.
 // Not a batch.
 //
-// Syntax:   bool res = Z.representsa(type);   bool res = Z.representsa(type, tol);
-// Inputs:   type - CORA's name of a set type ("origin", "point", "interval", "zonotope", ...)
-//           tol - what counts as zero; default: the repository tolerance
-// Outputs:  res - whether the set is exactly such a set, judged without its zero generators
-// See also: is_full_dim, rank, compact
+// Syntax:
+//           bool res = Z.representsa(type);   bool res = Z.representsa(type, tol);
 //
-// CORA: contSet/@zonotope/representsa_.m
-// CORA: contSet/@contSet/representsa.m
-// CORA: matrixSet/@matZonotope/representsa.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           type - CORA's name of a set type ("origin", "point", "interval", "zonotope", ...)
+//           tol - what counts as zero; default: the repository tolerance
+//
+// Outputs:
+//           res - whether the set is exactly such a set, judged without its zero generators
+//
+// See also: is_full_dim, rank, compact
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@zonotope/representsa_.m
+// CORA: contSet/@contSet/representsa.m
+// CORA: matrixSet/@matZonotope/representsa.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/within_tol.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

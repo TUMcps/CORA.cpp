@@ -1,11 +1,12 @@
 """test_stl_interval - the time intervals of signal temporal logic in Python.
-
-CORA authors: Florian Lercher
-Authors:       Claude Sonnet 5.5
-Written:       24-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       24-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Florian Lercher
 # CORA: specification/@stlInterval/stlInterval.m
 # CORA: specification/@stlInterval/and_.m
 # CORA: specification/@stlInterval/plus.m
@@ -26,14 +27,14 @@ Reviewed:      ---
 # CORA: specification/@stlInterval/display.m
 # CORA: specification/@stlInterval/isemptyobject.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import math
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Construction(unittest.TestCase):
     def test_the_forms_and_normalizations(self):

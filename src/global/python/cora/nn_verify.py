@@ -13,18 +13,22 @@ related inputs is verified on one joint network (cora.joint_network), its counte
 the original networks and property; a 2.0 property that is no union of output polytopes
 (products, inputs compared with outputs) by the branch and bound of cora.nonlinear_property.
 
-Syntax:   instance = load("net.onnx", "prop.vnnlib")
+Syntax:
+          instance = load("net.onnx", "prop.vnnlib")
           instance = load("[('f', 'a.onnx'), ('g', 'b.onnx')]", "pair.vnnlib")
           result = verify(instance, 60, cora.vnncomp_options("acasxu_2023"))   result.status
+
 See also: cora.onnx_network, cora.vnnlib, cora.counterexample, cora.joint_network,
           cora.nonlinear_property, docs/nn_verification.md
-
-Authors:       Claude Opus 5.5
-Written:       21-November-2026
-Last update:   29-November-2026 (several inputs, large folded groups one at a time, robust
-               counterexamples, a folded property's margin and bounding)
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       21-November-2026
+# Last update:   29-November-2026 (several inputs, large folded groups one at a time, robust
+#                counterexamples, a folded property's margin and bounding)
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import time
 from dataclasses import dataclass, field
@@ -37,8 +41,6 @@ from .joint_network import InputMap, joint_layers, parse_network_field
 from .onnx_network import OnnxNetwork
 from .vnnlib import VERSION_2, Case, Property, parse_vnnlib, positional, read_text
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 @dataclass
 class VerifyResult:

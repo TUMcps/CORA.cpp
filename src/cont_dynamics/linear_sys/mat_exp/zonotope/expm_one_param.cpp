@@ -4,34 +4,41 @@
 // half to the center, as b^l lies in [0, 1] there). constant_input has the same form (CORA
 // returns a zero zonotope without u).
 //
-// Syntax:   auto R = mat_exp::expm_one_param(A, r, max_order);
-//           R = mat_exp::expm_one_param(A, r, max_order, u);
-// Inputs:   r - the step
-//           max_order - the order of the series, at least 1
-//           A - a square set with exactly one generator: M(b) = C + b G, |b| <= 1
-//           u - an input zonotope c + b g, in the same b (a column u is (u, 0))
-// Outputs:  R - enclosure: the matrix zonotope K of the sum of r^k M(b)^k / k!, k = 0..max_order
-//           remainder - the remainder box of the interval matrix around A r
-//           powers - the powers (r M)^k as matrix zonotopes, a generator per power of b
-//           constant_input - with u, the zonotope of sum r^k M^(k-1) u / k!, k = 1..max_order
-// See also: expm_independent, mat_exp::exponential_remainder
-//
-// CORA: matrixSet/@matZonotope/expmOneParam.m
 // CORA starts the l-th generator's sum at the coefficient of b^1 of M^l, not of b^l, and drops
 // the generators after the first (docs/cora-differences.md); CORALean's definition is followed.
 //
-// CORA authors: Matthias Althoff
+// Syntax:
+//           auto R = mat_exp::expm_one_param(A, r, max_order);
+//           R = mat_exp::expm_one_param(A, r, max_order, u);
+//
+// Inputs:
+//           r - the step
+//           max_order - the order of the series, at least 1
+//           A - a square set with exactly one generator: M(b) = C + b G, |b| <= 1
+//           u - an input zonotope c + b g, in the same b (a column u is (u, 0))
+//
+// Outputs:
+//           R - enclosure: the matrix zonotope K of the sum of r^k M(b)^k / k!, k = 0..max_order
+//           remainder - the remainder box of the interval matrix around A r
+//           powers - the powers (r M)^k as matrix zonotopes, a generator per power of b
+//           constant_input - with u, the zonotope of sum r^k M^(k-1) u / k!, k = 1..max_order
+//
+// See also: expm_independent, mat_exp::exponential_remainder
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@matZonotope/expmOneParam.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_factorial.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

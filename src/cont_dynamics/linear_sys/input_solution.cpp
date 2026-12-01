@@ -6,24 +6,31 @@
 //    C  = G B c                                           (G = correction_matrix_input)
 // The series of PU stops at taylor_terms; E bounds what it leaves.
 //
-// Syntax:   InputSolution in = sys.input_solution(U, time_step, taylor_terms);
-// Inputs:   U - input set (one zonotope of the dimension of the columns of B; needs B)
+// Syntax:
+//           InputSolution in = sys.input_solution(U, time_step, taylor_terms);
+//
+// Inputs:
+//           U - input set (one zonotope of the dimension of the columns of B; needs B)
 //           time_step - step size, positive
 //           taylor_terms - order of the series, at least 1
-// Outputs:  in - PU, Pu and Cinput (see linear_sys.h), a building block of reach
-// See also: reach, correction_matrix_input, expm_remainder
 //
-// CORA.cpp only: reach's input solution for the system's B; the particular solutions are
-//   particular_solution_time_varying and particular_solution_constant
+// Outputs:
+//           in - PU, Pu and Cinput (see linear_sys.h), a building block of reach
+//
+// See also: reach, correction_matrix_input, expm_remainder
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
-#include "global/format.h"
+// CORA.cpp only: reach's input solution for the system's B; the particular solutions are
+//   particular_solution_time_varying and particular_solution_constant
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "global/format.h"
 
 namespace cora {
 

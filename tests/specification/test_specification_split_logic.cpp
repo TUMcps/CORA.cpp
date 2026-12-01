@@ -1,11 +1,14 @@
 // test_specification_split_logic - the logic specifications of a list apart from the others
-//
-// CORA: specification/@specification/splitLogic.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: specification/@specification/splitLogic.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/settings.h"
@@ -15,8 +18,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,16 +1,18 @@
 // test_polytope_linear_map - Polytope::linear_map: the image under a matrix
 //
-// CORA: contSet/@polytope/mtimes.m
-// PROPERTY: contSet/@polytope/mtimes.m
-//
 // Property: M x is in the image of P exactly if x is in P (invertible M); samples map into the
 // image
-//
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/mtimes.m
+// PROPERTY: contSet/@polytope/mtimes.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -18,8 +20,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

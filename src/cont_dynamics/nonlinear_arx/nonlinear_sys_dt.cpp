@@ -4,24 +4,31 @@
 // the step drops the oldest output and appends f(x, u). Two successive steps share p of their
 // inputs, which this form does not know (CORA's form; NonlinearARX::reach uses one that does).
 //
-// Syntax:   NonlinearSysDT S = sys.nonlinear_sys_dt();
-// Inputs:   sys - the model
-// Outputs:  S - the system of p q states and (p + 1) m inputs
-// See also: reach
+// Syntax:
+//           NonlinearSysDT S = sys.nonlinear_sys_dt();
 //
-// CORA: contDynamics/@nonlinearARX/nonlinearSysDT.m
-// CORA authors: Laura Luetzow
+// Inputs:
+//           sys - the model
+//
+// Outputs:
+//           S - the system of p q states and (p + 1) m inputs
+//
+// See also: reach
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@nonlinearARX/nonlinearSysDT.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_dynamics/nonlinear_arx/nonlinear_arx.h"
 #include "cora/global/settings.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

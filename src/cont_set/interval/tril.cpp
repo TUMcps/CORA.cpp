@@ -1,20 +1,27 @@
 // tril - the lower triangular part of an interval matrix, as CORA's interval.tril
 //
-// Syntax:   Interval R = I.tril();   Interval R = I.tril(K);
-// Inputs:   K - the diagonal from which on the entries are kept, K >= 0 (default 0)
-// Outputs:  R - the entries on and below the K-th diagonal, [0, 0] above it
-// See also: triu, Tensor::tril
+// Syntax:
+//           Interval R = I.tril();   Interval R = I.tril(K);
 //
-// CORA: contSet/@interval/tril.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           K - the diagonal from which on the entries are kept, K >= 0 (default 0)
+//
+// Outputs:
+//           R - the entries on and below the K-th diagonal, [0, 0] above it
+//
+// See also: triu, Tensor::tril
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
+// CORA authors: Victor Gassmann
+// CORA: contSet/@interval/tril.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
 
 namespace cora {
 

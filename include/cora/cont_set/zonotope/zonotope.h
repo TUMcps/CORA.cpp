@@ -7,27 +7,36 @@
 // mat_exp. Points and directions given to or returned by the operations are (..., n), N points
 // (..., N, n), as for every set. Immutable. Not the competition's zonotope.
 //
-// Syntax:     Zonotope Z(c, G);   Zonotope A = Zonotope::matrix(C, G);
-//             Zonotope Z = Zonotope::generate_random(rng);
-// Operators:  M * Z and matmul(M, Z) (NumPy's M @ x for every point x), Z * M and matmul(Z, M),
-//             A * B and matmul(A, B) of a matrix zonotope A, s * Z, Z + Z2 and Z + I (plus),
-//             Z + v, Z - v, -Z
-// Operations: one file each in src/cont_set/zonotope/, named as CORA's @zonotope; the constructor
-//             checks its input (zonotope.cpp)
-// See also:   cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
+// Syntax:
+//           Zonotope Z(c, G);   Zonotope A = Zonotope::matrix(C, G);
+//           Zonotope Z = Zonotope::generate_random(rng);
 //
-// CORA: contSet/@zonotope/zonotope.m
-// CORA: contSet/@zonotope/dim.m
-// CORA: contSet/@zonotope/generators.m
-// CORA: matrixSet/@matZonotope/matZonotope.m
-// CORA: matrixSet/@matZonotope/numgens.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
+// Operators:
+//           M * Z and matmul(M, Z) (NumPy's M @ x for every point x), Z * M and matmul(Z, M),
+//           A * B and matmul(A, B) of a matrix zonotope A, s * Z, Z + Z2 and Z + I (plus),
+//           Z + v, Z - v, -Z
+//
+// Operations:
+//           one file each in src/cont_set/zonotope/, named as CORA's @zonotope; the constructor
+//           checks its input (zonotope.cpp)
+//
+// See also: cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@zonotope/zonotope.m
+// CORA: contSet/@zonotope/dim.m
+// CORA: contSet/@zonotope/generators.m
+// CORA: matrixSet/@matZonotope/matZonotope.m
+// CORA: matrixSet/@matZonotope/numgens.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
@@ -38,8 +47,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 
@@ -122,6 +129,10 @@ class Zonotope : public ContSet {
 
     /// The Minkowski sum with a box: its center adds, its radius becomes n axis generators.
     Zonotope plus(const Interval &I) const;
+
+    /// The zonotope shifted by the point v (..., elem...), one number for every entry: Z + v (and Z
+    /// - v).
+    Zonotope plus(const Tensor &v) const;
 
     /// A batch of zonotopes of one dimension (and batch shape) as one; those with fewer generators
     /// than the most are padded with zero generators.
@@ -485,8 +496,6 @@ class Zonotope : public ContSet {
     // the zonotope of the given element rank, and the operators that keep it
     Zonotope(Tensor c, Tensor G, int64_t elem_rank);
     friend Zonotope operator*(double s, const Zonotope &Z);
-    friend Zonotope operator+(const Zonotope &Z, const Tensor &v);
-    friend Zonotope operator-(const Zonotope &Z, const Tensor &v);
     friend Zonotope operator-(const Zonotope &Z);
 
     Tensor c_, G_;
@@ -494,20 +503,20 @@ class Zonotope : public ContSet {
 };
 
 // Operators: M * Z and matmul(M, Z) map (M @ Z), matmul(Z, M) is Z @ M; see the file docstring.
-inline Zonotope operator*(const Tensor &M, const Zonotope &Z) { return Z.linear_map(M); }
-inline Zonotope operator*(const Interval &M, const Zonotope &Z) { return Z.linear_map(M); }
+Zonotope operator*(const Tensor &M, const Zonotope &Z);
+Zonotope operator*(const Interval &M, const Zonotope &Z);
 inline Zonotope matmul(const Tensor &M, const Zonotope &Z) { return Z.linear_map(M); }
 inline Zonotope matmul(const Zonotope &Z, const Tensor &M) { return Z.matmul_right(M); }
-inline Zonotope operator*(const Zonotope &A, const Zonotope &B) { return A.matmul(B); }
+Zonotope operator*(const Zonotope &A, const Zonotope &B);
 inline Zonotope matmul(const Zonotope &A, const Zonotope &B) { return A.matmul(B); }
-inline Zonotope operator*(const Zonotope &A, const Tensor &M) { return A.matmul_right(M); }
+Zonotope operator*(const Zonotope &A, const Tensor &M);
 Zonotope operator*(double s, const Zonotope &Z);
-inline Zonotope operator*(const Zonotope &Z, double s) { return s * Z; }
-inline Zonotope operator+(const Zonotope &Z, const Zonotope &Z2) { return Z.plus(Z2); }
-inline Zonotope operator+(const Zonotope &Z, const Interval &I) { return Z.plus(I); }
-inline Zonotope operator+(const Interval &I, const Zonotope &Z) { return Z.plus(I); }
+Zonotope operator*(const Zonotope &Z, double s);
+Zonotope operator+(const Zonotope &Z, const Zonotope &Z2);
+Zonotope operator+(const Zonotope &Z, const Interval &I);
+Zonotope operator+(const Interval &I, const Zonotope &Z);
 Zonotope operator+(const Zonotope &Z, const Tensor &v);
-inline Zonotope operator+(const Tensor &v, const Zonotope &Z) { return Z + v; }
+Zonotope operator+(const Tensor &v, const Zonotope &Z);
 Zonotope operator-(const Zonotope &Z, const Tensor &v);
 /// -Z as CORA's uminus: centre and generators negated, like ContSet::uminus.
 Zonotope operator-(const Zonotope &Z);

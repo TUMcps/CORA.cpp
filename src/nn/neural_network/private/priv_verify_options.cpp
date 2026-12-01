@@ -7,18 +7,24 @@
 // ReLU rows, batch sizes). conzonotope_bounding_method "dual-iter" tightens the box of the inputs
 // only, which the refinement does not read, so the factor box of Fourier-Motzkin decides alone.
 //
-// Syntax:   NnVerifyOptions o = vnncomp_options("cora_2024");   o.validate();
+// Syntax:
+//           NnVerifyOptions o = vnncomp_options("cora_2024");   o.validate();
+//
 // See also: cora/nn/neural_network/verify.h, verify.cpp
+//
 // References:
 //    [1] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
-//
-// CORA: nn/@neuralNetwork/verify.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/@neuralNetwork/verify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "nn/neural_network/private/priv_verify.h"
@@ -26,8 +32,6 @@
 #include <algorithm>
 #include <limits>
 #include <regex>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

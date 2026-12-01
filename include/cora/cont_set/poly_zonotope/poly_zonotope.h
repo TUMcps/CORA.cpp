@@ -8,14 +8,25 @@
 // and the identifiers are integers on the host. As in CORA the constructor merges the dependent
 // generators that have the same exponents and drops those that are zero.
 //
-// Syntax:     PolyZonotope pZ(c, G, GI, E, id);   PolyZonotope pZ(Z);   PolyZonotope pZ(I);
-// Operations: one file each in src/cont_set/poly_zonotope/, named as CORA's @polyZonotope; the
-//             constructor checks its input (poly_zonotope.cpp)
-// See also:   cora/cont_set/zonotope/zonotope.h, cora/cont_set/cont_set.h
+// Syntax:
+//           PolyZonotope pZ(c, G, GI, E, id);   PolyZonotope pZ(Z);   PolyZonotope pZ(I);
+//
+// Operations:
+//           one file each in src/cont_set/poly_zonotope/, named as CORA's @polyZonotope; the
+//           constructor checks its input (poly_zonotope.cpp)
+//
+// See also: cora/cont_set/zonotope/zonotope.h, cora/cont_set/cont_set.h
+//
 // References:
 //    [1] N. Kochdumper, M. Althoff. "Sparse polynomial zonotopes: a novel set representation for
 //        reachability analysis", IEEE TAC, 2021.
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       11-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Tobias Ladner
 // CORA: contSet/@polyZonotope/polyZonotope.m
 // CORA: contSet/@polyZonotope/dim.m
 // CORA: contSet/@polyZonotope/getSubset.m
@@ -37,13 +48,10 @@
 // CORA: contSet/@polyZonotope/convHull_.m
 // CORA: contSet/@polyZonotope/outerApprox.m
 // CORA: contSet/@polyZonotope/jacobian.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       11-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
@@ -55,8 +63,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 
@@ -354,22 +360,18 @@ class PolyZonotope : public ContSet {
 };
 
 /// M * PZ maps, PZ + S sums, a point v translates; PZ - v translates by -v.
-inline PolyZonotope operator*(const Tensor &M, const PolyZonotope &PZ) { return PZ.linear_map(M); }
-inline PolyZonotope operator*(const Interval &M, const PolyZonotope &PZ) {
-    return PZ.linear_map(M);
-}
-inline PolyZonotope operator+(const PolyZonotope &PZ, const PolyZonotope &S) { return PZ.plus(S); }
-inline PolyZonotope operator+(const PolyZonotope &PZ, const Zonotope &Z) { return PZ.plus(Z); }
-inline PolyZonotope operator+(const PolyZonotope &PZ, const Interval &I) { return PZ.plus(I); }
-inline PolyZonotope operator+(const PolyZonotope &PZ, const Tensor &v) { return PZ.plus(v); }
-inline PolyZonotope operator+(const Tensor &v, const PolyZonotope &PZ) { return PZ.plus(v); }
-inline PolyZonotope operator-(const PolyZonotope &PZ, const Tensor &v) { return PZ.plus(v * -1.0); }
+PolyZonotope operator*(const Tensor &M, const PolyZonotope &PZ);
+PolyZonotope operator*(const Interval &M, const PolyZonotope &PZ);
+PolyZonotope operator+(const PolyZonotope &PZ, const PolyZonotope &S);
+PolyZonotope operator+(const PolyZonotope &PZ, const Zonotope &Z);
+PolyZonotope operator+(const PolyZonotope &PZ, const Interval &I);
+PolyZonotope operator+(const PolyZonotope &PZ, const Tensor &v);
+PolyZonotope operator+(const Tensor &v, const PolyZonotope &PZ);
+PolyZonotope operator-(const PolyZonotope &PZ, const Tensor &v);
 
 /// The set scaled by the number s from either side (ContSet::times), in its own class.
-inline PolyZonotope operator*(double s, const PolyZonotope &S) {
-    return static_cast<const ContSet &>(S).times(s).as<PolyZonotope>();
-}
-inline PolyZonotope operator*(const PolyZonotope &S, double s) { return s * S; }
+PolyZonotope operator*(double s, const PolyZonotope &S);
+PolyZonotope operator*(const PolyZonotope &S, double s);
 
 } // namespace cora
 

@@ -1,12 +1,15 @@
 // oracle - the dtype of new lean objects and the process that computes them (CORALean)
 //
 // See also: lean/tensor.h
-//
-// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   07-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/error.h"
@@ -25,8 +28,6 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #endif
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

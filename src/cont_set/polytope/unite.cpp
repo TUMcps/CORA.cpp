@@ -3,22 +3,29 @@
 // CORA computes it as the convex hull (convHull_), which is the smallest convex set around the
 // union; so does this.
 //
-// Syntax:   Pres = P.unite(S);   Pres = P.unite(I);   Pres = P.unite(p);
-// Inputs:   S, I - a polytope or a box of the dimension of P
-//           p - a point (n)
-// Outputs:  Pres - the convex hull of both, as Polytope::convex_hull
-// See also: Polytope::convex_hull, Polytope::enclose
+// Syntax:
+//           Pres = P.unite(S);   Pres = P.unite(I);   Pres = P.unite(p);
 //
-// CORA: contSet/@polytope/or.m
-// CORA authors: Viktor Kotsev
+// Inputs:
+//           S, I - a polytope or a box of the dimension of P
+//           p - a point (n)
+//
+// Outputs:
+//           Pres - the convex hull of both, as Polytope::convex_hull
+//
+// See also: Polytope::convex_hull, Polytope::enclose
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/polytope/polytope.h"
+// CORA authors: Viktor Kotsev
+// CORA: contSet/@polytope/or.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/polytope/polytope.h"
 
 namespace cora {
 

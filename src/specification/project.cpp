@@ -1,20 +1,27 @@
 // project - the specification on some dimensions, as CORA's project
 //
-// Syntax:   spec2 = spec.project(dims);   specs2 = project(specs, dims);
-// Inputs:   dims - the dimensions to keep, 0-based
-// Outputs:  spec2 - the specification with the projected set; time and locations stay
-// See also: isequal
+// Syntax:
+//           spec2 = spec.project(dims);   specs2 = project(specs, dims);
 //
-// CORA: specification/@specification/project.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           dims - the dimensions to keep, 0-based
+//
+// Outputs:
+//           spec2 - the specification with the projected set; time and locations stay
+//
+// See also: isequal
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/specification/specification.h"
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: specification/@specification/project.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/specification.h"
 
 namespace cora {
 

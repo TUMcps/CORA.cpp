@@ -1,10 +1,13 @@
 // test_cont_set_predicate_methods - contains and is_intersecting take a method on every class
-//
-// CORA.cpp only: CORA's classes check the type argument in their own files.
+
 // Authors:       Claude Opus 5.5
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: CORA's classes check the type argument in their own files.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
@@ -18,8 +21,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

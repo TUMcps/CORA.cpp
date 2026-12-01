@@ -6,17 +6,26 @@
 // taken on t = 0 and t = 1, the constants joining the center. The independent generators are
 // those of the enclosing zonotope.
 //
-// Syntax:   S = pZ.enclose(pZ2);
-// Inputs:   pZ2 - a polynomial zonotope of the same dimension
-// Outputs:  S - encloses the segments between the points of both
-// See also: zonotope
+// Syntax:
+//           S = pZ.enclose(pZ2);
 //
-// CORA: contSet/@polyZonotope/enclose.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           pZ2 - a polynomial zonotope of the same dimension
+//
+// Outputs:
+//           S - encloses the segments between the points of both
+//
+// See also: zonotope
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/enclose.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "cora/global/rng.h"
@@ -24,8 +33,6 @@
 
 #include <algorithm>
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

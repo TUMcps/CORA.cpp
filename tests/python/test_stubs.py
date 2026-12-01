@@ -1,10 +1,13 @@
 """test_stubs - the type stubs of the compiled module: shipped, fresh, documented, and they type-check
-
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-Written:       04-November-2026
-Last update:   06-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+# Written:       04-November-2026
+# Last update:   06-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import ast
 import importlib.util
 import os
@@ -16,8 +19,6 @@ import unittest
 
 import cora
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Stubs(unittest.TestCase):
     def test_the_package_ships_stubs_and_py_typed(self):

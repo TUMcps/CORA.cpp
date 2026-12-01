@@ -1,11 +1,14 @@
 // test_capsule_ellipsoid - Capsule ellipsoid: a ball is the ellipsoid r^2 I
-//
-// CORA: contSet/@capsule/ellipsoid.m
-// CORA authors: Victor Gassmann, Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann, Matthias Althoff
+// CORA: contSet/@capsule/ellipsoid.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "capsule_testing.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
@@ -19,8 +22,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

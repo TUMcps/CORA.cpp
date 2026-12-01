@@ -2,24 +2,31 @@
 //
 // For a repeated entry of proj the last one counts; the empty interval stays empty.
 //
-// Syntax:   Interval R = I.project_high_dim(N, proj);
-// Inputs:   N - dimension of the space, N >= dim
-//           proj - the N-dimensional coordinates (0-based) of the dim coordinates of I
-// Outputs:  R - the box with coordinate proj[j] equal to that of I and [0, 0] elsewhere
-// See also: lift, project
+// Syntax:
+//           Interval R = I.project_high_dim(N, proj);
 //
-// CORA: contSet/@interval/projectHighDim_.m
-// CORA: contSet/@contSet/projectHighDim.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           N - dimension of the space, N >= dim
+//           proj - the N-dimensional coordinates (0-based) of the dim coordinates of I
+//
+// Outputs:
+//           R - the box with coordinate proj[j] equal to that of I and [0, 0] elsewhere
+//
+// See also: lift, project
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/interval/private/priv_embed.h"
-#include "cora/cont_set/interval/interval.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@interval/projectHighDim_.m
+// CORA: contSet/@contSet/projectHighDim.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/interval/private/priv_embed.h"
+#include "cora/cont_set/interval/interval.h"
 
 namespace cora {
 

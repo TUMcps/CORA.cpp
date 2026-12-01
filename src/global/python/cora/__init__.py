@@ -13,21 +13,25 @@ with cora.register_algorithm work like the built-in ones. Tensor(data, dtype) an
 Tensor.zeros/ones/eye/randn build arrays on the current backend; Tensor.sin/cos/exp/... apply a
 function to every element (no math or numpy needed).
 
-Syntax:   X0 = cora.Zonotope(c, G)             c (..., n), G (..., m, n): one set or a batch
+Syntax:
+          X0 = cora.Zonotope(c, G)             c (..., n), G (..., m, n): one set or a batch
           sys = cora.LinearSys(A)              A (..., n, n): one system or a batch
           sys = cora.LinearSys(A, B, C)        x' = A x + B u, y = C x
           R = sys.reach(initial_set=X0, t_final=2.0, alg="standard", time_step=0.1)
           vdp = cora.NonlinearSys(lambda x: [x[1], (1 - x[0]**2) * x[1] - x[0]], 2)
           net = cora.NeuralNetwork([(W1, b1), (W2, b2)])      Y = net.evaluate(X): X's outputs
           cora.plot(R)                         or R.plot(); cora.subplots(2, 2).save_tikz(...)
-
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-Written:       01-October-2026
-Last update:   21-November-2026
-               30-November-2026 (training)
-               30-November-2026 (conformance)
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Written:       01-October-2026
+# Last update:   21-November-2026
+#                30-November-2026 (training)
+#                30-November-2026 (conformance)
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 try:
     import torch  # noqa: F401  registers the tensor type that the compiled module returns
 except ImportError:  # numpy and Eigen only
@@ -146,8 +150,6 @@ from .tensor import (
     zeros,
 )
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 # the losses of training and CORA's backward passes need libtorch
 try:

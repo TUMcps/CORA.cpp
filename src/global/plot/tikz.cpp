@@ -2,17 +2,26 @@
 //
 // A grid gives a groupplot; with external_data the tables of the coordinates are written.
 //
-// Syntax:   std::string text = figure().tikz({.standalone = true});   figure().save_tikz("a.tikz");
-// Inputs:   layers - the layers of the figure, stacked by their zorder
-//           options - the TikzOptions
-// Outputs:  text - a tikzpicture with one \addplot per layer, or a LaTeX document around it
-// See also: cora/global/plot/tikz.h, cora/global/plot/figure.h, src/global/plot/svg.cpp
+// Syntax:
+//           std::string text = figure().tikz({.standalone = true});   figure().save_tikz("a.tikz");
 //
-// CORA.cpp only: pgfplots output has no CORA counterpart.
+// Inputs:
+//           layers - the layers of the figure, stacked by their zorder
+//           options - the TikzOptions
+//
+// Outputs:
+//           text - a tikzpicture with one \addplot per layer, or a LaTeX document around it
+//
+// See also: cora/global/plot/tikz.h, cora/global/plot/figure.h, src/global/plot/svg.cpp
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   03-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: pgfplots output has no CORA counterpart.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/global/plot/figure.h"
@@ -26,8 +35,6 @@
 #include <cstdio>
 #include <map>
 #include <sstream>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

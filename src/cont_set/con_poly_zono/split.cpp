@@ -4,23 +4,30 @@
 // splitAt; each half is a zonotope of one generator per side (CORALean's Interval.zonotope),
 // made a constrained polynomial zonotope and intersected with the set (CORALean's splitWith).
 //
-// Syntax:   [S1, S2] = cPZ.split(dim);   [S1, S2] = cPZ.split(dim, I);
-// Inputs:   dim - the coordinate (0-based)
-//           I - a box that holds the set
-// Outputs:  S1, S2 - the lower and the upper half
-// See also: con_poly_zono.h
+// Syntax:
+//           [S1, S2] = cPZ.split(dim);   [S1, S2] = cPZ.split(dim, I);
 //
-// CORA: contSet/@conPolyZono/split.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           dim - the coordinate (0-based)
+//           I - a box that holds the set
+//
+// Outputs:
+//           S1, S2 - the lower and the upper half
+//
+// See also: con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/con_poly_zono/private/priv.h"
-#include "cora/global/error.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/split.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_poly_zono/private/priv.h"
+#include "cora/global/error.h"
 
 namespace cora {
 

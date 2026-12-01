@@ -4,23 +4,30 @@
 // nested to the right, as CORALean's volume, so the roundings agree with it. An interval matrix
 // multiplies the entries stacked column by column (CORA's intervalMatrix volume), 0 without rows.
 //
-// Syntax:   Tensor v = I.volume();
-// Inputs:   -
-// Outputs:  v - the product of the widths of all entries, (batch...)
-// See also: half_width, ball_radius
+// Syntax:
+//           Tensor v = I.volume();
 //
-// CORA: contSet/@interval/volume_.m
-// CORA: matrixSet/@intervalMatrix/volume.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           v - the product of the widths of all entries, (batch...)
+//
+// See also: half_width, ball_radius
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/interval/private/priv_vec.h"
-#include "cora/cont_set/interval/interval.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/volume_.m
+// CORA: matrixSet/@intervalMatrix/volume.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/interval/private/priv_vec.h"
+#include "cora/cont_set/interval/interval.h"
 
 namespace cora {
 

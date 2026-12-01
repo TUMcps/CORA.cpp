@@ -5,22 +5,34 @@ gcov says which library files (src/, include/) executed a line. The `// CORA: <p
 tags of such a file name its rows; their status comes from coverage/status.json, never re-derived.
 `oracle` is bit-exact on the inputs of the row's test, not on this benchmark's path.
 
-Syntax:   python scripts/coverage/benchmarks.py [--check [--remeasure] | --files | --render-only] [--only NAME]
+Syntax:
+          python scripts/coverage/benchmarks.py [--check [--remeasure] | --files | --render-only] [--only NAME]
                                                 [--timeout S]
-Reads:    coverage/status.json, coverage/cora-inventory.json, the tags of the sources, the preset `coverage`
-Writes:   coverage/benchmarks.json (the files each instance executed), coverage/benchmarks.md and the
+
+Reads:
+          coverage/status.json, coverage/cora-inventory.json, the tags of the sources, the preset `coverage`
+
+Writes:
+          coverage/benchmarks.json (the files each instance executed), coverage/benchmarks.md and the
           table between the markers `<!-- BEGIN bit-exact -->` and `<!-- END bit-exact -->` of
           examples/benchmarks/README.md
-Checks:   --check renders the committed measurement against status.json and compares with the
+
+Checks:
+          --check renders the committed measurement against status.json and compares with the
           committed files (no build, seconds); --check --remeasure runs every instance again under
           gcov (hours); --files: every measured file exists (pull request CI); --render-only writes it
-Exit code: 0 if all holds (or the files are written), else 1 with what differs.
 
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-Written:       09-November-2026
-Last update:   19-November-2026
-Reviewed:      ---
+Exit code:
+          0 if all holds (or the files are written), else 1 with what differs.
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Written:       09-November-2026
+# Last update:   19-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import json
 import os
@@ -30,8 +42,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 HERE = Path(__file__).resolve().parent
 

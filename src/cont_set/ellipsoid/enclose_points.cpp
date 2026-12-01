@@ -6,28 +6,36 @@
 // give that point, where CORA raises an error (docs/cora-differences.md). "min-vol" (the minimum-
 // volume ellipsoid, an SDP) is Error::not_supported.
 //
-// Syntax:   Ellipsoid E = Ellipsoid::enclose_points(points);
+// Syntax:
+//           Ellipsoid E = Ellipsoid::enclose_points(points);
 //           Ellipsoid E = Ellipsoid::enclose_points(points, "cov");
-// Inputs:   points - the points (p, n), one per row, at least one
+//
+// Inputs:
+//           points - the points (p, n), one per row, at least one
 //           method - "cov" (default) or "min-vol"
-// Outputs:  E - the mean as the center, the points rotated onto the subspace they span
+//
+// Outputs:
+//           E - the mean as the center, the points rotated onto the subspace they span
+//
 // See also: Interval::enclose_points, Zonotope::enclose_points
+//
 // References:
 //    [1] S. Boyd, L. Vandenberghe. "Convex Optimization", Cambridge University Press, 2004.
-//
-// CORA: contSet/@ellipsoid/enclosePoints.m
-// CORA authors: Niklas Kochdumper, Victor Gassmann
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Victor Gassmann
+// CORA: contSet/@ellipsoid/enclosePoints.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/ellipsoid/private/priv.h"
 #include "global/format.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

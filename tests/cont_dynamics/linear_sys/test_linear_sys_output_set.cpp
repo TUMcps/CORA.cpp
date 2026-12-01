@@ -1,13 +1,16 @@
 // test_linear_sys_output_set - linear_sys output_set: y = C x is exact on zonotopes, and without C
 //
 // the output is the state
-//
-// CORA: contDynamics/@linearSys/outputSet.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/outputSet.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_testing.h"
 #include "cont_dynamics/linear_sys/matlab_reference_inputs.h"
@@ -17,8 +20,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using namespace test::lin;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

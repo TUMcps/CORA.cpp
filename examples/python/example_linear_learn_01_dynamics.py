@@ -6,23 +6,28 @@ time point contains the measurements, and stays as small as it can. A is a param
 module; the loss is computed on the boxes around the time-point sets, and gradients flow through
 LinearSys.reach.
 
-Syntax:   PYTHONPATH=build python examples/python/example_linear_learn_01_dynamics.py [--save FILE]
-Outputs:  the loss while learning, the learned matrix, and the figure (FILE with --save)
-See also: example_linear_reach_01_5dim, example_linear_simulate_01_random
+Syntax:
+          PYTHONPATH=build python examples/python/example_linear_learn_01_dynamics.py [--save FILE]
 
-Authors:       Claude Sonnet 5.5
-Written:       29-September-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the loss while learning, the learned matrix, and the figure (FILE with --save)
+
+See also: example_linear_reach_01_5dim, example_linear_simulate_01_random
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       29-September-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 
 from cora import eye, LinearSys, plot, Rng, Tensor, use_cora_colors, Zonotope
 import torch
 from torch import nn
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--save", metavar="FILE", help="write the figure instead of showing it")

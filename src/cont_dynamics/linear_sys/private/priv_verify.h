@@ -2,15 +2,20 @@
 //
 // Not for callers of the class: verify uses them.
 //
-// Syntax:   priv_verify_ra_support_function(sys, params, specs);   priv_verify_ra_zonotope(sys,
-// ...); See also: linear_sys.h, verify.cpp
+// Syntax:
+//           priv_verify_ra_support_function(sys, params, specs);
+//           priv_verify_ra_zonotope(sys, ...);
 //
+// See also: linear_sys.h, verify.cpp
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 
@@ -20,8 +25,6 @@
 #if defined(__SSE2__) || defined(_M_X64)
 #include <xmmintrin.h>
 #endif
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

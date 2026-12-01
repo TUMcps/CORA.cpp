@@ -3,25 +3,32 @@
 // The initial_power, then every next one the previous times A from the right (just initial_power
 // if max_order is below the initial order, as CORA's cell).
 //
-// Syntax:   std::vector<Zonotope> P = mat_exp::powers(A, max_order);
+// Syntax:
+//           std::vector<Zonotope> P = mat_exp::powers(A, max_order);
 //           P = mat_exp::powers(A, max_order, initial_order, initial_power);
-// Inputs:   max_order - the last order
+//
+// Inputs:
+//           max_order - the last order
 //           initial_order - the order of initial_power (at least 1);
 //           initial_power - a matrix zonotope of A's shape (default: A, with initial_order 1)
-// Outputs:  P - P[k] is the power of order initial_order + k, up to max_order
-// See also: matrix_power, matmul
 //
-// CORA: matrixSet/@matZonotope/powers.m
-// CORA authors: Matthias Althoff
+// Outputs:
+//           P - P[k] is the power of order initial_order + k, up to max_order
+//
+// See also: matrix_power, matmul
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@matZonotope/powers.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
+#include "global/format.h"
 
 namespace cora {
 

@@ -1,12 +1,15 @@
 // test_con_zonotope_reduce - ConZonotope::reduce: Girard's rule on the lifted zonotope
-//
-// CORA: contSet/@conZonotope/reduce.m
-// PROPERTY: contSet/@conZonotope/reduce.m
-// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
+// CORA: contSet/@conZonotope/reduce.m
+// PROPERTY: contSet/@conZonotope/reduce.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 
@@ -14,8 +17,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

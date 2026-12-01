@@ -2,12 +2,15 @@
 //
 // The boxes of the outputs are those of interval arithmetic: exact through an affine layer, a point
 // box gives the point's output, and every sampled point of a box lies in the output box.
-//
-// CORA.cpp only: the interval propagation of CORA's train, differentiable in the weights
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: the interval propagation of CORA's train, differentiable in the weights
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "testing.h"
@@ -15,8 +18,6 @@
 using namespace cora;
 using test::check;
 using Layer = NeuralNetwork::Layer;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

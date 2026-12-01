@@ -1,18 +1,19 @@
 // priv_expm_series - the Taylor series of the interval matrix exponential, from a given start
 //
 // See also: priv_expm_series.h
-//
-// CORA.cpp only: a helper of the interval matrix exponential.
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: a helper of the interval matrix exponential.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_expm_series.h"
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_factorial.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

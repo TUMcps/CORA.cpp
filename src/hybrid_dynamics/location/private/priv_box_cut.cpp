@@ -6,21 +6,28 @@
 // duality in directed order (as tight as CORA's ranges, outer for any solution), `both` the
 // coordinatewise cut of the two.
 //
-// Syntax:   Interval I = priv_box_cut(cut, box, fm_passes);
-// Inputs:   cut - the set with its rows, box - the method (alg::CutBox)
-//           fm_passes - the passes of the methods fm and both
-// Outputs:  I - a box that holds the cut; empty if the cut has no point
-// See also: priv_guard_intersect_nondet_guard, ConZonotope::interval_cert
+// Syntax:
+//           Interval I = priv_box_cut(cut, box, fm_passes);
 //
-// CORA.cpp only: CORALean's float definition replaces CORA's boxing of a cut by programs
+// Inputs:
+//           cut - the set with its rows, box - the method (alg::CutBox)
+//           fm_passes - the passes of the methods fm and both
+//
+// Outputs:
+//           I - a box that holds the cut; empty if the cut has no point
+//
+// See also: priv_guard_intersect_nondet_guard, ConZonotope::interval_cert
+
 // Authors:       Claude Sonnet 5.5
 // Written:       10-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "hybrid_dynamics/location/private/priv.h"
+// CORA.cpp only: CORALean's float definition replaces CORA's boxing of a cut by programs
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "hybrid_dynamics/location/private/priv.h"
 
 namespace cora {
 

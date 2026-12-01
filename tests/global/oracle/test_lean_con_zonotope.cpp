@@ -3,7 +3,12 @@
 // Bit for bit where CORALean builds the same set: and, cartProd, compact, conIntersect (and
 // isBounded as a Boolean); empty is an inequality row, so only its emptiness is compared. The ops
 // CORALean builds in another form are in test_lean_con_zonotope_enclosure.
-//
+
+// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Written:       04-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
 // ORACLE: contSet/@conZonotope/and_.m
 // ORACLE: contSet/@conZonotope/cartProd_.m
 // ORACLE: contSet/@conZonotope/compact_.m
@@ -11,10 +16,8 @@
 // ORACLE: contSet/@conZonotope/isBounded.m
 // ORACLE: contSet/@zonotope/conZonotope.m
 // ORACLE: contSet/@interval/conZonotope.m
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
-// Written:       04-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/global/oracle/con_zonotope.h"
@@ -26,8 +29,6 @@ using namespace cora;
 
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

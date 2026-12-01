@@ -1,9 +1,11 @@
 // lp - the exact containment query as a GLPK linear program
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "lp.h"
 
@@ -11,8 +13,6 @@
 
 #include <mutex>
 #include <stdexcept>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::comp {
 

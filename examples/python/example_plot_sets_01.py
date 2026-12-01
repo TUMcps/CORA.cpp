@@ -3,21 +3,26 @@
 cora.plot draws the same set projected onto one dimension (a bar), two (a polygon) or three (the
 faces of a polytope; the axes need projection="3d"). The sets also plot themselves: Z.plot(dims).
 
-Syntax:   PYTHONPATH=build python examples/python/example_plot_sets_01.py [--save PREFIX]
-Outputs:  three figures (PREFIX_1d.png, PREFIX_2d.png, PREFIX_3d.png with --save)
-See also: example_plot_sets_01 of the C++ examples, example_plot_tikz_01_group
+Syntax:
+          PYTHONPATH=build python examples/python/example_plot_sets_01.py [--save PREFIX]
 
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          three figures (PREFIX_1d.png, PREFIX_2d.png, PREFIX_3d.png with --save)
+
+See also: example_plot_sets_01 of the C++ examples, example_plot_tikz_01_group
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 
 from cora import Interval, Tensor, zeros, Zonotope
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--save", metavar="PREFIX", help="write the figures instead of showing them")

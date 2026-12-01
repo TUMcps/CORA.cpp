@@ -6,11 +6,13 @@
 //
 // Measurement runs under `NoGradGuard`: recording a graph is what makes the operations
 // differentiable, not what the catalog asks them to time.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "backend.h"
 
@@ -19,8 +21,6 @@
 #include <cstdlib>
 #include <sstream>
 #include <stdexcept>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::comp::torch_backend {
 

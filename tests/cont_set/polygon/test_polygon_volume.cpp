@@ -1,12 +1,15 @@
 // test_polygon_volume - Polygon::volume: the area of the region
-//
-// CORA: contSet/@polygon/volume_.m
-// PROPERTY: contSet/@polygon/volume_.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contSet/@polygon/volume_.m
+// PROPERTY: contSet/@polygon/volume_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polygon_testing.h"
 
@@ -15,8 +18,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

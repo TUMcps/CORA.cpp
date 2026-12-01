@@ -1,15 +1,17 @@
 // test_polytope_enclose - Polytope::enclose: the convex hull of a set and another
 //
-// CORA: contSet/@polytope/enclose.m
-// PROPERTY: contSet/@polytope/enclose.m
-//
 // Property: the result is the convex hull of the two sets
-//
-// CORA authors: Matthias Althoff, Viktor Kotsev
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Viktor Kotsev
+// CORA: contSet/@polytope/enclose.m
+// PROPERTY: contSet/@polytope/enclose.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -17,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

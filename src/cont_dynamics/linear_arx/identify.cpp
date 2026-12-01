@@ -7,23 +7,33 @@
 // (alg::SimulationFit) refines it by Levenberg-Marquardt through the simulation, where CORA's
 // fmincon starts at zero (docs/cora-differences.md).
 //
-// Syntax:   sys = LinearARX::identify(T, alg::Dmd{}, 2);
-// Inputs:   trajectories - inputs u and outputs y (or states x), alg - the algorithm
+// Syntax:
+//           sys = LinearARX::identify(T, alg::Dmd{}, 2);
+//
+// Inputs:
+//           trajectories - inputs u and outputs y (or states x), alg - the algorithm
 //           order - p, time_step - default: the mean step of the data
-// Outputs:  sys - the model of order p
+//
+// Outputs:
+//           sys - the model of order p
+//
 // See also: LinearSysDT::identify, NonlinearARX::identify
+//
 // References:
 //    [1] J. L. Proctor, S. L. Brunton, J. N. Kutz. "Dynamic mode decomposition with control", SIAM
 //        Journal on Applied Dynamical Systems 15(1), 2016, pp. 142-161.
-//
-// CORA: contDynamics/@linearARX/identify.m
-// CORA: contDynamics/@linearARX/private/priv_identifyDMD.m
-// CORA: contDynamics/@linearARX/private/priv_identifyOpt.m
-// CORA authors: Niklas Kochdumper, Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Laura Luetzow
+// CORA: contDynamics/@linearARX/identify.m
+// CORA: contDynamics/@linearARX/private/priv_identifyDMD.m
+// CORA: contDynamics/@linearARX/private/priv_identifyOpt.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
@@ -33,8 +43,6 @@
 
 #include <cmath>
 #include <variant>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

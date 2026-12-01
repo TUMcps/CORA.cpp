@@ -1,12 +1,15 @@
 // test_capsule_lift - Capsule lift: the coordinates permuted
-//
-// CORA: contSet/@capsule/lift_.m
-// CORA: contSet/@contSet/lift.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: contSet/@capsule/lift_.m
+// CORA: contSet/@contSet/lift.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "capsule_testing.h"
 
@@ -14,8 +17,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

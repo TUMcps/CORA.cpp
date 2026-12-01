@@ -2,11 +2,17 @@
 //
 // A sorted sequence of disjoint [lower, upper] pairs; verified times are removed from it.
 //
-// Syntax:   VerifyTime T({{0, 2}});   T.setdiff(0.5, 1);   bool hit = T.is_intersecting(0, 0.1);
-// Inputs:   bounds - the pairs, in order
-// Outputs:  R - the queries below
-// See also: priv_reach_adaptive, priv_verify_ra_zonotope
+// Syntax:
+//           VerifyTime T({{0, 2}});   T.setdiff(0.5, 1);   bool hit = T.is_intersecting(0, 0.1);
 //
+// Inputs:
+//           bounds - the pairs, in order
+//
+// Outputs:
+//           R - the queries below
+//
+// See also: priv_reach_adaptive, priv_verify_ra_zonotope
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
@@ -14,12 +20,12 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "global/exact_time.h"
 
 #include <array>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

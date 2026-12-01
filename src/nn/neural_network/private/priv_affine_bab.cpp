@@ -11,18 +11,22 @@
 // z <= u) get multipliers >= 0. The bound is the Lagrangian's minimum over the factors' box, a
 // 1-norm (weak duality, docs/nn_verification.md). The nodes of one depth share the neurons' rows
 // and differ in their signs only: a batch costs a few products with the (D, n) rows.
+//
 // References:
 //    [1] G. Singh, T. Gehr, M. Mirman, M. Pueschel, M. Vechev. "Fast and effective robustness
 //        certification", NeurIPS 2018 (the zonotope's ReLU line).
 //    [2] S. Wang, H. Zhang, K. Xu, X. Lin, S. Jana, C.-J. Hsieh, J. Z. Kolter. "Beta-CROWN:
 //        efficient bound propagation with per-neuron split constraints for neural network
 //        robustness verification", NeurIPS 2021 (the splits' multipliers).
-//
-// CORA.cpp only: CORA's verify splits on the zonotope
+
 // Authors:       Claude Fable 5.2
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: CORA's verify splits on the zonotope
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tolerance.h"
 #include "global/tensor/device_memory.h"
@@ -34,8 +38,6 @@
 #include <limits>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

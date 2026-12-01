@@ -4,27 +4,34 @@
 // list of constrained zonotopes gives the hull of them all and this set (CORA's list form leaves
 // the first operand out, docs/cora-differences.md).
 //
-// Syntax:   cZres = cz.convex_hull(S);   cZres = cz.convex_hull(S, "exact:Kochdumper");
+// Syntax:
+//           cZres = cz.convex_hull(S);   cZres = cz.convex_hull(S, "exact:Kochdumper");
 //           cZres = cz.convex_hull({cz2, cz3});
-// Inputs:   S - a constrained zonotope, a zonotope, a box or a point (n) of the same dimension
-//           method - "exact" and "exact:Raghuraman" (default) or "exact:Kochdumper"
-// Outputs:  cZres - exact: the convex hull as a constrained zonotope
-// See also: enclose, Zonotope::convex_hull
 //
-// CORA: contSet/@conZonotope/convHull_.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           S - a constrained zonotope, a zonotope, a box or a point (n) of the same dimension
+//           method - "exact" and "exact:Raghuraman" (default) or "exact:Kochdumper"
+//
+// Outputs:
+//           cZres - exact: the convex hull as a constrained zonotope
+//
+// See also: enclose, Zonotope::convex_hull
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@conZonotope/convHull_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "global/blocks.h"
 #include "global/format.h"
 
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

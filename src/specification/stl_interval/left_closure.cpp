@@ -1,20 +1,27 @@
 // left_closure - the time interval with its lower end closed
 //
-// Syntax:   K = I.left_closure();
-// Inputs:   (none)
-// Outputs:  K - the interval, lower end closed
-// See also: stl_interval.h
+// Syntax:
+//           K = I.left_closure();
 //
-// CORA: specification/@stlInterval/leftClosure.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           (none)
+//
+// Outputs:
+//           K - the interval, lower end closed
+//
+// See also: stl_interval.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/specification/stl_interval.h"
+// CORA authors: Florian Lercher
+// CORA: specification/@stlInterval/leftClosure.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/stl_interval.h"
 
 namespace cora {
 

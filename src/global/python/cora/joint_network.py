@@ -23,25 +23,27 @@ structures of the benchmarks: a bound of a representative that a clamp restores 
 inequality whose input it is). Inequalities beyond the dimension are not enforced: feasible()
 tells, and a counterexample is always checked against the original property.
 
-Syntax:   imap = InputMap(lo, hi, relations)          relations: [({input: a}, c)] of a case
+Syntax:
+          imap = InputMap(lo, hi, relations)          relations: [({input: a}, c)] of a case
           imap.lo, imap.hi                            the box of the joint network's inputs w
           v = imap.inputs(w)                          the stacked inputs of rows w (float64)
           layers, activations = joint_layers(imap, [(layers, acts), ...], [slice, ...])
           pairs = parse_network_field("[('f', 'a.onnx'), ('g', 'b.onnx')]")
-See also: cora.vnnlib, cora.nn_verify, cora.counterexample
 
-Authors:       Claude Opus 5.5
-Written:       25-November-2026
-Last update:   ---
-Reviewed:      ---
+See also: cora.vnnlib, cora.nn_verify, cora.counterexample
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       25-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import ast
 
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def parse_network_field(field):
     """The (name, path) pairs of a network field of VNN-COMP 2026's instances.csv: a Python literal

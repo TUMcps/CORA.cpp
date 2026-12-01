@@ -2,22 +2,29 @@
 //
 // The center c of the representation, not the center of the set (CORA's center).
 //
-// Syntax:   p = pZ.center();
-// Inputs:   -
-// Outputs:  p - the point c (n)
-// See also: zonotope
+// Syntax:
+//           p = pZ.center();
 //
-// CORA: contSet/@polyZonotope/center.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           -
+//
+// Outputs:
+//           p - the point c (n)
+//
+// See also: zonotope
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/poly_zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/center.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

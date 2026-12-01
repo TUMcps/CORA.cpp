@@ -5,7 +5,13 @@
 // linear_map, enlarge, minus, project_high_dim, project_on_hyperplane and decompose are linear or
 // smooth in the center and generators: differentiable. reduce keeps the longest generators and
 // boxes the rest: piecewise, checked away from the ties.
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Written:       03-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Mark Wetzlinger, Niklas Kochdumper
 // CORA: contSet/@contSet/mtimes.m
 // CORA: contSet/@contSet/enlarge.m
 // CORA: contSet/@contSet/minus.m
@@ -13,11 +19,8 @@
 // CORA: contSet/@contSet/projectOnHyperplane.m
 // CORA: contSet/@contSet/decompose.m
 // CORA: contSet/@contSet/reduce.m
-// CORA authors: Tobias Ladner, Mark Wetzlinger, Niklas Kochdumper
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-// Written:       03-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/zonotope_gradients.h"
 
@@ -25,8 +28,6 @@
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

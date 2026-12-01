@@ -1,19 +1,20 @@
 // ellipsoid - lean::Ellipsoid, an ellipsoid of exact values, computed by CORALean
 //
 // See also: lean/con_zonotope.h, lean/request.h
-//
-// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/oracle/ellipsoid.h"
 #include "cora/global/error.h"
 
 #include "cora/global/oracle/request.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

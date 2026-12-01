@@ -3,21 +3,28 @@
 // Without constraints the box of the zonotope, else the exact range of every coordinate by two
 // linear programs (the empty box for an empty set). Not a batch if there are constraints.
 //
-// Syntax:   Interval I = cz.interval();
-// Inputs:   -
-// Outputs:  I - the smallest box containing the set
-// See also: center, Zonotope::interval
+// Syntax:
+//           Interval I = cz.interval();
 //
-// CORA: contSet/@conZonotope/interval.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           -
+//
+// Outputs:
+//           I - the smallest box containing the set
+//
+// See also: center, Zonotope::interval
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/con_zonotope/private/priv.h"
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@conZonotope/interval.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_zonotope/private/priv.h"
 
 namespace cora {
 

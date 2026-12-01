@@ -3,22 +3,29 @@
 // The pieces are made disjoint (every piece minus the earlier ones, by clipping) and their
 // areas summed (shoelace). CORALean bounds the area by the box's, so this is CORA.cpp's.
 //
-// Syntax:   double A = pgon.volume();
-// Inputs:   -
-// Outputs:  A - the area of the region
-// See also: center, priv_disjoint
+// Syntax:
+//           double A = pgon.volume();
 //
-// CORA: contSet/@polygon/volume_.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           -
+//
+// Outputs:
+//           A - the area of the region
+//
+// See also: center, priv_disjoint
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polygon/private/priv.h"
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@polygon/volume_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polygon/private/priv.h"
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

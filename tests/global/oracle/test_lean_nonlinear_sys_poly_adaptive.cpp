@@ -10,14 +10,17 @@
 // boxes of the window and of the end set (PolyZonotope.interval, error box included) agree to 1e-5
 // only: CORALean keeps the center shift of zonotopeEven in the error box of VerrorDyn, where it is
 // part of the varying input, and CORA.cpp's zonotopes have no error box (docs/oracle-requests.md).
-//
-// CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
-// CORA: contDynamics/@nonlinearSys/reach_adaptive.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
+// CORA: contDynamics/@nonlinearSys/reach_adaptive.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys/private/priv_poly_adaptive.h"
 #include "cora/global/oracle/nonlinear_sys.h"
@@ -26,8 +29,6 @@
 #include <iostream>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

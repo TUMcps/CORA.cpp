@@ -2,23 +2,30 @@
 //
 // The point ellipsoid with Q = 0 and q = 0 in n dimensions.
 //
-// Syntax:   E = Ellipsoid::origin(n);
-// Inputs:   n - the dimension, at least 1
-// Outputs:  E - the origin as an ellipsoid
-// See also: empty, Capsule::origin
+// Syntax:
+//           E = Ellipsoid::origin(n);
 //
-// CORA: contSet/@ellipsoid/origin.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           n - the dimension, at least 1
+//
+// Outputs:
+//           E - the origin as an ellipsoid
+//
+// See also: empty, Capsule::origin
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@ellipsoid/origin.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

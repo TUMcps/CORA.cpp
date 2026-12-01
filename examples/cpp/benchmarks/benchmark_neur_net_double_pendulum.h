@@ -2,23 +2,26 @@
 //
 // The model of models/Cora/doublePendulum.m, which both scripts use.
 //
-// Syntax:   const NonlinearSys plant = cora::bench::double_pendulum_plant();
-// See also: benchmark_neur_net.h
+// Syntax:
+//           const NonlinearSys plant = cora::bench::double_pendulum_plant();
 //
-// CORA: contDynamics/neurNetContrSys/example_neuralNet_reach_05_doublePendulum_lessRobust.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+// See also: benchmark_neur_net.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       12-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contDynamics/neurNetContrSys/example_neuralNet_reach_05_doublePendulum_lessRobust.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cora.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::bench {
 

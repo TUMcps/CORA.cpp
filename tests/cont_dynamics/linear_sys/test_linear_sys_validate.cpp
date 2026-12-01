@@ -1,22 +1,23 @@
 // test_linear_sys_validate - the checks of a reach problem against the system, also for algorithms
 //
 // of Python
-//
-// CORA: contDynamics/@contDynamics/contDynamics.m
-// CORA: contDynamics/@linearSys/linearSys.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@contDynamics/contDynamics.m
+// CORA: contDynamics/@linearSys/linearSys.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

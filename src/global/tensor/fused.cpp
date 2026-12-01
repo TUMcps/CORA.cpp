@@ -6,17 +6,18 @@
 // torch.cpp), within the agreement of ops.def.
 //
 // See also: derived.h, derived.cpp, ops.def
-//
-// CORA.cpp only: the fused Tensor primitives replace MATLAB's vectorised expressions.
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cora/global/error.h"
-#include "global/tensor/derived.h"
+// CORA.cpp only: the fused Tensor primitives replace MATLAB's vectorised expressions.
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/error.h"
+#include "global/tensor/derived.h"
 
 namespace cora {
 

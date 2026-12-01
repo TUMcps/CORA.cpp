@@ -3,22 +3,29 @@
 // The center is the center matrix; generator k is the radius of the entry k (column-major) times
 // the matrix with a one there: one generator per entry.
 //
-// Syntax:   Zonotope M = Zonotope::from_interval_matrix(A);
-// Inputs:   A - interval matrix: an Interval of matrix bounds (..., rows, cols)
-// Outputs:  M - the same set of matrices, with rows * cols generators
-// See also: Zonotope::matrix, interval
+// Syntax:
+//           Zonotope M = Zonotope::from_interval_matrix(A);
 //
-// CORA: matrixSet/@intervalMatrix/matZonotope.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
+// Inputs:
+//           A - interval matrix: an Interval of matrix bounds (..., rows, cols)
+//
+// Outputs:
+//           M - the same set of matrices, with rows * cols generators
+//
+// See also: Zonotope::matrix, interval
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/zonotope/zonotope.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
+// CORA: matrixSet/@intervalMatrix/matZonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zonotope/zonotope.h"
+#include "global/format.h"
 
 namespace cora {
 

@@ -4,7 +4,7 @@
 # -DSTAMP=<file> -DLABEL=<text> [-DBOLD=ON] -P progress_stamp.cmake. COVERS_FILE lists, one per line,
 # the object files or the stamps of the folders below that this line reports; the line is printed
 # if one is newer than STAMP.
-#
+
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       13-October-2026
 # Last update:   18-November-2026

@@ -6,14 +6,17 @@
 // of the solved programs, in float64, on the CPU and on the GPU when there is one (the data drawn
 // on the CPU, so both see the same); "frob" over twelve draws of the data. The GO matrices on the
 // GPU equal those on the CPU.
-//
-// CORA: contDynamics/@contDynamics/conform.m
-// CORA: contDynamics/@linearSysDT/computeGO.m
-// CORA authors: Laura Luetzow, Matthias Althoff
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow, Matthias Althoff
+// CORA: contDynamics/@contDynamics/conform.m
+// CORA: contDynamics/@linearSysDT/computeGO.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 #include "cora/global/backend/torch.h"
@@ -23,8 +26,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

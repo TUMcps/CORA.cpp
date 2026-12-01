@@ -6,22 +6,29 @@
 // point is extreme if it is no convex combination of the others (a linear program each). Not a
 // batch.
 //
-// Syntax:   Polytope P = Polytope::enclose_points(points);
-// Inputs:   points - the points (N, n), one per row, finite unless n = 1
-// Outputs:  P - the vertex polytope of the extreme points of the cloud in their order
-// See also: convex_hull, Interval::enclose_points
+// Syntax:
+//           Polytope P = Polytope::enclose_points(points);
 //
-// CORA: contSet/@polytope/enclosePoints.m
-// CORA authors: Niklas Kochdumper, Victor Gassmann
+// Inputs:
+//           points - the points (N, n), one per row, finite unless n = 1
+//
+// Outputs:
+//           P - the vertex polytope of the extreme points of the cloud in their order
+//
+// See also: convex_hull, Interval::enclose_points
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper, Victor Gassmann
+// CORA: contSet/@polytope/enclosePoints.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

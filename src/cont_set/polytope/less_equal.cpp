@@ -4,24 +4,31 @@
 // bounded set, the empty set is in every set), so S is a polytope, a box, a zonotope, a constrained
 // zonotope, a bundle, the whole space or the empty set. CORA's default tolerance is eps.
 //
-// Syntax:   bool res = P.less_equal(S);   bool res = P.less_equal(S, tol);
-// Inputs:   S - the set that should contain P
-//           tol - how far P may reach out of S; default: the repository tolerance
-// Outputs:  res - whether S contains P
-// See also: Polytope::contains, Polytope::isequal
+// Syntax:
+//           bool res = P.less_equal(S);   bool res = P.less_equal(S, tol);
 //
-// CORA: contSet/@polytope/le.m
-// CORA authors: Viktor Kotsev
+// Inputs:
+//           S - the set that should contain P
+//           tol - how far P may reach out of S; default: the repository tolerance
+//
+// Outputs:
+//           res - whether S contains P
+//
+// See also: Polytope::contains, Polytope::isequal
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Viktor Kotsev
+// CORA: contSet/@polytope/le.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/polytope/private/priv.h"
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "cora/cont_set/fullspace/fullspace.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

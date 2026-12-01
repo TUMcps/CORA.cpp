@@ -1,20 +1,21 @@
 // test_poly_zonotope_reduce - PolyZonotope reduce: fewer generators, a superset
-//
-// CORA: contSet/@polyZonotope/reduce.m
-// PROPERTY: contSet/@polyZonotope/reduce.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/reduce.m
+// PROPERTY: contSet/@polyZonotope/reduce.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

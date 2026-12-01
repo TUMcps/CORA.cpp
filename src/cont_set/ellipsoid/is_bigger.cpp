@@ -5,23 +5,30 @@
 // subspace that Q1 + Q2 spans, and false if E2 is full-dimensional. CORA returns true for every
 // pair of dimension 1 without comparing (docs/cora-differences.md); here it compares.
 //
-// Syntax:   bool res = E1.is_bigger(E2);
-// Inputs:   E2 - an ellipsoid of the dimension of E1; a single one, not empty
-// Outputs:  res - true if E2 - q2 lies in E1 - q1
-// See also: is_bad_dir, ellipsoid_norm
+// Syntax:
+//           bool res = E1.is_bigger(E2);
 //
-// CORA: contSet/@ellipsoid/isBigger.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           E2 - an ellipsoid of the dimension of E1; a single one, not empty
+//
+// Outputs:
+//           res - true if E2 - q2 lies in E1 - q1
+//
+// See also: is_bad_dir, ellipsoid_norm
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/isBigger.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/global/within_tol.h"
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

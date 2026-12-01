@@ -3,20 +3,24 @@
 A safe set must contain the reachable set, an unsafe set must not touch it. Both are sets, here
 polytopes {x | A x <= b}: one row per halfspace.
 
-Syntax:   PYTHONPATH=build python examples/python/example_linear_reach_03_specification.py
-Outputs:  whether each specification holds, and the step that first violates it
-See also: example_linear_reach_01_5dim
+Syntax:
+          PYTHONPATH=build python examples/python/example_linear_reach_03_specification.py
 
-Authors:       Claude Sonnet 5.5
-Written:       29-September-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          whether each specification holds, and the step that first violates it
+
+See also: example_linear_reach_01_5dim
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       29-September-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 from cora import eye, LinearSys, Polytope, Specification, Tensor, Zonotope
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 # Parameters --------------------------------------------------------------------------------
 

@@ -1,12 +1,15 @@
 // test_empty_set_is_intersecting - EmptySet is_intersecting: never
-//
-// CORA: contSet/@emptySet/isIntersecting_.m
-// PROPERTY: contSet/@emptySet/isIntersecting_.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   04-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@emptySet/isIntersecting_.m
+// PROPERTY: contSet/@emptySet/isIntersecting_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "cora/cont_set/registry.h"
@@ -15,8 +18,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

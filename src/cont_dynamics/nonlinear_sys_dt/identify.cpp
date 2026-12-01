@@ -7,32 +7,40 @@
 // (alg::Sparse) finds the support by the thresholded least squares of SINDy [2]; "nested"
 // (alg::Nested) fits per state the best of 36 nested templates (no basis).
 //
-// Syntax:   sys = NonlinearSysDT::identify(T);
+// Syntax:
+//           sys = NonlinearSysDT::identify(T);
 //           sys = NonlinearSysDT::identify(T, alg::Sparse{}, {.kind = "quad"}, 0.1);
-// Inputs:   trajectories - states x (and inputs u) of one realization each
+//
+// Inputs:
+//           trajectories - states x (and inputs u) of one realization each
 //           alg - the algorithm, basis - the templates, time_step - default: the mean step
-// Outputs:  sys - the system x+ = Theta phi(x, u)
+//
+// Outputs:
+//           sys - the system x+ = Theta phi(x, u)
+//
 // See also: NonlinearSys::identify, LinearSysDT::identify
+//
 // References:
 //    [1] J. L. Proctor, S. L. Brunton, J. N. Kutz. "Dynamic mode decomposition with control", SIAM
 //        Journal on Applied Dynamical Systems 15(1), 2016, pp. 142-161.
 //    [2] S. L. Brunton, J. L. Proctor, J. N. Kutz. "Discovering governing equations from data by
 //        sparse identification of nonlinear dynamical systems", PNAS 113(15), 2016, pp. 3932-3937.
-//
-// CORA: contDynamics/@nonlinearSysDT/identify.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contDynamics/@nonlinearSysDT/identify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys_dt/private/priv_identify.h"
 #include "cora/global/error.h"
 
 #include <cmath>
 #include <variant>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

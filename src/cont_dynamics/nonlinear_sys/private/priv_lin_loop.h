@@ -7,33 +7,41 @@
 // fails. The linear step is a callable from the input zonotope to (time-interval set, end set); the
 // zonotope of a time-interval set is another.
 //
-// Syntax:   auto s = priv_lin_loop<Set>(sys, like, error, U, alg, make_step, to_zonotope);
-// Inputs:   like - the center of the start set (the point of linearization), error - the bound of
+// Syntax:
+//           auto s = priv_lin_loop<Set>(sys, like, error, U, alg, make_step, to_zonotope);
+//
+// Inputs:
+//           like - the center of the start set (the point of linearization), error - the bound of
 //           the step before, U - the input set (uncentered, optional), make_step - the step of an
 //           AdaptiveLinearization, to_zonotope - the zonotope of a time-interval set
-// Outputs:  the sets over the step and at its end, and the error bound of this step
+//
+// Outputs:
+//           the sets over the step and at its end, and the error bound of this step
+//
 // See also: priv_lin_reach.cpp, priv_lin_reach_poly.cpp
+//
 // References:
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Reachability analysis of nonlinear systems with
 //        uncertain parameters using conservative linearization", CDC 2008.
 //    [2] M. Althoff. "Reachability analysis of nonlinear systems using conservative
 //        polynomialization and non-convex sets", HSCC 2013.
-//
-// CORA: contDynamics/@contDynamics/linReach.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       13-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@contDynamics/linReach.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys/private/priv.h"
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 
 #include <optional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

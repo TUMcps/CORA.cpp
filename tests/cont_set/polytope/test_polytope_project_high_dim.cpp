@@ -1,16 +1,18 @@
 // test_polytope_project_high_dim - Polytope::project_high_dim: a set in a larger space
 //
-// CORA: contSet/@polytope/projectHighDim.m
-// PROPERTY: contSet/@polytope/projectHighDim.m
-//
 // Property: a point is in the embedding exactly if the other coordinates are zero and the rest in
 // the set
-//
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/projectHighDim.m
+// PROPERTY: contSet/@polytope/projectHighDim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -18,8 +20,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

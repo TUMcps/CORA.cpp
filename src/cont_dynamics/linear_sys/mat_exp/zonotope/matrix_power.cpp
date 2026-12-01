@@ -2,23 +2,30 @@
 //
 // Every product is matmul: an enclosure of the k-th power of every matrix of A.
 //
-// Syntax:   Zonotope P = mat_exp::matrix_power(A, k);
-// Inputs:   k - the exponent, a nonnegative integer;  A is square
-// Outputs:  P - the identity for k = 0, A for k = 1, else ((A A) A) ... with k factors
-// See also: matmul, powers
+// Syntax:
+//           Zonotope P = mat_exp::matrix_power(A, k);
 //
-// CORA: matrixSet/@matZonotope/mpower.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           k - the exponent, a nonnegative integer;  A is square
+//
+// Outputs:
+//           P - the identity for k = 0, A for k = 1, else ((A A) A) ... with k factors
+//
+// See also: matmul, powers
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@matZonotope/mpower.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/private/priv_stacking.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

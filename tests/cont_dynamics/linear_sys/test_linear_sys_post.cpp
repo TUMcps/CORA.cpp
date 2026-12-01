@@ -1,21 +1,22 @@
 // test_linear_sys_post - post: the steps after init_reach of standard and wrapping_free
 //
 // Every step encloses the trajectories, and an algorithm without such steps is refused.
-//
-// CORA: contDynamics/@linearSys/post.m
-// CORA authors: Mark Wetzlinger, Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Matthias Althoff
+// CORA: contDynamics/@linearSys/post.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/linear_sys_steps_testing.h"
 
 using namespace cora;
 using namespace test::steps;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -4,27 +4,34 @@
 // holds it, the one whose flow (without jumps) follows the run best: the mean squared distance of
 // the flow from the first state to the run, up to the time the flow leaves the invariant.
 //
-// Syntax:   l = HA.best_initial_location(x, time_step);   l = HA.best_initial_location(x, dt, u);
-// Inputs:   x - the states of the run (K, n) at the multiples of time_step
+// Syntax:
+//           l = HA.best_initial_location(x, time_step);   l = HA.best_initial_location(x, dt, u);
+//
+// Inputs:
+//           x - the states of the run (K, n) at the multiples of time_step
 //           time_step - the sampling time
 //           u - the inputs (K - 1, m) or (K, m), or one (m)
-// Outputs:  l - the location, 0-based
-// See also: simulate, identify
 //
-// CORA: hybridDynamics/@hybridAutomaton/bestInitialMode.m
-// CORA authors: Niklas Kochdumper
+// Outputs:
+//           l - the location, 0-based
+//
+// See also: simulate, identify
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: hybridDynamics/@hybridAutomaton/bestInitialMode.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "hybrid_dynamics/hybrid_automaton/private/priv.h"
 
 #include "cora/global/error.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

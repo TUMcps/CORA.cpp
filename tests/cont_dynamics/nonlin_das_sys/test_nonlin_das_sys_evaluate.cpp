@@ -2,21 +2,22 @@
 //
 // x' = y, 0 = y - x^2 (index 1, F = 1): the values and the Jacobian blocks at a point, the Hessians
 // over a box (zero entries empty), and the checks of a wrong number of equations.
-//
-// CORA: contDynamics/@nonlinDASys/nonlinDASys.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@nonlinDASys/nonlinDASys.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

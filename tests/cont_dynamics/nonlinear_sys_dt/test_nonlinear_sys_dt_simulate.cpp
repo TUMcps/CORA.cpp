@@ -3,13 +3,16 @@
 // x+ = (x0 + u, x1 + u cos x0) with y = x0 + x1: written out for two steps, a constant input and a
 // signal, and the errors of a wrong signal or a final time that is not a multiple of the sampling
 // time.
-//
-// CORA: contDynamics/@nonlinearSysDT/simulate.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contDynamics/@nonlinearSysDT/simulate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "testing.h"
@@ -18,8 +21,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

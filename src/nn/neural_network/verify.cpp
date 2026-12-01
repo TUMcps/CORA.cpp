@@ -9,24 +9,34 @@
 // Out of memory (std's or libtorch's) where the strategies' own back-offs end: the cache freed and
 // that step without a verdict (no proof, no counterexample); the verdict then stays open.
 //
-// Syntax:   NnVerifyResult r = nn.verify(property, timeout);
+// Syntax:
+//           NnVerifyResult r = nn.verify(property, timeout);
 //           NnVerifyResult r = nn.verify(property, timeout, vnncomp_options("acasxu"), confirm);
-// Inputs:   property - the input boxes and the unsafe polytopes (NnProperty)
+//
+// Inputs:
+//           property - the input boxes and the unsafe polytopes (NnProperty)
 //           timeout - seconds of wall time from the call
 //           options - the strategies and their options (NnVerifyOptions)
 //           confirm - the check of a counterexample (unset: the network's float64 output)
-// Outputs:  r - the verdict, the counterexample for "sat", and the counts
+//
+// Outputs:
+//           r - the verdict, the counterexample for "sat", and the counts
+//
 // See also: cora/nn/neural_network/verify.h, docs/nn_verification.md
+//
 // References:
 //    [1] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
-//
-// CORA: nn/@neuralNetwork/verify.m
-// CORA authors: Lukas Koller, Tobias Ladner
+
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
+
+// CORA authors: Lukas Koller, Tobias Ladner
+// CORA: nn/@neuralNetwork/verify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -41,8 +51,6 @@
 #include <memory>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

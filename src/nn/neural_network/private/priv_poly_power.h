@@ -10,27 +10,34 @@
 // with an independent one is the full product, where CORA halves it for exponents that are all
 // even (an unsound step: x = a^2 + b squared reaches 4, CORA's set only 3).
 //
-// Syntax:   PrivNeuron y = priv_eval_poly(c, G, GI, coeffs);   E2 = priv_power_exponents(E, k);
-// Inputs:   c, G (h), GI (q) - the neuron's row
+// Syntax:
+//           PrivNeuron y = priv_eval_poly(c, G, GI, coeffs);   E2 = priv_power_exponents(E, k);
+//
+// Inputs:
+//           c, G (h), GI (q) - the neuron's row
 //           coeffs - highest power first
 //           E, k - the exponents and the order
-// Outputs:  the centre, the generators (priv_power_dep_size, priv_power_ind_size), the exponents
-// See also: evaluate.cpp, priv_activation_poly.h
 //
-// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotopeNeuron.m
-// CORA authors: Tobias Ladner
+// Outputs:
+//           the centre, the generators (priv_power_dep_size, priv_power_ind_size), the exponents
+//
+// See also: evaluate.cpp, priv_activation_poly.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       13-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Tobias Ladner
+// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluatePolyZonotopeNeuron.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

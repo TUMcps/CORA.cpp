@@ -1,11 +1,12 @@
 """test_capsule_operations - the Capsule operations in Python: sums, maps, conversions, samples
-
-CORA authors: Matthias Althoff, Mark Wetzlinger, Victor Gassmann, Niklas Kochdumper
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-Written:       06-November-2026
-Last update:   19-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+# Written:       06-November-2026
+# Last update:   19-November-2026
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Mark Wetzlinger, Victor Gassmann, Niklas Kochdumper
 # CORA: contSet/@capsule/radius.m
 # CORA: contSet/@capsule/volume_.m
 # CORA: contSet/@capsule/plus.m
@@ -25,13 +26,13 @@ Reviewed:      ---
 # CORA: contSet/@interval/capsule.m
 # CORA: contSet/@zonotope/capsule.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Operations(unittest.TestCase):
     def setUp(self):

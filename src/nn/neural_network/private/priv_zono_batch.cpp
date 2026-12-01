@@ -5,6 +5,7 @@
 // with + 0.0 (a zero slope makes -0 +0), and the box of the offset and the error.
 // Without a record the error rows v_i e_j of a layer wait for the next linear map, which makes
 // them v_i times the row j of W: no (B, dn, n) block and no product with it.
+//
 // References:
 //    [1] L. Koller, T. Ladner, M. Althoff. "Set-based training for neural network verification",
 //        Transactions on Machine Learning Research, 2025.
@@ -12,16 +13,19 @@
 //        certification", NeurIPS 2018.
 //    [3] N. Kochdumper, C. Schilling, M. Althoff, S. Bak. "Open- and closed-loop neural network
 //        verification using polynomial zonotopes", NFM 2023 (arXiv:2207.02715).
-//
-// CORA: nn/@neuralNetwork/evaluateZonotopeBatch_.m
-// CORA: nn/@neuralNetwork/prepareForZonoBatchEval.m
-// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateZonotopeBatch.m
-// CORA: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
-// CORA authors: Lukas Koller, Tobias Ladner
+
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
+
+// CORA authors: Lukas Koller, Tobias Ladner
+// CORA: nn/@neuralNetwork/evaluateZonotopeBatch_.m
+// CORA: nn/@neuralNetwork/prepareForZonoBatchEval.m
+// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateZonotopeBatch.m
+// CORA: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "nn/neural_network/private/priv_zono_batch.h"
 #include "cora/global/error.h"
@@ -30,8 +34,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

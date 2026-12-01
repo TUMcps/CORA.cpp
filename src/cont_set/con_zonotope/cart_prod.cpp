@@ -3,23 +3,30 @@
 // The centers stack, the generators and the constraints sit on the block diagonal. As the first
 // operand the point p is (n1); one batch shape.
 //
-// Syntax:   cZres = cz.cart_prod(S);   cZres = ConZonotope::cart_prod(p, cz);
-// Inputs:   S - a constrained zonotope, a zonotope, a box or a point (n2), of any dimension
-// Outputs:  cZres - exact, of dimension n + n2, in the order of the operands
-// See also: intersect, Zonotope::cart_prod
+// Syntax:
+//           cZres = cz.cart_prod(S);   cZres = ConZonotope::cart_prod(p, cz);
 //
-// CORA: contSet/@conZonotope/cartProd_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           S - a constrained zonotope, a zonotope, a box or a point (n2), of any dimension
+//
+// Outputs:
+//           cZres - exact, of dimension n + n2, in the order of the operands
+//
+// See also: intersect, Zonotope::cart_prod
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/cartProd_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_zonotope/private/priv.h"
 #include "global/blocks.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

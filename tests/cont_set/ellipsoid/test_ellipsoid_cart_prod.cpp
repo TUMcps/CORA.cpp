@@ -1,12 +1,15 @@
 // test_ellipsoid_cart_prod - Ellipsoid::cart_prod: exact with a point, the box product otherwise
-//
-// CORA: contSet/@ellipsoid/cartProd_.m
-// PROPERTY: contSet/@ellipsoid/cartProd_.m
-// CORA authors: Victor Gassmann
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/cartProd_.m
+// PROPERTY: contSet/@ellipsoid/cartProd_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "ellipsoid_testing.h"
 
@@ -14,8 +17,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

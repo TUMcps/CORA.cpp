@@ -9,29 +9,40 @@
 // step starts at t_final / 1000 and is halved until the pass holds, no finer step can help, or it
 // is below min_time_step (tuning, like the plan); a pass that does not hold is undecided.
 //
-// Syntax:   res = priv_verify_ra_krylov(sys, R0, U, t_final, specs, alg);
-// Inputs:   sys - the system, A dense or sparse
+// CORA v2026.1.0 (it is in the competition's copy); this follows the same scheme on the
+// Krylov machinery of reach, with a support function bound per step, not a port of that file
+//
+// Syntax:
+//           res = priv_verify_ra_krylov(sys, R0, U, t_final, specs, alg);
+//
+// Inputs:
+//           sys - the system, A dense or sparse
 //           R0 - the initial set
 //           U - the input set
 //           t_final - the final time
 //           specs - safe sets and unsafe sets
 //           alg - the options
-// Outputs:  res - verified (false if undecided at min_time_step), the passes, last step size, steps
+//
+// Outputs:
+//           res - verified (false if undecided at min_time_step), the passes, last step size, steps
+//
 // See also: LinearSys::verify, priv_reach_krylov
+//
 // References:
 //    [1] M. Althoff. "Reachability analysis of large linear systems with uncertain inputs in the
 //        Krylov subspace", IEEE TAC 65(2), 2020, pp. 477-492.
 //    [2] T. Jawecki, W. Auzinger, O. Koch. "Computable upper error bounds for Krylov
 //        approximations to matrix exponentials and associated phi-functions", BIT Numerical
 //        Mathematics, 2020.
-//
-// CORA.cpp only: the ARCH-COMP26 AFF scripts rand04-06 call reachSuppFuncsKrylov, which is not in
-// CORA v2026.1.0 (it is in the competition's copy); this follows the same scheme on the
-// Krylov machinery of reach, with a support function bound per step, not a port of that file
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: the ARCH-COMP26 AFF scripts rand04-06 call reachSuppFuncsKrylov, which is not in
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
 #include "cont_dynamics/linear_sys/private/priv_krylov_rounding.h"
@@ -43,8 +54,6 @@
 #include <cmath>
 #include <limits>
 #include <optional>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

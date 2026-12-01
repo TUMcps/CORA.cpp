@@ -1,20 +1,27 @@
 // generator_length - the Euclidean length of every generator
 //
-// Syntax:   len = Z.generator_length();
-// Inputs:   -
-// Outputs:  len - a row (..., 1, m): the 2-norm of each column of the generators
-// See also: compact, reduce
+// Syntax:
+//           len = Z.generator_length();
 //
-// CORA: contSet/@zonotope/generatorLength.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           len - a row (..., 1, m): the 2-norm of each column of the generators
+//
+// See also: compact, reduce
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/zonotope/zonotope.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/generatorLength.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zonotope/zonotope.h"
 
 namespace cora {
 

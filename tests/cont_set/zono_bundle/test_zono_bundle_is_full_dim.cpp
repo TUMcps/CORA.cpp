@@ -1,20 +1,21 @@
 // test_zono_bundle_is_full_dim - ZonoBundle::is_full_dim: whether the bundle has an interior
-//
-// CORA: contSet/@zonoBundle/isFullDim.m
-// PROPERTY: contSet/@zonoBundle/isFullDim.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonoBundle/isFullDim.m
+// PROPERTY: contSet/@zonoBundle/isFullDim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "zono_bundle_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

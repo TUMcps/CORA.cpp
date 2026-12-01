@@ -3,23 +3,30 @@
 // CORA returns the unprojected set for a single block (docs/cora-differences.md); CORA.cpp
 // projects.
 //
-// Syntax:   Sub = S.decompose({{0, 1}, {2, 4}});
-// Inputs:   S - set of dimension n
-//           blocks - first and last coordinate of each block (0-based, inclusive) in 0..n-1
-// Outputs:  Sub - the projection of S onto each block, in the order of blocks
-// See also: project
+// Syntax:
+//           Sub = S.decompose({{0, 1}, {2, 4}});
 //
-// CORA: contSet/@contSet/decompose.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           S - set of dimension n
+//           blocks - first and last coordinate of each block (0-based, inclusive) in 0..n-1
+//
+// Outputs:
+//           Sub - the projection of S onto each block, in the order of blocks
+//
+// See also: project
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/cont_set.h"
-#include "cora/cont_set/set.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@contSet/decompose.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/cont_set.h"
+#include "cora/cont_set/set.h"
 
 namespace cora {
 

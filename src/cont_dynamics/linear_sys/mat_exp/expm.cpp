@@ -5,27 +5,34 @@
 // box; the result also holds the powers [A]^i that were multiplied and the remainder (see
 // mat_exp::ExpmResult).
 //
-// Syntax:   mat_exp::ExpmResult R = mat_exp::expm(A);   R = mat_exp::expm(A, max_order);   R =
-// mat_exp::expm(A, r, max_order);
+// Syntax:
+//           mat_exp::ExpmResult R = mat_exp::expm(A);   R = mat_exp::expm(A, max_order);   R =
+//           mat_exp::expm(A, r, max_order);
 //           R = mat_exp::expm(A, r, max_order, initial_order, initial_power);
-// Inputs:   max_order - the order of the series (default 10)
+//
+// Inputs:
+//           max_order - the order of the series (default 10)
 //           r - the step, nonzero (default 1), for the dependent terms of [A] / r
 //           initial_order, initial_power - continue the series from [A]^initial_order
-// Outputs:  R - enclosure: for every matrix M of A, exp(M) is inside
-// See also: expm_independent, expm_mixed, exponential_remainder, dependent_terms
 //
-// CORA: matrixSet/@intervalMatrix/expm.m
-// CORA authors: Matthias Althoff
+// Outputs:
+//           R - enclosure: for every matrix M of A, exp(M) is inside
+//
+// See also: expm_independent, expm_mixed, exponential_remainder, dependent_terms
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@intervalMatrix/expm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_expm_series.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

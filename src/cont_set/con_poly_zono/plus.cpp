@@ -4,23 +4,30 @@
 // side: the generators and the constraints join on blocks (CORALean's plus), the identifiers are
 // 1..p as CORA sets them. A zonotope or a point joins the independent part (CORA's plus).
 //
-// Syntax:   S = cPZ.plus(S2);   S = cPZ + Z;   S = cPZ + v;
-// Inputs:   S2 - a set of the same dimension, or a point v (n)
-// Outputs:  S - the sum
-// See also: con_poly_zono.h
+// Syntax:
+//           S = cPZ.plus(S2);   S = cPZ + Z;   S = cPZ + v;
 //
-// CORA: contSet/@conPolyZono/plus.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           S2 - a set of the same dimension, or a point v (n)
+//
+// Outputs:
+//           S - the sum
+//
+// See also: con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/plus.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_poly_zono/private/priv.h"
 #include "cora/global/error.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

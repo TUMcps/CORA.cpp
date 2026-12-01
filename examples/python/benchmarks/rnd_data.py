@@ -13,15 +13,20 @@ The conversion is that of CORA's json2cora_linearSys followed by zonotope(interv
 (lo + hi) / 2 and generators diag((hi - lo) / 2); an unsafe interval is the polytope [I; -I] y <=
 [hi; -lo] without the infinite bounds, as polytope(interval).
 
-Syntax:   python3 examples/python/benchmarks/rnd_data.py [--folder dir] convert <rand0N.json> RND0N
+Syntax:
+          python3 examples/python/benchmarks/rnd_data.py [--folder dir] convert <rand0N.json> RND0N
           python3 examples/python/benchmarks/rnd_data.py [--folder dir] generate RND06
-See also: examples/benchmarks/README.md, benchmark_linear_verify_arch26_rnd.cpp
 
-Authors:       Claude Sonnet 5.5
-Written:       11-November-2026
-Last update:   ---
-Reviewed:      ---
+See also: examples/benchmarks/README.md, benchmark_linear_verify_arch26_rnd.cpp
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       11-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import json
 import math
 import os
@@ -29,8 +34,6 @@ import sys
 
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main(argv):
     folder = DATA

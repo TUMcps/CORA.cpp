@@ -3,24 +3,31 @@
 // input is a constant input per trajectory, rows (..., N, m), or one vector (m) for all. With u the
 // states of x' = A x + B u come from e^{M k time_step} [x0; u] with M = [A B; 0 0].
 //
-// Syntax:   x = sys.simulate(problem, alg);
+// Syntax:
+//           x = sys.simulate(problem, alg);
 //           x = sys.simulate({.initial_state = x0, .t_final = 2}, alg::Exact{.time_step = 0.1});
-// Inputs:   problem - initial_state (..., N, n), input (needs B), t_final
-//           alg - alg::Exact (time_step)
-// Outputs:  x - x[k] holds the N points (..., N, n) at time k*time_step: e^{A k time_step} x0
-// See also: simulate_random, reach
 //
-// CORA: contDynamics/@linearSys/simulate.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+// Inputs:
+//           problem - initial_state (..., N, n), input (needs B), t_final
+//           alg - alg::Exact (time_step)
+//
+// Outputs:
+//           x - x[k] holds the N points (..., N, n) at time k*time_step: e^{A k time_step} x0
+//
+// See also: simulate_random, reach
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   21-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@linearSys/simulate.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

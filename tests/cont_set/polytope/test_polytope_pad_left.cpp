@@ -3,12 +3,15 @@
 // The rows of the unit square and of equalities gain zero columns on the right, the offsets
 // stay; a batch pads each member. The stated property: (x, y) is in P.pad_left(k) exactly if x
 // is in P, whatever y.
-//
-// CORA.cpp only: tests CORALean's HPolytope.padLeft
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: tests CORALean's HPolytope.padLeft
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -16,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

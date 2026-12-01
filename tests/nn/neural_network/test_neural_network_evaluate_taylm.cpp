@@ -8,14 +8,17 @@
 // (singh) has the band of the true range of p - relu, the vertex value in closed form, on boxes of
 // every scale (long double, up to the roundings of the terms). The ORACLE test is
 // test_lean_nn_evaluate_taylm (ReLU orders 1 and 2, sigmoid and tanh at order 1).
-//
-// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateTaylm.m
-// PROPERTY: nn/layers/nonlinear/@nnActivationLayer/evaluateTaylm.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       23-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: nn/layers/nonlinear/@nnActivationLayer/evaluateTaylm.m
+// PROPERTY: nn/layers/nonlinear/@nnActivationLayer/evaluateTaylm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -30,8 +33,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

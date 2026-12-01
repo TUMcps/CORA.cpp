@@ -3,27 +3,34 @@
 // r is the step and k the intermediate order. The rest is continued as expm does. The result also
 // holds the powers of both parts and the remainder.
 //
-// Syntax:   mat_exp::ExpmMixedResult R = mat_exp::expm_mixed(A, r, intermediate_order, max_order);
-// Inputs:   r - the step, nonzero
+// Syntax:
+//           mat_exp::ExpmMixedResult R = mat_exp::expm_mixed(A, r, intermediate_order, max_order);
+//
+// Inputs:
+//           r - the step, nonzero
 //           intermediate_order - where the first part ends, at least 2;
 //           max_order - the order of the series;  A is square
-// Outputs:  R - enclosure: I + [A] + [A]^2 / 2 with dependent terms at step r, plus terms to k
-//           enclosure_rest - the series from the order k + 1 to max_order with the remainder
-// See also: expm, dependent_terms
 //
-// CORA: matrixSet/@intervalMatrix/expmMixed.m
-// CORA authors: Matthias Althoff
+// Outputs:
+//           R - enclosure: I + [A] + [A]^2 / 2 with dependent terms at step r, plus terms to k
+//           enclosure_rest - the series from the order k + 1 to max_order with the remainder
+//
+// See also: expm, dependent_terms
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@intervalMatrix/expmMixed.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_expm_series.h"
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_factorial.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -5,29 +5,37 @@
 // nu one at a time, longest generator first, and cuts a branch as soon as no completion can
 // exceed 1 + tol.
 //
-// Syntax:   bool res = priv_containment_vertex_enumeration(inner, outer, tol);
-// Inputs:   inner, outer - zonotopes
+// Syntax:
+//           bool res = priv_containment_vertex_enumeration(inner, outer, tol);
+//
+// Inputs:
+//           inner, outer - zonotopes
 //           tol - allowed excess of the outer norm over 1
-// Outputs:  res - true if inner is in outer (up to tol)
+//
+// Outputs:
+//           res - true if inner is in outer (up to tol)
+//
 // See also: priv_zonotope_norm
+//
 // References:
 //    [1] A. Kulmburg, I. Brkan, M. Althoff. "Search-based and stochastic solutions to the zonotope
 //        and ellipsotope containment problems", ECC 2024.
-//
-// CORA: contSet/@zonotope/private/priv_zonotopeContainment_vertexEnumeration.m
-// CORA authors: Adrian Kulmburg
+
 // Authors:       Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Adrian Kulmburg
+// CORA: contSet/@zonotope/private/priv_zonotopeContainment_vertexEnumeration.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
 
 #include <algorithm>
 #include <cmath>
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

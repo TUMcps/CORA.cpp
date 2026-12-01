@@ -7,24 +7,31 @@
 // once per entry and places the exponents of the later sets by the union of only two id lists
 // (docs/cora-differences.md); this is the correct sum.
 //
-// Syntax:   S = pZ.sum(list);
-// Inputs:   list - polynomial zonotopes of the dimension of pZ
-// Outputs:  S - the sum, as exact_plus of all of them
-// See also: exact_plus, plus
+// Syntax:
+//           S = pZ.sum(list);
 //
-// CORA: contSet/@polyZonotope/sum.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           list - polynomial zonotopes of the dimension of pZ
+//
+// Outputs:
+//           S - the sum, as exact_plus of all of them
+//
+// See also: exact_plus, plus
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/sum.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

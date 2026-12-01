@@ -5,12 +5,15 @@
 // the box is mapped back by the basis, plus the box of (I - B B') x where B B' is not exactly the
 // identity (a random basis, the pca basis): CORALean's `Location.guardIntersectZonoGirardFloat`.
 // The bounds of the guard's inequalities are applied afterwards by CORA.cpp and are not compared.
-//
-// ORACLE: hybridDynamics/@location/guardIntersect_zonoGirard.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ORACLE: hybridDynamics/@location/guardIntersect_zonoGirard.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/global/oracle/location.h"
@@ -18,8 +21,6 @@
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

@@ -1,18 +1,18 @@
 // test_con_zonotope_plus_torch - ConZonotope plus: gradients through torch
 //
 // The sum is built of concatenations and additions: differentiable in both operands.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "con_zonotope_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

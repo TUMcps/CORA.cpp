@@ -1,7 +1,10 @@
 """test_coding_conventions - checks the coding conventions of CORA.cpp, as CORA's test of that name.
 
-Syntax:   python tests/global/test_coding_conventions.py
-Checks:   the layout of every file (scripts/ci/layout.py): docstring, author block, markers,
+Syntax:
+          python tests/global/test_coding_conventions.py
+
+Checks:
+          the layout of every file (scripts/ci/layout.py): docstring, author block, markers,
           comment limits; the naming of files, functions, variables and types; the CORA tag and
           the Syntax, Inputs, Outputs and See also blocks of every operation; the guard and the
           checks of a public operation (no raw throw, an option switch ends in an error); a test
@@ -9,21 +12,24 @@ Checks:   the layout of every file (scripts/ci/layout.py): docstring, author blo
           branch on the backend, no duplicated code); no tensor from raw numbers outside the
           marked entry points; no tolerance literal outside tolerance.h; every NOLINT with its
           checks and reason; a gradcheck and a docs/tensor.md row for every ops.def operation.
-Exit code: 0 if all conventions hold, else 1, with the files and what is wrong.
 
-Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
-Written:       02-November-2026
-Last update:   06-November-2026
-Reviewed:      ---
+Exit code:
+          0 if all conventions hold, else 1, with the files and what is wrong.
 """
+
+# Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
+# Written:       02-November-2026
+# Last update:   01-December-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import ast
 import glob
 import os
 import re
 import sys
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
@@ -34,6 +40,7 @@ from layout import BEGIN_MARKER, END_MARKER, MAIN_MARKER, SECTION  # noqa: E402
 
 
 def main():
+    # the library files first, then the tests, examples and scripts
     issues_by_file = {}
     for path in files("src/**/*.cpp") + files("src/**/*.h") + files("include/**/*.h"):
         if rel(path).startswith("src/global/python/"):
@@ -47,6 +54,7 @@ def main():
             waiving("backend", check_one_code_path, path, lines, code_lines, found)
             waiving("backend", check_factories, path, lines, code_lines, found)
             waiving("tolerance", check_tolerance_literals, path, lines, lines, found)
+            check_bindings(path, lines, found)
         else:
             found = check_source(path)
         if found:
@@ -57,6 +65,7 @@ def main():
     check_layout_of_other_files(issues_by_file)
     # the Python files, their tests, clones, build jobs and portable types
     check_python_files(issues_by_file)
+    check_python_classes(issues_by_file)
     check_python_tests_cover_the_api(issues_by_file)
     check_clones(issues_by_file)
     check_build_jobs(issues_by_file)
@@ -123,20 +132,18 @@ def files(pattern):
 
 
 def header_comment(lines):
-    """The leading block of // comment lines."""
-    block = []
-    for line in lines:
-        if not line.startswith("//"):
-            break
-        block.append(line)
-    return block
+    """The comment lines of the header: the docstring, the author block and the CORA block."""
+    blocks = layout.read_header(lines, "//")
+    return [line for line in lines[:blocks[-1].end] if line.startswith("//")] if blocks else []
 
 
 def is_operation_file(r):
     """Whether a file, given by its path relative to the repository, is a public operation."""
     parts = r.split("/")
+    # basic.cpp, conversions.cpp and operators.cpp hold members, no operation of their own
     return r.endswith(".cpp") and r.startswith(OPERATION_ROOTS) and "/private/" not in r \
-        and len(parts) == 4 and os.path.splitext(parts[-1])[0] != parts[-2]
+        and len(parts) == 4 and os.path.splitext(parts[-1])[0] != parts[-2] \
+        and os.path.splitext(parts[-1])[0] not in MEMBER_FILES
 
 
 def needs_cora_tag_file(r):
@@ -228,6 +235,153 @@ def check_operation_docstring(path, lines, issues):
                       "'// CORA.cpp only: <reason>'")
 
 
+# The files of a class that hold its members (#379): they have no Syntax block and no test of their own.
+MEMBER_FILES = ("basic", "conversions", "operators")
+
+# Folders of the classes (CORA's @class folders): a file named as its folder is the class's main file.
+CLASS_ROOTS = ("src/",)
+
+# The folders of src/ that the one-purpose rule does not cover, each with its reason (the one list).
+CLASS_EXEMPT = (
+    ("src/global/backend/", "a backend implements the whole tensor interface of one library, one file each"),
+    ("src/global/oracle/", "the oracle files serialize one set class each: one request or reply per file"),
+    ("src/global/plot/", "the plot files are algorithms of the figure, not members of a class"),
+    ("src/global/python/", "the bindings have their own rule: bindings.cpp holds the module and its calls only"),
+)
+
+# The very small functions of basic.cpp and operators.cpp: a few statements, no loop (layout.py checks each one).
+FUNCTION_START = re.compile(r"([~\w:]*operator\s*[^\s\w(]+|[~\w:]+)\s*\(")
+
+
+def definitions(lines):
+    """[(name, head, first line, last line, code lines)] of the definitions below the MAIN marker: a
+    definition starts at a line without indentation and ends where its braces close."""
+    at = layout.marker_lines(lines, "cpp")
+    if not at["MAIN"] or not at["END"]:
+        return []
+    code = code_only("\n".join(lines)).split("\n")
+    found, depth, current = [], 0, None
+    # a definition starts at a line without indentation and ends where its braces close
+    for i in range(at["MAIN"][0] + 1, at["END"][0]):
+        text = code[i]
+        opening = re.match(r"^(namespace\b.*\{|\} *//? *namespace)", text)
+        if not text.strip() or (depth == 0 and current is None and opening):
+            continue
+        if current is None:
+            if text.startswith((" ", "\t", "}")):
+                continue
+            current = [None, [], i, i]
+        current[1].append(text)
+        depth += text.count("{") - text.count("}")
+        current[3] = i
+        if depth == 0 and text.rstrip().endswith(("}", ";")):
+            head = " ".join(current[1])
+            m = FUNCTION_START.search(head)
+            if m:
+                found.append((m.group(1), head, current[2], current[3], current[1]))
+            current = None
+    return found
+
+
+def is_class_header(r):
+    """Whether a public header is that of a class of the folders of CLASS_ROOTS: a src folder is named as it."""
+    parts = r.split("/")
+    folder = "src/" + "/".join(parts[2:-1]) + ("/" if len(parts) > 3 else "") + os.path.splitext(parts[-1])[0]
+    stem = os.path.splitext(parts[-1])[0]
+    return os.path.exists(os.path.join(ROOT, folder, stem + ".cpp")) or (
+        len(parts) > 4 and parts[-2] == stem and os.path.exists(os.path.join(ROOT, "src", *parts[2:-1], stem + ".cpp")))
+
+
+def check_bindings(path, lines, issues):
+    """The bindings (#379): bindings.cpp holds PYBIND11_MODULE and the calls of the binders, the folder
+    bindings/ one bind_<x>.cpp per class or module that defines `bind_<x>`, bindings.h what they share."""
+    r = rel(path)
+    if r == "src/global/python/bindings.cpp":
+        for name, _, first, _, _ in definitions(lines):
+            if name != "PYBIND11_MODULE":
+                issues.append(f"line {first + 1}: {name} in bindings.cpp; it holds the module and the calls "
+                              "of the binders: a binding goes into bindings/bind_<x>.cpp")
+    elif r.startswith("src/global/python/bindings/bind_") and r.endswith(".cpp"):
+        base = os.path.splitext(os.path.basename(r))[0]
+        if not any(name == base for name, _, _, _, _ in definitions(lines)):
+            issues.append(f"it defines no {base}(py::module_ &): one file per class or module, named as its binder")
+    elif r.startswith("src/global/python/bindings") and r.endswith(".cpp"):
+        issues.append("a binding file stands in src/global/python/bindings/ and is named bind_<x>.cpp")
+
+
+# Public classes of the Python package: a module holds one, except these (a family is one purpose).
+PY_MULTI_CLASS = {
+    "errors.py": "the exception and warning classes of the package are one family",
+    "nn_verify.py": "VerifyResult and Instance are the two ends of one verification run",
+    "onnx_attack.py": "IntegerCells is the cell search that OnnxAttack runs",
+    "onnx_intervals.py": "Iv and Undecided are the box and the refusal of OnnxIntervals",
+    "vnnlib.py": "Case, NetworkInfo and Property are the parts of one parsed vnnlib file",
+}
+
+
+def check_python_classes(issues_by_file):
+    """One module per class or purpose (#379): a module of the package holds at most one public class."""
+    for path in files("src/global/python/cora/*.py"):
+        name = os.path.basename(path)
+        classes = [m.group(1) for m in re.finditer(r"^class ([A-Za-z]\w*)", "\n".join(read_lines(path)), re.M)]
+        if len(classes) > 1 and name not in PY_MULTI_CLASS:
+            issues_by_file.setdefault(rel(path), []).append(
+                f"it holds the classes {', '.join(classes)}: one module per class or purpose")
+        if len(classes) <= 1 and name in PY_MULTI_CLASS:
+            issues_by_file.setdefault(rel(path), []).append("it holds one class now: remove it from PY_MULTI_CLASS")
+
+
+def check_one_purpose(path, lines, issues):
+    """One purpose per file (#379): the main file of a class holds its constructors, operators.cpp the
+    operators, conversions.cpp the conversions that only forward, basic.cpp the small functions; an
+    operator is defined in operators.cpp, nowhere else."""
+    r = rel(path)
+    parts = r.split("/")
+    # the header of a class declares its operators, operators.cpp defines them
+    if r.endswith(".h") and r.startswith("include/cora/") and is_class_header(r):
+        for i, line in enumerate(code_only("\n".join(lines)).split("\n")):
+            if re.match(r"^inline\b.*\boperator\s*[^\s\w(]+\s*\(", line):
+                issues.append(f"line {i + 1}: an operator is declared in the header and defined in operators.cpp")
+        return
+    if not r.endswith(".cpp") or not r.startswith(CLASS_ROOTS) or "/private/" in r \
+            or r.startswith(tuple(f for f, _ in CLASS_EXEMPT)):
+        return
+    base = os.path.splitext(parts[-1])[0]
+    # the class main file: only constructors (and named constructors, declared static)
+    cls = parts[-2]
+    # a folder whose main file defines no constructor holds functions, no class
+    classy = any(len(n.split("::")) >= 2 and n.split("::")[-1].lstrip("~") == n.split("::")[-2]
+                 for n, _, _, _, _ in definitions(lines))
+    if base == cls and len(parts) == 4 and classy:
+        # the class header stands in its folder or beside it (include/cora/specification/stl.h)
+        candidates = ["include/cora/" + "/".join(parts[1:-1]) + "/" + base + ".h",
+                      "include/cora/" + "/".join(parts[1:-2]) + "/" + base + ".h"]
+        header_file = next((os.path.join(ROOT, c) for c in candidates if os.path.exists(os.path.join(ROOT, c))), "")
+        header_text = open(header_file, encoding="utf-8").read() if header_file else ""
+        for name, head, first, _, _ in definitions(lines):
+            names = name.split("::")
+            constructor = len(names) >= 2 and names[-1].lstrip("~") == names[-2]
+            named = len(names) == 2 and re.match(rf"^{names[0]}\s+{re.escape(name)}\b", head) \
+                and re.search(rf"\bstatic\b[^;{{]*\b{names[1]}\s*\(", header_text)
+            if not (constructor or named or names[-1] == "operator="):
+                issues.append(f"line {first + 1}: {name} in the main file of the class; the main file holds only "
+                              "the constructors: a small function goes into basic.cpp, an operator into "
+                              "operators.cpp, a conversion that only forwards into conversions.cpp, any other "
+                              "function into its own file named as the function")
+    # an operator lives in operators.cpp
+    if base != "operators":
+        for name, _, first, _, _ in definitions(lines):
+            if "operator" in name and name.split("::")[-1] != "operator=":
+                issues.append(f"line {first + 1}: {name.split('::')[-1]} belongs into operators.cpp of the class")
+    # conversions.cpp only forwards: a statement or two, no loop
+    if base == "conversions":
+        for name, _, first, _, code in definitions(lines):
+            body = "\n".join(code)
+            if re.search(r"\b(for|while|if)\b", body) or body.count(";") > 2:
+                issues.append(f"line {first + 1}: {name} does more than forward to the other representation: "
+                              "it gets its own file, named as the function")
+
+
 def check_auxiliary_names(lines, issues):
     """The anonymous namespace of a library file is its auxiliary code: functions named aux_...,
     defined above MAIN (the markers themselves are checked by layout.py)."""
@@ -258,14 +412,17 @@ def check_auxiliary_names(lines, issues):
 
 
 def check_sections(path, lines, issues):
-    """A file of 120 lines or more is split by section lines ('// Title ------...'): one more
-    than it has hundreds of lines."""
-    if len(lines) < 120:
+    """The code of 120 lines or more (without the header) is split by section lines ('// Title
+    ------...'): one more than it has hundreds of lines."""
+    blocks = layout.read_header(lines, "//")
+    size = len(lines) - (blocks[-1].end if blocks else 0)
+    # a banner per function is the section line of a basic.cpp
+    if size < 120 or layout.is_per_function_file(rel(path)):
         return
     sections = sum(1 for line in lines if SECTION.match(line))
-    needed = 1 + len(lines) // 100
+    needed = 1 + size // 100
     if sections < needed:
-        issues.append(f"{len(lines)} lines need at least {needed} section lines "
+        issues.append(f"{size} lines of code need at least {needed} section lines "
                       f"('// Title ---...' up to column 100), found {sections}")
 
 
@@ -322,7 +479,7 @@ def check_checks(path, code_lines, issues):
         elif has_check and not guarded:
             issues.append(f"line {first + 1}: CORA_CHECK in {name}, which has no guard "
                           "'detail::Entry entry;'")
-    if not is_operation_file(r):
+    if not is_operation_file(r) or cpp_only(path):
         return
     # below MAIN, every function but an _impl starts with the guard
     main = next((i for i, l in enumerate(read_lines(path)) if l == MAIN_MARKER), None)
@@ -352,7 +509,9 @@ def check_checks(path, code_lines, issues):
 
 def check_options(path, lines, issues):
     text = "\n".join(lines)
-    option = re.search(r'==\s*"[^"]+"|\bswitch\s*\(', code_only(text))
+    # an option is a string compared or a switch without a default (the default handles the rest)
+    code = code_only(text)
+    option = re.search(r'==\s*"[^"]+"', code) or (re.search(r"\bswitch\s*\(", code) and "default:" not in code)
     if option and not path.endswith(".h"):
         if "CORA_FAIL" not in text and "CORA_CHECK" not in text:
             issues.append("it tests an option but never fails: an unknown option should raise an error")
@@ -446,6 +605,7 @@ def waiving(rule, check, path, lines, data, issues):
     `NOLINT(rule): reason` comment waives."""
     found = []
     check(path, data, found)
+    # the findings that no waiver covers
     skip = layout.waived(lines, rule)
     for issue in found:
         m = re.match(r"line (\d+):", issue)
@@ -461,6 +621,7 @@ def check_source(path):
     check_operation_docstring(path, lines, issues)
     check_auxiliary_names(lines, issues)
     check_sections(path, lines, issues)
+    check_one_purpose(path, lines, issues)
     check_line_length(path, lines, issues)
     check_file_name(path, issues)
     waiving("naming", check_naming, path, lines, code_lines, issues)
@@ -512,12 +673,104 @@ def takes_no_input(path):
         all(has_no_wrong_value(p.strip(), enums) for p in sig.split(",") if p.strip()) for sig in signatures)
 
 
+# Tests owed: #385; the list may only shrink: a new file without a test fails.
+TESTS_OWED = (
+    # src/cont_dynamics/nonlin_das_sys
+    "src/cont_dynamics/nonlin_das_sys/constraints.cpp",
+    "src/cont_dynamics/nonlin_das_sys/constraints_columns.cpp",
+    "src/cont_dynamics/nonlin_das_sys/dynamics_columns.cpp",
+    "src/cont_dynamics/nonlin_das_sys/hessian_enclosure.cpp",
+    "src/cont_dynamics/nonlin_das_sys/jacobian.cpp",
+    "src/cont_dynamics/nonlin_das_sys/jacobian_columns.cpp",
+    "src/cont_dynamics/nonlin_das_sys/newton_algebraic.cpp",
+    "src/cont_dynamics/nonlin_das_sys/priv_validate_points.cpp",
+    "src/cont_dynamics/nonlin_das_sys/validate_state.cpp",
+    "src/cont_dynamics/nonlin_das_sys/variables.cpp",
+    # src/cont_dynamics/nonlinear_sys
+    "src/cont_dynamics/nonlinear_sys/dynamics.cpp",
+    "src/cont_dynamics/nonlinear_sys/dynamics_columns.cpp",
+    "src/cont_dynamics/nonlinear_sys/enclosure.cpp",
+    "src/cont_dynamics/nonlinear_sys/hessian.cpp",
+    "src/cont_dynamics/nonlinear_sys/hessian_enclosure.cpp",
+    "src/cont_dynamics/nonlinear_sys/jacobian.cpp",
+    "src/cont_dynamics/nonlinear_sys/jacobian_columns.cpp",
+    "src/cont_dynamics/nonlinear_sys/third_order_enclosure.cpp",
+    "src/cont_dynamics/nonlinear_sys/validate_point.cpp",
+    "src/cont_dynamics/nonlinear_sys/validate_vectors.cpp",
+    "src/cont_dynamics/nonlinear_sys/variables.cpp",
+    # src/cont_dynamics/trajectory
+    "src/cont_dynamics/trajectory/initial_state.cpp",
+    # src/cont_set/con_poly_zono
+    "src/cont_set/con_poly_zono/display_impl.cpp",
+    "src/cont_set/con_poly_zono/empty.cpp",
+    "src/cont_set/con_poly_zono/isequal.cpp",
+    "src/cont_set/con_poly_zono/origin.cpp",
+    "src/cont_set/con_poly_zono/representsa.cpp",
+    "src/cont_set/con_poly_zono/zonotope.cpp",
+    # src/cont_set/con_zonotope
+    "src/cont_set/con_zonotope/factor_polytope_of.cpp",
+    "src/cont_set/con_zonotope/factor_programs.cpp",
+    # src/cont_set/interval
+    "src/cont_set/interval/from_matrix.cpp",
+    # src/cont_set/level_set
+    "src/cont_set/level_set/fun_han.cpp",
+    "src/cont_set/level_set/gradient.cpp",
+    # src/cont_set/poly_level_set
+    "src/cont_set/poly_level_set/and_rows.cpp",
+    "src/cont_set/poly_level_set/cart_prod.cpp",
+    "src/cont_set/poly_level_set/compact.cpp",
+    "src/cont_set/poly_level_set/contains.cpp",
+    "src/cont_set/poly_level_set/copies.cpp",
+    "src/cont_set/poly_level_set/get_subset.cpp",
+    "src/cont_set/poly_level_set/level_set.cpp",
+    "src/cont_set/poly_level_set/lhs.cpp",
+    "src/cont_set/poly_level_set/pad_vars.cpp",
+    "src/cont_set/poly_level_set/reindex_vars.cpp",
+    # src/cont_set/taylm
+    "src/cont_set/taylm/embedded.cpp",
+    "src/cont_set/taylm/from_interval.cpp",
+    "src/cont_set/taylm/from_zonotope.cpp",
+    "src/cont_set/taylm/from_zonotope_and_box.cpp",
+    "src/cont_set/taylm/priv_check_order.cpp",
+    # src/specification/stl
+    "src/specification/stl/and_.cpp",
+    "src/specification/stl/from.cpp",
+    "src/specification/stl/interval.cpp",
+    "src/specification/stl/isequal.cpp",
+    "src/specification/stl/stl_cmp_dual.cpp",
+    "src/specification/stl/stl_cmp_negate.cpp",
+    "src/specification/stl/stl_expr_is_linear.cpp",
+    "src/specification/stl/stl_expr_isequal.cpp",
+    "src/specification/stl/stl_expr_minus.cpp",
+    "src/specification/stl/stl_expr_plus.cpp",
+    "src/specification/stl/stl_expr_times.cpp",
+    "src/specification/stl/stl_expr_to_string.cpp",
+    "src/specification/stl/stl_expr_variable_names.cpp",
+    "src/specification/stl/stl_expr_variables.cpp",
+    "src/specification/stl/stl_sort_names.cpp",
+)
+
+
+def cpp_only(path):
+    """Whether the file says `CORA.cpp only: <reason>`: a member of the C++ class that CORA has no file
+    for; the tests of the operations that call it cover it, it needs no test of its own."""
+    return any(line.startswith("// CORA.cpp only:") for line in header_comment(read_lines(path)))
+
+
 def check_tests_exist(issues_by_file):
+    owed = set(TESTS_OWED)
     for path in files("src/**/*.cpp"):
         if not is_operation(path):
             continue
         pattern, found = operation_tests(path)
         issues = issues_by_file.setdefault(rel(path), [])
+        if rel(path) in owed:
+            # a file that has its test now leaves the list: the list may only shrink
+            if found:
+                issues.append("it has a test now: remove it from TESTS_OWED")
+            else:
+                del issues_by_file[rel(path)]
+            continue
         if not found:
             issues.append(f"no test: expected {pattern}")
             continue

@@ -1,0 +1,69 @@
+// bind_lin_param_sys - the Python binding of lin param sys
+//
+// See also: bindings/bindings.h, bindings.cpp
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       01-October-2026
+// Last update:   30-November-2026
+// Reviewed:      ---
+
+// CORA.cpp only: the Python package has no CORA counterpart.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "global/python/bindings/bindings.h"
+
+// NOLINTBEGIN(backend,clones): numpy and torch arrays are converted to Tensor; .def rows repeat
+
+
+// ===========================================  MAIN  =========================================== //
+
+void bind_lin_param_sys(py::module_ &m) {
+    // the system, with B and c optional
+    py::class_<LinParamSys>(m, "LinParamSys",
+                            "The linear system x' = A x + B u + c, A in a matrix zonotope.")
+        .def(py::init([](const Zonotope &A, const py::object &B, const py::object &c,
+                         const std::string &type) {
+                 const auto opt = [](const py::object &o, const char *what, bool is_matrix) {
+                     if (o.is_none()) return std::optional<Tensor>();
+                     return std::optional<Tensor>(is_matrix ? matrix_of(o, what)
+                                                            : point_of(o, what));
+                 };
+                 // constant or varying parameters, as CORA's 'constParam' and 'varParam'
+                 if (type != "constant" && type != "varying")
+                     CORA_FAIL(Error::wrong_value,
+                               "LinParamSys: type is 'constant' or 'varying', got '" + type + "'");
+                 return LinParamSys(A, opt(B, "B", true), opt(c, "c", false),
+                                    type == "constant" ? ParamType::constant : ParamType::varying);
+             }),
+             py::arg("A"), py::arg("B") = py::none(), py::arg("c") = py::none(),
+             py::arg("type") = "constant",
+             "A a matrix zonotope (n, n), B (n, m) and c (n) optional; type 'constant' or "
+             "'varying'")
+        // its parts, and reach
+        .def_property_readonly("A", &LinParamSys::A, "The matrix zonotope of the system matrices")
+        .def_property_readonly("dim", &LinParamSys::dim, "The number of states n")
+        .def_property_readonly(
+            "type",
+            [](const LinParamSys &sys) {
+                return std::string(sys.type() == ParamType::constant ? "constant" : "varying");
+            },
+            "'constant' or 'varying' parameters")
+        .def(
+            "reach",
+            [](const py::object &self, const py::args &args, const py::kwargs &kwargs) {
+                const LinParamSys &sys = py::cast<const LinParamSys &>(self);
+                return run_with_kwargs<ReachProblem, alg::LinParamReach>(
+                    self, "reach", args, kwargs, {},
+                    [&](const ReachProblem &p, const alg::LinParamReach &a) {
+                        // reach with the problem and the algorithm as keywords
+                        return py::cast(sys.reach(p, a));
+                    });
+            },
+            "reach(initial_set=X0, t_final=T, time_step=dt, taylor_terms=4, zonotope_order=50, "
+            "intermediate_terms=2, comp_time_point=True, input_set=U): the reachable sets");
+}
+
+// NOLINTEND(backend,clones)
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -2,17 +2,26 @@
 //
 // A flat zonotope gives its polygon, a segment its two ends, a point itself.
 //
-// Syntax:   V = Z.vertices_3d();
-// Inputs:   -
-// Outputs:  V - one list of corners per batch member
-// See also: vertices, Interval::vertices_3d
+// Syntax:
+//           V = Z.vertices_3d();
 //
-// CORA: contSet/@zonotope/vertices_.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Daniel Heß
+// Inputs:
+//           -
+//
+// Outputs:
+//           V - one list of corners per batch member
+//
+// See also: vertices, Interval::vertices_3d
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Daniel Heß
+// CORA: contSet/@zonotope/vertices_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
@@ -21,8 +30,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -2,22 +2,29 @@
 //
 // The center is (inf + sup) / 2, as CORALean's split up to its outward rounding of the midpoint.
 //
-// Syntax:   auto [I1, I2] = I.split(n);
-// Inputs:   n - the coordinate to cut, 0-based; the box is a column (..., n, 1)
-// Outputs:  I1, I2 - the lower half (the center as upper bound in coordinate n) and the upper half
-// See also: partition, center
+// Syntax:
+//           auto [I1, I2] = I.split(n);
 //
-// CORA: contSet/@interval/split.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           n - the coordinate to cut, 0-based; the box is a column (..., n, 1)
+//
+// Outputs:
+//           I1, I2 - the lower half (the center as upper bound in coordinate n) and the upper half
+//
+// See also: partition, center
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@interval/split.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
+#include "global/format.h"
 
 namespace cora {
 

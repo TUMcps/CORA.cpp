@@ -1,11 +1,5 @@
 // test_lean_nn_weights - the weights and the orders of a dense chain against CORALean
 //
-// ORACLE: nn/@neuralNetwork/castWeights.m
-// ORACLE: nn/@neuralNetwork/generateRandom.m
-// ORACLE: nn/@neuralNetwork/initWeights.m
-// ORACLE: nn/@neuralNetwork/resetApproxOrder.m
-// ORACLE: nn/@neuralNetwork/refine.m
-//
 // CORA.cpp against the oracle, bit for bit: the network in single precision (to(float32)) as the
 // oracle's rounding to nearest in ieee:binary32; random and re-initialized (glorot) networks on
 // the units of CORA.cpp's Rng, which the test draws again from the same seed in the same order (a
@@ -13,11 +7,19 @@
 // the oracle only scales (Box-Muller's log, cos and sin stay on the platform's libm, on both
 // sides); order_pattern without orders as resetApproxOrder; and one step of refine of every type
 // and heuristic kind on random heuristics.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
+
+// ORACLE: nn/@neuralNetwork/castWeights.m
+// ORACLE: nn/@neuralNetwork/generateRandom.m
+// ORACLE: nn/@neuralNetwork/initWeights.m
+// ORACLE: nn/@neuralNetwork/resetApproxOrder.m
+// ORACLE: nn/@neuralNetwork/refine.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/neural_network.h"
 #include "cora/global/rng.h"
@@ -35,8 +37,6 @@ using namespace cora;
 
 namespace oracle = test::oracle;
 using Layer = NeuralNetwork::Layer;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

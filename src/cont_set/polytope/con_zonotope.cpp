@@ -6,30 +6,38 @@
 // 2016). The empty set gives ConZonotope::empty(n); R^n and any unbounded set are
 // Error::special_error. Not a batch.
 //
-// Syntax:   ConZonotope cz = P.con_zonotope();   cz = P.con_zonotope("exact:vertices");
+// Syntax:
+//           ConZonotope cz = P.con_zonotope();   cz = P.con_zonotope("exact:vertices");
 //           cz = P.con_zonotope("exact:supportFunc", box);
-// Inputs:   P - bounded polytope
+//
+// Inputs:
+//           P - bounded polytope
 //           method - "exact:supportFunc" (default) or "exact:vertices"
-// Outputs:  cz - the same set as a constrained zonotope
+//
+// Outputs:
+//           cz - the same set as a constrained zonotope
+//
 // See also: Polytope::interval, ConZonotope::ConZonotope
+//
 // References:
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
-//
-// CORA: contSet/@polytope/conZonotope.m
-// CORA: contSet/@polytope/private/priv_conZonotope_supportFunc.m
-// CORA: contSet/@polytope/private/priv_conZonotope_vertices.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@polytope/conZonotope.m
+// CORA: contSet/@polytope/private/priv_conZonotope_supportFunc.m
+// CORA: contSet/@polytope/private/priv_conZonotope_vertices.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/polytope/private/priv.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

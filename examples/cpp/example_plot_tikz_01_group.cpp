@@ -3,14 +3,20 @@
 // A FigureGrid holds one figure per cell; its tikz() is a single groupplot with shared axes, CORA's
 // colors by their names in cora-macs and thinned coordinates. The same text comes from Python.
 //
-// Syntax:   build/examples/cpp/example_plot_tikz_01_group
-// Outputs:  example_plot_tikz_01_group.tikz (a tikzpicture) and _standalone.tikz (a document)
-// See also: example_plot_tikz_01_group of the Python examples, example_plot_reach_01_over_time
+// Syntax:
+//           build/examples/cpp/example_plot_tikz_01_group
 //
+// Outputs:
+//           example_plot_tikz_01_group.tikz (a tikzpicture) and _standalone.tikz (a document)
+//
+// See also: example_plot_tikz_01_group of the Python examples, example_plot_reach_01_over_time
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/global/plot/plot.h"
@@ -19,8 +25,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

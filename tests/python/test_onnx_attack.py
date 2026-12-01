@@ -7,12 +7,14 @@ enclosures prove unsat; a free input read otherwise is no set of cells. A quanti
 (smart_turn's QuantizeLinear chain), whose gradient is 0 almost everywhere, is falsified by the
 signed steps of its float surrogate. Through cora.nn_verify both are instances without a C++
 network, sat or unsat; a property the attack cannot read leaves them unknown at once.
-
-Authors:       Claude Opus 5.5
-Written:       29-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       29-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import os
 import tempfile
@@ -42,8 +44,6 @@ from cora.onnx_intervals import OnnxIntervals
 from cora.onnx_network import OnnxNetwork
 from cora.vnnlib import parse_vnnlib
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Cells(unittest.TestCase):
     def setUp(self):

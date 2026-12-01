@@ -7,22 +7,26 @@
 // docking mode the velocity and the line of sight are bounded, in the passive mode the space
 // station must not be hit. Algorithm "lin" with tensor order 2, guards by nondetGuard and PCA.
 //
-// Syntax:   build/core/benchmarks/benchmark_hybrid_reach_arch23_spacecraft [SPRE22]
-// Outputs:  one line 'benchmark,instance,result,time', as the MATLAB script
-// See also: benchmark_hybrid.h, benchmark_hybrid_reach_arch23_rendezvous.cpp
+// Syntax:
+//           build/core/benchmarks/benchmark_hybrid_reach_arch23_spacecraft [SPRE22]
 //
+// Outputs:
+//           one line 'benchmark,instance,result,time', as the MATLAB script
+//
+// See also: benchmark_hybrid.h, benchmark_hybrid_reach_arch23_rendezvous.cpp
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_hybrid.h"
 
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

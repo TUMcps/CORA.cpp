@@ -1,26 +1,34 @@
 // plus - the Minkowski sum, as CORA's zonotope.plus
 //
-// Syntax:   Zres = Z.plus(Z2);
-// Inputs:   Z2 - zonotope of the same dimension
-// Outputs:  Zres - Z + Z2: center c + c2, the generators of both
+// Syntax:
+//           Zres = Z.plus(Z2);
+//
+// Inputs:
+//           Z2 - zonotope of the same dimension
+//
+// Outputs:
+//           Zres - Z + Z2: center c + c2, the generators of both
+//
 // See also: linear_map, linear_combination
+//
 // References:
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
-//
-// CORA: contSet/@zonotope/plus.m
-// CORA: matrixSet/@matZonotope/plus.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/plus.m
+// CORA: matrixSet/@matZonotope/plus.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 
@@ -81,26 +89,14 @@ Zonotope Zonotope::plus(const Interval &I) const {
 
 Set Zonotope::translate_impl(const Tensor &v) const { return *this + v; }
 
-Zonotope operator+(const Zonotope &Z, const Tensor &v) {
+Zonotope Zonotope::plus(const Tensor &v) const {
     detail::Entry entry;
-    CORA_CHECK(aux_is_point(v, Z), Error::dimension_mismatch, [&] {
-        return std::string("plus: the point must be (..., ") +
-               shape_text(Z.elem_shape()).substr(1) + ", got the shape " + shape_text(v.shape());
+    CORA_CHECK(aux_is_point(v, *this), Error::dimension_mismatch, [&] {
+        return std::string("plus: the point must be (..., ") + shape_text(elem_shape()).substr(1) +
+               ", got the shape " + shape_text(v.shape());
     });
-    return {Z.c_ + v, Z.G_, Z.elem_rank_};
+    return {c_ + v, G_, elem_rank_};
 }
-
-Zonotope operator-(const Zonotope &Z, const Tensor &v) {
-    detail::Entry entry;
-    CORA_CHECK(aux_is_point(v, Z), Error::dimension_mismatch, [&] {
-        return std::string("minus: the point must be (..., ") +
-               shape_text(Z.elem_shape()).substr(1) + ", got the shape " + shape_text(v.shape());
-    });
-    return {Z.c_ - v, Z.G_, Z.elem_rank_};
-}
-
-Zonotope operator-(const Zonotope &Z) { return {Z.c_ * -1.0, Z.G_ * -1.0, Z.elem_rank_}; }
-
 
 } // namespace cora
 

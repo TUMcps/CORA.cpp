@@ -4,27 +4,34 @@
 // particularSolution_constant and oneStep compute them: per block of the state, the public
 // operations of LinearSys call them with the one block that spans the state.
 //
-// Syntax:   BlockStep s = priv_one_step(sys, taylor, blocks, X, U, u, time_step, taylor_terms);
-// Inputs:   taylor - the powers of A and e^{A dt}
+// Syntax:
+//           BlockStep s = priv_one_step(sys, taylor, blocks, X, U, u, time_step, taylor_terms);
+//
+// Inputs:
+//           taylor - the powers of A and e^{A dt}
 //           blocks - the partition of the state
 //           X - set of the state space
 //           U - input set of the state space
 //           u - the constant input as a point (n, 1)
-// Outputs:  the sets of one step, one list entry per block
-// See also: priv_block.h, linear_sys.h
 //
-// CORA.cpp only: CORA calls these through getTaylor and the block_* helpers.
+// Outputs:
+//           the sets of one step, one list entry per block
+//
+// See also: priv_block.h, linear_sys.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORA calls these through getTaylor and the block_* helpers.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_block.h"
 #include "cont_dynamics/linear_sys/private/priv_taylor_lin_sys.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

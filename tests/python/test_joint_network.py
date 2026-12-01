@@ -7,12 +7,14 @@ and every point of the box maps to feasible inputs while every feasible input ha
 box covers the feasible set); an infeasible or unbounded set fails. joint_layers: the joint
 network equals the networks side by side on the mapped inputs, with and without the clamp layer;
 networks of different depths are not supported.
-
-Authors:       Claude Opus 5.5
-Written:       25-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       25-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
@@ -24,8 +26,6 @@ except ImportError:
 
 from cora.joint_network import InputMap, joint_layers, parse_network_field
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class NetworkField(unittest.TestCase):
     def test_pairs_and_path(self):

@@ -1,16 +1,18 @@
 // test_polytope_contains - Polytope::contains: points and sets
 //
-// CORA: contSet/@polytope/contains_.m
-// PROPERTY: contSet/@polytope/contains_.m
-//
 // Property: the points of the set are contained and points outside are not; sets are contained
 //           iff their support function stays below every row
-//
-// CORA authors: Niklas Kochdumper, Viktor Kotsev, Adrian Kulmburg, Mark Wetzlinger, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Viktor Kotsev, Adrian Kulmburg, Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@polytope/contains_.m
+// PROPERTY: contSet/@polytope/contains_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/registry.h"
@@ -19,8 +21,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

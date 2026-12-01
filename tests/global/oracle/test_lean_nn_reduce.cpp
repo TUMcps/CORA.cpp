@@ -1,19 +1,21 @@
 // test_lean_nn_reduce - the reduced network and the constrained zonotope of a ReLU chain
 //
-// ORACLE: nn/@neuralNetwork/computeReducedNetwork.m
-// ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluateConZonotope.m
-//
 // CORA.cpp against the oracle, bit for bit: compute_reduced_network with static buckets (ReLU
 // chains, the last layer the identity) at the default tolerance, a wide one and target rates: the
 // reduced layers, their error intervals, the merged neurons, the rates and the output set; and
 // evaluate_con_zonotope of a zonotope without constraints at the box bounds: c, the generators,
 // A and b, or the empty set. The set of a reduced layer goes through an identity map first in
 // CORA.cpp, so a zero may differ in its sign: values are compared as x + 0.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: nn/@neuralNetwork/computeReducedNetwork.m
+// ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluateConZonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/neural_network.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -27,8 +29,6 @@ using namespace cora;
 
 namespace oracle = test::oracle;
 using Layer = NeuralNetwork::Layer;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

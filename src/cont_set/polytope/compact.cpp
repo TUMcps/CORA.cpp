@@ -9,26 +9,33 @@
 // the extreme vertices in their order (in 1D the least and the greatest, as two columns). Not a
 // batch.
 //
-// Syntax:   Pres = P.compact();   Pres = P.compact("all", tol);   Pres = P.compact("V");
-// Inputs:   method - "all" (default), "A", "Ae", "aligned", "zeros", "AtoAe" or "V"
-//           tol - what counts as zero and as aligned; default: the repository tolerance
-// Outputs:  Pres - the halfspace methods normalize every row to unit length
-// See also: Polytope::constraints, Zonotope::compact
+// Syntax:
+//           Pres = P.compact();   Pres = P.compact("all", tol);   Pres = P.compact("V");
 //
-// CORA: contSet/@polytope/compact_.m
-// CORA: contSet/@polytope/private/priv_compact_V.m
-// CORA: contSet/@polytope/private/priv_copyProperties.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// Inputs:
+//           method - "all" (default), "A", "Ae", "aligned", "zeros", "AtoAe" or "V"
+//           tol - what counts as zero and as aligned; default: the repository tolerance
+//
+// Outputs:
+//           Pres - the halfspace methods normalize every row to unit length
+//
+// See also: Polytope::constraints, Zonotope::compact
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/compact_.m
+// CORA: contSet/@polytope/private/priv_compact_V.m
+// CORA: contSet/@polytope/private/priv_copyProperties.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/polytope/private/priv.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

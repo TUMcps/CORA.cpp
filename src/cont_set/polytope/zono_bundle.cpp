@@ -5,22 +5,29 @@
 // along a, and the intersection of all of them is the polytope. R^n and unbounded sets are
 // Error::special_error. Not a batch.
 //
-// Syntax:   ZonoBundle zB = P.zono_bundle();
-// Inputs:   -
-// Outputs:  zB - the bundle with one zonotope per row
-// See also: Polytope::zonotope, ZonoBundle::ZonoBundle
+// Syntax:
+//           ZonoBundle zB = P.zono_bundle();
 //
-// CORA: contSet/@polytope/zonoBundle.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           -
+//
+// Outputs:
+//           zB - the bundle with one zonotope per row
+//
+// See also: Polytope::zonotope, ZonoBundle::ZonoBundle
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
-#include "global/gram_schmidt.h"
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@polytope/zonoBundle.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
+#include "global/gram_schmidt.h"
 
 namespace cora {
 

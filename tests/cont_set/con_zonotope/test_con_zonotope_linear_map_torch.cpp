@@ -1,18 +1,18 @@
 // test_con_zonotope_linear_map_torch - ConZonotope linear_map: gradients through torch
 //
 // The image is a product with the matrix: differentiable in the set and the matrix.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "con_zonotope_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

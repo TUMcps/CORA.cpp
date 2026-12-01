@@ -1,11 +1,12 @@
 """test_poly_zonotope - the PolyZonotope class in Python: constructors, queries and set operations.
-
-CORA authors: Niklas Kochdumper, Tobias Ladner
-Authors:       Claude Sonnet 5.5
-Written:       11-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       11-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Niklas Kochdumper, Tobias Ladner
 # CORA: contSet/@polyZonotope/polyZonotope.m
 # CORA: contSet/@zonotope/polyZonotope.m
 # CORA: contSet/@interval/polyZonotope.m
@@ -55,13 +56,13 @@ Reviewed:      ---
 # CORA: contSet/@polyZonotope/jacobian.m
 # CORA: contSet/@polyZonotope/outerApprox.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Constructor(unittest.TestCase):
     # the forms of the constructor and what they hold

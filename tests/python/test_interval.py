@@ -1,12 +1,13 @@
 """test_interval - the Interval class in Python: a box, or a matrix of intervals.
-
-CORA authors: Mark Wetzlinger, Matthias Althoff, Sebastian Mair, Tobias Ladner, Niklas Kochdumper,
-              Adrian Kulmburg, Dmitry Grebenyuk, Maximilian Perschl
-Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
-Written:       29-September-2026
-Last update:   04-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+# Written:       29-September-2026
+# Last update:   04-November-2026
+# Reviewed:      ---
+
+# CORA authors: Mark Wetzlinger, Matthias Althoff, Sebastian Mair, Tobias Ladner, Niklas Kochdumper,
+#               Adrian Kulmburg, Dmitry Grebenyuk, Maximilian Perschl
 # CORA: contSet/@interval/Inf.m
 # CORA: contSet/@interval/abs.m
 # CORA: contSet/@interval/acos.m
@@ -44,6 +45,8 @@ Reviewed:      ---
 # CORA: contSet/@interval/randPoint_.m
 # CORA: contSet/@interval/supportFunc_.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import numpy as np
@@ -60,7 +63,6 @@ import cora
 if not cora.has_torch:  # torch is installed, but this build has no torch backend
     raise unittest.SkipTest("needs a build with torch")
 
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Interval(unittest.TestCase):
     def test_bounds_center_and_rad(self):

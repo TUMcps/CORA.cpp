@@ -2,12 +2,15 @@
 //
 // The two corner products (IEEE, and 0 * Inf taken as 0), the hull's handling of equal and NaN
 // corners, the square, the meet and the widening.
-//
-// CORA.cpp only: a helper of the level-set and Taylor model code
+
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: a helper of the level-set and Taylor model code
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/scalar_interval.h"
 #include "testing.h"
@@ -17,8 +20,6 @@
 
 using cora::detail::ScalarInterval;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

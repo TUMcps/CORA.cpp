@@ -4,19 +4,26 @@
 // number. reach computes the reachable sets of every location the initial set reaches until
 // t_final, one branch per visit of a location, and checks the specifications on the way.
 //
-// Syntax:     HybridAutomaton HA("rendezvous", {loc1, loc2, loc3});
-//             HybridReachSet R = HA.reach(problem, alg::HybridStandard{...}, specs);
-// Operations: reach (reach.cpp); the constructor checks its input (hybrid_automaton.cpp)
-// See also:   cora/hybrid_dynamics/location/location.h, cora/cont_dynamics/algorithms.h
+// Syntax:
+//           HybridAutomaton HA("rendezvous", {loc1, loc2, loc3});
+//           HybridReachSet R = HA.reach(problem, alg::HybridStandard{...}, specs);
 //
-// CORA: hybridDynamics/@hybridAutomaton/hybridAutomaton.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// Operations:
+//           reach (reach.cpp); the constructor checks its input (hybrid_automaton.cpp)
+//
+// See also: cora/hybrid_dynamics/location/location.h, cora/cont_dynamics/algorithms.h
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: hybridDynamics/@hybridAutomaton/hybridAutomaton.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
@@ -27,8 +34,6 @@
 #include <optional>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,7 +1,7 @@
 # dependencies - Eigen, the virtual environment, the Python found and the compiler flags of cora_flags
 #
 # Included by CMakeLists.txt; the variables and options are its.
-#
+
 # Authors:       Claude Sonnet 5.5
 # Written:       30-September-2026
 # Last update:   ---

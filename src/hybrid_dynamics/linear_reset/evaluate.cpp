@@ -3,28 +3,35 @@
 // A zonotope maps to A X + B U + c, a zonotope bundle to the same map of each of its zonotopes;
 // the input set enters only through B. Points map one row each.
 //
-// Syntax:   Set Xplus = reset.evaluate(X, U);   Tensor xplus = reset.evaluate(x, u);
-// Inputs:   X - a zonotope or a zonotope bundle of the pre-state dimension
+// Syntax:
+//           Set Xplus = reset.evaluate(X, U);   Tensor xplus = reset.evaluate(x, u);
+//
+// Inputs:
+//           X - a zonotope or a zonotope bundle of the pre-state dimension
 //           U - a zonotope of the input, optional
 //           x - points (..., n)
 //           u - inputs (..., m) or one input (m), optional
-// Outputs:  Xplus - the image set
-//           xplus - the image points (..., n+)
-// See also: LinearReset, Transition
 //
-// CORA: hybridDynamics/@linearReset/evaluate.m
-// CORA authors: Mark Wetzlinger
+// Outputs:
+//           Xplus - the image set
+//           xplus - the image points (..., n+)
+//
+// See also: LinearReset, Transition
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: hybridDynamics/@linearReset/evaluate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/hybrid_dynamics/linear_reset/linear_reset.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

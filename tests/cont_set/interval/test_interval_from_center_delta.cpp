@@ -1,20 +1,21 @@
 // test_interval_from_center_delta - the constructors of an interval matrix
-//
-// CORA: matrixSet/@intervalMatrix/intervalMatrix.m
-// PROPERTY: matrixSet/@intervalMatrix/intervalMatrix.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: matrixSet/@intervalMatrix/intervalMatrix.m
+// PROPERTY: matrixSet/@intervalMatrix/intervalMatrix.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/interval_matrix_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

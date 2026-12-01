@@ -1,22 +1,26 @@
 """run_example - runs the open example, C++ or Python, the same way (the F5 of VS Code)
 
-Syntax:   scripts/with_env.sh python scripts/run_example.py examples/<cpp|python>/<name>.<cpp|py> [args]
+Syntax:
+          scripts/with_env.sh python scripts/run_example.py examples/<cpp|python>/<name>.<cpp|py> [args]
           (Windows: python scripts/run_example.py ..., with CORACPP_BUILD the preset's build folder)
-Runs:     a Python example after scripts/build.sh python, in this process, so that breakpoints in it work
-          under the Python debugger; a C++ one built with scripts/build.sh <name>, then run.
 
-Authors:       Claude Sonnet 5.5
-Written:       29-September-2026
-Last update:   01-October-2026
-Reviewed:      ---
+Runs:
+          a Python example after scripts/build.sh python, in this process, so that breakpoints in it work
+          under the Python debugger; a C++ one built with scripts/build.sh <name>, then run.
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       29-September-2026
+# Last update:   01-October-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import os
 import runpy
 import subprocess
 import sys
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main(argv):
     if not argv:

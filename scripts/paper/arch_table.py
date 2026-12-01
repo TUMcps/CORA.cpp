@@ -5,20 +5,32 @@ a column per tool with a report time, then CORA.cpp (CORA++ in the paper) and th
 fastest counted time of another tool) / (CORA.cpp's time). A time counts as the README's best-tool
 column does: the expected verdict, on the report's problem. The fastest counted time is bold.
 
-Syntax:   python scripts/paper/arch_table.py [--check]
-Reads:    examples/benchmarks/README.md (CORA.cpp's verdicts and times, the main tables of the
+Syntax:
+          python scripts/paper/arch_table.py [--check]
+
+Reads:
+          examples/benchmarks/README.md (CORA.cpp's verdicts and times, the main tables of the
           sections AFF, NLN and AINNCS results; never copied by hand) and
           examples/benchmarks/data/arch26_tool_times.csv (the other tools' times, with the report
           table of each and why a time does not count) and arch26_dimensions.csv (the n)
-Writes:   paper/generated/arch-comp-table.tex (sync_paper.py copies it into the paper)
-Checks:   --check renders the table and compares it with the committed file, writes nothing
-Exit code: 0 if the file is written or up to date, else 1 with what is wrong.
 
-Authors:       Claude Opus 5.5
-Written:       24-November-2026
-Last update:   ---
-Reviewed:      ---
+Writes:
+          paper/generated/arch-comp-table.tex (sync_paper.py copies it into the paper)
+
+Checks:
+          --check renders the table and compares it with the committed file, writes nothing
+
+Exit code:
+          0 if the file is written or up to date, else 1 with what is wrong.
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       24-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import csv
 import math
@@ -27,8 +39,6 @@ import statistics
 import sys
 from pathlib import Path
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])

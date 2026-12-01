@@ -3,9 +3,11 @@
 // Not for callers of the class: init_reach, post and the locations of a hybrid automaton use
 // them. The series of one step size is computed once and shared by the mappings and the input.
 //
-// Syntax:   LinParamSeries s = priv_mapping_matrix(sys, r, taylor_terms, intermediate_terms);
-// See also: lin_param_sys.h, init_reach.cpp, post.cpp
+// Syntax:
+//           LinParamSeries s = priv_mapping_matrix(sys, r, taylor_terms, intermediate_terms);
 //
+// See also: lin_param_sys.h, init_reach.cpp, post.cpp
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   ---
@@ -13,11 +15,11 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_dynamics/lin_param_sys/lin_param_sys.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

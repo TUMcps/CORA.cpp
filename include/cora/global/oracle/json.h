@@ -1,10 +1,14 @@
 // json - a minimal JSON value with parse and dump, the wire format of the CORALean oracle
 //
-// Syntax:     Json j = Json::parse(text);   std::string text = j.dump();
-// Supports:   null, booleans, strings (with \" \ \n escapes), numbers (kept as text), arrays and
-//             objects (insertion order)
-// See also:   lean/oracle.h
+// Syntax:
+//           Json j = Json::parse(text);   std::string text = j.dump();
 //
+// Supports:
+//           null, booleans, strings (with \" \ \n escapes), numbers (kept as text), arrays and
+//           objects (insertion order)
+//
+// See also: lean/oracle.h
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
@@ -12,12 +16,12 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

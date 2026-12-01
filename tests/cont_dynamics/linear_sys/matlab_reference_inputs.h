@@ -6,7 +6,7 @@
 //
 // The system is the MATLAB call `linearSys(A, B, [], C)`, the start set `zonotope(c0, G0)`, the
 // input set `zonotope(c_u, GU)`, step size 0.2, Taylor order 6 and five steps.
-//
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   06-November-2026
@@ -14,9 +14,9 @@
 
 #pragma once
 
-#include <vector>
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include <vector>
 
 namespace matlab_reference {
 

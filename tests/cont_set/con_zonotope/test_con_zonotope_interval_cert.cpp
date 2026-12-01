@@ -4,12 +4,15 @@
 // points is the empty box; any multipliers, even wrong ones, give a box that holds the set. On
 // random sets the box holds the points, is as tight as CORA's exact ranges, and is never wider
 // than the box of the zonotope (the stated properties).
-//
-// CORA.cpp only: tests interval_cert, CORALean's float replacement of the programs of interval
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: tests interval_cert, CORALean's float replacement of the programs of interval
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 #include "cora/cont_set/polytope/polytope.h"
@@ -18,8 +21,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

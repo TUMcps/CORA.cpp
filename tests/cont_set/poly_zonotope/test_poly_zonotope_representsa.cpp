@@ -4,22 +4,23 @@
 // every set is or none is; the tests that are not ported are refused.
 //
 // Bit for bit against CORALean: tests/global/oracle/test_lean_poly_zonotope_ids.cpp.
-//
-// CORA: contSet/@polyZonotope/representsa_.m
-// PROPERTY: contSet/@polyZonotope/representsa_.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/representsa_.m
+// PROPERTY: contSet/@polyZonotope/representsa_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

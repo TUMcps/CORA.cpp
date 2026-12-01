@@ -4,20 +4,24 @@ A batch lives in the object: Zonotope.stack joins four sets into one (c of shape
 shape (4, 2, 2)), and the call is the one of a single set. libtorch broadcasts the leading dimensions
 of the set and of the system, so LinearSys takes a batch of systems the same way.
 
-Syntax:   PYTHONPATH=build python examples/python/example_linear_reach_05_batch.py
-Outputs:  the shape of the result, and whether each member equals its own single run
-See also: example_linear_reach_01_5dim, example_linear_reach_06_gpu
+Syntax:
+          PYTHONPATH=build python examples/python/example_linear_reach_05_batch.py
 
-Authors:       Claude Sonnet 5.5
-Written:       29-September-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the shape of the result, and whether each member equals its own single run
+
+See also: example_linear_reach_01_5dim, example_linear_reach_06_gpu
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       29-September-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 from cora import eye, LinearSys, Tensor, Zonotope
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 # Parameters --------------------------------------------------------------------------------
 

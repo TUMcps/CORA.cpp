@@ -7,12 +7,15 @@ Gemm, MatMul, Sub, Mul, Div, Conv, BatchNormalization, AveragePool, Transpose, R
 Dropout and Identity. Then three small end-to-end runs of the C++ verify on lean (an ACAS
 Xu-sized ReLU network, 5 inputs, two hidden layers): verified, falsified and undecided; the first
 set of its bounding goes through the oracle (the C++ test test_lean_nn_verify replays more).
-
-Authors:       Claude Opus 5.5
-Written:       21-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       21-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import contextlib
 import os
 import tempfile
@@ -38,8 +41,6 @@ if not cora.has_torch:
 import cora.nn_verify
 import cora.onnx_network
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 # Skips without CORACPP_ORACLE; with CORACPP_REQUIRE_ORACLE (CI) the tests run and fail instead.
 needs_oracle = unittest.skipUnless(

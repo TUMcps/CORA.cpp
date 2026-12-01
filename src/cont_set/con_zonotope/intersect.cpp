@@ -6,29 +6,37 @@
 // [m - r, m + r] = [min a'x, b] (CORA's polytope/and_; for a constrained hyperplane a halfspace
 // that holds the set is skipped). The result keeps the new factors, as CORA's.
 //
-// Syntax:   cZres = cz.intersect(S);
-// Inputs:   S - a constrained zonotope, a zonotope, a box or a polytope of the same dimension
-// Outputs:  cZres - exact: the factors of both sets stay, each with its constraints
+// Syntax:
+//           cZres = cz.intersect(S);
+//
+// Inputs:
+//           S - a constrained zonotope, a zonotope, a box or a polytope of the same dimension
+//
+// Outputs:
+//           cZres - exact: the factors of both sets stay, each with its constraints
+//
 // See also: con_intersect, compact, Zonotope::intersect
+//
 // References:
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
-//
-// CORA: contSet/@conZonotope/and_.m
-// CORA: contSet/@polytope/and_.m
-// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper, Viktor Kotsev, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
+
+// CORA authors: Dmitry Grebenyuk, Niklas Kochdumper, Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@conZonotope/and_.m
+// CORA: contSet/@polytope/and_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/tensor/tolerance.h"
 #include "global/blocks.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

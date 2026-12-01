@@ -1,19 +1,20 @@
 // test_zono_bundle_reduce - ZonoBundle::reduce: every member with fewer generators
-//
-// CORA: contSet/@zonoBundle/reduce.m
-// PROPERTY: contSet/@zonoBundle/reduce.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/reduce.m
+// PROPERTY: contSet/@zonoBundle/reduce.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "zono_bundle_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

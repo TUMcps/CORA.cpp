@@ -4,27 +4,35 @@
 // diagonal term is exact; the lower end of a diagonal square is 0 unless the interval is on one
 // side of 0.
 //
-// Syntax:   Interval S = A.exact_square();
-// Inputs:   -   (A is square)
-// Outputs:  S - entry (i, j) is the hull of the values of (M * M)(i, j) over the matrices M of A
+// Syntax:
+//           Interval S = A.exact_square();
+//
+// Inputs:
+//           -   (A is square)
+//
+// Outputs:
+//           S - entry (i, j) is the hull of the values of (M * M)(i, j) over the matrices M of A
+//
 // See also: dependent_terms, matmul
+//
 // References:
 //    [1] O. Kosheleva, V. Kreinovich, G. Mayer, H. T. Nguyen. "Computing the cube of an interval
 //        matrix is NP-hard", Proc. ACM Symposium on Applied Computing, 2005, pp. 1449-1453.
-//
-// CORA: matrixSet/@intervalMatrix/exactSquare.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@intervalMatrix/exactSquare.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/private/priv_square_terms.h"
 #include "cont_set/interval/private/priv_times.h"
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

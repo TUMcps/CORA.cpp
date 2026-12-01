@@ -1,19 +1,29 @@
 """check_oracle_pin - fails when the CORALean oracle pinned in scripts/coralean.cmake is not the newest
 
-Syntax:   python scripts/ci/check_oracle_pin.py
-Checks:   the tag CORALEAN_VERSION of scripts/coralean.cmake against the tags `oracle-*` that CORALean
+Syntax:
+          python scripts/ci/check_oracle_pin.py
+
+Checks:
+          the tag CORALEAN_VERSION of scripts/coralean.cmake against the tags `oracle-*` that CORALean
           publishes on its public mirror (git ls-remote); the newest is the one whose commit is the
           latest (the date in the tag name orders days, the commit date orders tags of one day).
-Reads:    CORACPP_CORALEAN_REPO (default https://github.com/TUMcps/CORALean), GITHUB_TOKEN (optional,
-          for the rate limit of the API that gives the commit dates)
-Exit code: 0 if the pin is the newest, 1 with the newer tag (the nightly then opens its issue), 2 if the
-          pin or the tags cannot be read.
 
-Authors:       Claude Sonnet 5.5
-Written:       10-November-2026
-Last update:   ---
-Reviewed:      ---
+Reads:
+          CORACPP_CORALEAN_REPO (default https://github.com/TUMcps/CORALean), GITHUB_TOKEN (optional,
+          for the rate limit of the API that gives the commit dates)
+
+Exit code:
+          0 if the pin is the newest, 1 with the newer tag (the nightly then opens its issue), 2 if the
+          pin or the tags cannot be read.
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       10-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import json
 import os
 import re
@@ -22,8 +32,6 @@ import sys
 import urllib.request
 from pathlib import Path
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main():
     # the pin, the published tags, and the tags that are later than the pin

@@ -2,12 +2,15 @@
 //
 // The indices of the cells that no other cell contains: a smaller copy of a cell inside it is
 // dropped, a far cell stays.
-//
-// ORACLE: contSet/@zonotope/filterOut.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ORACLE: contSet/@zonotope/filterOut.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
@@ -15,8 +18,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

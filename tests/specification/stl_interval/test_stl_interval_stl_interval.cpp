@@ -1,13 +1,16 @@
 // test_stl_interval_stl_interval - the constructor forms and normalizations
-//
-// CORA: specification/@stlInterval/stlInterval.m
-// CORA: specification/@stlInterval/dim.m
-// CORA: specification/@stlInterval/isemptyobject.m
-// CORA authors: Florian Lercher
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Florian Lercher
+// CORA: specification/@stlInterval/stlInterval.m
+// CORA: specification/@stlInterval/dim.m
+// CORA: specification/@stlInterval/isemptyobject.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/settings.h"
 #include "cora/specification/stl_interval.h"
@@ -16,8 +19,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

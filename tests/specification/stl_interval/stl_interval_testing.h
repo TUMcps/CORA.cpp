@@ -1,12 +1,15 @@
 // stl_interval_testing - what the tests of the STL intervals share
-//
-// CORA.cpp only: test helpers
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: test helpers
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/specification/stl_interval.h"
@@ -14,8 +17,6 @@
 #include <cmath>
 #include <limits>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace stl_test {
 

@@ -1,16 +1,22 @@
 // priv_stacking - the helpers of the matrix zonotope that reshape and join matrices
 //
-// Syntax:   Tensor v = priv_stack_columns(T);   Tensor G = priv_stack_generators(Gs);
+// Syntax:
+//           Tensor v = priv_stack_columns(T);   Tensor G = priv_stack_generators(Gs);
 //           Tensor J = priv_join(A, B);   Tensor Z = priv_no_generators(C);
-// Inputs:   T - matrices (..., n, m)
+//
+// Inputs:
+//           T - matrices (..., n, m)
 //           Gs - generators (..., h, n, m)
 //           A, B - generators to join;
 //           C - the matrix whose shape and backend the result takes
-// Outputs:  v - the matrices as columns (..., n m, 1), entry (i, j) at j n + i (MATLAB's T(:));
+//
+// Outputs:
+//           v - the matrices as columns (..., n m, 1), entry (i, j) at j n + i (MATLAB's T(:));
 //           G - the generators as columns (..., n m, h);  J - A and B along the generator axis;
 //           Z - the empty list of generators (..., 0, n, m)
-// See also: stacked, contains, zonotope.h
 //
+// See also: stacked, contains, zonotope.h
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
@@ -18,9 +24,9 @@
 
 #pragma once
 
-#include "cora/global/tensor/tensor.h"
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/tensor/tensor.h"
 
 namespace cora {
 

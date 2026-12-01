@@ -2,22 +2,30 @@
 //
 // Exact: for a bundle every pair of members, this bundle's the outer index; else member by member.
 //
-// Syntax:   ZonoBundle R = bundle.cart_prod(S);   ZonoBundle R = ZonoBundle::cart_prod(p, bundle);
-// Inputs:   S - a bundle, a zonotope, a nonempty box or a point (n2); the point is first in the
-// static form Outputs:  R - the bundle of the products (Zonotope::cart_prod) See also:
-// Zonotope::cart_prod, intersect
+// Syntax:
+//           ZonoBundle R = bundle.cart_prod(S);   ZonoBundle R = ZonoBundle::cart_prod(p, bundle);
 //
-// CORA: contSet/@zonoBundle/cartProd_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           S - a bundle, a zonotope, a nonempty box or a point (n2); the point is first in the
+//             static form
+//
+// Outputs:
+//           R - the bundle of the products (Zonotope::cart_prod)
+//
+// See also: Zonotope::cart_prod, intersect
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zono_bundle/private/priv.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonoBundle/cartProd_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zono_bundle/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

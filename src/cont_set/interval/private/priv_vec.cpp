@@ -1,16 +1,17 @@
 // priv_vec - the bounds of an interval matrix stacked column by column into one box
 //
 // See also: priv_vec.h
-//
-// CORA.cpp only: a helper of the interval matrix.
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/interval/private/priv_vec.h"
+// CORA.cpp only: a helper of the interval matrix.
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/interval/private/priv_vec.h"
 
 namespace cora {
 

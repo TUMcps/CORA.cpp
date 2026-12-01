@@ -5,25 +5,26 @@
 // moments, the bias correction in the step size, amsgrad), each with the weight decay lambda w
 // added to the gradient; clip_grad_norm scales the joint norm of the gradients to the threshold,
 // and does nothing below it.
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       30-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Lukas Koller
 // PROPERTY: nn/optim/nnOptimizer.m:step
 // CORA: nn/optim/nnOptimizer.m:step
 // CORA: nn/optim/nnOptimizer.m:deleteGrad
 // CORA: nn/optim/nnSGDOptimizer.m:nnSGDOptimizer
 // CORA: nn/optim/nnAdamOptimizer.m:nnAdamOptimizer
-// CORA authors: Lukas Koller
-// Authors:       Claude Sonnet 5.5
-// Written:       30-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/train/optimizer.h"
 #include "train_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

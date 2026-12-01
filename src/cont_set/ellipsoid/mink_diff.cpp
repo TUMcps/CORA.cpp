@@ -5,28 +5,36 @@
 // matrices a point. The general case runs over directions of the equal-area partition, which
 // CORA.cpp lacks: Error::not_supported. An empty S2 gives the whole space.
 //
-// Syntax:   Eres = E.mink_diff(v);   Eres = E.mink_diff(S2);   S = E.mink_diff(S2);
-// Inputs:   v - vector (..., n)
+// Syntax:
+//           Eres = E.mink_diff(v);   Eres = E.mink_diff(S2);   S = E.mink_diff(S2);
+//
+// Inputs:
+//           v - vector (..., n)
 //           S2 - ellipsoid
-// Outputs:  Eres - {x | x + S2 in E}
+//
+// Outputs:
+//           Eres - {x | x + S2 in E}
+//
 // See also: plus, is_bigger
+//
 // References:
 //    [1] A. A. Kurzhanskiy, P. Varaiya. "Ellipsoidal toolbox (ET)", CDC 2006, pp. 1498-1503.
-//
-// CORA: contSet/@ellipsoid/minkDiff.m
-// CORA authors: Victor Gassmann
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/minkDiff.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "cora/cont_set/fullspace/fullspace.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -1,27 +1,34 @@
 // contains - point containment in a box, as CORA's interval.contains
 //
-// Syntax:   res = I.contains(p);   res = I.contains(p, tol);   res = I.contains(p, method, tol);
-// Inputs:   p - point (..., n), or a matrix (..., r, c) of an interval matrix
+// Syntax:
+//           res = I.contains(p);   res = I.contains(p, tol);   res = I.contains(p, method, tol);
+//
+// Inputs:
+//           p - point (..., n), or a matrix (..., r, c) of an interval matrix
 //           method - 'exact' or 'approx' (CORA's; a box answers both exactly)
 //           tol - how far p may lie outside, per coordinate; default: the repository tolerance
-// Outputs:  res - true if inf - tol <= p <= sup + tol, false for an empty member (a mask)
-// See also: Specification::check
 //
-// CORA: contSet/@interval/contains_.m
-// CORA: matrixSet/@intervalMatrix/contains.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
+// Outputs:
+//           res - true if inf - tol <= p <= sup + tol, false for an empty member (a mask)
+//
+// See also: Specification::check
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
+// CORA: contSet/@interval/contains_.m
+// CORA: matrixSet/@intervalMatrix/contains.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/interval/private/priv_broadcastable.h"
 #include "cont_set/interval/private/priv_present.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

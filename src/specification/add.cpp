@@ -1,20 +1,27 @@
 // add - the specifications of two lists in one, as CORA's add
 //
-// Syntax:   all = add(specs1, specs2);
-// Inputs:   specs1, specs2 - lists of specifications
-// Outputs:  all - the specifications of both, in order
-// See also: is_empty, inverse
+// Syntax:
+//           all = add(specs1, specs2);
 //
-// CORA: specification/@specification/add.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           specs1, specs2 - lists of specifications
+//
+// Outputs:
+//           all - the specifications of both, in order
+//
+// See also: is_empty, inverse
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/specification/specification.h"
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: specification/@specification/add.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/specification.h"
 
 namespace cora {
 

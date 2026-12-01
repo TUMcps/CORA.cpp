@@ -2,12 +2,15 @@
 //
 // On points, their lines and boxes on random ranges (narrow: the tangent, wide: slope 0), the
 // sensitivity, and in verify (the zonotope, alpha-CROWN, the gradient heuristics).
-//
-// CORA.cpp only: the sin and cos activations (no CORA layer)
+
 // Authors:       Claude Opus 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: the sin and cos activations (no CORA layer)
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "nn/neural_network/private/priv_layers.h"
@@ -19,8 +22,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

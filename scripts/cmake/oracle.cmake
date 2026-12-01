@@ -2,7 +2,7 @@
 #
 # Included by CMakeLists.txt. CORACPP_ORACLE is OFF, DOWNLOAD (the release pinned in
 # scripts/coralean.cmake) or a command that starts the oracle; the tests skip what needs it when OFF.
-#
+
 # Authors:       Claude Sonnet 5.5
 # Written:       30-September-2026
 # Last update:   ---

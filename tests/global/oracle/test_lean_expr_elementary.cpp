@@ -4,7 +4,12 @@
 // range is the box operation of the interval, so the bounds agree bit for bit with the oracle's
 // at dtype nearest. atanh stays out as in test_lean_interval_elementary (the oracle keeps the
 // bracket of the unchecked roundings there).
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       24-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
 // ORACLE: contSet/@interval/log.m
 // ORACLE: contSet/@interval/asin.m
 // ORACLE: contSet/@interval/acos.m
@@ -14,10 +19,8 @@
 // ORACLE: contSet/@interval/tanh.m
 // ORACLE: contSet/@interval/asinh.m
 // ORACLE: contSet/@interval/acosh.m
-// Authors:       Claude Sonnet 5.5
-// Written:       24-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/expr.h"
@@ -29,8 +32,6 @@
 #include <vector>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

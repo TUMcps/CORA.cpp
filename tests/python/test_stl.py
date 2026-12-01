@@ -1,11 +1,12 @@
 """test_stl - signal temporal logic formulas and expressions in Python.
-
-CORA authors: Florian Lercher
-Authors:       Claude Sonnet 5.5
-Written:       24-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       24-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Florian Lercher
 # CORA: specification/@stl/stl.m
 # CORA: specification/@stl/and.m
 # CORA: specification/@stl/or.m
@@ -43,13 +44,13 @@ Reviewed:      ---
 # CORA: specification/@stl/modelCheckTrace.m
 # CORA: specification/@stl/robustness.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 W = cora.StlInterval(0, 2)
 

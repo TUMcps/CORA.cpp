@@ -9,25 +9,35 @@
 // yet. A box with an end below its other end is an empty cut: CORALean assumes none, and the part
 // is dropped.
 //
-// Syntax:   std::optional<Set> S = priv_guard_intersect_zono_girard(R, guard, B);
-// Inputs:   R - the sets that cross the guard
+// Syntax:
+//           std::optional<Set> S = priv_guard_intersect_zono_girard(R, guard, B);
+//
+// Inputs:
+//           R - the sets that cross the guard
 //           guard - a hyperplane n'x = gamma with inequalities
 //           B - the bases (n, n)
 //           dense - a generator per axis in every box, as CORALean's Interval.zonotope
-// Outputs:  S - the enclosure (a zonotope, or a bundle for several bases); none if empty
+//
+// Outputs:
+//           S - the enclosure (a zonotope, or a bundle for several bases); none if empty
+//
 // See also: priv_guard_intersect, priv_calc_basis
+//
 // References:
 //    [1] A. Girard, C. Le Guernic. "Zonotope/hyperplane intersection for hybrid systems
 //        reachability analysis", HSCC 2008.
 //    [2] M. Althoff, B. H. Krogh. "Zonotope bundles for the efficient computation of reachable
 //        sets", CDC 2011.
-//
-// CORA: hybridDynamics/@location/guardIntersect_zonoGirard.m
-// CORA authors: Stefan Liu, Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       09-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Stefan Liu, Niklas Kochdumper
+// CORA: hybridDynamics/@location/guardIntersect_zonoGirard.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/global/tensor/tolerance.h"
@@ -35,8 +45,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

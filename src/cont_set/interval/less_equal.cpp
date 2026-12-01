@@ -2,22 +2,29 @@
 //
 // For a batch, true if all members do.
 //
-// Syntax:   bool b = I.less_equal(I2);   bool b = I <= I2;
-// Inputs:   I2 - interval of the dimension of I
-// Outputs:  b - true if inf2 <= inf and sup <= sup2 in every coordinate (I is a subset of I2)
-// See also: less, isequal, contains
+// Syntax:
+//           bool b = I.less_equal(I2);   bool b = I <= I2;
 //
-// CORA: contSet/@interval/le.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           I2 - interval of the dimension of I
+//
+// Outputs:
+//           b - true if inf2 <= inf and sup <= sup2 in every coordinate (I is a subset of I2)
+//
+// See also: less, isequal, contains
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/le.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
+#include "global/format.h"
 
 namespace cora {
 

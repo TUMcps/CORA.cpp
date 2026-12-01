@@ -5,25 +5,32 @@
 // M1 R_init + M2 R_init + Rtrans, with the curvature F R_init and the input; the set at the end
 // is the image plus the input.
 //
-// Syntax:   LinParamStep R = sys.init_reach(R_init, U, u_trans, alg);
-// Inputs:   R_init - the initial set (n)
+// Syntax:
+//           LinParamStep R = sys.init_reach(R_init, U, u_trans, alg);
+//
+// Inputs:
+//           R_init - the initial set (n)
 //           U - the input set (m) without its center (reach removes it)
 //           u_trans - the constant input (m)
 //           alg - alg::LinParamStandard
-// Outputs:  R - the sets of the first step and the mappings
-// See also: post, reach
 //
-// CORA: contDynamics/@linParamSys/initReach.m
-// CORA authors: Matthias Althoff
+// Outputs:
+//           R - the sets of the first step and the mappings
+//
+// See also: post, reach
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/lin_param_sys/private/priv.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff
+// CORA: contDynamics/@linParamSys/initReach.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/lin_param_sys/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

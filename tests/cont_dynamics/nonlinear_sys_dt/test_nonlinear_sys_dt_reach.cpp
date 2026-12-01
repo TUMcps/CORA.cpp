@@ -4,7 +4,13 @@
 // system with a nonlinear output equation, the sampled trajectories of every tensor order lie in
 // the sets. The pinned oracle serves no nonlinearSysDT operation (docs/oracle-requests.md), so
 // there is no oracle comparison yet.
-//
+
+// Authors:       Claude Sonnet 5.5
+// Written:       24-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper
 // CORA: contDynamics/@nonlinearSysDT/reach.m
 // CORA: contDynamics/@nonlinearSysDT/post.m
 // CORA: contDynamics/@nonlinearSysDT/linReach.m
@@ -16,11 +22,8 @@
 // PROPERTY: contDynamics/@nonlinearSysDT/reach.m
 // PROPERTY: contDynamics/@nonlinearSysDT/linReach.m
 // PROPERTY: contDynamics/@contDynamics/outputSet.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
-// Authors:       Claude Sonnet 5.5
-// Written:       24-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "testing.h"
@@ -29,8 +32,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

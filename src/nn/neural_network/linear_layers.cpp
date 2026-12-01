@@ -1,13 +1,26 @@
 // linear_layers - CORA's linear layers as the layers of a NeuralNetwork
 //
-// Syntax:   linear_layers() - the factories of Layer, e.g.
+// Syntax:
+//           linear_layers() - the factories of Layer, e.g.
 //           Layer L = NeuralNetwork::Layer::batch_norm(scale, offset, mean, var, {C, H, W});
-// Inputs:   scale, offset, mean, var - one entry or one per channel
-//           input - (channels, height, width) of the input in C order
-// Outputs:  L - the affine layer (a gather with factors, or a convolution)
-// See also: cora/nn/neural_network/neural_network.h, conv2d.cpp
-// References: none (CORA's layers of a network, no paper's algorithm)
 //
+// Inputs:
+//           scale, offset, mean, var - one entry or one per channel
+//           input - (channels, height, width) of the input in C order
+//
+// Outputs:
+//           L - the affine layer (a gather with factors, or a convolution)
+//
+// See also: cora/nn/neural_network/neural_network.h, conv2d.cpp
+//
+// References: none (CORA's layers of a network, no paper's algorithm)
+
+// Authors:       Claude Sonnet 5.5
+// Written:       23-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
 // CORA: nn/layers/nnLayer.m
 // CORA: nn/layers/linear/nnLinearLayer.m
 // CORA: nn/layers/linear/nnIdentityLayer.m
@@ -17,19 +30,14 @@
 // CORA: nn/layers/linear/nnLipConstrLinearLayer.m
 // CORA: nn/@neuralNetwork/getNumNeurons.m
 // CORA: nn/@neuralNetwork/getNumParams.m
-// CORA authors: Tobias Ladner, Lukas Koller
-// Authors:       Claude Sonnet 5.5
-// Written:       23-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "global/format.h"
 
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

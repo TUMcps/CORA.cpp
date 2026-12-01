@@ -2,26 +2,34 @@
 //
 // Else (-Inf, Inf); nothing rounds outward.
 //
-// Syntax:   Interval R = I.tan();
-// Inputs:   -
-// Outputs:  R - [tan(inf), tan(sup)] where the entry is narrower than pi and has no pole
+// Syntax:
+//           Interval R = I.tan();
+//
+// Inputs:
+//           -
+//
+// Outputs:
+//           R - [tan(inf), tan(sup)] where the entry is narrower than pi and has no pole
+//
 // See also: tanh, sin
+//
 // References:
 //    [1] M. Althoff, D. Grebenyuk. "Implementation of interval arithmetic in CORA 2016", ARCH16.
-//
-// CORA: contSet/@interval/tan.m
-// CORA authors: Daniel Althoff, Dmitry Grebenyuk, Matthias Althoff, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Daniel Althoff, Dmitry Grebenyuk, Matthias Althoff, Mark Wetzlinger
+// CORA: contSet/@interval/tan.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 
 #include <limits>
 #include <numbers>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

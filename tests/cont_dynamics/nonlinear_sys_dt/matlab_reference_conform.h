@@ -7,7 +7,7 @@
 // zonotope([0 I]), U = zonotope([0 1]) with 'gen' and 'half'; 6 single time points with one-hot
 // labels and conform with task 'class'; 10 single time points (two moved far off) and conform
 // ('half') with numOutlier 2 by 'search', 'searchG' and 'RMSE'.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
@@ -15,9 +15,9 @@
 
 #pragma once
 
-#include <vector>
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include <vector>
 
 namespace matlab_reference_conform {
 

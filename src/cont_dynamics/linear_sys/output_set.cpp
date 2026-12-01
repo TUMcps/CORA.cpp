@@ -1,20 +1,27 @@
 // output_set - the output sets y = C x of reachable sets, as CORA's outputSet
 //
-// Syntax:   ReachSet Y = sys.output_set(R);
-// Inputs:   R - reachable sets in the state space
-// Outputs:  Y - the same sets mapped by C (R itself if the system has no C)
-// See also: reach, priv_outputSet_canonicalForm in CORA
+// Syntax:
+//           ReachSet Y = sys.output_set(R);
 //
-// CORA: contDynamics/@linearSys/outputSet.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           R - reachable sets in the state space
+//
+// Outputs:
+//           Y - the same sets mapped by C (R itself if the system has no C)
+//
+// See also: reach, priv_outputSet_canonicalForm in CORA
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/outputSet.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/linear_sys/linear_sys.h"
 
 namespace cora {
 

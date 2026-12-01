@@ -1,18 +1,18 @@
 // test_polytope_project_high_dim_torch - Polytope project_high_dim: gradients through torch
 //
 // The rows are placed at the new positions and the vertices padded with zeros: differentiable.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       07-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "polytope_gradients.h"
 
 using namespace cora;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

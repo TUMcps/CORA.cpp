@@ -4,25 +4,33 @@
 // V', with singular values and entries of U' p below 1e-10 set to zero, so that a direction
 // outside the range of Q has norm Inf.
 //
-// Syntax:   Tensor res = E.ellipsoid_norm(p);
-// Inputs:   p - vectors (..., n), the batch of E broadcast
-// Outputs:  res - sqrt(|p' Q^+ p|) (...)
+// Syntax:
+//           Tensor res = E.ellipsoid_norm(p);
+//
+// Inputs:
+//           p - vectors (..., n), the batch of E broadcast
+//
+// Outputs:
+//           res - sqrt(|p' Q^+ p|) (...)
+//
 // See also: generators, contains
+//
 // References:
 //    [1] A. Kulmburg, M. Althoff. "On the co-NP-completeness of the zonotope containment problem",
 //        European Journal of Control, 2021.
-//
-// CORA: contSet/@ellipsoid/ellipsoidNorm.m
-// CORA authors: Adrian Kulmburg
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/ellipsoid/private/priv.h"
-#include "global/format.h"
+// CORA authors: Adrian Kulmburg
+// CORA: contSet/@ellipsoid/ellipsoidNorm.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/ellipsoid/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

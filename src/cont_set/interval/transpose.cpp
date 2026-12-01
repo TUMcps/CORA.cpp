@@ -1,20 +1,27 @@
 // transpose - the transpose of an interval matrix, as CORA's interval.transpose
 //
-// Syntax:   Interval R = I.transpose();
-// Inputs:   -
-// Outputs:  R - the bounds transposed; nothing rounds
-// See also: ctranspose, Tensor::matrix_transpose
+// Syntax:
+//           Interval R = I.transpose();
 //
-// CORA: contSet/@interval/transpose.m
-// CORA authors: Dmitry Grebenyuk
+// Inputs:
+//           -
+//
+// Outputs:
+//           R - the bounds transposed; nothing rounds
+//
+// See also: ctranspose, Tensor::matrix_transpose
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/interval/interval.h"
+// CORA authors: Dmitry Grebenyuk
+// CORA: contSet/@interval/transpose.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
 
 namespace cora {
 

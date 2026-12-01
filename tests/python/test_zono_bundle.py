@@ -1,11 +1,12 @@
 """test_zono_bundle - the ZonoBundle class in Python: constructor, queries and set operations.
-
-CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg, Tobias Ladner
-Authors:       Claude Sonnet 5.5
-Written:       04-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       04-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg, Tobias Ladner
 # CORA: contSet/@zonoBundle/and_.m
 # CORA: contSet/@zonoBundle/cartProd_.m
 # CORA: contSet/@zonoBundle/center.m
@@ -23,13 +24,13 @@ Reviewed:      ---
 # CORA: contSet/@zonoBundle/lift_.m
 # CORA: contSet/@zonoBundle/zonoBundle.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class ZonoBundle(unittest.TestCase):
     def setUp(self):

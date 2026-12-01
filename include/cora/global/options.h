@@ -4,24 +4,27 @@
 // Its static fields() lists every member once, by name, so the Python bindings build the
 // struct from keyword arguments, and an unknown keyword is refused with the closest name.
 //
-// Syntax:   static constexpr auto fields() { return std::make_tuple(field("time_step",
-// &S::time_step)); }
+// Syntax:
+//           static constexpr auto fields() { return std::make_tuple(field("time_step",
+//             &S::time_step)); }
 //           std::string hint = did_you_mean("time_stp", {"time_step", "t_final"});
-// See also: cont_dynamics/cont_dynamics.h, cont_dynamics/linear_sys/linear_sys.h
 //
-// CORA.cpp only: MATLAB CORA checks its structs at run time against a table (validateOptions).
+// See also: cont_dynamics/cont_dynamics.h, cont_dynamics/linear_sys/linear_sys.h
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: MATLAB CORA checks its structs at run time against a table (validateOptions).
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include <string>
 #include <tuple>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

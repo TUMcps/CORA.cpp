@@ -1,12 +1,15 @@
 // test_con_zonotope_enclose - ConZonotope::enclose: a set that encloses a set and its image
-//
-// CORA: contSet/@conZonotope/enclose.m
-// PROPERTY: contSet/@conZonotope/enclose.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/enclose.m
+// PROPERTY: contSet/@conZonotope/enclose.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 
@@ -15,8 +18,6 @@ using test::check;
 using test::close;
 using test::column;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

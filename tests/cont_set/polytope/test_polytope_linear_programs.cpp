@@ -4,12 +4,15 @@
 // of a cost, the maximum and its point, the bounds of the coordinates and the Chebyshev center.
 // On random constrained zonotopes the programs of the factor polytope give the same bits as the
 // linear program with the box as bounds (the stated property: the box stays bounds).
-//
-// CORA.cpp only: tests LinearPrograms, the programs CORA's conZonotope hands to CORAlinprog
+
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: tests LinearPrograms, the programs CORA's conZonotope hands to CORAlinprog
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/global/linprog.h"
@@ -21,8 +24,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

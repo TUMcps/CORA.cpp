@@ -3,21 +3,22 @@
 // x' = -x + y, 0 = y - x/2 - u: A_lin = A - C F^-1 D = -1/2, B_lin = B - C F^-1 E = 1, and the
 // expansion point is half a step along the flow with y consistent. For x' = y, 0 = y - x^2 about
 // x = 2: A_lin = 0 - 1 * (-4) = 4 and f0 = f - C F^-1 g = y - g = x^2 at the consistent point.
-//
-// CORA: contDynamics/@nonlinDASys/private/priv_linearize.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@nonlinDASys/private/priv_linearize.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -3,20 +3,23 @@
 // The sets build frames from it: the zonotope simplex, the bundle of a constrained zonotope or a
 // polytope, the polytope volume and the flow basis of a location.
 //
-// Syntax:   std::vector<std::vector<double>> Q = gram_schmidt(a);
-// See also: global/blocks.h
+// Syntax:
+//           std::vector<std::vector<double>> Q = gram_schmidt(a);
 //
-// CORA.cpp only: the declaration of gram_schmidt (gram_schmidt.cpp tags CORA's gramSchmidt)
+// See also: global/blocks.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: the declaration of gram_schmidt (gram_schmidt.cpp tags CORA's gramSchmidt)
+
 #pragma once
 
-#include <vector>
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include <vector>
 
 namespace cora {
 

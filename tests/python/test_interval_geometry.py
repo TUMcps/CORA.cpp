@@ -1,11 +1,12 @@
 """test_interval_geometry - rad, radius, partition, project_high_dim, reduce and representsa in Python.
-
-CORA authors: Matthias Althoff, Tobias Ladner, Mark Wetzlinger
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-Written:       03-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+# Written:       03-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Tobias Ladner, Mark Wetzlinger
 # CORA: contSet/@interval/partition.m
 # CORA: contSet/@interval/projectHighDim_.m
 # CORA: contSet/@interval/rad.m
@@ -16,13 +17,13 @@ Reviewed:      ---
 # CORA: contSet/@contSet/representsa.m
 # CORA: contSet/@contSet/representsa_emptyObject.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Geometry(unittest.TestCase):
     def setUp(self):

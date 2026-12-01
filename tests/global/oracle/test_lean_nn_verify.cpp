@@ -1,8 +1,5 @@
 // test_lean_nn_verify - the sets of CORA's verify (the bounding "conzonotope") against CORALean
 //
-// ORACLE: nn/@neuralNetwork/evaluateZonotopeBatch_.m
-// ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluateZonotopeBatch.m
-//
 // The batched zonotope of verify with a slot for every error (a point center) is, member by member,
 // the oracle's neuralNetwork.evaluate at poly_method "singh" (ReLU, sigmoid, tanh), the bias boxes
 // of its linear layers dropped. Then a whole verify
@@ -10,11 +7,16 @@
 // output zonotope and the factor system of Prop. 2) through the oracle. Not served (docs/oracle-
 // requests.md): the slots with an interval center, the clamps, the "bounds" line of sigmoid and
 // tanh, the zonotack candidates, the constraints of Prop. 2 and verify itself.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: nn/@neuralNetwork/evaluateZonotopeBatch_.m
+// ORACLE: nn/layers/nonlinear/@nnActivationLayer/evaluateZonotopeBatch.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/oracle/con_zonotope.h"
@@ -28,8 +30,6 @@
 using namespace cora;
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

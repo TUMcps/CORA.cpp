@@ -6,15 +6,19 @@
 // of the original scripts, with the number of branches on stderr. The helpers write the models'
 // matrices row by row, as the .m files do.
 //
-// Syntax:     cora::bench::run_hybrid(instance);
-// See also:   benchmark_hybrid_reach_arch23_rendezvous.cpp, hybrid_automaton.h
+// Syntax:
+//           cora::bench::run_hybrid(instance);
 //
+// See also: benchmark_hybrid_reach_arch23_rendezvous.cpp, hybrid_automaton.h
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_run.h"
 #include "cora/cora.h"
@@ -25,8 +29,6 @@
 #include <iostream>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::bench {
 

@@ -1,14 +1,17 @@
 // test_cont_set_project_on_hyperplane - ContSet::project_on_hyperplane: the orthogonal projection
 //
 // onto {x | c'x = d}
-//
-// CORA: contSet/@contSet/projectOnHyperplane.m
-// PROPERTY: contSet/@contSet/projectOnHyperplane.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@contSet/projectOnHyperplane.m
+// PROPERTY: contSet/@contSet/projectOnHyperplane.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/set.h"
@@ -21,8 +24,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

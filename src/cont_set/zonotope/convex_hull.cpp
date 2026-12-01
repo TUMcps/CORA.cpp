@@ -1,22 +1,29 @@
 // convex_hull - a zonotope that encloses the convex hull of a zonotope and another set
 //
-// Syntax:   Zres = Z.convex_hull(Z2);   Zres = Z.convex_hull(I);   Zres = Z.convex_hull(p);
-// Inputs:   Z2, I, p - a zonotope, a box or a point (n) of the dimension of Z
-// Outputs:  Zres - Z.enclose(zonotope(S)): an outer enclosure, coarser than the hull
-// See also: enclose, linear_combination
+// Syntax:
+//           Zres = Z.convex_hull(Z2);   Zres = Z.convex_hull(I);   Zres = Z.convex_hull(p);
 //
-// CORA: contSet/@zonotope/convHull_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           Z2, I, p - a zonotope, a box or a point (n) of the dimension of Z
+//
+// Outputs:
+//           Zres - Z.enclose(zonotope(S)): an outer enclosure, coarser than the hull
+//
+// See also: enclose, linear_combination
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@zonotope/convHull_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

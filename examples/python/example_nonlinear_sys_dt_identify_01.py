@@ -5,23 +5,28 @@ fits x+ = Theta phi(x) with the trigonometric templates by "dmd", "opt", "sparse
 "nested", and x' = Theta phi(x) of the oscillator with templates written in Python. The figure
 compares a run of the "opt" fit of the oscillator with the data. --long uses more runs.
 
-Syntax:   PYTHONPATH=build python examples/python/example_nonlinear_sys_dt_identify_01.py [--long] [--save FILE]
-Outputs:  the one-step errors of the fits and their times, the error of the runs, the figure
-See also: example_linear_arx_01, example_nonlinear_arx_01
+Syntax:
+          PYTHONPATH=build python examples/python/example_nonlinear_sys_dt_identify_01.py [--long] [--save FILE]
 
-Authors:       Claude Opus 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the one-step errors of the fits and their times, the error of the runs, the figure
+
+See also: example_linear_arx_01, example_nonlinear_arx_01
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import time
 
 from cora import NonlinearSys, NonlinearSysDT, Trajectory
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--long", action="store_true", help="more runs")

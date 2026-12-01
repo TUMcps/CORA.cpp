@@ -5,23 +5,30 @@
 // polytopes would be the image, which a polygon cannot hold, so it is refused. times (diag(v)
 // pgon) is ContSet's, through this map: CORALean's Polygon.times.
 //
-// Syntax:   Set R = pgon.linear_map(M);   Set R = M * pgon;
-// Inputs:   M - the matrix (2, 2)
-// Outputs:  R - the polygon M pgon
-// See also: times, Polytope::linear_map
+// Syntax:
+//           Set R = pgon.linear_map(M);   Set R = M * pgon;
 //
-// CORA: contSet/@polygon/mtimes.m
-// CORA: contSet/@polygon/times.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           M - the matrix (2, 2)
+//
+// Outputs:
+//           R - the polygon M pgon
+//
+// See also: times, Polytope::linear_map
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polygon/private/priv.h"
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polygon/mtimes.m
+// CORA: contSet/@polygon/times.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polygon/private/priv.h"
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

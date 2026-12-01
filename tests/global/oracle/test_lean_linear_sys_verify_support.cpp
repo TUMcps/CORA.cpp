@@ -11,13 +11,16 @@
 // beam, and with inputs: a constant and a varying force, each alone, two inputs through a dense B
 // with a band of an output (falsified in the third pass), a forced beam. HEAT01 and the ARCH
 // beams are left out: the oracle takes over half an hour for HEAT01's 125 states.
-//
-// ORACLE: contDynamics/@linearSys/verify.m
-// ORACLE: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
+
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ORACLE: contDynamics/@linearSys/verify.m
+// ORACLE: contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_verify_correction.h"
 #include "cont_dynamics/linear_sys/private/priv_verify_energy.h"
@@ -34,8 +37,6 @@
 #include <vector>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

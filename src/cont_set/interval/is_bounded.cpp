@@ -2,22 +2,29 @@
 //
 // NaN is not infinite. For a batch, true if every member is bounded.
 //
-// Syntax:   bool b = I.is_bounded();
-// Inputs:   -
-// Outputs:  b - true for an empty interval, else true if no bound is +-Inf
-// See also: unbounded
+// Syntax:
+//           bool b = I.is_bounded();
 //
-// CORA: contSet/@interval/isBounded.m
-// CORA authors: Mark Wetzlinger, Tobias Ladner
+// Inputs:
+//           -
+//
+// Outputs:
+//           b - true for an empty interval, else true if no bound is +-Inf
+//
+// See also: unbounded
+
 // Authors:       Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/interval/private/priv_present.h"
-#include "cora/cont_set/interval/interval.h"
+// CORA authors: Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@interval/isBounded.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/interval/private/priv_present.h"
+#include "cora/cont_set/interval/interval.h"
 
 namespace cora {
 

@@ -6,26 +6,30 @@
 // NeuralNetwork on the current parameters, with their autograd graph (what a loss reads); trained()
 // is a copy detached from them (the NeuralNetwork a training returns).
 //
-// Syntax:   NeuralNetworkModule model(nn);   model->to(torch::kCUDA);
+// Syntax:
+//           NeuralNetworkModule model(nn);   model->to(torch::kCUDA);
 //           torch::optim::Adam opt(model->parameters(), 1e-3);   NeuralNetwork net =
 //           model->network();
-// See also: cora/nn/train/loss.h, cora/nn/train/trainer.h
-// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
 //
-// CORA: nn/@neuralNetwork/castWeights.m
-// CORA authors: Lukas Koller
+// See also: cora/nn/train/loss.h, cora/nn/train/trainer.h
+//
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/castWeights.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 
 #include <torch/torch.h>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

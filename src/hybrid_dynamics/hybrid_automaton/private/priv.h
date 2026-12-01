@@ -2,24 +2,27 @@
 //
 // Not for callers of the class: simulate, best_initial_location and identify use them.
 //
-// Syntax:   Tensor x1 = priv_flow_step(loc, x, u, tau);
+// Syntax:
+//           Tensor x1 = priv_flow_step(loc, x, u, tau);
 //           bool in = priv_region_contains(loc.invariant(), x, tol, "simulate");
-// See also: hybrid_automaton.h
 //
-// CORA.cpp only: the declarations of the private functions of hybrid_automaton.
+// See also: hybrid_automaton.h
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the declarations of the private functions of hybrid_automaton.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
 
 #include <optional>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

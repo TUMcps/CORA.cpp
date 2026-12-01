@@ -3,26 +3,33 @@
 // "ub" is the norm of the box around the zonotope, so no point has a larger norm; "exact" needs a
 // mixed-integer solver and "ub_convex" a semidefinite one, neither is supported.
 //
-// Syntax:   val = Z.norm();   val = Z.norm(Tensor::Norm::one, "ub");
-// Inputs:   type - Tensor::Norm: one, two (default), inf or fro (ContSet::norm)
-//           method - "ub" (default)
-// Outputs:  val - the bound, (...)
-// See also: interval, minnorm
+// Syntax:
+//           val = Z.norm();   val = Z.norm(Tensor::Norm::one, "ub");
 //
-// CORA: contSet/@zonotope/norm_.m
-// CORA: contSet/@interval/norm_.m
-// CORA: matrixSet/@matZonotope/norm.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           type - Tensor::Norm: one, two (default), inf or fro (ContSet::norm)
+//           method - "ub" (default)
+//
+// Outputs:
+//           val - the bound, (...)
+//
+// See also: interval, minnorm
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Victor Gassmann
+// CORA: contSet/@zonotope/norm_.m
+// CORA: contSet/@interval/norm_.m
+// CORA: matrixSet/@matZonotope/norm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/zonotope/zonotope.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

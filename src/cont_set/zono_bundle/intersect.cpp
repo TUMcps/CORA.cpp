@@ -2,21 +2,28 @@
 //
 // Exact: the result lists the members of both, which is what a bundle denotes.
 //
-// Syntax:   ZonoBundle R = bundle.intersect(S);
-// Inputs:   S - a bundle, a zonotope or a nonempty box of the same dimension and batch shape
-// Outputs:  R - the bundle of the members of bundle and of S (a box as its zonotope)
-// See also: con_zonotope, Zonotope::intersect
+// Syntax:
+//           ZonoBundle R = bundle.intersect(S);
 //
-// CORA: contSet/@zonoBundle/and_.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           S - a bundle, a zonotope or a nonempty box of the same dimension and batch shape
+//
+// Outputs:
+//           R - the bundle of the members of bundle and of S (a box as its zonotope)
+//
+// See also: con_zonotope, Zonotope::intersect
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zono_bundle/private/priv.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/and_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zono_bundle/private/priv.h"
 
 namespace cora {
 

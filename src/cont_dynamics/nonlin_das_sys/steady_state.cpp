@@ -4,21 +4,28 @@
 // solves [A C; D F] delta_z = -(f, g) at the current point, and it is added also when it is the
 // last one (its 2-norm below 1e-10). CORA's loop has no bound; this one stops after 100 steps.
 //
-// Syntax:   auto [x, y] = sys.steady_state(x0, y0, u0);
-// Inputs:   x0 - the state (n, 1), y0 - the guess of y (p, 1), u0 - the input (m, 1)
-// Outputs:  x, y - the point after the last Newton step
-// See also: consistent_initial_state
+// Syntax:
+//           auto [x, y] = sys.steady_state(x0, y0, u0);
 //
-// CORA: contDynamics/@nonlinDASys/steadyState.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+// Inputs:
+//           x0 - the state (n, 1), y0 - the guess of y (p, 1), u0 - the input (m, 1)
+//
+// Outputs:
+//           x, y - the point after the last Newton step
+//
+// See also: consistent_initial_state
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@nonlinDASys/steadyState.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 
 namespace cora {
 

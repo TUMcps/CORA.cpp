@@ -3,13 +3,14 @@
 The bindings forward: NonlinearARX simulate, compute_go (with the error maps), reach (the run in
 its set) and nonlinear_sys_dt on CORA's example, and identify recovering an equation in the span
 of the templates.
-
-CORA authors: Laura Luetzow
-Authors:       Claude Opus 5.5
-Written:       30-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       30-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Laura Luetzow
 # CORA: contDynamics/@nonlinearARX/nonlinearARX.m
 # CORA: contDynamics/@nonlinearARX/simulate.m
 # CORA: contDynamics/@nonlinearARX/computeGO.m
@@ -17,13 +18,13 @@ Reviewed:      ---
 # CORA: contDynamics/@nonlinearARX/nonlinearSysDT.m
 # CORA: contDynamics/@nonlinearARX/identify.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class NonlinearArx(unittest.TestCase):
     # simulate, compute_go, reach and the conversion

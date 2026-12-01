@@ -1,20 +1,27 @@
 // is_full_dim - whether the empty set has a nonempty interior, as CORA's emptySet.isFullDim
 //
-// Syntax:   bool b = E.is_full_dim();   bool b = E.is_full_dim(tol);
-// Inputs:   tol - ignored
-// Outputs:  b - false
-// See also: is_bounded, Interval::is_full_dim
+// Syntax:
+//           bool b = E.is_full_dim();   bool b = E.is_full_dim(tol);
 //
-// CORA: contSet/@emptySet/isFullDim.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           tol - ignored
+//
+// Outputs:
+//           b - false
+//
+// See also: is_bounded, Interval::is_full_dim
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/empty_set/empty_set.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@emptySet/isFullDim.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/empty_set/empty_set.h"
 
 namespace cora {
 

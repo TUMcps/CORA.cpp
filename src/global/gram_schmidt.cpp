@@ -3,24 +3,31 @@
 // The columns are a and the unit axes but the one a points to the most; classical Gram-Schmidt
 // orthonormalizes them in that order, the dot products summed from the first entry.
 //
-// Syntax:   std::vector<std::vector<double>> Q = gram_schmidt(a);
-// Inputs:   a - a nonzero direction of n numbers
-// Outputs:  Q - n orthonormal vectors, Q[0] = a / |a|
-// See also: gram_schmidt.h
+// Syntax:
+//           std::vector<std::vector<double>> Q = gram_schmidt(a);
 //
-// CORA: global/functions/matlab/init/gramSchmidt.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           a - a nonzero direction of n numbers
+//
+// Outputs:
+//           Q - n orthonormal vectors, Q[0] = a / |a|
+//
+// See also: gram_schmidt.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: global/functions/matlab/init/gramSchmidt.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "global/gram_schmidt.h"
 
 #include <cmath>
 #include <cstddef>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

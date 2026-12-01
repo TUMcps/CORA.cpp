@@ -1,12 +1,18 @@
 // ellipsoid_testing - what the tests of the ellipsoid share: random ellipsoids and points
 //
-// Syntax:   Ellipsoid E = test::random_ellipsoid(rng, n);
+// Syntax:
+//           Ellipsoid E = test::random_ellipsoid(rng, n);
 //           Tensor p = test::ellipsoid_points(E, rng, N);
-// Sets:     full rank (Q = A A' + I/2) or of rank r (Q = A A', A of n x r), a normal center
-// Points:   q + u r G, one per row, u of unit length and r uniform in [0, 1] (inside), r = 1 (on
-//           the boundary)
-// See also: testing.h
 //
+// Sets:
+//           full rank (Q = A A' + I/2) or of rank r (Q = A A', A of n x r), a normal center
+//
+// Points:
+//           q + u r G, one per row, u of unit length and r uniform in [0, 1] (inside), r = 1 (on
+//           the boundary)
+//
+// See also: testing.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
@@ -14,11 +20,11 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "cora/cont_set/registry.h"
 #include "testing.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

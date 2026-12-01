@@ -1,18 +1,21 @@
 """test_zonotope_tensors_volume - tensor_multiplication, tensor_multiplication_zono,
 
 underapproximate, volume and zonotope_norm of Zonotope in Python, on numpy and Eigen alone.
-
-CORA authors: Matthias Althoff, Adrian Kulmburg
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-Written:       03-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+# Written:       03-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Adrian Kulmburg
 # CORA: contSet/@zonotope/tensorMultiplication.m
 # CORA: contSet/@zonotope/tensorMultiplication_zono.m
 # CORA: contSet/@zonotope/underapproximate.m
 # CORA: contSet/@zonotope/volume_.m
 # CORA: contSet/@zonotope/zonotopeNorm.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import itertools
 import unittest
@@ -21,8 +24,6 @@ import warnings
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class TensorMultiplication(unittest.TestCase):
     def test_by_hand(self):

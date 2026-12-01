@@ -1,18 +1,19 @@
 // priv - the block layouts of the constrained polynomial zonotope's operations
 //
 // See also: priv.h
-//
-// CORA.cpp only: the block layouts of CORALean's ConPolyZono (genBlockDiag, the identifiers)
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the block layouts of CORALean's ConPolyZono (genBlockDiag, the identifiers)
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_poly_zono/private/priv.h"
 
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

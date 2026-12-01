@@ -1,0 +1,52 @@
+// enclosure - the enclosure of NonlinearSys
+//
+// Syntax:
+//           res = N.enclosure(x, u);
+//
+// Inputs:
+//           x - a Range
+//           u - a std::optional<Range>
+//
+// Outputs:
+//           res - a Range
+//
+// See also: nonlinear_sys
+
+// Authors:       Tobias Ladner, Claude Opus 5.5
+// Written:       02-November-2026
+// Last update:   10-November-2026
+// Reviewed:      ---
+
+// CORA.cpp only: a member of NonlinearSys, split from nonlinear_sys.cpp
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/nonlinear_sys/private/priv_third_order.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "global/format.h"
+
+#include <algorithm>
+#include <array>
+#include <mutex>
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+// One range per component, joined into a column.
+Range NonlinearSys::enclosure(const Range &x, const std::optional<Range> &u) const {
+    detail::Entry entry;
+    if (entry.check())
+        validate_point("enclosure", x.lo, u ? std::optional<Tensor>(u->lo) : std::nullopt);
+    std::vector<Tensor> lo, hi;
+    for (const Range &r : Expr::enclose(f_, variables(x, u))) {
+        lo.push_back(r.lo);
+        hi.push_back(r.hi);
+    }
+    return {Tensor::concat(lo, -2), Tensor::concat(hi, -2)};
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

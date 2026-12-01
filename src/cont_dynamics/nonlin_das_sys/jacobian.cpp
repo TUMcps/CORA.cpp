@@ -1,0 +1,41 @@
+// jacobian - the jacobian of NonlinDASys
+//
+// Syntax:
+//           res = N.jacobian(x, y, u);
+//
+// Inputs:
+//           x - a Tensor
+//           y - a Tensor
+//           u - a Tensor
+//
+// Outputs:
+//           res - a DaeJacobians
+//
+// See also: nonlin_das_sys
+
+// Authors:       Claude Sonnet 5.5
+// Written:       11-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: a member of NonlinDASys, split from nonlin_das_sys.cpp
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/nonlin_das_sys/private/priv_second.h"
+#include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
+
+#include <mutex>
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+DaeJacobians NonlinDASys::jacobian(const Tensor &x, const Tensor &y, const Tensor &u) const {
+    return jacobian_columns(x.expand_dims(-1), y.expand_dims(-1), u.expand_dims(-1));
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

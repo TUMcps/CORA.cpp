@@ -6,25 +6,32 @@
 // dims, the inverse of the placement it gives the vertices and the larger spaces; here both place
 // coordinate j at dims[j] (docs/cora-differences.md). A repeated position is refused.
 //
-// Syntax:   Pres = P.project_high_dim(N, dims);
-// Inputs:   N - the dimension of the space, N >= n
-//           dims - the position of each coordinate (0-based, n distinct entries below N)
-// Outputs:  Pres - the set in N dimensions, in the forms P holds
-// See also: Polytope::lift, Polytope::project
+// Syntax:
+//           Pres = P.project_high_dim(N, dims);
 //
-// CORA: contSet/@polytope/projectHighDim.m
-// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// Inputs:
+//           N - the dimension of the space, N >= n
+//           dims - the position of each coordinate (0-based, n distinct entries below N)
+//
+// Outputs:
+//           Pres - the set in N dimensions, in the forms P holds
+//
+// See also: Polytope::lift, Polytope::project
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/projectHighDim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/polytope/private/priv.h"
 #include "global/blocks.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

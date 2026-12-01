@@ -3,20 +3,24 @@
 Random points of the initial set, run through the dynamics, must stay inside the reachable set.
 Extreme points (corners of the generator cube) are where a set that is too small shows first.
 
-Syntax:   PYTHONPATH=build python examples/python/example_linear_simulate_01_random.py
-Outputs:  the size of the simulation, and whether it stays in the reachable set
-See also: example_linear_reach_01_5dim
+Syntax:
+          PYTHONPATH=build python examples/python/example_linear_simulate_01_random.py
 
-Authors:       Claude Sonnet 5.5
-Written:       29-September-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the size of the simulation, and whether it stays in the reachable set
+
+See also: example_linear_reach_01_5dim
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       29-September-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 from cora import eye, LinearSys, Rng, Tensor, Zonotope
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 # Parameters --------------------------------------------------------------------------------
 

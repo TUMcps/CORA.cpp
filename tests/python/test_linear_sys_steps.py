@@ -1,13 +1,14 @@
 """test_linear_sys_steps - the steps of linear reach in Python: canonical form, the solutions of a step,
 
 one_step, init_reach with post and the adaptive error of the input solution.
-
-CORA authors: Mark Wetzlinger, Matthias Althoff
-Authors:       Claude Sonnet 5.5
-Written:       06-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       06-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Mark Wetzlinger, Matthias Althoff
 # CORA: contDynamics/@linearSys/canonicalForm.m
 # CORA: contDynamics/@linearSys/isCanonicalForm.m
 # CORA: contDynamics/@linearSys/homogeneousSolution.m
@@ -20,13 +21,13 @@ Reviewed:      ---
 # CORA: contDynamics/@linearSys/errorSolution_adaptive.m
 # CORA: contDynamics/@linearSys/trajectoryError.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Steps(unittest.TestCase):
     def setUp(self):

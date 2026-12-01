@@ -1,0 +1,33 @@
+// priv_unit - a helper of the functions of Taylm that several files share
+//
+// See also: priv_unit.h
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       11-November-2026
+// Last update:   19-November-2026
+// Reviewed:      ---
+
+// CORA.cpp only: a helper of the C++ class, shared by its files
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/taylm/private/priv_unit.h"
+
+#include "cora/cont_set/taylm/taylm.h"
+#include "global/format.h"
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+/// The monomial with exponent 1 at variable i and 0 elsewhere.
+Taylm::Monomial priv_unit(int64_t vars, int64_t i) {
+    Taylm::Monomial m(std::size_t(vars), 0);
+    m[std::size_t(i)] = 1;
+    return m;
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

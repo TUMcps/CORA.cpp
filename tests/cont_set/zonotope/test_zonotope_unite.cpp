@@ -1,12 +1,15 @@
 // test_zonotope_unite - zonotope unite: a zonotope that contains the union of zonotopes
-//
-// CORA: contSet/@zonotope/or.m
-// PROPERTY: contSet/@zonotope/or.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contSet/@zonotope/or.m
+// PROPERTY: contSet/@zonotope/or.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/registry.h"
 #include "cora/cont_set/zonotope/zonotope.h"
@@ -19,8 +22,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

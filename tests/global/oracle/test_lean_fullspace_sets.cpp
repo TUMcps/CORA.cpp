@@ -1,7 +1,12 @@
 // test_lean_fullspace_sets - the set operations and constructors of Fullspace against the CORALean
 //
 // oracle
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Written:       03-November-2026
+// Last update:   19-November-2026
+// Reviewed:      ---
+
 // ORACLE: contSet/@fullspace/Inf.m
 // ORACLE: contSet/@fullspace/fullspace.m
 // ORACLE: contSet/@fullspace/and_.m
@@ -18,10 +23,8 @@
 // ORACLE: contSet/@fullspace/radius.m
 // ORACLE: contSet/@fullspace/supportFunc_.m
 // ORACLE: contSet/@fullspace/volume_.m
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-// Written:       03-November-2026
-// Last update:   19-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "cora/cont_set/fullspace/fullspace.h"
@@ -30,8 +33,6 @@
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

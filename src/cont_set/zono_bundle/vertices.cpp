@@ -3,23 +3,30 @@
 // The vertices of the constrained zonotope of the bundle. CORA intersects the polytopes of the
 // members; the set is the same. Not a batch.
 //
-// Syntax:   std::vector<Outline> V = bundle.vertices();   auto V3 = bundle.vertices_3d();
-// Inputs:   -
-// Outputs:  V - the vertices of a planar bundle, counter-clockwise
-//           V3 - the vertices of a bundle in space, in no order
-// See also: con_zonotope, ConZonotope::vertices
+// Syntax:
+//           std::vector<Outline> V = bundle.vertices();   auto V3 = bundle.vertices_3d();
 //
-// CORA: contSet/@zonoBundle/vertices_.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           V - the vertices of a planar bundle, counter-clockwise
+//           V3 - the vertices of a bundle in space, in no order
+//
+// See also: con_zonotope, ConZonotope::vertices
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/con_zonotope/con_zonotope.h"
-#include "cora/cont_set/zono_bundle/zono_bundle.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/vertices_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/zono_bundle/zono_bundle.h"
 
 namespace cora {
 

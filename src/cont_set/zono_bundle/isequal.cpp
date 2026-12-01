@@ -3,22 +3,29 @@
 // False for other dimensions; true if the members agree one by one (Zonotope::isequal with tol,
 // where CORA uses its default); else each bundle must contain the other.
 //
-// Syntax:   res = bundle.isequal(S);   res = bundle.isequal(S, tol);
-// Inputs:   S - a bundle
-//           tol - default: the repository tolerance (docs/architecture.md)
-// Outputs:  res - whether the bundles are equal; not for a batch
-// See also: contains, Zonotope::isequal
+// Syntax:
+//           res = bundle.isequal(S);   res = bundle.isequal(S, tol);
 //
-// CORA: contSet/@zonoBundle/isequal.m
-// CORA authors: Mark Wetzlinger, Adrian Kulmburg
+// Inputs:
+//           S - a bundle
+//           tol - default: the repository tolerance (docs/architecture.md)
+//
+// Outputs:
+//           res - whether the bundles are equal; not for a batch
+//
+// See also: contains, Zonotope::isequal
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zono_bundle/private/priv.h"
+// CORA authors: Mark Wetzlinger, Adrian Kulmburg
+// CORA: contSet/@zonoBundle/isequal.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zono_bundle/private/priv.h"
 
 namespace cora {
 

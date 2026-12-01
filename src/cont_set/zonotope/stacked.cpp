@@ -2,22 +2,29 @@
 //
 // Its points are the stacked matrices of A.
 //
-// Syntax:   Zonotope Z = A.stacked();
-// Inputs:   -
-// Outputs:  Z - the zonotope of rows * cols dimensions: the center and generators of A, stacked
-// See also: contains, representsa, Zonotope::matrix
+// Syntax:
+//           Zonotope Z = A.stacked();
 //
-// CORA: matrixSet/@matZonotope/zonotope.m
-// CORA authors: Matthias Althoff, Tobias Ladner
+// Inputs:
+//           -
+//
+// Outputs:
+//           Z - the zonotope of rows * cols dimensions: the center and generators of A, stacked
+//
+// See also: contains, representsa, Zonotope::matrix
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zonotope/private/priv_stacking.h"
-#include "cora/cont_set/zonotope/zonotope.h"
+// CORA authors: Matthias Althoff, Tobias Ladner
+// CORA: matrixSet/@matZonotope/zonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zonotope/private/priv_stacking.h"
+#include "cora/cont_set/zonotope/zonotope.h"
 
 namespace cora {
 

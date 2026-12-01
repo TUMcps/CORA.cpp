@@ -5,21 +5,28 @@
 // inscribed one ("inner") are semidefinite programs, for which CORA.cpp has no solver
 // (Error::not_supported). Not a batch.
 //
-// Syntax:   Ellipsoid E = P.ellipsoid();   Ellipsoid E = P.ellipsoid("outer");
-// Inputs:   method - "outer" (default), "outer:min-vol" or "inner"
-// Outputs:  E - an ellipsoid that contains the set
-// See also: Polytope::zonotope, Ellipsoid::enclose_points
+// Syntax:
+//           Ellipsoid E = P.ellipsoid();   Ellipsoid E = P.ellipsoid("outer");
 //
-// CORA: contSet/@polytope/ellipsoid.m
-// CORA authors: Victor Gassmann, Mark Wetzlinger
+// Inputs:
+//           method - "outer" (default), "outer:min-vol" or "inner"
+//
+// Outputs:
+//           E - an ellipsoid that contains the set
+//
+// See also: Polytope::zonotope, Ellipsoid::enclose_points
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
+// CORA authors: Victor Gassmann, Mark Wetzlinger
+// CORA: contSet/@polytope/ellipsoid.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
 
 namespace cora {
 

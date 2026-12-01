@@ -1,22 +1,29 @@
 // dim - the number of rows or columns of an interval matrix, as CORA's intervalMatrix.dim(rc)
 //
-// Syntax:   int64_t rows = A.dim(1);   int64_t cols = A.dim(2);
-// Inputs:   rc - 1 for the rows, 2 for the columns (CORA's second argument)
-// Outputs:  n - the size of each matrix; a batch has the same size in every member
-// See also: ContSet::dim (the rows, as CORA's dim(A, 1))
+// Syntax:
+//           int64_t rows = A.dim(1);   int64_t cols = A.dim(2);
 //
-// CORA: matrixSet/@intervalMatrix/dim.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           rc - 1 for the rows, 2 for the columns (CORA's second argument)
+//
+// Outputs:
+//           n - the size of each matrix; a batch has the same size in every member
+//
+// See also: ContSet::dim (the rows, as CORA's dim(A, 1))
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: matrixSet/@intervalMatrix/dim.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/interval/interval.h"
 
 #include <string>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

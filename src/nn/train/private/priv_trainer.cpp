@@ -9,24 +9,28 @@
 // of each lr_decay_epoch, before that iteration's update, as CORA's nnOptimizer.step does (a
 // custom step in the loop; torch's MultiStepLR would decay after the epoch).
 //
-// Syntax:   FitRun run(model, loss, optimizer, options, per_epoch, true, nullptr);
-// See also: cora/nn/train/trainer.h
-// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+// Syntax:
+//           FitRun run(model, loss, optimizer, options, per_epoch, true, nullptr);
 //
-// CORA: nn/@neuralNetwork/train.m
-// CORA authors: Lukas Koller
+// See also: cora/nn/train/trainer.h
+//
+// References: none (the plumbing of training, see cora/nn/train/train.h for the papers)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
+
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/train.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/train/trainer.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

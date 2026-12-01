@@ -18,26 +18,28 @@ layers); the assertions are evaluated as the scoring does, in float32: constants
 values, every operation widened by a relative 2^-23, and an output compared with constants split
 into cells of float32 values (the constants themselves and the values between them).
 
-Syntax:   p = NonlinearProperty(query)               query: vnnlib.parse_query_string(text)
+Syntax:
+          p = NonlinearProperty(query)               query: vnnlib.parse_query_string(text)
           p.lo, p.hi                                 the input box of the property
           holds = p.can_hold(xlo, xhi, ylo, yhi)     (B,) bool: some point of the boxes may hold
           ok = p.holds(x, y)                         (B,) bool: the points meet every assertion
           status, x, stats = branch_and_bound(p, net, (layers, acts), timeout, replay, check)
-See also: cora.vnnlib, cora.nn_verify, cora.counterexample
 
-Authors:       Claude Opus 5.5
-Written:       25-November-2026
-Last update:   ---
-Reviewed:      ---
+See also: cora.vnnlib, cora.nn_verify, cora.counterexample
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       25-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import math
 import time
 
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class NonlinearProperty:
     """The assertions of a 2.0 query of one network with one input and one output, the box of its

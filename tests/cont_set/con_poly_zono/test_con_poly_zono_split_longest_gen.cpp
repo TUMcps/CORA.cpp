@@ -1,19 +1,20 @@
 // test_con_poly_zono_split_longest_gen - the halves along the longest factor cover x0
-//
-// CORA: contSet/@conPolyZono/splitLongestGen.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/splitLongestGen.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_poly_zono_testing.h"
 
 using namespace cora;
 using namespace test::cpz;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

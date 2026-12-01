@@ -1,24 +1,34 @@
 // linear_sys - lean::LinearSys, the reachability of x' = A x + B u computed by CORALean
 //
-// Syntax:     lean::LinearSys sys(A, B);   auto R = sys.reach(X0, t_final, alg::Standard{...});
-//             lean::Zonotope Z = sys.homogeneous_solution(X, time_step, taylor_terms);
-// Operations: reach (the homogeneous run), and one method per `linearSys.*` op of the oracle named
-//             as CORA.cpp names CORA's: canonical_form, is_canonical_form, homogeneous_solution,
-//             particular_solution_time_varying, particular_solution_constant, affine_solution,
-//             one_step, one_step_closed_form, taylor_matrices, post, init_reach,
-//             error_solution_adaptive, verify_correction, verify_zonotope_pass,
-//             verify_zonotope_run
-// Outputs:    lean zonotopes whose nominal part and error box together enclose the real result
-// Scheme:     CORALean's sound float definitions; the error terms are tuned bounds of their own,
-//             so they differ from CORA's (the nominal parts agree where no error term enters)
-// See also:   lean/zonotope.h, contDynamics/linear_sys/linear_sys.h
+// Syntax:
+//           lean::LinearSys sys(A, B);   auto R = sys.reach(X0, t_final, alg::Standard{...});
+//           lean::Zonotope Z = sys.homogeneous_solution(X, time_step, taylor_terms);
 //
+// Operations:
+//           reach (the homogeneous run), and one method per `linearSys.*` op of the oracle named
+//           as CORA.cpp names CORA's: canonical_form, is_canonical_form, homogeneous_solution,
+//           particular_solution_time_varying, particular_solution_constant, affine_solution,
+//           one_step, one_step_closed_form, taylor_matrices, post, init_reach,
+//           error_solution_adaptive, verify_correction, verify_zonotope_pass,
+//           verify_zonotope_run
+//
+// Outputs:
+//           lean zonotopes whose nominal part and error box together enclose the real result
+//
+// Scheme:
+//           CORALean's sound float definitions; the error terms are tuned bounds of their own,
+//           so they differ from CORA's (the nominal parts agree where no error term enters)
+//
+// See also: lean/zonotope.h, contDynamics/linear_sys/linear_sys.h
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/global/oracle/request.h"
@@ -27,8 +37,6 @@
 #include <optional>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

@@ -1,5 +1,16 @@
 // test_lean_taylm - Taylm against the CORALean oracle (its `taylm.*` ops)
 //
+// The models of random boxes and zonotopes, and products of them truncated at their order, so
+// that the remainders are not zero; every term (its monomial in the map's order, its coefficient)
+// and the remainder is compared, and the oracle's error box is zero at nearest. CORA.cpp's
+// mtimes and mpower of a scalar model are its times and power. The oracle's wire form has no -0,
+// so the cases are chosen without one; the test checks that.
+
+// Authors:       Claude Opus 5.5
+// Written:       20-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
 // ORACLE: contSet/@taylm/plus.m
 // ORACLE: contSet/@taylm/minus.m
 // ORACLE: contSet/@taylm/uminus.m
@@ -9,17 +20,8 @@
 // ORACLE: contSet/@taylm/power.m
 // ORACLE: contSet/@taylm/mpower.m
 // ORACLE: contSet/@taylm/interval.m
-//
-// The models of random boxes and zonotopes, and products of them truncated at their order, so
-// that the remainders are not zero; every term (its monomial in the map's order, its coefficient)
-// and the remainder is compared, and the oracle's error box is zero at nearest. CORA.cpp's
-// mtimes and mpower of a scalar model are its times and power. The oracle's wire form has no -0,
-// so the cases are chosen without one; the test checks that.
-//
-// Authors:       Claude Opus 5.5
-// Written:       20-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/taylm/taylm.h"
 #include "cora/global/oracle/taylm.h"
@@ -32,8 +34,6 @@
 using namespace cora;
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

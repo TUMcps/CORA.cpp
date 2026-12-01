@@ -6,10 +6,12 @@
 // starts with `detail::Entry entry;`: only the outermost one on a thread checks, so operations
 // that the library calls internally never validate again (CORA's and/and_ split).
 //
-// Syntax:     cora::ChecksScope off(false);   cora::set_checks_enabled(false);
-//             detail::Entry entry;   CORA_CHECK(cond, Error::wrong_value, [&] { return ...; });
-// See also:   global/error.h, global/tensor/tensor.h (BackendScope), global/oracle/oracle.h
+// Syntax:
+//           cora::ChecksScope off(false);   cora::set_checks_enabled(false);
+//           detail::Entry entry;   CORA_CHECK(cond, Error::wrong_value, [&] { return ...; });
 //
+// See also: global/error.h, global/tensor/tensor.h (BackendScope), global/oracle/oracle.h
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   06-November-2026
@@ -17,9 +19,9 @@
 
 #pragma once
 
-#include "cora/global/error.h"
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/error.h"
 
 namespace cora {
 

@@ -1,22 +1,22 @@
 // test_polytope_generate_random - Polytope::generate_random: random sets with CORA's options
 //
-// CORA: contSet/@polytope/generateRandom.m
-// PROPERTY: contSet/@polytope/generateRandom.m
-//
 // Property: a polytope has the asked dimension, number of rows, boundedness and degeneracy
-//
-// CORA authors: Mark Wetzlinger, Adrian Kulmburg
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger, Adrian Kulmburg
+// CORA: contSet/@polytope/generateRandom.m
+// PROPERTY: contSet/@polytope/generateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "polytope_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

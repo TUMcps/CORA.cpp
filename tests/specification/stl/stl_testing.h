@@ -1,20 +1,21 @@
 // stl_testing - what the tests of the STL formulas share
-//
-// CORA.cpp only: test helpers
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: test helpers
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/specification/stl.h"
 
 #include <cmath>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace stl_test {
 

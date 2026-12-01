@@ -6,14 +6,17 @@
 // copy of the halves. At those values the point of the result is the point of the set.
 //
 // Bit for bit against CORALean: tests/global/oracle/test_lean_poly_zonotope_maps.cpp.
-//
-// CORA: contSet/@polyZonotope/partZonotope.m
-// PROPERTY: contSet/@polyZonotope/partZonotope.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@polyZonotope/partZonotope.m
+// PROPERTY: contSet/@polyZonotope/partZonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
@@ -21,8 +24,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

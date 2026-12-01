@@ -4,24 +4,31 @@
 // 2 and r^2 (G_i G_j + G_j G_i) for i < j (lexicographic), with the coefficients b_i, 2 b_i^2 -
 // 1, b_i b_j. The generators of H are sq.G / 2 with G_i r added to the first h.
 //
-// Syntax:   auto [sq, H] = mat_exp::dependent_terms(A, r);
-// Inputs:   r - the step;  A is square
-// Outputs:  sq - r^2 M^2 for every matrix M of A, as a matrix zonotope
-//           H - I + M r + M^2 r^2 / 2: the center I + C r + sq.C / 2
-// See also: expm_mixed, mat_exp::dependent_terms
+// Syntax:
+//           auto [sq, H] = mat_exp::dependent_terms(A, r);
 //
-// CORA: matrixSet/@matZonotope/dependentTerms.m
-// CORA authors: Matthias Althoff, Tobias Ladner
+// Inputs:
+//           r - the step;  A is square
+//
+// Outputs:
+//           sq - r^2 M^2 for every matrix M of A, as a matrix zonotope
+//           H - I + M r + M^2 r^2 / 2: the center I + C r + sq.C / 2
+//
+// See also: expm_mixed, mat_exp::dependent_terms
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Tobias Ladner
+// CORA: matrixSet/@matZonotope/dependentTerms.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/private/priv_stacking.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

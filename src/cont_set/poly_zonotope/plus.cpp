@@ -4,22 +4,29 @@
 // dependent generators on new factors (the block diagonal of the exponents): its factors are not
 // those of this set; exact_plus shares equal identifiers.
 //
-// Syntax:   S = pZ.plus(Z);   S = pZ.plus(pZ2);
-// Inputs:   Z, I, v, pZ2 - a zonotope, a box, a point (n) or a polynomial zonotope
-// Outputs:  S - the sum
-// See also: exact_plus
+// Syntax:
+//           S = pZ.plus(Z);   S = pZ.plus(pZ2);
 //
-// CORA: contSet/@polyZonotope/plus.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           Z, I, v, pZ2 - a zonotope, a box, a point (n) or a polynomial zonotope
+//
+// Outputs:
+//           S - the sum
+//
+// See also: exact_plus
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/poly_zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/plus.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

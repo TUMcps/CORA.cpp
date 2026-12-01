@@ -1,12 +1,16 @@
 // poly_zonotope_oracle_testing - the random polynomial zonotopes of the oracle tests
 //
-// Syntax:   const PolyColumns r = poly_columns(rnd, {n, h, p, q});   PolyZonotope P = poly_of(r);
+// Syntax:
+//           const PolyColumns r = poly_columns(rnd, {n, h, p, q});   PolyZonotope P = poly_of(r);
 //           lean::PolyZonotope L(P);   std::vector<int64_t> id = poly_ids(p);
-// Sets:     n dimensions, h dependent generators on p factors with the exponents 0..3 (a constant
+//
+// Sets:
+//           n dimensions, h dependent generators on p factors with the exponents 0..3 (a constant
 //           column and equal columns happen), q independent generators; the constructor of CORA
 //           merges the equal columns, so the set is what CORA.cpp and the oracle both read
-// See also: oracle_testing.h
 //
+// See also: oracle_testing.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
@@ -14,13 +18,13 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/global/oracle/poly_zonotope.h"
 #include "oracle_testing.h"
 
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test::oracle {
 

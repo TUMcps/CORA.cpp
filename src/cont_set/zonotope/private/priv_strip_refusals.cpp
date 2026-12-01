@@ -1,13 +1,20 @@
 // priv_strip_refusals - why the strips, the gain or the observer of intersect_strip are refused
 //
-// Syntax:   Refusal r = priv_strip_refusal(n, C, phi, y);   priv_gain_refusal(n, C, lambda);
+// Syntax:
+//           Refusal r = priv_strip_refusal(n, C, phi, y);   priv_gain_refusal(n, C, lambda);
 //           priv_observer_refusal(n, aux);
-// Inputs:   n - dimension of the set
+//
+// Inputs:
+//           n - dimension of the set
 //           C (k, n), phi and y (k) - the strips
 //           lambda (n, k) - the gain
 //           aux - the matrices E, F, A, C of an observer
-// Outputs:  r - the identifier and the text of what is wrong, or nothing
+//
+// Outputs:
+//           r - the identifier and the text of what is wrong, or nothing
+//
 // See also: Zonotope::intersect_strip, ConZonotope::intersect_strip
+//
 // References:
 //    [1] V. T. H. Le, C. Stoica, T. Alamo, E. F. Camacho, D. Dumur. "Zonotope-based set-membership
 //        estimation for multi-output uncertain systems", ISIC 2013, pp. 212-217.
@@ -19,18 +26,19 @@
 //        zonotopes for discrete-time descriptor systems", Automatica 93, 2018, pp. 435-443.
 //    [5] J. M. Bravo, T. Alamo, E. F. Camacho. "Bounded error identification of systems with
 //        time-varying parameters", IEEE TAC 51(7), 2006, pp. 1144-1150.
-//
-// CORA: contSet/@zonotope/intersectStrip.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/intersectStrip.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

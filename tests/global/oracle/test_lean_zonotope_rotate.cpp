@@ -4,12 +4,15 @@
 // dimension for the radius of that matrix. At dtype nearest the radius is zero, and the
 // oracle's cos and sin are the platform's: the center and the generators that remain agree
 // bit for bit with CORA.cpp's. The test asserts that the added generators are zero.
-//
-// ORACLE: contSet/@zonotope/rotate.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       21-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@zonotope/rotate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
@@ -18,8 +21,6 @@
 #include <algorithm>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,14 +1,18 @@
 // format - numbers, shapes and matrices as text, for the display of sets and for the checks
 //
-// Syntax:   std::string s = format_matrix(t, "    ");
-// See also: src/cont_set/zonotope/display.cpp, src/cont_set/interval/display.cpp
+// Syntax:
+//           std::string s = format_matrix(t, "    ");
 //
+// See also: src/cont_set/zonotope/display.cpp, src/cont_set/interval/display.cpp
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
@@ -18,8 +22,6 @@
 #include <fstream>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

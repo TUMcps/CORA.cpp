@@ -5,30 +5,37 @@
 // Also the capsules of a box (the segment along a widest edge, the ball over the other half-widths)
 // and of a zonotope (its box in the basis of the left singular vectors of [-G, G], rotated back).
 //
-// Syntax:   Capsule C(c, g, r);   Capsule C(c, g);   Capsule C(c);   Capsule C(I);   Capsule C(Z);
-// Inputs:   c - center (..., n)
+// Syntax:
+//           Capsule C(c, g, r);   Capsule C(c, g);   Capsule C(c);   Capsule C(I);   Capsule C(Z);
+//
+// Inputs:
+//           c - center (..., n)
 //           g - generator (..., n), default 0
 //           r - radius (...) or a number, default 0
 //           I - box (..., n)
 //           Z - zonotope (n, m), not a batch
-// Outputs:  C - the capsule {x | min_t |x - (c + t g)| <= r, t in [-1, 1]}
-// See also: empty, origin, Zonotope::Zonotope
 //
-// CORA: contSet/@capsule/capsule.m
-// CORA: contSet/@interval/capsule.m
-// CORA: contSet/@zonotope/capsule.m
-// CORA authors: Matthias Althoff
+// Outputs:
+//           C - the capsule {x | min_t |x - (c + t g)| <= r, t in [-1, 1]}
+//
+// See also: empty, origin, Zonotope::Zonotope
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@capsule/capsule.m
+// CORA: contSet/@interval/capsule.m
+// CORA: contSet/@zonotope/capsule.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/capsule/capsule.h"
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 
@@ -86,7 +93,7 @@ detail::Refusal aux_refusal(const Tensor &c, const Tensor &g, const Tensor &r) {
 
 // ===========================================  MAIN  =========================================== //
 
-// Constructor -------------------------------------------------------------------------------------
+// Constructors ------------------------------------------------------------------------------------
 
 Capsule::Capsule(Unchecked, const Tensor &c, const Tensor &g, const Tensor &r, EmptyMask empty)
     : ContSet(kClassId, std::move(empty)), c_(c.squeeze(-1)), g_(g.squeeze(-1)),
@@ -106,7 +113,7 @@ Capsule::Capsule(const Tensor &c, const Tensor &g) : Capsule(c, g, 0.0) {}
 
 Capsule::Capsule(const Tensor &c) : Capsule(c, c.defined() ? c.zeros_like() : Tensor(), 0.0) {}
 
-// Conversions -------------------------------------------------------------------------------------
+// From the other sets -----------------------------------------------------------------------------
 
 Capsule::Capsule(const Interval &I) : ContSet(kClassId) {
     detail::Entry entry;

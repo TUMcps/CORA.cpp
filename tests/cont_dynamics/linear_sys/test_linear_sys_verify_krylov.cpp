@@ -7,12 +7,15 @@
 // 0.1 [-1, 1]^2 the support function along e_1 is e^{-0.1 t} (cos t + 0.1 (|cos t| + |sin t|)),
 // at most 1.1 (t = 0); along e_2 it is e^{-0.1 t} (-sin t + 0.1 (|cos t| + |sin t|)) <= 0.1 *
 // sqrt(2) + 0 near t = 0 and its maximum is 0.62 (t about 4.8).
-//
-// CORA.cpp only: no counterpart in CORA v2026.1.0 (see priv_verify_ra_krylov.cpp)
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: no counterpart in CORA v2026.1.0 (see priv_verify_ra_krylov.cpp)
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
 #include "cora/global/sparse_matrix.h"
@@ -21,8 +24,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

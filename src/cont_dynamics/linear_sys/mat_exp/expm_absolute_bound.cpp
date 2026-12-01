@@ -10,22 +10,29 @@
 // 5.1 u), and fl(B_up x) (1 + 4 n u) >= B_up x because a sum of n nonnegative products loses at
 // most gamma_n; a NaN fails every comparison.
 //
-// Syntax:   Tensor B = mat_exp::expm_absolute_bound(A, t);
-// Inputs:   t >= 0 - the time
-// Outputs:  B - (..., n, n): the last block row of lim G^k times [|C| t; S t; 0]
-// See also: expm_norm_infinity, abs
+// Syntax:
+//           Tensor B = mat_exp::expm_absolute_bound(A, t);
 //
-// CORA: matrixSet/@intervalMatrix/expmAbsoluteBound.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           t >= 0 - the time
+//
+// Outputs:
+//           B - (..., n, n): the last block row of lim G^k times [|C| t; S t; 0]
+//
+// See also: expm_norm_infinity, abs
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
-#include "global/format.h"
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@intervalMatrix/expmAbsoluteBound.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
+#include "global/format.h"
 
 namespace cora {
 

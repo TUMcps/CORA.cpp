@@ -11,14 +11,20 @@
 // linearization error explode, the flow alone encloses the piece. Exactly 2 and 4 crossings are
 // shown by simulated trajectories. The verdict is 1, 0 (a violating trajectory) or unknown.
 //
-// Syntax:   benchmark_hybrid_reach_arch23_lotkavolterra [LOVO25] [LOVO25-script]
-// Outputs:  one line 'benchmark,instance,result,time'; the areas and witnesses on stderr
-// See also: benchmark_hybrid_reach_arch23_vanderpol.cpp, benchmark_hybrid.h
+// Syntax:
+//           benchmark_hybrid_reach_arch23_lotkavolterra [LOVO25] [LOVO25-script]
 //
+// Outputs:
+//           one line 'benchmark,instance,result,time'; the areas and witnesses on stderr
+//
+// See also: benchmark_hybrid_reach_arch23_vanderpol.cpp, benchmark_hybrid.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_hybrid.h"
 #include "cora/cont_set/taylm/taylm.h"
@@ -26,8 +32,6 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

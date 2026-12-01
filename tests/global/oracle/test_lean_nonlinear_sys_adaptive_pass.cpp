@@ -11,20 +11,21 @@
 //
 // Short horizon: the closed-form step runs on van der Pol only; the oracle needs 25 minutes for it
 // on Robertson's three states (the code does not depend on the dimension).
-//
-// ORACLE: contDynamics/@nonlinearSys/linReach_adaptive.m
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ORACLE: contDynamics/@nonlinearSys/linReach_adaptive.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 #include "cora/global/oracle/nonlinear_sys.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -4,24 +4,31 @@
 // zero radius are dropped (those of zero radius in every member of a batch). Error::not_supported
 // for an empty interval.
 //
-// Syntax:   Zonotope Z = I.zonotope();
-// Inputs:   -
-// Outputs:  Z - the center c of the box with the generators diag(r), r = max(sup - c, c - inf)
-// See also: center, Zonotope::interval
+// Syntax:
+//           Zonotope Z = I.zonotope();
 //
-// CORA: contSet/@interval/zonotope.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           Z - the center c of the box with the generators diag(r), r = max(sup - c, c - inf)
+//
+// See also: center, Zonotope::interval
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@interval/zonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

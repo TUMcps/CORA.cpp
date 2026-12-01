@@ -12,17 +12,20 @@
 // the error the next step starts from (also from an error of the step before, and on x' = x^2).
 // Short horizon: the oracle's closed form takes minutes on three states, so it runs on van der Pol
 // only; of the recorded steps three of TORA, two of ACC and one of TRAF22 (loop: 20 s) run.
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       12-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
 // ORACLE: contDynamics/@contDynamics/linReach.m
 // ORACLE: contDynamics/@contDynamics/reach.m
 // ORACLE: contDynamics/@nonlinearSys/linearize.m
 // ORACLE: contDynamics/@nonlinearSys/nonlinearSys.m
 // ORACLE: contDynamics/@nonlinearSys/initReach.m
 // ORACLE: contDynamics/@nonlinearSys/post.m
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       12-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/nonlinear_sys.h"
 #include "oracle_testing.h"
@@ -37,8 +40,6 @@
 using namespace cora;
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

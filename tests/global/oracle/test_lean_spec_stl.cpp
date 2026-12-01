@@ -6,7 +6,12 @@
 // getVariables, isPredicate, isLinearPredicate, the latest and earliest times, isequal, and
 // getTimes on the numbered formula. A formula is compared as its wire form (lean/stl.h), so the
 // structure and every number must be the same; the identifiers are not part of it.
-//
+
+// Authors:       Claude Opus 5.5
+// Written:       25-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
 // ORACLE: specification/@stl/and.m
 // ORACLE: specification/@stl/assignIdentifiers.m
 // ORACLE: specification/@stl/combineNext.m
@@ -40,10 +45,8 @@
 // ORACLE: specification/@stl/stl.m
 // ORACLE: specification/@stl/times.m
 // ORACLE: specification/@stl/until.m
-// Authors:       Claude Opus 5.5
-// Written:       25-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/stl.h"
 #include "cora/global/oracle/tensor.h"
@@ -55,8 +58,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

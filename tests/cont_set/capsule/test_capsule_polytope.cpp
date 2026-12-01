@@ -1,12 +1,15 @@
 // test_capsule_polytope - Capsule polytope: exact for a segment, outer for the rest
-//
-// CORA: contSet/@capsule/polytope.m
-// PROPERTY: contSet/@capsule/polytope.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@capsule/polytope.m
+// PROPERTY: contSet/@capsule/polytope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "capsule_testing.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
@@ -19,8 +22,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

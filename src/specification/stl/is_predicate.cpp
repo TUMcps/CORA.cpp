@@ -1,20 +1,27 @@
 // is_predicate - whether a formula is a conjunction of comparisons
 //
-// Syntax:   bool b = phi.is_predicate();
-// Inputs:   none
-// Outputs:  b - whether it is built from comparisons and & only
-// See also: stl.h
+// Syntax:
+//           bool b = phi.is_predicate();
 //
-// CORA: specification/@stl/isPredicate.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           none
+//
+// Outputs:
+//           b - whether it is built from comparisons and & only
+//
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/specification/stl.h"
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/isPredicate.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/specification/stl.h"
 
 namespace cora {
 

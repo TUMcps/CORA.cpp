@@ -1,0 +1,58 @@
+// basic - the small functions of Interval: accessors and shape queries
+//
+// See also: interval
+
+// CORA.cpp only: the small members of the class
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/interval/interval.h"
+#include "global/format.h"
+
+#include <cstdlib>
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+// ==========================================  with  ========================================== //
+// Authors:       Tobias Ladner, Claude Opus 5.5
+// Written:       02-November-2026
+// Last update:   19-November-2026
+// Reviewed:      ---
+
+Interval Interval::with(Tensor inf, Tensor sup) const {
+    return {std::move(inf), std::move(sup), elem_rank_, empty_};
+}
+
+
+// =======================================  elem_shape  ======================================= //
+// Authors:       Tobias Ladner, Claude Opus 5.5
+// Written:       02-November-2026
+// Last update:   19-November-2026
+// Reviewed:      ---
+
+// the element axes are the last elem_rank_, the batch axes the ones before
+Shape Interval::elem_shape() const {
+    Shape s;
+    for (int64_t a = inf_.ndim() - elem_rank_; a < inf_.ndim(); ++a) s.push_back(inf_.shape()[a]);
+    return s;
+}
+
+
+// =======================================  batch_shape  ====================================== //
+// Authors:       Tobias Ladner, Claude Opus 5.5
+// Written:       02-November-2026
+// Last update:   19-November-2026
+// Reviewed:      ---
+
+Shape Interval::batch_shape() const {
+    Shape s;
+    for (int64_t a = 0; a < inf_.ndim() - elem_rank_; ++a) s.push_back(inf_.shape()[a]);
+    return s;
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

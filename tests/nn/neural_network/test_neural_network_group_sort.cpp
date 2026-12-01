@@ -3,13 +3,16 @@
 // A group of consecutive neurons is sorted ascending (the last group may be shorter), the layer
 // is a permutation, and its gradient returns each sorted position's entry to its input (checked by
 // finite differences). Sets have no group sort, as in CORA.
-//
-// CORA: nn/layers/nonlinear/nnGroupSortLayer.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/layers/nonlinear/nnGroupSortLayer.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "nn/neural_network/private/priv_layers.h"
@@ -20,8 +23,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

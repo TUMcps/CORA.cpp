@@ -1,13 +1,14 @@
 """test_linear_sys_plumbing - LinearSys in Python: equality, repr, generate_random, nonlinear_sys
 
 and the reach algorithms from_start and decomposition.
-
-CORA authors: Mark Wetzlinger
-Authors:       Claude Sonnet 5.5
-Written:       06-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       06-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Mark Wetzlinger
 # CORA: contDynamics/@linearSys/isequal.m
 # CORA: contDynamics/@linearSys/eq.m
 # CORA: contDynamics/@linearSys/ne.m
@@ -17,13 +18,13 @@ Reviewed:      ---
 # CORA: contDynamics/@linearSys/private/priv_reach_fromStart.m
 # CORA: contDynamics/@linearSys/private/priv_reach_decomp.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 # the plumbing of the class: equality, text, random systems and the conversion
 class Plumbing(unittest.TestCase):

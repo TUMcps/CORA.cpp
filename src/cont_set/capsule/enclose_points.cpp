@@ -5,23 +5,30 @@
 // the projection onto the axis, which is |g|, far more; for n = 1 its generator is max(points) -
 // c, which misses the minimum (docs/cora-differences.md)
 //
-// Syntax:   Capsule C = Capsule::enclose_points(rows);
-// Inputs:   rows - the points as rows (..., N, n)
-// Outputs:  C - center the mean c, generator g from c to the farthest point (the first of them)
-// See also: Interval::enclose_points, Zonotope::enclose_points
+// Syntax:
+//           Capsule C = Capsule::enclose_points(rows);
 //
-// CORA: contSet/@capsule/enclosePoints.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           rows - the points as rows (..., N, n)
+//
+// Outputs:
+//           C - center the mean c, generator g from c to the farthest point (the first of them)
+//
+// See also: Interval::enclose_points, Zonotope::enclose_points
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@capsule/enclosePoints.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/capsule/private/priv.h"
 #include "cora/cont_set/capsule/capsule.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -8,8 +8,11 @@
 // a point is negative inside the unsafe set; the attacks descend an objective whose gradient is
 // the chain rule through the dense layers (CORA's backprop of computePGDAttack).
 //
-// Syntax:   NnProblem problem(nn, property, options, confirm);   Tensor l = problem.loss(y, cases);
+// Syntax:
+//           NnProblem problem(nn, property, options, confirm);   Tensor l = problem.loss(y, cases);
+//
 // See also: verify.cpp, priv_verify.h
+//
 // References:
 //    [1] A. Kurakin, I. J. Goodfellow, S. Bengio. "Adversarial machine learning at scale", ICLR
 //        2017.
@@ -17,14 +20,17 @@
 //        resistant to adversarial attacks", ICLR 2018.
 //    [3] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
-//
-// CORA: nn/@neuralNetwork/verify.m
-// CORA: nn/@neuralNetwork/computePGDAttack.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
+
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/verify.m
+// CORA: nn/@neuralNetwork/computePGDAttack.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/global/tensor/tolerance.h"
@@ -41,8 +47,6 @@
 #include <new>
 #include <numeric>
 #include <string>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

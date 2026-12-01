@@ -10,12 +10,14 @@ where pairs saturate (exact products: VNNI). The saturating surrogate (OnnxNetwo
 the same outputs. A float network, and weights that cannot saturate, have no replay; the robust
 check (RobustWitness) adds the replay to an int8 network only, and the ONNX attack takes no point
 that AVX2 replays outside the unsafe set (Y_0 >= 1000, 512 on AVX2), but one inside (Y_0 >= 500).
-
-Authors:       Claude Opus 5.5
-Written:       29-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       29-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import os
 import tempfile
@@ -37,8 +39,6 @@ from cora.onnx_network import OnnxNetwork
 from cora.quantized_replay import Avx2Replay, _host_saturates
 from cora.vnnlib import parse_vnnlib
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Replay(unittest.TestCase):
     """The replay's outputs against the NumPy model of AVX2, and the cases without a replay."""

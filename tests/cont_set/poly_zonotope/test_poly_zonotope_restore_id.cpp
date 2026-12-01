@@ -2,22 +2,23 @@
 //
 // The missing identifiers are appended in the order given with zero exponents; the set and its
 // points do not change.
-//
-// CORA: contSet/@polyZonotope/restoreId.m
-// PROPERTY: contSet/@polyZonotope/restoreId.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/restoreId.m
+// PROPERTY: contSet/@polyZonotope/restoreId.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

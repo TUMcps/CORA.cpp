@@ -6,25 +6,32 @@
 // bound would cross (CORA gives []); for a batch all members must agree on that.
 // Error::no_exact_alg for method "exact" and another set.
 //
-// Syntax:   Interval R = I.mink_diff(S);   Interval R = I.mink_diff(p);
+// Syntax:
+//           Interval R = I.mink_diff(S);   Interval R = I.mink_diff(p);
 //           Interval R = I.mink_diff(S, "inner");
-// Inputs:   S - an interval, a point (a column), or another set
-//           method - "exact" or "inner", for a set other than a box (default: "inner")
-// Outputs:  R - {x | x + S in I}
-// See also: minus, plus
 //
-// CORA: contSet/@interval/minkDiff.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           S - an interval, a point (a column), or another set
+//           method - "exact" or "inner", for a set other than a box (default: "inner")
+//
+// Outputs:
+//           R - {x | x + S in I}
+//
+// See also: minus, plus
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@interval/minkDiff.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/private/priv_empty.h"
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

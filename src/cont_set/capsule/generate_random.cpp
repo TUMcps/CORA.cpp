@@ -3,26 +3,34 @@
 // The dimension is given, else the length of the center, else uniform in 1..10; the center is
 // 5 N(0, 1)^n and the radius U[0, 5] unless given; the generator is U[0, 1]^n.
 //
-// Syntax:   C = Capsule::generate_random(rng);   C = Capsule::generate_random(rng, n, center,
-// radius); Inputs:   rng - the generator of the random numbers
-//           n, center, radius - optional, as CORA's name-value pairs Dimension, Center, Radius
-// Outputs:  C - the capsule
-// See also: Zonotope::generate_random
+// Syntax:
+//           C = Capsule::generate_random(rng);
+//           C = Capsule::generate_random(rng, n, center, radius);
 //
-// CORA: contSet/@capsule/generateRandom.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           rng - the generator of the random numbers
+//           n, center, radius - optional, as CORA's name-value pairs Dimension, Center, Radius
+//
+// Outputs:
+//           C - the capsule
+//
+// See also: Zonotope::generate_random
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@capsule/generateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/global/rng.h"
 
 #include "cont_set/cont_set/private/priv_random_dimension.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

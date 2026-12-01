@@ -1,10 +1,13 @@
 // test_zonotope_corners - zonotope corners: c + G s for every sign vector s
-//
-// CORA.cpp only: the corners that the containment tests of other sets ask for
+
 // Authors:       Claude Opus 5.5
 // Written:       17-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: the corners that the containment tests of other sets ask for
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "testing.h"
@@ -13,8 +16,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

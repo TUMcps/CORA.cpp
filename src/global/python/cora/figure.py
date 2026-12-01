@@ -13,17 +13,18 @@ records the layers the C++ core decided on in each axes; the TikZ and SVG text i
 core from those, in the same way for every language. Titles, axis labels and limits set with
 matplotlib are taken over when the text is written. `cora.save_tikz(path)` does the same for the
 current matplotlib figure, however its axes were made.
-
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 from ._cora import FigureGrid as _CoreGrid
 from .plot import core_figure
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Figure:
     """The axes of a matplotlib figure and the layers CORA drew on them."""

@@ -1,19 +1,20 @@
 // test_zono_bundle_representsa - ZonoBundle::representsa
-//
-// CORA: contSet/@zonoBundle/representsa_.m
-// CORA authors: Mark Wetzlinger, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Niklas Kochdumper
+// CORA: contSet/@zonoBundle/representsa_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "zono_bundle_testing.h"
 
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

@@ -4,22 +4,29 @@
 // stays: the sum of x and -x is {0} if both are the same polynomial zonotope. The exponent
 // matrices are extended to the union of the identifiers and the generators join.
 //
-// Syntax:   S = pZ.exact_plus(pZ2);
-// Inputs:   pZ2 - a polynomial zonotope of the same dimension
-// Outputs:  S - the sum, a subset of plus
-// See also: plus
+// Syntax:
+//           S = pZ.exact_plus(pZ2);
 //
-// CORA: contSet/@polyZonotope/exactPlus.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           pZ2 - a polynomial zonotope of the same dimension
+//
+// Outputs:
+//           S - the sum, a subset of plus
+//
+// See also: plus
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/poly_zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/exactPlus.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

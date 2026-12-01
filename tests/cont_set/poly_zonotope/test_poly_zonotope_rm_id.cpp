@@ -2,22 +2,23 @@
 //
 // The factors are fixed to 1: the points of the result at the remaining factors are those of the
 // set with the removed ones at 1. Unknown identifiers are ignored.
-//
-// CORA: contSet/@polyZonotope/rmId.m
-// PROPERTY: contSet/@polyZonotope/rmId.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/rmId.m
+// PROPERTY: contSet/@polyZonotope/rmId.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

@@ -6,22 +6,29 @@
 // state equation: x' = f0 + A_lin (x - x*) + B_lin (u - u*) with A_lin = A - C F^-1 D,
 // B_lin = B - C F^-1 E and f0 = f - C F^-1 g [Althoff, Krogh, TAC 2014, Eqs. 13-15].
 //
-// Syntax:   DaeLinearized lin = sys.linearize(x0, y0, U, u_trans, time_step);
-// Inputs:   x0, y0 - the center of the set and a guess of y there, U - the input set (optional),
-//           u_trans - the constant input (m), time_step - the step size
-// Outputs:  lin - the expansion point, the blocks that the error needs, the affine system
-// See also: consistent_initial_state, reach
+// Syntax:
+//           DaeLinearized lin = sys.linearize(x0, y0, U, u_trans, time_step);
 //
-// CORA: contDynamics/@nonlinDASys/private/priv_linearize.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
+// Inputs:
+//           x0, y0 - the center of the set and a guess of y there, U - the input set (optional),
+//           u_trans - the constant input (m), time_step - the step size
+//
+// Outputs:
+//           lin - the expansion point, the blocks that the error needs, the affine system
+//
+// See also: consistent_initial_state, reach
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
+// CORA authors: Matthias Althoff, Mark Wetzlinger
+// CORA: contDynamics/@nonlinDASys/private/priv_linearize.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 
 namespace cora {
 

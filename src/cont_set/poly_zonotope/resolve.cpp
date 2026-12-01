@@ -6,26 +6,33 @@
 // center, and equal exponents merge. CORA returns a vector for a set without generators, here it
 // is a PolyZonotope with none.
 //
-// Syntax:   S = pZ.resolve(x);   S = pZ.resolve(x, ids);
-// Inputs:   x - a value per identifier (n entries)
-//           ids - identifiers of the set (default: all of them, in order)
-// Outputs:  S - the set over the other factors (the identifiers that stay keep their order)
-// See also: get_subset, subs
+// Syntax:
+//           S = pZ.resolve(x);   S = pZ.resolve(x, ids);
 //
-// CORA: contSet/@polyZonotope/resolve.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           x - a value per identifier (n entries)
+//           ids - identifiers of the set (default: all of them, in order)
+//
+// Outputs:
+//           S - the set over the other factors (the identifiers that stay keep their order)
+//
+// See also: get_subset, subs
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/resolve.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
 #include <algorithm>
 #include <set>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

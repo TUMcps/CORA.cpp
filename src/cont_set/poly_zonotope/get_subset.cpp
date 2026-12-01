@@ -7,25 +7,32 @@
 // move to the center, and the factors that no generator uses go. CORA returns a vector for a set
 // without generators, here it is a PolyZonotope with none.
 //
-// Syntax:   S = pZ.get_subset(ids, val);   S = pZ.get_subset(ids, I);
-// Inputs:   ids - identifiers of the set
-//           val - a value per identifier (n entries), or a box per identifier
-// Outputs:  S - the subset
-// See also: resolve, rm_id
+// Syntax:
+//           S = pZ.get_subset(ids, val);   S = pZ.get_subset(ids, I);
 //
-// CORA: contSet/@polyZonotope/getSubset.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           ids - identifiers of the set
+//           val - a value per identifier (n entries), or a box per identifier
+//
+// Outputs:
+//           S - the subset
+//
+// See also: resolve, rm_id
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/getSubset.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/poly_zonotope/private/priv.h"
 #include "global/format.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

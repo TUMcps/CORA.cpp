@@ -5,23 +5,26 @@
 // C(e, j) cen^(e-j), then times rad^j. The powers are repeated products (CORALean's powDown), no
 // column is merged or dropped. Used for the generators and the constraint rows of ConPolyZono.
 //
-// Syntax:   ExpandedColumns x = priv_get_subset_expand(G, E, k, cen, rad);
+// Syntax:
+//           ExpandedColumns x = priv_get_subset_expand(G, E, k, cen, rad);
 //           Exponents E = priv_block_exponents(E1, p1, E2, p2);
-// See also: priv.h, get_subset.cpp
 //
-// CORA.cpp only: CORALean's PolyZonotope.getSubset, the binomial terms kept apart
+// See also: priv.h, get_subset.cpp
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: CORALean's PolyZonotope.getSubset, the binomial terms kept apart
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/poly_zonotope/private/priv.h"
 
 #include <algorithm>
 #include <cstdint>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

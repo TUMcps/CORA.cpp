@@ -4,22 +4,23 @@
 // magnitudes) on factors of their own, then n zero columns on factors of their own, as CORALean's
 // restructure; the set is enclosed and nothing is independent.
 // Bit for bit against CORALean: tests/global/oracle/test_lean_poly_zonotope_maps.cpp.
-//
-// CORA: contSet/@polyZonotope/restructure.m
-// PROPERTY: contSet/@polyZonotope/restructure.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/restructure.m
+// PROPERTY: contSet/@polyZonotope/restructure.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

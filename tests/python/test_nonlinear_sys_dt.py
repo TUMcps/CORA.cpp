@@ -1,11 +1,12 @@
 """test_nonlinear_sys_dt - NonlinearSysDT reach, post, output_set and simulate in Python.
-
-CORA authors: Matthias Althoff, Niklas Kochdumper
-Authors:       Claude Sonnet 5.5
-Written:       24-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       24-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Niklas Kochdumper
 # CORA: contDynamics/@nonlinearSysDT/nonlinearSysDT.m
 # CORA: contDynamics/@nonlinearSysDT/reach.m
 # CORA: contDynamics/@nonlinearSysDT/post.m
@@ -14,13 +15,13 @@ Reviewed:      ---
 # CORA: contDynamics/@contDynamics/outputSet.m
 # PROPERTY: contDynamics/@nonlinearSysDT/reach.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def pendulum():
     """x+ = (x0 + 0.1 x1 + u, x1 - 0.1 sin x0), y = x0 x1 + x0."""

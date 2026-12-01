@@ -5,14 +5,17 @@
 // of a run of the system with its inputs, disturbances and noise as the input [u; w; v] (fixed
 // seed), give the outputs of the system; offsets and unobservable systems are refused,
 // and the checks off do not change the model.
-//
-// CORA: contDynamics/@linearSysDT/linearARX.m
-// PROPERTY: contDynamics/@linearSysDT/linearARX.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@linearSysDT/linearARX.m
+// PROPERTY: contDynamics/@linearSysDT/linearARX.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_arx/matlab_reference_arx.h"
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
@@ -20,8 +23,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

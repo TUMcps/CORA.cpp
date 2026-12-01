@@ -1,14 +1,15 @@
 """test_interval_structure - split, sqrt, sum, supremum, tan, tanh, times, transpose, tril, triu,
 
 uminus, uplus, vertcat, volume and zonotope of an interval in Python.
-
-CORA authors: Niklas Kochdumper, Matthias Althoff, Daniel Althoff, Dmitry Grebenyuk,
-              Mark Wetzlinger, Victor Gassmann
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-Written:       03-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+# Written:       03-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Niklas Kochdumper, Matthias Althoff, Daniel Althoff, Dmitry Grebenyuk,
+#               Mark Wetzlinger, Victor Gassmann
 # CORA: contSet/@interval/split.m
 # CORA: contSet/@interval/sqrt.m
 # CORA: contSet/@interval/sum.m
@@ -25,13 +26,13 @@ Reviewed:      ---
 # CORA: contSet/@interval/volume_.m
 # CORA: contSet/@interval/zonotope.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Structure(unittest.TestCase):
     def setUp(self):

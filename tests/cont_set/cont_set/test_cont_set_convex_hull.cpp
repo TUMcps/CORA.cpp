@@ -1,14 +1,17 @@
 // test_cont_set_convex_hull - the convex hull of two sets: a pair without an implementation raises
 //
 // noops
-//
-// CORA: contSet/@contSet/convHull.m
-// CORA: contSet/@contSet/convHull_.m
-// CORA authors: Mark Wetzlinger, Tobias Ladner
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Tobias Ladner
+// CORA: contSet/@contSet/convHull.m
+// CORA: contSet/@contSet/convHull_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/interval/interval.h"
 #include "cora/cont_set/registry.h"
@@ -19,8 +22,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

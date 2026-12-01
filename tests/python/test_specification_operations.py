@@ -1,11 +1,12 @@
 """test_specification_operations - time windows, invariants, lists and robustness of specifications in Python.
-
-CORA authors: Niklas Kochdumper, Mark Wetzlinger
-Authors:       Claude Sonnet 5.5
-Written:       24-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       24-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Niklas Kochdumper, Mark Wetzlinger
 # CORA: specification/@specification/check.m
 # CORA: specification/@specification/specification.m
 # CORA: specification/@specification/add.m
@@ -18,14 +19,14 @@ Reviewed:      ---
 # CORA: specification/@specification/robustness.m
 # CORA: specification/@specification/splitLogic.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import math
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Windows(unittest.TestCase):
     def test_a_timed_specification_is_active_in_its_window(self):

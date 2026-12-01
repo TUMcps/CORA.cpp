@@ -3,21 +3,28 @@
 // The member of least volume; the volume is the product over the rows of the sum of |G| along the
 // row, the volume of the box around the member. The first such member wins a tie.
 //
-// Syntax:   Zonotope Z = bundle.zonotope();
-// Inputs:   -
-// Outputs:  Z - a member of the bundle, so a superset of the intersection
-// See also: ZonoBundle::interval
+// Syntax:
+//           Zonotope Z = bundle.zonotope();
 //
-// CORA: contSet/@zonoBundle/zonotope.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           -
+//
+// Outputs:
+//           Z - a member of the bundle, so a superset of the intersection
+//
+// See also: ZonoBundle::interval
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zono_bundle/private/priv.h"
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@zonoBundle/zonotope.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zono_bundle/private/priv.h"
 
 namespace cora {
 

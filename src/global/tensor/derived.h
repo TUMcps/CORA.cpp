@@ -6,9 +6,11 @@
 // the order of those operations. A backend that overrides one natively must agree with it (ops.def,
 // tests/global/tensor/test_tensor_overrides.cpp calls both).
 //
-// Syntax:   Tensor E = derived::expm(A);   detail::check_pair(a, b, "add");
-// See also: tensor.h, derived.cpp, fused.cpp
+// Syntax:
+//           Tensor E = derived::expm(A);   detail::check_pair(a, b, "add");
 //
+// See also: tensor.h, derived.cpp, fused.cpp
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
@@ -16,9 +18,9 @@
 
 #pragma once
 
-#include "cora/global/tensor/tensor.h"
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/tensor/tensor.h"
 
 namespace cora {
 

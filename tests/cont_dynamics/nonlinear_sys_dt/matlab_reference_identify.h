@@ -5,7 +5,7 @@
 // identify ('dmd', phi(x) = [x1; x2; x1^2 x2; 1]) of nonlinearSys from two runs of the van der Pol
 // oscillator (ode45, tolerances 1e-12, output every 0.05 up to 4) and the identified f at half
 // those points.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
@@ -13,9 +13,9 @@
 
 #pragma once
 
-#include <vector>
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include <vector>
 
 namespace matlab_reference_identify {
 

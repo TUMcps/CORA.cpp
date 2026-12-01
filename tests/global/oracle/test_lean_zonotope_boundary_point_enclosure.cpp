@@ -6,19 +6,19 @@
 // nothing if no facet row bounds the ray, and states that CORA's single point lies in it. So the
 // check is that CORA.cpp's point lies in the box; the box is not a point at nearest,
 // so no bit-exact test exists and there is no ORACLE tag.
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/zonotope.h"
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

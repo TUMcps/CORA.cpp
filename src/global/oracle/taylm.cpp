@@ -3,20 +3,23 @@
 // A model goes as {"vars", "maxOrder", "terms": [{"c", "e"}], "rem": {"inf", "sup"}}, the
 // coefficients and the remainder as exact texts; the response has the error box "Ierr" as well.
 //
-// Syntax:   see cora/global/oracle/taylm.h
-// See also: lean/request.h
+// Syntax:
+//           see cora/global/oracle/taylm.h
 //
-// CORA.cpp only: the client of the CORALean oracle's `taylm.*` ops
+// See also: lean/request.h
+
 // Authors:       Claude Opus 5.5
 // Written:       20-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
 
+// CORA.cpp only: the client of the CORALean oracle's `taylm.*` ops
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/oracle/taylm.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/tensor.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

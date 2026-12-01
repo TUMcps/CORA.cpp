@@ -3,14 +3,20 @@
 // plot draws the same set projected onto one dimension (a bar), two (a polygon) or three (the
 // faces of a polytope), for every set class. The core decides how it looks; SVG is one writer.
 //
-// Syntax:   build/examples/cpp/example_plot_sets_01
-// Outputs:  example_plot_sets_01_1d.svg, _2d.svg and _3d.svg
-// See also: example_plot_sets_01 of the Python examples, example_plot_tikz_01_group
+// Syntax:
+//           build/examples/cpp/example_plot_sets_01
 //
+// Outputs:
+//           example_plot_sets_01_1d.svg, _2d.svg and _3d.svg
+//
+// See also: example_plot_sets_01 of the Python examples, example_plot_tikz_01_group
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/plot/plot.h"
 
@@ -18,8 +24,6 @@
 
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

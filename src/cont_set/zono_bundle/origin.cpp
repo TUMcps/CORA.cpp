@@ -1,20 +1,27 @@
 // origin - the zonotope bundle {0}, as CORA's zonoBundle.origin
 //
-// Syntax:   ZonoBundle bundle = ZonoBundle::origin(n);
-// Inputs:   n - dimension, n >= 1
-// Outputs:  bundle - one member without generators, centered at 0
-// See also: from, empty
+// Syntax:
+//           ZonoBundle bundle = ZonoBundle::origin(n);
 //
-// CORA: contSet/@zonoBundle/origin.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           n - dimension, n >= 1
+//
+// Outputs:
+//           bundle - one member without generators, centered at 0
+//
+// See also: from, empty
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cora/cont_set/zono_bundle/zono_bundle.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@zonoBundle/origin.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zono_bundle/zono_bundle.h"
 
 namespace cora {
 

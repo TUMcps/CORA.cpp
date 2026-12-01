@@ -5,22 +5,25 @@
 // error instead. A mask (a comparison, isnan, isinf, isfinite) is piecewise: it carries no gradient
 // and never comes here.
 //
-// Syntax:   for (const OpInfo &op : tensor_ops()) ...;   GradientsScope strict;
-// See also: ops.def, tensor.h, docs/tensor.md
+// Syntax:
+//           for (const OpInfo &op : tensor_ops()) ...;   GradientsScope strict;
 //
-// CORA.cpp only: the Tensor operation table replaces MATLAB's matrices.
+// See also: ops.def, tensor.h, docs/tensor.md
+
 // Authors:       Tobias Ladner
 // Written:       03-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: the Tensor operation table replaces MATLAB's matrices.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/global/tensor/tensor.h"
 #include "global/tensor/derived.h"
 
 #include <atomic>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

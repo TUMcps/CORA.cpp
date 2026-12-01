@@ -10,9 +10,12 @@
 // two reported (step_verifyKrylovCarryFloat). Bit for bit at nearest (test_lean_linear_sys_verify_
 // krylov).
 //
-// Syntax:   KrylovWindows traj(A, v, dt, steps, tol, krylov_step, 15, like);
+// Syntax:
+//           KrylovWindows traj(A, v, dt, steps, tol, krylov_step, 15, like);
 //           while (!traj.done()) { KrylovWindow w = traj.next(); ... }
-// Inputs:   A - the products with the matrix
+//
+// Inputs:
+//           A - the products with the matrix
 //           v - the start vector (host)
 //           time_step - the length of a step; a window is a whole number of them
 //           steps - the number of steps of the horizon
@@ -20,21 +23,28 @@
 //           krylov_step - how much the order grows per try
 //           first_order - the order of the first try
 //           like - backend, device and dtype of V and H
-// Outputs:  window - V (n, k), H (k, k), |s|, the order, the steps it covers and the error bound
+//
+// Outputs:
+//           window - V (n, k), H (k, k), |s|, the order, the steps it covers and the error bound
 //           weighted() - whether the Lyapunov carry is in use; certificate() - its certificate
+//
 // See also: priv_krylov_subspace, priv_krylov_float
+//
 // References:
 //    [1] M. Althoff. "Reachability analysis of large linear systems with uncertain inputs in the
 //        Krylov subspace", IEEE TAC 65(2), 2020, pp. 477-492.
 //    [2] T. Jawecki, W. Auzinger, O. Koch. "Computable upper error bounds for Krylov
 //        approximations to matrix exponentials and associated phi-functions", BIT Numerical
 //        Mathematics, 2020.
-//
-// CORA.cpp only: CORA has no restart; its single subspace runs to the final time.
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: CORA has no restart; its single subspace runs to the final time.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
 #include "cont_dynamics/linear_sys/private/priv_krylov_rounding.h"
@@ -44,8 +54,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

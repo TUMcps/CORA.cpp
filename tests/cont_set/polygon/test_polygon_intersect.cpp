@@ -1,12 +1,15 @@
 // test_polygon_intersect - Polygon::intersect: every pair of pieces clipped
-//
-// CORA: contSet/@polygon/and_.m
-// PROPERTY: contSet/@polygon/and_.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polygon/and_.m
+// PROPERTY: contSet/@polygon/and_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polygon_testing.h"
 
@@ -15,8 +18,6 @@
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

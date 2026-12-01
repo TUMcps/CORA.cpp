@@ -1,7 +1,7 @@
 // conform_testing - what the conformance tests of nonlinearSysDT share
 //
 // The system of the MATLAB reference, its suites and the estimate sets.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
@@ -9,11 +9,11 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/nonlinear_sys_dt/matlab_reference_conform.h"
 #include "cora/cont_dynamics/nonlinear_sys_dt/nonlinear_sys_dt.h"
 #include "testing.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test::nonlinear_conform {
 

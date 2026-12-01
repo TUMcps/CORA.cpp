@@ -7,22 +7,29 @@
 // zonotopes of the independent blocks, as CORALean's convHull: the pairing, then the column of the
 // half-difference of their centers, which is zero.
 //
-// Syntax:   S = pZ.convex_hull();   S = pZ.convex_hull(S2);
-// Inputs:   S2 - polynomial zonotope, zonotope or box of the dimension of pZ
-// Outputs:  S - a polynomial zonotope that contains both sets
-// See also: linear_combination, enclose
+// Syntax:
+//           S = pZ.convex_hull();   S = pZ.convex_hull(S2);
 //
-// CORA: contSet/@polyZonotope/convHull_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           S2 - polynomial zonotope, zonotope or box of the dimension of pZ
+//
+// Outputs:
+//           S - a polynomial zonotope that contains both sets
+//
+// See also: linear_combination, enclose
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/poly_zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/convHull_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

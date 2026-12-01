@@ -2,22 +2,29 @@
 //
 // Their union is Z (CORA's aux_splitOneDim).
 //
-// Syntax:   auto [lower, upper] = priv_split_generator(Z, j);
-// Inputs:   Z - zonotope (a batch splits member by member)
-//           j - the generator, 0 <= j < m
-// Outputs:  lower, upper - the centers c - g_j/2 and c + g_j/2, with g_j halved in both
-// See also: Zonotope::split, Zonotope::split_first_gen
+// Syntax:
+//           auto [lower, upper] = priv_split_generator(Z, j);
 //
-// CORA: contSet/@zonotope/split.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           Z - zonotope (a batch splits member by member)
+//           j - the generator, 0 <= j < m
+//
+// Outputs:
+//           lower, upper - the centers c - g_j/2 and c + g_j/2, with g_j halved in both
+//
+// See also: Zonotope::split, Zonotope::split_first_gen
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zonotope/private/priv.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/split.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zonotope/private/priv.h"
 
 namespace cora {
 

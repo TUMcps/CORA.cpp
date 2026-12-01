@@ -7,16 +7,20 @@
 // their zorder, the limits come from everything drawn, and the regions of a specification reach
 // to the limits. A FigureGrid is several figures in rows and columns (a pgfplots groupplot).
 //
-// Syntax:   plot(R, {0, 1});   figure().save("reach.svg");   figure().save_tikz("reach.tikz");
+// Syntax:
+//           plot(R, {0, 1});   figure().save("reach.svg");   figure().save_tikz("reach.tikz");
 //           Figure f;   plot(f, R, {0, 1});   FigureGrid g(2, 2);   plot(g.at(0, 1), R);
-// See also: cora/global/plot/plot.h, plot/color.h, plot/tikz.h
 //
+// See also: cora/global/plot/plot.h, plot/color.h, plot/tikz.h
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/global/plot/color.h"
@@ -26,8 +30,6 @@
 #include <optional>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

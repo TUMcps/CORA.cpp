@@ -2,24 +2,31 @@
 //
 // The wire form is {"pieces": [{V, E}, ...]}, every piece a lean vertex polytope.
 //
-// Syntax:   lean::Polygon r = lean::Polygon(pgon).plus(other);   cora::Polygon p = r.nominal();
-// Inputs:   pgon - a cora::Polygon, or the pieces as lean vertex polytopes
-// Outputs:  the oracle's results: polygons, polytopes, boxes, Booleans and bounds
-// See also: lean/polygon.h, lean/polytope.cpp, lean/request.h
+// Syntax:
+//           lean::Polygon r = lean::Polygon(pgon).plus(other);   cora::Polygon p = r.nominal();
 //
-// CORA.cpp only: the client of CORALean's polygon ops, which the oracle tests call
+// Inputs:
+//           pgon - a cora::Polygon, or the pieces as lean vertex polytopes
+//
+// Outputs:
+//           the oracle's results: polygons, polytopes, boxes, Booleans and bounds
+//
+// See also: lean/polygon.h, lean/polytope.cpp, lean/request.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: the client of CORALean's polygon ops, which the oracle tests call
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/polygon.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/request.h"
 
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

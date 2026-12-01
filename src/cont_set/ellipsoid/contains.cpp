@@ -9,26 +9,36 @@
 // fewer arguments, docs/cora-differences.md). Error::not_supported: "approx" (an SDP) and an
 // ellipsoid as the contained set unless it is a point or empty. Not a batch.
 //
-// Syntax:   Mask m = E.contains(p);   bool res = E.contains(Z, method, tol);   E.contains(I);
-// Inputs:   p - points (..., n), one per row; the mask has one flag per point
+// Syntax:
+//           Mask m = E.contains(p);   bool res = E.contains(Z, method, tol);   E.contains(I);
+//
+// Inputs:
+//           p - points (..., n), one per row; the mask has one flag per point
 //           Z, I - a zonotope, a box
 //           S - an ellipsoid
 //           method - "exact" (default; the points ignore it)
 //           tol - allowed excess of the ellipsoid norm over 1; default: the repository tolerance
-// Outputs:  res - for points, the ellipsoid norm of p - q is at most 1 + tol
+//
+// Outputs:
+//           res - for points, the ellipsoid norm of p - q is at most 1 + tol
+//
 // See also: ellipsoid_norm, Zonotope::contains
+//
 // References:
 //    [1] E. A. Yildirim. "On the minimum volume covering ellipsoid of ellipsoids", SIAM Journal on
 //        Optimization 17(3), 2006, pp. 621-641.
 //    [2] A. Kulmburg, L. Schaefer, M. Althoff. "Approximability of the containment problem for
 //        zonotopes and ellipsotopes", IEEE TAC, 2025.
-//
-// CORA: contSet/@ellipsoid/contains_.m
-// CORA authors: Victor Gassmann, Niklas Kochdumper, Adrian Kulmburg, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann, Niklas Kochdumper, Adrian Kulmburg, Mark Wetzlinger
+// CORA: contSet/@ellipsoid/contains_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/global/within_tol.h"
@@ -37,8 +47,6 @@
 #include <algorithm>
 #include <cmath>
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

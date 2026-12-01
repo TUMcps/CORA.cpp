@@ -2,24 +2,31 @@
 //
 // For the empty ellipsoid NaN, as for the empty box (CORA's has no entries, (n, 0)).
 //
-// Syntax:   Tensor c = E.center();
-// Inputs:   -
-// Outputs:  c - the stored center q (..., n), a point of the ellipsoid
-// See also: interval, ContSet::center
+// Syntax:
+//           Tensor c = E.center();
 //
-// CORA: contSet/@ellipsoid/center.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           -
+//
+// Outputs:
+//           c - the stored center q (..., n), a point of the ellipsoid
+//
+// See also: interval, ContSet::center
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/center.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

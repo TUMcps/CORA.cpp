@@ -4,7 +4,13 @@
 // x' = y, 0 = y - x^2 (CORALean's counterexample to the sign of the algebraic error) and a coupled
 // system of two parts whose second part drives the first through g, the sets enclose simulated
 // trajectories, also when the Lagrange remainder is evaluated per subsystem on a decomposition.
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       11-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Mark Wetzlinger
 // CORA: contDynamics/@contDynamics/reach.m
 // CORA: contDynamics/@nonlinDASys/initReach.m
 // CORA: contDynamics/@nonlinDASys/linReach.m
@@ -12,11 +18,8 @@
 // PROPERTY: contDynamics/@nonlinDASys/initReach.m
 // PROPERTY: contDynamics/@nonlinDASys/linReach.m
 // PROPERTY: contDynamics/@nonlinDASys/post.m
-// CORA authors: Matthias Althoff, Mark Wetzlinger
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       11-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlin_das_sys/nonlin_das_sys.h"
 #include "cora/global/rng.h"
@@ -24,8 +27,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

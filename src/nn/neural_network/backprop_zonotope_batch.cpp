@@ -12,35 +12,43 @@
 // generator (in the interval center) is the chain rule here, not CORA's exact pass, which is not
 // the gradient of its loss there (docs/cora-differences.md).
 //
-// Syntax:   backprop_zonotope_batch() - the member of NeuralNetwork, e.g.
+// Syntax:
+//           backprop_zonotope_batch() - the member of NeuralNetwork, e.g.
 //           ZonotopeBatch g = nn.backprop_zonotope_batch(c, G, grad_c, grad_gen);
-// Inputs:   c, G - the input sets (B, n), (B, q, n)
+//
+// Inputs:
+//           c, G - the input sets (B, n), (B, q, n)
 //           grad_c - the gradient at the output's centers (B, m)
 //           grad_gen - the gradient at the output's generators (B, q + errors, m)
 //           grad_dr - the gradient at the interval center's radius (B, m), if any
 //           options - ZonotopeBatchOptions of the forward pass
 //           exact - through the lines' bounds too
-// Outputs:  g - the gradients at the input: c (B, n) and G (B, q, n)
+//
+// Outputs:
+//           g - the gradients at the input: c (B, n) and G (B, q, n)
+//
 // See also: cora/nn/neural_network/neural_network.h, evaluate_batch.cpp, priv_zono_batch.h
+//
 // References:
 //    [1] L. Koller, T. Ladner, M. Althoff. "Set-based training for neural network verification",
 //        Transactions on Machine Learning Research, 2025.
-//
-// CORA: nn/@neuralNetwork/backpropZonotopeBatch.m
-// CORA: nn/@neuralNetwork/backpropZonotopeBatch_.m
-// CORA: nn/layers/nonlinear/@nnActivationLayer/backpropZonotopeBatch.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/backpropZonotopeBatch.m
+// CORA: nn/@neuralNetwork/backpropZonotopeBatch_.m
+// CORA: nn/layers/nonlinear/@nnActivationLayer/backpropZonotopeBatch.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/error.h"
 #include "cora/nn/neural_network/neural_network.h"
 #include "global/format.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

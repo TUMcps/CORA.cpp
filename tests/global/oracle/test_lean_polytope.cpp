@@ -5,7 +5,12 @@
 // as a box that is a point at nearest), contains (a Boolean), the polytope of a box, and the
 // vertices that convHull and enclosePoints keep (CORALean lists every point, CORA.cpp the extreme
 // ones: compared after compact 'V').
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       04-November-2026
+// Last update:   19-November-2026
+// Reviewed:      ---
+
 // ORACLE: contSet/@polytope/Inf.m
 // ORACLE: contSet/@polytope/empty.m
 // ORACLE: contSet/@polytope/and_.m
@@ -17,10 +22,8 @@
 // ORACLE: contSet/@polytope/convHull_.m
 // ORACLE: contSet/@polytope/enclosePoints.m
 // ORACLE: contSet/@interval/polytope.m
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       04-November-2026
-// Last update:   19-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/oracle/polytope.h"
@@ -31,8 +34,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

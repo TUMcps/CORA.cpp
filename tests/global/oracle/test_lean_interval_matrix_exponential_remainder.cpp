@@ -5,12 +5,15 @@
 // [-W, W] with W >= e^|A| - sum_{i <= eta} |A|^i / i!, e^|A| by scaling and squaring, is the
 // oracle's bit for bit at nearest (MatExp.exponentialRemainder), with and without halvings; where
 // no count below 128 halves |A| to norm 1/2 the oracle has none and CORA.cpp the unbounded box.
-//
-// ORACLE: matrixSet/@intervalMatrix/exponentialRemainder.m
+
 // Authors:       Claude Opus 5.5
 // Written:       20-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: matrixSet/@intervalMatrix/exponentialRemainder.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "cora/cont_set/interval/interval.h"
@@ -19,8 +22,6 @@
 #include <cmath>
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

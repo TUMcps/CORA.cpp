@@ -3,27 +3,35 @@
 // The factors of both sets stay, each with its constraints, and one equality per dimension of cz2
 // makes M x and the point agree.
 //
-// Syntax:   cZres = cz.con_intersect(cz2, M);
-// Inputs:   cz2 - constrained zonotope (n2 dimensions)
+// Syntax:
+//           cZres = cz.con_intersect(cz2, M);
+//
+// Inputs:
+//           cz2 - constrained zonotope (n2 dimensions)
 //           M - the matrix (n2, n)
-// Outputs:  cZres - exact: the set {x in cz | M x in cz2}
+//
+// Outputs:
+//           cZres - exact: the set {x in cz | M x in cz2}
+//
 // See also: intersect, Zonotope::linear_map
+//
 // References:
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
-//
-// CORA: contSet/@conZonotope/conIntersect.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/conIntersect.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

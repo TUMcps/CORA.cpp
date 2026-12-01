@@ -1,0 +1,42 @@
+// factor_programs - the factor_programs of ConZonotope
+//
+// Syntax:
+//           res = C.factor_programs();
+//
+// Inputs:
+//           -
+//
+// Outputs:
+//           res - a Polytope::LinearPrograms
+//
+// See also: con_zonotope
+
+// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Written:       04-November-2026
+// Last update:   25-November-2026
+// Reviewed:      ---
+
+// CORA.cpp only: a member of ConZonotope, split from con_zonotope.cpp
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_zonotope/private/priv.h"
+#include "cora/cont_set/con_zonotope/con_zonotope.h"
+#include "cora/cont_set/polytope/polytope.h"
+#include "global/blocks.h"
+#include "global/format.h"
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+// the factors in the unit box
+Polytope::LinearPrograms ConZonotope::factor_programs() const {
+    const auto m = std::size_t(G_.shape()[G_.ndim() - 2]);
+    return F_.linear_programs(std::vector<double>(m, -1.0), std::vector<double>(m, 1.0));
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

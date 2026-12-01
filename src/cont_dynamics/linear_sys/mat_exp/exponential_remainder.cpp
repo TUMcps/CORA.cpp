@@ -6,17 +6,26 @@
 // 128 halves |A| to norm 1/2, Inf everywhere. CORA calls expm, which no float guarantees; a batch
 // or a gradient still does (Inf where exp(|A|) is not a number).
 //
-// Syntax:   Interval E = mat_exp::exponential_remainder(A, max_order);
-// Inputs:   max_order - the order of the series that is summed;  A is square
-// Outputs:  E - [-W, W] with W = exp(|A|) - sum_{i <= max_order} |A|^i / i!
-// See also: expm, abs
+// Syntax:
+//           Interval E = mat_exp::exponential_remainder(A, max_order);
 //
-// CORA: matrixSet/@intervalMatrix/exponentialRemainder.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           max_order - the order of the series that is summed;  A is square
+//
+// Outputs:
+//           E - [-W, W] with W = exp(|A|) - sum_{i <= max_order} |A|^i / i!
+//
+// See also: expm, abs
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: matrixSet/@intervalMatrix/exponentialRemainder.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/mat_exp/private/priv_factorial.h"
 #include "cont_dynamics/linear_sys/private/priv_closed_form_step.h"
@@ -27,8 +36,6 @@
 #include <cmath>
 #include <limits>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

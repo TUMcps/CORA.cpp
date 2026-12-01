@@ -1,17 +1,17 @@
 // test_zonotope_cubic_map_torch - zonotope cubic_map: gradients through torch, and a batch
-//
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "zonotope_gradients.h"
 
 using namespace cora;
 using test::check;
 using test::Inputs;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

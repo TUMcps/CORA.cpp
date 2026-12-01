@@ -1,21 +1,22 @@
 """test_specification_polytope - an unsafe set of several halfspaces in Python (numpy, as MATLAB CORA).
-
-CORA authors: Niklas Kochdumper, Tobias Ladner, Mark Wetzlinger
-Authors:       Claude Sonnet 5.5
-Written:       30-September-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       30-September-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Niklas Kochdumper, Tobias Ladner, Mark Wetzlinger
 # CORA: specification/@specification/check.m
 # CORA: specification/@specification/specification.m
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class UnsafePolytope(unittest.TestCase):
     def test_a_zonotope_is_checked_against_the_intersection_of_the_halfspaces(self):

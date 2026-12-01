@@ -4,16 +4,21 @@
 // take a DiscreteProblem, return the GOModel of a run, and conform and isconform return a
 // ConformResult and a ConformCheck.
 //
-// Syntax:     DiscreteProblem P{.initial_set = R0, .input_set = U};
-// See also:   cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h
+// Syntax:
+//           DiscreteProblem P{.initial_set = R0, .input_set = U};
 //
-// CORA.cpp only: the structs of CORA's params, p_GO and the results of conform.
+// See also: cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the structs of CORA's params, p_GO and the results of conform.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/options.h"
@@ -22,8 +27,6 @@
 #include <cstdint>
 #include <optional>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

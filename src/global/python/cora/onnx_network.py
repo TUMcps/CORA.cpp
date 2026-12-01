@@ -9,22 +9,28 @@ dense linear layer, its matrix the image of the unit vectors with the additive c
 convolutions or two branches joined by an Add (a ResNet) lowers layer by layer, a branch as a
 residual input of a layer; a MaxPool as max(a, b) = b + relu(a - b), pairwise over its window.
 
-Syntax:   net = OnnxNetwork.load("net.onnx", dtype=torch.float32, device="cpu")
+Syntax:
+          net = OnnxNetwork.load("net.onnx", dtype=torch.float32, device="cpu")
           y = net(x)                       x (B, n) -> y (B, m), batched, autograd on
           net64 = net.cast(torch.float64)  the same graph in another dtype or on another device
           net.adjust = {"out": f}          a node's output changed: f(values, output) (the AVX2
                                            saturation of cora.quantized_replay's surrogate)
           nn, why = net.to_neural_network()   a cora.NeuralNetwork, or None and the reason
           (layers, acts), why = net.layers()   the same as layer specs and activation names
-Inputs:   path - an .onnx or .onnx.gz file; a network of several inputs takes them joined, flat,
-                 in the graph's order (net.inputs: their names and shapes)
-See also: cora.vnnlib, cora.nn_verify, docs/nn_verification.md
 
-Authors:       Claude Opus 5.5
-Written:       21-November-2026
-Last update:   29-November-2026 (several inputs, LeakyRelu, wide rows as convolutions, adjust)
-Reviewed:      ---
+Inputs:
+          path - an .onnx or .onnx.gz file; a network of several inputs takes them joined, flat,
+                 in the graph's order (net.inputs: their names and shapes)
+
+See also: cora.vnnlib, cora.nn_verify, docs/nn_verification.md
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       21-November-2026
+# Last update:   29-November-2026 (several inputs, LeakyRelu, wide rows as convolutions, adjust)
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 import codecs
 import gzip
@@ -34,8 +40,6 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class OnnxNetwork:
     """An ONNX graph run node by node on batched torch tensors; the constants are in one dtype and

@@ -1,16 +1,25 @@
 // vertices - the corners of a two-dimensional zonotope, as CORA's zonotope.vertices
 //
-// Syntax:   V = Z.vertices();
-// Inputs:   -
-// Outputs:  V - one polygon per batch member, counter-clockwise, without repeated points
-// See also: project, Interval::vertices
+// Syntax:
+//           V = Z.vertices();
 //
-// CORA: contSet/@zonotope/vertices_.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Daniel Heß
+// Inputs:
+//           -
+//
+// Outputs:
+//           V - one polygon per batch member, counter-clockwise, without repeated points
+//
+// See also: project, Interval::vertices
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Daniel Heß
+// CORA: contSet/@zonotope/vertices_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
@@ -18,8 +27,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

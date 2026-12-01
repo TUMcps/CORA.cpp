@@ -3,9 +3,11 @@
 // A van der Pol oscillator whose second input is driven by a tanh network and whose first input is
 // external, a start set, an input set, and the options of reach.
 //
-// Syntax:   const NeurNetContrSys sys(fixture::plant(), fixture::network(), 0.05);
-// See also: test_neur_net_contr_sys_reach.cpp
+// Syntax:
+//           const NeurNetContrSys sys(fixture::plant(), fixture::network(), 0.05);
 //
+// See also: test_neur_net_contr_sys_reach.cpp
+
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
 // Last update:   ---
@@ -13,9 +15,9 @@
 
 #pragma once
 
-#include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_dynamics/neur_net_contr_sys/neur_net_contr_sys.h"
 
 namespace fixture {
 

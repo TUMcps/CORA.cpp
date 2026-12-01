@@ -1,20 +1,21 @@
 // test_zonotope_matmul - matrix zonotope matmul: the product with sets, matrices and numbers
-//
-// CORA: matrixSet/@matZonotope/mtimes.m
-// PROPERTY: matrixSet/@matZonotope/mtimes.m
-// CORA authors: Matthias Althoff, Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Tobias Ladner
+// CORA: matrixSet/@matZonotope/mtimes.m
+// PROPERTY: matrixSet/@matZonotope/mtimes.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/matrix_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

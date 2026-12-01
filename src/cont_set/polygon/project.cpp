@@ -3,22 +3,29 @@
 // Two coordinates: every piece read at dims (CORALean's Polygon.project, Polytope::project),
 // a swap or the same set. One coordinate: the interval hull of that coordinate, as CORA.
 //
-// Syntax:   Set R = pgon.project({1, 0});
-// Inputs:   dims - one or two coordinates (0-based)
-// Outputs:  R - a polygon, or an interval for one coordinate
-// See also: interval, linear_map
+// Syntax:
+//           Set R = pgon.project({1, 0});
 //
-// CORA: contSet/@polygon/project.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           dims - one or two coordinates (0-based)
+//
+// Outputs:
+//           R - a polygon, or an interval for one coordinate
+//
+// See also: interval, linear_map
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polygon/private/priv.h"
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@polygon/project.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polygon/private/priv.h"
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

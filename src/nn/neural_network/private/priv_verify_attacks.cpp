@@ -11,8 +11,11 @@
 // (CORA's computeFGSMAttack). Every point of a step whose loss is at most 0 is a candidate for the
 // confirm check.
 //
-// Syntax:   auto attack = make_attack("pgd", options);   attack->run(problem, deadline, 3);
+// Syntax:
+//           auto attack = make_attack("pgd", options);   attack->run(problem, deadline, 3);
+//
 // See also: priv_verify.h, priv_verify_zonotack.cpp (the attack "zonotack")
+//
 // References:
 //    [1] A. Kurakin, I. J. Goodfellow, S. Bengio. "Adversarial machine learning at scale", ICLR
 //        2017.
@@ -20,14 +23,17 @@
 //        resistant to adversarial attacks", ICLR 2018.
 //    [3] I. J. Goodfellow, J. Shlens, C. Szegedy. "Explaining and harnessing adversarial
 //        examples", ICLR 2015.
-//
-// CORA: nn/@neuralNetwork/computePGDAttack.m
-// CORA: nn/@neuralNetwork/computeFGSMAttack.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
+
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/computePGDAttack.m
+// CORA: nn/@neuralNetwork/computeFGSMAttack.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
@@ -37,8 +43,6 @@
 #include <exception>
 #include <limits>
 #include <set>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

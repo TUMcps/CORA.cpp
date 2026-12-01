@@ -5,12 +5,15 @@
 // ((a + b)^2 - (a - b)^2) / 4 when one factor varies much less than the other; verify decides
 // through it with the backward bound, the gradient heuristics and alpha. Also the interval center
 // through a negative slope (x^2 left of 0, 1 / max(x, 1)), whose radius must stay >= 0.
-//
-// CORA.cpp only: verify's product of two values (no CORA layer)
+
 // Authors:       Claude Opus 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: verify's product of two values (no CORA layer)
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "nn/neural_network/private/priv_zono_batch.h"
@@ -22,8 +25,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

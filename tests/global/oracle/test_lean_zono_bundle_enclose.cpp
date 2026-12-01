@@ -5,12 +5,15 @@
 // generic route over every pair of members and is not compared. As for zonotope.enclose, CORA lists
 // the generators (G+G2)/2, (c-c2)/2, (G-G2)/2 and CORALean (G+G2)/2, (G-G2)/2, (c-c2)/2: the same
 // center and the same generators bit for bit, in another order.
-//
-// ORACLE: contSet/@zonoBundle/enclose.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: contSet/@zonoBundle/enclose.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/global/oracle/zono_bundle.h"
@@ -21,8 +24,6 @@ namespace oracle = test::oracle;
 
 #include <algorithm>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

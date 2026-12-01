@@ -5,20 +5,24 @@
 // positions p_x, p_y, impulse I) bounces off the teeth of the second gear until it meshes. The
 // meshed location is final, so reach stops at it; the script then checks I < 20 on every set.
 //
-// Syntax:   build/core/benchmarks/benchmark_hybrid_reach_arch23_gearbox [instance ...]
-// Outputs:  one line 'benchmark,instance,result,time' per instance, as the MATLAB scripts
-// See also: benchmark_hybrid.h
+// Syntax:
+//           build/core/benchmarks/benchmark_hybrid_reach_arch23_gearbox [instance ...]
 //
+// Outputs:
+//           one line 'benchmark,instance,result,time' per instance, as the MATLAB scripts
+//
+// See also: benchmark_hybrid.h
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "benchmark_hybrid.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

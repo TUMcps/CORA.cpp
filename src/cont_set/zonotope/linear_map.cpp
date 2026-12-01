@@ -1,28 +1,35 @@
 // linear_map - the linear map M * Z, as CORA's zonotope.mtimes
 //
-// Syntax:   Zres = Z.linear_map(M);   Zres = Z.linear_map(I);
-// Inputs:   M - matrix (..., n, n)
+// Syntax:
+//           Zres = Z.linear_map(M);   Zres = Z.linear_map(I);
+//
+// Inputs:
+//           M - matrix (..., n, n)
 //           I - interval matrix: an Interval with (..., n, n) bounds
-// Outputs:  Zres - M * Z exactly; for an interval matrix, a zonotope enclosing [I] * Z
+//
+// Outputs:
+//           Zres - M * Z exactly; for an interval matrix, a zonotope enclosing [I] * Z
+//
 // See also: plus, linear_combination, Interval::linear_map
 //
 // References:
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Reachability analysis of linear systems with
 //        uncertain parameters and inputs", 46th IEEE CDC, 2007, pp. 726-732, Thm. 4 (the
 //        interval matrix times a zonotope).
-//
-// CORA: contSet/@zonotope/mtimes.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/mtimes.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 
@@ -59,8 +66,6 @@ Zonotope Zonotope::matmul_right(const Tensor &M) const {
     auto [c, G] = Tensor::zonotope_linear_map(M.matrix_transpose(), c_, G_);
     return {std::move(c), std::move(G)};
 }
-
-Zonotope operator*(double s, const Zonotope &Z) { return {Z.c_ * s, Z.G_ * s, Z.elem_rank_}; }
 
 Zonotope Zonotope::linear_map(const Interval &I) const {
     detail::Entry entry;

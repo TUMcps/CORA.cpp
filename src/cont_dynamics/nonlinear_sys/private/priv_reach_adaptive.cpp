@@ -7,22 +7,29 @@
 // ten steps (CORALean's reachAdaptiveFloat, CORA's reach_adaptive). The time is exact (ExactTime,
 // CORALean's rational); R.time holds it rounded to nearest.
 //
-// Syntax:   ReachSet R = priv_reach_adaptive(sys, problem, alg);
-// Inputs:   problem - the initial set (one zonotope), the input set, t_final
-//           alg - the tuning constants
-// Outputs:  R - time_interval[k] over [time[k], time[k+1]], time_point[k] at time[k]
-// See also: priv_lin_reach_adaptive, NonlinearSys::reach
+// Syntax:
+//           ReachSet R = priv_reach_adaptive(sys, problem, alg);
 //
-// CORA: contDynamics/@nonlinearSys/reach_adaptive.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           problem - the initial set (one zonotope), the input set, t_final
+//           alg - the tuning constants
+//
+// Outputs:
+//           R - time_interval[k] over [time[k], time[k+1]], time_point[k] at time[k]
+//
+// See also: priv_lin_reach_adaptive, NonlinearSys::reach
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@nonlinearSys/reach_adaptive.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/nonlinear_sys/private/priv_adaptive.h"
 
 namespace cora {
 

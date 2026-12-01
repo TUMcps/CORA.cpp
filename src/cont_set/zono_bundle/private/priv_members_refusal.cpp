@@ -1,22 +1,30 @@
 // priv_members_refusal - what is wrong with the members of a bundle or with its operands
 //
-// Syntax:   Refusal r = priv_members_refusal(zonotopes);   Refusal r = priv_operand_refusal(bundle,
-// n, like, "intersect"); Inputs:   zonotopes - the members
-//           bundle, n, like - a bundle, and the dimension and a tensor of the batch shape of the
-//           other operand
-// Outputs:  r - the identifier and text for CORA_CHECK, or nothing
-// See also: ZonoBundle::ZonoBundle
+// Syntax:
+//           Refusal r = priv_members_refusal(zonotopes);
+//           Refusal r = priv_operand_refusal(bundle, n, like, "intersect");
 //
-// CORA.cpp only: the checks of zonoBundle.m (aux_checkInputArgs) and of the operations on bundles
+// Inputs:
+//           zonotopes - the members
+//           bundle, n, like - a bundle, and the dimension and a tensor of the batch shape of the
+//             other operand
+//
+// Outputs:
+//           r - the identifier and text for CORA_CHECK, or nothing
+//
+// See also: ZonoBundle::ZonoBundle
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/zono_bundle/private/priv.h"
-#include "global/format.h"
+// CORA.cpp only: the checks of zonoBundle.m (aux_checkInputArgs) and of the operations on bundles
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zono_bundle/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

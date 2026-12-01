@@ -1,23 +1,23 @@
 // test_polytope_zonotope - Polytope::zonotope: a zonotope around a bounded polytope
 //
-// CORA: contSet/@polytope/zonotope.m
-// PROPERTY: contSet/@polytope/zonotope.m
-//
 // Property: the zonotope contains the vertices of the polytope
-//
-// CORA authors: Mark Wetzlinger, Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Niklas Kochdumper
+// CORA: contSet/@polytope/zonotope.m
+// PROPERTY: contSet/@polytope/zonotope.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

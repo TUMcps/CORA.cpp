@@ -4,20 +4,32 @@ Tags: `// CORA: <path>.m[:method]` in a source or a C++ test (`# CORA:` in Pytho
 <reason>` in a source with no CORA file, `// PROPERTY: <path>.m` a test of a stated property on random
 inputs with fixed seeds, `// ORACLE: <path>.m` a test against CORALean; `<path>` is the CORA file.
 
-Syntax:   python scripts/coverage/coverage.py [--check] [--accept-drop <row>]... [--accept-debt] [--summary]
-Reads:    coverage/cora-inventory.json (the rows), coralean-status.json (what CORALean has),
-          out-of-scope.md (the ledger), and the tags of the sources and the tests
-Writes:   coverage/status.json, coverage/README.md and coverage/<group>/<class>.md; never by hand;
-          --summary prints the totals per group and class (no committed file holds totals)
-Checks:   --check: the files are current; every tag names an inventory row; every public operation
-          has a tag or a reason; no row falls below its committed status; no row becomes oracle debt
-Exit code: 0 if all holds (or the files are written), else 1 with what is wrong.
+Syntax:
+          python scripts/coverage/coverage.py [--check] [--accept-drop <row>]... [--accept-debt] [--summary]
 
-Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
-Written:       02-November-2026
-Last update:   19-November-2026
-Reviewed:      ---
+Reads:
+          coverage/cora-inventory.json (the rows), coralean-status.json (what CORALean has),
+          out-of-scope.md (the ledger), and the tags of the sources and the tests
+
+Writes:
+          coverage/status.json, coverage/README.md and coverage/<group>/<class>.md; never by hand;
+          --summary prints the totals per group and class (no committed file holds totals)
+
+Checks:
+          --check: the files are current; every tag names an inventory row; every public operation
+          has a tag or a reason; no row falls below its committed status; no row becomes oracle debt
+
+Exit code:
+          0 if all holds (or the files are written), else 1 with what is wrong.
 """
+
+# Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
+# Written:       02-November-2026
+# Last update:   19-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import importlib.util
 import json
@@ -25,8 +37,6 @@ import re
 import sys
 from pathlib import Path
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 HERE = Path(__file__).resolve().parent
 
@@ -200,7 +210,8 @@ def tags_of(root, file, source):
     comment block; a test anywhere, one tag to a line, from the first column."""
     out, lines = [], read(file)
     for number, line in enumerate(lines, 1):
-        if source and not line.startswith("//"):
+        # a source's header ends at BEGIN CODE (empty lines separate its blocks)
+        if source and (line.startswith("// ----") or (line.strip() and not line.startswith("//"))):
             break
         found = TAG.match(line)
         if found:
@@ -212,7 +223,7 @@ def has_only(file):
     """Whether the leading comment block of a source says `CORA.cpp only: <reason>`."""
     block = []
     for line in read(file):
-        if not line.startswith("//"):
+        if line.startswith("// ----") or (line.strip() and not line.startswith("//")):
             break
         block.append(line)
     return any(ONLY.match(line) for line in block)

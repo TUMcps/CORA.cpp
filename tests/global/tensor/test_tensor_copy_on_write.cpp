@@ -4,11 +4,13 @@
 // written in place; a shared one is copied first, so no other holder sees the change. The standard
 // linear reach allocates a fixed number of tensors per step on eigen, counted here by the global
 // operator new (Eigen's own aligned buffers are not counted; the fused kernels keep none per step).
-//
+
 // Authors:       Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cora.h"
 #include "cora/global/backend/host.h"
@@ -18,8 +20,6 @@
 #include <cstdlib>
 #include <iostream>
 #include <new>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

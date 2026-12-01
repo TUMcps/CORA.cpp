@@ -1,16 +1,17 @@
 // priv_block - sets of a partitioned state, as CORA's block_mtimes, block_operation and recompose
 //
 // See also: priv_block.h
-//
-// CORA.cpp only: CORA spreads these over block_mtimes, block_operation, block_zeros and recompose.
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv_block.h"
+// CORA.cpp only: CORA spreads these over block_mtimes, block_operation, block_zeros and recompose.
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv_block.h"
 
 namespace cora {
 

@@ -1,18 +1,19 @@
 """test_figure - cora.subplots: a figure of several axes that remembers what CORA drew on each
-
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import os
 import tempfile
 import unittest
 
 import matplotlib
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 # the Agg backend draws without a display; it is chosen before pyplot is imported
 matplotlib.use("Agg")

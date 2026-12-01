@@ -10,26 +10,36 @@
 // A convolution, a gather and the other layers of a plan keep their weights in initWeights (CORA
 // draws a convolution's kernel and sets a batch norm's scale to 1 and offset to 0).
 //
-// Syntax:   random_network() - the members of NeuralNetwork, e.g.
+// Syntax:
+//           random_network() - the members of NeuralNetwork, e.g.
 //           NeuralNetwork nn = NeuralNetwork::random({.inputs = 3, .layers = 2});
 //           NeuralNetwork fresh = nn.init_weights("glorot", seed);
 //           NeuralNetwork single = nn.to(DType::float32);
-// Inputs:   options - inputs, outputs, layers, hidden (0: drawn), activation, seed
+//
+// Inputs:
+//           options - inputs, outputs, layers, hidden (0: drawn), activation, seed
 //           method - "glorot" or "shi"
 //           which - the layers to draw again (empty: all)
-// Outputs:  nn - the network
-// See also: cora/nn/neural_network/neural_network.h, cora/global/rng.h
-// References: none (CORA's utilities of a network, no paper's algorithm)
 //
-// CORA: nn/@neuralNetwork/generateRandom.m
-// CORA: nn/@neuralNetwork/initWeights.m
-// CORA: nn/@neuralNetwork/castWeights.m
-// CORA: nn/@neuralNetwork/copyNeuralNetwork.m
-// CORA authors: Tobias Ladner, Lukas Koller
+// Outputs:
+//           nn - the network
+//
+// See also: cora/nn/neural_network/neural_network.h, cora/global/rng.h
+//
+// References: none (CORA's utilities of a network, no paper's algorithm)
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/@neuralNetwork/generateRandom.m
+// CORA: nn/@neuralNetwork/initWeights.m
+// CORA: nn/@neuralNetwork/castWeights.m
+// CORA: nn/@neuralNetwork/copyNeuralNetwork.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
@@ -38,8 +48,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

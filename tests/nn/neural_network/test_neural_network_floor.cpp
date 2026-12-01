@@ -1,12 +1,15 @@
 // test_neural_network_floor - floor as an activation (ml4acopf's turns of an angle)
 //
 // On points, on sets, its line and in verify.
-//
-// CORA.cpp only: the floor activation (no CORA layer)
+
 // Authors:       Claude Opus 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: the floor activation (no CORA layer)
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "nn/neural_network/private/priv_layers.h"
@@ -17,8 +20,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

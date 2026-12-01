@@ -10,23 +10,33 @@
 // rho_E, rate = -(1 - rho_W) / (2 b), and P is accepted if exactly symmetric with a', the gap and
 // b positive. Every sum runs from its last term and no product is fused.
 //
-// Syntax:   LyapunovCertificate c = priv_lyapunov_certificate(A, P, L, a);
+// and Krylov.restartedErrorBoundFloat are the definitions
+//
+// Syntax:
+//           LyapunovCertificate c = priv_lyapunov_certificate(A, P, L, a);
 //           RestartedBound r(c);   r.step(dt, eps);   double bound = r.bound();
-// Inputs:   A - the sparse matrix
+//
+// Inputs:
+//           A - the sparse matrix
 //           P - the weight, row-major n x n
 //           L - a factor of P - aI (L'L = P - aI), row-major n x n
 //           a - the shift
 //           dt, eps - the length of a window and its local 2-norm error
-// Outputs:  c - ok, lower (a'), upper (b) and rate
-//           bound - the 2-norm error after the windows, rounded up
-// See also: priv_lyapunov_solve, priv_krylov_windows
 //
-// CORA.cpp only: CORA carries the error of nothing; CORALean's Krylov.lyapunovCertificateFloat
-// and Krylov.restartedErrorBoundFloat are the definitions
+// Outputs:
+//           c - ok, lower (a'), upper (b) and rate
+//           bound - the 2-norm error after the windows, rounded up
+//
+// See also: priv_lyapunov_solve, priv_krylov_windows
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: CORA carries the error of nothing; CORALean's Krylov.lyapunovCertificateFloat
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_krylov.h"
 #include "cont_dynamics/linear_sys/private/priv_krylov_rounding.h"
@@ -34,8 +44,6 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

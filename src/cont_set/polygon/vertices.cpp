@@ -4,22 +4,29 @@
 // the vertices as stored are pieces(). CORA returns the polyshape boundary. A polygon is
 // two-dimensional, so vertices_3d is refused.
 //
-// Syntax:   std::vector<Outline> loops = pgon.vertices();
-// Inputs:   -
-// Outputs:  loops - the outline of every piece
-// See also: pieces, plot
+// Syntax:
+//           std::vector<Outline> loops = pgon.vertices();
 //
-// CORA: contSet/@polygon/vertices_.m
-// CORA authors: Tobias Ladner
+// Inputs:
+//           -
+//
+// Outputs:
+//           loops - the outline of every piece
+//
+// See also: pieces, plot
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/polygon/private/priv.h"
-#include "cora/cont_set/polygon/polygon.h"
+// CORA authors: Tobias Ladner
+// CORA: contSet/@polygon/vertices_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polygon/private/priv.h"
+#include "cora/cont_set/polygon/polygon.h"
 
 namespace cora {
 

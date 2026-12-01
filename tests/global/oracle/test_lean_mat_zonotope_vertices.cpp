@@ -4,12 +4,15 @@
 // ascending order of the stacked matrices (MATLAB's unique). The oracle's list, sorted and without
 // repeats, is the same bits. The oracle adds
 // the signed generators from the last to the first, then the center.
-//
-// ORACLE: matrixSet/@matZonotope/vertices.m
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ORACLE: matrixSet/@matZonotope/vertices.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "cora/global/oracle/mat_zonotope.h"
@@ -21,8 +24,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

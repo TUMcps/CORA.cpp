@@ -9,12 +9,15 @@
 // (the layer conv of nnLayer.evaluateZonotope) and CROWN's backward bound
 // (neuralNetwork.backwardBound). Another backend compares a line by its values at the box's ends,
 // not by its slope, which is ill-conditioned on a narrow box.
-//
-// CORA.cpp only: tests verify's lines (CORA has no zonotope line of these activations)
+
 // Authors:       Claude Opus 5.5
 // Written:       23-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
+
+// CORA.cpp only: tests verify's lines (CORA has no zonotope line of these activations)
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/oracle/con_zonotope.h"
@@ -32,8 +35,6 @@
 using namespace cora;
 
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

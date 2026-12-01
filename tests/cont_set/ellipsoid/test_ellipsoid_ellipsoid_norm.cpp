@@ -1,12 +1,15 @@
 // test_ellipsoid_ellipsoid_norm - Ellipsoid::ellipsoid_norm: sqrt(|p' Q^+ p|), Inf off the range
-//
-// CORA: contSet/@ellipsoid/ellipsoidNorm.m
-// PROPERTY: contSet/@ellipsoid/ellipsoidNorm.m
-// CORA authors: Adrian Kulmburg
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Adrian Kulmburg
+// CORA: contSet/@ellipsoid/ellipsoidNorm.m
+// PROPERTY: contSet/@ellipsoid/ellipsoidNorm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "ellipsoid_testing.h"
 
@@ -16,8 +19,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -1,12 +1,15 @@
 // test_con_zonotope_intersect_strip - ConZonotope::intersect_strip: the intersection with strips
-//
-// CORA: contSet/@conZonotope/intersectStrip.m
-// PROPERTY: contSet/@conZonotope/intersectStrip.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@conZonotope/intersectStrip.m
+// PROPERTY: contSet/@conZonotope/intersectStrip.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_zonotope_testing.h"
 
@@ -15,8 +18,6 @@ using test::check;
 using test::close;
 using test::column;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

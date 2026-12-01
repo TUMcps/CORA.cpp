@@ -1,19 +1,20 @@
 // test_con_poly_zono_reduce - the reduction holds x0 with at most order * n generators
-//
-// CORA: contSet/@conPolyZono/reduce.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conPolyZono/reduce.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "con_poly_zono_testing.h"
 
 using namespace cora;
 using namespace test::cpz;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

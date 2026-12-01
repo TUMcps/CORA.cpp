@@ -5,29 +5,37 @@
 // around the nominal output from the window of the first p measured outputs. Measurements that are
 // NaN count as inside.
 //
-// Syntax:   c = sys.isconform(suite, problem);
-// Inputs:   suite - the test cases (u, outputs y)
+// Syntax:
+//           c = sys.isconform(suite, problem);
+//
+// Inputs:
+//           suite - the test cases (u, outputs y)
 //           problem - R0 (p q), U, V and t_final
 //           tol - the tolerance of the containment
-// Outputs:  c - whether all lie inside, the flags (M, S, K) and the deviations
+//
+// Outputs:
+//           c - whether all lie inside, the flags (M, S, K) and the deviations
+//
 // See also: conform
+//
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
 //        2026.
-//
-// CORA: contDynamics/@contDynamics/isconform.m
-// CORA authors: Matthias Althoff, Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff, Laura Luetzow
+// CORA: contDynamics/@contDynamics/isconform.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_arx/private/priv.h"
 #include "cora/global/error.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

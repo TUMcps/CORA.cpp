@@ -1,22 +1,33 @@
 // con_poly_zono - lean::ConPolyZono, a constrained polynomial zonotope of CORALean
 //
-// Syntax:     lean::ConPolyZono S(cora_cpz);   lean::ConPolyZono r = S.intersect(S2); r.gather();
-// Operations: one method per `conPolyZono.*` op of the oracle, named as CORA.cpp names them
-//             (`and` is intersect, `mtimes` linear_map, `linComb` linear_combination)
-// Parts:      the oracle's set {c, G, GI, Exp, E, A, b, EC, b_error}: the polynomial part on the
-//             wire of lean::PolyZonotope and the rows A mu_EC(a) = b with their slack; at dtype
-//             nearest the error box and the slack are zero. A result has no identifiers: gather()
-//             gives it 1..p
-// Crossing:   gather() returns the set as a cora::ConPolyZono, exactly, or throws
-// See also:   lean/poly_zonotope.h, lean/request.h, cora/cont_set/con_poly_zono/con_poly_zono.h
+// Syntax:
+//           lean::ConPolyZono S(cora_cpz);   lean::ConPolyZono r = S.intersect(S2); r.gather();
 //
-// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+// Operations:
+//           one method per `conPolyZono.*` op of the oracle, named as CORA.cpp names them
+//           (`and` is intersect, `mtimes` linear_map, `linComb` linear_combination)
+//
+// Parts:
+//           the oracle's set {c, G, GI, Exp, E, A, b, EC, b_error}: the polynomial part on the
+//           wire of lean::PolyZonotope and the rows A mu_EC(a) = b with their slack; at dtype
+//           nearest the error box and the slack are zero. A result has no identifiers: gather()
+//           gives it 1..p
+//
+// Crossing:
+//           gather() returns the set as a cora::ConPolyZono, exactly, or throws
+//
+// See also: lean/poly_zonotope.h, lean/request.h, cora/cont_set/con_poly_zono/con_poly_zono.h
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/con_poly_zono/con_poly_zono.h"
 #include "cora/global/oracle/interval.h"
@@ -27,8 +38,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

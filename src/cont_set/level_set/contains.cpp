@@ -8,27 +8,34 @@
 // accepts a box where f is nonzero, and throws noops for a single '==' set; here an '==' row is
 // decided as stated (docs/cora-differences.md). The empty box is contained in every level set.
 //
-// Syntax:   res = ls.contains(points, tol);   res = ls.contains(I, tol);
-// Inputs:   points - states as rows (..., n)
+// Syntax:
+//           res = ls.contains(points, tol);   res = ls.contains(I, tol);
+//
+// Inputs:
+//           points - states as rows (..., n)
 //           I - a box (n)
 //           tol - the tolerance
-// Outputs:  res - true if all points (the box) satisfy every constraint
-// See also: is_intersecting, fun_han
 //
-// CORA: contSet/@levelSet/contains_.m
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// Outputs:
+//           res - true if all points (the box) satisfy every constraint
+//
+// See also: is_intersecting, fun_han
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger
+// CORA: contSet/@levelSet/contains_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/level_set/level_set.h"
 #include "cora/global/within_tol.h"
 #include "global/format.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

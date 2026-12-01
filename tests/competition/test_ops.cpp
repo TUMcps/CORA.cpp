@@ -5,11 +5,13 @@
 // points placed just inside and just outside the boundary, where an approximation breaks.
 //
 //   ctest (with -DCORACPP_COMPETITION=ON)
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "probes.h"
@@ -25,8 +27,6 @@
 using namespace cora::comp;
 using cora::Rng;
 using Eigen::Index;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

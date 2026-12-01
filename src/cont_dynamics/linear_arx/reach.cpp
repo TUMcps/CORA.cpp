@@ -7,26 +7,34 @@
 // come from one batched product. The noise set V enters as an input with B_0 = I (CORA's
 // augment_u_with_v); a disturbance set is not supported, as in CORA.
 //
-// Syntax:   R = sys.reach({.initial_set = Y0, .input_set = U, .t_final = 1});
-// Inputs:   problem - Y0 (the window of the first p outputs), U, V, u_nom ((m) or (K, m)), t_final
-// Outputs:  R - the output sets of the time points 0, dt, .., t_final (R.outputs)
+// Syntax:
+//           R = sys.reach({.initial_set = Y0, .input_set = U, .t_final = 1});
+//
+// Inputs:
+//           problem - Y0 (the window of the first p outputs), U, V, u_nom ((m) or (K, m)), t_final
+//
+// Outputs:
+//           R - the output sets of the time points 0, dt, .., t_final (R.outputs)
+//
 // See also: compute_go, simulate
+//
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachability analysis of ARMAX models", CDC 2023,
 //        pp. 7027-7034.
-//
-// CORA: contDynamics/@linearARX/reach.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@linearARX/reach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cora/cont_dynamics/linear_arx/linear_arx.h"
 #include "cora/global/error.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

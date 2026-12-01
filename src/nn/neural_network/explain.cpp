@@ -13,28 +13,38 @@
 // the label's index from every output), and the random refinement rises toward the original
 // network (CORA's can stay at the same rate forever). No verbose output and no plots.
 //
-// Syntax:   explain() - the member of NeuralNetwork, e.g.
+// Syntax:
+//           explain() - the member of NeuralNetwork, e.g.
 //           Explanation e = nn.explain(x, label, 0.05, options);
 //           Tensor z = nn.compute_fgsm_attack(x, t, 0.05);
-// Inputs:   x - the point (in)
+//
+// Inputs:
+//           x - the point (in)
 //           label - the class (0-based)
 //           epsilon - the noise radius
 //           options - method, order, refinement, threshold, timeout
-// Outputs:  e - the freed features, the order tried, the seconds per feature
+//
+// Outputs:
+//           e - the freed features, the order tried, the seconds per feature
+//
 // See also: cora/nn/neural_network/neural_network.h, reduce_network.cpp, network_forms.cpp
+//
 // References:
 //    [1] S. Bassan et al. "Explaining, Fast and Slow: Abstraction and Refinement of Provable
 //        Explanations", ICML 2025.
 //    [2] I. J. Goodfellow, J. Shlens, C. Szegedy. "Explaining and harnessing adversarial
 //        examples", ICLR 2015.
-//
-// CORA: nn/@neuralNetwork/explain.m
-// CORA: nn/@neuralNetwork/computeFGSMAttack.m
-// CORA authors: Tobias Ladner
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner
+// CORA: nn/@neuralNetwork/explain.m
+// CORA: nn/@neuralNetwork/computeFGSMAttack.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/global/rng.h"
@@ -45,8 +55,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

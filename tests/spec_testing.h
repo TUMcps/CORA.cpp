@@ -4,9 +4,11 @@
 // halfspaces {x | a'x <= b} of the old factories: `halfspace(a, b)` is one such polytope and
 // `polytope({{a1, b1}, {a2, b2}})` stacks several rows into one.
 //
-// Syntax:   Specification::safe_set(test::halfspace(test::column({1, 0}), 3.0));
-// See also: testing.h, cora/specification/specification.h
+// Syntax:
+//           Specification::safe_set(test::halfspace(test::column({1, 0}), 3.0));
 //
+// See also: testing.h, cora/specification/specification.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
@@ -14,13 +16,13 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/polytope/polytope.h"
 #include "testing.h"
 
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

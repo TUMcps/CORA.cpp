@@ -1,0 +1,34 @@
+// basic - the small functions of NonlinearSys: accessors and shape queries
+//
+// See also: nonlinear_sys
+
+// CORA.cpp only: the small members of the class
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/nonlinear_sys/private/priv_third_order.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "global/format.h"
+
+#include <algorithm>
+#include <array>
+#include <mutex>
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+// ========================================  is_affine  ======================================= //
+// Authors:       Tobias Ladner, Claude Opus 5.5
+// Written:       02-November-2026
+// Last update:   10-November-2026
+// Reviewed:      ---
+
+bool NonlinearSys::is_affine() const {
+    return std::all_of(hessian_.begin(), hessian_.end(), [](const Expr &h) { return h.is_zero(); });
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

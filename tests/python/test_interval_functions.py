@@ -1,11 +1,12 @@
 """test_interval_functions - sin, sinh, sign, round, power, rdivide and prod of an interval in Python.
-
-CORA authors: Dmitry Grebenyuk, Tobias Ladner, Sebastian Mair, Mark Wetzlinger, Matthias Althoff
-Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
-Written:       03-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+# Written:       03-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Dmitry Grebenyuk, Tobias Ladner, Sebastian Mair, Mark Wetzlinger, Matthias Althoff
 # CORA: contSet/@interval/power.m
 # CORA: contSet/@interval/prod.m
 # CORA: contSet/@interval/rdivide.m
@@ -14,14 +15,14 @@ Reviewed:      ---
 # CORA: contSet/@interval/sin.m
 # CORA: contSet/@interval/sinh.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import math
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Functions(unittest.TestCase):
     def setUp(self):

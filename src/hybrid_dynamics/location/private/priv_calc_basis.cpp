@@ -8,24 +8,34 @@
 // of the flow at the mean center (projected onto a hyperplane guard), so its first axis follows the
 // flow and the others lie across it.
 //
-// Syntax:   std::vector<Tensor> B = priv_calc_basis(loc, R, guard, enclose, U);
-// Inputs:   loc - the location
+// Syntax:
+//           std::vector<Tensor> B = priv_calc_basis(loc, R, guard, enclose, U);
+//
+// Inputs:
+//           loc - the location
 //           R - the sets that meet the guard
 //           guard - the guard
 //           enclose - the methods, one basis each
 //           U - the input set in the state space (B U + c), whose center drives "flow"
-// Outputs:  B - the bases (n, n), orthonormal columns
+//
+// Outputs:
+//           B - the bases (n, n), orthonormal columns
+//
 // See also: priv_guard_intersect
+//
 // References:
 //    [1] M. Althoff, B. H. Krogh. "Zonotope bundles for the efficient computation of reachable
 //        sets", CDC 2011.
-//
-// CORA: hybridDynamics/@location/calcBasis.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: hybridDynamics/@location/calcBasis.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/tensor/tolerance.h"
 #include "hybrid_dynamics/location/private/priv.h"
@@ -33,8 +43,6 @@
 #include <algorithm>
 #include <cmath>
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -5,11 +5,13 @@
 // so the boxes agree to the last bits of the multipliers, not bit for bit. The hulls of the
 // bundle's members agree to a relative 1e-8 on random sets (the bit-exact case, where the dual
 // solution is unique and dyadic, is in `test_lean_location_guard_intersect_polytope`).
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 #include "cora/global/oracle/location.h"
@@ -17,8 +19,6 @@
 #include "oracle_testing.h"
 
 using namespace cora;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -4,26 +4,33 @@
 // term gains less than zeta_tabs of the largest radius (or at a given order); the remainder of
 // the series is added as a box. With Vstat, the static input adds the integral of e^{A t}.
 //
-// Syntax:   Zonotope R = sys.error_solution_adaptive(Vdyn, Vstat, time_step, zeta_tabs);
+// Syntax:
+//           Zonotope R = sys.error_solution_adaptive(Vdyn, Vstat, time_step, zeta_tabs);
 //           sys.error_solution_adaptive(Vdyn, std::nullopt, time_step, zeta_tabs, 4);
-// Inputs:   Vdyn - the time-varying part (zonotope of the dimension of A)
+//
+// Inputs:
+//           Vdyn - the time-varying part (zonotope of the dimension of A)
 //           Vstat - the constant part, or none
 //           time_step - step size, positive
 //           zeta_tabs - the smallest relative gain that keeps the series going, in [0, 1)
 //           taylor_terms - stop at this order (at least 2) instead of by the gain
-// Outputs:  R - the error set
-// See also: particular_solution_time_varying, expm_remainder
 //
-// CORA: contDynamics/@linearSys/errorSolution_adaptive.m
-// CORA authors: Mark Wetzlinger
+// Outputs:
+//           R - the error set
+//
+// See also: particular_solution_time_varying, expm_remainder
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/linear_sys/private/priv_steps.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@linearSys/errorSolution_adaptive.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/linear_sys/private/priv_steps.h"
 
 namespace cora {
 

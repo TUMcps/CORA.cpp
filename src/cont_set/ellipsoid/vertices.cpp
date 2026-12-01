@@ -4,17 +4,26 @@
 // the symmetric root of Q; a point gives its single vertex. CORA supports vertices of ellipsoids in
 // one dimension only and draws a 2D ellipsoid by its own points.
 //
-// Syntax:   V = E.vertices();
-// Inputs:   -
-// Outputs:  V - the polygons, one per batch member
-// See also: vertices_3d, interval
+// Syntax:
+//           V = E.vertices();
 //
-// CORA: contSet/@ellipsoid/vertices_.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           -
+//
+// Outputs:
+//           V - the polygons, one per batch member
+//
+// See also: vertices_3d, interval
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/vertices_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
@@ -22,8 +31,6 @@
 
 #include <cmath>
 #include <numbers>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

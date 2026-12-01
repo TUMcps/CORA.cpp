@@ -9,29 +9,37 @@
 // the Jacobian of the exponential by Van Loan's block formula, started at that candidate (CORA:
 // fmincon from zero, the Jacobian by a truncated series).
 //
-// Syntax:   fit = LinearSys::identify(T, alg::Dmd{});
-// Inputs:   trajectories - states x (and inputs u) of one realization each, with their times
+// Syntax:
+//           fit = LinearSys::identify(T, alg::Dmd{});
+//
+// Inputs:
+//           trajectories - states x (and inputs u) of one realization each, with their times
 //           alg - alg::Dmd or alg::SimulationFit
-// Outputs:  fit - the system x' = A x + B u (fit.sys) and its constant input c (fit.c)
+//
+// Outputs:
+//           fit - the system x' = A x + B u (fit.sys) and its constant input c (fit.c)
+//
 // See also: LinearSysDT::identify, linear_sys_dt
+//
 // References:
 //    [1] J. L. Proctor, S. L. Brunton, J. N. Kutz. "Dynamic mode decomposition with control", SIAM
 //        Journal on Applied Dynamical Systems 15(1), 2016, pp. 142-161.
-//
-// CORA: contDynamics/@linearSys/identify.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contDynamics/@linearSys/identify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv.h"
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h"
 
 #include <variant>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -6,10 +6,12 @@
 // microseconds of work. Both are fixed here rather than at each call site: configure_threads sets
 // the pool once, and threads_for skips a region whose work cannot pay for one.
 //
-// Syntax:   configure_threads();   int nt = threads_for(iterations, work);
+// Syntax:
+//           configure_threads();   int nt = threads_for(iterations, work);
 //           EigenThreads narrow(work);   set_num_threads(4);
-// See also: threads.cpp
 //
+// See also: threads.cpp
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
@@ -17,9 +19,9 @@
 
 #pragma once
 
-#include <string>
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include <string>
 
 namespace cora {
 

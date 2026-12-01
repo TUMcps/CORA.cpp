@@ -3,7 +3,7 @@
 // Shared by the Eigen and the libtorch tests so that both are judged on the same points:
 // on a facet, just past one, and scattered across the boundary where only the LP knows
 // the answer.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
 // Last update:   ---
@@ -11,10 +11,10 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/rng.h"
 #include "sets/sets.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::comp {
 

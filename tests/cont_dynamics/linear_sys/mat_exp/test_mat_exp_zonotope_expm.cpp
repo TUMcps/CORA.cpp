@@ -1,20 +1,21 @@
 // test_mat_exp_zonotope_expm - the exponential of a matrix zonotope, as CORA calls expmInd
-//
-// CORA: matrixSet/@matZonotope/expm.m
-// PROPERTY: matrixSet/@matZonotope/expm.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: matrixSet/@matZonotope/expm.m
+// PROPERTY: matrixSet/@matZonotope/expm.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/matrix_zonotope_testing.h"
 
 using namespace cora;
 using test::check;
 using test::close;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

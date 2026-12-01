@@ -1,24 +1,31 @@
 // next - the formula that holds a given time later (X[a] phi)
 //
-// Syntax:   Stl res = phi.next(a);
-// Inputs:   a - the time, finite and non-negative
-// Outputs:  res - the formula
-// See also: stl.h
+// Syntax:
+//           Stl res = phi.next(a);
 //
-// CORA: specification/@stl/next.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           a - the time, finite and non-negative
+//
+// Outputs:
+//           res - the formula
+//
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/next.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/specification/stl.h"
 
 #include "specification/stl/private/priv_temporal.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

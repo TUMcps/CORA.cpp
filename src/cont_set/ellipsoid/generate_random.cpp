@@ -5,19 +5,28 @@
 // dimension is given, else the length of the center, else uniform in 1..30; the center (n) is
 // N(0, 1)^n.
 //
-// Syntax:   E = Ellipsoid::generate_random(rng);
+// Syntax:
+//           E = Ellipsoid::generate_random(rng);
 //           E = Ellipsoid::generate_random(rng, n, center, is_degenerate);
-// Inputs:   rng - the generator of the random numbers
-//           n, is_degenerate, center - optional: CORA's Dimension, IsDegenerate, Center (n)
-// Outputs:  E - the ellipsoid
-// See also: Zonotope::generate_random
 //
-// CORA: contSet/@ellipsoid/generateRandom.m
-// CORA authors: Victor Gassmann
+// Inputs:
+//           rng - the generator of the random numbers
+//           n, is_degenerate, center - optional: CORA's Dimension, IsDegenerate, Center (n)
+//
+// Outputs:
+//           E - the ellipsoid
+//
+// See also: Zonotope::generate_random
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Victor Gassmann
+// CORA: contSet/@ellipsoid/generateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/ellipsoid/private/priv.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
@@ -28,8 +37,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

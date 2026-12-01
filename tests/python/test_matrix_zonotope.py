@@ -1,13 +1,14 @@
 """test_matrix_zonotope - cora.Zonotope.matrix: the constructor, the box and the stacking, products
 
 and sums, the powers and the matrix exponential (cora.mat_exp).
-
-CORA authors: Matthias Althoff, Tobias Ladner, Victor Gassmann, Niklas Kochdumper
-Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
-Written:       03-November-2026
-Last update:   18-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+# Written:       03-November-2026
+# Last update:   18-November-2026
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Tobias Ladner, Victor Gassmann, Niklas Kochdumper
 # CORA: matrixSet/@matZonotope/matZonotope.m
 # CORA: matrixSet/@matZonotope/center.m
 # CORA: matrixSet/@matZonotope/contains.m
@@ -26,14 +27,14 @@ Reviewed:      ---
 # CORA: matrixSet/@matZonotope/transpose.m
 # CORA: matrixSet/@matZonotope/zonotope.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import math
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Construction(unittest.TestCase):
     def test_forms(self):

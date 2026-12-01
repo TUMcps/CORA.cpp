@@ -6,27 +6,35 @@
 // input set and the check of a linearization error that exploded are the other two parts that the
 // steps of nonlinear and of algebraic systems have in common.
 //
-// Syntax:   AffineStep s = priv_affine_step(sys, R_delta, U, u_const, time_step, taylor_terms);
-// Inputs:   sys - the affine system, R_delta - the set relative to x*, U - the input set,
+// Syntax:
+//           AffineStep s = priv_affine_step(sys, R_delta, U, u_const, time_step, taylor_terms);
+//
+// Inputs:
+//           sys - the affine system, R_delta - the set relative to x*, U - the input set,
 //           u_const - the constant input, time_step, taylor_terms - the step
-// Outputs:  s - the sets over the step and at its end, the Taylor data of A and the blocks
+//
+// Outputs:
+//           s - the sets over the step and at its end, the Taylor data of A and the blocks
+//
 // See also: priv_lin_reach, priv_dae_lin_reach, LinearSys::one_step
+//
 // References:
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Reachability analysis of nonlinear systems with
 //        uncertain parameters using conservative linearization", CDC 2008.
 //    [2] M. Althoff. "Reachability analysis of nonlinear systems using conservative
 //        polynomialization and non-convex sets", HSCC 2013.
-//
-// CORA: contDynamics/@contDynamics/linReach.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_dynamics/nonlinear_sys/private/priv.h"
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@contDynamics/linReach.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_dynamics/nonlinear_sys/private/priv.h"
 
 namespace cora {
 

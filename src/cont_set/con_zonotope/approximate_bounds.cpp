@@ -11,24 +11,34 @@
 // rows (CORA's loop over the union rows starts from -1 and 1, so it never tightens: docs/cora-
 // differences.md). Any batch shape works, the result has it too.
 //
-// Syntax:   Bounds r = ConZonotope::approximate_bounds(c, G, A, b);
+// Syntax:
+//           Bounds r = ConZonotope::approximate_bounds(c, G, A, b);
 //           Bounds r = ConZonotope::approximate_bounds(c, G, A, b, dr, num_union_const, options);
-// Inputs:   c (..., n), G (..., m, n) rows, A (..., p, q), b (..., p) - the batch of the sets
+//
+// Inputs:
+//           c (..., n), G (..., m, n) rows, A (..., p, q), b (..., p) - the batch of the sets
 //           dr (..., n) - the interval error (default: 0)
 //           num_union_const - the first rows of A are a union, the others an intersection
 //           options - the method: "fourier-motzkin" (default) or "exact"
-// Outputs:  r - the box (l, u) (..., n) and the bounds (bl, bu) (..., q) of the factors
+//
+// Outputs:
+//           r - the box (l, u) (..., n) and the bounds (bl, bu) (..., q) of the factors
+//
 // See also: interval, Koller, ICLR 2026, Prop. 3
+//
 // References:
 //    [1] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
-//
-// CORA: contSet/@conZonotope/approximateBoundsWithGPU.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   21-November-2026
 // Reviewed:      ---
+
+// CORA authors: Lukas Koller
+// CORA: contSet/@conZonotope/approximateBoundsWithGPU.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cora/global/linprog.h"
@@ -38,8 +48,6 @@
 
 #include <cmath>
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

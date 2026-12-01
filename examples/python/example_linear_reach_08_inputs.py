@@ -3,22 +3,27 @@
 A mass-spring-damper x' = A x + B u, y = C x: a force u(t) in U acts on the mass, the position is
 measured. The reachable states, the output sets, and simulations with constant forces.
 
-Syntax:   PYTHONPATH=build python examples/python/example_linear_reach_08_inputs.py [--save PREFIX]
-Outputs:  the run time, the range of the output, and a figure (PREFIX.png with --save)
-See also: example_linear_reach_01_5dim, example_linear_simulate_01_random
+Syntax:
+          PYTHONPATH=build python examples/python/example_linear_reach_08_inputs.py [--save PREFIX]
 
-Authors:       Claude Sonnet 5.5
-Written:       30-September-2026
-Last update:   ---
-Reviewed:      ---
+Outputs:
+          the run time, the range of the output, and a figure (PREFIX.png with --save)
+
+See also: example_linear_reach_01_5dim, example_linear_simulate_01_random
 """
+
+# Authors:       Claude Sonnet 5.5
+# Written:       30-September-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import time
 
 from cora import eye, LinearSys, plot, Rng, Tensor, use_cora_colors, Zonotope
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--save", metavar="PREFIX", help="write the figure instead of showing it")

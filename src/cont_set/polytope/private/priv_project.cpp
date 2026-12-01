@@ -4,27 +4,34 @@
 // compacting the rows after every step, as CORA's fallback 'fourier' does. The sum of two sets is
 // the projection of their product: s = x + y with x in the first set and y in the second.
 //
-// Syntax:   auto Hp = priv_project_h(H, dims);   auto Hs = priv_plus_h(H1, H2);
-// Inputs:   H, H1, H2 - single polytopes in halfspace form
-//           dims - the coordinates to keep (0-based, in the order of the result)
-// Outputs:  Hp, Hs - the projection and the sum, or none if the set is empty
-// See also: priv_compact, Polytope::project, Polytope::plus
+// Syntax:
+//           auto Hp = priv_project_h(H, dims);   auto Hs = priv_plus_h(H1, H2);
 //
-// CORA: contSet/@polytope/project.m
-// CORA: contSet/@polytope/plus.m
-// CORA authors: Mark Wetzlinger, Viktor Kotsev
+// Inputs:
+//           H, H1, H2 - single polytopes in halfspace form
+//           dims - the coordinates to keep (0-based, in the order of the result)
+//
+// Outputs:
+//           Hp, Hs - the projection and the sum, or none if the set is empty
+//
+// See also: priv_compact, Polytope::project, Polytope::plus
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger, Viktor Kotsev
+// CORA: contSet/@polytope/project.m
+// CORA: contSet/@polytope/plus.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/polytope/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
 
 #include <algorithm>
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

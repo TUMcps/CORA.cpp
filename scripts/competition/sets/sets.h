@@ -10,13 +10,15 @@
 // what Eigen vectorizes; the same source instantiates for a differentiable scalar
 // (`Eigen::AutoDiffScalar`, autodiff's `dual`, CoDiPack, …) so the library can be
 // differentiated through, at the usual cost of leaving the vectorized paths behind.
-//
+
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
 // Last update:   ---
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include <Eigen/Dense>
 
@@ -28,8 +30,6 @@
 #include "cora/global/rng.h"
 #include "cora/global/threads.h"
 #include "mask.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::comp {
 

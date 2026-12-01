@@ -1,16 +1,18 @@
 // test_polytope_interval - Polytope::interval: the tightest box around the set
 //
-// CORA: contSet/@polytope/interval.m
-// PROPERTY: contSet/@polytope/interval.m
-//
 // Property: the box of vertices is their coordinate-wise extremes; of halfspaces it is the 2n
 //           linear programs, whose bounds are met by points of the set
-//
-// CORA authors: Matthias Althoff, Viktor Kotsev, Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Viktor Kotsev, Mark Wetzlinger
+// CORA: contSet/@polytope/interval.m
+// PROPERTY: contSet/@polytope/interval.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -18,8 +20,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

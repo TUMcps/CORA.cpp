@@ -1,28 +1,34 @@
 // neural_network - the oracle's layers and networks on a zonotope (CORALean)
 //
-// Syntax:     lean::Zonotope Y = lean::evaluate_network({lean::NnLayer::linear(W, b),
-//                                                       lean::NnLayer::relu()}, X, "singh");
-//             lean::Zonotope Y = lean::evaluate_graph({{W1, b1}, {W2, b2, -2, {{-1}}}}, X);
-// Meaning:    nnLayer.evaluateZonotope and neuralNetwork.evaluate: the layers of CORALean in order
-//             on the zonotope, each activation by its relaxation at poly_method "singh" (CORA's
-//             line) or "curvature" (CORALean's tighter sigmoid and tanh); the layer "poly" (the
-//             fit of order k given) on a polynomial zonotope by nnLayer.evaluatePolyZonotope;
-//             nnLayer.relaxation, the line of an activation over boxes; nn_evaluate_taylm the
-//             layers on Taylor models (neuralNetwork.evaluateTaylm); neuralNetwork.evaluateGraph:
-//             a graph network (sources, residuals) in the order of CORA.cpp's ZonoNet::forward,
-//             the radii of the interval center as the error box; the forms (merge buckets, group
-//             sort, generator reduction, normal form) and the passes of a ReLU chain (propagate
-//             bounds, the gradients at a box and at a point, the sensitivity); batch gradients,
-//             FGSM, the input order, the structure, the weights, the orders, the system, explain,
-//             the reduced network, the constrained zonotope and a ReLU's region polynomials
-// See also:   lean/request.h, cora/nn/neural_network/neural_network.h
+// Syntax:
+//           lean::Zonotope Y = lean::evaluate_network({lean::NnLayer::linear(W, b),
+//                                                     lean::NnLayer::relu()}, X, "singh");
+//           lean::Zonotope Y = lean::evaluate_graph({{W1, b1}, {W2, b2, -2, {{-1}}}}, X);
 //
+// Meaning:
+//           nnLayer.evaluateZonotope and neuralNetwork.evaluate: the layers of CORALean in order
+//           on the zonotope, each activation by its relaxation at poly_method "singh" (CORA's
+//           line) or "curvature" (CORALean's tighter sigmoid and tanh); the layer "poly" (the
+//           fit of order k given) on a polynomial zonotope by nnLayer.evaluatePolyZonotope;
+//           nnLayer.relaxation, the line of an activation over boxes; nn_evaluate_taylm the
+//           layers on Taylor models (neuralNetwork.evaluateTaylm); neuralNetwork.evaluateGraph:
+//           a graph network (sources, residuals) in the order of CORA.cpp's ZonoNet::forward,
+//           the radii of the interval center as the error box; the forms (merge buckets, group
+//           sort, generator reduction, normal form) and the passes of a ReLU chain (propagate
+//           bounds, the gradients at a box and at a point, the sensitivity); batch gradients,
+//           FGSM, the input order, the structure, the weights, the orders, the system, explain,
+//           the reduced network, the constrained zonotope and a ReLU's region polynomials
+//
+// See also: lean/request.h, cora/nn/neural_network/neural_network.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/interval.h"
 #include "cora/global/oracle/poly_zonotope.h"
@@ -35,8 +41,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

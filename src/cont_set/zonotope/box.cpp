@@ -1,20 +1,27 @@
 // box - the box around a zonotope, as a zonotope, as CORA's zonotope.box
 //
-// Syntax:   Zres = Z.box();
-// Inputs:   -
-// Outputs:  Zres - the center of Z with the n axis generators diag(sum_j |G_ij|): the interval hull
-// See also: interval, abs
+// Syntax:
+//           Zres = Z.box();
 //
-// CORA: contSet/@zonotope/box.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           -
+//
+// Outputs:
+//           Zres - the center of Z with the n axis generators diag(sum_j |G_ij|): the interval hull
+//
+// See also: interval, abs
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cora/cont_set/zonotope/zonotope.h"
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/box.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/cont_set/zonotope/zonotope.h"
 
 namespace cora {
 

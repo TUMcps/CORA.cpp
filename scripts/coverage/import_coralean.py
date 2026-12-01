@@ -1,27 +1,35 @@
 """import_coralean - what CORALean says about each CORA method, as one JSON file
 
-Syntax:   python scripts/coverage/import_coralean.py <CORALean checkout>
-Reads:    references/coverage/<group>/<class>.md of the checkout, rows `| `method` | state | links | note |`.
-Writes:   coverage/coralean-status.json: {"coralean_commit": <hash>, "rows": {"group/class/method":
+Syntax:
+          python scripts/coverage/import_coralean.py <CORALean checkout>
+
+Reads:
+          references/coverage/<group>/<class>.md of the checkout, rows `| `method` | state | links | note |`.
+
+Writes:
+          coverage/coralean-status.json: {"coralean_commit": <hash>, "rows": {"group/class/method":
           {"status": "proved" | "float" | "bound" | "out-of-scope", "decls": [<Lean declaration>]}}}.
           A row CORALean has not done (`—`) is absent. `decls` are the declarations the row links, in
           the order of its table. CORALean can publish the same file with its releases; this script
           runs on demand, not in CI.
-Exit code: 0, or 1 for a checkout without the tables.
 
-Authors:       Tobias Ladner
-Written:       02-November-2026
-Last update:   ---
-Reviewed:      ---
+Exit code:
+          0, or 1 for a checkout without the tables.
 """
+
+# Authors:       Tobias Ladner
+# Written:       02-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main():
     if len(sys.argv) != 2 or not (Path(sys.argv[1]) / "references" / "coverage").is_dir():

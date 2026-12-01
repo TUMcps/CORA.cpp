@@ -1,12 +1,15 @@
 // test_capsule_generate_random - Capsule generate_random: given or drawn dimension, center, radius
-//
-// CORA: contSet/@capsule/generateRandom.m
-// PROPERTY: contSet/@capsule/generateRandom.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@capsule/generateRandom.m
+// PROPERTY: contSet/@capsule/generateRandom.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "capsule_testing.h"
 
@@ -14,8 +17,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

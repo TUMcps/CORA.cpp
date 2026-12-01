@@ -3,11 +3,13 @@
 // Sums that doubles round are exact (0.1 ten times is not 1, and 1 + 2^-60 - 1 is 2^-60), the
 // comparisons are exact, nearest rounds ties to even, and rat_up is CORALean's ratUp at nearest:
 // a numerator of more than 53 bits is rounded as it is built from its highest bit.
-//
+
 // Authors:       Claude Opus 5.5
 // Written:       16-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "global/exact_time.h"
 #include "testing.h"
@@ -16,8 +18,6 @@
 
 using cora::ExactTime;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

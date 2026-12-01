@@ -5,13 +5,15 @@
 // source, which is what "written once" promises. `raises(f, Error::dimension_mismatch)` checks
 // that a wrong input is refused with the right identifier; a `cora::ChecksScope off(false)`
 // block runs a valid call without the checks.
-//
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/global/error.h"
@@ -30,8 +32,6 @@
 #ifdef CORACPP_TORCH
 #include <torch/torch.h>
 #endif
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

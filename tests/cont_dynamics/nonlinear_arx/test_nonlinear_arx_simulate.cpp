@@ -3,22 +3,23 @@
 // CORA's example model gives MATLAB CORA's run; the linear example written as a nonlinear model
 // runs as the linear one (random first outputs and inputs, fixed seed); wrong models and calls are
 // refused, and the checks off do not change a run.
-//
-// CORA: contDynamics/@nonlinearARX/nonlinearARX.m
-// CORA: contDynamics/@nonlinearARX/simulate.m
-// PROPERTY: contDynamics/@nonlinearARX/simulate.m
-// CORA authors: Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Laura Luetzow
+// CORA: contDynamics/@nonlinearARX/nonlinearARX.m
+// CORA: contDynamics/@nonlinearARX/simulate.m
+// PROPERTY: contDynamics/@nonlinearARX/simulate.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_dynamics/linear_arx/arx_testing.h"
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

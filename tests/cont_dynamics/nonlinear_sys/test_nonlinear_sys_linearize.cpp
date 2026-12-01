@@ -2,15 +2,18 @@
 //
 // f(x, u) = (x0 x1 + u, sin x0): its Jacobians, Hessians and third derivatives are written out,
 // and the expansion point of linearize is the center moved by half a step of the flow.
-//
-// CORA: contDynamics/@nonlinearSys/linearize.m
-// CORA: contDynamics/@nonlinearSys/nonlinearSys.m
-// CORA: contDynamics/@contDynamics/derivatives.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper
+// CORA: contDynamics/@nonlinearSys/linearize.m
+// CORA: contDynamics/@nonlinearSys/nonlinearSys.m
+// CORA: contDynamics/@contDynamics/derivatives.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "testing.h"
@@ -19,8 +22,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

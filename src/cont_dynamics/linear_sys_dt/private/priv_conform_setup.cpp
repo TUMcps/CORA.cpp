@@ -9,19 +9,25 @@
 // from the nominal outputs (CORA's aux_computeCostConstraints); priv_conform_result scales the sets
 // by the solution, and priv_go_time_varying gives the GO matrices of a linearized run.
 //
-// Syntax:   ConformSuite s = priv_conform_suite(suite, problem, dims, like, "conform");
+// Syntax:
+//           ConformSuite s = priv_conform_suite(suite, problem, dims, like, "conform");
 //           ConformData d = priv_conform_data(priv_conform_setup(sys, suite, problem, "conform"));
+//
 // See also: conform, isconform, priv_conform_white
+//
 // References:
 //    [1] L. Luetzow, M. Althoff. "Reachset-conformant system identification", IEEE TAC 71(5),
 //        2026.
-//
-// CORA: contDynamics/@contDynamics/conform.m
-// CORA authors: Matthias Althoff, Laura Luetzow
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Laura Luetzow
+// CORA: contDynamics/@contDynamics/conform.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys_dt/private/priv.h"
 #include "cora/global/error.h"
@@ -30,8 +36,6 @@
 #include <algorithm>
 #include <cmath>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

@@ -5,22 +5,29 @@
 // factor; a set without dependent generators is simply added to the center. The pairs (first
 // and second, third and fourth, ...) are then stacked in turn.
 //
-// Syntax:   S = PolyZonotope::stack({pZ1, pZ2, ...});
-// Inputs:   sets - one or more polynomial zonotopes
-// Outputs:  S - the stacked set of the sum of the dimensions
-// See also: exact_plus, cart_prod
+// Syntax:
+//           S = PolyZonotope::stack({pZ1, pZ2, ...});
 //
-// CORA: contSet/@polyZonotope/stack.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           sets - one or more polynomial zonotopes
+//
+// Outputs:
+//           S - the stacked set of the sum of the dimensions
+//
+// See also: exact_plus, cart_prod
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
-#include "cont_set/poly_zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polyZonotope/stack.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

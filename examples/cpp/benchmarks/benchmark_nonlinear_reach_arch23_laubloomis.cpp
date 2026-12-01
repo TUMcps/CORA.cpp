@@ -9,21 +9,25 @@
 // CORACPP_LALO20_W01_T_FINAL=2 shortens the horizon of W01 (the coverage build, several times
 // slower, would exceed the time of a test); the exit code then ignores the verdict.
 //
-// Syntax:   build/core/benchmarks/benchmark_nonlinear_reach_arch23_laubloomis [LALO20_W001 ...]
-// Outputs:  one line 'benchmark,instance,result,time' per instance, the width of x4 on stderr
-// See also: benchmark_nonlinear_reach_arch23_robertson.cpp, benchmark_hybrid.h
+// Syntax:
+//           build/core/benchmarks/benchmark_nonlinear_reach_arch23_laubloomis [LALO20_W001 ...]
 //
+// Outputs:
+//           one line 'benchmark,instance,result,time' per instance, the width of x4 on stderr
+//
+// See also: benchmark_nonlinear_reach_arch23_robertson.cpp, benchmark_hybrid.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "benchmark_hybrid.h"
 
 #include <chrono>
 #include <cstdlib>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

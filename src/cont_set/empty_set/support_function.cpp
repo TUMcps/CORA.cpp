@@ -1,22 +1,29 @@
 // support_function - the support function of the empty set, as CORA's emptySet.supportFunc_
 //
-// Syntax:   rho = E.support_function(d);
-// Inputs:   d - direction (..., n)
-// Outputs:  rho - -Inf, the supremum over no point, shape (...) (CORA's type 'upper')
-// See also: Interval::support_function
+// Syntax:
+//           rho = E.support_function(d);
 //
-// CORA: contSet/@emptySet/supportFunc_.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           d - direction (..., n)
+//
+// Outputs:
+//           rho - -Inf, the supremum over no point, shape (...) (CORA's type 'upper')
+//
+// See also: Interval::support_function
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@emptySet/supportFunc_.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/cont_set/empty_set/empty_set.h"
 
 #include <limits>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

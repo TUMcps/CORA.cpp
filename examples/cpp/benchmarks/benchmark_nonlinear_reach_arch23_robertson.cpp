@@ -9,20 +9,24 @@
 // script's are 0.00025, 0.0006 and 0.017 (README). The line has the time of reach, as the
 // script's tic and toc; the number of sets and the width go to stderr.
 //
-// Syntax:   build/core/benchmarks/benchmark_nonlinear_reach_arch23_robertson [ROBE25_1 ...]
-// Outputs:  one line 'benchmark,instance,result,time' (on stderr: the number of sets, the width)
-// See also: benchmark_run.h, nonlinear_sys.h
+// Syntax:
+//           build/core/benchmarks/benchmark_nonlinear_reach_arch23_robertson [ROBE25_1 ...]
 //
+// Outputs:
+//           one line 'benchmark,instance,result,time' (on stderr: the number of sets, the width)
+//
+// See also: benchmark_run.h, nonlinear_sys.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "benchmark_hybrid.h"
 
 #include <chrono>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

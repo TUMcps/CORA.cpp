@@ -1,11 +1,15 @@
 // polytope_gradients - what the torch tests of the polytope share: inputs and outputs of a result
 //
-// Syntax:   gradcheck("cart_prod", [](const Inputs &x) { return test::parts(test::halfspaces(x, 0)
+// Syntax:
+//           gradcheck("cart_prod", [](const Inputs &x) { return test::parts(test::halfspaces(x, 0)
 //                     .cart_prod(test::halfspaces(x, 2))); }, inputs);
-// Sets:     two inputs (A, b) per halfspace polytope, one (V) per vertex polytope; parts are the
-//           outputs of a result
-// See also: cont_set/zonotope/zonotope_gradients.h
 //
+// Sets:
+//           two inputs (A, b) per halfspace polytope, one (V) per vertex polytope; parts are the
+//           outputs of a result
+//
+// See also: cont_set/zonotope/zonotope_gradients.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
@@ -13,11 +17,11 @@
 
 #pragma once
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/zonotope/zonotope_gradients.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "polytope_testing.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace test {
 

@@ -1,16 +1,17 @@
 """test_plot - cora.plot draws what the C++ plotting core decided, with matplotlib
-
-Authors:       Claude Sonnet 5.5, Tobias Ladner
-Written:       29-September-2026
-Last update:   02-November-2026
-Reviewed:      ---
 """
+
+# Authors:       Claude Sonnet 5.5, Tobias Ladner
+# Written:       29-September-2026
+# Last update:   02-November-2026
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import matplotlib
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 # the Agg backend draws without a display; it is chosen before pyplot is imported
 matplotlib.use("Agg")

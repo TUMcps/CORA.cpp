@@ -3,22 +3,29 @@
 // The centers stack, the dependent generators get zero rows below, and the generators of the
 // zonotope are independent, on the block diagonal of the independent generators.
 //
-// Syntax:   S = pZ.cart_prod(Z);
-// Inputs:   Z - a zonotope or a box of any dimension
-// Outputs:  S - the product, of the dimension n + dim(Z)
-// See also: plus
+// Syntax:
+//           S = pZ.cart_prod(Z);
 //
-// CORA: contSet/@polyZonotope/cartProd_.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           Z - a zonotope or a box of any dimension
+//
+// Outputs:
+//           S - the product, of the dimension n + dim(Z)
+//
+// See also: plus
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/poly_zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/cartProd_.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/poly_zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

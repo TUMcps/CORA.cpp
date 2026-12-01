@@ -10,10 +10,17 @@
 // the validation loss, evaluated at points. An actor or critic of reinforcement learning composes
 // them.
 //
-// Syntax:   auto loss = make_loss(SetOptions{...});   LossValue v = (*loss)(net, x, t);
-// Inputs:   net - a dense chain on the torch backend, x, t - rows on the network's device
-// Outputs:  v.total - the loss to minimize, v.center - the loss of the center, v.vol - the size
+// Syntax:
+//           auto loss = make_loss(SetOptions{...});   LossValue v = (*loss)(net, x, t);
+//
+// Inputs:
+//           net - a dense chain on the torch backend, x, t - rows on the network's device
+//
+// Outputs:
+//           v.total - the loss to minimize, v.center - the loss of the center, v.vol - the size
+//
 // See also: cora/nn/train/options.h, cora/nn/train/trainer.h, cora/nn/train/custom_backward.h
+//
 // References:
 //    [1] L. Koller, T. Ladner, M. Althoff. "Set-based training for neural network verification",
 //        Transactions on Machine Learning Research, 2025.
@@ -25,22 +32,23 @@
 //        you need", ICLR 2023.
 //    [5] H. Zhang, Y. Yu, J. Jiao, E. Xing, L. El Ghaoui, M. Jordan. "Theoretically principled
 //        trade-off between robustness and accuracy", ICML 2019.
-//
-// CORA: nn/@neuralNetwork/train.m
-// CORA authors: Lukas Koller
+
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Lukas Koller
+// CORA: nn/@neuralNetwork/train.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/train/options.h"
 
 #include <memory>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

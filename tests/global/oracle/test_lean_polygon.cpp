@@ -7,7 +7,12 @@
 // isFullDim, isBounded and representsa (emptySet); empty. Not compared: vertices (CORA.cpp gives
 // the outline of every piece, CORALean the stored vertices) and the clipping operations, which
 // CORALean answers with boxes.
-//
+
+// Authors:       Claude Opus 5.5
+// Written:       25-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
 // ORACLE: contSet/@polygon/plus.m
 // ORACLE: contSet/@polygon/mtimes.m
 // ORACLE: contSet/@polygon/times.m
@@ -28,10 +33,8 @@
 // ORACLE: contSet/@polygon/isBounded.m
 // ORACLE: contSet/@polygon/representsa_.m
 // ORACLE: contSet/@polygon/empty.m
-// Authors:       Claude Opus 5.5
-// Written:       25-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polygon/polygon.h"
 #include "cora/global/oracle/polygon.h"
@@ -39,8 +42,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

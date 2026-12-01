@@ -10,10 +10,17 @@
 // radius of its solution (priv_error_radius_float) is what the tuning reads (CORALean's
 // linReachAdaptivePassFloat).
 //
-// Syntax:   auto P = priv_lin_reach_adaptive_pass(sys, kappa, U, alg, time_step, R, error_adm);
-// Inputs:   see the declarations in priv_adaptive.h
-// Outputs:  P - the sets and what the tuning reads of them; none if the loop gives up
+// Syntax:
+//           auto P = priv_lin_reach_adaptive_pass(sys, kappa, U, alg, time_step, R, error_adm);
+//
+// Inputs:
+//           see the declarations in priv_adaptive.h
+//
+// Outputs:
+//           P - the sets and what the tuning reads of them; none if the loop gives up
+//
 // See also: priv_abstrerr_adaptive.cpp, priv_float_step.h
+//
 // References:
 //    [1] M. Althoff, O. Stursberg, M. Buss. "Reachability analysis of nonlinear systems with
 //        uncertain parameters using conservative linearization", CDC 2008.
@@ -23,13 +30,16 @@
 //        analysis of nonlinear systems", HSCC 2021.
 //    [4] M. Wetzlinger et al. "Adaptive reachability algorithms for nonlinear systems using
 //        abstraction error analysis", Nonlinear Analysis: Hybrid Systems, 2022.
-//
-// CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
-// CORA authors: Mark Wetzlinger
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Mark Wetzlinger
+// CORA: contDynamics/@nonlinearSys/linReach_adaptive.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/linear_sys/private/priv_closed_form_step.h"
 #include "cont_dynamics/linear_sys/private/priv_float_step.h"
@@ -38,8 +48,6 @@
 
 #include <algorithm>
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

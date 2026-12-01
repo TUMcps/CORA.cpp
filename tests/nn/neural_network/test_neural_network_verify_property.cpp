@@ -11,14 +11,17 @@
 // output lies in the unsafe set, an "unsat" is contradicted by no sample, no verdict contradicts
 // the certificate, no two strategies disagree, the verdict and the witness repeat under the same
 // seed, and most instances are decided.
-//
-// CORA: nn/@neuralNetwork/verify.m
-// PROPERTY: nn/@neuralNetwork/verify.m
-// CORA authors: Lukas Koller, Tobias Ladner
+
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Lukas Koller, Tobias Ladner
+// CORA: nn/@neuralNetwork/verify.m
+// PROPERTY: nn/@neuralNetwork/verify.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -35,8 +38,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

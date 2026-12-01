@@ -1,11 +1,12 @@
 #!/bin/bash
 # prepare_instance - the untimed check before an instance: the network and the property load
 #
-# Syntax:   prepare_instance.sh v1 <category> <onnx> <vnnlib>
-#
 # VNN-COMP's tool interface. A file that does not load is no reason to fail the instance (the run
 # then answers unknown), so this exits 0 unless the arguments are wrong.
 #
+# Syntax:
+#           prepare_instance.sh v1 <category> <onnx> <vnnlib>
+
 # Authors:       Claude Opus 5.5
 # Written:       21-November-2026
 # Last update:   ---

@@ -3,16 +3,21 @@
 // It holds the dimension n, answers dim(), checks n >= 0 at construction and tells why a lift
 // is refused; the derived class gives everything else.
 //
-// Syntax:   class EmptySet : public detail::DimensionSet { ... };
-// See also: cont_set/empty_set/empty_set.h, cont_set/fullspace/fullspace.h
+// Syntax:
+//           class EmptySet : public detail::DimensionSet { ... };
 //
-// CORA.cpp only: CORA's emptySet and fullspace each store their dimension themselves.
+// See also: cont_set/empty_set/empty_set.h, cont_set/fullspace/fullspace.h
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: CORA's emptySet and fullspace each store their dimension themselves.
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/global/error.h"
@@ -20,8 +25,6 @@
 #include <cstdint>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::detail {
 

@@ -5,26 +5,33 @@
 // init_reach gives the first, post every further one. CORA's check of a set explosion is not
 // ported.
 //
-// Syntax:   ReachSet R = sys.reach(problem, alg::LinParamStandard{.time_step = 0.01});
-// Inputs:   problem - initial_set (n), input_set (m, needs B; optional), t_final > 0
-//           alg - alg::LinParamStandard
-// Outputs:  R - time_interval[k] over [k dt, (k+1) dt], time_point[k] at k dt (or none)
-// See also: init_reach, post, LinearSys::reach
+// Syntax:
+//           ReachSet R = sys.reach(problem, alg::LinParamStandard{.time_step = 0.01});
 //
-// CORA: contDynamics/@contDynamics/reach.m
-// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// Inputs:
+//           problem - initial_set (n), input_set (m, needs B; optional), t_final > 0
+//           alg - alg::LinParamStandard
+//
+// Outputs:
+//           R - time_interval[k] over [k dt, (k+1) dt], time_point[k] at k dt (or none)
+//
+// See also: init_reach, post, LinearSys::reach
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
+// CORA: contDynamics/@contDynamics/reach.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_dynamics/lin_param_sys/private/priv.h"
 #include "cora/global/tensor/tolerance.h"
 #include "global/format.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

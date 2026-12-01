@@ -4,23 +4,31 @@ The generators write the data of the figures and tables (paper/generated/); the 
 paper's own. Each file goes to its path in the paper; a table whose paper version has a caption
 keeps it: the caption is put back before the table's label.
 
-Syntax:   python scripts/paper/sync_paper.py PAPER [FILE ...]
-Reads:    the files given (default: every file of paper/generated/ in PLACES), and their versions in
-          the paper repository PAPER
-Writes:   PAPER/<the path of PLACES> for each file
-Exit code: 0 if every file is copied, else 1 with the files that have no place in the paper.
+Syntax:
+          python scripts/paper/sync_paper.py PAPER [FILE ...]
 
-Authors:       Claude Opus 5.5
-Written:       26-November-2026
-Last update:   ---
-Reviewed:      ---
+Reads:
+          the files given (default: every file of paper/generated/ in PLACES), and their versions in
+          the paper repository PAPER
+
+Writes:
+          PAPER/<the path of PLACES> for each file
+
+Exit code:
+          0 if every file is copied, else 1 with the files that have no place in the paper.
 """
+
+# Authors:       Claude Opus 5.5
+# Written:       26-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import argparse
 import sys
 from pathlib import Path
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])

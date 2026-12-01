@@ -4,25 +4,33 @@
 // fails, as CORA's try), as a polynomial zonotope, intersected with the guard (LevelSet::intersect)
 // [1, Sec. 3.2]. Only the instances with level set guards run this file.
 //
-// Syntax:   std::optional<Set> S = priv_guard_intersect_level_set(R, guard);
-// Inputs:   R - the sets of one crossing
+// Syntax:
+//           std::optional<Set> S = priv_guard_intersect_level_set(R, guard);
+//
+// Inputs:
+//           R - the sets of one crossing
 //           guard - the level set guard
-// Outputs:  S - the enclosure; none if the intersection is empty
+//
+// Outputs:
+//           S - the enclosure; none if the intersection is empty
+//
 // See also: priv_guard_intersect
+//
 // References:
 //    [1] N. Kochdumper, M. Althoff. "Reachability analysis for hybrid systems with nonlinear guard
 //        sets", HSCC 2020.
-//
-// CORA: hybridDynamics/@location/guardIntersect_levelSet.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   16-November-2026
 // Reviewed:      ---
 
-#include "hybrid_dynamics/location/private/priv.h"
+// CORA authors: Niklas Kochdumper
+// CORA: hybridDynamics/@location/guardIntersect_levelSet.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "hybrid_dynamics/location/private/priv.h"
 
 namespace cora {
 

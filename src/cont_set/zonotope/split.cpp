@@ -9,30 +9,37 @@
 // it; CORA.cpp indexes the coordinates. The split with 'bundle' needs zonoBundle and is not
 // supported.
 //
-// Syntax:   pieces = Z.split();   [Z1, Z2] = Z.split(N);   [Z1, Z2] = Z.split(N, max_order);
+// Syntax:
+//           pieces = Z.split();   [Z1, Z2] = Z.split(N);   [Z1, Z2] = Z.split(N, max_order);
 //           [Z1, Z2] = Z.split(dir);   [Z1, Z2] = Z.split(orig_dir, aux_dir);
 //           pieces = Z.split(a, d);
-// Inputs:   N - a coordinate of the box around Z (0-based), or with max_order a generator
+//
+// Inputs:
+//           N - a coordinate of the box around Z (0-based), or with max_order a generator
 //           dir - the normal of the cutting plane through the center
 //           orig_dir, aux_dir - the plane is normal to aux_dir minus its part along orig_dir
 //           a, d - the plane a'x = d
-// Outputs:  pieces - the pieces that cover Z (or the box); not a batch, except for N
-// See also: split_first_gen, split_longest_gen, reduce
 //
-// CORA: contSet/@zonotope/split.m
-// CORA authors: Matthias Althoff
+// Outputs:
+//           pieces - the pieces that cover Z (or the box); not a batch, except for N
+//
+// See also: split_first_gen, split_longest_gen, reduce
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
+
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/split.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/zonotope/private/priv.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
 
 #include <cmath>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

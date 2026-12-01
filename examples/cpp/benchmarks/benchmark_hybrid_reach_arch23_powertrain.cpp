@@ -7,20 +7,24 @@
 // sign of alpha. Two reach calls: 0.2 s braking (u1 = -5), then up to 2 s accelerating (u1 = 5)
 // from the last set. The scripts check no specification: the verdict is that both calls end.
 //
-// Syntax:   build/core/benchmarks/benchmark_hybrid_reach_arch23_powertrain [instance ...]
-// Outputs:  one line 'benchmark,instance,result,time' per instance, as the MATLAB scripts
-// See also: benchmark_hybrid.h
+// Syntax:
+//           build/core/benchmarks/benchmark_hybrid_reach_arch23_powertrain [instance ...]
 //
+// Outputs:
+//           one line 'benchmark,instance,result,time' per instance, as the MATLAB scripts
+//
+// See also: benchmark_hybrid.h
+
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "benchmark_hybrid.h"
 
 #include <chrono>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

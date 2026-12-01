@@ -8,16 +8,19 @@
 // at CORA.cpp's own rotations T and U (Ellipsoid.enclosePointsCov, the rotations its certificate);
 // dim and isnan read the set. The difference of two ellipsoids and the degenerate clouds have no
 // oracle op.
-//
+
+// Authors:       Claude Opus 5.5
+// Written:       25-November-2026
+// Last update:   ---
+// Reviewed:      ---
+
 // ORACLE: contSet/@ellipsoid/supportFunc_.m
 // ORACLE: contSet/@ellipsoid/minkDiff.m
 // ORACLE: contSet/@ellipsoid/enclosePoints.m
 // ORACLE: contSet/@ellipsoid/dim.m
 // ORACLE: contSet/@ellipsoid/isnan.m
-// Authors:       Claude Opus 5.5
-// Written:       25-November-2026
-// Last update:   ---
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
 #include "cora/global/oracle/ellipsoid.h"
@@ -25,8 +28,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

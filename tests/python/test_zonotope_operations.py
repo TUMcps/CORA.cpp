@@ -1,14 +1,15 @@
 """test_zonotope_operations - abs, box, compact, cart_prod, enclose, convex_hull, intersect, contains
 
 and more of Zonotope in Python, on numpy and Eigen alone.
-
-CORA authors: Matthias Althoff, Niklas Kochdumper, Amr Alanwar, Mark Wetzlinger, Adrian Kulmburg,
-              Ivan Brkan
-Authors:       Tobias Ladner
-Written:       03-November-2026
-Last update:   ---
-Reviewed:      ---
 """
+
+# Authors:       Tobias Ladner
+# Written:       03-November-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# CORA authors: Matthias Althoff, Niklas Kochdumper, Amr Alanwar, Mark Wetzlinger, Adrian Kulmburg,
+#               Ivan Brkan
 # CORA: contSet/@zonotope/abs.m
 # CORA: contSet/@zonotope/and_.m
 # CORA: contSet/@zonotope/boundaryPoint.m
@@ -24,13 +25,13 @@ Reviewed:      ---
 # CORA: contSet/@zonotope/dominantDirections.m
 # CORA: contSet/@zonotope/enclose.m
 
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
 import unittest
 
 import cora
 import numpy as np
 
-
-# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
 class Entrywise(unittest.TestCase):
     def test_abs_and_box_and_center(self):

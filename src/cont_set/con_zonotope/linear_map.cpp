@@ -2,22 +2,29 @@
 //
 // The constraints stay (the factors are the same).
 //
-// Syntax:   cZres = cz.linear_map(M);   cZres = M * cz;
-// Inputs:   M - a matrix (..., m, n) with the dimension n of cz as its columns
-// Outputs:  cZres - exact, of dimension m: the center and the generators map
-// See also: plus, Zonotope::linear_map
+// Syntax:
+//           cZres = cz.linear_map(M);   cZres = M * cz;
 //
-// CORA: contSet/@conZonotope/mtimes.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           M - a matrix (..., m, n) with the dimension n of cz as its columns
+//
+// Outputs:
+//           cZres - exact, of dimension m: the center and the generators map
+//
+// See also: plus, Zonotope::linear_map
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
-#include "cont_set/con_zonotope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@conZonotope/mtimes.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/con_zonotope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

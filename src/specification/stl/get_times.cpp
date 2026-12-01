@@ -1,22 +1,29 @@
 // get_times - the times at which the identified parts of a formula are evaluated
 //
-// Syntax:   times = phi.get_times();
-// Inputs:   none
-// Outputs:  times - for each identifier the times as points (time_point) or windows (time_int)
-// See also: stl.h
+// Syntax:
+//           times = phi.get_times();
 //
-// CORA: specification/@stl/getTimes.m
-// CORA authors: Florian Lercher
+// Inputs:
+//           none
+//
+// Outputs:
+//           times - for each identifier the times as points (time_point) or windows (time_int)
+//
+// See also: stl.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Florian Lercher
+// CORA: specification/@stl/getTimes.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/specification/stl.h"
 
 #include <algorithm>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

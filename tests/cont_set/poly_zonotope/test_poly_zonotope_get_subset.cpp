@@ -3,14 +3,17 @@
 // A value v for a factor: the points of the result are those of the set with that factor at v.
 // A box [c - r, c + r]: the factor is c + r a for the new a. [-1, 1] changes nothing. Equal
 // exponents are merged, constants join the center, unused factors go.
-//
-// CORA: contSet/@polyZonotope/getSubset.m
-// PROPERTY: contSet/@polyZonotope/getSubset.m
-// CORA authors: Niklas Kochdumper
+
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@polyZonotope/getSubset.m
+// PROPERTY: contSet/@polyZonotope/getSubset.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "poly_zonotope_testing.h"
 
@@ -18,8 +21,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

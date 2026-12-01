@@ -12,15 +12,28 @@
 // emptySet when the contraction empties the box, here the result is none. The methods split,
 // taylor and linear are not ported.
 //
-// Syntax:   std::optional<Interval> J = ls.tighten_domain(I);
-// Inputs:   I - the box (n, 1)
+// Syntax:
+//           std::optional<Interval> J = ls.tighten_domain(I);
+//
+// Inputs:
+//           I - the box (n, 1)
 //           type - "forwardBackward"
-// Outputs:  J - a box in I that holds every solution in I of all f_i = 0; none if there is none
+//
+// Outputs:
+//           J - a box in I that holds every solution in I of all f_i = 0; none if there is none
+//
 // See also: contains, is_intersecting
+//
 // References:
 //    [1] N. Kochdumper, M. Althoff. "Reachability analysis for hybrid systems with nonlinear guard
 //        sets", HSCC 2020.
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       11-November-2026
+// Last update:   24-November-2026
+// Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Zhuoling Li
 // CORA: contSet/@levelSet/tightenDomain.m
 // CORA: specification/syntaxTree.m
 // CORA: specification/syntaxTree.m:backpropagation
@@ -33,11 +46,8 @@
 // CORA: specification/syntaxTree.m:sin
 // CORA: specification/syntaxTree.m:cos
 // CORA: specification/syntaxTree.m:tan
-// CORA authors: Niklas Kochdumper, Mark Wetzlinger, Zhuoling Li
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       11-November-2026
-// Last update:   24-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/level_set/level_set.h"
 #include "global/format.h"
@@ -47,8 +57,6 @@
 #include <cmath>
 #include <limits>
 #include <unordered_map>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

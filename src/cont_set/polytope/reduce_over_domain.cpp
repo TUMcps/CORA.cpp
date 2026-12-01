@@ -5,23 +5,30 @@
 // as its normal and the offset b - (A - center)' dom: its supremum ("outer": a halfspace that
 // contains the set over dom) or its infimum ("inner": one that the set contains over dom).
 //
-// Syntax:   Pres = P.reduce_over_domain(dom);   Pres = P.reduce_over_domain(dom, "inner");
-// Inputs:   dom - a box (n, 1)
-//           type - "outer" (default) or "inner"
-// Outputs:  Pres - a polytope of one row
-// See also: Polytope::normalize_constraints, Polytope::reduce
+// Syntax:
+//           Pres = P.reduce_over_domain(dom);   Pres = P.reduce_over_domain(dom, "inner");
 //
-// CORA: contSet/@polytope/reduceOverDomain.m
-// CORA authors: Mark Wetzlinger
+// Inputs:
+//           dom - a box (n, 1)
+//           type - "outer" (default) or "inner"
+//
+// Outputs:
+//           Pres - a polytope of one row
+//
+// See also: Polytope::normalize_constraints, Polytope::reduce
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-#include "cont_set/polytope/private/priv.h"
-#include "global/format.h"
+// CORA authors: Mark Wetzlinger
+// CORA: contSet/@polytope/reduceOverDomain.m
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/polytope/private/priv.h"
+#include "global/format.h"
 
 namespace cora {
 

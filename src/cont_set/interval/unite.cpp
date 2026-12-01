@@ -1,23 +1,30 @@
 // unite - the smallest box around a box and a box or a point, as CORA's interval.or
 //
-// Syntax:   Interval R = I.unite(I2);   Interval R = I.unite(p);
-// Inputs:   I2 - interval of the dimension of I
-//           p - a point, a column (..., n, 1)
-// Outputs:  R - [min(inf, inf2), max(sup, sup2)]; an empty operand returns the other
-// See also: convex_hull, max
+// Syntax:
+//           Interval R = I.unite(I2);   Interval R = I.unite(p);
 //
-// CORA: contSet/@interval/or.m
-// CORA authors: Niklas Kochdumper
+// Inputs:
+//           I2 - interval of the dimension of I
+//           p - a point, a column (..., n, 1)
+//
+// Outputs:
+//           R - [min(inf, inf2), max(sup, sup2)]; an empty operand returns the other
+//
+// See also: convex_hull, max
+
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+// CORA authors: Niklas Kochdumper
+// CORA: contSet/@interval/or.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/interval/private/priv_broadcastable.h"
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

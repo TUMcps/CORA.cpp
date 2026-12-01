@@ -5,26 +5,33 @@
 // NaN rows. CORA reads a region inside another as a hole; CORA.cpp refuses nested boundaries
 // (not ported). A halfspace piece is held by its vertices (its outline).
 //
-// Syntax:   Polygon pgon({P1, P2});   Polygon pgon(V);
-// Inputs:   pieces - polytopes of two dimensions, bounded, not a batch
-//           V - the boundary (p, 2), one vertex per row, NaN rows between regions
-// Outputs:  pgon - the polygon
-// See also: empty, from, priv_convex_split
+// Syntax:
+//           Polygon pgon({P1, P2});   Polygon pgon(V);
 //
-// CORA: contSet/@polygon/polygon.m
-// CORA authors: Niklas Kochdumper, Tobias Ladner
+// Inputs:
+//           pieces - polytopes of two dimensions, bounded, not a batch
+//           V - the boundary (p, 2), one vertex per row, NaN rows between regions
+//
+// Outputs:
+//           pgon - the polygon
+//
+// See also: empty, from, priv_convex_split
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA authors: Niklas Kochdumper, Tobias Ladner
+// CORA: contSet/@polygon/polygon.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/polygon/polygon.h"
 #include "cont_set/polygon/private/priv.h"
 
 #include <cmath>
 #include <utility>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 
@@ -73,14 +80,8 @@ bool aux_inside(const Piece &region, const std::vector<Piece> &pieces) {
 
 // ===========================================  MAIN  =========================================== //
 
-// The pieces -------------------------------------------------------------------------------------
-
 Polygon::Polygon(Unchecked, std::vector<Polytope> pieces, Tensor like)
     : ContSet(kClassId), pieces_(std::move(pieces)), like_(std::move(like)) {}
-
-Polygon priv_polygon(std::vector<Polytope> pieces, const Tensor &like) {
-    return Polygon(Polygon::Unchecked{}, std::move(pieces), like);
-}
 
 Polygon::Polygon(const std::vector<Polytope> &pieces) : ContSet(kClassId) {
     detail::Entry entry;
@@ -101,8 +102,6 @@ Polygon::Polygon(const std::vector<Polytope> &pieces) : ContSet(kClassId) {
     like_ =
         pieces_.empty() ? Polytope::empty(2).A().zeros_like({0, 2}) : aux_like(pieces_.front().V());
 }
-
-// A boundary --------------------------------------------------------------------------------------
 
 Polygon::Polygon(const Tensor &V) : ContSet(kClassId) {
     detail::Entry entry;

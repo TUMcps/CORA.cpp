@@ -2,12 +2,15 @@
 //
 // The rows [0_k, A, b/2] <= b/2 of the square and the same for equalities. The stated property:
 // (y, x, -1) is in the result exactly if x is in P, whatever y; (y, x, 1) exactly if A x <= 0.
-//
-// CORA.cpp only: tests CORALean's HPolytope.halfScaledRight
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: tests CORALean's HPolytope.halfScaledRight
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "polytope_testing.h"
 
@@ -15,8 +18,6 @@ using namespace cora;
 using test::check;
 using test::close;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

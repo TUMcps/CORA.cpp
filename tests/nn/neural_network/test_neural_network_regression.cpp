@@ -4,16 +4,19 @@
 // of computeApproxError, CORALean's float definition of it) encloses the activation over the whole
 // range, and its error is the maximum of the difference to the activation, which a fine grid
 // reproduces. A range of one point takes the value at the point.
-//
-// CORA: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
-// CORA: nn/layers/nonlinear/nnLeakyReLULayer.m
-// CORA: nn/layers/nonlinear/nnTanhLayer.m
-// PROPERTY: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
-// CORA authors: Tobias Ladner, Lukas Koller
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
+// CORA: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
+// CORA: nn/layers/nonlinear/nnLeakyReLULayer.m
+// CORA: nn/layers/nonlinear/nnTanhLayer.m
+// PROPERTY: nn/layers/nonlinear/@nnActivationLayer/computeApproxPoly.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -23,8 +26,6 @@
 
 using namespace cora;
 using test::check;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -5,21 +5,24 @@
 // polynomial zonotope of center b, generator columns A and exponents EC (A is CORA's matrix
 // already). A reply carries no identifiers; gather() gives them 1..p, as CORA after an operation.
 //
-// Syntax:   lean::ConPolyZono S(cpz);   cora::ConPolyZono r = S.intersect(S2).gather();
-// See also: con_poly_zono.h, poly_zonotope.cpp
+// Syntax:
+//           lean::ConPolyZono S(cpz);   cora::ConPolyZono r = S.intersect(S2).gather();
 //
-// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+// See also: con_poly_zono.h, poly_zonotope.cpp
+
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the client of the CORALean oracle; CORA has no counterpart.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cora/global/oracle/con_poly_zono.h"
 #include "cora/global/error.h"
 #include "cora/global/oracle/oracle.h"
 #include "cora/global/oracle/request.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

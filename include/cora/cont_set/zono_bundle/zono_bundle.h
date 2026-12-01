@@ -5,29 +5,39 @@
 // never with a copy of them. Immutable: every operation returns a new set. A bundle has at least
 // one member.
 //
-// Syntax:     ZonoBundle bundle({Z1, Z2});   ZonoBundle E = ZonoBundle::empty(n);   ConZonotope cz
-// = bundle.con_zonotope(); Operations: constructor (zono_bundle.cpp), empty, con_zonotope, center,
-// interval, is_bounded,
+// Syntax:
+//           ZonoBundle bundle({Z1, Z2});   ZonoBundle E = ZonoBundle::empty(n);
+//           ConZonotope cz = bundle.con_zonotope();
+//
+// Operations:
+//           constructor (zono_bundle.cpp), empty, con_zonotope, center, interval, is_bounded,
 //             is_full_dim, intersect, cart_prod, enclose, contains, is_intersecting, isequal, lift,
 //             enlarge (ContSet), display, origin, from, zonotope, polytope, linear_map, plus,
 //             quad_map, reduce, replace, representsa, split, unite, support_function, vertices,
 //             rand_point, project, generate_random (one file each)
-// Not ported: conPolyZono (needs ConPolyZono), convHull_, volume_, encloseTight, shrink and
-//             reduceCombined (not yet: through Polytope's vertices and volume, and "methC")
-// See also:   cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
+//
+// Not ported:
+//           conPolyZono (needs ConPolyZono), convHull_, volume_, encloseTight, shrink and
+//           reduceCombined (not yet: through Polytope's vertices and volume, and "methC")
+//
+// See also: cora/cont_set/cont_set.h, cora/cont_set/zonotope/zonotope.h
+//
 // References:
 //    [1] M. Althoff, B. H. Krogh. "Zonotope bundles for the efficient computation of reachable
 //        sets", CDC 2011.
-//
-// CORA: contSet/@zonoBundle/zonoBundle.m
-// CORA: contSet/@zonoBundle/dim.m
-// CORA authors: Matthias Althoff
+
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonoBundle/zonoBundle.m
+// CORA: contSet/@zonoBundle/dim.m
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/cont_set.h"
 #include "cora/cont_set/interval/interval.h"
@@ -38,8 +48,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 
@@ -231,19 +239,17 @@ class ZonoBundle : public ContSet {
 };
 
 /// M * ZB maps, ZB + S sums, a point v translates; ZB - v translates by -v.
-inline ZonoBundle operator*(const Tensor &M, const ZonoBundle &ZB) { return ZB.linear_map(M); }
-inline ZonoBundle operator+(const ZonoBundle &ZB, const ZonoBundle &S) { return ZB.plus(S); }
-inline ZonoBundle operator+(const ZonoBundle &ZB, const Zonotope &Z) { return ZB.plus(Z); }
-inline ZonoBundle operator+(const ZonoBundle &ZB, const Interval &I) { return ZB.plus(I); }
-inline ZonoBundle operator+(const ZonoBundle &ZB, const Tensor &v) { return ZB.plus(v); }
-inline ZonoBundle operator+(const Tensor &v, const ZonoBundle &ZB) { return ZB.plus(v); }
-inline ZonoBundle operator-(const ZonoBundle &ZB, const Tensor &v) { return ZB.plus(v * -1.0); }
+ZonoBundle operator*(const Tensor &M, const ZonoBundle &ZB);
+ZonoBundle operator+(const ZonoBundle &ZB, const ZonoBundle &S);
+ZonoBundle operator+(const ZonoBundle &ZB, const Zonotope &Z);
+ZonoBundle operator+(const ZonoBundle &ZB, const Interval &I);
+ZonoBundle operator+(const ZonoBundle &ZB, const Tensor &v);
+ZonoBundle operator+(const Tensor &v, const ZonoBundle &ZB);
+ZonoBundle operator-(const ZonoBundle &ZB, const Tensor &v);
 
 /// The set scaled by the number s from either side (ContSet::times), in its own class.
-inline ZonoBundle operator*(double s, const ZonoBundle &S) {
-    return static_cast<const ContSet &>(S).times(s).as<ZonoBundle>();
-}
-inline ZonoBundle operator*(const ZonoBundle &S, double s) { return s * S; }
+ZonoBundle operator*(double s, const ZonoBundle &S);
+ZonoBundle operator*(const ZonoBundle &S, double s);
 
 } // namespace cora
 

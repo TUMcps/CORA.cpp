@@ -5,18 +5,27 @@
 // zonoGirard in the basis 'box'. Not modelled, so different from CORA: checkFlow, the swap of a
 // lone hyperplane hit for the time-point set, and the specifications.
 //
-// Syntax:     auto branches = lean::HybridAutomaton::reach(locations, 0, R0, 0, t_final, 10, 50);
-// Operations: reach
-// Outputs:    per stay the location, the producing branch and the time-interval sets
-// See also:   lean/location.h, hybrid_dynamics/hybrid_automaton/hybrid_automaton.h
+// Syntax:
+//           auto branches = lean::HybridAutomaton::reach(locations, 0, R0, 0, t_final, 10, 50);
 //
-// CORA.cpp only: the wrapper of the oracle, CORA has no such class
+// Operations:
+//           reach
+//
+// Outputs:
+//           per stay the location, the producing branch and the time-interval sets
+//
+// See also: lean/location.h, hybrid_dynamics/hybrid_automaton/hybrid_automaton.h
+
 // Authors:       Claude Sonnet 5.5
 // Written:       12-November-2026
 // Last update:   ---
 // Reviewed:      ---
 
+// CORA.cpp only: the wrapper of the oracle, CORA has no such class
+
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/oracle/location.h"
 #include "cora/hybrid_dynamics/hybrid_automaton/hybrid_automaton.h"
@@ -25,8 +34,6 @@
 #include <optional>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::lean {
 

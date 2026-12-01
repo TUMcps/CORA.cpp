@@ -6,7 +6,7 @@
 //
 // Each system is the MATLAB call `linearSys(A)`, the initial set `zonotope(c, G)`, and the
 // step size and Taylor order below.
-//
+
 // Authors:       Tobias Ladner
 // Written:       02-November-2026
 // Last update:   ---
@@ -14,9 +14,9 @@
 
 #pragma once
 
-#include <vector>
-
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include <vector>
 
 namespace matlab_reference {
 

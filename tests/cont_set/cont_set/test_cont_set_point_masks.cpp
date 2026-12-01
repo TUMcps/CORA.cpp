@@ -1,10 +1,13 @@
 // test_cont_set_point_masks - the point tests of three classes answer one flag per point
-//
-// CORA.cpp only: CORA's predicates answer one logical for all points; the mask is CORA.cpp's.
+
 // Authors:       Claude Opus 5.5
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---
+
+// CORA.cpp only: CORA's predicates answer one logical for all points; the mask is CORA.cpp's.
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/capsule/capsule.h"
 #include "cora/cont_set/ellipsoid/ellipsoid.h"
@@ -14,8 +17,6 @@
 using namespace cora;
 using test::check;
 using test::vec;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 

@@ -7,16 +7,29 @@
 // is max(a, b) = b + relu(a - b)). The layers of a block are numbered from the one after the layer
 // `previous`, so that the residuals of the max pool name their sources.
 //
-// Syntax:   nonlinear_layers() - the factories, e.g.
+// Syntax:
+//           nonlinear_layers() - the factories, e.g.
 //           NeuralNetwork nn(NeuralNetwork::softmax_layer(10));
 //           NeuralNetwork nn(NeuralNetwork::softplus_layer(10, 2.0));
 //           NeuralNetwork nn(NeuralNetwork::max_pool2d_layer({2, 2}, {C, H, W}));
-// Inputs:   n - the number of values
-//           pool - the window; input - (channels, height, width) in C order
-// Outputs:  B - the layers and their activations
-// See also: cora/nn/neural_network/neural_network.h, conv2d.cpp
-// References: none (CORA's layers of a network, no paper's algorithm)
 //
+// Inputs:
+//           n - the number of values
+//           pool - the window; input - (channels, height, width) in C order
+//
+// Outputs:
+//           B - the layers and their activations
+//
+// See also: cora/nn/neural_network/neural_network.h, conv2d.cpp
+//
+// References: none (CORA's layers of a network, no paper's algorithm)
+
+// Authors:       Claude Sonnet 5.5
+// Written:       23-November-2026
+// Last update:   23-November-2026
+// Reviewed:      ---
+
+// CORA authors: Tobias Ladner, Lukas Koller
 // CORA: nn/layers/nonlinear/nnExpLayer.m
 // CORA: nn/layers/nonlinear/nnSoftmaxLayer.m
 // CORA: nn/layers/nonlinear/nnMaxPool2DLayer.m
@@ -24,11 +37,8 @@
 // CORA: nn/layers/nonlinear/nnRootLayer.m
 // CORA: nn/layers/nonlinear/nnInvSqrtRootLayer.m
 // CORA: nn/layers/nonlinear/nnGroupSortLayer.m
-// CORA authors: Tobias Ladner, Lukas Koller
-// Authors:       Claude Sonnet 5.5
-// Written:       23-November-2026
-// Last update:   23-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/error.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -36,8 +46,6 @@
 
 #include <cmath>
 #include <numeric>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

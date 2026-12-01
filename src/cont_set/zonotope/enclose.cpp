@@ -3,23 +3,30 @@
 // The generators in common (the first ones of the zonotope with fewer) give (G+G2)/2 and
 // (G-G2)/2, then come (c-c2)/2 and the extra generators of the other one.
 //
-// Syntax:   Zres = Z.enclose(Z2);   Zres = Z.enclose(M, Zplus);
-// Inputs:   Z2 - zonotope of the same dimension; the second form takes M * Z + Zplus for Z2
-// Outputs:  Zres - encloses conv(Z, Z2), with center (c+c2)/2
-// See also: linear_combination, convex_hull
+// Syntax:
+//           Zres = Z.enclose(Z2);   Zres = Z.enclose(M, Zplus);
 //
-// CORA: contSet/@zonotope/enclose.m
-// CORA authors: Matthias Althoff
+// Inputs:
+//           Z2 - zonotope of the same dimension; the second form takes M * Z + Zplus for Z2
+//
+// Outputs:
+//           Zres - encloses conv(Z, Z2), with center (c+c2)/2
+//
+// See also: linear_combination, convex_hull
+
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+// CORA authors: Matthias Althoff
+// CORA: contSet/@zonotope/enclose.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
 #include "cont_set/cont_set/private/priv_noops.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "global/format.h"
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora {
 

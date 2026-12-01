@@ -5,7 +5,12 @@
 // Bit for bit where CORALean builds the same set: origin, plus, mtimes, project, lift. isequal and
 // the two proofs (isIntersecting: a proved disjointness; representsa: a proved emptiness) agree
 // where CORALean decides. reduce, quadMap and split: test_lean_con_zonotope_enclosure.
-//
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       04-November-2026
+// Last update:   18-November-2026
+// Reviewed:      ---
+
 // ORACLE: contSet/@conZonotope/origin.m
 // ORACLE: contSet/@conZonotope/plus.m
 // ORACLE: contSet/@conZonotope/mtimes.m
@@ -14,10 +19,8 @@
 // ORACLE: contSet/@conZonotope/isequal.m
 // ORACLE: contSet/@conZonotope/isIntersecting_.m
 // ORACLE: contSet/@conZonotope/representsa_.m
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
-// Written:       04-November-2026
-// Last update:   18-November-2026
-// Reviewed:      ---
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/global/oracle/con_zonotope.h"
@@ -25,8 +28,6 @@
 
 using namespace cora;
 namespace oracle = test::oracle;
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 
 // ===========================================  MAIN  =========================================== //

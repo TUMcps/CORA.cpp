@@ -5,16 +5,20 @@
 // specification and of an initial set as the sets the scripts build, the algorithm options of the
 // scripts, and the names of the verdicts.
 //
-// Syntax:   const NeuralNetwork nn = cora::bench::load_network("quad");
+// Syntax:
+//           const NeuralNetwork nn = cora::bench::load_network("quad");
 //           const PolyZonotope X0 = cora::bench::box_poly({-1, 0}, {1, 0});
-// See also: benchmark_data.h, benchmark_neur_net_contr_reach_unicycle.cpp
 //
+// See also: benchmark_data.h, benchmark_neur_net_contr_reach_unicycle.cpp
+
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
 
 #pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "benchmark_data.h"
 #include "benchmark_run.h"
@@ -29,8 +33,6 @@
 #include <limits>
 #include <string>
 #include <vector>
-
-// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 namespace cora::bench {
 
