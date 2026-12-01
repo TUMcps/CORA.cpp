@@ -2,7 +2,8 @@
 //
 // Every error the library raises is a cora::Error: its identifier says what kind of mistake it
 // is (CORA's CORAerror identifiers), its message what was wrong and how to fix it. Input checks
-// go through CORA_CHECK, which a public entry point runs once (see settings.h); an algorithm
+// go through CORA_CHECK (and CORA_CHECK_REFUSAL), which a public entry point runs once (see
+// settings.h) and which skip their condition with the checks off; an algorithm
 // that fails on valid input uses CORA_FAIL. Warnings go through one hook, which the Python
 // package turns into warnings.warn.
 //
@@ -85,13 +86,25 @@ inline constexpr bool checks_compiled = CORACPP_CHECKS != 0;
 } // namespace detail
 } // namespace cora
 
-/// An input check of a public entry point: throws Error(id, message()) if `cond` is false and
-/// the entry point checks (detail::Entry `entry` in scope); `message` is a callable building the
-/// text, called only on failure. Compiles to nothing with CORACPP_CHECKS=OFF.
+/// An input check of an operation with the local `checks`: throws Error(id, message()) if `cond` is
+/// false. `cond` is evaluated only if checks.on(), `message` only on failure. Compiled out with
+/// CORACPP_CHECKS=OFF.
 #define CORA_CHECK(cond, id, message)                                                              \
     do {                                                                                           \
         if constexpr (::cora::detail::checks_compiled) {                                           \
-            if (entry.check() && !(cond)) ::cora::detail::raise((id), (message)());                \
+            if (checks.on() && !(cond)) ::cora::detail::raise((id), (message)());                  \
+        }                                                                                          \
+    } while (0)
+
+/// The check of a refusal (an optional pair of an error id and a message) that `expr` returns:
+/// `expr` is evaluated only if checks.on(): finding the refusal costs nothing with the checks off.
+#define CORA_CHECK_REFUSAL(expr)                                                                   \
+    do {                                                                                           \
+        if constexpr (::cora::detail::checks_compiled) {                                           \
+            if (checks.on()) {                                                                     \
+                const auto &refusal_ = (expr);                                                     \
+                if (refusal_) ::cora::detail::raise(refusal_->first, refusal_->second);            \
+            }                                                                                      \
         }                                                                                          \
     } while (0)
 

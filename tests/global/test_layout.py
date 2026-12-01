@@ -206,6 +206,46 @@ class Imports(unittest.TestCase):
         self.assertEqual(check(PY_MODULE.replace("import os", "import cora"), "tests/python/plus.py"), [])
 
 
+# the block of the input checks
+class InputChecks(unittest.TestCase):
+    GOOD = ("    detail::InputChecks checks; // ---\n    CORA_CHECK(x > 0, Error::wrong_value, [] { return \"x\"; });\n"
+            "    // end of input checks ---\n\n    helper();\n")
+
+    def with_body(self, body):
+        return CPP_TEST.replace("    helper();\n", body, 1)
+
+    def fails(self, body, message):
+        found = check(self.with_body(body))
+        self.assertTrue(any(message in issue for issue in found), found)
+
+    def test_a_closed_block_passes(self):
+        # the guard, one check, the closing line and an empty line
+        self.assertEqual(check(self.with_body(self.GOOD)), [])
+
+    def test_the_guard_line_opens_the_block(self):
+        self.fails(self.GOOD.replace("checks; // ---", "checks;"), "ends with '// ---'")
+
+    def test_the_block_needs_its_closing_line_and_an_empty_line(self):
+        self.fails(self.GOOD.replace("    // end of input checks ---\n", ""), "closing line")
+        self.fails(self.GOOD.replace("---\n\n    helper", "---\n    helper"), "empty line follows")
+
+    def test_a_check_below_the_block_fails(self):
+        late = self.GOOD + "    CORA_CHECK(y > 0, Error::wrong_value, [] { return \"y\"; });\n"
+        self.fails(late, "below the end of the input checks")
+        self.fails(self.GOOD + "    if (checks.on()) helper();\n", "below the end of the input checks")
+
+    def test_a_long_block_moves_into_an_aux_check_inputs(self):
+        # a block of only checks
+        check_line = "    // a check\n    CORA_CHECK(x > 0, Error::wrong_value, [] { return \"x\"; });\n"
+
+        def body(n):
+            guard = "    detail::InputChecks checks; // ---\n"
+            return guard + n * check_line + "    // end of input checks ---\n\n    helper();\n"
+
+        self.fails(body(layout.MAX_CHECK_BLOCK // 2 + 1), "aux_check_inputs")
+        self.assertEqual(check(self.with_body(body(layout.MAX_CHECK_BLOCK // 2))), [])
+
+
 # the comment rules
 class Comments(unittest.TestCase):
     def fails(self, text, message, name="test_plus.cpp"):

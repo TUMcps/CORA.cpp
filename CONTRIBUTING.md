@@ -103,7 +103,7 @@ As in CORA's `@class` folders, a file of a class (every folder of `src/`, `src/g
   prefixes its functions: `stl_expr_plus.cpp`). A free function used by several files of the class
   is a `priv_<name>` of `private/`.
 - The file of a function that CORA has no file for says `CORA.cpp only: <reason>`; it needs no
-  `detail::Entry` guard (the files of a class named by a CORA operation keep it). It still needs a
+  `detail::InputChecks` guard (the files of a class named by a CORA operation keep it). It still needs a
   test: `TESTS_OWED` in `tests/global/test_coding_conventions.py` lists the files that have none today
   (issue #385); the list may only shrink, and a new file without a test fails the check.
 - Not covered, each for its reason (`CLASS_EXEMPT` in the convention check, the one list): the backends
@@ -154,17 +154,35 @@ property of the code, or a waiver in the file with its reason: `// NOLINT(rule):
 - One operation per file, named after the operation in snake_case (`rand_point.cpp` for CORA's
   `randPoint`); internals in `private/priv_*`. The layout of every file is below.
 - Classes PascalCase; functions, arguments, variables, files snake_case; see docs/naming.md.
-- Every public operation starts with `detail::Entry entry;`, checks its input with `CORA_CHECK`
-  and calls an unchecked implementation (`<operation>_impl`, or private code). Never `throw`:
-  `CORA_CHECK(cond, Error::<id>, [&] { return message; })` for a wrong input, `CORA_FAIL(id, message)`
-  for a failure. An entry that needs another public operation's result for valid input calls
-  its unchecked form or checks the input itself: a nested entry does not check.
+- Every public operation starts with `detail::InputChecks checks; // ---` and checks its input with
+  `CORA_CHECK`, then calls an unchecked implementation (`<operation>_impl`, or private code). Never
+  `throw`: `CORA_CHECK(cond, Error::<id>, [&] { return message; })` for a wrong input,
+  `CORA_FAIL(id, message)` for a failure. An operation that needs another public operation's
+  result for valid input calls its unchecked form or checks the input itself: a nested operation
+  does not check (`checks.on()` says whether this call does; `checks.hand_over()` ends the guard
+  early, for a generic operation whose class checks the rest).
+- The input checks are one block: the guard line `detail::InputChecks checks; // ---` opens it,
+  `// end of input checks ---` and an empty line close it, and no check (`CORA_CHECK`,
+  `checks.on()`) comes after it. A check that needs an intermediate result ends the block after
+  it. The block holds the checks and the locals they need, nothing else; `scripts/ci/layout.py`
+  enforces it. `CORA_CHECK` reads the local `checks`.
+- With the checks off nothing of the block is computed (issue #388): `CORA_CHECK` evaluates its
+  condition only if `checks.on()`, so a condition may be as costly as it needs to be; a check that
+  first needs work (a refusal from an `aux_` helper, a `validate()`) is `CORA_CHECK_REFUSAL(expr)`
+  or inside `if (checks.on()) { ... }`.
+- The block of a public operation that holds only checks and the locals they need, and takes more
+  than 30 lines, moves into `aux_check_inputs` in the AUXILIARY section (as MATLAB's
+  `aux_parseInputs`; `layout.py` checks the threshold): it takes `const detail::InputChecks &checks`
+  and the inputs, begins with `if (!checks.on()) return;`, and holds the `CORA_CHECK`s; the operation calls it in the block as
+  `aux_check_inputs(checks, ...);`. Shorter blocks stay in the operation, one `CORA_CHECK` per
+  condition, in the order of the arguments; so does a block with computation between its checks (an
+  intermediate result), and the `validate()` helpers (`detail::Validation`) are such helpers already.
 - Every option switch handles all options and ends in `CORA_FAIL`; a test covers each option.
 - The tests of an operation call it with an invalid input (`test::raises(f, Error::<id>)`) and
   once with the checks off (`ChecksScope off(false);`).
 - Tolerances: where CORA's function has a `tol`, ours has it too, as the last argument of type
   `Tol` (Python `tol=None`), unset by default. The entry resolves it with
-  `resolve_tol(entry, tol, dtype, "name")`, the comparison goes through `within_tol(a, b, tol)`,
+  `resolve_tol(checks, tol, dtype, "name")`, the comparison goes through `within_tol(a, b, tol)`,
   and the docstring says what `tol` relaxes, "default: the repository tolerance
   (docs/architecture.md)". No literal like `1e-8` or `epsilon()` outside `tolerance.h`: use
   `default_tol`, `machine_eps` or a `numerics::k...` threshold there.
@@ -232,7 +250,8 @@ CMake compiles every C++ example with `-include cora/global/banner.h`, which pri
    `volume_impl` that each class overrides.
 2. Write `src/cont_set/zonotope/volume.cpp` (or `src/cont_set/cont_set/volume.cpp` for the
    entry of every set). The header names the CORA file. The function begins with
-   `detail::Entry entry;`, then `CORA_CHECK`s, then the computation against `Tensor`. CMake
+   `detail::InputChecks checks; // ---`, then the `CORA_CHECK`s and the line
+   `// end of input checks ---`, then the computation against `Tensor`. CMake
    finds the file.
 3. Bind it in `src/global/python/bindings/bind_<class>.cpp` (`.def("volume", &Zonotope::volume)`).
 4. Test it in `tests/cont_set/zonotope/test_zonotope_volume.cpp`: the results, an invalid input

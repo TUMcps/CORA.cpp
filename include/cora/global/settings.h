@@ -3,12 +3,15 @@
 // MATLAB CORA's CHECKS_ENABLED, in three forms: the CMake option CORACPP_CHECKS (OFF compiles
 // every check out), a process default (set_checks_enabled, or CORACPP_CHECKS=0 in the
 // environment), and a scope that overrides it on one thread (ChecksScope). A public operation
-// starts with `detail::Entry entry;`: only the outermost one on a thread checks, so operations
-// that the library calls internally never validate again (CORA's and/and_ split).
+// starts with `detail::InputChecks checks; // ---` and its checks follow as one block, closed by
+// `// end of input checks ---`: only the outermost operation on a thread checks, so operations
+// that the library calls internally never validate again (CORA's and/and_ split). With the
+// checks off nothing of the block runs but the guard: CORA_CHECK does not evaluate its condition.
 //
 // Syntax:
 //           cora::ChecksScope off(false);   cora::set_checks_enabled(false);
-//           detail::Entry entry;   CORA_CHECK(cond, Error::wrong_value, [&] { return ...; });
+//           detail::InputChecks checks;   CORA_CHECK(cond, Error::wrong_value, [&] { return ...;
+//           }); if (checks.on()) { ... }   checks.hand_over();
 //
 // See also: global/error.h, global/tensor/tensor.h (BackendScope), global/oracle/oracle.h
 
@@ -49,25 +52,25 @@ namespace detail {
 /// How many public entry points are active on this thread.
 inline thread_local int entry_depth = 0;
 
-/// The guard of a public entry point: counts the depth, and check() says whether this entry is
-/// the outermost one with checks on. Empty with CORACPP_CHECKS=OFF. A generic entry calls
-/// release() when it has checked what it owns: the class's own entry is then outermost.
-class Entry {
+/// The guard of a public entry point (the local `checks`): counts the depth, and on() says whether
+/// this entry is the outermost one with checks on. Empty with CORACPP_CHECKS=OFF. A generic entry
+/// calls hand_over() when it has checked what it owns: the class's own entry is then outermost.
+class InputChecks {
   public:
-    Entry() noexcept {
+    InputChecks() noexcept {
         if constexpr (checks_compiled) active_ = ++entry_depth == 1 && checks_enabled();
     }
-    ~Entry() {
+    ~InputChecks() {
         if constexpr (checks_compiled)
             if (!released_) --entry_depth;
     }
-    Entry(const Entry &) = delete;
-    Entry &operator=(const Entry &) = delete;
+    InputChecks(const InputChecks &) = delete;
+    InputChecks &operator=(const InputChecks &) = delete;
 
-    bool check() const noexcept { return checks_compiled && active_; }
+    bool on() const noexcept { return checks_compiled && active_; }
 
     /// Ends this entry before its function returns: the depth is back to what it was.
-    void release() noexcept {
+    void hand_over() noexcept {
         if constexpr (checks_compiled) {
             if (released_) return;
             --entry_depth;
@@ -85,7 +88,7 @@ class Entry {
 /// depth, since the entry point that calls it does so only when it checks itself.
 class Validation {
   public:
-    bool check() const noexcept { return checks_compiled && checks_enabled(); }
+    bool on() const noexcept { return checks_compiled && checks_enabled(); }
 };
 
 } // namespace detail
