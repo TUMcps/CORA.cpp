@@ -73,9 +73,15 @@ checks it for all of them (rules in `scripts/ci/layout.py`, tests in `tests/glob
    has the one empty line of that line. Checked by `scripts/ci/layout.py`;
    `scripts/ci/convert_section_spacing.py` sets the spacing (idempotent; run it again after a rebase).
    Python: `ruff.toml` ignores E303, because the two empty lines stand inside functions too.
-4. Comments: one line each, saying why (a longer explanation goes into the header); at least one
+4. Empty lines structure the code, and are encouraged wherever they help the reader, beyond the
+   places the checks enforce. Separate the steps of a function by an empty line, each step with its
+   one-line comment, so that a function reads as a short list of steps; separate the groups of a
+   file (types, helpers, overloads of one operation) the same way. Dense code without gaps is
+   harder to review than the same code in paragraphs. Never more than two empty lines in a row
+   (clang-format's limit).
+5. Comments: one line each, saying why (a longer explanation goes into the header); at least one
    comment per 20 lines of code; a `///` doc comment of a function is at most 3 lines.
-5. Names: classes PascalCase; functions, arguments, variables and files snake_case (docs/naming.md).
+6. Names: classes PascalCase; functions, arguments, variables and files snake_case (docs/naming.md).
 
 **Reviews.** `Reviewed:` records human reviews only: `---`, or one line per review
 `DD-Month-YYYY (Name)` (never a model; checked by `scripts/ci/layout.py`). `python scripts/review.py`
