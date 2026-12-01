@@ -49,31 +49,45 @@ using TimeRange = std::array<double, 2>;
 /// fields below `time` are for the systems that have more to say; the others leave them empty.
 template <class S = Zonotope>
 struct ReachSet {
-    std::vector<S> time_interval = {}, time_point = {};
+    /// The sets over the steps (empty in discrete time).
+    std::vector<S> time_interval = {};
+    /// The sets at the step times.
+    std::vector<S> time_point = {};
+    /// The step size; 0 for an adaptive step size.
     double time_step = 0;
-    std::vector<double> time =
-        {}; ///< the step times t_0 = 0, ..., t_K of an adaptive step size; else empty
+    /// The step times t_0 = 0, ..., t_K of an adaptive step size; else empty.
+    std::vector<double> time = {};
     /// The linearization errors added to the sets (discrete-time nonlinear systems): error[k] is
     /// that of time_point[k], the first being 0.
     std::vector<Zonotope> error = {};
     /// The algebraic variables over each step (differential-algebraic systems), as time_interval.
     std::vector<Zonotope> algebraic = {};
-    /// A run that stops early (closed loop of a network): whether the horizon was reached, a set
-    /// over a step violated the specification, or the sets grew without bound (CORA's
-    /// setexplosion).
-    bool completed = true, violated = false, exploded = false;
-    /// One visit of a location of a hybrid automaton (CORA's reachSet with loc and parent): the
-    /// location (0-based), the branch whose jump started it (-1 for the first), and the times of
-    /// the sets, which a jump makes uncertain.
-    int64_t location = 0, parent = -1;
-    std::vector<TimeRange> time_point_times = {}, time_interval_times = {};
+    /// Whether the run reached the horizon (a run of a network's closed loop may stop early).
+    bool completed = true;
+    /// Whether a set over a step violated the specification and stopped the run.
+    bool violated = false;
+    /// Whether the sets grew without bound and stopped the run (CORA's setexplosion).
+    bool exploded = false;
+    /// The location of a hybrid automaton that this visit is in (0-based).
+    int64_t location = 0;
+    /// The branch whose jump started this visit (-1 for the first).
+    int64_t parent = -1;
+    /// The times of the time_point sets, which a jump makes uncertain.
+    std::vector<TimeRange> time_point_times = {};
+    /// The times of the time_interval sets, which a jump makes uncertain.
+    std::vector<TimeRange> time_interval_times = {};
 };
 
 /// The Jacobians of f or g at a point, keyed by the variable: x (rows, n), u (rows, m), y (rows,
 /// p; undefined without algebraic variables). CORA's [A, B] is (f.x, f.u), and with algebraic
 /// variables [A, B, C, D, E, F] is (f.x, f.u, f.y, g.x, g.u, g.y).
 struct Jacobians {
-    Tensor x, u, y;
+    /// The Jacobian with respect to the states x.
+    Tensor x;
+    /// The Jacobian with respect to the inputs u.
+    Tensor u;
+    /// The Jacobian with respect to the algebraic variables y; undefined without them.
+    Tensor y;
 };
 
 /// The second derivatives of one function over a box z = (x, [y,] u): each component row-major
@@ -90,8 +104,8 @@ using Hessians = std::vector<std::optional<Range>>;
 template <class S = Zonotope>
 struct ReachProblem {
     std::optional<S> initial_set = std::nullopt; ///< the initial set X0 (CORA's R0), required
-    std::optional<Zonotope> input_set =
-        std::nullopt;   ///< the set U of the input u(t) (CORA's U); none: no input
+    /// The set U of the input u(t) (CORA's U); none: no input.
+    std::optional<Zonotope> input_set = std::nullopt;
     double t_final = 0; ///< the time horizon, positive (CORA's tFinal)
     /// The set W added to the states of a discrete-time system (CORA's W), and the set V added to
     /// its outputs (CORA's V).
@@ -115,13 +129,21 @@ struct ReachProblem {
 
 /// The fields of a ReachProblem a system uses, besides initial_set, input_set and t_final.
 enum class Uses : unsigned {
+    /// No field besides the three always used.
     nothing = 0,
+    /// The set W added to the states.
     disturbance_set = 1,
+    /// The set V added to the outputs.
     noise_set = 2,
+    /// The nominal input.
     input = 4,
+    /// The guess of the algebraic variables.
     y0_guess = 8,
+    /// The start time.
     t_start = 16
 };
+
+/// The union of two sets of used fields.
 constexpr Uses operator|(Uses a, Uses b) {
     return static_cast<Uses>(static_cast<unsigned>(a) | static_cast<unsigned>(b));
 }

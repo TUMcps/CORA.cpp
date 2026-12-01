@@ -56,8 +56,15 @@ struct GOModel {
 /// torch), the scaling factors, the deviations y - y_nom (M, S, K, p) of the new centers, whether
 /// a solution exists, and the outliers.
 struct ConformResult {
+    /// The conformant sets, as the problem that reach takes.
     ReachProblem<> sets;
-    Tensor cost, scaling, deviations;
+    /// The cost of the solution.
+    Tensor cost;
+    /// The scaling factors of the sets.
+    Tensor scaling;
+    /// The deviations y - y_nom (M, S, K, p) of the new centers.
+    Tensor deviations;
+    /// Whether a solution exists.
     bool feasible = false;
     std::vector<int64_t> outliers = {}; ///< the test cases left outside (num_outliers)
 };

@@ -50,8 +50,14 @@ namespace cora {
 
 /// The result of the benchmark of one agent.
 struct BenchmarkResult {
+    /// The reachable set of the run.
     ReachSet<> reach;
-    double reward = 0.0, reward_adv_naive = 0.0, reward_adv_grad = 0.0;
+    /// The reward of the run.
+    double reward = 0.0;
+    /// The reward against the naive adversary.
+    double reward_adv_naive = 0.0;
+    /// The reward against the gradient adversary.
+    double reward_adv_grad = 0.0;
     /// the reachability analysis of a step failed: `reward` then holds CORA's -1e8 of that step
     bool failed = false;
 };

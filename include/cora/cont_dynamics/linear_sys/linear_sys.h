@@ -406,6 +406,8 @@ class LinearSys {
     static LinearFit identify(const Trajectory &trajectories, const alg::LinearIdentify &alg);
 
   private:
+    // Private -------------------------------------------------------------------------------------
+
     /// The points of simulate per time point, each (..., N, n).
     std::vector<Tensor> simulate_points(const SimulationProblem &problem,
                                         const alg::LinearSimulate &alg) const;

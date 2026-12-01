@@ -75,7 +75,9 @@ struct HybridSpecification {
 /// What reach returns (CORA's R and res): the branches in the order they were computed, and
 /// whether every specification held; reach stops at the first violation.
 struct HybridReachSet {
+    /// The visits of the locations, each with its location and the branch that started it.
     std::vector<ReachSet<Set>> branches;
+    /// Whether the specification holds on every branch.
     bool verified = true;
 };
 

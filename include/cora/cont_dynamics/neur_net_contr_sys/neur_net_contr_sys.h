@@ -180,6 +180,8 @@ class NeurNetContrSys {
     ReachSet<Zonotope> reach(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
                              const ClosedLoopOptions &options,
                              const std::optional<TimedSpecification> &spec = std::nullopt) const;
+
+    /// The reachable sets of the closed loop from a polynomial zonotope of initial states.
     ReachSet<PolyZonotope>
     reach(const PolyZonotope &X0, const std::optional<Zonotope> &U, double t_final,
           const ClosedLoopOptions &options,
@@ -190,6 +192,9 @@ class NeurNetContrSys {
     ReachSet<Zonotope> reach(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
                              const ClosedLoopOptions &options,
                              const TimedSpecifications &specs) const;
+
+    /// The reachable sets of the closed loop from a polynomial zonotope, with several
+    /// specifications.
     ReachSet<PolyZonotope> reach(const PolyZonotope &X0, const std::optional<Zonotope> &U,
                                  double t_final, const ClosedLoopOptions &options,
                                  const TimedSpecifications &specs) const;

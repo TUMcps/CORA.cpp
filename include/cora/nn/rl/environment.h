@@ -101,6 +101,8 @@ using CollisionFn = std::function<torch::Tensor(const torch::Tensor &x)>;
 /// dimensions), and whether the set of the states (n dimensions) collides. The sets are on the
 /// environment's device: a direction or a bound made in the function belongs there too.
 using SetRewardFn = std::function<double(const ReachSet<> &R)>;
+
+/// A function that tells whether a reachable set collides.
 using SetCollisionFn = std::function<bool(const ReachSet<> &R)>;
 
 /// CORA's options.rl.env: the initial states, the time scales, the task's length, and the
@@ -158,7 +160,9 @@ struct SetStep {
     double reward = 0.0;
     /// Whether the episode is done.
     bool done = false;
+    /// The reachable set of the step.
     ReachSet<> reach;
+    /// Whether the reachability analysis of the step failed.
     bool failed = false;
 };
 
