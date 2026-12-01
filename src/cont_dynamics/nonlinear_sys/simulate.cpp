@@ -52,7 +52,7 @@ Tensor aux_runge_kutta(const Slope &f, const Tensor &x, double h) {
 
 std::vector<Tensor> NonlinearSys::simulate_points(const SimulationProblem &problem,
                                                   const alg::NonlinearSimulate &alg) const {
-    detail::Entry entry;
+    detail::Validation entry;
     // the other discrete-time fields have no meaning for a flow
     CORA_CHECK(!problem.input_signal && !problem.with_output, Error::not_supported, [] {
         return std::string("simulate: input_signal and with_output are for discrete-time systems");
@@ -107,6 +107,9 @@ std::vector<Tensor> NonlinearSys::simulate_points(const SimulationProblem &probl
 
 Trajectory NonlinearSys::simulate(const SimulationProblem &problem,
                                   const alg::NonlinearSimulate &alg) const {
+    detail::Entry entry;
+
+    // the points per time point, as the trajectories
     const std::vector<Tensor> points = simulate_points(problem, alg);
     return Trajectory::from_points(points, {}, std::get<alg::RungeKutta4>(alg).time_step);
 }

@@ -109,7 +109,7 @@ double aux_nonlinear_flow_bound(const NonlinearSys &sys, const Tensor &a, const 
     // the value and the linear part at the center
     const Tensor a_t = a.matrix_transpose();
     const Jacobians J = sys.jacobian(R.center(), Ubox_center);
-    const Tensor AB = inputs ? Tensor::concat({J.A, J.B}, -1) : J.A;
+    const Tensor AB = inputs ? Tensor::concat({J.x, J.u}, -1) : J.x;
     double bound = a_t.matmul(sys.dynamics(R.center(), Ubox_center).expand_dims(-1)).item() +
                    a_t.matmul(AB).matmul(Z.generators().matrix_transpose()).abs().sum().item();
     // the remainder by the Hessian over the box of Z

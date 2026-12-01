@@ -72,11 +72,6 @@ struct IdentifyBasis {
     }
 };
 
-/// The Jacobians of f at a point (CORA's [A, B] = jacobian(x, u)): A (n, n) and B (n, m).
-struct Jacobians {
-    Tensor A, B;
-};
-
 /// The affine system of a step (CORA's linearize: linsys, linParams and linError): x' = A x + u
 /// with u in U + u_const, expanded at (x_star, u_star).
 struct Linearized {
@@ -131,6 +126,7 @@ class NonlinearSys {
     Tensor dynamics(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
 
     /// The Jacobians at the point x (n) and the input u (m).
+    /// (CORA's [A, B] = jacobian(x, u): A = x, B = u; y is empty.)
     Jacobians jacobian(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
 
     /// The system x' = Theta phi(x, u) fit to the states (and inputs) of trajectories (CORA's
@@ -149,8 +145,7 @@ class NonlinearSys {
 
     /// The Hessian d2f_i/dz_j dz_k over the box, row-major (i, j, k), each a range of shape (1, 1);
     /// an entry that is identically 0 is empty (CORA's hessian on intervals).
-    std::vector<std::optional<Range>>
-    hessian_enclosure(const Range &x, const std::optional<Range> &u = std::nullopt) const;
+    Hessians hessian_enclosure(const Range &x, const std::optional<Range> &u = std::nullopt) const;
 
     /// The third derivatives d3f_i/dz_j dz_k dz_l over the box, row-major (i, j, k, l), empty where
     /// identically 0 (CORA's thirdOrderTensor on intervals: T{i,j}(k,l)).

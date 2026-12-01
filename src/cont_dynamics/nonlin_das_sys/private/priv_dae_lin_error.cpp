@@ -104,7 +104,7 @@ Remainder aux_remainder(const NonlinDASys &sys, const Tensor &p_x, const Tensor 
     const Interval dy = priv_with_origin((Ry_cor + Ry_add).interval());
     std::optional<Interval> du;
     if (m > 0) du = priv_with_origin(Uz->interval());
-    const DaeHessians H = sys.hessian_enclosure(
+    const auto [Hf, Hg] = sys.hessian_enclosure(
         Range(aux_col(dx.inf()) + p_x, aux_col(dx.sup()) + p_x),
         Range(aux_col(dy.inf()) + p_y, aux_col(dy.sup()) + p_y),
         du ? Range(aux_col(du->inf()) + p_u, aux_col(du->sup()) + p_u) : Range(p_u));
@@ -132,8 +132,8 @@ Remainder aux_remainder(const NonlinDASys &sys, const Tensor &p_x, const Tensor 
     // the midpoint matrices and the radius terms of the rows of f, then of g
     std::vector<Tensor> Hf_mid, Hg_mid;
     std::vector<double> x_rad, y_rad;
-    aux_rows(H.f, n, d, dz, p_x, Hf_mid, x_rad);
-    aux_rows(H.g, p, d, dz, p_x, Hg_mid, y_rad);
+    aux_rows(Hf, n, d, dz, p_x, Hf_mid, x_rad);
+    aux_rows(Hg, p, d, dz, p_x, Hg_mid, y_rad);
     // one map for the rows of f and of g, so that both keep the generators of one layout
     std::vector<Tensor> Q = Hf_mid;
     Q.insert(Q.end(), Hg_mid.begin(), Hg_mid.end());
@@ -225,7 +225,7 @@ DaeError priv_dae_lin_error(const NonlinDASys &sys, const DaeLinearized &lin, co
                             const alg::DaeLinearization &alg) {
     // the algebraic set: the part that depends on R, and the rest
     const Tensor minus_F_inv = lin.F_inv * -1.0;
-    const Zonotope R_y_cor = (R.linear_map(lin.D) + lin.g0).linear_map(minus_F_inv);
+    const Zonotope R_y_cor = (R.linear_map(lin.D) + lin.g_star).linear_map(minus_F_inv);
     Zonotope uncorrelated = V_y;
     if (U0) uncorrelated = uncorrelated + (*U0).linear_map(lin.E);
     const Zonotope R_y_add = uncorrelated.linear_map(minus_F_inv);
@@ -234,7 +234,7 @@ DaeError priv_dae_lin_error(const NonlinDASys &sys, const DaeLinearized &lin, co
                             ? aux_composed(lin, R, R_y_cor, R_y_add, U0, *decomposition, alg)
                             : aux_whole(sys, lin, R, R_y_cor, R_y_add, U0, alg);
     // the algebraic variables over the step, and the bounds
-    Zonotope u_part = R.linear_map(lin.D) + lin.g0;
+    Zonotope u_part = R.linear_map(lin.D) + lin.g_star;
     if (U0) u_part = u_part + (*U0).linear_map(lin.E);
     const Zonotope algebraic =
         ((u_part + error.y).linear_map(minus_F_inv) + lin.y_star).reduce(alg.zonotope_order);

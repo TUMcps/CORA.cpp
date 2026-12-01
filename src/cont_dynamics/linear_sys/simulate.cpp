@@ -76,7 +76,7 @@ std::vector<Tensor> aux_with_input(const Tensor &A, const Tensor &B, const Tenso
 
 std::vector<Tensor> LinearSys::simulate_points(const SimulationProblem &problem,
                                                const alg::LinearSimulate &alg) const {
-    detail::Entry entry;
+    detail::Validation entry;
     // the other discrete-time fields have no meaning for a flow
     CORA_CHECK(!problem.input_signal && !problem.with_output, Error::not_supported, [] {
         return std::string("simulate: input_signal and with_output are for discrete-time systems");
@@ -124,6 +124,9 @@ std::vector<Tensor> LinearSys::simulate_points(const SimulationProblem &problem,
 
 Trajectory LinearSys::simulate(const SimulationProblem &problem,
                                const alg::LinearSimulate &alg) const {
+    detail::Entry entry;
+
+    // the points per time point, as the trajectories
     const std::vector<Tensor> points = simulate_points(problem, alg);
     return Trajectory::from_points(points, {}, std::get<alg::Exact>(alg).time_step);
 }

@@ -45,7 +45,8 @@ Tensor Trajectory::points_at(int64_t k, bool outputs) const {
         return "trajectory: the time point " + std::to_string(k) + " is not in 0.." +
                std::to_string(a->shape()[2] - 1);
     });
-    return a->slice(1, 0, 1).slice(2, k, k + 1).reshape(Shape{M_, a->shape()[3]});
+    // the time point first: slicing the long axis first copies the whole run for every point
+    return a->slice(2, k, k + 1).slice(1, 0, 1).reshape(Shape{M_, a->shape()[3]});
 }
 
 std::vector<Tensor> Trajectory::points(bool outputs) const {

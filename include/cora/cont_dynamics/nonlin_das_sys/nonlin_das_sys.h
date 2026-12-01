@@ -34,13 +34,14 @@
 
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
-#include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
 #include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/global/expr.h"
 
 #include <functional>
 #include <memory>
 #include <optional>
+#include <utility>
 #include <vector>
 
 namespace cora {
@@ -50,29 +51,13 @@ namespace cora {
 using DaeDynamics = std::function<std::vector<Expr>(
     const std::vector<Expr> &x, const std::vector<Expr> &y, const std::vector<Expr> &u)>;
 
-/// The Jacobians at a point (CORA's [A, B, C, D, E, F] = jacobian(x, y, u)): A = df/dx, B = df/du,
-/// C = df/dy, D = dg/dx, E = dg/du and F = dg/dy.
-struct DaeJacobians {
-    Tensor A, B, C, D, E, F;
-};
-
-/// The Hessians over the box z = (x, y, u): the second derivatives of the n rows of f, then of the
-/// p rows of g, each row-major (i, j, k) over the d = n + p + m variables; an entry that is
-/// identically 0 is empty (CORA's hessian on intervals, hessianTensorInt).
-struct DaeHessians {
-    std::vector<std::optional<Range>> f, g;
-};
-
 /// The affine system of a step with the algebraic variables eliminated (CORA's priv_linearize and
-/// the fields of its linError): x' = A_lin x + u with the input in U + u_const, expanded at
-/// (x_star, y_star, u_star).
-struct DaeLinearized {
-    Tensor x_star, y_star, u_star; ///< the expansion point (n), (p), (m) (CORA's p.x, p.y, p.u)
-    Tensor g0;                     ///< g at the point (p) (CORA's f0_con)
-    Tensor D, E, F_inv, CF_inv;    ///< dg/dx, dg/du, pinv(dg/dy) and df/dy * pinv(dg/dy)
-    LinearSys sys;                 ///< x' = A_lin x with the input in the state space (B = I)
-    Zonotope U;                    ///< B_lin (U - u_star), centered (CORA's linParams.U)
-    Tensor u_const;                ///< f at the point minus C F^-1 g there (n) (CORA's f0)
+/// linError): a Linearized, with f0 = f at the point and u_const = f0 - C F^-1 g there, and what
+/// the algebraic variables add.
+struct DaeLinearized : Linearized {
+    Tensor y_star;              ///< the algebraic variables at the point (p) (CORA's p.y)
+    Tensor g_star;              ///< g at the point (p) (CORA's f0_con)
+    Tensor D, E, F_inv, CF_inv; ///< dg/dx, dg/du, pinv(dg/dy) and df/dy * pinv(dg/dy)
 };
 
 /// One step of reach: the sets over the step and at its end, the algebraic variables over the
@@ -102,12 +87,15 @@ class NonlinDASys {
     Tensor dynamics(const Tensor &x, const Tensor &y, const Tensor &u) const;
     Tensor constraints(const Tensor &x, const Tensor &y, const Tensor &u) const;
 
-    /// The Jacobians at the point x (n), y (p) and u (m).
-    DaeJacobians jacobian(const Tensor &x, const Tensor &y, const Tensor &u) const;
+    /// The Jacobians of f and of g at the point x (n), y (p) and u (m): CORA's [A, B, C, D, E, F]
+    /// is (f.x, f.u, f.y) and (g.x, g.u, g.y).
+    std::pair<Jacobians, Jacobians> jacobian(const Tensor &x, const Tensor &y,
+                                             const Tensor &u) const;
 
     /// The Hessians of f and g over the box x, y, u (CORA's hessian after setHessian('int')); the
     /// symbolic second derivatives are derived by the first call that needs them.
-    DaeHessians hessian_enclosure(const Range &x, const Range &y, const Range &u) const;
+    std::pair<Hessians, Hessians> hessian_enclosure(const Range &x, const Range &y,
+                                                    const Range &u) const;
 
     /// The algebraic variables y with g(x0, y, u0) = 0 by Newton's method from y0 (CORA's
     /// consistentInitialState): the end point is the last Newton step, taken when its 2-norm is
@@ -157,7 +145,8 @@ class NonlinDASys {
     /// f, g and the Jacobians on CORA's columns: x (n, N), y (p, N) and u (m, N) or (m, 1).
     Tensor dynamics_columns(const Tensor &x, const Tensor &y, const Tensor &u) const;
     Tensor constraints_columns(const Tensor &x, const Tensor &y, const Tensor &u) const;
-    DaeJacobians jacobian_columns(const Tensor &x, const Tensor &y, const Tensor &u) const;
+    std::pair<Jacobians, Jacobians> jacobian_columns(const Tensor &x, const Tensor &y,
+                                                     const Tensor &u) const;
 
     /// The check of a state x (n) and a guess y (p) of the operation `op`.
     void validate_state(const char *op, const Tensor &x, const Tensor &y) const;

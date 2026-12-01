@@ -109,7 +109,7 @@ PolyNonlinearStep aux_lean_step(const NonlinearSys &sys, const PolyZonotope &R, 
                                 const std::optional<Zonotope> &U, const alg::Linearization &alg) {
     auto out = priv_lin_loop<PolyZonotope>(
         sys, R.center().expand_dims(-1), error, U, alg,
-        [&](const AdaptiveLinearization &L) { return PolyStepper(L.J.A, L.xs_t, R, alg); },
+        [&](const AdaptiveLinearization &L) { return PolyStepper(L.J.x, L.xs_t, R, alg); },
         [](const PolyZonotope &Z) { return Z.zonotope(); });
     return {std::move(out.time_interval), std::move(out.time_point), std::move(out.error)};
 }

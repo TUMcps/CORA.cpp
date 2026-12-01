@@ -84,11 +84,11 @@ GOModel NonlinearARX::compute_go(int64_t steps, const Tensor &y0,
         if (U) us = priv_arx_window(*U, k, p).reshape(Shape{(p + 1) * m});
         const Tensor y = f_.dynamics(window, us);
         const Jacobians J = f_.jacobian(window, us);
-        const Tensor At = Tensor::concat({shift, J.A}, 0);
+        const Tensor At = Tensor::concat({shift, J.x}, 0);
         Acoef = At.matmul(Acoef);
         if (m > 0) {
             // the blocks of u(k-p) .. u(k) at the input times j, zero elsewhere
-            const Tensor Bt = Tensor::concat({I.zeros_like(Shape{n - q, (p + 1) * m}), J.B}, 0)
+            const Tensor Bt = Tensor::concat({I.zeros_like(Shape{n - q, (p + 1) * m}), J.u}, 0)
                                   .reshape(Shape{n, p + 1, m})
                                   .permute_dims({1, 0, 2});
             const Tensor pad = Tensor::concat({Bt, Bt.zeros_like(Shape{1, n, m})}, 0);

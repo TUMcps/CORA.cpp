@@ -167,7 +167,7 @@ NonlinearStep aux_region_step(const NonlinearSys &sys, const Zonotope &R,
     const std::optional<Box> Uh = Uz ? std::optional<Box>(priv_hull(*Ub, us)) : std::nullopt;
     const Box err =
         priv_hessian_remainder(priv_hessian(sys, like, Xh, Uh), {}, Xh, Uh, L.xs, us, n);
-    const LeanStepper step(L.J.A, L.xs_t, R, alg);
+    const LeanStepper step(L.J.x, L.xs_t, R, alg);
     const FloatStep S = step(L.Vbase + priv_box_zonotope(like, err));
     return {S.first, S.second, priv_column(like, err.hi)};
 }
@@ -177,7 +177,7 @@ NonlinearStep aux_loop_step(const NonlinearSys &sys, const Zonotope &R, const Te
                             const std::optional<Zonotope> &U, const alg::Linearization &alg) {
     auto out = priv_lin_loop<Zonotope>(
         sys, R.center().expand_dims(-1), error, U, alg,
-        [&](const AdaptiveLinearization &L) { return LeanStepper(L.J.A, L.xs_t, R, alg); },
+        [&](const AdaptiveLinearization &L) { return LeanStepper(L.J.x, L.xs_t, R, alg); },
         [](const Zonotope &Z) { return Z; });
     return {std::move(out.time_interval), std::move(out.time_point), std::move(out.error)};
 }

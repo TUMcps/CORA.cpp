@@ -30,6 +30,7 @@
 #include "cora/cont_set/set.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/error.h"
+#include "cora/global/expr.h"
 #include "cora/global/options.h"
 
 #include <array>
@@ -68,6 +69,18 @@ struct ReachSet {
     int64_t location = 0, parent = -1;
     std::vector<TimeRange> time_point_times = {}, time_interval_times = {};
 };
+
+/// The Jacobians of f or g at a point, keyed by the variable: x (rows, n), u (rows, m), y (rows,
+/// p; undefined without algebraic variables). CORA's [A, B] is (f.x, f.u), and with algebraic
+/// variables [A, B, C, D, E, F] is (f.x, f.u, f.y, g.x, g.u, g.y).
+struct Jacobians {
+    Tensor x, u, y;
+};
+
+/// The second derivatives of one function over a box z = (x, [y,] u): each component row-major
+/// (i, j, k) over the variables; an entry that is identically 0 is empty (CORA's hessian on
+/// intervals, hessianTensorInt).
+using Hessians = std::vector<std::optional<Range>>;
 
 // The problems ------------------------------------------------------------------------------------
 

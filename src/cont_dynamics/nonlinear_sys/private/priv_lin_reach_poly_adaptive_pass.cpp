@@ -66,7 +66,7 @@ priv_lin_reach_poly_adaptive_pass(const NonlinearSys &sys, const std::optional<Z
     const Tensor &xs_t = L.xs_t;
     const Jacobians &J = L.J;
     const Zonotope &Vbase = L.Vbase;
-    const std::optional<PolySeries> series = PolySeries::make(J.A, dt, alg.taylor_terms);
+    const std::optional<PolySeries> series = PolySeries::make(J.x, dt, alg.taylor_terms);
     if (!series) return std::nullopt;
 
 
@@ -103,7 +103,7 @@ priv_lin_reach_poly_adaptive_pass(const NonlinearSys &sys, const std::optional<Z
     const PolyZonotope Rtp = priv_poly_point(*series, Vbase + Vdyn, Rdelta, S.Vstat, alg.zeta_z);
 
     // the radius of the error solutions, at the unraised order of CORALean's errorSolution
-    const std::optional<PolySeries> errser = PolySeries::make(J.A, dt, alg.taylor_terms, false);
+    const std::optional<PolySeries> errser = PolySeries::make(J.x, dt, alg.taylor_terms, false);
     const Zonotope Rdyn = errser->input_solution(Vdyn);
     const PolyZonotope Rstat = priv_poly_interval_map(errser->integral(), S.Vstat);
     // one generator per row, (q, n)
@@ -121,7 +121,7 @@ priv_lin_reach_poly_adaptive_pass(const NonlinearSys &sys, const std::optional<Z
     for (std::size_t i = 0; i < gzero.size(); ++i) gzero[i] = error_radius[i] <= 0;
     return PolyAdaptivePass{Rti.plus(xs_t.squeeze(-1)),
                             Rtp.plus(xs_t.squeeze(-1)),
-                            J.A,
+                            J.x,
                             xs,
                             true_error,
                             abstrerr,

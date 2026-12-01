@@ -74,8 +74,8 @@ NonlinearSysDT::output_set(const Zonotope &R, const std::optional<Zonotope> &U,
     const std::optional<Tensor> u_point = m > 0 ? std::optional<Tensor>(p_u) : std::nullopt;
     const Tensor y0 = g.dynamics(p_x, u_point);
     const Jacobians J = g.jacobian(p_x, u_point);
-    Zonotope first = (R - p_x).linear_map(J.A);
-    if (Uset) first = first + (*Uset - p_u).linear_map(J.B);
+    Zonotope first = (R - p_x).linear_map(J.x);
+    if (Uset) first = first + (*Uset - p_u).linear_map(J.u);
     // the error: none for a linear output equation
     Zonotope error = Zonotope(y0.zeros_like({r}), y0.zeros_like({0, r}));
     if (!g.is_affine()) {

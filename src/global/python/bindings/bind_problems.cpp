@@ -52,10 +52,12 @@ void bind_problems(py::module_ &m) {
              py::arg("input_set") = py::none(), py::arg("disturbance_set") = py::none(),
              py::arg("noise_set") = py::none(), py::arg("input") = py::none(),
              py::arg("t_final") = 0.0, "R0, U, W, V, the nominal input and the horizon")
+        // the sets, then the nominal input and the times
         .def_readonly("initial_set", &ReachProblem<>::initial_set, "The initial set X0")
         .def_readonly("input_set", &ReachProblem<>::input_set, "The input set U, or None")
         .def_readonly("disturbance_set", &ReachProblem<>::disturbance_set, "W, or None")
         .def_readonly("noise_set", &ReachProblem<>::noise_set, "V, or None")
+        // the nominal input and the times, with the values the system uses when they are absent
         .def_property_readonly(
             "input", [](const ReachProblem<> &p) { return optional_values(p.input); },
             "The nominal input (m) or one row per step, or None")

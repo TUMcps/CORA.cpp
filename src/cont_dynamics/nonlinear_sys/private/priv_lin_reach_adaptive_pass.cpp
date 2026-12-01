@@ -95,16 +95,16 @@ std::optional<AdaptivePass> priv_lin_reach_adaptive_pass(const NonlinearSys &sys
     const Tensor &xs_t = L.xs_t;
     const Jacobians &J = L.J;
     const Zonotope &Vbase = L.Vbase;
-    const LinearSys lin(J.A);
+    const LinearSys lin(J.x);
     // the linear step: CORA's (default), its closed form or CORALean's reachFloatInput
     const bool closed_form = alg.linear_step == alg::LinearStep::closed_form;
     const bool lean = alg.linear_step == alg::LinearStep::coralean;
-    TaylorLinSys taylor(J.A);
+    TaylorLinSys taylor(J.x);
     std::optional<FloatStepper> float_stepper;
     std::optional<ClosedFormStepper> closed_stepper;
-    if (lean) float_stepper.emplace(J.A, dt, alg.taylor_terms);
+    if (lean) float_stepper.emplace(J.x, dt, alg.taylor_terms);
     if (closed_form)
-        closed_stepper.emplace(J.A, dt, std::max(2, alg.taylor_terms)); // at least order 2
+        closed_stepper.emplace(J.x, dt, std::max(2, alg.taylor_terms)); // at least order 2
     if ((lean && !float_stepper->admissible()) || (closed_form && !closed_stepper->admissible()))
         return std::nullopt;
     const auto step = [&](const Zonotope &V) -> std::optional<std::pair<Zonotope, Zonotope>> {
@@ -133,7 +133,7 @@ std::optional<AdaptivePass> priv_lin_reach_adaptive_pass(const NonlinearSys &sys
                 return Vec(adm.size(), 0.0);
             }
             Rmax = window->first;
-            Verror = priv_abstr_err_adaptive(sys, kappa, J.A, J.B, xs, *Rmax, U, alg.zeta_z);
+            Verror = priv_abstr_err_adaptive(sys, kappa, J.x, J.u, xs, *Rmax, U, alg.zeta_z);
             return priv_norm_mag(priv_zonotope_box(*Verror));
         });
     if (failed || !found) return std::nullopt;
@@ -148,11 +148,11 @@ std::optional<AdaptivePass> priv_lin_reach_adaptive_pass(const NonlinearSys &sys
     for (std::size_t i = 0; i < gzero.size(); ++i) gzero[i] = error_radius[i] <= 0;
     return AdaptivePass{S->first,
                         S->second,
-                        J.A,
+                        J.x,
                         xs,
                         *Rmax,
                         true_error,
-                        priv_error_radius_float(J.A, dt, alg.taylor_terms, *Verror),
+                        priv_error_radius_float(J.x, dt, alg.taylor_terms, *Verror),
                         gzero};
 }
 

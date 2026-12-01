@@ -152,10 +152,10 @@ std::pair<Zonotope, Zonotope> priv_lin_reach(const NonlinearSysDT &sys, const Zo
     Zonotope Udelta = Zonotope(f0.zeros_like({n}), f0.zeros_like({0, n}));
     if (Uset) {
         U0 = *Uset - p_u;
-        Udelta = U0->linear_map(J.B);
+        Udelta = U0->linear_map(J.u);
     }
     const Zonotope Rdelta = R - p_x;
-    const Zonotope Rtp = Rdelta.linear_map(J.A) + (Udelta + f0);
+    const Zonotope Rtp = Rdelta.linear_map(J.x) + (Udelta + f0);
     // the error of the step, added and reduced
     const Zonotope error = priv_lin_error(f, Rdelta, U0, p_x, p_u, alg);
     return {(Rtp + error).reduce(alg.zonotope_order), error};
