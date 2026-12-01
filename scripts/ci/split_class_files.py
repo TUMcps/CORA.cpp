@@ -23,7 +23,7 @@ See also: scripts/ci/layout.py, tests/global/test_coding_conventions.py, CONTRIB
 
 # Authors:       Claude Opus 5.5
 # Written:       01-December-2026
-# Last update:   ---
+# Last update:   01-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -299,7 +299,9 @@ class Plan:
         self.type_headers = {}
         self.cls = os.path.basename(folder)
         self.main = Main(f"{folder}/{self.cls}.cpp")
-        self.absorbed = MEMBER_SOURCES.get(folder, [])
+        # a member source that an earlier run already split away is gone: nothing to absorb
+        self.absorbed = [path for path in MEMBER_SOURCES.get(folder, [])
+                         if os.path.exists(os.path.join(ROOT, path))]
         for path in self.absorbed:
             self.main.absorb(Main(path))
         self.type = self.type_name()
