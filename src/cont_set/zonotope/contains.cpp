@@ -184,10 +184,7 @@ void aux_check_inputs(const Zonotope &self, const Tol &tol_arg, const Tensor &c,
                       const std::string &method) {
     check_tol(tol_arg, c.dtype(), "contains");
     // the dimensions, then the batch and the method
-    if (!(S.dim() == self.dim()))
-        CORA_FAIL(Error::dimension_mismatch, "contains: the zonotopes differ in dimension, " +
-                                                 std::to_string(self.dim()) + " and " +
-                                                 std::to_string(S.dim()));
+    priv_check_zonotopes(self, S, "contains");
     aux_check_inputs(c.ndim() != 1 || S.center().ndim() != 1, method, false, "contains");
 }
 
@@ -195,11 +192,7 @@ void aux_check_inputs(const Zonotope &self, const Tol &tol_arg, const Tensor &c,
 void aux_check_inputs(const Zonotope &self, const Tol &tol_arg, const Tensor &c, const Interval &I,
                       const std::string &method) {
     check_tol(tol_arg, c.dtype(), "contains");
-    if (!(I.dim() == self.dim() && I.elem_rank() == 1))
-        CORA_FAIL(Error::dimension_mismatch,
-                  "contains: the interval must be a box of the dimension " +
-                      std::to_string(self.dim()) + " of the zonotope, got bounds of the shape " +
-                      shape_text(I.inf().shape()));
+    priv_check_box(self, I, "contains");
     aux_check_inputs(c.ndim() != 1 || I.inf().ndim() != 1, method, false, "contains");
 }
 

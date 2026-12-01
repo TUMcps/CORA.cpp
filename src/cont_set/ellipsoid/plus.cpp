@@ -91,6 +91,8 @@ void aux_check_halder(const Ellipsoid &self, const Ellipsoid &S, const std::stri
 
 // ===========================================  MAIN  =========================================== //
 
+// The sum -----------------------------------------------------------------------------------------
+
 Ellipsoid Ellipsoid::plus(const Tensor &v) const {
     // check inputs
     InputChecks checks;

@@ -101,6 +101,7 @@ void aux_check_inputs(const std::string &method, const Tol &tol, const Tensor &l
 Polytope Polytope::compact(const std::optional<std::string> &method_arg, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
+
     const std::string method = method_arg.value_or("all");
     const Tensor &like = is_h_rep() ? A_ : V_;
     if (checks.on()) aux_check_inputs(method, tol_arg, like, is_v_rep());

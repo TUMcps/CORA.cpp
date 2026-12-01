@@ -38,6 +38,14 @@ Tensor priv_select_generators(const Tensor &G, const std::vector<int64_t> &colum
 void priv_check_intersecting(const std::string &method, const Tensor &c, const Tensor &other,
                              const char *operation);
 
+/// Raises Error::dimension_mismatch unless the interval I is a box of the dimension of Z; with
+/// `vector_zonotope` false (Z is a matrix zonotope) it always raises.
+void priv_check_box(const Zonotope &Z, const Interval &I, const char *operation,
+                    bool vector_zonotope = true);
+
+/// Raises Error::dimension_mismatch unless the zonotopes Z and S have one dimension.
+void priv_check_zonotopes(const Zonotope &Z, const Zonotope &S, const char *operation);
+
 /// The same for points p (..., n) of a set of center c (..., n): p must have n coordinates.
 void priv_check_intersecting_points(const std::string &method, const Tensor &c, const Tensor &p,
                                     const char *operation);

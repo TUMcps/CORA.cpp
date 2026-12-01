@@ -110,7 +110,6 @@ ConZonotope ConZonotope::cart_prod(const Interval &I) const {
 
 // the point is refused before the product is formed
 ConZonotope ConZonotope::cart_prod(const Tensor &p) const {
-    // the refusal of a point and of the dimensions comes before the product
     // check inputs
     InputChecks checks;
     if (checks.on()) aux_check_point(p);

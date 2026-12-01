@@ -78,10 +78,7 @@ void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc,
 /// Raises if the inputs of Capsule::contains are wrong.
 void aux_check_inputs(const Capsule &self, const Tol &tol_arg, const Tensor &cc, const Capsule &S) {
     check_tol(tol_arg, cc.dtype(), "contains");
-    if (!(S.dim() == self.dim()))
-        CORA_FAIL(Error::dimension_mismatch, "contains: the capsules differ in dimension, " +
-                                                 std::to_string(self.dim()) + " and " +
-                                                 std::to_string(S.dim()));
+    priv_check_capsules(self, S, "contains");
 }
 
 /// Raises if the inputs of Capsule::contains are wrong.

@@ -224,6 +224,7 @@ bool Polytope::isequal(const Tensor &p, Tol tol_arg) const {
 bool Polytope::isequal(const ContSet &S, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
+
     const Tensor &like = is_h_rep() ? A_ : V_;
     if (checks.on()) check_tol(tol_arg, like.dtype(), "isequal");
 

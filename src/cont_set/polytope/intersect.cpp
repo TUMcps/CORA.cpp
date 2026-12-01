@@ -91,7 +91,6 @@ Polytope Polytope::intersect(const Polytope &S) const {
 }
 
 Polytope Polytope::intersect(const Interval &I) const {
-    // a box is the polytope of its bounds
     // check inputs
     InputChecks checks;
 

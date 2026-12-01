@@ -111,13 +111,7 @@ ConZonotope aux_intersection(const ConZonotope &cz, const Polytope &P) {
 
 /// Raises if the inputs of ConZonotope::intersect are wrong.
 void aux_check_inputs(const ConZonotope &self, const Polytope &P, const Tensor &c) {
-    if (!(P.dim() == self.dim()))
-        CORA_FAIL(Error::dimension_mismatch, "intersect: the sets differ in dimension, " +
-                                                 std::to_string(self.dim()) + " and " +
-                                                 std::to_string(P.dim()));
-    if (!(c.ndim() == 1))
-        CORA_FAIL(Error::not_supported,
-                  std::string("intersect: with a polytope, a single set, not a batch"));
+    priv_check_polytope(self, P, c, "intersect", "with a polytope, a single set, not a batch");
 }
 
 } // namespace

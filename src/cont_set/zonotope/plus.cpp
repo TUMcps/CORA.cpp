@@ -63,11 +63,7 @@ void aux_check_inputs(const Zonotope &self, const Zonotope &Z2, int64_t elem_ran
 
 /// Raises if the inputs of Zonotope::plus are wrong.
 void aux_check_inputs(const Zonotope &self, int64_t elem_rank, const Interval &I) {
-    if (!(elem_rank == 1 && I.dim() == self.dim() && I.elem_rank() == 1))
-        CORA_FAIL(Error::dimension_mismatch, "plus: the interval must be a box of the dimension " +
-                                                 std::to_string(self.dim()) +
-                                                 " of the zonotope, got bounds of the shape " +
-                                                 shape_text(I.inf().shape()));
+    priv_check_box(self, I, "plus", elem_rank == 1);
 }
 
 /// Raises if the inputs of Zonotope::plus are wrong.

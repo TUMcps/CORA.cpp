@@ -175,6 +175,7 @@ Tensor Polytope::rand_point_impl(int64_t N, Rng &rng) const {
 Tensor Polytope::rand_point(int64_t N, Rng &rng, const std::string &type) const {
     // check inputs
     InputChecks checks;
+
     const Tensor &like = is_h_rep() ? A_ : V_;
     if (checks.on()) aux_check_inputs(N, type, like);
 

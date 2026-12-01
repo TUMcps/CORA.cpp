@@ -66,10 +66,7 @@ void aux_check_inputs(const Zonotope &self, const Tol &tol_arg, const Tensor &c,
                       const std::string &method) {
     check_tol(tol_arg, c.dtype(), "is_intersecting");
     // two zonotopes: a program on the sum, or the boxes around them
-    if (!(S.dim() == self.dim()))
-        CORA_FAIL(Error::dimension_mismatch,
-                  "is_intersecting: the zonotopes differ in dimension, " +
-                      std::to_string(self.dim()) + " and " + std::to_string(S.dim()));
+    priv_check_zonotopes(self, S, "is_intersecting");
     // the method, then the batch: the centers as columns
     const Tensor mine = c.expand_dims(-1), theirs = S.center().expand_dims(-1);
     priv_check_intersecting(method, mine, theirs, "is_intersecting");
@@ -79,11 +76,7 @@ void aux_check_inputs(const Zonotope &self, const Tol &tol_arg, const Tensor &c,
 void aux_check_inputs(const Zonotope &self, const Interval &I, const Tol &tol_arg, const Tensor &c,
                       const std::string &method) {
     // a box is the zonotope of its axes
-    if (!(I.dim() == self.dim() && I.elem_rank() == 1))
-        CORA_FAIL(Error::dimension_mismatch,
-                  "is_intersecting: the interval must be a box of the dimension " +
-                      std::to_string(self.dim()) + " of the zonotope, got bounds of the shape " +
-                      shape_text(I.inf().shape()));
+    priv_check_box(self, I, "is_intersecting");
     check_tol(tol_arg, c.dtype(), "is_intersecting");
     priv_check_intersecting(method, c.expand_dims(-1), I.inf().expand_dims(-1), "is_intersecting");
 }

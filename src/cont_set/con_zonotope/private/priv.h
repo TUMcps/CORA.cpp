@@ -140,6 +140,13 @@ bool priv_is_empty(const HostConZonotope &H);
 /// The least and the largest value of every factor over the nonempty polytope (2 m programs).
 std::pair<std::vector<double>, std::vector<double>> priv_factor_ranges(const HostConZonotope &H);
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises Error::dimension_mismatch unless the polytope P has the dimension of Z, and
+/// Error::not_supported (`single` is the rest of the message) if the center c is a batch.
+void priv_check_polytope(const ConZonotope &Z, const Polytope &P, const Tensor &c,
+                         const char *operation, const char *single);
+
 } // namespace cora
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

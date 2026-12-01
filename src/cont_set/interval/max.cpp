@@ -23,36 +23,11 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/interval/private/priv_broadcastable.h"
+#include "cont_set/interval/private/priv_check_extremum.h"
 #include "cora/cont_set/interval/interval.h"
 #include "global/format.h"
 
 namespace cora {
-
-// ----------------------------------------  AUXILIARY  ----------------------------------------- //
-
-namespace {
-
-// Checks ------------------------------------------------------------------------------------------
-
-/// Raises if the inputs of Interval::max are wrong.
-void aux_check_inputs(const Interval &self, const ContSet &Y) {
-    if (!(Y.dim() == self.dim()))
-        CORA_FAIL(Error::dimension_mismatch, "max: the sets differ in dimension, " +
-                                                 std::to_string(self.dim()) + " and " +
-                                                 std::to_string(Y.dim()));
-}
-
-/// Raises if the inputs of Interval::max are wrong.
-void aux_check_inputs(const Interval &self, const Tensor &Y) {
-    if (!(Y.numel() == 1 || priv_fits_elements(Y, self)))
-        CORA_FAIL(Error::dimension_mismatch,
-                  "max: the array must be a number or a point of the shape " +
-                      shape_text(self.elem_shape()) + " of the interval, got the shape " +
-                      shape_text(Y.shape()));
-}
-
-} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
@@ -60,7 +35,7 @@ void aux_check_inputs(const Interval &self, const Tensor &Y) {
 Interval Interval::max(const ContSet &Y) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Y);
+    if (checks.on()) priv_check_extremum(*this, Y, "max");
 
     const Interval box = Y.interval();
     return with(inf_.maximum(box.inf()), sup_.maximum(box.sup()));
@@ -69,7 +44,7 @@ Interval Interval::max(const ContSet &Y) const {
 Interval Interval::max(const Tensor &Y) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, Y);
+    if (checks.on()) priv_check_extremum(*this, Y, "max");
 
     return with(inf_.maximum(Y), sup_.maximum(Y));
 }

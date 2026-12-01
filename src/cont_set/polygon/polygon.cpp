@@ -126,6 +126,8 @@ void aux_check_late(const std::vector<double> &data, const std::vector<std::vect
 
 // ===========================================  MAIN  =========================================== //
 
+// Constructors ------------------------------------------------------------------------------------
+
 Polygon::Polygon(Unchecked, std::vector<Polytope> pieces, Tensor like)
     : ContSet(kClassId), pieces_(std::move(pieces)), like_(std::move(like)) {}
 

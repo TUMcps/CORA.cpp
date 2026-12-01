@@ -95,6 +95,8 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const std::string &me
 
 // ===========================================  MAIN  =========================================== //
 
+// The overloads -----------------------------------------------------------------------------------
+
 bool ConZonotope::is_intersecting(const ConZonotope &S, const std::string &method, Tol tol) const {
     // check inputs
     InputChecks checks;

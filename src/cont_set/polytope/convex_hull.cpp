@@ -127,7 +127,6 @@ void aux_check_inputs(const Polytope &self, const Tensor &p) {
 // With a polytope, a box, a point -----------------------------------------------------------------
 
 Polytope Polytope::convex_hull(const Polytope &P2) const {
-    // the vertices of a polytope are found when the hull needs them
     // check inputs
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, P2.dim());
@@ -139,7 +138,6 @@ Polytope Polytope::convex_hull(const Polytope &P2) const {
 }
 
 Polytope Polytope::convex_hull(const Interval &I) const {
-    // the corners of a box are its vertices
     // check inputs
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I.dim());

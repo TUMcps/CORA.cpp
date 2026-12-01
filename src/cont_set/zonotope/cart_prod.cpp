@@ -100,6 +100,8 @@ void aux_check_inputs(const Zonotope &Z, const Tensor &p) {
 
 // ===========================================  MAIN  =========================================== //
 
+// The product -------------------------------------------------------------------------------------
+
 Zonotope Zonotope::cart_prod(const Zonotope &Z2) const {
     // check inputs
     InputChecks checks;
@@ -117,7 +119,6 @@ Zonotope Zonotope::cart_prod(const Interval &I) const {
 }
 
 Zonotope Zonotope::cart_prod(const Tensor &p) const {
-    // the product with a point
     // check inputs
     InputChecks checks;
     if (checks.on()) aux_check_inputs(elem_rank_, p);

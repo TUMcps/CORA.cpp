@@ -99,11 +99,7 @@ void aux_check_inputs(const Zonotope &self, const Zonotope &Z2, const std::strin
 
 /// Raises if the inputs of Zonotope::intersect are wrong.
 void aux_check_inputs(const Zonotope &self, const Interval &I, const std::string &method) {
-    if (!(I.dim() == self.dim() && I.elem_rank() == 1))
-        CORA_FAIL(Error::dimension_mismatch,
-                  "intersect: the interval must be a box of the dimension " +
-                      std::to_string(self.dim()) + " of the zonotope, got bounds of the shape " +
-                      shape_text(I.inf().shape()));
+    priv_check_box(self, I, "intersect");
     if (!(method == "conZonotope" || method == "averaging"))
         CORA_FAIL(Error::wrong_value,
                   "intersect: the method must be 'conZonotope' or 'averaging', got '" + method +

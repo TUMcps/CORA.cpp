@@ -1,0 +1,42 @@
+// priv_check_box - why an interval is no box of a zonotope's space
+//
+// Syntax:
+//           priv_check_box(Z, I, "plus");
+//
+// Inputs:
+//           Z - zonotope
+//           I - the interval that is to be a box (a vector of bounds) of the dimension of Z
+//           operation - the name of the operation in the message
+//           vector_zonotope - false if Z is no vector zonotope, which no box fits
+//
+// See also: Zonotope::plus, Zonotope::contains, Zonotope::is_intersecting
+
+// Authors:       Claude Sonnet 5.5
+// Written:       01-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: MATLAB checks the dimensions with equalDimCheck
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zonotope/private/priv.h"
+#include "global/format.h"
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+void priv_check_box(const Zonotope &Z, const Interval &I, const char *operation,
+                    bool vector_zonotope) {
+    if (!(vector_zonotope && I.dim() == Z.dim() && I.elem_rank() == 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string(operation) + ": the interval must be a box of the dimension " +
+                      std::to_string(Z.dim()) + " of the zonotope, got bounds of the shape " +
+                      shape_text(I.inf().shape()));
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //
