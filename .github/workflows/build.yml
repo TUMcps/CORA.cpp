@@ -77,6 +77,8 @@ jobs:
         continue-on-error: true
         with:
           key: ${{ inputs.preset }}-${{ inputs.os }}${{ inputs.ccache_key }}
+          # a torch build's objects need about 1.5 GB; at the default 500 MB the cache held 2% of them
+          max-size: 2G
           # saved on main only (the nightly): every save is a new timestamped entry, and the PR entries
           # had pushed the repository past GitHub's 10 GB cache limit; PRs restore main's newest entry
           save: ${{ github.ref == 'refs/heads/main' }}

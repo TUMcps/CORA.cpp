@@ -1,0 +1,49 @@
+# cache - fills the compiler cache from main after every merge, so a pull request compiles only what it changed
+#
+# The caches of build.yml are saved on main only, and PRs restore main's newest entry. Before, only the
+# nightly saved them, so a PR started from a cache up to a day old and missed it after any change to a
+# widely included header (98% misses in the torch tests' build). This workflow builds, but does not
+# test, what the pull-request jobs build, on every push to main.
+#
+# See also: build.yml, ci.yml, nightly.yml
+
+# Authors:       Claude Opus 5.5
+# Written:       01-December-2026
+# Last update:   ---
+# Reviewed:      ---
+
+name: cache
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**.md", "paper/**", "coverage/**"]
+  workflow_dispatch:
+
+# a newer merge makes an older warm-up useless
+concurrency:
+  group: cache
+  cancel-in-progress: true
+
+jobs:
+  core:
+    uses: ./.github/workflows/build.yml
+    with:
+      preset: core
+      oracle: true
+      labels: ""
+
+  torch:
+    uses: ./.github/workflows/build.yml
+    with:
+      preset: torch
+      labels: ""
+      build_labels: backend-torch gradcheck example
+
+  python-torch:
+    uses: ./.github/workflows/build.yml
+    with:
+      preset: python-torch
+      oracle: true
+      labels: ""
+      build_targets: python
