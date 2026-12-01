@@ -705,6 +705,8 @@ class BackendScope {
     const Tensor::Backend *previous_;
 };
 
+/// The text of a Tensor (its shape, then its values row by row); operator<< writes it.
+std::ostream &tensor_print(std::ostream &out, const Tensor &t);
 std::ostream &operator<<(std::ostream &out, const Tensor &t);
 
 } // namespace cora

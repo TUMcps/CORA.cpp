@@ -169,6 +169,12 @@ struct ExprView {
 /// The rows of X (n, N) as n tensors (N, 1), one per variable, as eval_tensor takes them.
 std::vector<Tensor> variable_columns(const Tensor &X);
 
+/// The sum, the product and the quotient of two expressions, with constants folded; the operators
+/// call them.
+Expr plus(const Expr &a, const Expr &b);
+Expr times(const Expr &a, const Expr &b);
+Expr rdivide(const Expr &a, const Expr &b);
+
 Expr operator+(const Expr &a, const Expr &b);
 Expr operator-(const Expr &a, const Expr &b);
 Expr operator*(const Expr &a, const Expr &b);

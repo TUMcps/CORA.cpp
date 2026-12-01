@@ -79,21 +79,23 @@ else()
 endif()
 
 include(scripts/cmake/library.cmake)
-# rng.cpp is the one file compiled with fast math, so the logarithm and the sine of Box-Muller
+# the files of src/global/rng are the ones compiled with fast math, so the logarithm and the sine of Box-Muller
 # vectorize; everything that results depend on keeps strict IEEE arithmetic.
 if(MSVC)
   set(fast_math /fp:fast)
 else()
   set(fast_math -ffast-math)
 endif()
-set_source_files_properties("${CMAKE_SOURCE_DIR}/src/global/rng.cpp" PROPERTIES COMPILE_OPTIONS "${fast_math}")
+file(GLOB_RECURSE rng_sources CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/global/rng/*.cpp")
+set_source_files_properties(${rng_sources} PROPERTIES COMPILE_OPTIONS "${fast_math}")
 # The lean backend (the reference operations of host_tensor.cpp) rounds every product and every sum,
 # as CORALean does: no fused multiply-add.
 if(NOT MSVC)
   set_source_files_properties("${CMAKE_SOURCE_DIR}/src/global/backend/host_tensor.cpp" PROPERTIES COMPILE_OPTIONS -ffp-contract=off)
   # The float Krylov iteration of CORALean (Arnoldi, residuals, error bound) rounds every product
   # and sum too, in its host loops and in the sparse products they call.
-  set_source_files_properties("${CMAKE_SOURCE_DIR}/src/global/sparse_matrix.cpp"
+  file(GLOB_RECURSE sparse_sources CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/global/sparse_matrix/*.cpp")
+  set_source_files_properties(${sparse_sources}
                               "${CMAKE_SOURCE_DIR}/src/cont_dynamics/linear_sys/private/priv_krylov_float.cpp"
                               "${CMAKE_SOURCE_DIR}/src/cont_dynamics/linear_sys/private/priv_krylov_lyapunov.cpp"
                               "${CMAKE_SOURCE_DIR}/src/cont_dynamics/linear_sys/private/priv_verify_correction.cpp"
