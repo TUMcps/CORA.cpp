@@ -40,11 +40,26 @@ struct LinProg {
 /// of f'x + lambda'(Aineq x - bineq) + mu'(Aeq x - beq) at the optimal basis: lambda >= 0, mu free.
 /// Candidates only, to be checked by weak duality; the multipliers of the bounds are not given.
 struct LinProgResult {
-    enum class Status { optimal, infeasible, unbounded };
+    /// How the solver ended.
+    enum class Status {
+        /// An optimal solution was found.
+        optimal,
+        /// The program has no feasible point.
+        infeasible,
+        /// The program is unbounded.
+        unbounded,
+    };
+    /// How the solver ended.
     Status status = Status::infeasible;
+    /// The optimal point.
     std::vector<double> x;
+
+    /// The optimal value; NaN if there is none.
     double fval = std::numeric_limits<double>::quiet_NaN();
-    std::vector<double> dual_ineq, dual_eq;
+    /// The dual variables of the inequalities.
+    std::vector<double> dual_ineq;
+    /// The dual variables of the equalities.
+    std::vector<double> dual_eq;
 };
 
 /// The minimizer and minimal value of the program, or the reason there is none.

@@ -45,16 +45,32 @@ namespace cora {
 /// CORA's loss struct: the loss of each iteration (center: of the output's center, vol: the set's
 /// size, train: total) and of each validation (at the iterations val_iter, 1-based).
 struct TrainHistory {
-    std::vector<double> center, vol, train, iter_scale;
-    std::vector<double> val_center, val_vol, val_total;
+    /// The loss of the center per iteration.
+    std::vector<double> center;
+    /// The loss of the volume per iteration.
+    std::vector<double> vol;
+    /// The loss of the training per iteration.
+    std::vector<double> train;
+    /// The scale of the iterations.
+    std::vector<double> iter_scale;
+    /// The validation loss of the center.
+    std::vector<double> val_center;
+    /// The validation loss of the volume.
+    std::vector<double> val_vol;
+    /// The total validation loss.
+    std::vector<double> val_total;
+    /// The iterations of the validation.
     std::vector<int64_t> val_iter;
     double train_time = 0.0; ///< seconds
+    /// Whether the training stopped early.
     bool stopped_early = false;
 };
 
 /// The trained network and the losses.
 struct TrainResult {
+    /// The trained network.
     NeuralNetwork network;
+    /// The loss history of the training.
     TrainHistory loss;
 };
 

@@ -22,6 +22,7 @@ namespace cora {
 // Last update:   25-November-2026
 // Reviewed:      ---
 
+/// Operators, as CORA writes them: M * cz maps, s * cz scales, cz + S sums, a point v translates.
 ConZonotope operator+(const Zonotope &Z, const ConZonotope &cz) { return cz.plus(Z); }
 
 
@@ -31,6 +32,7 @@ ConZonotope operator+(const Zonotope &Z, const ConZonotope &cz) { return cz.plus
 // Last update:   25-November-2026
 // Reviewed:      ---
 
+/// The sum of a box and a constrained zonotope.
 ConZonotope operator+(const Interval &I, const ConZonotope &cz) { return cz.plus(I); }
 
 

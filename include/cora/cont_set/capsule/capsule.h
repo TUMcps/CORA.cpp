@@ -52,6 +52,7 @@ class Ellipsoid;
 class Polytope;
 class Rng;
 
+/// The capsule {c + g s + r b | |s| <= 1, |b|_2 <= 1}: a segment thickened by a ball.
 class Capsule : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -61,6 +62,7 @@ class Capsule : public ContSet {
     Tensor r_; ///< the radius around the segment (batch...), nonnegative
 
   public:
+    /// The class id of Capsule.
     static constexpr ClassId kClassId = ClassId::capsule;
 
 
@@ -69,8 +71,14 @@ class Capsule : public ContSet {
     /// The capsule of the center c (..., n), the generator g (..., n; default 0) and the radius r
     /// (...) >= 0 (default 0; a number is the radius of every member).
     explicit Capsule(const Tensor &c);
+
+    /// The capsule of the center c and the generator g with radius 0.
     Capsule(const Tensor &c, const Tensor &g);
+
+    /// The capsule of the center c, the generator g and the radius r (per batch member).
     Capsule(const Tensor &c, const Tensor &g, Tensor r);
+
+    /// The capsule of the center c, the generator g and one radius r.
     Capsule(const Tensor &c, const Tensor &g, double r);
 
     /// The capsule that holds a box (CORA's interval.capsule): the segment runs along a widest
@@ -87,7 +95,11 @@ class Capsule : public ContSet {
     /// The stored center c (..., n), generator g (..., n) and radius r (...); the data of an empty
     /// member is not read.
     const Tensor &c() const noexcept { return c_; }
+
+    /// The generator g (..., n) of the segment.
     const Tensor &generator() const noexcept { return g_; }
+
+    /// The radius r (...) of the ball.
     const Tensor &r() const noexcept { return r_; }
 
 
@@ -118,21 +130,35 @@ class Capsule : public ContSet {
     /// to tol in the distance to the axis; the points answer a mask, one flag per point (a point
     /// (n) a flag per member); a set, for a batch, every member.
     Mask contains(const Tensor &p, Tol tol = std::nullopt) const;
+
+    /// Whether the capsule contains each point p, by the method.
     Mask contains(const Tensor &p, const std::string &method, Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "contains");
         return contains(p, tol);
     }
+
+    /// Whether the capsule contains the capsule S.
     bool contains(const Capsule &S, Tol tol = std::nullopt) const;
+
+    /// Whether the capsule contains the capsule S, by the method.
     bool contains(const Capsule &S, const std::string &method, Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "contains");
         return contains(S, tol);
     }
+
+    /// Whether the capsule contains the zonotope Z.
     bool contains(const Zonotope &Z, Tol tol = std::nullopt) const;
+
+    /// Whether the capsule contains the zonotope Z, by the method.
     bool contains(const Zonotope &Z, const std::string &method, Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "contains");
         return contains(Z, tol);
     }
+
+    /// Whether the capsule contains the box I.
     bool contains(const Interval &I, Tol tol = std::nullopt) const;
+
+    /// Whether the capsule contains the box I, by the method.
     bool contains(const Interval &I, const std::string &method, Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "contains");
         return contains(I, tol);
@@ -155,6 +181,8 @@ class Capsule : public ContSet {
     /// hull of C and M * Cplus and never adds Cplus, so it does not enclose M * C + Cplus as
     /// documented; with (M, Cplus) it is Error::not_supported until plus is ported.
     Capsule enclose(const Capsule &S) const;
+
+    /// The capsule that encloses this one and its image M * C + Cplus.
     Capsule enclose(const Tensor &M, const Capsule &Cplus) const;
 
     /// A capsule that contains the points (..., N, n) (CORA's enclosePoints): the mean as center,
@@ -170,11 +198,17 @@ class Capsule : public ContSet {
     /// Whether the capsule meets the points p (a mask, as contains) or a capsule: the least
     /// distance of the two axes is at most the sum of the radii, up to tol. Exact.
     Mask is_intersecting(const Tensor &p, Tol tol = std::nullopt) const;
+
+    /// Whether the capsule intersects each point p, by the method.
     Mask is_intersecting(const Tensor &p, const std::string &method, Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "is_intersecting");
         return is_intersecting(p, tol);
     }
+
+    /// Whether the capsule intersects the capsule S.
     bool is_intersecting(const Capsule &S, Tol tol = std::nullopt) const;
+
+    /// Whether the capsule intersects the capsule S, by the method.
     bool is_intersecting(const Capsule &S, const std::string &method,
                          Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "is_intersecting");
@@ -205,8 +239,14 @@ class Capsule : public ContSet {
     /// and the length of the shorter one joins the radius; with a vector the center shifts; with a
     /// box or a zonotope the center shifts by that of its box and the radius grows by the box's.
     Capsule plus(const Capsule &S) const;
+
+    /// The capsule shifted by the point v.
     Capsule plus(const Tensor &v) const;
+
+    /// The sum with a box, as a capsule.
     Capsule plus(const Interval &I) const;
+
+    /// The sum with a zonotope, as a capsule.
     Capsule plus(const Zonotope &Z) const;
 
     using ContSet::rand_point;
@@ -249,6 +289,8 @@ class Capsule : public ContSet {
     Set enclose_impl(const ContSet &S2) const override;
 
   private:
+    // Private -------------------------------------------------------------------------------------
+
     /// The parts as they are, without the checks of the constructor.
     struct Unchecked {};
 

@@ -35,8 +35,18 @@ namespace cora {
 /// The GO model (CORA's p_GO) of K time points: A (K, n, n), B (K, K, n, m), C (K, p, n) and
 /// D (K, K, p, m) as compute_go.cpp states them, and the nominal run x (M, K + 1, n), y (M, K, p).
 struct GOModel {
-    Tensor A, B, C, D;
-    std::optional<Tensor> x = std::nullopt, y = std::nullopt;
+    /// The matrix A of the system.
+    Tensor A;
+    /// The matrix B of the system.
+    Tensor B;
+    /// The matrix C of the system.
+    Tensor C;
+    /// The matrix D of the system.
+    Tensor D;
+    /// The states of the test case, if it has them.
+    std::optional<Tensor> x = std::nullopt;
+    /// The outputs of the test case, if it has them.
+    std::optional<Tensor> y = std::nullopt;
     /// The maps (K, K, ., q) of the linearization errors l(j) to the states and the outputs of a
     /// nonlinear ARX model (CORA's F and E); none for a linear model.
     std::optional<Tensor> F = std::nullopt, E = std::nullopt;
@@ -55,8 +65,12 @@ struct ConformResult {
 /// What isconform returns: whether every measurement lies in its reachable output set, the
 /// deviations (M, S, K, p) and the flags (M, S, K), 1 inside (NaN measurements count as inside).
 struct ConformCheck {
+    /// Whether the system conforms.
     bool conform = false;
-    Tensor deviations, inside;
+    /// The deviations of the test cases from the reachable sets.
+    Tensor deviations;
+    /// Whether each test case lies inside the reachable sets.
+    Tensor inside;
 };
 
 } // namespace cora

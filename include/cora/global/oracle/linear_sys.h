@@ -41,18 +41,27 @@
 namespace cora::lean {
 // The results -------------------------------------------------------------------------------------
 
+/// The reachable sets of a linear system: at the end of the steps and over them.
 struct ReachSet {
-    std::vector<Zonotope> time_point, time_interval;
+    /// The sets at the end of the steps.
+    std::vector<Zonotope> time_point;
+    /// The sets over the steps.
+    std::vector<Zonotope> time_interval;
 };
 
 /// A step: the set at its end and over it.
 struct Step {
-    Zonotope time_point, time_interval;
+    /// The set at the end of the step.
+    Zonotope time_point;
+    /// The set over the step.
+    Zonotope time_interval;
 };
 
 /// canonical_form: the centered input set in the state space and the constant input as a box.
 struct CanonicalForm {
+    /// The input set U.
     Zonotope U;
+    /// The input box u.
     Interval u;
 };
 
@@ -60,22 +69,33 @@ struct CanonicalForm {
 /// the admissible order eta_e (MatExp.expRemainderEntrywise, intervalCorrectionMatrixEntrywise,
 /// intervalConstCorrectionMatrixEntrywise).
 struct TaylorMatrices {
+    /// The order of the Taylor expansion.
     int64_t order;
+    /// The matrix W of the window.
     Tensor W;
-    Interval F, G;
+    /// The box F of the error of the state.
+    Interval F;
+    /// The box G of the error of the input.
+    Interval G;
 };
 
 /// verify_correction: the balancing scales of A and the interval matrices F, G of the support
 /// function algorithm of verify with the orders their sums stopped at (empty where none).
 struct VerifyCorrection {
+    /// The scales of the windows.
     Tensor scales;
-    std::optional<std::pair<int64_t, Interval>> F, G;
+    /// The order and box of the error F, if there is one.
+    std::optional<std::pair<int64_t, Interval>> F;
+    /// The order and box of the error G, if there is one.
+    std::optional<std::pair<int64_t, Interval>> G;
 };
 
 /// exp_ball: CORALean's MatExp.expBallFloat at the scales of MatExp.balanceScalesFloat, the
 /// matrix D and the balanced radius r of e^{A dt} (empty where none).
 struct VerifyExpBall {
+    /// The matrix D of the ellipsoid of the bound.
     Tensor D;
+    /// The radius r of the bound.
     double r;
 };
 
@@ -83,85 +103,133 @@ struct VerifyExpBall {
 /// has not the form) and MatExp.energyGrowthFloat's factor kappa at the balancing scales of A
 /// (empty if the weight is not accepted).
 struct VerifyEnergyGrowth {
+    /// The matrix P of the Lyapunov function, if there is one.
     std::optional<Tensor> P;
+    /// The condition number kappa of P, if there is one.
     std::optional<double> kappa;
 };
 
 /// verify_support_func: the verdict of CORALean's LinearSys.verifySupportFuncFloat and CORA's
 /// statistics; a falsification at the time point fals_step * time_step of halfspace fals_spec.
 struct VerifySupportRun {
-    bool verified = false, falsified = false;
-    int64_t iterations = 0, num_steps = 0;
+    /// Whether the specification was verified.
+    bool verified = false;
+    /// Whether the specification was falsified.
+    bool falsified = false;
+    /// The number of iterations.
+    int64_t iterations = 0;
+    /// The number of steps.
+    int64_t num_steps = 0;
+    /// The time step.
     double time_step = 0;
-    std::optional<int64_t> fals_step, fals_spec;
+    /// The step at which the specification was falsified, if it was.
+    std::optional<int64_t> fals_step;
+    /// The specification that was falsified, if one was.
+    std::optional<int64_t> fals_spec;
 };
 
 /// A specification of the zonotope verification: the rows A y <= b (A (r, q), b (r, 1)) of a safe
 /// or an unsafe set.
 struct VerifyZonotopeSpec {
+    /// Whether the specification is a safe set, not an unsafe set.
     bool safe = true;
-    cora::Tensor A, b;
+    /// The matrix A of the halfspaces of the specification.
+    cora::Tensor A;
+    /// The offset b of the halfspaces of the specification.
+    cora::Tensor b;
 };
 
 /// A step of a grid of the zonotope verification: its size, whether it is computed in full, the
 /// budget of the reduction.
 struct VerifyZonotopeGridStep {
+    /// The time step of the verification.
     double time_step = 0;
+    /// Whether the whole time horizon is checked.
     bool full = true;
+    /// The budget of time of the verification.
     double budget = 0;
 };
 
 /// A full step of verify_zonotope_pass: the output set <c, G> plus the box r, and the flags.
 struct VerifyZonotopeStep {
-    Tensor c, r;
+    /// The center c of the zonotope.
+    Tensor c;
+    /// The radius r of the box.
+    Tensor r;
+    /// The generators G of the zonotope.
     std::vector<Tensor> G;
+    /// The flags that mark the generators that are used.
     std::vector<bool> flags;
 };
 
 /// A Lyapunov weight P of A, the factor L of P - a I and a (Krylov.lyapunovCertificateFloat).
 struct VerifyWeight {
-    cora::Tensor P, L;
+    /// The matrix P of the quadratic form.
+    cora::Tensor P;
+    /// The Cholesky factor L of the quadratic form.
+    cora::Tensor L;
+    /// The scalar a of the quadratic form.
     double a = 0;
 };
 
 /// A witness of verify_zonotope_run: the specification, the time, the coefficients b (m, 1) of the
 /// initial point and beta (p, 1) of the constant input.
 struct VerifyZonotopeWitness {
+    /// The index of the specification.
     int64_t spec = 0;
+    /// The time of the direction.
     double t = 0;
-    cora::Tensor b, beta;
+    /// The offset b of the direction.
+    cora::Tensor b;
+    /// The weights beta of the direction.
+    cora::Tensor beta;
 };
 
 /// A direction of verify_krylov_pass: w (n, 1), the plan of its windows (order, steps), the limit
 /// its bound must stay below (strictly, or at most), its group.
 struct VerifyKrylovDirection {
+    /// The weights w of the directions.
     cora::Tensor w;
+    /// The plan: the steps and their numbers of directions.
     std::vector<std::pair<int64_t, int64_t>> plan;
+    /// The limit of the number of directions.
     double limit = 0;
+    /// Whether the limit is strict.
     bool strict = true;
+    /// The group of the directions.
     int64_t group = 0;
 };
 
 /// What the oracle computed of a direction: its windows' order, nu and error (none if a window is
 /// not computed) and its bounds (none if no enclosure).
 struct VerifyKrylovDirectionResult {
+    /// One window of the Krylov bound.
     struct Window {
+        /// The order of the subspace of the window.
         int64_t order = 0;
-        double nu = 0, err = 0;
+        /// The norm nu of the window.
+        double nu = 0;
+        /// The error of the window.
+        double err = 0;
     };
+    /// The windows of the bound, if it has them.
     std::optional<std::vector<Window>> windows;
+    /// The bounds of the windows, if it has them.
     std::optional<std::vector<double>> bounds;
 };
 
 /// The verdict of verify_krylov_pass and every direction's windows and bounds.
 struct VerifyKrylovPass {
+    /// Whether the direction was verified.
     bool verified = false;
+    /// The results of the directions.
     std::vector<VerifyKrylovDirectionResult> dirs;
 };
 
 
 // The system --------------------------------------------------------------------------------------
 
+/// The reachability of x' = A x + B u, computed by CORALean.
 class LinearSys {
   public:
     /// The dynamics matrix (n, n) in the current dtype.
@@ -204,8 +272,12 @@ class LinearSys {
     /// for the time-varying, the constant and the affine solution.
     Zonotope particular_solution_time_varying(const Zonotope &V, double time_step,
                                               int taylor_terms) const;
+
+    /// The particular solution of the constant input over a time step, for the set V.
     Zonotope particular_solution_constant(const Zonotope &V, double time_step,
                                           int taylor_terms) const;
+
+    /// The affine solution of the system over a time step for the set V.
     Zonotope affine_solution(const Zonotope &V, double time_step, int taylor_terms) const;
 
     /// One step from X with the input set U and the constant input u (n).

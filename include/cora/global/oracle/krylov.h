@@ -32,47 +32,81 @@ namespace cora::lean {
 
 /// The Arnoldi data of the passes made: nu = |c|, the vectors V (n, k + 1) and H (k + 1, k).
 struct KrylovArnoldi {
+    /// The norm of the starting vector.
     double nu = 0;
-    cora::Tensor V, H;
+    /// The orthonormal basis of the Krylov subspace.
+    cora::Tensor V;
+    /// The Hessenberg matrix of the subspace.
+    cora::Tensor H;
 };
 
 /// The bound of the error of `order` passes with its factors and the order test.
 struct KrylovBound : KrylovArnoldi {
+    /// The residuals of the iterations.
     std::vector<double> residuals;
-    double mu_A = 0, mu_T = 0, bound = 0;
+    /// The logarithmic norm of A.
+    double mu_A = 0;
+    /// The logarithmic norm of the Hessenberg matrix.
+    double mu_T = 0;
+    /// The bound of the error.
+    double bound = 0;
+    /// Whether the bound could be computed.
     bool ok = false;
 };
 
+// Subspaces ---------------------------------------------------------------------------------------
+
 /// The subspace the order search returned.
 struct KrylovSubspace : KrylovArnoldi {
+    /// The order of the subspace that the bound needs.
     int64_t order = 0;
+    /// Whether the order was found.
     bool ok = false;
+    /// The bound of the error at that order.
     double bound = 0;
 };
 
 /// The subspace and, if it was accepted, the windows of its small system y' = T y from e_1.
 struct KrylovWindows : KrylovSubspace {
-    std::optional<std::vector<Zonotope>> time_interval, time_point;
+    /// The reachable sets over the steps.
+    std::optional<std::vector<Zonotope>> time_interval;
+    /// The reachable sets at the end of the steps.
+    std::optional<std::vector<Zonotope>> time_point;
 };
 
 /// A checked Lyapunov weight: accepted, the bounds a' and b of P, the rate of e^{tA} in it.
 struct KrylovCertificate {
+    /// Whether the rate could be computed.
     bool ok = false;
-    double lower = 0, upper = 0, rate = 0;
+    /// The lower bound of the rate.
+    double lower = 0;
+    /// The upper bound of the rate.
+    double upper = 0;
+    /// The rate of the decay.
+    double rate = 0;
 };
+
+// Restarted windows -------------------------------------------------------------------------------
 
 /// The certificate and the 2-norm error bound of restarted windows in its weight.
 struct KrylovRestarted : KrylovCertificate {
+    /// Whether the windows of the bound are valid.
     bool windows_ok = false;
+    /// The bound of the error.
     double bound = 0;
 };
 
 /// The error bound at every time of the next window and the carry min(g, bound).
 struct KrylovWindowBound : KrylovCertificate {
+    /// Whether the windows of the bound are valid.
     bool windows_ok = false;
-    double bound = 0, carry = 0;
+    /// The bound of the error.
+    double bound = 0;
+    /// The carry of the error to the next window.
+    double carry = 0;
 };
 
+/// The float Krylov subspaces of CORALean.
 class Krylov {
   public:
     /// `passes` passes of Arnoldi on A (n, n) from c (n, 1), breakdown threshold eps.

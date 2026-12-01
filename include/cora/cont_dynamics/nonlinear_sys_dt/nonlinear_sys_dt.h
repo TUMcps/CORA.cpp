@@ -42,6 +42,7 @@
 namespace cora {
 // The System --------------------------------------------------------------------------------------
 
+/// The discrete-time nonlinear system x(k+1) = f(x(k), u(k)).
 class NonlinearSysDT {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -66,9 +67,16 @@ class NonlinearSysDT {
 
     // Basic ---------------------------------------------------------------------------------------
 
+    /// The number n of states.
     int64_t dim() const { return state_.dim(); }
+
+    /// The number m of inputs.
     int64_t input_dim() const { return state_.input_dim(); }
+
+    /// The number p of outputs.
     int64_t output_dim() const { return output_.output_dim(); }
+
+    /// The sampling time of the system.
     double time_step() const { return time_step_; }
     /// f as a NonlinearSys (its Jacobians and derivatives are those of the step map).
     const NonlinearSys &state_equation() const { return state_; }
@@ -139,6 +147,8 @@ class NonlinearSysDT {
                                    std::optional<double> time_step = std::nullopt);
 
   private:
+    // Private -------------------------------------------------------------------------------------
+
     /// The checks of the sets of an operation: one zonotope of the states, one of the inputs.
     void validate_sets(const char *op, const Zonotope &R, const std::optional<Zonotope> &U) const;
 };

@@ -22,11 +22,23 @@ namespace cora {
 /// An RGB color, each component in [0, 1]. A CORA identifier converts to it implicitly, so
 /// options read `{.color = "CORA:red"}`.
 struct Color {
-    double r = 0, g = 0, b = 0;
+    /// The red part, in [0, 1].
+    double r = 0;
+    /// The green part, in [0, 1].
+    double g = 0;
+    /// The blue part, in [0, 1].
+    double b = 0;
 
+    /// The color black.
     Color() = default;
+
+    /// The color of the red, green and blue parts in [0, 1].
     Color(double r, double g, double b) : r(r), g(g), b(b) {}
+
+    /// The color with the CORA identifier.
     Color(const char *identifier);
+
+    /// The color with the CORA identifier.
     Color(const std::string &identifier);
 
     /// The color as "#rrggbb".

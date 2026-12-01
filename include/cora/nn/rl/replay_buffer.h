@@ -53,14 +53,28 @@ namespace cora {
 /// N transitions: rows of states, actions, rewards, next states and terminal flags (0 or 1); the
 /// generators of the action sets (N, q, m) of a set-based critic (else undefined).
 struct ReplayTransition {
-    torch::Tensor state, action, reward, next_state, terminated;
+    /// The states.
+    torch::Tensor state;
+    /// The actions.
+    torch::Tensor action;
+    /// The rewards.
+    torch::Tensor reward;
+    /// The next states.
+    torch::Tensor next_state;
+    /// Whether the next state is terminal.
+    torch::Tensor terminated;
+
+    /// The generators of the actions of a set-based agent.
     torch::Tensor action_gens = torch::Tensor();
 };
 
+/// A batch of transitions.
 using Batch = ReplayTransition;
 
+/// The transitions an agent learns from, on the device, as a ring.
 class ReplayBuffer {
   public:
+    /// The buffer of a capacity, observation and action dimensions and generators.
     ReplayBuffer(int64_t capacity, int64_t observation_dim, int64_t action_dim, int64_t gens,
                  const torch::TensorOptions &options, uint64_t seed);
     /// Stores the rows of t after the last stored one (the oldest rows are overwritten when full).
@@ -69,14 +83,22 @@ class ReplayBuffer {
     Batch sample(int64_t batch);
     /// Empties the buffer (CORA's resetBuffer).
     void reset();
+
+    /// The number of transitions in the buffer.
     int64_t size() const { return size_; }
+
+    /// The capacity of the buffer.
     int64_t capacity() const { return capacity_; }
     /// Where the next transition goes (CORA's currentIndx, 0-based).
     int64_t position() const { return position_; }
 
     /// Records a trajectory of an episode for plots: the rows of one episode are appended.
     void store_visual(const torch::Tensor &trajectory, int64_t episode);
+
+    /// The episodes of the visual data.
     const std::vector<int64_t> &visual_episodes() const { return visual_episode_; }
+
+    /// The visual data of the episodes.
     const std::vector<torch::Tensor> &visual_data() const { return visual_data_; }
 
     /// Writes the state of the generator and, with `contents`, the stored rows (an agent's save).

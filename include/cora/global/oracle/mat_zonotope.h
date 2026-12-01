@@ -36,27 +36,40 @@
 
 namespace cora::lean {
 
+/// A matrix zonotope of exact values plus an error box, computed by CORALean.
 class MatZonotope {
   public:
     /// An exact matrix zonotope (empty error box) in the current dtype, of a Zonotope::matrix.
     explicit MatZonotope(const cora::Zonotope &A);
+
+    /// The matrix zonotope of the center c, the generators G and the error box E.
     MatZonotope(Tensor c, std::vector<Tensor> G, Interval E);
 
     /// The center (rows, cols), the generators (rows, cols each), the error box (rows, cols).
     const Tensor &center() const noexcept { return c_; }
+
+    /// The generators.
     const std::vector<Tensor> &generators() const noexcept { return G_; }
+
+    /// The error box.
     const Interval &error() const noexcept { return E_; }
 
     /// The center as the oracle returns it, and the box of the set (the error box included).
     Tensor center_value() const;
+
+    /// The interval matrix around the matrix zonotope.
     Interval interval_matrix() const;
 
     /// The sum and the product with another matrix zonotope (CORA's plus and mtimes).
     MatZonotope plus(const MatZonotope &B) const;
+
+    /// The matrix product with another matrix zonotope.
     MatZonotope matmul(const MatZonotope &B) const;
 
     /// The transpose, and the power A^k of a square set (the identity for 0).
     MatZonotope transpose() const;
+
+    /// The power of the matrix zonotope.
     MatZonotope matrix_power(int64_t exponent) const;
 
     /// The power P A^k: the initial power P times A, k times from the right.
@@ -65,6 +78,8 @@ class MatZonotope {
     /// The enclosure of exp(A) of a square set (CORA's expm calls expmInd): the Taylor series to
     /// max_order and a remainder box from a bound of the norm, coarser than CORA's.
     MatZonotope expm(int64_t max_order) const;
+
+    /// The exponential of the matrix zonotope, to the maximal order, with independent terms.
     MatZonotope expm_independent(int64_t max_order) const;
 
     /// An upper bound of the norm "1", "inf" or "fro" of every matrix of the set; `steps` tunes the
@@ -92,7 +107,10 @@ class MatZonotope {
     /// A zonotope as an n x 1 matrix zonotope (`zonotope.matZonotope`).
     static MatZonotope from_zonotope(const Zonotope &Z);
 
+    /// The matrix zonotope as JSON, the wire format of the oracle.
     Json to_json() const;
+
+    /// The matrix zonotope of a JSON value of the wire format of the oracle.
     static MatZonotope from_json(const std::string &dtype, const Json &j);
 
   private:

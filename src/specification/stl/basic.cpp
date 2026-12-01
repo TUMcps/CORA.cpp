@@ -36,6 +36,7 @@ StlExprKind StlExpr::kind() const { return node_->kind; }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The value of a number.
 double StlExpr::value() const { return node_->value; }
 
 
@@ -45,6 +46,7 @@ double StlExpr::value() const { return node_->value; }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The name of a variable, e.g. "x2", and its 0-based index.
 const std::string &StlExpr::name() const { return node_->name; }
 
 
@@ -54,6 +56,7 @@ const std::string &StlExpr::name() const { return node_->name; }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The index of the variable.
 int64_t StlExpr::index() const { return node_->index; }
 
 
@@ -63,6 +66,7 @@ int64_t StlExpr::index() const { return node_->index; }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The exponent of a power.
 int64_t StlExpr::exponent() const { return node_->exponent; }
 
 
@@ -72,6 +76,7 @@ int64_t StlExpr::exponent() const { return node_->exponent; }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The operands of a sum, difference or product, the base of a power.
 StlExpr StlExpr::left() const { return StlExpr(node_->l); }
 
 
@@ -81,6 +86,7 @@ StlExpr StlExpr::left() const { return StlExpr(node_->l); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The right operand of the expression.
 StlExpr StlExpr::right() const { return StlExpr(node_->r); }
 
 
@@ -90,6 +96,9 @@ StlExpr StlExpr::right() const { return StlExpr(node_->r); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// Comparisons: the formula `this op other` ---------------------------------------------------- A
+/// number on the right stays there; one on the left swaps sides (dual comparison); two expressions
+/// become `this - other op 0`.
 Stl StlExpr::lt(const StlExpr &other) const { return Stl::compare(StlCmp::lt, *this, other); }
 
 
@@ -99,6 +108,7 @@ Stl StlExpr::lt(const StlExpr &other) const { return Stl::compare(StlCmp::lt, *t
 // Last update:   ---
 // Reviewed:      ---
 
+/// The formula that the expression is less than or equal to another expression.
 Stl StlExpr::le(const StlExpr &other) const { return Stl::compare(StlCmp::le, *this, other); }
 
 
@@ -108,6 +118,7 @@ Stl StlExpr::le(const StlExpr &other) const { return Stl::compare(StlCmp::le, *t
 // Last update:   ---
 // Reviewed:      ---
 
+/// The formula that the expression is greater than another expression.
 Stl StlExpr::gt(const StlExpr &other) const { return Stl::compare(StlCmp::gt, *this, other); }
 
 
@@ -117,6 +128,7 @@ Stl StlExpr::gt(const StlExpr &other) const { return Stl::compare(StlCmp::gt, *t
 // Last update:   ---
 // Reviewed:      ---
 
+/// The formula that the expression is greater than or equal to another expression.
 Stl StlExpr::ge(const StlExpr &other) const { return Stl::compare(StlCmp::ge, *this, other); }
 
 
@@ -141,6 +153,7 @@ Stl Stl::not_() const {
 // Last update:   ---
 // Reviewed:      ---
 
+/// The disjunction with another formula.
 Stl Stl::or_(const Stl &other) const {
     auto node = StlAccess::make(StlKind::or_);
     node->l = node_;
@@ -166,6 +179,7 @@ Stl Stl::implies(const Stl &other) const { return not_().or_(other); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The same formula carrying the identifier id (CORA's id of an atomic sub-formula).
 Stl Stl::with_id(int64_t id) const {
     auto node = std::make_shared<Node>(*node_);
     node->id = id;
@@ -179,6 +193,7 @@ Stl Stl::with_id(int64_t id) const {
 // Last update:   ---
 // Reviewed:      ---
 
+/// Inspection ----------------------------------------------------------------------------------
 StlKind Stl::kind() const { return node_->kind; }
 
 
@@ -188,6 +203,7 @@ StlKind Stl::kind() const { return node_->kind; }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The operand of ~, finally, globally, next; the left operand of and, or, until, release.
 Stl Stl::lhs() const { return Stl(node_->l); }
 
 
@@ -197,6 +213,7 @@ Stl Stl::lhs() const { return Stl(node_->l); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The right operand of the formula.
 Stl Stl::rhs() const { return Stl(node_->r); }
 
 
@@ -206,6 +223,7 @@ Stl Stl::rhs() const { return Stl(node_->r); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The sides and the comparison of a comparison node.
 StlExpr Stl::expr_lhs() const { return node_->e1; }
 
 
@@ -215,6 +233,7 @@ StlExpr Stl::expr_lhs() const { return node_->e1; }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The right expression of the comparison.
 StlExpr Stl::expr_rhs() const { return node_->e2; }
 
 
@@ -224,6 +243,7 @@ StlExpr Stl::expr_rhs() const { return node_->e2; }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The comparison of the formula.
 StlCmp Stl::cmp() const { return node_->op; }
 
 
@@ -233,6 +253,7 @@ StlCmp Stl::cmp() const { return node_->op; }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The end of the time interval.
 double Stl::to() const { return node_->interval.supremum().value; }
 
 
@@ -242,6 +263,7 @@ double Stl::to() const { return node_->interval.supremum().value; }
 // Last update:   ---
 // Reviewed:      ---
 
+/// Whether a temporal operator occurs in the formula.
 bool Stl::temporal() const { return node_->temporal; }
 
 
@@ -251,6 +273,7 @@ bool Stl::temporal() const { return node_->temporal; }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The identifier of an atomic sub-formula (0 for none).
 int64_t Stl::id() const { return node_->id; }
 
 } // namespace cora

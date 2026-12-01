@@ -42,10 +42,15 @@ namespace cora::lean {
 /// The run of reach_adaptive: the step sizes, the tensor order of every step, the time reached, the
 /// set at the end and over every step.
 struct AdaptiveRun {
+    /// The step sizes.
     std::vector<double> steps;
+    /// The tensor orders of the steps.
     std::vector<int64_t> tensor_orders;
+    /// The time reached.
     double t;
+    /// The set at the end of the last step.
     Zonotope time_point;
+    /// The sets over the steps.
     std::vector<Zonotope> time_interval;
 };
 
@@ -56,70 +61,136 @@ struct AdaptiveRun {
 /// LinReachAdaptiveState): the time exactly, as the text m*2^e; the orders -1 for Inf; the step
 /// sizes latest first.
 struct AdaptiveStepState {
+    /// The index of the step.
     int64_t i = 1;
+    /// The time of the step, as an expression.
     std::string t = "0*2^0";
-    double time_step = 0, finitehorizon = 0, varphi = 0;
-    cora::Tensor err_adm_horizon, err_adm_deltatopt;
-    int64_t tensor_order = 2, minorder = 0;
+    /// The time step.
+    double time_step = 0;
+    /// The finite horizon.
+    double finitehorizon = 0;
+    /// The factor varphi of the step.
+    double varphi = 0;
+    /// The admissible error at the horizon.
+    cora::Tensor err_adm_horizon;
+    /// The admissible error at the optimal step.
+    cora::Tensor err_adm_deltatopt;
+    /// The order of the tensor.
+    int64_t tensor_order = 2;
+    /// The smallest order.
+    int64_t minorder = 0;
+    /// The orders of the steps.
     std::vector<int64_t> orders;
+    /// The dimensions whose width is zero.
     std::vector<bool> zero_width;
-    double kappa_deltat = 0, kappa_abstrerr = 0;
+    /// The error kappa of the step size.
+    double kappa_deltat = 0;
+    /// The error kappa of the abstraction.
+    double kappa_abstrerr = 0;
+    /// The step sizes.
     std::vector<double> steps;
 };
 
 /// One step of lin-adaptive: the step size, the tensor order, the gain and the horizon, and the
 /// sets at its end and over it (unreduced).
 struct AdaptiveStepResult {
-    double time_step, finitehorizon, varphi;
+    /// The time step.
+    double time_step;
+    /// The finite horizon.
+    double finitehorizon;
+    /// The factor varphi of the step.
+    double varphi;
+    /// The order of the tensor.
     int64_t tensor_order;
-    Zonotope time_point, time_interval;
+    /// The set at the end of the step.
+    Zonotope time_point;
+    /// The set over the step.
+    Zonotope time_interval;
 };
 
 /// One pass of the error loop: the sets and what the tuning reads of them.
 struct AdaptivePassResult {
-    Zonotope time_interval, time_point, Rmax;
-    cora::Tensor A, xs, true_error, abstrerr;
+    /// The set over the step.
+    Zonotope time_interval;
+    /// The set at the end of the step.
+    Zonotope time_point;
+    /// The maximal reachable set Rmax.
+    Zonotope Rmax;
+    /// The matrix A of the linearization.
+    cora::Tensor A;
+    /// The linearization point xs.
+    cora::Tensor xs;
+    /// The true linearization error.
+    cora::Tensor true_error;
+    /// The error of the abstraction.
+    cora::Tensor abstrerr;
+    /// The dimensions where g is zero.
     std::vector<bool> g_zero;
 };
 
 /// One step of alg lin: the sets over the step and at its end.
 struct LinReachResult {
-    Zonotope time_interval, time_point;
+    /// The set over the step.
+    Zonotope time_interval;
+    /// The set at the end of the step.
+    Zonotope time_point;
     std::optional<cora::Tensor> abstrerr; ///< the error the next step starts from (the loop only)
 };
 
 /// One step of alg lin from a polynomial zonotope: the sets over the step and at its end, with
 /// the identifiers of their factors, and the error the next step starts from.
 struct PolyLinReachResult {
-    PolyZonotope time_interval, time_point;
+    /// The polynomial set over the step.
+    PolyZonotope time_interval;
+    /// The polynomial set at the end of the step.
+    PolyZonotope time_point;
+    /// The error of the abstraction.
     cora::Tensor abstrerr;
 };
 
 /// VerrorDyn and its true error (the largest magnitude of its box).
 struct AbstrErrResult {
+    /// The set V of the error.
     Zonotope V;
+    /// The true linearization error.
     cora::Tensor true_error;
 };
 
 /// The run of reach_poly_adaptive: the step sizes, the time reached, the box of the set at the end
 /// and of the set over every step (the boxes of the polynomial zonotopes, free in every generator).
 struct PolyAdaptiveRun {
+    /// The step sizes.
     std::vector<double> steps;
+    /// The time reached.
     double t;
+    /// The box at the end of the last step.
     cora::Interval time_point;
+    /// The boxes over the steps.
     std::vector<cora::Interval> time_interval;
 };
 
 /// One pass of poly-adaptive: the boxes of its sets and what the tuning reads of them.
 struct PolyAdaptivePassResult {
-    cora::Interval time_interval, time_point;
-    cora::Tensor A, xs, true_error, abstrerr;
+    /// The box over the step.
+    cora::Interval time_interval;
+    /// The box at the end of the step.
+    cora::Interval time_point;
+    /// The matrix A of the linearization.
+    cora::Tensor A;
+    /// The linearization point xs.
+    cora::Tensor xs;
+    /// The true linearization error.
+    cora::Tensor true_error;
+    /// The error of the abstraction.
+    cora::Tensor abstrerr;
+    /// The dimensions where g is zero.
     std::vector<bool> g_zero;
 };
 
 
 // The class ---------------------------------------------------------------------------------------
 
+/// The adaptive linearization reachability of x' = f(x, u), computed by CORALean.
 class NonlinearSys {
   public:
     /// The system of sys's expressions.
@@ -192,8 +263,12 @@ class NonlinearSys {
     static double optimal_delta_t_adaptive(const alg::LinearizationAdaptive &alg, double red_factor,
                                            double r_radius, double rerr1, double deltat,
                                            double varphimin, double zeta_p);
+
+    /// The total factor varphi of the adaptive linearization.
     static double varphi_total_adaptive(const alg::LinearizationAdaptive &alg, double varphi,
                                         double varphi_lim, double prev, double curr);
+
+    /// The estimated factor varphi of the adaptive linearization.
     static double varphi_est_adaptive(const alg::LinearizationAdaptive &alg,
                                       const cora::Tensor &abstrerr_h, const cora::Tensor &abstrerr,
                                       double horizon, double deltat, const std::vector<bool> &mask,

@@ -41,26 +41,46 @@
 
 namespace cora {
 
+/// The value network of an agent: its parameters, its target, its optimizer and its training step.
 class Critic {
   public:
+    /// The critic of a network, with options and the tensor options of the device.
     Critic(const NeuralNetwork &nn, const CriticOptions &options,
            const torch::TensorOptions &tensor_options);
     /// The values (B, 1) of the actions at the states, of the network or of its target; no graph.
     torch::Tensor value(const torch::Tensor &state, const torch::Tensor &action) const;
+
+    /// The value of the target network for a state and an action.
     torch::Tensor value_target(const torch::Tensor &state, const torch::Tensor &action) const;
+
+    /// The network of the critic.
     NeuralNetwork network() const { return module_->network(); }
+
+    /// The target network.
     NeuralNetwork target_network() const { return target_->network(); }
     /// One optimizer step of critic_loss on the batch against the targets (B, 1).
     RlLoss train(const Batch &batch, const torch::Tensor &target, const Noise &noise);
+
+    /// Moves the target network towards the critic by the factor tau.
     void update_target(double tau);
+
+    /// The module of the critic.
     NeuralNetworkModule &module() { return module_; }
+
+    /// The module of the critic, read only.
     const NeuralNetworkModule &module() const { return module_; }
     /// The target network's module (soft updates follow the network).
     NeuralNetworkModule &target() { return target_; }
+
+    /// The module of the target network.
     const NeuralNetworkModule &target() const { return target_; }
+
+    /// The options of the critic.
     const CriticOptions &options() const { return options_; }
     /// A factor on the weight eta of the size of the value set (a ramp over the training; 1: none).
     void set_weight_scale(double scale) { weight_scale_ = scale; }
+
+    /// The optimizer of the critic.
     torch::optim::Optimizer &optimizer() { return *optimizer_; }
 
   private:

@@ -31,6 +31,7 @@
 
 namespace cora {
 
+/// A set whose class is known only at run time: an immutable value that holds any set class.
 class Set {
   public:
     /// Holds a copy of any set (moved in where possible).
@@ -41,12 +42,22 @@ class Set {
     /// Shares a set that is owned elsewhere (a Python object keeps itself alive through `set`).
     explicit Set(std::shared_ptr<const ContSet> set) : set_(std::move(set)) {}
 
+    /// The set as the abstract class.
     const ContSet &get() const noexcept { return *set_; }
+
+    /// The set as the abstract class, implicitly.
     operator const ContSet &() const noexcept { return *set_; }
+
+    /// Calls a member of the abstract class on the set.
     const ContSet *operator->() const noexcept { return set_.get(); }
+
+    /// The set as the abstract class.
     const ContSet &operator*() const noexcept { return *set_; }
 
+    /// The class of the set, as an id.
     ClassId class_id() const noexcept { return set_->class_id(); }
+
+    /// The name of the class of the set.
     std::string class_name() const { return set_->class_name(); }
 
     /// Whether the set is of class S.
@@ -69,7 +80,7 @@ class Set {
     std::shared_ptr<const ContSet> set_;
 };
 
-// Operators of every set class ---------------------------------------------------------------------
+// Operators of the classes ---------------------------------------------------------------------
 
 /// A set class: derived from ContSet, but not the abstract class itself.
 template <class S>

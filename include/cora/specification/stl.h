@@ -65,7 +65,16 @@ class Stl;
 struct StlAccess;
 
 /// A comparison of a predicate: <, <=, >, >= (CORALean's STL.Cmp).
-enum class StlCmp { lt, le, gt, ge };
+enum class StlCmp {
+    /// The comparison <.
+    lt,
+    /// The comparison <=.
+    le,
+    /// The comparison >.
+    gt,
+    /// The comparison >=.
+    ge,
+};
 
 /// The comparison read from the other side: a < b is b > a.
 StlCmp stl_cmp_dual(StlCmp op);
@@ -78,10 +87,28 @@ void stl_sort_names(std::vector<std::string> &names);
 
 /// Whether the formula is turned into normal form from an already negation-normal formula
 /// (CORA's `nnf` flag of conjunctiveNormalForm and disjunctiveNormalForm).
-enum class StlNnf { compute, given };
+enum class StlNnf {
+    /// Compute the negation normal form.
+    compute,
+    /// The formula is already in negation normal form.
+    given,
+};
 
 /// The kinds of an arithmetic expression node.
-enum class StlExprKind { variable, number, add, sub, mul, pow };
+enum class StlExprKind {
+    /// A variable.
+    variable,
+    /// A number.
+    number,
+    /// A sum.
+    add,
+    /// A difference.
+    sub,
+    /// A product.
+    mul,
+    /// A power.
+    pow,
+};
 
 /// An arithmetic expression over the state: a variable x(i), a number, and sums, differences,
 /// products and integer powers of them (CORALean's STL.Expr). A number converts to an expression.
@@ -100,6 +127,7 @@ class StlExpr {
 
     // Inspection ----------------------------------------------------------------------------------
 
+    /// The kind of the expression.
     StlExprKind kind() const;
 
     /// The value of a number.
@@ -107,10 +135,14 @@ class StlExpr {
 
     /// The name of a variable, e.g. "x2", and its 0-based index.
     const std::string &name() const;
+
+    /// The index of the variable.
     int64_t index() const;
 
     /// The operands of a sum, difference or product, the base of a power.
     StlExpr left() const;
+
+    /// The right operand of the expression.
     StlExpr right() const;
 
     /// The exponent of a power.
@@ -139,11 +171,18 @@ class StlExpr {
     StlExpr power(double k) const;
 
     // Comparisons: the formula `this op other` ----------------------------------------------------
+
     /// A number on the right stays there; one on the left swaps sides (dual comparison); two
     /// expressions become `this - other op 0`.
     Stl lt(const StlExpr &other) const;
+
+    /// The formula that the expression is less than or equal to another expression.
     Stl le(const StlExpr &other) const;
+
+    /// The formula that the expression is greater than another expression.
     Stl gt(const StlExpr &other) const;
+
+    /// The formula that the expression is greater than or equal to another expression.
     Stl ge(const StlExpr &other) const;
 
     /// Same structure; sums and products compare up to the order of their operands.
@@ -162,16 +201,27 @@ class StlExpr {
 
 /// The kinds of a formula node.
 enum class StlKind {
+    /// The formula true.
     true_,
+    /// The formula false.
     false_,
+    /// A comparison of two expressions.
     comparison,
+    /// A negation.
     not_,
+    /// A conjunction.
     and_,
+    /// A disjunction.
     or_,
+    /// An until.
     until,
+    /// A release.
     release,
+    /// A finally.
     finally,
+    /// A globally.
     globally,
+    /// A next.
     next
 };
 
@@ -179,7 +229,9 @@ enum class StlKind {
 /// the times formula number id is looked at, as points or as time intervals; both lists have the
 /// same length.
 struct StlTimes {
+    /// The time intervals of the formula.
     std::vector<std::vector<StlInterval>> time_int;
+    /// The time points of the formula.
     std::vector<std::vector<double>> time_point;
 };
 
@@ -197,8 +249,14 @@ class Stl {
 
     /// ~this, this & other, this | other, ~this | other.
     Stl not_() const;
+
+    /// The conjunction with another formula.
     Stl and_(const Stl &other) const;
+
+    /// The disjunction with another formula.
     Stl or_(const Stl &other) const;
+
+    /// The implication of another formula.
     Stl implies(const Stl &other) const;
 
     /// X[a] this: this holds a time units later (a >= 0 and not NaN, else
@@ -208,8 +266,14 @@ class Stl {
     /// F[time] this, G[time] this, this U[time] other, this R[time] other; the window must not be
     /// empty (Error::wrong_value), its ends' openness is ignored as CORALean does.
     Stl finally(const StlInterval &time) const;
+
+    /// The formula that holds globally over a time interval.
     Stl globally(const StlInterval &time) const;
+
+    /// The formula that holds until another formula, over a time interval.
     Stl until(const Stl &other, const StlInterval &time) const;
+
+    /// The formula that releases another formula, over a time interval.
     Stl release(const Stl &other, const StlInterval &time) const;
 
     /// The same formula carrying the identifier id (CORA's id of an atomic sub-formula).
@@ -218,20 +282,31 @@ class Stl {
 
     // Inspection ----------------------------------------------------------------------------------
 
+    /// The kind of the formula.
     StlKind kind() const;
 
     /// The operand of ~, finally, globally, next; the left operand of and, or, until, release.
     Stl lhs() const;
+
+    /// The right operand of the formula.
     Stl rhs() const;
 
     /// The sides and the comparison of a comparison node.
     StlExpr expr_lhs() const;
+
+    /// The right expression of the comparison.
     StlExpr expr_rhs() const;
+
+    /// The comparison of the formula.
     StlCmp cmp() const;
 
     /// The window of a temporal operator (a point for next); from() and to() are its bounds.
     const StlInterval &interval() const;
+
+    /// The start of the time interval.
     double from() const;
+
+    /// The end of the time interval.
     double to() const;
 
     /// Whether a temporal operator occurs in the formula.
@@ -255,6 +330,8 @@ class Stl {
 
     /// The latest and the earliest time the formula looks at.
     double maximum_time() const;
+
+    /// The smallest time at which the formula can be decided.
     double minimum_time() const;
 
     /// Only until and the logic: release, finally, globally and next rewritten.
@@ -268,6 +345,8 @@ class Stl {
 
     /// The conjunctive and the disjunctive normal form over the maximal non-logic parts.
     Stl conjunctive_normal_form(StlNnf nnf = StlNnf::compute) const;
+
+    /// The disjunctive normal form of the formula.
     Stl disjunctive_normal_form(StlNnf nnf = StlNnf::compute) const;
 
     /// The formula with its non-temporal sub-formulas numbered 1, 2, ... left to right, and the
@@ -283,6 +362,8 @@ class Stl {
 
     /// Whether the formula is a conjunction of comparisons; and whether those are linear.
     bool is_predicate() const;
+
+    /// Whether the formula is a linear predicate.
     bool is_linear_predicate() const;
 
     /// Whether the uniformly sampled trace satisfies the formula at its first time: x is (m, n),
@@ -298,7 +379,10 @@ class Stl {
     /// CORA's display: "(x1 < 5 & F[0, 2](x2 >= 0))".
     std::string to_string() const;
 
+    /// Whether two formulas are equal.
     bool operator==(const Stl &other) const { return isequal(other); }
+
+    /// Whether two formulas differ.
     bool operator!=(const Stl &other) const { return !isequal(other); }
 
   private:
@@ -311,18 +395,40 @@ class Stl {
 
 // Operators ---------------------------------------------------------------------------------------
 
+/// The sum of two expressions.
 StlExpr operator+(const StlExpr &a, const StlExpr &b);
+
+/// The difference of two expressions.
 StlExpr operator-(const StlExpr &a, const StlExpr &b);
+
+/// The product of two expressions.
 StlExpr operator*(const StlExpr &a, const StlExpr &b);
+
+/// The formula that the first expression is less than the second.
 Stl operator<(const StlExpr &a, const StlExpr &b);
+
+/// The formula that the first expression is less than or equal to the second.
 Stl operator<=(const StlExpr &a, const StlExpr &b);
+
+/// The formula that the first expression is greater than the second.
 Stl operator>(const StlExpr &a, const StlExpr &b);
+
+/// The formula that the first expression is greater than or equal to the second.
 Stl operator>=(const StlExpr &a, const StlExpr &b);
+
+/// The conjunction of two formulas.
 Stl operator&(const Stl &a, const Stl &b);
+
+/// The disjunction of two formulas.
 Stl operator|(const Stl &a, const Stl &b);
+
+/// The negation of a formula.
 Stl operator~(const Stl &a);
 
+/// Prints an expression.
 std::ostream &operator<<(std::ostream &os, const StlExpr &e);
+
+/// Prints a formula.
 std::ostream &operator<<(std::ostream &os, const Stl &phi);
 
 } // namespace cora

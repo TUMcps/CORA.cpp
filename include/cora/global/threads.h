@@ -54,10 +54,16 @@ int threads_for(long long iterations, long long work);
 /// the pool on the way out.
 class EigenThreads {
   public:
+    /// Sets the number of Eigen threads for an amount of work, for the scope.
     explicit EigenThreads(long long work);
+
+    /// Restores the number of Eigen threads.
     ~EigenThreads();
 
+    /// A scope cannot be copied.
     EigenThreads(const EigenThreads &) = delete;
+
+    /// A scope cannot be assigned.
     EigenThreads &operator=(const EigenThreads &) = delete;
 
   private:

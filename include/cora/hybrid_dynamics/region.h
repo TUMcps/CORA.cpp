@@ -32,6 +32,7 @@
 
 namespace cora {
 
+/// The set that an invariant or a guard is: a polytope or a level set.
 using Region = std::variant<Polytope, LevelSet>;
 
 /// The dimension of the region.

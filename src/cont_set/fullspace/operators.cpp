@@ -29,6 +29,7 @@ Set operator*(double s, const Fullspace &S) { return static_cast<const ContSet &
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The whole space scaled by the number s from the right.
 Set operator*(const Fullspace &S, double s) { return s * S; }
 
 } // namespace cora

@@ -20,6 +20,7 @@ namespace cora {
 // Last update:   ---
 // Reviewed:      ---
 
+/// The sum of two Taylor models.
 Taylm operator+(const Taylm &a, const Taylm &b) { return a.plus(b); }
 
 
@@ -29,6 +30,7 @@ Taylm operator+(const Taylm &a, const Taylm &b) { return a.plus(b); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The difference of two Taylor models.
 Taylm operator-(const Taylm &a, const Taylm &b) { return a.minus(b); }
 
 
@@ -38,6 +40,7 @@ Taylm operator-(const Taylm &a, const Taylm &b) { return a.minus(b); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The negated Taylor model.
 Taylm operator-(const Taylm &a) { return a.uminus(); }
 
 
@@ -47,6 +50,7 @@ Taylm operator-(const Taylm &a) { return a.uminus(); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The product of two Taylor models.
 Taylm operator*(const Taylm &a, const Taylm &b) { return a.times(b); }
 
 
@@ -56,6 +60,7 @@ Taylm operator*(const Taylm &a, const Taylm &b) { return a.times(b); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The Taylor model scaled by a number.
 Taylm operator*(double s, const Taylm &a) { return a.times(s); }
 
 } // namespace cora

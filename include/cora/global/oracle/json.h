@@ -25,26 +25,60 @@
 
 namespace cora::lean {
 
+/// A JSON value, the wire format of the CORALean oracle.
 class Json {
   public:
-    enum class Kind { null, boolean, number, string, array, object };
+    /// What a JSON value holds.
+    enum class Kind {
+        /// Nothing: null.
+        null,
+        /// A boolean.
+        boolean,
+        /// A number.
+        number,
+        /// A string.
+        string,
+        /// An array.
+        array,
+        /// An object.
+        object,
+    };
 
+    /// What the value holds.
     Kind kind = Kind::null;
+    /// The value, if it is a boolean.
     bool boolean = false;
-    std::string text; // the string, or the number as written
+    /// The string, or the number as written.
+    /// The string, or the number as written.
+    std::string text;
+    /// The elements, if it is an array.
     std::vector<Json> items;
+    /// The members, if it is an object.
     std::vector<std::pair<std::string, Json>> members;
 
+    /// The null value.
     Json() = default;
+
+    /// A string value.
     Json(const char *s) : kind(Kind::string), text(s) {}
+
+    /// A string value.
     Json(std::string s) : kind(Kind::string), text(std::move(s)) {}
+
+    /// A boolean value.
     Json(bool b) : kind(Kind::boolean), boolean(b) {}
+
+    /// A number value of an integer.
     Json(int64_t n) : kind(Kind::number), text(std::to_string(n)) {}
+
+    /// An empty array.
     static Json array() {
         Json j;
         j.kind = Kind::array;
         return j;
     }
+
+    /// An empty object.
     static Json object() {
         Json j;
         j.kind = Kind::object;

@@ -21,6 +21,7 @@ namespace cora {
 // Last update:   ---
 // Reviewed:      ---
 
+/// Prints an interval.
 std::ostream &operator<<(std::ostream &os, const StlInterval &I) { return os << I.to_string(); }
 
 } // namespace cora

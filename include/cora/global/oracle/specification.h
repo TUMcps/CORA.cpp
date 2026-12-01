@@ -30,6 +30,8 @@ namespace cora::lean {
 /// A x <= b (A is (p, n), b is (p, 1)).
 bool check_specification(const std::string &kind, const Tensor &A, const Tensor &b,
                          const Interval &I);
+
+/// Whether a box or zonotope satisfies a specification of the given kind, as the oracle checks it.
 bool check_specification(const std::string &kind, const Tensor &A, const Tensor &b,
                          const Zonotope &Z);
 

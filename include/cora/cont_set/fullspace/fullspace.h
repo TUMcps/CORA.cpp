@@ -43,8 +43,10 @@ namespace cora {
 class EmptySet;
 class Rng;
 
+/// The whole space R^n.
 class Fullspace : public detail::DimensionSet {
   public:
+    /// The class id of Fullspace.
     static constexpr ClassId kClassId = ClassId::fullspace;
 
 
@@ -68,6 +70,8 @@ class Fullspace : public detail::DimensionSet {
     /// Whether the set contains S: always. tol relaxes nothing, but is checked; default: the
     /// repository tolerance (docs/architecture.md). Error::not_supported in R^0.
     bool contains(const ContSet &S, Tol tol = std::nullopt) const;
+
+    /// Whether the whole space contains the set S, by the method: always.
     bool contains(const ContSet &S, const std::string &method, Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "contains");
         return contains(S, tol);
@@ -95,6 +99,8 @@ class Fullspace : public detail::DimensionSet {
     /// Whether the set meets S: unless S is an empty interval. tol as contains.
     /// Error::not_supported in R^0.
     bool is_intersecting(const ContSet &S, Tol tol = std::nullopt) const;
+
+    /// Whether the whole space intersects the set S, by the method: unless S is empty.
     bool is_intersecting(const ContSet &S, const std::string &method,
                          Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "is_intersecting");
@@ -113,6 +119,8 @@ class Fullspace : public detail::DimensionSet {
     /// The image under a matrix M (CORA's mtimes): the whole space of dimension m, or an interval
     /// with the zero rows of M at 0. An enclosure when M has not full row rank.
     Set linear_map(const Tensor &M) const;
+
+    /// The image of the whole space under an interval matrix.
     Set linear_map(const Interval &) const;
 
     /// The Minkowski sum with S: the whole space, or the empty set of the dimension if S is empty
@@ -149,8 +157,12 @@ class Fullspace : public detail::DimensionSet {
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
 };
 
+// Operators ---------------------------------------------------------------------------------------
+
 /// The set scaled by the number s from either side (ContSet::times), in its own class.
 Set operator*(double s, const Fullspace &S);
+
+/// The whole space scaled by the number s from the right.
 Set operator*(const Fullspace &S, double s);
 
 } // namespace cora

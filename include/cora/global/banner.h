@@ -36,16 +36,20 @@ namespace cora {
 
 /// Prints the START block when constructed and the END block when destroyed.
 struct Banner {
+    /// The time at which the banner was printed.
     std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
 
+    /// The width of the banner lines.
     static constexpr std::size_t width = 70;
 
+    /// Prints the START block of the example.
     Banner() {
         std::cout << block("CORA START") << prefix() << "default backend: " << backend().name()
                   << "\n"
                   << std::string(width, '=') << "\n\n";
     }
 
+    /// Prints the END block of the example, with the time it took.
     ~Banner() {
         const std::chrono::duration<double> run = std::chrono::steady_clock::now() - start;
         std::cout << "\n"

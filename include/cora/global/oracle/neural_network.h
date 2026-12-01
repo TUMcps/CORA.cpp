@@ -47,25 +47,48 @@ namespace cora::lean {
 
 /// One layer of the oracle: a kind and its weights.
 struct NnLayer {
-    std::string kind; // "linear", "relu", "leakyRelu", "sigmoid", "tanh", "sign", "square", "poly",
-                      // "conv", or a line's (NnLayer::line)
-    cora::Tensor W, b;   // linear; poly: W the coefficients (n, k + 1, lowest first), b the errors
-    double alpha = 0.01; // leakyRelu
-    int k = 3;           // sigmoid, tanh: the depth of the exponential's reduction
-    Json geometry;       // conv: the geometry (kshape, input, stride, dilation, pads, groups)
-    std::vector<int> order; // evaluate_taylm's activations: none, one, or one per neuron
+    /// The kind: "linear", "relu", "leakyRelu", "sigmoid", "tanh", "sign", "square", "poly",
+    /// "conv", or a line's (NnLayer::line).
+    std::string kind;
+    /// The weights W: of a linear layer; of a poly layer the coefficients (n, k + 1, lowest first).
+    cora::Tensor W;
+    /// The bias b: of a linear layer; of a poly layer the errors.
+    cora::Tensor b;
+    /// The slope of a leakyRelu layer.
+    double alpha = 0.01;
+    /// The depth of the exponential's reduction of a sigmoid or tanh layer.
+    int k = 3;
+    /// The geometry of a conv layer: kshape, input, stride, dilation, pads and groups.
+    Json geometry;
+    /// The activations that evaluate_taylm uses: none, one, or one per neuron.
+    std::vector<int> order;
 
+    /// A linear layer W x + b.
     static NnLayer linear(const cora::Tensor &W, const cora::Tensor &b);
+
+    /// A ReLU layer.
     static NnLayer relu();
+
+    /// A leaky ReLU layer with the slope alpha.
     static NnLayer leaky_relu(double alpha);
+
+    /// A sigmoid layer.
     static NnLayer sigmoid();
+
+    /// A tanh layer.
     static NnLayer tanh();
+
+    /// A sign layer.
     static NnLayer sign();
+
+    /// A square layer.
     static NnLayer square();
     /// ONNX's Conv of the input (C, H, W): the kernel (out, C / groups, kh, kw), one bias per
     /// output (CORA.cpp's NeuralNetwork::Layer::conv2d).
     static NnLayer conv(const cora::Tensor &kernel, const cora::Tensor &bias,
                         const std::vector<int64_t> &input, const NeuralNetwork::Conv2d &spec);
+
+    /// A polynomial layer with the coefficients coeffs and the dimensions d.
     static NnLayer poly(const cora::Tensor &coeffs, const cora::Tensor &d);
     /// CORA.cpp's activation with a line of its own, the relaxation of nnLayer.relaxation at every
     /// neuron's box: "exp", "reciprocal", "cube", "inverse", "softplus", "root" or "invSqrt"; the
@@ -75,18 +98,31 @@ struct NnLayer {
     /// offset; batch norm per channel of (C, H, W); the pool windows' means; the rows of W x + b
     /// over max(|W_i| 1 / lambda, 1).
     static NnLayer elementwise_affine(const cora::Tensor &scale, const cora::Tensor &offset);
+
+    /// A batch normalization layer of a scale and an offset.
     static NnLayer batch_norm(const cora::Tensor &scale, const cora::Tensor &offset,
                               const cora::Tensor &mean, const cora::Tensor &var,
                               const std::vector<int64_t> &input, double epsilon);
+
+    /// An average pooling layer of a pool size on an input.
     static NnLayer avg_pool(const std::array<int64_t, 2> &pool, const std::vector<int64_t> &input,
                             const std::array<int64_t, 2> &stride,
                             const std::array<int64_t, 4> &pads);
+
+    /// A Lipschitz linear layer W x + b with the constant lambda.
     static NnLayer lip_linear(const cora::Tensor &W, const cora::Tensor &b, double lambda);
 };
 
+// Lines of the neurons ----------------------------------------------------------------------------
+
 /// A line per neuron: slope x + offset +- error.
 struct NnLine {
-    Tensor slope, offset, error;
+    /// The slope of the bound.
+    Tensor slope;
+    /// The offset of the bound.
+    Tensor offset;
+    /// The error of the bound.
+    Tensor error;
 };
 
 /// nnLayer.relaxation: the line of `kind` ("sign", "square", "relu", "sin", "cos", an NnLayer::line
@@ -108,9 +144,23 @@ std::pair<Tensor, Tensor> softmax_sum_bounds(const cora::Tensor &W, const cora::
 /// A layer of neuralNetwork.backwardBound: an affine map, or a ReLU with the box [l, u] of its
 /// inputs and optionally the slopes alpha of its crossing neurons.
 struct CrownLayer {
-    std::string kind; // "linear" or "relu"
-    cora::Tensor W, b, l, u, alpha;
+    /// The kind of the layer: "linear" or "relu".
+    std::string kind;
+    /// The weights W of the layer.
+    cora::Tensor W;
+    /// The bias b of the layer.
+    cora::Tensor b;
+    /// The lower bounds l of the input of the layer.
+    cora::Tensor l;
+    /// The upper bounds u of the input of the layer.
+    cora::Tensor u;
+    /// The slopes alpha of the lower bound.
+    cora::Tensor alpha;
+
+    /// A linear layer of the CROWN bound.
     static CrownLayer linear(const cora::Tensor &W, const cora::Tensor &b);
+
+    /// A ReLU layer of the CROWN bound, from the bounds l and u of its input.
     static CrownLayer relu(const cora::Tensor &l, const cora::Tensor &u,
                            const cora::Tensor &alpha = cora::Tensor());
 };
@@ -142,7 +192,12 @@ PolyZonotope evaluate_layer(const NnLayer &layer, const PolyZonotope &P);
 
 /// The exact parts of a polynomial zonotope: the center, the dependent and independent generators.
 struct NnPolyResult {
-    cora::Tensor c, G, GI;
+    /// The center c of the zonotope.
+    cora::Tensor c;
+    /// The generators G of the zonotope.
+    cora::Tensor G;
+    /// The independent generators GI of the zonotope.
+    cora::Tensor GI;
 };
 
 /// The layers in order on the polynomial zonotope (c, G, GI) of the identity exponents, with the
@@ -163,7 +218,10 @@ std::vector<Taylm> nn_evaluate_taylm(const std::vector<NnLayer> &layers,
 /// A residual of a graph layer: the output of layer `source` (-1: the input) through R (undefined:
 /// the identity).
 struct NnGraphResidual {
+    /// The layer that the residual connection reads from.
     int64_t source = -1;
+
+    /// The matrix R that the residual is multiplied by.
     cora::Tensor R = {};
 };
 
@@ -171,11 +229,20 @@ struct NnGraphResidual {
 /// and the residuals, then the activation; its errors as generators ("all") or in the error box.
 /// activation: "identity", "relu", "sign", "square" or "product" (of the halves).
 struct NnGraphLayer {
+    /// The source that stands for the previous layer.
     static constexpr int64_t kPrevious = -2;
-    cora::Tensor W, b;
+    /// The weights W of the layer.
+    cora::Tensor W;
+    /// The bias b of the layer.
+    cora::Tensor b;
+    /// The layer that the input comes from.
     int64_t source = kPrevious;
+
+    /// The residual connections that are added to the input.
     std::vector<NnGraphResidual> residuals = {};
+    /// The activation of the layer.
     std::string activation = "identity";
+    /// The slots of the generators that the layer touches.
     std::string slots = "all";
 };
 
@@ -198,7 +265,11 @@ Zonotope generator_reduction(const Zonotope &Z, int64_t max_gens);
 
 /// A layer of the oracle's normal form: W and b as boxes, and the name of its activation.
 struct NnDense {
-    Interval W, b;
+    /// The interval weights W of the layer.
+    Interval W;
+    /// The interval bias b of the layer.
+    Interval b;
+    /// The activation of the layer.
     std::string activation;
 };
 
@@ -228,7 +299,11 @@ Interval sensitivity(const NeuralNetwork &nn, const cora::Tensor &x);
 /// The gradients at an input zonotope's center (n) and generators (n, h), and the slopes of each
 /// layer's ReLU lines (undefined for an identity layer).
 struct NnZonoGrad {
-    Interval g_c, g_gen;
+    /// The center of the gradient.
+    Interval g_c;
+    /// The generators of the gradient.
+    Interval g_gen;
+    /// The slopes of the activations.
     std::vector<cora::Tensor> slopes;
 };
 
@@ -257,7 +332,11 @@ std::vector<int64_t> input_neuron_order(const NeuralNetwork &nn, const std::stri
 
 /// neuralNetwork.getNumNeurons, getNumParams and getRefinableLayers of a dense chain.
 std::vector<int64_t> num_neurons(const NeuralNetwork &nn);
+
+/// The number of parameters of a network.
 int64_t num_params(const NeuralNetwork &nn);
+
+/// The layers of a network that can be refined.
 std::vector<int64_t> refinable_layers(const NeuralNetwork &nn);
 
 /// neuralNetwork.getOrderPattern: the orders of the refinable layers' neurons from those given per
@@ -268,7 +347,9 @@ std::vector<std::vector<int64_t>> order_pattern(const NeuralNetwork &nn,
 /// The generator count of a zonotope batch, and per layer the first error generator and the count
 /// of them (both 0 for a layer without an activation).
 struct ZonoBatchCount {
+    /// The number of generators.
     int64_t num_gen = 0;
+    /// The errors of the generators, as pairs of numbers.
     std::vector<std::pair<int64_t, int64_t>> errors;
 };
 
@@ -299,7 +380,9 @@ std::vector<std::vector<int64_t>> refine(const NeuralNetwork &nn,
 
 /// The sizes (inputs, outputs, layers, hidden) and the weights (boxes) of generateRandom.
 struct NnRandom {
+    /// The sizes of the network's input and its layers.
     std::array<int64_t, 4> sizes{};
+    /// The bounds of the layers.
     std::vector<std::pair<Interval, Interval>> layers;
 };
 
@@ -319,9 +402,15 @@ init_weights(const NeuralNetwork &nn, const std::string &method, const std::vect
 
 /// neuralNetwork.nonlinearSysDT at x and u: the output, C = dy / dx and the blocks dy / du_k.
 struct NnSystem {
-    Interval y, C;
+    /// The output y of the system.
+    Interval y;
+    /// The matrix C of the system.
+    Interval C;
+    /// The matrices D of the system.
     std::vector<Interval> D;
 };
+
+/// The discrete-time nonlinear system of a network, at the point x and the input u.
 NnSystem nonlinear_sys_dt(const NeuralNetwork &nn, const cora::Tensor &x, const cora::Tensor &u);
 
 /// neuralNetwork.explain, CORA's method standard: the features (0-based) freed in the order.
@@ -333,10 +422,15 @@ std::vector<int64_t> explain(const NeuralNetwork &nn, const cora::Tensor &x, int
 /// The reduced network of computeReducedNetwork: layers, error intervals (center, radius; none
 /// for a layer without), merged neurons (none for the last), rates, the output set.
 struct NnReduced {
+    /// The weights and biases of the layers.
     std::vector<std::pair<cora::Tensor, cora::Tensor>> layers;
+    /// The weights and biases of the layers that are merged, if any.
     std::vector<std::optional<std::pair<cora::Tensor, cora::Tensor>>> d;
+    /// The groups of layers that are merged.
     std::vector<std::vector<int64_t>> merged;
+    /// The rate of the bound.
     cora::Tensor rate;
+    /// The zonotope of the input.
     Zonotope Z;
 };
 
@@ -348,8 +442,16 @@ NnReduced compute_reduced_network(const NeuralNetwork &nn, const cora::Zonotope 
 
 /// The constrained zonotope of evaluateConZonotope (empty: the empty set).
 struct NnConZono {
+    /// Whether the set is empty.
     bool empty = false;
-    cora::Tensor c, G, A, b;
+    /// The center c of the set.
+    cora::Tensor c;
+    /// The generators G of the set.
+    cora::Tensor G;
+    /// The matrix A of the constraints.
+    cora::Tensor A;
+    /// The offset b of the constraints.
+    cora::Tensor b;
 };
 
 /// neuralNetwork.evaluateConZonotope of a ReLU chain on the zonotope c + G x (no constraints).

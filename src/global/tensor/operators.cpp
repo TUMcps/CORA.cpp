@@ -39,6 +39,7 @@ namespace cora {
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+/// Prints the tensor.
 std::ostream &operator<<(std::ostream &out, const Tensor &t) { return tensor_print(out, t); }
 
 } // namespace cora

@@ -49,6 +49,7 @@ const Tensor &Polytope::A() const {
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The inequality offset b (m).
 const Tensor &Polytope::b() const {
     detail::Entry entry;
     CORA_CHECK(is_h_rep(), Error::special_error, aux_no_halfspaces);
@@ -62,6 +63,7 @@ const Tensor &Polytope::b() const {
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The equality matrix Ae.
 const Tensor &Polytope::Ae() const {
     detail::Entry entry;
     CORA_CHECK(is_h_rep(), Error::special_error, aux_no_halfspaces);

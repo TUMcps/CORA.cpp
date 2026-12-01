@@ -35,10 +35,13 @@
 
 namespace cora::lean {
 
+/// A zonotope bundle of exact values, computed by CORALean.
 class ZonoBundle {
   public:
     /// An exact bundle (empty error boxes) in the current dtype.
     ZonoBundle(const cora::ZonoBundle &bundle);
+
+    /// The bundle of the zonotopes.
     explicit ZonoBundle(std::vector<Zonotope> zonotopes);
 
     /// The members, each a lean zonotope with its error box.
@@ -54,21 +57,38 @@ class ZonoBundle {
     /// map with the matrices Q, the reduction of every member to the order (Girard) and the bundle
     /// with member `index` (0-based) replaced; the bundle {0} of n dimensions.
     ZonoBundle linear_map(const Tensor &M) const;
+
+    /// The Minkowski sum of the zonotope bundle and another set.
     ZonoBundle plus(const ZonoBundle &other) const;
+
+    /// The projection of the zonotope bundle onto the dimensions dims.
     ZonoBundle project(const std::vector<int64_t> &dims) const;
+
+    /// The image under the quadratic map with the matrices Q.
     ZonoBundle quad_map(const std::vector<Tensor> &Q) const;
     /// CORA's quadMap, each member by the quadratic map of CORA (`zonoBundle.quadMapCora`).
     ZonoBundle quad_map_cora(const std::vector<Tensor> &Q) const;
+
+    /// The zonotope bundle reduced to at most the given order of generators.
     ZonoBundle reduce(int order) const;
+
+    /// The bundle with the zonotope at the index replaced.
     ZonoBundle replace(int64_t index, const Zonotope &Z) const;
+
+    /// The zonotope bundle that holds only the origin.
     static ZonoBundle origin(int64_t n);
 
     /// The member of least volume, and an upper bound of the support function along dir (a linear
     /// program's bound, summed in the oracle's own order).
     Zonotope zonotope() const;
+
+    /// The support function of the zonotope bundle in the direction dir.
     double support_function(const Tensor &dir) const;
 
+    /// The intersection of the zonotope bundle and another one.
     ZonoBundle intersect(const ZonoBundle &other) const;
+
+    /// The Cartesian product of the zonotope bundle and another one.
     ZonoBundle cart_prod(const ZonoBundle &other) const;
 
     /// CORA's enclose(this, other) of two bundles of as many members: member i encloses member i of
@@ -78,17 +98,22 @@ class ZonoBundle {
     /// The enclosure of this bundle and M * this + other (the oracle's `enclose`).
     ZonoBundle enclose(const Tensor &M, const ZonoBundle &other) const;
 
+    // Scaling -------------------------------------------------------------------------------------
+
     /// Every member scaled about its center by factor (n, 1).
     ZonoBundle enlarge(const Tensor &factor) const;
 
     /// Every member lifted: state i at position dims[i], N = dims.size().
     ZonoBundle lift(int64_t N, const std::vector<int64_t> &dims) const;
 
+    /// The empty zonotope bundle of n dimensions.
     static ZonoBundle empty(int64_t n);
 
     /// A zonotope and a box as a bundle of one member (`zonotope.zonoBundle`,
     /// `interval.zonoBundle`).
     static ZonoBundle from_zonotope(const Zonotope &Z);
+
+    /// The bundle of a single box.
     static ZonoBundle from_interval(const Interval &I);
 
     /// The constrained zonotope of the bundle (`zonoBundle.conZonotope`).
@@ -97,15 +122,20 @@ class ZonoBundle {
     /// The box the oracle proves to enclose the bundle (`zonoBundle.interval`).
     Interval interval() const;
 
+    /// Whether the zonotope bundle is bounded.
     bool is_bounded() const;
 
     /// A true `disjoint` proves the boxes around the two bundles are apart (the answer of CORA's
     /// "approx"): the result is certified, true (intersecting) unproved, false proved.
     Certified is_intersecting(const ZonoBundle &other, double tol = 0) const;
 
+    /// Whether the zonotope bundle equals another one.
     bool isequal(const ZonoBundle &other, double tol = 0) const;
 
+    /// The zonotope bundle as JSON, the wire format of the oracle.
     Json to_json() const;
+
+    /// The zonotope bundle of a JSON value of the wire format of the oracle.
     static ZonoBundle from_json(const std::string &dtype, const Json &j);
 
   private:

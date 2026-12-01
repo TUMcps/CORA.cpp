@@ -19,6 +19,7 @@ namespace cora {
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// Operators, as CORA writes them: a matrix or a number times the empty set.
 EmptySet operator*(double s, const EmptySet &E) { return E.linear_map(s); }
 
 } // namespace cora

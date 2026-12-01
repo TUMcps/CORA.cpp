@@ -50,6 +50,7 @@
 namespace cora {
 // Taylor models -----------------------------------------------------------------------------------
 
+/// A Taylor model: a polynomial in variables on a box, plus a remainder interval.
 class Taylm {
   public:
     /// The exponents of the variables of one monomial.
@@ -81,13 +82,17 @@ class Taylm {
 
     // Basic ---------------------------------------------------------------------------------------
 
+    /// The number of variables.
     int64_t num_vars() const noexcept { return vars_; }
+
+    /// The largest order of a term.
     int max_order() const noexcept { return max_order_; }
     /// The polynomial part: the coefficient of every monomial that has one.
     const std::map<Monomial, double> &coefficients() const noexcept { return terms_; }
     /// The remainder [lo, hi] that the polynomial part leaves.
     std::array<double, 2> remainder() const noexcept { return {rem_lo_, rem_hi_}; }
 
+    /// The model itself (CORA's uplus).
     Taylm uplus() const { return *this; }
 
 
@@ -121,8 +126,14 @@ class Taylm {
 
     /// The sum and the difference with a model of the same variables, and with a number.
     Taylm plus(const Taylm &S) const;
+
+    /// The model plus a number.
     Taylm plus(double s) const;
+
+    /// The difference of two models.
     Taylm minus(const Taylm &S) const;
+
+    /// The model minus a number.
     Taylm minus(double s) const;
     /// The negated model (CORA's uminus) and the model itself (CORA's uplus).
     Taylm uminus() const;
@@ -133,9 +144,13 @@ class Taylm {
     /// The product with a model of the same variables, and with a number: the terms above
     /// max_order and the remainders go to the remainder.
     Taylm times(const Taylm &S) const;
+
+    /// The model scaled by a number.
     Taylm times(double s) const;
 
   private:
+    // Private -------------------------------------------------------------------------------------
+
     Taylm(int64_t vars, int max_order) : vars_(vars), max_order_(max_order) {}
     /// The model over `before + vars_ + after` variables, its own ones in the middle.
     Taylm embedded(int64_t before, int64_t after) const;
@@ -143,10 +158,21 @@ class Taylm {
     std::array<double, 2> polynomial_bounds() const;
 };
 
+// Operators ---------------------------------------------------------------------------------------
+
+/// The sum of two Taylor models.
 Taylm operator+(const Taylm &a, const Taylm &b);
+
+/// The difference of two Taylor models.
 Taylm operator-(const Taylm &a, const Taylm &b);
+
+/// The negated Taylor model.
 Taylm operator-(const Taylm &a);
+
+/// The product of two Taylor models.
 Taylm operator*(const Taylm &a, const Taylm &b);
+
+/// The Taylor model scaled by a number.
 Taylm operator*(double s, const Taylm &a);
 
 } // namespace cora

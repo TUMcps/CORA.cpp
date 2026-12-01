@@ -54,6 +54,7 @@ namespace cora {
 class ConZonotope;
 class Polytope;
 
+/// The zonotope bundle: the intersection of several zonotopes.
 class ZonoBundle : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -61,6 +62,7 @@ class ZonoBundle : public ContSet {
     std::vector<Zonotope> Z_; ///< the zonotopes whose intersection is the set
 
   public:
+    /// The class id of ZonoBundle.
     static constexpr ClassId kClassId = ClassId::zono_bundle;
 
 
@@ -75,6 +77,8 @@ class ZonoBundle : public ContSet {
 
     /// The members (CORA's Z) and their number (CORA's parallelSets).
     const std::vector<Zonotope> &zonotopes() const noexcept { return Z_; }
+
+    /// The number of zonotopes in the bundle.
     int64_t parallel_sets() const noexcept { return int64_t(Z_.size()); }
 
 
@@ -82,6 +86,8 @@ class ZonoBundle : public ContSet {
 
     /// The bundle of a constrained zonotope or a polytope (CORA's zonoBundle(S)).
     explicit ZonoBundle(const ConZonotope &cz);
+
+    /// The zonotope bundle of a polytope: the zonotopes that intersect to it.
     explicit ZonoBundle(const Polytope &P);
 
     /// The same set as a constrained zonotope: the first member intersected exactly with the others
@@ -101,8 +107,14 @@ class ZonoBundle : public ContSet {
     /// The Cartesian product with a bundle (every pair of members), a zonotope, a box or a point
     /// (n2), member by member: exact.
     ZonoBundle cart_prod(const ZonoBundle &S) const;
+
+    /// The Cartesian product with a zonotope.
     ZonoBundle cart_prod(const Zonotope &Z) const;
+
+    /// The Cartesian product with a box.
     ZonoBundle cart_prod(const Interval &I) const;
+
+    /// The Cartesian product with a point.
     ZonoBundle cart_prod(const Tensor &p) const;
 
     /// The Cartesian product of a point p (n1) with a bundle.
@@ -113,10 +125,16 @@ class ZonoBundle : public ContSet {
     /// "approx" (as "exact" for points only); not a batch.
     bool contains(const Tensor &p, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
+
+    /// Whether the bundle contains the zonotope S, by the method.
     bool contains(const Zonotope &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
+
+    /// Whether the bundle contains the box I, by the method.
     bool contains(const Interval &I, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
+
+    /// Whether the bundle contains the zonotope bundle S, by the method.
     bool contains(const ZonoBundle &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
@@ -126,16 +144,22 @@ class ZonoBundle : public ContSet {
 
     /// A bundle that encloses this one and S, member by member (S needs as many members).
     ZonoBundle enclose(const ZonoBundle &S) const;
+
+    /// The bundle that encloses this one and a zonotope.
     ZonoBundle enclose(const Zonotope &Z) const;
 
     /// The same with the second set M this + S for a square M: M Z_i + S for a zonotope S, and
     /// M Z_i + the zonotope of the box around S for a bundle S.
     ZonoBundle enclose(const Tensor &M, const ZonoBundle &S) const;
+
+    /// The bundle that encloses this one and its image M B + Zplus.
     ZonoBundle enclose(const Tensor &M, const Zonotope &Zplus) const;
 
     /// A zonotope or a box as a bundle of one member (CORA's zonotope.zonoBundle,
     /// interval.zonoBundle); static, because a one-element list is also a list of members.
     static ZonoBundle from(const Zonotope &Z);
+
+    /// The bundle of a single box.
     static ZonoBundle from(const Interval &I);
 
     /// A random bundle, as CORA's generateRandom: dimension (default 1..10) and nr_zonotopes
@@ -147,7 +171,11 @@ class ZonoBundle : public ContSet {
     /// The intersection with a bundle, a zonotope or a box (CORA's and_): exact, the members of
     /// both.
     ZonoBundle intersect(const ZonoBundle &S) const;
+
+    /// The intersection with a zonotope.
     ZonoBundle intersect(const Zonotope &Z) const;
+
+    /// The intersection with a box.
     ZonoBundle intersect(const Interval &I) const;
 
     /// Always true: a bundle is an intersection of bounded sets.
@@ -162,10 +190,16 @@ class ZonoBundle : public ContSet {
     /// tol. Not a batch; tol is used for points and "approx" only (as CORA).
     bool is_intersecting(const ZonoBundle &S, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
+
+    /// Whether the bundle intersects the zonotope Z, by the method.
     bool is_intersecting(const Zonotope &Z, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
+
+    /// Whether the bundle intersects the box I, by the method.
     bool is_intersecting(const Interval &I, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
+
+    /// Whether the bundle intersects the point p, by the method.
     bool is_intersecting(const Tensor &p, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
@@ -187,8 +221,14 @@ class ZonoBundle : public ContSet {
     /// every member of S (k1 k2 members, Althoff and Krogh, CDC 2011, Prop. 2: an enclosure; CORA
     /// adds the box of a bundle S, docs/cora-differences.md).
     ZonoBundle plus(const Tensor &v) const;
+
+    /// The sum with a zonotope.
     ZonoBundle plus(const Zonotope &Z) const;
+
+    /// The sum with a box.
     ZonoBundle plus(const Interval &I) const;
+
+    /// The sum with a zonotope bundle.
     ZonoBundle plus(const ZonoBundle &S) const;
 
     /// An enclosure of {(x' Q_i x)_i | x in bundle}: every member's quad_map (CORA's quadMap).
@@ -214,12 +254,18 @@ class ZonoBundle : public ContSet {
     /// around the bundle: the intersections with the two halves of the box; and for every
     /// coordinate (split(zB)). Not a batch.
     std::pair<ZonoBundle, ZonoBundle> split(int64_t N) const;
+
+    /// The two bundles that halve it.
     std::vector<std::pair<ZonoBundle, ZonoBundle>> split() const;
 
     /// An enclosure of the union with a bundle, a zonotope or a box (CORA's or): the union of
     /// the constrained zonotopes (ConZonotope::unite), as a bundle. Not a batch.
     ZonoBundle unite(const ZonoBundle &S) const;
+
+    /// The union with a zonotope, enclosed by a bundle.
     ZonoBundle unite(const Zonotope &Z) const;
+
+    /// The union with a box, enclosed by a bundle.
     ZonoBundle unite(const Interval &I) const;
 
   protected:

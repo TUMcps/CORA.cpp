@@ -102,6 +102,7 @@ struct ReachProblem {
     std::optional<Tensor> y0_guess = std::nullopt; ///< the guess of the algebraic variables (p)
     double t_start = 0; ///< the start time (CORA's tStart) of a differential-algebraic system
 
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(
             field("initial_set", &ReachProblem::initial_set),
@@ -144,8 +145,8 @@ void reject_unused(const char *op, const ReachProblem<S> &p, Uses uses) {
 /// What simulate is asked (CORA's params of simulate).
 struct SimulationProblem {
     Tensor initial_state; ///< the start points as rows (..., N, n), required (CORA's x0)
-    std::optional<Tensor> input =
-        std::nullopt;   ///< a constant input per trajectory (N, m), or one vector (m) (CORA's u)
+    /// The input, if the problem has one.
+    std::optional<Tensor> input = std::nullopt;
     double t_final = 0; ///< the time horizon, positive (CORA's tFinal)
     /// The input of each step: input_signal[k] (N, m) or (m) at step k (CORA's u as a signal); a
     /// discrete-time system takes it instead of `input`.
@@ -162,12 +163,13 @@ struct SimulationProblem {
 
 /// What simulate_random is asked: trajectories from random points of sets (CORA's params).
 struct RandomSimulationProblem {
-    std::optional<Set> initial_set =
-        std::nullopt; ///< the set of the start points (CORA's R0), required
-    std::optional<Set> input_set =
-        std::nullopt;   ///< the set of the constant inputs (CORA's U); none: no input
+    /// The initial set of any class, if the problem has one.
+    std::optional<Set> initial_set = std::nullopt;
+    /// The input set of any class, if the problem has one.
+    std::optional<Set> input_set = std::nullopt;
     double t_final = 0; ///< the time horizon, positive (CORA's tFinal)
 
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("initial_set", &RandomSimulationProblem::initial_set),
                                field("input_set", &RandomSimulationProblem::input_set),

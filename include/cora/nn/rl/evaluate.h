@@ -48,6 +48,7 @@
 
 namespace cora {
 
+/// The result of the benchmark of one agent.
 struct BenchmarkResult {
     ReachSet<> reach;
     double reward = 0.0, reward_adv_naive = 0.0, reward_adv_grad = 0.0;
@@ -66,11 +67,21 @@ std::string agent_label(const Agent &agent);
 /// The rewards [agent][perturbation] of the three evaluations, and whether the reachability
 /// analysis of the first failed there (then its reward holds CORA's -1e8: report it apart).
 struct Comparison {
+    /// The labels of the agents.
     std::vector<std::string> labels;
+    /// The perturbation sizes.
     std::vector<double> perturbation;
-    std::vector<std::vector<double>> reward, reward_adv_naive, reward_adv_grad;
+    /// The reward of each agent at each perturbation.
+    std::vector<std::vector<double>> reward;
+    /// The reward against the naive adversary.
+    std::vector<std::vector<double>> reward_adv_naive;
+    /// The reward against the gradient adversary.
+    std::vector<std::vector<double>> reward_adv_grad;
+    /// Whether each run failed.
     std::vector<std::vector<bool>> failed;
 };
+
+/// Compares agents on an environment.
 Comparison compare_agents(const std::vector<const Agent *> &agents, CtrlEnvironment &env,
                           const std::vector<double> &perturbation,
                           EnvOptions::Initial initial = EnvOptions::Initial::inf);
@@ -79,10 +90,28 @@ Comparison compare_agents(const std::vector<const Agent *> &agents, CtrlEnvironm
 /// interval (CORA's tinv(.95, seeds - 1) std / sqrt(seeds)); the mean learning curves
 /// [agent][episode].
 struct Statistics {
+    /// The labels of the agents.
     std::vector<std::string> labels;
+    /// The perturbation sizes.
     std::vector<double> perturbation;
-    std::vector<std::vector<double>> mean_reward, conf_reward, mean_naive, conf_naive, mean_grad,
-        conf_grad, mean_learn_reward, conf_learn_reward, mean_learn_q0;
+    /// The mean reward of each agent.
+    std::vector<std::vector<double>> mean_reward;
+    /// The confidence interval of the reward.
+    std::vector<std::vector<double>> conf_reward;
+    /// The mean reward against the naive adversary.
+    std::vector<std::vector<double>> mean_naive;
+    /// The confidence interval against the naive adversary.
+    std::vector<std::vector<double>> conf_naive;
+    /// The mean reward against the gradient adversary.
+    std::vector<std::vector<double>> mean_grad;
+    /// The confidence interval against the gradient adversary.
+    std::vector<std::vector<double>> conf_grad;
+    /// The mean reward of the set-based learner.
+    std::vector<std::vector<double>> mean_learn_reward;
+    /// The confidence interval of the reward of the set-based learner.
+    std::vector<std::vector<double>> conf_learn_reward;
+    /// The mean initial value of the set-based learner.
+    std::vector<std::vector<double>> mean_learn_q0;
 };
 /// `agents[seed][k]` is agent k of the seed, `histories[seed][k]` its training history.
 Statistics evaluate_agents_statistically(const std::vector<std::vector<const Agent *>> &agents,

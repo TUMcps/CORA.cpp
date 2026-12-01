@@ -52,7 +52,9 @@ namespace cora {
 /// A specification that holds on a time window (CORA's specification(S, type, time)); without a
 /// time it holds on the whole horizon, with t0 = t1 at one instant.
 struct TimedSpecification {
+    /// The specification that the closed loop is checked against.
     Specification spec;
+    /// The time range of the specification, or the whole horizon.
     std::optional<std::pair<double, double>> time = std::nullopt;
 };
 
@@ -61,15 +63,26 @@ using TimedSpecifications = std::vector<TimedSpecification>;
 
 /// The options of reach: the algorithm of the plant (CORA's alg "lin") and those of the network.
 struct ClosedLoopOptions {
+    /// The options of the plant's reachability algorithm.
     alg::Linearization plant;
+    /// The options of the neural network's reachability algorithm.
     NnOptions nn;
 };
 
 /// The verdict of verify (CORA's res): a violating simulation that the reach from its start
 /// confirms is FALSIFIED.
-enum class Verdict { verified, falsified, unknown };
+enum class Verdict {
+    /// The specification holds for every reachable state.
+    verified,
+    /// A trajectory violates the specification.
+    falsified,
+    /// Neither could be shown.
+    unknown,
+};
 
+/// The verdict of the closed loop, with the evidence for it.
 struct ClosedLoopVerdict {
+    /// Whether the specification is verified, falsified or unknown.
     Verdict verdict = Verdict::unknown;
     int pieces_reached = 0;  ///< the pieces of the split initial set that were reached
     int pieces_verified = 0; ///< the leaves of the split that verified
@@ -90,15 +103,22 @@ struct VerifySplit {
     /// Where a piece is cut: CORA's rule (largest radius times network sensitivity) or the
     /// dimension whose radius is largest relative to that of the initial set (CORA.cpp only: it
     /// shrinks every dimension, which a constraint on the velocities of Docking needs).
-    enum class Rule { sensitivity, widest };
+    enum class Rule {
+        /// Split by the input of largest sensitivity.
+        sensitivity,
+        /// Split by the widest input.
+        widest,
+    };
     int depth = 0;       ///< splitR0; 0 and 1 reach the whole set only
     int max_threads = 8; ///< the pieces run on at most this many threads
+    /// The rule that picks the input to split.
     Rule rule = Rule::sensitivity;
 };
 
 
 // The system --------------------------------------------------------------------------------------
 
+/// A plant controlled by a neural network that is sampled every dt.
 class NeurNetContrSys {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -118,11 +138,22 @@ class NeurNetContrSys {
 
     // Basic ---------------------------------------------------------------------------------------
 
+    /// The number n of states of the plant.
     int64_t dim() const { return plant_.dim(); }
+
+    /// The number of control inputs, the outputs of the network.
     int64_t num_controls() const { return nn_.output_dim(); }
+
+    /// The number of external inputs, the plant inputs the network does not set.
     int64_t num_external_inputs() const { return plant_.input_dim() - nn_.output_dim(); }
+
+    /// The sampling time dt of the controller.
     double dt() const { return dt_; }
+
+    /// The plant, a nonlinear system.
     const NonlinearSys &plant() const { return plant_; }
+
+    /// The neural network controller.
     const NeuralNetwork &network() const { return nn_; }
     /// The extended system (x, u_nn) with the external inputs (CORA's obj.sys).
     const NonlinearSys &closed_loop() const { return closed_loop_; }
@@ -173,13 +204,19 @@ class NeurNetContrSys {
                              double t_final, const ClosedLoopOptions &options,
                              const TimedSpecifications &specs, int64_t points, Rng &rng,
                              const VerifySplit &split = {}) const;
+
+    /// Verifies a specification of the closed loop from a zonotope of initial states.
     ClosedLoopVerdict verify(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
                              const ClosedLoopOptions &options, const TimedSpecifications &specs,
                              int64_t points, Rng &rng, const VerifySplit &split = {}) const;
+
+    /// Verifies a specification of the closed loop from a polynomial zonotope of initial states.
     ClosedLoopVerdict verify(const PolyZonotope &X0, const std::optional<Zonotope> &U,
                              double t_final, const ClosedLoopOptions &options,
                              const TimedSpecification &spec, int64_t points, Rng &rng,
                              const VerifySplit &split = {}) const;
+
+    /// Verifies a specification of the closed loop, with its own options.
     ClosedLoopVerdict verify(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
                              const ClosedLoopOptions &options, const TimedSpecification &spec,
                              int64_t points, Rng &rng, const VerifySplit &split = {}) const;

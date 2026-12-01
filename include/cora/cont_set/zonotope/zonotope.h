@@ -57,6 +57,8 @@ class ConZonotope;
 class Ellipsoid;
 class ZonoBundle;
 class PolyZonotope;
+
+/// The set {c + G b | |b|_inf <= 1} of a center and generators, batched, or a set of matrices.
 class Zonotope : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -66,6 +68,7 @@ class Zonotope : public ContSet {
     int64_t elem_rank_ = 1; ///< the element dims: 1 a vector zonotope, 2 a matrix zonotope
 
   public:
+    /// The class id of Zonotope.
     static constexpr ClassId kClassId = ClassId::zonotope;
 
     /// The most generators whose corners a containment test enumerates one by one.
@@ -73,14 +76,25 @@ class Zonotope : public ContSet {
 
     /// The matrices E, F, A, C of an observer, for the gain "wang-FRad" of intersect_strip.
     struct StripObserver {
-        Tensor E, F, A, C;
+        /// The matrix E of the observer.
+        Tensor E;
+        /// The matrix F of the observer.
+        Tensor F;
+        /// The matrix A of the observer.
+        Tensor A;
+        /// The matrix C of the observer.
+        Tensor C;
     };
 
     /// The lists of tensor_multiplication, as CORA's options.list: perm (P, 3) the ordered triples
     /// of generators, comb (C, 3) the unordered ones (only its row count C is read: the number of
     /// generators of the result), map (P) the column in [0, C) that triple p adds to.
     struct TensorLists {
-        std::vector<std::vector<int64_t>> perm, comb;
+        /// The ordered triples of generators, one row each.
+        std::vector<std::vector<int64_t>> perm;
+        /// The unordered triples of generators; only the row count is read.
+        std::vector<std::vector<int64_t>> comb;
+        /// The column of the unordered list that each ordered triple adds to.
         std::vector<int64_t> map;
     };
 
@@ -100,13 +114,21 @@ class Zonotope : public ContSet {
 
     /// The center c (batch..., elem...) and the generators G (batch..., h, elem...).
     const Tensor &center() const noexcept { return c_; }
+
+    /// The generators G (batch..., h, elem...), one per row.
     const Tensor &generators() const noexcept { return G_; }
 
     /// The rank of the elements (1 for vectors, 2 for matrices), their shape, the batch shape and
     /// the number h of generators.
     int64_t elem_rank() const noexcept { return elem_rank_; }
+
+    /// The shape of one element: (n) for vectors, (r, c) for matrices.
     Shape elem_shape() const;
+
+    /// The shape of the batch of sets, () for one set.
     Shape batch_shape() const;
+
+    /// The number h of generators.
     int64_t nr_generators() const { return G_.size(static_cast<int>(-1 - elem_rank_)); }
 
 
@@ -114,11 +136,23 @@ class Zonotope : public ContSet {
 
     /// The zonotope of another set class, as the member of that class (CORA's zonotope(S)).
     explicit Zonotope(const Interval &I);
+
+    /// The zonotope that holds a capsule.
     explicit Zonotope(const Capsule &C);
+
+    /// The zonotope of a constrained zonotope, by the method (CORA's zonotope(cZ)).
     explicit Zonotope(const ConZonotope &cz, const std::string &method = "nullSpace");
+
+    /// The zonotope that holds or lies in an ellipsoid, by the method.
     explicit Zonotope(const Ellipsoid &E, const std::string &method = "outer:box");
+
+    /// The zonotope that holds or lies in a polytope, by the method.
     explicit Zonotope(const Polytope &P, const std::string &method = "outer");
+
+    /// The zonotope of least volume that a zonotope bundle is contained in.
     explicit Zonotope(const ZonoBundle &bundle);
+
+    /// The zonotope that holds a polynomial zonotope.
     explicit Zonotope(const PolyZonotope &poly);
 
     /// The same set in halfspace form (CORA's polytope): the facets [C; -C] x <= [d; d'] of the
@@ -138,6 +172,9 @@ class Zonotope : public ContSet {
     /// The point where the ray from `start` (a point of the zonotope; default: the center) in
     /// direction dir (n) leaves the zonotope, a point (n). Not a batch.
     Tensor boundary_point(const Tensor &dir) const;
+
+    /// The point where the ray from the given start point (inside the zonotope) in direction dir
+    /// leaves it.
     Tensor boundary_point(const Tensor &dir, const Tensor &start) const;
 
     /// The box around the zonotope as a zonotope: the same center, one axis generator per
@@ -147,7 +184,11 @@ class Zonotope : public ContSet {
     /// The Cartesian product with a zonotope, a box or a point (n2): centers stack,
     /// generators go on the block diagonal.
     Zonotope cart_prod(const Zonotope &Z2) const;
+
+    /// The Cartesian product with a box, as a zonotope.
     Zonotope cart_prod(const Interval &I) const;
+
+    /// The Cartesian product with a point, as a zonotope.
     Zonotope cart_prod(const Tensor &p) const;
 
     /// The Cartesian product of a point p (n1) with a zonotope.
@@ -167,14 +208,22 @@ class Zonotope : public ContSet {
     /// point (..., a 0-d mask for one point). Not a batch.
     Mask contains(const Tensor &p, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
+
+    /// Whether the zonotope contains the zonotope S, by the method.
     bool contains(const Zonotope &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
+
+    /// Whether the zonotope contains the box I, by the method.
     bool contains(const Interval &I, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
     /// A zonotope that encloses the convex hull of the zonotope and a zonotope, a box or a point.
     Zonotope convex_hull(const Zonotope &Z2) const;
+
+    /// The convex hull with a box, as a zonotope.
     Zonotope convex_hull(const Interval &I) const;
+
+    /// The convex hull with a point, as a zonotope.
     Zonotope convex_hull(const Tensor &p) const;
 
     /// The corners c + G s for every sign vector s in {-1, 1}^m, as rows (..., 2^m, n): they
@@ -213,6 +262,8 @@ class Zonotope : public ContSet {
     /// A zonotope that contains the points (N, n): method "maiga" (default) or "stursberg"; with a
     /// frame U (n, n) (orthogonal) the box around the points in that frame.
     static Zonotope enclose_points(const Tensor &points, const std::string &method = "maiga");
+
+    /// The zonotope that encloses the points (..., N, n), given the directions U.
     static Zonotope enclose_points(const Tensor &points, const Tensor &U);
 
     /// The Minkowski sum in which the first min(m, m2, k) generators are added pairwise (the
@@ -247,14 +298,20 @@ class Zonotope : public ContSet {
     /// error if they do not meet, as the empty set is not a class yet). Otherwise "averaging"
     /// weights the generators of both; "conZonotope" (CORA's default) needs ConZonotope.
     Zonotope intersect(const Zonotope &Z2, const std::string &method = "conZonotope") const;
+
+    /// The intersection with a box, by the method.
     Zonotope intersect(const Interval &I, const std::string &method = "conZonotope") const;
 
     /// A zonotope that encloses the intersection with the strips |C x - y| <= phi (C (k, n), phi
     /// and y (k)): center c + L (y - C c), generators [(I - L C) G, L diag(phi)] for a gain L.
     Zonotope intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                              const std::string &method = "normGen") const;
+
+    /// The intersection with the strip around y (CORA's intersectStrip), for the observer matrices.
     Zonotope intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                              const Tensor &lambda) const;
+
+    /// The same with the matrices of a StripObserver.
     Zonotope intersect_strip(const Tensor &C, const Tensor &phi, const Tensor &y,
                              const StripObserver &aux) const;
 
@@ -265,6 +322,8 @@ class Zonotope : public ContSet {
     /// zero), and with the second form also a basis (n, r) of their span (the identity if full).
     /// Not a batch. tol default: the repository tolerance (docs/architecture.md).
     bool is_full_dim(Tol tol = std::nullopt) const;
+
+    /// Whether the zonotope lies in a lower-dimensional subspace, and a basis of the span if so.
     std::pair<bool, Tensor> is_full_dim_subspace(Tol tol = std::nullopt) const;
 
     /// Whether the zonotope and a zonotope, a box or points (..., n) (a mask, one flag per point)
@@ -272,8 +331,12 @@ class Zonotope : public ContSet {
     /// decides by a linear program, "approx" tests the boxes around the sets. Not a batch.
     bool is_intersecting(const Zonotope &S, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
+
+    /// Whether the zonotope intersects the box I, by the method.
     bool is_intersecting(const Interval &I, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
+
+    /// Whether the zonotope intersects each point p, by the method.
     Mask is_intersecting(const Tensor &p, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
@@ -281,7 +344,11 @@ class Zonotope : public ContSet {
     /// within_tol) and so do the generators after compact "all", up to order and sign. Not a batch.
     /// tol default: the repository tolerance.
     bool isequal(const Zonotope &S, Tol tol = std::nullopt) const;
+
+    /// Whether the zonotope equals the box I.
     bool isequal(const Interval &I, Tol tol = std::nullopt) const;
+
+    /// Whether the zonotope equals the point p.
     bool isequal(const Tensor &p, Tol tol = std::nullopt) const;
 
     /// The zonotope in N dimensions whose state dims[i] is state i (a permutation: new dimensions
@@ -314,8 +381,14 @@ class Zonotope : public ContSet {
     /// method "approx" (default), "inner", "exact" (two dimensions, or aligned generators),
     /// "outer", "outer:coarse"; an empty result is an error (no empty set yet). Not a batch.
     using ContSet::mink_diff;
+
+    /// The Minkowski difference with a zonotope, by the method.
     Zonotope mink_diff(const Zonotope &subtrahend, const std::string &method = "approx") const;
+
+    /// The Minkowski difference with a box, by the method.
     Zonotope mink_diff(const Interval &subtrahend, const std::string &method = "approx") const;
+
+    /// The Minkowski difference with a point, by the method.
     Zonotope mink_diff(const Tensor &p, const std::string &method = "approx") const;
 
     /// The distance from the center to the boundary () (the largest ball about the center in
@@ -389,6 +462,8 @@ class Zonotope : public ContSet {
     /// (CORA's split(Z, N)), and the list for every coordinate (split(Z)). The pieces enclose Z.
     /// CORA indexes the nonzero generators of the box, so a flat coordinate shifts or breaks it.
     std::pair<Zonotope, Zonotope> split(int64_t N) const;
+
+    /// The two zonotopes that halve it along the generator of largest length.
     std::vector<std::pair<Zonotope, Zonotope>> split() const;
 
     /// The two halves along generator N (0-based) of the zonotope reduced to at most max_order
@@ -442,16 +517,24 @@ class Zonotope : public ContSet {
     /// The vertices c +- sum_j sign(s_i' g_j) g_j for the directions s_i, the rows of S_rows
     /// (k, n), as rows (..., 2k, n); a subset of the zonotope. Not a batch without S_rows.
     Tensor underapproximate() const;
+
+    /// A zonotope inside this one, as the rows of S select generators.
     Tensor underapproximate(const Tensor &S_rows) const;
 
     /// A zonotope that contains the union with the sets Zs (CORA's or): method "linprog"
     /// (default), "iterative" or "parallelotope". Not a batch.
     Zonotope unite(const std::vector<Zonotope> &Zs, const std::string &method = "linprog",
                    std::optional<int> order = std::nullopt) const;
+
+    /// The union with a zonotope, enclosed by a zonotope, by the method.
     Zonotope unite(const Zonotope &Z2, const std::string &method = "linprog",
                    std::optional<int> order = std::nullopt) const;
+
+    /// The union with a box, enclosed by a zonotope, by the method.
     Zonotope unite(const Interval &I, const std::string &method = "linprog",
                    std::optional<int> order = std::nullopt) const;
+
+    /// The union with a point, enclosed by a zonotope, by the method.
     Zonotope unite(const Tensor &p, const std::string &method = "linprog",
                    std::optional<int> order = std::nullopt) const;
 
@@ -500,20 +583,38 @@ class Zonotope : public ContSet {
     Set enclose_impl(const ContSet &S2) const override;
 
   private:
+    // Private -------------------------------------------------------------------------------------
+
     // the zonotope of the given element rank, and the operators that keep it
     Zonotope(Tensor c, Tensor G, int64_t elem_rank);
     friend Zonotope operator*(double s, const Zonotope &Z);
     friend Zonotope operator-(const Zonotope &Z);
 };
 
-// Operators: M * Z and matmul(M, Z) map (M @ Z), matmul(Z, M) is Z @ M; see the file docstring.
+// Operators ---------------------------------------------------------------------------------------
+
+// M * Z and matmul(M, Z) map (M @ Z), matmul(Z, M) is Z @ M; see the file docstring.
 inline Zonotope matmul(const Tensor &M, const Zonotope &Z) { return Z.linear_map(M); }
+
+/// The matrix product Z @ M, as matmul_right.
 inline Zonotope matmul(const Zonotope &Z, const Tensor &M) { return Z.matmul_right(M); }
+
+/// The product A * B of two matrix zonotopes.
 Zonotope operator*(const Zonotope &A, const Zonotope &B);
+
+/// The matrix product A @ B of two matrix zonotopes.
 inline Zonotope matmul(const Zonotope &A, const Zonotope &B) { return A.matmul(B); }
+
+/// The product A * M of a matrix zonotope and a matrix.
 Zonotope operator*(const Zonotope &A, const Tensor &M);
+
+/// The zonotope Z scaled by the number s.
 Zonotope operator*(double s, const Zonotope &Z);
+
+/// The zonotope Z scaled by the number s, from the right.
 Zonotope operator*(const Zonotope &Z, double s);
+
+/// The sum of a box and a zonotope, as a zonotope.
 Zonotope operator+(const Interval &I, const Zonotope &Z);
 /// -Z as CORA's uminus: centre and generators negated, like ContSet::uminus.
 Zonotope operator-(const Zonotope &Z);

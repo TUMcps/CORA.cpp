@@ -65,33 +65,72 @@ namespace cora {
 /// CORA's learnHistory: per episode the mean losses of its updates (center and size of the actor
 /// and the critic), the return, and the value of the first action; the time of the training.
 struct RlHistory {
-    std::vector<double> actor_center, actor_vol, critic_center, critic_vol, reward, q0;
+    /// The centers of the actor loss over the episodes.
+    std::vector<double> actor_center;
+    /// The volumes of the actor loss over the episodes.
+    std::vector<double> actor_vol;
+    /// The centers of the critic loss over the episodes.
+    std::vector<double> critic_center;
+    /// The volumes of the critic loss over the episodes.
+    std::vector<double> critic_vol;
+    /// The reward over the episodes.
+    std::vector<double> reward;
+    /// The initial value q0 over the episodes.
+    std::vector<double> q0;
     double train_time = 0.0; ///< seconds
+    /// Whether the training stopped early.
     bool stopped_early = false;
 };
 
 /// The losses of one update as scalars on the device (no transfer to the host); the actor's are 0
 /// where it was not updated (TD3's policy delay).
 struct UpdateResult {
-    torch::Tensor critic_center, critic_vol, actor_center, actor_vol;
+    /// The center of the critic loss.
+    torch::Tensor critic_center;
+    /// The volume of the critic loss.
+    torch::Tensor critic_vol;
+    /// The center of the actor loss.
+    torch::Tensor actor_center;
+    /// The volume of the actor loss.
+    torch::Tensor actor_vol;
+    /// Whether the actor was updated in this step.
     bool actor_updated = false;
 };
 
 
 // The agent ---------------------------------------------------------------------------------------
 
+/// The agent: an actor, its critics and a replay buffer, trained by DDPG or TD3.
 class Agent {
   public:
+    /// Deletes an agent through a pointer to the base.
     virtual ~Agent();
+
+    /// An agent cannot be copied.
     Agent(const Agent &) = delete;
+
+    /// An agent cannot be assigned.
     Agent &operator=(const Agent &) = delete;
 
+    /// The options of the agent.
     const AgentOptions &options() const { return options_; }
+
+    /// The actor of the agent.
     Actor &actor() { return *actor_; }
+
+    /// The actor of the agent, read only.
     const Actor &actor() const { return *actor_; }
+
+    /// The critic with an index.
     Critic &critic(std::size_t i = 0) { return *critics_.at(i); }
+
+    /// The critic with an index, read only.
     const Critic &critic(std::size_t i = 0) const { return *critics_.at(i); }
+
+    /// The number of critics.
     std::size_t num_critics() const { return critics_.size(); }
+
+    /// The replay buffer of the agent.
     ReplayBuffer &buffer() { return *buffer_; }
     /// The dtype and device of the networks and the buffer.
     const torch::TensorOptions &tensor_options() const { return tensor_options_; }
@@ -154,18 +193,28 @@ class Agent {
 
 // DDPG and TD3 ------------------------------------------------------------------------------------
 
+/// The DDPG agent: one critic and noise added to the action.
 class DdpgAgent : public Agent {
   public:
+    /// The DDPG agent of an actor and a critic network.
     DdpgAgent(const NeuralNetwork &actor, const NeuralNetwork &critic,
               const DdpgOptions &options = {});
+
+    /// The target values of a batch, with one critic.
     torch::Tensor target_values(const Batch &batch) override;
 };
 
+/// The TD3 agent: two critics, delayed updates and noise on the target.
 class Td3Agent : public Agent {
   public:
+    /// The TD3 agent of an actor and two critic networks.
     Td3Agent(const NeuralNetwork &actor, const NeuralNetwork &critic1, const NeuralNetwork &critic2,
              const Td3Options &options = {});
+
+    /// The target values of a batch, as the smaller of the two critics.
     torch::Tensor target_values(const Batch &batch) override;
+
+    /// The options of TD3.
     const Td3Options &td3_options() const { return td3_; }
 
   protected:

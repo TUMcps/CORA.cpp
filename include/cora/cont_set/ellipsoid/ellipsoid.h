@@ -53,6 +53,8 @@ class Rng;
 class Polytope;
 class Capsule;
 class PolyZonotope;
+
+/// The ellipsoid {x | (x - q)' Q^-1 (x - q) <= 1} of a center q and a shape matrix Q.
 class Ellipsoid : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -62,12 +64,16 @@ class Ellipsoid : public ContSet {
     double tol_; ///< the tolerance of the object (CORA's TOL) for the symmetry and rank decisions
 
   public:
+    /// The class id of Ellipsoid.
     static constexpr ClassId kClassId = ClassId::ellipsoid;
 
     /// The matrices V and bar_V of the measurement model of the method of Liu (2016) for
     /// intersect_strip: V the covariance of the measurement noise (m, m), bar_V its scaling (m, m).
     struct StripMeasurement {
-        Tensor V, bar_V;
+        /// The factor V of the shape matrix, Q = V V'.
+        Tensor V;
+        /// The factor bar V of the shape matrix, for the bounds of a sum.
+        Tensor bar_V;
     };
 
     /// The ellipsoid and the level sigma_sq that intersect_strip returns.
@@ -76,12 +82,15 @@ class Ellipsoid : public ContSet {
 
     // Construction --------------------------------------------------------------------------------
 
+    /// The ellipsoid that holds a polynomial zonotope.
     explicit Ellipsoid(const PolyZonotope &poly);
 
     /// The ellipsoid of the center q (..., n) and the shape matrix Q (..., n, n), the center first
     /// as in every set (the center 0 without q). tol (CORA's TOL) bounds the asymmetry of Q and
     /// its negative eigenvalues, and later the rank decisions; default: the repository tolerance.
     explicit Ellipsoid(const Tensor &Q, Tol tol = std::nullopt);
+
+    /// The ellipsoid of the center q and the shape matrix Q, with tolerance tol.
     Ellipsoid(Tensor q, Tensor Q, Tol tol = std::nullopt);
 
     /// The ellipsoid that holds a box (CORA's interval.ellipsoid, method "outer"), radii widened to
@@ -97,7 +106,11 @@ class Ellipsoid : public ContSet {
 
     /// The stored shape matrix Q, center q and tolerance (CORA's properties Q, q and TOL).
     const Tensor &Q() const noexcept { return Q_; }
+
+    /// The center q (batch..., n).
     const Tensor &q() const noexcept { return q_; }
+
+    /// The tolerance of the shape matrix.
     double tol() const noexcept { return tol_; }
 
     /// Whether the ellipsoid is empty (CORA's representsa_(E, 'emptySet')).
@@ -108,6 +121,8 @@ class Ellipsoid : public ContSet {
 
     /// The ellipsoid of a polytope or a capsule, as the member of that class (CORA's ellipsoid(S)).
     explicit Ellipsoid(const Polytope &P, const std::string &method = "outer");
+
+    /// The ellipsoid that holds or lies in a capsule, by the method.
     explicit Ellipsoid(const Capsule &C, const std::string &method = "exact");
 
     /// A parallelotope that holds the ellipsoid ("outer:box") or lies in it ("inner:box"); the norm
@@ -125,6 +140,8 @@ class Ellipsoid : public ContSet {
     /// The Cartesian product with an ellipsoid or a point (..., n2) (CORA's cartProd_), method
     /// "outer": exact for a point, else the ellipsoid of the product of the two bounding boxes.
     Ellipsoid cart_prod(const Ellipsoid &S, const std::string &method = "outer") const;
+
+    /// The Cartesian product with a point, by the method.
     Ellipsoid cart_prod(const Tensor &p, const std::string &method = "outer") const;
 
     /// The Cartesian product of a point p (..., n1) with an ellipsoid.
@@ -136,10 +153,16 @@ class Ellipsoid : public ContSet {
     /// a batch.
     Mask contains(const Tensor &p, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
+
+    /// Whether the ellipsoid contains the zonotope S, by the method.
     bool contains(const Zonotope &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
+
+    /// Whether the ellipsoid contains the box S, by the method.
     bool contains(const Interval &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
+
+    /// Whether the ellipsoid contains the ellipsoid S, by the method.
     bool contains(const Ellipsoid &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
@@ -162,6 +185,8 @@ class Ellipsoid : public ContSet {
     /// A set that encloses this ellipsoid and E2 (CORA's enclose): needs an SDP, so
     /// Error::not_supported after the dimensions are checked. With (M, Eplus) it is E2 = M Eplus.
     Ellipsoid enclose(const Ellipsoid &E2) const;
+
+    /// The ellipsoid that encloses this one and its image M E + Eplus.
     Ellipsoid enclose(const Tensor &M, const Ellipsoid &Eplus) const;
 
     /// An ellipsoid that contains the points (p, n), one per row (CORA's enclosePoints): method
@@ -220,11 +245,17 @@ class Ellipsoid : public ContSet {
     /// ellipsoid (CORA's isIntersecting_): exact when one is a point; else the distance of two
     /// ellipsoids needs a solver, Error::not_supported. Not a batch.
     Mask is_intersecting(const Tensor &p, Tol tol = std::nullopt) const;
+
+    /// Whether the ellipsoid intersects each point p, by the method.
     Mask is_intersecting(const Tensor &p, const std::string &method, Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "is_intersecting");
         return is_intersecting(p, tol);
     }
+
+    /// Whether the ellipsoid intersects the ellipsoid S.
     bool is_intersecting(const Ellipsoid &S, Tol tol = std::nullopt) const;
+
+    /// Whether the ellipsoid intersects the ellipsoid S, by the method.
     bool is_intersecting(const Ellipsoid &S, const std::string &method,
                          Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "is_intersecting");
@@ -249,7 +280,11 @@ class Ellipsoid : public ContSet {
     /// ellipsoid only the cases without directions of the equal-area partition, else
     /// Error::not_supported.
     using ContSet::mink_diff;
+
+    /// The ellipsoid shifted by -v, as the Minkowski difference with a point.
     Ellipsoid mink_diff(const Tensor &v) const;
+
+    /// The Minkowski difference with an ellipsoid S2.
     Ellipsoid mink_diff(const Ellipsoid &S2) const;
 
     /// The ellipsoid that is the origin of R^n, n >= 1 (CORA's ellipsoid.origin): Q = 0, q = 0.
@@ -259,6 +294,8 @@ class Ellipsoid : public ContSet {
     /// of Halder (2018) when both are full-dimensional, exact for points and 1D. Other modes:
     /// not_supported.
     Ellipsoid plus(const Tensor &v) const;
+
+    /// The sum with an ellipsoid S, by the method.
     Ellipsoid plus(const Ellipsoid &S, const std::string &method = "outer:halder") const;
 
     using ContSet::rand_point;
@@ -275,6 +312,8 @@ class Ellipsoid : public ContSet {
     /// empty operand gives the other; a point inside the other ellipsoid is absorbed; else the
     /// smallest enclosing ellipsoid needs an SDP, Error::not_supported.
     Ellipsoid unite(const Ellipsoid &S, const std::string &method = "outer") const;
+
+    /// The union with a point, enclosed by an ellipsoid, by the method.
     Ellipsoid unite(const Tensor &p, const std::string &method = "outer") const;
 
     /// The volume (...): that of the unit ball times sqrt(det Q); 0 for the empty ellipsoid.
@@ -306,6 +345,8 @@ class Ellipsoid : public ContSet {
     Set enclose_impl(const ContSet &S2) const override;
 
   private:
+    // Private -------------------------------------------------------------------------------------
+
     Tensor rand_point_impl(int64_t N, Rng &rng, const std::string &type) const;
 };
 

@@ -44,6 +44,7 @@ namespace cora {
 /// The continuous dynamics of a location.
 using Flow = std::variant<LinearSys, LinParamSys, NonlinearSys>;
 
+/// A location of a hybrid automaton: an invariant, the transitions that leave it and a flow.
 class Location {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -73,10 +74,19 @@ class Location {
 
     // Basic ---------------------------------------------------------------------------------------
 
+    /// The name of the location.
     const std::string &name() const noexcept { return name_; }
+
+    /// The invariant of the location.
     const Region &invariant() const noexcept { return invariant_; }
+
+    /// The transitions that leave the location.
     const std::vector<Transition> &transitions() const noexcept { return transitions_; }
+
+    /// The flow of the location.
     const Flow &flow() const noexcept { return flow_; }
+
+    /// The constant offset c of the flow.
     const Tensor &c() const noexcept { return c_; }
 
     /// The number of states.

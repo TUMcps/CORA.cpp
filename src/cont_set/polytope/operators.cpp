@@ -24,6 +24,7 @@ namespace cora {
 // Last update:   25-November-2026
 // Reviewed:      ---
 
+/// Operators, as CORA writes them: M * P maps, P + S sums, P - v shifts.
 Polytope operator-(const Polytope &P, const Tensor &v) { return P.minus(v); }
 
 

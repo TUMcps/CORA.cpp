@@ -57,6 +57,8 @@ class Fullspace;
 
 class Capsule;
 class PolyZonotope;
+
+/// The polytope {x | A x <= b, Ae x = be} in halfspace form, or conv(V) in vertex form.
 class Polytope : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -68,11 +70,19 @@ class Polytope : public ContSet {
     Tensor V_;  ///< the vertices (..., p, n), one per row; undefined for a halfspace polytope
 
   public:
+    /// The class id of Polytope.
     static constexpr ClassId kClassId = ClassId::polytope;
 
     /// The halfspace form of a polytope, computed from the vertices if need be.
     struct Constraints {
-        Tensor A, b, Ae, be;
+        /// The inequality matrix A (m, n).
+        Tensor A;
+        /// The inequality offset b (m).
+        Tensor b;
+        /// The equality matrix Ae (k, n).
+        Tensor Ae;
+        /// The equality offset be (k).
+        Tensor be;
     };
 
     /// The linear programs over the set in the box lb <= x <= ub, prepared on the host for many
@@ -80,6 +90,7 @@ class Polytope : public ContSet {
     /// A single polytope in halfspace form (not a batch); lb and ub have n entries each.
     class LinearPrograms {
       public:
+        /// The linear programs of the polytope with the lower and upper bounds lb and ub.
         LinearPrograms(const Polytope &P, std::vector<double> lb, std::vector<double> ub);
 
         /// Whether no point of the set lies in the box (a feasibility program; never without
@@ -92,9 +103,13 @@ class Polytope : public ContSet {
 
         /// The largest value of f'x and a point that takes it; none if there is no point.
         struct Maximum {
+            /// The optimal value.
             double value;
+            /// The optimal point.
             std::vector<double> x;
         };
+
+        /// The maximum of f' x over the polytope, or nothing if it is empty or unbounded.
         std::optional<Maximum> maximum(const std::vector<double> &f) const;
 
         /// The least and the largest value of every coordinate (2 n programs that share phase 1)
@@ -116,6 +131,7 @@ class Polytope : public ContSet {
 
     // Construction --------------------------------------------------------------------------------
 
+    /// The polytope that holds a polynomial zonotope.
     explicit Polytope(const PolyZonotope &poly);
 
     /// The convex hull of the vertices V (..., p, n), one per row; none (p = 0) is the empty
@@ -127,6 +143,8 @@ class Polytope : public ContSet {
     /// Ae (..., k, n), be (..., k). A row with the offset +Inf holds everywhere and is dropped
     /// (not in a batch); an offset -Inf (or an equality offset +-Inf) makes the set empty.
     Polytope(const Tensor &A, Tensor b);
+
+    /// The polytope A x <= b, Ae x = be of the given matrices and offsets.
     Polytope(Tensor A, Tensor b, Tensor Ae, Tensor be);
 
     /// A box as a polytope: the rows x <= sup and -x <= -inf of the bounded sides (CORA's
@@ -136,6 +154,8 @@ class Polytope : public ContSet {
     /// The empty set or the whole space as a polytope (CORA's emptySet/polytope.m and
     /// fullspace/polytope.m): the same as empty(n) and inf(n).
     explicit Polytope(const EmptySet &E);
+
+    /// The polytope of the whole space.
     explicit Polytope(const Fullspace &F);
 
     /// {x | Ae x = be} without inequalities (Ae (..., k, n), be (..., k)), e.g. the factor
@@ -148,12 +168,20 @@ class Polytope : public ContSet {
 
     /// Whether the halfspace form (A, b, Ae, be) or the vertex form V is held.
     bool is_h_rep() const noexcept { return A_.defined(); }
+
+    /// Whether the polytope is stored by its vertices.
     bool is_v_rep() const noexcept { return V_.defined(); }
 
     /// The halfspace form; Error::special_error if only the vertices are held (use constraints).
     const Tensor &A() const;
+
+    /// The inequality offset b (m).
     const Tensor &b() const;
+
+    /// The equality matrix Ae.
     const Tensor &Ae() const;
+
+    /// The equality offset be.
     const Tensor &be() const;
 
 
@@ -161,8 +189,14 @@ class Polytope : public ContSet {
 
     /// The polytope of another set class, as the member of that class (CORA's polytope(S)).
     explicit Polytope(const Zonotope &Z);
+
+    /// The polytope of a constrained zonotope.
     explicit Polytope(const ConZonotope &cz);
+
+    /// The polytope of a zonotope bundle.
     explicit Polytope(const ZonoBundle &bundle);
+
+    /// The polytope of a capsule, by the method.
     explicit Polytope(const Capsule &C, const std::string &method = "exact");
 
     /// The constrained zonotope of the set (CORA's conZonotope, after Scott et al.):
@@ -195,7 +229,11 @@ class Polytope : public ContSet {
     /// block diagonal, or all pairs of vertices if both are in vertex form. R^n times a point is
     /// not R^(n+n2): the point's equalities are rows. A mixed pair converts the vertex form.
     Polytope cart_prod(const Polytope &P2) const;
+
+    /// The Cartesian product with a box.
     Polytope cart_prod(const Interval &I) const;
+
+    /// The Cartesian product with a point.
     Polytope cart_prod(const Tensor &p) const;
 
     /// The Cartesian product of a point p (n1) with a polytope.
@@ -204,6 +242,8 @@ class Polytope : public ContSet {
     /// The center: "chebyshev" (default), the center of the largest ball, or "avg", the mean of
     /// the extreme vertices, a point (n). R^n gives the origin, the empty set NaN. Not a batch.
     using ContSet::center;
+
+    /// The center of the polytope, by the method.
     Tensor center(const std::string &method) const;
 
     /// The set without redundancy (CORA's compact_), with the tolerance tol for "is zero" and "is
@@ -224,18 +264,26 @@ class Polytope : public ContSet {
     /// "exact" (default), "exact:venum" or "exact:polymax", up to tol. Not a batch.
     bool contains(const Tensor &p, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
+
+    /// Whether the polytope contains the set S, by the method.
     bool contains(const ContSet &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
 
     /// The convex hull with a polytope, a box or a point (n) (CORA's convHull_), as a vertex
     /// polytope of the extreme vertices. The hull with R^n is R^n. Not a batch.
     Polytope convex_hull(const Polytope &P2) const;
+
+    /// The convex hull with a box.
     Polytope convex_hull(const Interval &I) const;
+
+    /// The convex hull with a point.
     Polytope convex_hull(const Tensor &p) const;
 
     /// The Euclidean distance to a polytope, or of each point (..., n) to the set, shape (...):
     /// Inf for the empty set, 0 for a set that meets (CORA's distance). Not a batch.
     double distance(const Polytope &S) const;
+
+    /// The distance of each point from the polytope.
     Tensor distance(const Tensor &points) const;
 
     /// The empty set of n dimensions (CORA's polytope.empty): flagged in empty_mask(), with the
@@ -267,13 +315,18 @@ class Polytope : public ContSet {
     /// [0_k, A, b/2] <= b/2 (right); equalities stay equalities (CORALean splits them in two).
     Polytope half_scaled_left(int64_t k) const;
 
+    /// The polytope scaled by one half from the right, with k extra dimensions.
     Polytope half_scaled_right(int64_t k) const;
 
     /// The Hausdorff distance to a polytope, a box or the points (N, n) (CORA's hausdorffDist):
     /// the largest distance of a vertex of one set to the other, by quadratic programs. Not a
     /// batch.
     double hausdorff_distance(const Polytope &P2) const;
+
+    /// The Hausdorff distance to a box.
     double hausdorff_distance(const Interval &I) const;
+
+    /// The Hausdorff distance to the points.
     double hausdorff_distance(const Tensor &points) const;
 
     /// R^n (CORA's polytope.Inf): no constraints. CORA also stores the 2^n vertices at infinity
@@ -284,12 +337,18 @@ class Polytope : public ContSet {
     /// stack, exactly, as halfspaces; a point gives itself if it is contained, else the empty set.
     /// R^n is neutral. A polytope in vertex form is converted by constraints (not a batch).
     Polytope intersect(const Polytope &S) const;
+
+    /// The intersection with a box.
     Polytope intersect(const Interval &I) const;
+
+    /// The intersection with a point, as a polytope.
     Polytope intersect(const Tensor &p, Tol tol = std::nullopt) const;
 
     /// Whether the set has a nonempty interior, and a basis (n, k) of the affine subspace that
     /// holds it (the identity if full-dimensional); CORA's isFullDim with two outputs. Not a batch.
     bool is_full_dim(Tol tol = std::nullopt) const;
+
+    /// Whether the polytope lies in a lower-dimensional subspace, and a basis of the span if so.
     std::pair<bool, Tensor> is_full_dim_subspace(Tol tol = std::nullopt) const;
 
     /// Whether the set meets a polytope, a box, a zonotope, a constrained zonotope, a bundle or
@@ -297,14 +356,24 @@ class Polytope : public ContSet {
     /// "approx" (support functions along the rows; not for a polytope). Not a batch.
     bool is_intersecting(const Polytope &S, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
+
+    /// Whether the polytope intersects the box I, by the method.
     bool is_intersecting(const Interval &I, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
+
+    /// Whether the polytope intersects the zonotope Z, by the method.
     bool is_intersecting(const Zonotope &Z, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
+
+    /// Whether the polytope intersects the constrained zonotope S, by the method.
     bool is_intersecting(const ConZonotope &S, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
+
+    /// Whether the polytope intersects the zonotope bundle S, by the method.
     bool is_intersecting(const ZonoBundle &S, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
+
+    /// Whether the polytope intersects the point p, by the method.
     bool is_intersecting(const Tensor &p, const std::string &method = "exact",
                          Tol tol = std::nullopt) const;
 
@@ -312,7 +381,11 @@ class Polytope : public ContSet {
     /// rows, by the vertices or by containment both ways. tol default: the repository's. Not a
     /// batch.
     bool isequal(const Polytope &S, Tol tol = std::nullopt) const;
+
+    /// Whether the polytope equals the set S.
     bool isequal(const ContSet &S, Tol tol = std::nullopt) const;
+
+    /// Whether the polytope equals the point p.
     bool isequal(const Tensor &p, Tol tol = std::nullopt) const;
 
     /// Whether this set is contained in S (CORA's le, P <= S): S contains the set, up to tol.
@@ -335,10 +408,14 @@ class Polytope : public ContSet {
     /// ContSet::mink_diff) of a set with a support function: method "exact" (default;
     /// the offsets of the rows lowered by the support function of S) or "exact:vertices".
     using ContSet::mink_diff;
+
+    /// The Minkowski difference with a point p.
     Polytope mink_diff(const Tensor &p) const;
 
     /// The set shifted by -v (CORA's minus with a vector).
     using ContSet::minus;
+
+    /// The polytope shifted by -v.
     Polytope minus(const Tensor &v) const;
 
     /// The same set with the rows scaled (CORA's normalizeConstraints): type "b" (default; the
@@ -355,13 +432,18 @@ class Polytope : public ContSet {
     /// row, the offsets kept. In halfspace form; a vertex form is converted (not a batch).
     Polytope pad_left(int64_t k) const;
 
+    /// The polytope padded with k zero dimensions on the right.
     Polytope pad_right(int64_t k) const;
 
     /// The Minkowski sum with a polytope, a box or a vector v (..., n) (CORA's plus): exact; R^n
     /// absorbs, the empty set annihilates, the sum of two halfspace sets is the projection of their
     /// block product, of two vertex sets all pairs of vertices.
     Polytope plus(const Polytope &S) const;
+
+    /// The sum with a box, as a polytope.
     Polytope plus(const Interval &I) const;
+
+    /// The polytope shifted by the point v.
     Polytope plus(const Tensor &v) const;
 
     /// The set without the other coordinates (the dimensions `dims`, 0-based, in that order):
@@ -369,17 +451,22 @@ class Polytope : public ContSet {
     /// halfspaces.
     Polytope project(const std::vector<int64_t> &dims) const;
 
+    /// The polytope in N dimensions with its coordinates at the positions dims.
     Polytope project_high_dim(int64_t N, const std::vector<int64_t> &dims) const;
 
     /// N random points (n, N) of the set (CORA's randPoint_): "standard" (default; a random convex
     /// combination of extreme points), "extreme" or "uniform:hitAndRun" (full-dimensional sets);
     /// the other uniform walks are Error::not_supported. Not a batch.
     using ContSet::rand_point;
+
+    /// N random points of the polytope as rows, of the given type.
     Tensor rand_point(int64_t N, Rng &rng, const std::string &type) const;
 
     /// An enclosure by 2 * order * n random supporting halfspaces (CORA's reduce with 'rand'),
     /// directions drawn with rng. Not a batch.
     using ContSet::reduce;
+
+    /// The polytope with fewer constraints than order times n, by the method.
     Polytope reduce(int order, const std::string &method, Rng *rng = nullptr) const;
 
     /// One halfspace that encloses (type "outer", default) or lies inside ("inner") the set over
@@ -419,7 +506,11 @@ class Polytope : public ContSet {
 
     /// The convex hull of the union (CORA's or is convHull_): convex_hull.
     Polytope unite(const Polytope &S) const;
+
+    /// The union with a box, as a polytope.
     Polytope unite(const Interval &I) const;
+
+    /// The union with a point, as a polytope.
     Polytope unite(const Tensor &p) const;
 
     /// The vertices (..., p, n), one per row; Error::special_error if only the halfspaces are held.
@@ -456,6 +547,8 @@ class Polytope : public ContSet {
     Set enclose_impl(const ContSet &S2) const override;
 
   private:
+    // Private -------------------------------------------------------------------------------------
+
     /// The parts of a polytope that is built by an operation (in either or both forms).
     struct Parts {
         Tensor A, b, Ae, be, V;
@@ -464,6 +557,8 @@ class Polytope : public ContSet {
 
     explicit Polytope(Parts parts);
 };
+
+// Operators ---------------------------------------------------------------------------------------
 
 // Operators, as CORA writes them: M * P maps, P + S sums, P - v shifts.
 Polytope operator-(const Polytope &P, const Tensor &v);

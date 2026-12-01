@@ -42,10 +42,13 @@ namespace cora {
 
 /// A bound of an interval and whether it belongs to it.
 struct StlEndpoint {
+    /// The end of the interval.
     double value;
+    /// Whether the end is closed.
     bool closed;
 };
 
+/// A time interval of open or closed ends.
 class StlInterval {
   public:
     // Construction --------------------------------------------------------------------------------
@@ -74,8 +77,14 @@ class StlInterval {
 
     /// The lower bound (0 for the empty interval, as CORALean); the upper one may be infinite.
     double lower() const noexcept { return lower_; }
+
+    /// The upper end of the interval.
     double upper() const noexcept { return upper_; }
+
+    /// Whether the lower end is closed.
     bool left_closed() const noexcept { return lc_; }
+
+    /// Whether the upper end is closed.
     bool right_closed() const noexcept { return rc_; }
 
     /// Always 1.
@@ -149,7 +158,10 @@ class StlInterval {
     /// other types are Error::not_supported.
     bool representsa(const std::string &type, Tol tol = std::nullopt) const;
 
+    /// Whether two intervals are equal.
     bool operator==(const StlInterval &other) const { return isequal(other); }
+
+    /// Whether two intervals differ.
     bool operator!=(const StlInterval &other) const { return !isequal(other); }
 
     /// "[0, 2)", or the empty set sign.
@@ -160,6 +172,7 @@ class StlInterval {
     bool lc_ = false, rc_ = false, empty_ = true;
 };
 
+/// Prints an interval.
 std::ostream &operator<<(std::ostream &os, const StlInterval &I);
 
 } // namespace cora

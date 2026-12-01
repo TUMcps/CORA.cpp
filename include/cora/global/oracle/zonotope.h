@@ -35,13 +35,17 @@
 
 namespace cora::lean {
 
+/// A zonotope of exact values plus an error box, computed by CORALean.
 class Zonotope {
   public:
     /// An exact zonotope (empty error box) in the current dtype, of CORA's center column (n, 1) and
     /// generator columns (n, m), or of a cora::Zonotope (batch first, one generator per row).
     Zonotope(const cora::Tensor &c, const cora::Tensor &G);
+
+    /// The zonotope of a zonotope of CORA.cpp.
     Zonotope(const cora::Zonotope &Z);
 
+    /// The zonotope of a center c, generators G and an error box E.
     Zonotope(Tensor c, Tensor G, Interval E);
 
     /// The exact part: c and G with an empty error box.
@@ -49,7 +53,11 @@ class Zonotope {
 
     /// The center (n, 1), the generators (n, h), exact, and the error box (n, 1) alone.
     const Tensor &center() const noexcept { return c_; }
+
+    /// The generators.
     const Tensor &generators() const noexcept { return G_; }
+
+    /// The error box.
     const Interval &error() const noexcept { return E_; }
 
     /// nominal() + error(): a lean zonotope with an empty error box enclosing this one.
@@ -63,10 +71,14 @@ class Zonotope {
 
     /// M * Z for a matrix or an interval matrix.
     Zonotope linear_map(const Tensor &M) const;
+
+    /// The image of the zonotope under a matrix M.
     Zonotope linear_map(const Interval &M) const;
 
     /// The Minkowski sum with a zonotope or with a box.
     Zonotope plus(const Zonotope &Z2) const;
+
+    /// The Minkowski sum of the zonotope and another set.
     Zonotope plus(const Interval &I) const;
 
     /// CORA's linComb with a zonotope Z2 that shares the generator factors of this one.
@@ -84,10 +96,19 @@ class Zonotope {
 
     // Set operations ---------------------------------------------------------------------------
 
+    /// The absolute value of the zonotope.
     Zonotope abs() const;
+
+    /// The intersection of the zonotope and another one.
     Zonotope intersect(const Zonotope &Z2) const;
+
+    /// The convex hull of the zonotope and another one.
     Zonotope convex_hull(const Zonotope &Z2) const;
+
+    /// The zonotope that encloses this one and another one.
     Zonotope enclose(const Zonotope &Z2) const;
+
+    /// The Cartesian product of the zonotope and another one.
     Zonotope cart_prod(const Zonotope &Z2) const;
 
     /// The zonotope without zero generators ("zeros").
@@ -108,6 +129,8 @@ class Zonotope {
     /// CORA's quadMap of one zonotope (Zonotope.quadMapTri): 1 + N + N(N+1)/2 generators per
     /// output.
     Zonotope quad_map_tri(const std::vector<Tensor> &Q) const;
+
+    /// The image under the cubic map with the tensors T.
     Zonotope cub_map(const std::vector<std::vector<Tensor>> &T) const;
 
     /// The oriented box around the zonotopes along `direction` (nothing for the zero direction).
@@ -121,25 +144,39 @@ class Zonotope {
     /// The indices of the zonotopes that no other one is certified to contain.
     static std::vector<int64_t> filter_out(const std::vector<Zonotope> &Zs);
 
+    /// The zonotope that holds only the origin.
     static Zonotope origin(int64_t n);
 
 
     // Selection and reshaping ------------------------------------------------------------------
 
+    /// The projection of the zonotope onto the dimensions dims.
     Zonotope project(const std::vector<int64_t> &dims) const;
+
+    /// The zonotope lifted to N dimensions, its coordinates at the positions dims.
     Zonotope lift(int64_t N, const std::vector<int64_t> &dims) const;
+
+    /// The zonotope in N dimensions with its coordinates at the positions dims.
     Zonotope project_high_dim(int64_t N, const std::vector<int64_t> &dims) const;
     /// The rotation by `angle` in the plane of axes i and j, with p Newton steps.
     Zonotope rotate(int p, int i, int j, double angle) const;
 
     /// The two halves along generator `gen`, along the first or along the longest generator.
     std::pair<Zonotope, Zonotope> split(int64_t gen) const;
+
+    /// The two zonotopes that split the first generator.
     std::pair<Zonotope, Zonotope> split_first_gen() const;
+
+    /// The two zonotopes that split the longest generator.
     std::pair<Zonotope, Zonotope> split_longest_gen() const;
 
     /// The zonotope scaled about its center by a number or a column, and shifted by -v.
     Zonotope enlarge(double factor) const;
+
+    /// The zonotope scaled about its center by the factor.
     Zonotope enlarge(const Tensor &factor) const;
+
+    /// The difference of the zonotope and another one.
     Zonotope minus(const Tensor &v) const;
 
     /// The projection onto the hyperplane {x | c'x = d} for a unit normal c.
@@ -148,6 +185,8 @@ class Zonotope {
     /// The box that holds the point where the ray from `start` (default: the center) along `dir`
     /// leaves the zonotope; nothing if no facet bounds the ray.
     std::optional<Interval> boundary_point(const Tensor &dir) const;
+
+    /// The point where the ray from start in direction dir leaves the zonotope, if it does.
     std::optional<Interval> boundary_point(const Tensor &dir, const Tensor &start) const;
 
     /// The Minkowski difference of aligned generators with equal counts (method "aligned"): the
@@ -162,11 +201,17 @@ class Zonotope {
     /// each row adds to, 0-based) and C, the number of combinations. M is the third-order tensor:
     /// n blocks, each n matrices (n, n).
     struct TensorLists {
+        /// The ordered triples of generators.
         std::vector<std::vector<int64_t>> perm;
+        /// The column of the unordered list that each ordered triple adds to.
         std::vector<int64_t> map;
+        /// The number of generators of the result.
         int64_t C;
     };
+    /// A three-dimensional array of tensors.
     using Tensor3 = std::vector<std::vector<Tensor>>;
+
+    /// The product of the zonotope with a third-order tensor, for the lists of generators.
     Zonotope tensor_multiplication(const Tensor3 &M, const TensorLists &list) const;
 
     /// The same for the tensor zonotope {M_c + sum_i b_i M_i}.
@@ -177,15 +222,27 @@ class Zonotope {
     /// The vertices c +- sum_j sign(s_i' g_j) g_j per direction s_i: nothing for the one that
     /// rounds, as the oracle certifies only a vertex it can contain.
     struct VertexPair {
-        std::optional<Tensor> plus, minus;
+        /// The vertex of the larger corner.
+        std::optional<Tensor> plus;
+        /// The vertex of the smaller corner.
+        std::optional<Tensor> minus;
     };
+
+    /// The underapproximation by the zonotope with the rows S.
     std::vector<VertexPair> underapproximate(const std::vector<Tensor> &S) const;
 
     // Predicates (exact answers) ---------------------------------------------------------------
 
+    /// Whether the zonotope satisfies the constraints C x <= d.
     bool constr_sat(const Tensor &C, const Tensor &d) const;
+
+    /// Whether the zonotope is bounded.
     bool is_bounded(double tol = 0) const;
+
+    /// Whether the zonotope has a nonempty interior.
     bool is_full_dim(double tol = 0) const;
+
+    /// Whether the zonotope equals another one.
     bool isequal(const Zonotope &Z2, double tol = 0) const;
 
     /// type "point" or "origin".
@@ -193,10 +250,15 @@ class Zonotope {
 
     // Certified predicates: contains proves the containment, is_intersecting the disjointness ---
 
+    /// Whether the zonotope contains another zonotope, with a certificate.
     Certified contains(const Zonotope &Z2, double tol = 0) const;
+
+    /// Whether the zonotope intersects another set.
     Certified is_intersecting(const Zonotope &Z2, double tol = 0) const;
     /// CORA's isIntersecting_(Z, S, 'approx', tol): false (certain) if the boxes are apart.
     bool is_intersecting_approx(const Zonotope &Z2, double tol) const;
+
+    /// Whether the zonotope intersects the box I, by the box test.
     bool is_intersecting_approx(const Interval &I, double tol) const;
 
 
@@ -206,7 +268,11 @@ class Zonotope {
     /// (type "upper"); the radius of a ball about the center, the length of every generator (k
     /// Newton steps); an upper bound on the least facet offset (nothing if there is none).
     double norm(int type = 2, const std::string &mode = "ub") const;
+
+    /// The support function of the zonotope in the direction dir.
     double support_function(const Tensor &dir, const std::string &type = "upper") const;
+
+    /// The radius of the zonotope.
     double radius(int k = 20) const;
     /// CORA's radius, from the column sums of |G| (`zonotope.radiusCora`; send a nonzero error
     /// box).
@@ -216,7 +282,11 @@ class Zonotope {
     /// center is ignored): the norm for n independent generators up to the rounding of quotients;
     /// infinite only where p is certified outside the span of the generators.
     double zonotope_norm(const Tensor &p) const;
+
+    /// The smallest norm of the zonotope, if it has one.
     std::optional<double> minnorm(int p = 20) const;
+
+    /// The lengths of the generators.
     Tensor generator_length(int k = 20) const;
 
     /// The center as the oracle returns it (`zonotope.center`); center() is the stored one.
@@ -225,6 +295,8 @@ class Zonotope {
     /// The principal directions (n x n), nothing if there are none; the filter lengths default to
     /// CORA's n + 5 and n + 3.
     std::optional<Tensor> dominant_directions() const;
+
+    /// The dominant directions of the generators, for two filter lengths, if there are any.
     std::optional<Tensor> dominant_directions(int filter_length1, int filter_length2) const;
 
     /// The corners (up to 2^20) as columns of V, and a box E for the rounding errors.
@@ -236,7 +308,10 @@ class Zonotope {
     /// The nominal part as a cora::Zonotope and the error as a cora::Interval (double, exact).
     std::pair<cora::Zonotope, cora::Interval> gather() const;
 
+    /// The zonotope as JSON, the wire format of the oracle.
     Json to_json() const;
+
+    /// The zonotope of a JSON value of the wire format of the oracle.
     static Zonotope from_json(const std::string &dtype, const Json &j);
 
   private:
