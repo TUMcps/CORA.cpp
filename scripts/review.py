@@ -18,7 +18,7 @@ See also: scripts/ci/layout.py, CONTRIBUTING.md
 
 Authors:       Claude Opus 5.5
 Written:       30-November-2026
-Last update:   ---
+Last update:   01-December-2026
 Reviewed:      ---
 """
 import datetime
@@ -69,12 +69,16 @@ def main(argv):
         return 1
     done = 0
     # one file at a time: open it, show what changed since its review, ask
-    for f in cands:
-        rel = f.relative_to(ROOT).as_posix()
+    for item in cands:
+        f, rel = item.f, item.rel
         text = f.read_text(encoding="utf-8")
-        open_file(f, block_state(text.split("\n"), prefix_of(rel))[0])
-        print(rel)
-        dates = updated_since_review(text.split("\n"), prefix_of(rel))
+        lines = text.split("\n")
+        open_file(f, block_state(lines, prefix_of(rel), item.lo, item.hi)[0])
+        print(item.label())
+        # a function of basic.cpp is shown alone, as the part to review
+        if item.name:
+            print("\n".join(lines[item.lo:item.hi]))
+        dates = updated_since_review(lines, prefix_of(rel), item.lo, item.hi)
         if dates:
             review_diff(rel, *dates)
         ans = ask()
@@ -82,15 +86,15 @@ def main(argv):
             break
         # minor: accepted as it is, so it is stamped, but worth an issue
         if ans in ("g", "m"):
-            new = add_review(text, prefix_of(rel), f"{today()} ({name})")
-            assert valid(new, prefix_of(rel)), rel
+            new = add_review(text, prefix_of(rel), f"{today()} ({name})", item.lo, item.hi)
+            assert valid(new, prefix_of(rel), item.lo, item.hi), rel
             write_like(f, new)
             done += 1
             if "--commit" in a:
                 subprocess.run(["git", "add", rel], cwd=ROOT, check=False)
                 subprocess.run(["git", "commit", "-q", "-m", f"Review {rel}"], cwd=ROOT, check=False)
         if ans in ("w", "m"):
-            print(issue_link("Review (minor)" if ans == "m" else "Review", rel))
+            print(issue_link("Review (minor)" if ans == "m" else "Review", item.label()))
     print(f"reviewed this run: {done} files")
     return status()
 
@@ -103,13 +107,10 @@ def value_of(a, flag):
 
 
 def prefix_of(rel):
-    """The comment sign and blank before an author block line of the file, '' for Python (inside
-    its docstring), or None for a file without an author block."""
-    lang = layout.language(rel)
-    if lang:
-        return "// " if lang == "cpp" else ""
-    sign = layout.other_sign(rel)
-    return sign + " " if sign else None
+    """The comment sign and blank before an author block line of the file, or None for a file
+    without an author block."""
+    style = layout.style_of(rel)
+    return None if style is None else ("# " if style == "doc" else style + " ")
 
 
 def kind_of(rel):
@@ -117,13 +118,15 @@ def kind_of(rel):
     return {"cpp": "cpp", "py": "python"}.get(layout.language(rel), "other")
 
 
-def block_state(lines, prefix):
+def block_state(lines, prefix, lo=0, hi=None):
     """(index of the `Reviewed:` line, number of review entries) of the author block, or None. The
-    block is the one at the top of the file: `Last update:` right above `Reviewed:`."""
+    block is the first in lines[lo:hi] (the top of the file, or one function of a basic.cpp):
+    `Last update:` right above `Reviewed:`."""
     head, upd = prefix + "Reviewed:", prefix + "Last update:"
     cont = re.compile(re.escape(prefix) + " " * layout.FIELD_COLUMN + r"\d")
-    for i, line in enumerate(lines[:200]):
-        if i and line.startswith(head) and lines[i - 1].startswith(upd):
+    for i in range(max(lo, 1), min(len(lines), hi if hi is not None else lo + 200)):
+        line = lines[i]
+        if line.startswith(head) and lines[i - 1].startswith(upd):
             if line[len(prefix):].split(":", 1)[1].strip() == "---":
                 return i, 0
             n = 1
@@ -140,10 +143,11 @@ def entries(lines, prefix, i, n):
                       for k in range(1, n)]
 
 
-def add_review(text, prefix, entry):
-    """The text with `entry` recorded: in place of `---`, else on a line below the last entry."""
+def add_review(text, prefix, entry, lo=0, hi=None):
+    """The text with `entry` recorded: in place of `---`, else on a line below the last entry. Only
+    the block in lines[lo:hi] is stamped."""
     lines = text.split("\n")
-    st = block_state(lines, prefix)
+    st = block_state(lines, prefix, lo, hi)
     if st is None:
         raise ValueError("no author block")
     i, n = st
@@ -154,10 +158,10 @@ def add_review(text, prefix, entry):
     return "\n".join(lines)
 
 
-def valid(text, prefix):
+def valid(text, prefix, lo=0, hi=None):
     """Whether the block's entries are `---` or DD-Month-YYYY (Name) of humans (layout.py's rule)."""
     lines = text.split("\n")
-    st = block_state(lines, prefix)
+    st = block_state(lines, prefix, lo, hi)
     if st is None:
         return False
     if st[1] == 0:
@@ -175,21 +179,21 @@ def to_date(text):
     return datetime.date(*t) if t else None
 
 
-def review_dates(lines, prefix):
+def review_dates(lines, prefix, lo=0, hi=None):
     """The dates of the block's review entries, oldest first ([] when unreviewed)."""
-    st = block_state(lines, prefix)
+    st = block_state(lines, prefix, lo, hi)
     if not st or st[1] == 0:
         return []
     return [to_date(e.split(" (")[0]) for e in entries(lines, prefix, *st)]
 
 
-def updated_since_review(lines, prefix):
+def updated_since_review(lines, prefix, lo=0, hi=None):
     """(date of the last review, date of `Last update:`) if the update is later, else None; an
     update on the review's own day is indistinguishable and passes."""
-    st = block_state(lines, prefix)
+    st = block_state(lines, prefix, lo, hi)
     if not st or st[1] == 0:
         return None
-    rev = review_dates(lines, prefix)[-1]
+    rev = review_dates(lines, prefix, lo, hi)[-1]
     upd = to_date(lines[st[0] - 1][len(prefix):].split(":", 1)[1])
     return (rev, upd) if rev and upd and upd > rev else None
 
@@ -219,8 +223,28 @@ def is_main_type(rel):
     return p.parts[0] in ("src", "include") and p.stem == p.parent.name
 
 
+class Item:
+    """One thing to review: a file, or one function of a basic.cpp or operators.cpp (the lines
+    [lo, hi) of the file, its banner first), which has its own author block and review stamp."""
+
+    def __init__(self, f, rel, lo=0, hi=None, name=None):
+        self.f, self.rel, self.lo, self.hi, self.name = f, rel, lo, hi, name
+
+    def label(self):
+        return self.rel + (f" ({self.name})" if self.name else "")
+
+
+def items_of(f, lines):
+    """The review items of a file: itself, or each function of a basic.cpp and operators.cpp."""
+    rel = f.relative_to(ROOT).as_posix()
+    if layout.is_per_function_file(rel):
+        return [Item(f, rel, head, stop, layout.BANNER.match(lines[head]).group(1))
+                for head, _, stop in layout.function_sections(lines)]
+    return [Item(f, rel)]
+
+
 def units(any_, frag, kind, updated, main=False):
-    """The files still to review (every one with `any_`, only those updated since their review with
+    """The items still to review (every one with `any_`, only those updated since their review with
     `updated`, only main types with `main`), filtered by a path fragment and a kind."""
     out = []
     for f in tracked():
@@ -229,11 +253,12 @@ def units(any_, frag, kind, updated, main=False):
                 or (main and not is_main_type(rel)):
             continue
         lines = f.read_text(encoding="utf-8").split("\n")
-        st = block_state(lines, prefix_of(rel))
-        if st is None:
-            continue
-        if updated_since_review(lines, prefix_of(rel)) if updated else (any_ or st[1] == 0):
-            out.append(f)
+        for item in items_of(f, lines):
+            st = block_state(lines, prefix_of(rel), item.lo, item.hi)
+            if st is None:
+                continue
+            if updated_since_review(lines, prefix_of(rel), item.lo, item.hi) if updated else (any_ or st[1] == 0):
+                out.append(item)
     return out
 
 
@@ -272,17 +297,19 @@ def status():
         if not f.exists():
             continue
         lines = f.read_text(encoding="utf-8").split("\n")
-        st = block_state(lines, prefix_of(rel))
-        if st is None:
-            continue
-        # per top folder, the main types and the reviews updated or done today
-        top = rel.split("/")[0] if "/" in rel else "(root)"
-        rev, tot = per.get(top, (0, 0))
-        per[top] = (rev + (st[1] > 0), tot + 1)
-        mtot += is_main_type(rel)
-        mrev += is_main_type(rel) and st[1] > 0
-        updated += updated_since_review(lines, prefix_of(rel)) is not None
-        today_ += now in review_dates(lines, prefix_of(rel))
+        # a file is one item, a function of a basic.cpp or operators.cpp is one too
+        for item in items_of(f, lines):
+            st = block_state(lines, prefix_of(rel), item.lo, item.hi)
+            if st is None:
+                continue
+            # per top folder, the main types and the reviews updated or done today
+            top = rel.split("/")[0] if "/" in rel else "(root)"
+            rev, tot = per.get(top, (0, 0))
+            per[top] = (rev + (st[1] > 0), tot + 1)
+            mtot += is_main_type(rel)
+            mrev += is_main_type(rel) and st[1] > 0
+            updated += updated_since_review(lines, prefix_of(rel), item.lo, item.hi) is not None
+            today_ += now in review_dates(lines, prefix_of(rel), item.lo, item.hi)
     # the totals, the goal and one row per folder
     rev = sum(r for r, _ in per.values())
     tot = sum(t for _, t in per.values())
@@ -296,7 +323,7 @@ def status():
         return f"{100 * a / max(1, b):5.1f} %"
     # the table: overall, main types, the goal, the updates, today, then per folder
     print("-" * 52)
-    print(f"Files with an author block (read in {time.perf_counter() - t0:.1f} s)")
+    print(f"Files and functions with an author block (read in {time.perf_counter() - t0:.1f} s)")
     row("Reviewed", rev, tot, pct(rev, tot))
     row("Main types", mrev, mtot, pct(mrev, mtot))
     row(f"Goal {GOAL:.0%}", rev, goal, f"{goal - rev} to go" if goal > rev else "reached")
@@ -327,12 +354,12 @@ def today():
 
 
 def self_test():
-    """Stamp copies of a C++, a Python and a shell block, and check them with layout.py."""
+    """Stamp copies of a C++, a Python and a shell file, and the two functions of a basic.cpp, and check them with layout.py."""
     block = ["Authors:       Claude Opus 5.5", "Written:       16-August-2026",
              "Last update:   04-September-2026", "Reviewed:      ---"]
-    cases = {"t.cpp": "\n".join(["// t - a test"] + ["// " + x for x in block]) + "\nint x;\n",
-             "t.py": '"""t - a test\n\n' + "\n".join(block) + '\n"""\nx = 1\n',
-             "t.sh": "#!/bin/bash\n" + "\n".join(["# t - a test"] + ["# " + x for x in block]) + "\n"}
+    cases = {"t.cpp": "\n".join(["// t - a test", ""] + ["// " + x for x in block]) + "\nint x;\n",
+             "t.py": '"""t - a test\n"""\n\n' + "\n".join("# " + x for x in block) + '\n\nx = 1\n',
+             "t.sh": "#!/bin/bash\n" + "\n".join(["# t - a test", ""] + ["# " + x for x in block]) + "\n"}
     with tempfile.TemporaryDirectory() as d:
         for name, base in cases.items():
             p = prefix_of(name)
@@ -350,10 +377,19 @@ def self_test():
             assert updated_since_review(t2.split("\n"), p) is None, name
             # the layout check of the library accepts the stamped block
             if name != "t.sh":
-                body, _ = layout.read_doc(t2.split("\n"), layout.language(name))
-                assert any(x.startswith("Reviewed:      02-September-2026") for x in body), name
+                found = layout.read_header(t2.split("\n"), layout.style_of(name))
+                assert any(x.startswith("Reviewed:      02-September-2026") for b in found for x in b.texts), name
+    # the functions of a basic.cpp are reviewed one by one: a stamp lands in its own block only
+    fn = lambda n: [layout.banner(n)] + ["// " + x for x in block] + ["", "int f();", "", ""]  # noqa: E731
+    text = "\n".join(["// MAIN"] + fn("a") + fn("b"))
+    lines = text.split("\n")
+    first, second = [(1, 6), (7, 12)]
+    stamped = add_review(text, "// ", "02-September-2026 (Tobias Ladner)", *second)
+    new = stamped.split("\n")
+    assert block_state(new, "// ", *first)[1] == 0 and block_state(new, "// ", *second)[1] == 1, "functions"
+    assert block_state(lines, "// ", *second)[1] == 0, "functions"
     # the main types are the class files of src/ and include/, no test or script
-    sel = {u.relative_to(ROOT).as_posix() for u in units(True, None, None, False, main=True)}
+    sel = {u.rel for u in units(True, None, None, False, main=True)}
     assert {"src/cont_set/zonotope/zonotope.cpp", "include/cora/cont_set/zonotope/zonotope.h"} <= sel, sel
     assert not any(x.split("/")[0] not in ("src", "include") for x in sel), sel
     print("review.py self-test: ok")

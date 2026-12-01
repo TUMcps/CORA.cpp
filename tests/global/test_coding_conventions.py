@@ -13,7 +13,7 @@ Exit code: 0 if all conventions hold, else 1, with the files and what is wrong.
 
 Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
 Written:       02-November-2026
-Last update:   06-November-2026
+Last update:   01-December-2026
 Reviewed:      ---
 """
 import ast
@@ -123,13 +123,9 @@ def files(pattern):
 
 
 def header_comment(lines):
-    """The leading block of // comment lines."""
-    block = []
-    for line in lines:
-        if not line.startswith("//"):
-            break
-        block.append(line)
-    return block
+    """The comment lines of the header: the docstring, the author block and the CORA block."""
+    blocks = layout.read_header(lines, "//")
+    return [line for line in lines[:blocks[-1].end] if line.startswith("//")] if blocks else []
 
 
 def is_operation_file(r):
@@ -228,6 +224,79 @@ def check_operation_docstring(path, lines, issues):
                       "'// CORA.cpp only: <reason>'")
 
 
+# Folders of the classes (CORA's @class folders): a file named as its folder is the class's main file.
+CLASS_ROOTS = OPERATION_ROOTS + ("src/hybrid_dynamics/",)
+
+# The very small functions of basic.cpp and operators.cpp: a few statements, no loop (layout.py checks each one).
+FUNCTION_START = re.compile(r"([~\w:]*operator\s*[^\s\w(]+|[~\w:]+)\s*\(")
+
+
+def definitions(lines):
+    """[(name, head, first line, last line, code lines)] of the definitions below the MAIN marker: a
+    definition starts at a line without indentation and ends where its braces close."""
+    at = layout.marker_lines(lines, "cpp")
+    if not at["MAIN"] or not at["END"]:
+        return []
+    code = code_only("\n".join(lines)).split("\n")
+    found, depth, current = [], 0, None
+    for i in range(at["MAIN"][0] + 1, at["END"][0]):
+        text = code[i]
+        if not text.strip() or (depth == 0 and current is None and re.match(r"^(namespace\b.*\{|\} *//? *namespace)", text)):
+            continue
+        if current is None:
+            if text.startswith((" ", "\t", "}")):
+                continue
+            current = [None, [], i, i]
+        current[1].append(text)
+        depth += text.count("{") - text.count("}")
+        current[3] = i
+        if depth == 0 and (text.rstrip().endswith(("}", ";", "{}")) or "{" in text):
+            head = " ".join(current[1])
+            m = FUNCTION_START.search(head)
+            if m:
+                found.append((m.group(1), head, current[2], current[3], current[1]))
+            current = None
+    return found
+
+
+def check_one_purpose(path, lines, issues):
+    """One purpose per file (#379): the main file of a class holds its constructors, operators.cpp the
+    operators, conversions.cpp the conversions that only forward, basic.cpp the small functions; an
+    operator is defined in operators.cpp, nowhere else."""
+    r = rel(path)
+    parts = r.split("/")
+    if not r.endswith(".cpp") or not r.startswith(CLASS_ROOTS) or "/private/" in r:
+        return
+    base = os.path.splitext(parts[-1])[0]
+    # the class main file: only constructors (and named constructors, declared static)
+    cls = parts[-2]
+    if base == cls and len(parts) == 4:
+        header = "include/cora/" + "/".join(parts[1:-1]) + "/" + base + ".h"
+        header_text = open(os.path.join(ROOT, header), encoding="utf-8").read() if os.path.exists(os.path.join(ROOT, header)) else ""
+        for name, head, first, _, _ in definitions(lines):
+            names = name.split("::")
+            constructor = len(names) >= 2 and names[-1].lstrip("~") == names[-2]
+            named = len(names) == 2 and re.match(rf"^{names[0]}\s+{re.escape(name)}\b", head) \
+                and re.search(rf"\bstatic\b[^;{{]*\b{names[1]}\s*\(", header_text)
+            if not (constructor or named or names[-1] == "operator="):
+                issues.append(f"line {first + 1}: {name} in the main file of the class; the main file holds only "
+                              "the constructors: a small function goes into basic.cpp, an operator into "
+                              "operators.cpp, a conversion that only forwards into conversions.cpp, any other "
+                              "function into its own file named as the function")
+    # an operator lives in operators.cpp
+    if base != "operators":
+        for name, _, first, _, _ in definitions(lines):
+            if "operator" in name and name.split("::")[-1] != "operator=":
+                issues.append(f"line {first + 1}: {name.split('::')[-1]} belongs into operators.cpp of the class")
+    # conversions.cpp only forwards: a statement or two, no loop
+    if base == "conversions":
+        for name, _, first, _, code in definitions(lines):
+            body = "\n".join(code)
+            if re.search(r"\b(for|while|if)\b", body) or body.count(";") > 2:
+                issues.append(f"line {first + 1}: {name} does more than forward to the other representation: "
+                              "it gets its own file, named as the function")
+
+
 def check_auxiliary_names(lines, issues):
     """The anonymous namespace of a library file is its auxiliary code: functions named aux_...,
     defined above MAIN (the markers themselves are checked by layout.py)."""
@@ -260,7 +329,7 @@ def check_auxiliary_names(lines, issues):
 def check_sections(path, lines, issues):
     """A file of 120 lines or more is split by section lines ('// Title ------...'): one more
     than it has hundreds of lines."""
-    if len(lines) < 120:
+    if len(lines) < 120 or layout.is_per_function_file(rel(path)):  # a banner per function is the section line
         return
     sections = sum(1 for line in lines if SECTION.match(line))
     needed = 1 + len(lines) // 100
@@ -461,6 +530,7 @@ def check_source(path):
     check_operation_docstring(path, lines, issues)
     check_auxiliary_names(lines, issues)
     check_sections(path, lines, issues)
+    check_one_purpose(path, lines, issues)
     check_line_length(path, lines, issues)
     check_file_name(path, issues)
     waiving("naming", check_naming, path, lines, code_lines, issues)

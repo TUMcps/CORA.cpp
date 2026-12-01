@@ -11,7 +11,7 @@ See also: tests/global/test_coding_conventions.py, tests/global/test_layout.py, 
 
 Authors:       Claude Sonnet 5.5
 Written:       06-November-2026
-Last update:   ---
+Last update:   01-December-2026
 Reviewed:      ---
 """
 import ast
@@ -74,31 +74,79 @@ def parse_date(text):
     return (year, MONTHS.index(m.group(2)) + 1, day) if 1 <= day <= 31 else None
 
 
+def style_of(path):
+    """The comment style of a file's header: '//' (C++, .def), 'doc' (Python: a docstring, then
+    # blocks), '#' (shell, CMake), or None for any other file."""
+    ext = os.path.splitext(path)[1]
+    if ext in (".cpp", ".h", ".def"):
+        return "//"
+    if ext == ".py":
+        return "doc"
+    return "#" if other_sign(path) == "#" else None
+
+
+class Block:
+    """A comment block at the top of a file: file lines [start, end), the lines without the comment
+    sign (`texts`), and the number of empty lines above it (`gap`)."""
+
+    def __init__(self, start, end, texts, gap):
+        self.start, self.end, self.texts, self.gap = start, end, texts, gap
+
+
+def header_comment(line, sign):
+    """Whether the line is a header comment line: starts with the sign, is no doc comment (///), and no marker."""
+    if not line.startswith(sign) or (sign == "//" and line.startswith("///")):
+        return False
+    return not any(line == marker(n, "cpp" if sign == "//" else "py") for n in ("BEGIN", "AUXILIARY", "MAIN", "END"))
+
+
+def read_header(lines, style):
+    """The comment blocks at the top of the file, separated by empty lines: the docstring first (for
+    Python the module docstring), then the author block, then the CORA block. A comment block that
+    stands directly above code (no empty line) belongs to the code, and so does everything from a
+    marker line on."""
+    blocks, i, n = [], 0, len(lines)
+    if style == "#" and lines and lines[0].startswith("#!"):
+        i = 1
+    if style == "doc":
+        if not lines or not lines[0].startswith('"""'):
+            return blocks
+        first = lines[0][3:]
+        texts = [first[:first.index('"""')] if '"""' in first else first]
+        i = 1
+        while '"""' not in first and i < n and '"""' not in lines[i]:
+            texts.append(lines[i])
+            i += 1
+        if '"""' not in first and i < n:
+            before = lines[i][:lines[i].index('"""')]
+            texts += [before] if before.strip() else []
+            i += 1
+        blocks.append(Block(0, i, texts, 0))
+        sign = "#"
+    else:
+        sign = style
+    while i < n:
+        gap = 0
+        while i < n and not lines[i].strip():
+            gap, i = gap + 1, i + 1
+        if i >= n or not header_comment(lines[i], sign):
+            break
+        j = i
+        while j < n and header_comment(lines[j], sign):
+            j += 1
+        if blocks and j < n and lines[j].strip():
+            break
+        cut = len(sign) + 1
+        blocks.append(Block(i, j, [x[cut:] if x.startswith(sign + " ") else x[len(sign):] for x in lines[i:j]], gap))
+        i = j
+    return blocks
+
+
 def read_doc(lines, lang):
     """The docstring at the top of a file: (body, start), the lines without comment signs and the
     0-based file line of the first one; ([], 0) when there is none."""
-    if lang == "cpp":
-        body = []
-        for line in lines:
-            if not line.startswith("//") or line.startswith("///"):
-                break
-            body.append(line[3:] if line.startswith("// ") else line[2:])
-        return body, 0
-    if not lines or not lines[0].startswith('"""'):
-        return [], 0
-    text = lines[0][3:]
-    if '"""' in text:
-        return [text[:text.index('"""')]], 0
-    body = [text]
-    for line in lines[1:]:
-        if '"""' in line:
-            before = line[:line.index('"""')]
-            if before.strip():
-                body.append(before)
-            break
-        body.append(line)
-    # a C++ file's docstring is its leading // block, from line 0
-    return body, 0
+    blocks = read_header(lines, "//" if lang == "cpp" else "doc")
+    return (blocks[0].texts, blocks[0].start) if blocks else ([], 0)
 
 
 def scan(lines, lang):
@@ -194,26 +242,59 @@ def split_blocks(body):
 
 
 def check_entries(body, blocks, issues, base):
-    """Syntax, Inputs, Outputs and See also take one line per entry."""
+    """Syntax, Inputs and Outputs take one line per entry (the lines under the label), See also
+    one line after its label."""
     entry = re.compile(r"^\S.*? - \S|^-$|^-\s")
     for label, first, last in blocks:
         if label not in ENTRY_LABELS:
             continue
-        for k in range(first, last + 1):
-            text = body[k][len(label) + 1:].strip() if k == first else body[k].strip()
-            if label == "See also":
-                bad = k > first
-            elif label == "Syntax":
-                bad = k > first and not re.search(r"[(=\[]", text) \
-                    and text.split()[:1] != body[first][len(label) + 1:].split()[:1]
+        if label == "See also":
+            if last > first:
+                issues.append(f"line {base + first + 2}: 'See also' takes one line; a continued "
+                              "line belongs in the description or in a comment of the code")
+            continue
+        head = body[first + 1].strip() if last > first else ""
+        for k in range(first + 1, last + 1):
+            text = body[k].strip()
+            if label == "Syntax":
+                bad = k > first + 1 and not re.search(r"[(=\[]", text) and text.split()[:1] != head.split()[:1]
             else:
-                bad = k > first and not entry.match(text)
+                bad = k > first + 1 and not entry.match(text)
             if bad:
                 issues.append(f"line {base + k + 1}: '{label}' takes one line per entry; a continued "
                               "line belongs in the description or in a comment of the code")
             elif label in ("Inputs", "Outputs") and re.search(r"[;.]\s+[A-Za-z_]\w*(?:, [A-Za-z_]\w*)* - [a-z]", text):
                 issues.append(f"line {base + k + 1}: two entries on one line; one line per "
                               f"{label.lower()[:-1]}put")
+
+
+def check_spacing(body, blocks, issues, base):
+    """From the first section (Syntax, Inputs, Outputs, See also, References) on: each label but
+    'See also' stands on its own line with its content indented below it, and an empty line
+    separates the sections; never two empty lines in a row."""
+    for k in range(1, len(body)):
+        if not body[k].strip() and not body[k - 1].strip():
+            issues.append(f"line {base + k + 1}: two empty lines in a row in the docstring")
+            break
+    sections = [b for b in blocks if b[0] in SECTION_STARTS]
+    if not sections:
+        return
+    for label, first, last in [b for b in blocks if b[1] >= sections[0][1]]:
+        if label is None:
+            issues.append(f"line {base + first + 1}: text between the sections; the description comes "
+                          "above Syntax, a continued entry belongs in a comment of the code")
+            continue
+        if first and body[first - 1].strip():
+            issues.append(f"line {base + first + 1}: an empty line separates '{label}:' from the "
+                          "section above")
+        if label in ("See also", REFERENCES):
+            continue
+        if LABEL.match(body[first]).group(2):
+            issues.append(f"line {base + first + 1}: '{label}:' stands on its own line, its content "
+                          f"starts on the next line, indented by {CONTENT_INDENT} spaces")
+        elif any(not body[k].startswith(" " * CONTENT_INDENT) for k in range(first + 1, last + 1)):
+            issues.append(f"line {base + first + 2}: the content of '{label}:' is indented by "
+                          f"{CONTENT_INDENT} spaces")
 
 
 def check_references(body, blocks, issues, base):
@@ -271,45 +352,40 @@ def cora_cites_papers(tags):
     return any(m and m.group(1) in cited for m in (re.match(r"^(?:#|//)? ?CORA: (\S+\.m)\b", t) for t in tags))
 
 
-def check_cora_references(path, body, lines, lang, issues):
+def check_cora_references(path, body, tags, issues):
     """A library file (src/, include/) whose CORA original cites papers cites them too."""
     if not path.replace(os.sep, "/").startswith(("src/", "include/")):
         return
-    tags = body if lang == "cpp" else lines[:80]
     if cora_cites_papers(tags) and not any(line.startswith(REFERENCES + ":") for line in body):
         issues.append("the CORA file cites papers: add 'References:' after 'See also' with the "
                       "ones you can confirm (the original paper, never a thesis), or "
                       "'References: none (reason)'")
 
 
-def check_author_block(body, blocks, base, issues, lang, has_cora_tag):
-    """The last lines of the docstring: [CORA authors,] Authors, Written, Last update, Reviewed."""
-    end = len(body)
-    while end and not body[end - 1].strip():
-        end -= 1
-    labels = [(label, first, last) for label, first, last in blocks if label in AUTHOR_LABELS]
-    names = [label for label, _, _ in labels]
-    wanted = ["CORA authors"] if has_cora_tag else []
-    if names != wanted + ["Authors", "Written", "Last update", "Reviewed"]:
-        issues.append("the docstring should end with the author block"
-                      + (", 'CORA authors:' above it (the Authors: of the CORA file)" if has_cora_tag else "")
-                      + ": " + ", ".join(f"'{label}:'" for label in wanted + list(AUTHOR_LABELS[1:])))
-        return
-    if labels[-1][2] != end - 1 or any(labels[k][2] + 1 != labels[k + 1][1] for k in range(len(labels) - 1)):
-        issues.append("the author block should be the last lines of the docstring, one field per line")
-        return
-    values = {}
-    for label, first, last in labels:
-        expected = field_line(label, "", lang)
-        sign = len("// " if lang == "cpp" else "")
-        line = body[first]
-        if not line.startswith(expected[sign:]):
-            # the label line must start with the expected text
-            issues.append(f"line {base + first + 1}: the author block reads '{expected.rstrip()}' and then "
-                          f"the value, aligned to column {FIELD_COLUMN}")
+def check_author_block(texts, base, issues, lang="cpp"):
+    """The author block: Authors, Written, Last update, Reviewed, one field per line, the values from
+    column 15 (a further review on a line of its own, indented to the value)."""
+    wanted = ["Authors", "Written", "Last update", "Reviewed"]
+    fields, current = {}, None
+    for k, text in enumerate(texts):
+        label = next((w for w in wanted if text.startswith(w + ":")), None)
+        if label:
+            expected = field_line(label, "", "py")
+            if not text.startswith(expected):
+                issues.append(f"line {base + k + 1}: the author block reads '{expected.rstrip()}' and then "
+                              f"the value, aligned to column {FIELD_COLUMN}")
+                return
+            fields[label] = [text[len(expected):].strip()]
+            current = label
+        elif current == "Reviewed" and text.startswith(" " * FIELD_COLUMN) and text.strip():
+            fields["Reviewed"].append(text.strip())
+        else:
+            issues.append(f"line {base + k + 1}: the author block holds only the fields {', '.join(wanted)}")
             return
-        values[label] = [line[len(expected) - sign:].strip()] + [body[k].strip() for k in range(first + 1, last + 1)]
-    check_author_values(values, base, issues)
+    if list(fields) != wanted:
+        issues.append("the author block has the fields " + ", ".join(f"'{w}:'" for w in wanted) + ", in this order")
+        return
+    check_author_values(fields, base, issues)
 
 
 def check_author_values(values, base, issues):
@@ -335,55 +411,102 @@ def check_author_values(values, base, issues):
                 issues.append(f"'Reviewed:' records human reviews; '{m.group(2)}' is a model")
 
 
-def check_docstring(path, lines, lang, issues):
-    """The name line, the prose limit, one line per entry and the author block."""
-    body, start = read_doc(lines, lang)
+def is_per_function_file(path):
+    """basic.cpp and operators.cpp of a class: each function has its banner and its author block."""
+    p = path.replace(os.sep, "/")
+    return p.startswith("src/") and os.path.basename(p) in PER_FUNCTION_FILES
+
+
+def check_docstring(path, lines, style, issues):
+    """The docstring (name line, prose limit, sections with their labels on their own lines), the
+    author block below it and the CORA block below that, each after an empty line."""
+    blocks = read_header(lines, style)
     stem = os.path.splitext(os.path.basename(path))[0]
     if stem == "__init__":  # a package is named by its folder
         stem = os.path.basename(os.path.dirname(path))
-    if not body:
-        issues.append("no docstring at the top" + (' (""")' if lang == "py" else ""))
+    if not blocks:
+        issues.append("no docstring at the top" + (' (""")' if style == "doc" else ""))
         return
+    body, start = blocks[0].texts, blocks[0].start
     if not re.match(rf"^{re.escape(stem)} - \S", body[0]):
         issues.append(f"the docstring should start with '{stem} - <what the file is>'")
     if len(body) > 1 and body[1].strip():
         issues.append("an empty line should follow the first docstring line")
-    blocks = split_blocks(body)
-    special = ENTRY_LABELS + TAG_LABELS + AUTHOR_LABELS + (REFERENCES,)
-    prose = sum(last - first + 1 for label, first, last in blocks if label not in special)
+    if body[-1].strip() == "" and len(body) > 1:
+        issues.append("the docstring ends with its last line, without an empty line")
+    inner = split_blocks(body)
+    starts = [b[1] for b in inner if b[0] in SECTION_STARTS]
+    region = starts[0] if starts else len(body)
+    prose = sum(last - first + 1 for label, first, last in inner if first < region and label not in
+                ENTRY_LABELS + TAG_LABELS + AUTHOR_LABELS + (REFERENCES,))
     if prose > MAX_DESCRIPTION:
         issues.append(f"the description is {prose} lines of prose, at most {MAX_DESCRIPTION}: say less, "
                       "or put the detail into a comment of the code")
-    # the blocks, one check each
-    check_entries(body, blocks, issues, start)
-    check_references(body, blocks, issues, start)
-    check_author_block(body, blocks, start, issues, lang, has_cora_path(body, lines, lang))
-    check_cora_references(path, body, lines, lang, issues)
-    for label, first, last in blocks:
-        if label in TAG_LABELS and last - first >= 3:
-            issues.append(f"line {start + first + 1}: the {label} tag takes at most three lines")
+    check_entries(body, inner, issues, start)
+    check_spacing(body, inner, issues, start)
+    check_references(body, inner, issues, start)
+    for label, first, _ in inner:
+        if label in TAG_LABELS + AUTHOR_LABELS:
+            issues.append(f"line {start + first + 1}: '{label}:' belongs below the docstring, in the author "
+                          "block or the CORA block")
+    # the author block, then the CORA block
+    rest, tags = list(blocks[1:]), []
+    author = rest.pop(0) if rest and rest[0].texts[0].startswith("Authors:") else None
+    if rest and re.match(TAG_START, rest[0].texts[0]):
+        tags = rest.pop(0)
+    per_function = is_per_function_file(path) and style == "//"
+    if per_function and author:
+        issues.append("the docstring of basic.cpp and operators.cpp has no author block; each function has its own")
+    elif not per_function and author is None:
+        issues.append("the author block (Authors, Written, Last update, Reviewed) should follow the docstring "
+                      "after an empty line")
+    if author is not None:
+        check_author_block(author.texts, author.start, issues)
+    if rest:
+        issues.append(f"line {rest[0].start + 1}: a comment block under the header; the text belongs into "
+                      "the docstring, the CORA tags into the CORA block")
+    for block in [b for b in (author, tags) if b]:
+        if block.gap != 1:
+            issues.append(f"line {block.start + 1}: one empty line separates the docstring, the author "
+                          "block and the CORA block")
+    check_tags(tags.texts if tags else [], tags.start if tags else 0, issues)
+    check_cora_references(path, body, tags.texts if tags else [], issues)
 
 
-def has_python_tag(lines, lang):
-    """Whether a Python file names a CORA file in a '# CORA: <path>.m' line."""
-    return lang == "py" and any(re.match(r"^# CORA: \S+\.m\b", line) for line in lines[:80])
-
-
-def has_cora_path(body, lines, lang):
-    """Whether the file names a CORA file ('CORA: <path>.m'), which gives it 'CORA authors:'."""
-    if lang == "py":
-        return has_python_tag(lines, lang)
-    return any(re.match(r"^CORA: \S+\.m\b", line) for line in body)
+def check_tags(texts, base, issues):
+    """The CORA block: 'CORA authors:' first when a CORA file is named, then the tags, each of at most
+    three lines."""
+    items = []
+    for k, text in enumerate(texts):
+        if re.match(TAG_START, text):
+            items.append([text, k, k])
+        elif items and text.startswith("  "):
+            items[-1][2] = k
+        else:
+            issues.append(f"line {base + k + 1}: the CORA block holds only the tags CORA authors, CORA, "
+                          "CORA.cpp only, PROPERTY and ORACLE")
+            return
+    names = [t.split(":")[0] for t, _, _ in items]
+    cora = any(re.match(r"^CORA: \S+\.m\b", t) for t, _, _ in items)
+    if cora and names[0] != "CORA authors":
+        issues.append("a file that names a CORA file lists 'CORA authors:' first in the CORA block (the "
+                      "Authors: of the CORA file)")
+    if not cora and "CORA authors" in names:
+        issues.append("'CORA authors:' belongs to a file that names a CORA file with 'CORA: <path>.m'")
+    if names.count("CORA authors") > 1:
+        issues.append("'CORA authors:' appears once")
+    for _, first, last in items:
+        if last - first >= 3:
+            issues.append(f"line {base + first + 1}: a tag takes at most three lines")
 
 
 # ------------------------------------------------------------------------------ the markers
 
 def code_above_begin(lines, lang, begin):
-    """The first line above BEGIN CODE that is neither docstring, comment, import nor include."""
+    """The first line above BEGIN CODE that is neither docstring nor comment (nor `#pragma once`)."""
     if lang == "cpp":
         for i, line in enumerate(lines[:begin]):
-            if line.strip() and not line.startswith("//") and not INCLUDE_LIKE.match(line) \
-                    and not line.startswith("  "):
+            if line.strip() and not line.startswith("//") and line != "#pragma once":
                 return i
         return None
     try:
@@ -393,9 +516,28 @@ def code_above_begin(lines, lang, begin):
     for node in tree.body[1:] if tree.body and is_docstring(tree.body[0]) else tree.body:
         if node.lineno > begin:
             break
-        if not is_import_statement(node):
-            return node.lineno - 1
+        return node.lineno - 1
     return None
+
+
+def preprocessor_lines(lines):
+    """The 0-based lines of preprocessor directives (and their continuation lines), `using` and
+    `extern` lines, which belong to the includes at the top of the code."""
+    found, continued = set(), False
+    for i, line in enumerate(lines):
+        if continued or INCLUDE_LIKE.match(line):
+            found.add(i)
+            continued = line.rstrip().endswith("\\")
+    return found
+
+
+def import_lines(lines):
+    """The 0-based lines of the top-level import statements of a Python file."""
+    try:
+        tree = ast.parse("\n".join(lines))
+    except SyntaxError:
+        return set()
+    return {k for node in tree.body if is_import_statement(node) for k in range(node.lineno - 1, node.end_lineno)}
 
 
 def is_docstring(node):
@@ -441,8 +583,8 @@ def check_markers(path, lines, lang, issues):
     # only imports and declarations may precede BEGIN CODE
     bad = code_above_begin(lines, lang, begin)
     if bad is not None:
-        issues.append(f"line {bad + 1}: code above BEGIN CODE; only the docstring, imports/includes "
-                      "and using-declarations belong there")
+        issues.append(f"line {bad + 1}: code above BEGIN CODE; only the docstring, the author and CORA "
+                      "blocks (and `#pragma once`) belong there; the includes and imports come below it")
     if main is not None and not (main > 2 and lines[main - 1] == "" and lines[main - 2] == ""
                                  and lines[main - 3] != ""):
         issues.append("the MAIN marker line should have exactly two empty lines above it")
@@ -458,12 +600,14 @@ def check_markers(path, lines, lang, issues):
 
 
 def check_auxiliary(lines, lang, begin, aux, main, end, issues):
-    """AUXILIARY stands right under BEGIN CODE and exists iff code lies between it and MAIN."""
+    """AUXILIARY is the first marker after the includes (and the using lines and namespace openings
+    under BEGIN CODE), and exists iff code lies between them and MAIN."""
     if lang == "py":
         return  # check_python_markers
     stop = main if main is not None else end
     code = scan(lines, lang)
-    inner = [i for i in range(begin + 1, stop) if code[i][0].strip() and lines[i] not in
+    skip = preprocessor_lines(lines)
+    inner = [i for i in range(begin + 1, stop) if code[i][0].strip() and i not in skip and lines[i] not in
              (marker("AUXILIARY", lang),) and not re.match(r"^namespace [\w:]+ \{$", lines[i])]
     if main is None:
         if aux is not None:
@@ -471,7 +615,7 @@ def check_auxiliary(lines, lang, begin, aux, main, end, issues):
         return
     if inner and aux is None:
         issues.append(f"line {inner[0] + 1}: code above MAIN is auxiliary and needs the AUXILIARY marker "
-                      f"line right under BEGIN CODE: {marker('AUXILIARY', lang)}")
+                      f"line above it, under the includes: {marker('AUXILIARY', lang)}")
     elif aux is not None and not inner:
         issues.append("an AUXILIARY marker without auxiliary code; remove it")
     elif aux is not None and inner and inner[0] < aux:
@@ -479,7 +623,7 @@ def check_auxiliary(lines, lang, begin, aux, main, end, issues):
 
 
 def check_python_markers(lines, begin, aux, end, issues):
-    """Python follows CORA's order: BEGIN CODE, the operation or the test cases right away, then
+    """Python follows CORA's order: BEGIN CODE, the imports, the operation or the test cases, then
     AUXILIARY with the helpers, then END OF CODE. AUXILIARY needs code below it, and two empty lines
     above it; the code under BEGIN CODE is not a helper block."""
     if lines[begin + 1:begin + 2] != [""] or not lines[begin + 2:begin + 3] or not lines[begin + 2].strip():
@@ -490,14 +634,15 @@ def check_python_markers(lines, begin, aux, end, issues):
         issues.append("an AUXILIARY marker without auxiliary code; remove it")
     if not (aux > 2 and lines[aux - 1] == "" and lines[aux - 2] == "" and lines[aux - 3] != ""):
         issues.append("the AUXILIARY marker line should have exactly two empty lines above it")
-    if not has_code(lines, begin + 1, aux):
-        issues.append("AUXILIARY comes right under BEGIN CODE: the operation or the test cases go above it, "
+    if not has_code(lines, begin + 1, aux, import_lines(lines)):
+        issues.append("AUXILIARY comes after the imports: the operation or the test cases go above it, "
                       "the helpers below it")
 
 
-def has_code(lines, first, last):
-    """Whether lines[first:last] hold a line that is not empty and not a comment."""
-    return any(line.strip() and not line.lstrip().startswith("#") for line in lines[first:last])
+def has_code(lines, first, last, skip=()):
+    """Whether lines[first:last] hold a line that is not empty, not a comment and not in `skip`."""
+    return any(line.strip() and not line.lstrip().startswith("#") and first + k not in skip
+               for k, line in enumerate(lines[first:last]))
 
 
 def check_imports(path, lines, issues):
@@ -533,9 +678,16 @@ def check_comments(lines, lang, issues, begin, end):
     """At least one comment per MAX_CODE_RUN lines of code, and a block comment is one line."""
     code = scan(lines, lang)
     run, start, block = 0, 0, []
+    # the includes and imports are no code to comment; a function's banner and author block are no block comment
+    skip = preprocessor_lines(lines) if lang == "cpp" else import_lines(lines)
+    # the comments among the includes (a section of cora.h) are no block comments
+    opening = next((i for i in range(begin + 1, end) if code[i][0].strip() and i not in skip), end)
     for i in range(begin + 1, end):
         text, kind = code[i]
-        if kind == "line" and not text.strip() and not SECTION.match(lines[i]):
+        if i in skip:
+            continue
+        if kind == "line" and not text.strip() and i > opening and not SECTION.match(lines[i]) \
+                and not BANNER.match(lines[i]) and not FIELD_COMMENT.match(lines[i]):
             block.append(i)
         else:
             if len(block) > 1:
@@ -598,13 +750,7 @@ def check_other_file(path, lines):
     function docs and the block comment limit (a build flag needs a few lines); a .def table needs no comments."""
     sign, issues = other_sign(path), []
     start = 1 if lines and lines[0].startswith("#!") else 0
-    block = []
-    for line in lines[start:]:
-        if not line.startswith(sign):
-            break
-        block.append(line[len(sign) + 1:] if line.startswith(sign + " ") else line[len(sign):])
-    # the docstring is checked as that of a C++ file
-    check_docstring(path, ["// " + b if b else "//" for b in block], "cpp", issues)
+    check_docstring(path, lines, sign, issues)
     lang = "cpp" if sign == "//" else "py"
     # exactly one BEGIN CODE and one END OF CODE line, in the comment style of the file
     at = marker_lines(lines, lang)
@@ -636,12 +782,73 @@ def check_other_file(path, lines):
     return issues
 
 
+def function_sections(lines):
+    """[(banner line, first line after the banner, end line)] of the functions below MAIN in a
+    basic.cpp or operators.cpp: one section per banner, up to the next banner or the closing of the namespace."""
+    at = marker_lines(lines, "cpp")
+    if not at["MAIN"] or not at["END"]:
+        return []
+    banners = [i for i in range(at["MAIN"][0] + 1, at["END"][0]) if BANNER.match(lines[i])]
+    out = []
+    for k, i in enumerate(banners):
+        stop = banners[k + 1] if k + 1 < len(banners) else at["END"][0]
+        while stop > i and (not lines[stop - 1].strip() or lines[stop - 1].startswith("} // namespace")):
+            stop -= 1
+        out.append((i, i + 1, stop))
+    return out
+
+
+def check_function_blocks(path, lines, issues):
+    """Below MAIN every function of a basic.cpp or operators.cpp has its banner, its author block (its
+    own review stamp) and an empty line, then its code; two empty lines separate the functions."""
+    at = marker_lines(lines, "cpp")
+    sections = function_sections(lines)
+    if not sections:
+        issues.append("a basic.cpp or operators.cpp has a banner line per function under MAIN: " + banner("name"))
+        return
+    first = next((i for i in range(at["MAIN"][0] + 1, at["END"][0]) if lines[i].strip()), None)
+    if first != sections[0][0]:
+        issues.append(f"line {first + 1}: the first function under MAIN starts with its banner line")
+    code = scan(lines, "cpp")
+    for k, (head, begin, stop) in enumerate(sections):
+        name = BANNER.match(lines[head]).group(1)
+        if os.path.basename(path) == "operators.cpp" and not name.startswith("operator"):
+            issues.append(f"line {head + 1}: {name} is no operator: operators.cpp holds the operators of the class")
+        if lines[head] != banner(name):
+            issues.append(f"line {head + 1}: the banner reads {banner(name)}")
+        texts = [x[3:] for x in lines[begin:begin + 4]]
+        problems = []
+        check_author_block(texts, begin, problems)
+        issues += [f"{name}: {x}" for x in problems]
+        if lines[begin + 4:begin + 5] != [""]:
+            issues.append(f"line {begin + 5}: an empty line follows the author block of {name}")
+        body = [i for i in range(begin + 5, stop) if code[i][0].strip()]
+        defs = [i for i in body if not lines[i].startswith((" ", "\t", "}", "#", "namespace")) and "(" in code[i][0]]
+        if len(defs) != 1:
+            issues.append(f"line {head + 1}: {name} has {len(defs)} function definitions under its banner, one is expected")
+        if k and not (lines[head - 1] == "" and lines[head - 2] == "" and lines[head - 3] != ""):
+            issues.append(f"line {head + 1}: two empty lines stand above the banner of {name}")
+        statements = sum(code[i][0].count(";") for i in body) - sum(
+            code[i][0].count(";") - 1 for i in body if re.search(r"\bfor\s*\(", code[i][0]))
+        if any(re.search(r"\b(for|while)\b", code[i][0]) for i in body) or statements > BASIC_MAX_STATEMENTS:
+            issues.append(f"line {head + 1}: {name} is no small function (at most {BASIC_MAX_STATEMENTS} statements, "
+                          "no loop): it gets its own file, named as the function")
+
+
+def banner(name):
+    """The banner line of a function of basic.cpp or operators.cpp, 98 characters, the name centered."""
+    fill = 98 - 10 - len(name)
+    return "// " + "=" * ((fill + 1) // 2) + f"  {name}  " + "=" * (fill // 2) + " //"
+
+
 def check_file(path, lines):
     """All layout checks of one C++ or Python file (path relative to the repository)."""
     lang = language(path)
     issues = []
-    check_docstring(path, lines, lang, issues)
+    check_docstring(path, lines, style_of(path), issues)
     check_markers(path, lines, lang, issues)
+    if is_per_function_file(path) and lang == "cpp":
+        check_function_blocks(path, lines, issues)
     at = marker_lines(lines, lang)
     if len(at["BEGIN"]) == 1 and len(at["END"]) == 1:
         check_comments(lines, lang, issues, at["BEGIN"][0], at["END"][0])
@@ -665,6 +872,8 @@ MAX_DESCRIPTION = 12  # lines of prose in a docstring at the top of a file
 
 MAX_DOC_LINES = 3  # lines of a docstring ahead of a function
 
+BASIC_MAX_STATEMENTS = 5  # a function of basic.cpp and operators.cpp: a few statements, no loop
+
 MAX_CODE_RUN = 20  # lines of code without a comment
 
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
@@ -682,7 +891,15 @@ LABEL = re.compile(r"^([A-Z][A-Za-z.]*(?: [A-Za-z.]+){0,3}):(?:\s+(.*))?$")
 
 ENTRY_LABELS = ("Syntax", "Inputs", "Outputs", "See also")  # one line per entry
 
-TAG_LABELS = ("CORA", "CORA.cpp only", "PROPERTY", "ORACLE")  # the tags above the author block
+TAG_LABELS = ("CORA", "CORA.cpp only", "PROPERTY", "ORACLE")  # the tags of the CORA block, below the author block
+
+TAG_START = re.compile(r"^(CORA authors|CORA\.cpp only|CORA|PROPERTY|ORACLE):")
+
+SECTION_STARTS = ("Syntax", "Inputs", "Outputs", "See also", "References")  # the docstring's sections begin here
+
+CONTENT_INDENT = 10  # the content under a label of the docstring
+
+PER_FUNCTION_FILES = ("basic.cpp", "operators.cpp")  # a banner and an author block per function
 
 AUTHOR_LABELS = ("CORA authors", "Authors", "Written", "Last update", "Reviewed")
 REFERENCES = "References"  # papers, after 'See also': numbered entries of at most 3 lines
@@ -692,6 +909,10 @@ NO_REFERENCES = re.compile(r"^none \(\S.*\)$")  # 'References: none (reason)'
 CORA_REFERENCES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cora_references.txt")
 
 FIELD_COLUMN = 15  # the author block's values start here, after the comment sign and a blank
+
+BANNER = re.compile(r"^// =+  (\S.*?)  =+ //$")  # the banner of a function in basic.cpp and operators.cpp
+
+FIELD_COMMENT = re.compile(r"^// (Authors|Written|Last update|Reviewed):")
 
 SECTION = re.compile(r"^\s*(//|#) [A-Z][A-Za-z ]+ -{10,}$")
 

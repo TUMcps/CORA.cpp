@@ -16,7 +16,7 @@ Exit code: 0 if every file converted or already in the layout, 1 if one was skip
 
 Authors:       Claude Opus 5.5
 Written:       22-November-2026
-Last update:   ---
+Last update:   01-December-2026
 Reviewed:      ---
 """
 import argparse
@@ -62,6 +62,7 @@ def main(argv=None):
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import convert_docstring_layout  # noqa: E402
 import layout  # noqa: E402
 
 
@@ -104,7 +105,8 @@ def convert(path, old):
     if is_example(path):
         new = from_imports(path, new)
     verify(path, old, new)
-    return new
+    # the header in the docstring layout of convert_docstring_layout.py (imports below BEGIN CODE)
+    return convert_docstring_layout.convert(path, new)
 
 
 def has_code(lines, first, last):

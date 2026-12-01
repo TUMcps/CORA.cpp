@@ -8,7 +8,7 @@ Exit code: 0 if all pass.
 
 Authors:       Claude Sonnet 5.5
 Written:       06-November-2026
-Last update:   ---
+Last update:   01-December-2026
 Reviewed:      ---
 """
 import sys
@@ -35,7 +35,7 @@ class Docstring(unittest.TestCase):
 
     def test_a_long_description_fails(self):
         prose = "".join(f"// line {k}\n" for k in range(13))
-        self.fails(CPP_TEST.replace("//\n// CORA:", f"//\n{prose}//\n// CORA:", 1), "lines of prose")
+        self.fails(CPP_TEST.replace("//\n// Syntax:", f"//\n{prose}//\n// Syntax:", 1), "lines of prose")
 
     def test_an_entry_is_one_line(self):
         self.fails(CPP_TEST.replace("//           W - another", "//           W - another\n//             and more"),
@@ -50,7 +50,7 @@ class Docstring(unittest.TestCase):
         self.fails(CPP_TEST.replace("plus(Z, W)", "plus(Z,\n//           W)"), "one line per entry")
 
     def test_the_author_block_is_required_and_formatted(self):
-        self.fails(CPP_TEST.replace(AUTHORS, ""), "should end with the author block")
+        self.fails(CPP_TEST.replace(AUTHORS, ""), "should follow the docstring")
         self.fails(CPP_TEST.replace("Claude Sonnet 5.5", "Sonnet"), "lists the models")
         self.fails(CPP_TEST.replace("05-November-2026", "5 Nov 2026"), "'Written:' is a DD-Month-YYYY date")
         self.fails(CPP_TEST.replace("Last update:   ---", "Last update:   04-November-2026"), "earlier than")
@@ -61,8 +61,29 @@ class Docstring(unittest.TestCase):
     def test_a_ported_file_names_the_cora_authors(self):
         self.fails(CPP_TEST.replace("// CORA authors: Mark Wetzlinger\n", ""), "'CORA authors:'")
 
-    def test_python_has_the_block_in_the_docstring(self):
-        self.fails(PY_MODULE.replace("Authors:       Claude Sonnet 5.5\n", ""), "author block", "plus.py")
+    def test_python_has_the_block_under_the_docstring(self):
+        self.fails(PY_MODULE.replace("# Authors:       Claude Sonnet 5.5\n", ""), "author block", "plus.py")
+
+    def test_a_label_stands_on_its_own_line(self):
+        self.fails(CPP_TEST.replace("// Syntax:\n//           plus(Z, W)", "// Syntax:   plus(Z, W)"), "on its own line")
+        self.fails(CPP_TEST.replace("//           W - another", "//         W - another"), "indented by 10")
+
+    def test_the_sections_are_separated(self):
+        self.fails(CPP_TEST.replace("//           plus(Z, W)\n//\n// Inputs", "//           plus(Z, W)\n// Inputs"),
+                   "empty line separates")
+        self.fails(CPP_TEST.replace("// Inputs:\n", "//\n// Inputs:\n"), "two empty lines in a row")
+
+    def test_the_blocks_are_separated_and_ordered(self):
+        self.fails(CPP_TEST.replace("//           W - another\n\n// Authors", "//           W - another\n// Authors"),
+                   "should follow the docstring")
+        self.fails(CPP_TEST.replace("\n\n// CORA authors", "\n\n\n// CORA authors"), "one empty line separates")
+        self.fails(CPP_TEST.replace("// CORA: contSet/@zonotope/plus.m\n", "// CORA: contSet/@zonotope/plus.m\n// Foo: x\n"),
+                   "CORA block holds only")
+        self.fails(CPP_TEST.replace(f"\n\n{BEGIN}", f"\n\n// a stray comment\n\n{BEGIN}"), "comment block under the header")
+
+    def test_the_tags_belong_below_the_docstring(self):
+        self.fails(CPP_TEST.replace("//           W - another\n", "//           W - another\n//\n// CORA: a/b.m\n"),
+                   "belongs below the docstring")
 
 
 class Markers(unittest.TestCase):
@@ -90,19 +111,23 @@ class Markers(unittest.TestCase):
         self.fails(CPP_TEST.replace(f"\n\n\n{MAIN}", f"\n\n{MAIN}"), "two empty lines")
 
     def test_code_above_begin_fails(self):
-        self.fails(CPP_TEST.replace('#include "testing.h"', "int x;"), "code above BEGIN")
+        self.fails(CPP_TEST.replace(f"\n\n{BEGIN}", f"\n\nint x;\n\n{BEGIN}"), "code above BEGIN")
+
+    def test_the_includes_stand_below_begin(self):
+        self.assertEqual(check(CPP_TEST.replace(f'{BEGIN}\n\n#include "testing.h"\n', f'{BEGIN}\n\n#include "testing.h"\n'
+                                                '#include <vector>\nusing namespace std;\n')), [])
 
     def test_a_header_has_no_main(self):
-        header = f"// plus - the sum\n//\n{AUTHORS}\n#pragma once\n\n{BEGIN}\n\nint x;\n\n{END}\n"
+        header = f"// plus - the sum\n\n{AUTHORS}\n#pragma once\n\n{BEGIN}\n\nint x;\n\n{END}\n"
         self.assertEqual(check(header, "plus.h"), [])
         self.fails(header.replace(f"int x;\n\n{END}", f"\n\n{MAIN}\n\nint x;\n\n{END}"), "unexpected MAIN", "plus.h")
 
     def test_python_has_the_operation_first_and_no_main(self):
-        # the operation right under BEGIN CODE, the helpers under AUXILIARY, no MAIN marker
+        # the imports, the operation, the helpers under AUXILIARY, no MAIN marker
         self.fails(PY_MODULE.replace(f"\n\n\n{PY_AUX}", f"\n\n\n{PY_MAIN}\n\n\n{PY_AUX}"), "unexpected MAIN", "plus.py")
-        # the operation comes first, so an AUXILIARY marker right under BEGIN CODE is refused
-        self.fails(PY_MODULE.replace(f"{PY_BEGIN}\n\ndef plus", f"{PY_BEGIN}\n\n{PY_AUX}\n\ndef plus"),
-                   "right under BEGIN CODE", "plus.py")
+        # the operation comes first, so an AUXILIARY marker right under the imports is refused
+        self.fails(PY_MODULE.replace("import os\n\n\ndef plus", f"import os\n\n\n{PY_AUX}\n\ndef plus"),
+                   "after the imports", "plus.py")
         # AUXILIARY has two empty lines above it, and code below it
         self.fails(PY_MODULE.replace(f"\n\n\n{PY_AUX}", f"\n\n{PY_AUX}"), "two empty lines", "plus.py")
         self.fails(PY_MODULE.replace("def helper(a):\n    # the helper\n    return a\n", ""),
@@ -112,6 +137,38 @@ class Markers(unittest.TestCase):
     def test_python_without_helpers_has_no_auxiliary_marker(self):
         alone = PY_MODULE.replace(f"{PY_AUX}\n\ndef helper(a):\n    # the helper\n    return a\n\n", "")
         self.assertEqual(check(alone.replace("helper(a)", "a"), "plus.py"), [])
+
+
+class PerFunctionFiles(unittest.TestCase):
+    # basic.cpp: no author block in the docstring, a banner and an author block per function
+    def fails(self, text, message):
+        found = check(text, "src/cont_set/zonotope/basic.cpp")
+        self.assertTrue(any(message in issue for issue in found), found)
+
+    def test_a_basic_file_passes(self):
+        self.assertEqual(check(BASIC, "src/cont_set/zonotope/basic.cpp"), [])
+
+    def test_the_docstring_has_no_author_block(self):
+        self.fails(BASIC.replace("\n// CORA authors", f"\n{AUTHORS}\n// CORA authors", 1), "has no author block")
+
+    def test_a_function_needs_banner_and_block(self):
+        self.fails(BASIC.replace(layout.banner("elem_shape") + "\n", ""), "starts with its banner line")
+        self.fails(BASIC.replace(layout.banner("elem_shape"), layout.banner("elem_shape")[:-4] + " //"), "the banner reads")
+        self.fails(BASIC.replace("// Reviewed:      ---\n\n// the", "\n// the"), "author block")
+
+    def test_a_function_is_small(self):
+        loop = "    for (int i = 0; i < 3; ++i) s += i;\n"
+        self.fails(BASIC.replace("    return c_.shape();\n", loop + "    return c_.shape();\n"), "no small function")
+        many = "".join(f"    a{k} = {k};\n" for k in range(6))
+        self.fails(BASIC.replace("    return c_.shape();\n", many + "    return c_.shape();\n"), "no small function")
+
+    def test_two_functions_under_one_banner_fail(self):
+        self.fails(BASIC.replace("}\n\n\n" + layout.banner("batch_shape"), "}\nint other() { return 1; }\n\n\n"
+                                 + layout.banner("batch_shape")), "function definitions under its banner")
+
+    def test_two_empty_lines_above_a_banner(self):
+        self.fails(BASIC.replace("}\n\n\n" + layout.banner("batch_shape"), "}\n\n" + layout.banner("batch_shape")),
+                   "two empty lines")
 
 
 class Imports(unittest.TestCase):
@@ -163,7 +220,7 @@ import layout  # noqa: E402
 
 
 # shell, CMake and .def files
-SH = ("#!/usr/bin/env bash\n# run - runs a thing\n#\n# Authors:       Claude Sonnet 5.5\n"
+SH = ("#!/usr/bin/env bash\n# run - runs a thing\n\n# Authors:       Claude Sonnet 5.5\n"
       "# Written:       01-October-2026\n# Last update:   ---\n# Reviewed:      ---\n\n"
       + layout.marker("BEGIN", "py") + "\n\nset -e\necho hi\n\n" + layout.marker("END", "py") + "\n")
 
@@ -173,7 +230,7 @@ class References(unittest.TestCase):
 
     def setUp(self):
         # the fake file with a block of one entry of two lines
-        self.WITH = CPP_TEST.replace("//\n// CORA:", self.ENTRY + "// CORA:", 1)
+        self.WITH = CPP_TEST.replace("//           W - another\n", "//           W - another\n" + self.ENTRY, 1)
 
     def fails(self, text, message, name="test_plus.cpp"):
         found = check(text, name)
@@ -181,7 +238,8 @@ class References(unittest.TestCase):
 
     def test_a_block_after_the_entries_passes(self):
         self.assertEqual(check(self.WITH), [])
-        none = CPP_TEST.replace("//\n// CORA:", "//\n// References: none (CORA cites only a thesis)\n// CORA:", 1)
+        none = CPP_TEST.replace("//           W - another\n",
+                                "//           W - another\n//\n// References: none (CORA cites only a thesis)\n", 1)
         self.assertEqual(check(none), [])
 
     def test_numbers_and_length_are_checked(self):
@@ -212,7 +270,7 @@ class References(unittest.TestCase):
 class PythonLoadTimeHelpers(unittest.TestCase):
     def test_a_helper_the_operation_needs_at_load_time_stands_above_it(self):
         helper = "def helper(a):\n    # the helper\n    return a\n\n"
-        text = PY_MODULE.replace(f"{PY_BEGIN}\n\ndef plus", f"{PY_BEGIN}\n\n{helper}\ndef plus")
+        text = PY_MODULE.replace("import os\n\n\ndef plus", f"import os\n\n\n{helper}\ndef plus")
         text = text.replace(f"{PY_AUX}\n\n{helper}", "")
         self.assertEqual(check(text, "plus.py"), [])
 
@@ -250,7 +308,7 @@ class OtherFiles(unittest.TestCase):
     # the rows of a table are its content
     def test_a_def_table_has_no_density_rule(self):
         rows = "".join(f"ROW({k})\n" for k in range(40))
-        text = ("// t - a table\n//\n// Authors:       Claude Sonnet 5.5\n// Written:       01-October-2026\n"
+        text = ("// t - a table\n\n// Authors:       Claude Sonnet 5.5\n// Written:       01-October-2026\n"
                 "// Last update:   ---\n// Reviewed:      ---\n\n" + layout.marker("BEGIN", "cpp") + "\n\n" + rows
                 + "\n" + layout.marker("END", "cpp") + "\n")
         self.assertEqual(layout.check_other_file("include/t.def", text.split("\n")), [])
@@ -273,15 +331,25 @@ AUTHORS = ("// Authors:       Claude Sonnet 5.5\n// Written:       05-November-2
 BEGIN, AUX, MAIN, END = (layout.marker(n) for n in ("BEGIN", "AUXILIARY", "MAIN", "END"))
 PY_BEGIN, PY_AUX, PY_MAIN, PY_END = (layout.marker(n, "py") for n in ("BEGIN", "AUXILIARY", "MAIN", "END"))
 
-CPP_TEST = (f"// test_plus - the sum\n//\n// Syntax:   plus(Z, W)\n// Inputs:   Z - a set\n//           W - another\n"
-            f"//\n// CORA: contSet/@zonotope/plus.m\n// CORA authors: Mark Wetzlinger\n{AUTHORS}\n"
-            f'#include "testing.h"\n\n{BEGIN}\n\n{AUX}\n\nnamespace {{\n// a helper\nvoid helper() {{}}\n'
+CPP_TEST = (f"// test_plus - the sum\n//\n// Syntax:\n//           plus(Z, W)\n//\n// Inputs:\n//           Z - a set\n"
+            f"//           W - another\n\n{AUTHORS}\n// CORA authors: Mark Wetzlinger\n// CORA: contSet/@zonotope/plus.m\n\n"
+            f'{BEGIN}\n\n#include "testing.h"\n\n{AUX}\n\nnamespace {{\n// a helper\nvoid helper() {{}}\n'
             f"}} // namespace\n\n\n{MAIN}\n\nint main() {{\n    helper();\n    return 0;\n}}\n\n{END}\n")
 
-PY_MODULE = ('"""plus - the sum\n\nAuthors:       Claude Sonnet 5.5\nWritten:       05-November-2026\n'
-             'Last update:   06-November-2026\nReviewed:      06-November-2026 (Tobias Ladner)\n"""\n'
-             f"import os\n\n{PY_BEGIN}\n\ndef plus(a, b):\n    # the sum\n    return helper(a) + b\n\n\n"
+PY_MODULE = ('"""plus - the sum\n"""\n\n# Authors:       Claude Sonnet 5.5\n# Written:       05-November-2026\n'
+             '# Last update:   06-November-2026\n# Reviewed:      06-November-2026 (Tobias Ladner)\n\n'
+             f"{PY_BEGIN}\n\nimport os\n\n\ndef plus(a, b):\n    # the sum\n    return helper(a) + b\n\n\n"
              f"{PY_AUX}\n\ndef helper(a):\n    # the helper\n    return a\n\n{PY_END}\n")
+
+
+FIELDS = ("// Authors:       Claude Opus 5.5\n// Written:       02-November-2026\n// Last update:   ---\n"
+          "// Reviewed:      ---\n")
+
+BASIC = (f"// basic - the small functions of a zonotope\n\n// CORA authors: Matthias Althoff\n"
+         f"// CORA: contSet/@zonotope/dim.m\n\n{BEGIN}\n\n#include \"x.h\"\n\nnamespace cora {{\n\n\n{MAIN}\n\n"
+         f"{layout.banner('elem_shape')}\n{FIELDS}\n// the element dims\nShape Zonotope::elem_shape() const {{\n"
+         f"    return c_.shape();\n}}\n\n\n{layout.banner('batch_shape')}\n{FIELDS}\n// the batch dims\n"
+         f"Shape Zonotope::batch_shape() const {{ return c_.shape(); }}\n\n}} // namespace cora\n\n{END}\n")
 
 
 def check(text, name="test_plus.cpp"):

@@ -1,0 +1,253 @@
+"""convert_docstring_layout - move the file headers to the docstring layout of issue #380, without changing text
+
+Rewrites the header of every tracked C++, Python, shell, CMake and .def file. The docstring keeps the
+name line and the description; Syntax, Inputs, Outputs and the other sections stand on their own
+lines with the content indented below, an empty line separates the sections, and `See also` stays
+on one line. The author block follows the docstring after an empty line, the CORA block (CORA authors,
+CORA, CORA.cpp only, PROPERTY, ORACLE) follows the author block, and BEGIN CODE comes before the
+includes and imports. A standalone comment block of the old header (a test's `Property:` paragraph)
+joins the description. The words of the header do not change: the script compares them before and after.
+
+Syntax:
+          python scripts/ci/convert_docstring_layout.py [--check] [FILE ...]
+
+Inputs:
+          FILE - the files to convert (default: every tracked file with such a header)
+
+Outputs:
+          the converted files, rewritten in place, and a line per file that was skipped and why
+
+Options:
+          --check lists what would change and writes nothing
+
+Exit code:
+          0 if every file converted or was in the layout already, 1 if one was skipped
+
+See also: scripts/ci/layout.py, scripts/ci/convert_python_layout.py, CONTRIBUTING.md
+"""
+
+# Authors:       Claude Opus 5.5
+# Written:       01-December-2026
+# Last update:   ---
+# Reviewed:      ---
+
+# -----------------------------------------  BEGIN CODE  ----------------------------------------- #
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import layout  # noqa: E402
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("files", nargs="*")
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args(argv)
+    skipped = 0
+    # one file at a time; a file that cannot be converted is reported and left as it is
+    for path in args.files or tracked():
+        with open(path, encoding="utf-8", newline="") as handle:
+            old = handle.read()
+        try:
+            new = convert(path, old)
+        except Skip as why:
+            print(f"{path}: skipped: {why}")
+            skipped += 1
+            continue
+        if new != old:
+            print(f"{path}: converted")
+            if not args.check:
+                with open(path, "w", encoding="utf-8", newline="") as handle:
+                    handle.write(new)
+    return 1 if skipped else 0
+
+
+def convert(path, text):
+    """The text of the file with its header in the new layout (the same text if it is in it already)."""
+    style = layout.style_of(path)
+    if style is None:
+        return text
+    lines = text.split("\n")
+    sign = "//" if style == "//" else "#"
+    lang = "cpp" if style == "//" else "py"
+    blocks = layout.read_header(lines, style)
+    at = layout.marker_lines(lines, lang)
+    if not blocks:
+        raise Skip("no header")
+    if len(at["BEGIN"]) != 1:
+        raise Skip("no single BEGIN CODE marker")
+    begin, end = at["BEGIN"][0], blocks[-1].end
+    if end > begin:
+        raise Skip("the header runs into BEGIN CODE")
+    # the docstring, the author block and the tags, wherever the old header kept them
+    doc, author, tags, extras = collect(blocks)
+    out = [lines[0]] if style == "#" and lines[0].startswith("#!") else []
+    doc_lines = normalize(doc, extras)
+    # the docstring: in Python between quotes, else a comment block
+    if style == "doc":
+        out += ['"""' + doc_lines[0]] + doc_lines[1:] + ['"""']
+    else:
+        out += [comment(sign, t) for t in doc_lines]
+    # the author block below it, then the CORA block (CORA authors first)
+    if author:
+        out += [""] + [comment(sign, t) for t in author]
+    if tags:
+        flat = [t for item in sorted(tags, key=lambda item: not item[0].startswith("CORA authors:")) for t in item]
+        out += [""] + [comment(sign, t) for t in flat]
+    # the code: `#pragma once` stays above BEGIN CODE, the includes and imports move below it
+    pre = lines[end:begin]
+    # `#pragma once` is the one line that stays above BEGIN CODE
+    pragma = [x for x in pre if x == "#pragma once"]
+    pre = trim([x for x in pre if x != "#pragma once"])
+    out += [""] + (["#pragma once", ""] if pragma else []) + [lines[begin], ""]
+    if pre:
+        out += pre + ([""] * (2 if style == "doc" else 1))
+    out += trim_start(lines[begin + 1:])
+    # two empty lines stand above the MAIN marker, as before
+    if layout.marker("MAIN", lang) in out:
+        at_main = out.index(layout.marker("MAIN", lang))
+        above = at_main
+        while above and not out[above - 1].strip():
+            above -= 1
+        out[above:at_main] = ["", ""]
+    new = "\n".join(out)
+    verify(path, text, new, style)
+    return new
+
+
+class Skip(Exception):
+    """A file that the converter leaves alone."""
+
+
+def tracked():
+    # every tracked file whose header has this layout
+    names = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split("\n")
+    return [n for n in names if n and layout.style_of(n) and os.path.exists(n)]
+
+
+def comment(sign, text):
+    return (sign + " " + text).rstrip() if text.strip() else sign
+
+
+def trim(lines):
+    return trim_start(trim_start(lines)[::-1])[::-1]
+
+
+def trim_start(lines):
+    i = 0
+    while i < len(lines) and not lines[i].strip():
+        i += 1
+    return lines[i:]
+
+
+AUTHOR = re.compile(r"^(Authors|Written|Last update|Reviewed):")
+
+
+def collect(blocks):
+    """(docstring lines, author lines, tag items, extra paragraphs) of the header blocks."""
+    doc, author, tags, extras = None, [], [], []
+    # per block: author fields (with the continuation of Reviewed) and tags (with theirs) are taken out
+    for index, block in enumerate(blocks):
+        texts, rest, i = block.texts, [], 0
+        while i < len(texts):
+            t = texts[i]
+            if AUTHOR.match(t):
+                author.append(t.rstrip())
+                i += 1
+                while t.startswith("Reviewed:") and i < len(texts) and texts[i].startswith(" " * 15) and texts[i].strip():
+                    author.append(texts[i].rstrip())
+                    i += 1
+            elif layout.TAG_START.match(t):
+                item = [t.rstrip()]
+                i += 1
+                while i < len(texts) and texts[i].startswith("  ") and texts[i].strip():
+                    item.append(texts[i].rstrip())
+                    i += 1
+                tags.append(item)
+            else:
+                rest.append(t.rstrip())
+                i += 1
+        if index == 0:
+            doc = trim(rest)
+        elif trim(rest):
+            extras.append(trim(rest))
+    return doc, author, tags, extras
+
+
+def normalize(doc, extras):
+    """The docstring lines: name, description, then the sections, each separated by an empty line."""
+    name, rest = doc[0], trim(doc[1:])
+    # the description ends where the first section label stands
+    start = next((i for i, x in enumerate(rest) if section_label(x) in layout.SECTION_STARTS), len(rest))
+    description = trim(rest[:start])
+    for paragraph in extras:
+        description += [""] + paragraph if description else paragraph
+    out = [name] + ([""] + description if description else [])
+    for block in sections(rest[start:]):
+        out += [""] + block
+    return out
+
+
+def section_label(line):
+    m = layout.LABEL.match(line) if line and not line.startswith(" ") else None
+    return m.group(1) if m else None
+
+
+def sections(lines):
+    """The lines of each section: the label line, then the content indented by CONTENT_INDENT."""
+    items = []
+    # a label line opens a section, the other lines belong to the section above
+    for line in lines:
+        if not line.strip():
+            continue
+        label = section_label(line)
+        if label:
+            value = line[len(label) + 1:]
+            items.append([label, value.strip(), len(line) - len(line[len(label) + 1:].lstrip()), []])
+        elif items:
+            items[-1][3].append(line)
+        else:
+            items.append([None, line, 0, []])
+    out = []
+    # each section as lines: See also and References keep their line, the others get the label alone
+    for label, value, column, rest in items:
+        if label is None:
+            out.append([value.rstrip()] + [x.rstrip() for x in rest])
+        elif label == "See also":
+            out.append([f"See also: {value or rest.pop(0).strip()}".rstrip()] + [x.rstrip() for x in rest])
+        elif label == layout.REFERENCES:
+            out.append([f"References: {value}".rstrip()] + [x.rstrip() for x in rest])
+        elif value:
+            out.append([f"{label}:", " " * layout.CONTENT_INDENT + value]
+                       + [" " * layout.CONTENT_INDENT + x[min(column, len(x) - len(x.lstrip())):].rstrip() for x in rest])
+        else:
+            keep = min(len(x) - len(x.lstrip()) for x in rest) if rest else 0
+            out.append([f"{label}:"] + [" " * layout.CONTENT_INDENT + x[keep:].rstrip() for x in rest])
+    return out
+
+
+def words(lines):
+    return sorted(w for x in lines for w in x.replace('"""', " ").split() if w not in ("//", "#"))
+
+
+def verify(path, old, new, style):
+    """The header has the same words and the code the same lines, before and after."""
+    a, b = old.split("\n"), new.split("\n")
+    # the words of the header before and after, then the code lines (apart from empty ones)
+    ha, hb = layout.read_header(a, style), layout.read_header(b, style)
+    if words([t for blk in ha for t in blk.texts]) != words([t for blk in hb for t in blk.texts]):
+        raise Skip("the words of the header changed")
+    code = [sorted(x for x in lines[blocks[-1].end:] if x.strip()) for lines, blocks in ((a, ha), (b, hb))]
+    if code[0] != code[1]:
+        raise Skip("the code changed")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+# ----------------------------------------  END OF CODE  ----------------------------------------- #
