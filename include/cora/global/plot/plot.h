@@ -156,6 +156,7 @@ inline void plot(Figure &fig, const Trajectory &T, const PlotDims &dims = {0, 1}
     plot(fig, T.points(), dims, options);
 }
 
+
 // Without Dimensions ------------------------------------------------------------------------------
 
 // Each plot on the first two dimensions: plot(fig, S, {.label = "S"}), as CORA's plot(S).

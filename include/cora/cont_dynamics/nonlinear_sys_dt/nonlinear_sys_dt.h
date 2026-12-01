@@ -40,7 +40,6 @@
 #include <vector>
 
 namespace cora {
-
 // The System --------------------------------------------------------------------------------------
 
 class NonlinearSysDT {

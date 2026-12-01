@@ -91,6 +91,7 @@ struct HybridSimulationProblem {
     double time_step = 0.01; ///< the points of the runs and the steps of the inputs
 };
 
+
 // The Automaton -----------------------------------------------------------------------------------
 
 class HybridAutomaton {

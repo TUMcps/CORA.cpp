@@ -39,7 +39,6 @@
 #include <vector>
 
 namespace cora {
-
 // The results -------------------------------------------------------------------------------------
 
 /// The time [lower, upper] of a set; a jump of a hybrid automaton makes the times uncertain.
@@ -81,6 +80,7 @@ struct Jacobians {
 /// (i, j, k) over the variables; an entry that is identically 0 is empty (CORA's hessian on
 /// intervals, hessianTensorInt).
 using Hessians = std::vector<std::optional<Range>>;
+
 
 // The problems ------------------------------------------------------------------------------------
 
