@@ -285,6 +285,26 @@ class References(unittest.TestCase):
                 layout.CORA_REFERENCES = saved
 
 
+class CoraReferencesList(unittest.TestCase):
+    def test_the_list_lists_the_files_with_entries_and_check_compares_it(self):
+        # a fake CORA with one file with an entry, one with only '-' and one unit test
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "cora_references", Path(layout.__file__).with_name("cora_references.py"))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            (folder / "a.m").write_text("% References:\n%    [1] A. B. \"T\", V 2000\n%\n")
+            (folder / "b.m").write_text("% References:\n%    -\n%\n")
+            (folder / "unitTests").mkdir()
+            (folder / "unitTests" / "c.m").write_text("% References:\n%    [1] X\n%\n")
+            self.assertEqual(module.references_of(str(folder / "a.m")), ['[1] A. B. "T", V 2000'])
+            self.assertEqual(module.references_of(str(folder / "b.m")), [])
+            # the stored list is not this fake's list
+            self.assertEqual(module.main(str(folder), check=True), 1)
+
+
 class PythonLoadTimeHelpers(unittest.TestCase):
     def test_a_helper_the_operation_needs_at_load_time_stands_above_it(self):
         helper = "def helper(a):\n    # the helper\n    return a\n\n"
