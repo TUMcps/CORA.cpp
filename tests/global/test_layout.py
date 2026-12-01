@@ -380,6 +380,79 @@ class Sections(unittest.TestCase):
         self.assertTrue(any("two empty lines above" in issue for issue in found), found)
 
 
+class HeaderSections(unittest.TestCase):
+    """The sections of the header of a set or dynamics class (#400): data first, the fixed order, the file of
+    each declaration, the sorted sections, the empty line below a doc comment."""
+
+    def problems(self, text):
+        return layout.check_header_sections(HEADER_PATH, text.split("\n"), HEADER_DEFS)
+
+    def fails(self, text, message):
+        found = self.problems(text)
+        self.assertTrue(any(message in issue for issue in found), found)
+
+    def test_a_header_in_order_passes(self):
+        self.assertEqual(self.problems(HEADER), [])
+
+    def test_other_headers_are_not_covered(self):
+        self.assertEqual(layout.check_header_sections("include/cora/global/rng.h", HEADER.split("\n"), {}), [])
+
+    # the data members
+    def test_the_data_members_come_first(self):
+        member, ctor = "    Tensor c_; ///< the center\n", "    explicit Box(Tensor c, Tensor r);\n"
+        moved = HEADER.replace(member, "").replace(ctor, ctor + member)
+        self.fails(moved, "a data member after a function")
+
+    def test_a_data_member_needs_its_comment_and_its_line(self):
+        self.fails(HEADER.replace(" ///< the center", ""), "without a comment")
+        self.fails(HEADER.replace("    Tensor c_; ///< the center\n    Tensor r_;", "    Tensor c_, r_;"),
+                   "one data member per line")
+
+    # the sections and their files
+    def test_the_sections_are_in_order(self):
+        swapped = HEADER.replace("// Basic", "// Tmp").replace("// Operators", "// Basic")
+        swapped = swapped.replace("// Tmp", "// Operators")
+        self.fails(swapped, "stands after")
+
+    def test_a_declaration_stands_under_the_section_of_its_file(self):
+        self.fails(HEADER.replace("// Operators", "// Basic"), "belongs to the section 'Operators'")
+        self.fails(HEADER.replace("    Box abs() const;\n", "").replace(
+            "    explicit Box(Tensor c, Tensor r);\n", "    explicit Box(Tensor c, Tensor r);\n    Box abs() const;\n"),
+            "belongs to the section 'Operations'")
+
+    def test_the_operations_are_sorted_by_the_name_of_their_file(self):
+        absolute, plus = "    Box abs() const;\n", "    Box plus(const Box &B) const;\n"
+        flipped = HEADER.replace(absolute, "@A").replace(plus, absolute).replace("@A", plus)
+        self.fails(flipped, "sort 'Operations' by the file name")
+
+    def test_an_unknown_section_is_refused(self):
+        self.fails(HEADER.replace("// Operations", "// Arithmetic"), "is none of")
+
+    # the overrides, the sort and the doc comments
+    def test_the_overrides_have_their_section(self):
+        self.fails(HEADER.replace(marker("Implementation of ContSet") + "\n", ""), "'Implementation of <base>'")
+
+    def test_the_sort_puts_a_header_in_order_and_is_idempotent(self):
+        import header_sections
+        shuffled = HEADER.replace("    Box abs() const;\n", "").replace(
+            "    explicit Box(Tensor c, Tensor r);\n", "    explicit Box(Tensor c, Tensor r);\n    Box abs() const;\n")
+        once, notes = header_sections.sort_header(HEADER_PATH, shuffled, HEADER_DEFS)
+        self.assertEqual(self.problems(once), [])
+        self.assertEqual(notes, [])
+        self.assertEqual(header_sections.sort_header(HEADER_PATH, once, HEADER_DEFS)[0], once)
+        self.assertEqual(once.count("/// The sum of the boxes."), 1)
+
+    # the empty line below a doc comment
+    def test_a_doc_comment_stays_on_its_declaration(self):
+        found = []
+        layout.check_function_docs(["/// the sum", "", "Box plus();"], "cpp", found)
+        self.assertTrue(any("empty line between a doc comment" in x for x in found), found)
+        found = []
+        fine = ["/// the sum", "Box plus();", "", "// a comment", "int a_; ///< x", "", "/// end", "};"]
+        layout.check_function_docs(fine, "cpp", found)
+        self.assertEqual(found, [])
+
+
 class Waivers(unittest.TestCase):
     def test_a_waiver_needs_a_reason(self):
         # waivers need reasons
@@ -408,6 +481,28 @@ PY_MODULE = ('"""plus - the sum\n"""\n\n# Authors:       Claude Sonnet 5.5\n# Wr
              '# Last update:   06-November-2026\n# Reviewed:      06-November-2026 (Tobias Ladner)\n\n'
              f"{PY_BEGIN}\n\nimport os\n\n\ndef plus(a, b):\n    # the sum\n    return helper(a) + b\n\n\n"
              f"{PY_AUX}\n\ndef helper(a):\n    # the helper\n    return a\n\n{PY_END}\n")
+
+HEADER_PATH = "include/cora/cont_set/box/box.h"
+HEADER_DEFS = {"Box": [("box", ("Tensor", "Tensor")), ("box", ("Tensor", "Tensor", "int"))],
+               "center": [("basic", ())], "operator+": [("operators", ("Box",))], "abs": [("abs", ())],
+               "plus": [("plus", ("Box",))], "dim_impl": [("basic", ())]}
+
+
+def marker(name):
+    import header_sections
+    return header_sections.marker_line(name)
+
+
+# a header in order: data first, the sections in their order, the overrides, the private members
+HEADER = "\n".join([
+    "class Box : public ContSet {", "  private:", marker("Data"), "    Tensor c_; ///< the center",
+    "    Tensor r_; ///< the radius", "", "  public:", "    static constexpr ClassId kClassId = ClassId::box;", "",
+    marker("Construction"), "", "    explicit Box(Tensor c, Tensor r);", "", marker("Basic"), "",
+    "    const Tensor &center() const { return c_; }", "", marker("Operators"), "",
+    "    Box operator+(const Box &B) const;", "", marker("Operations"), "", "    /// The absolute value.",
+    "    Box abs() const;", "", "    /// The sum of the boxes.", "    Box plus(const Box &B) const;", "",
+    "  protected:", marker("Implementation of ContSet"), "", "    int64_t dim_impl() const override;", "",
+    "  private:", "    Box(Tensor c, Tensor r, int k);", "};", ""])
 
 
 # a section line of a C++ function and of a Python one

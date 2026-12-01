@@ -55,56 +55,58 @@ class ConZonotope;
 class Polytope;
 
 class ZonoBundle : public ContSet {
+  private:
+    // Data ----------------------------------------------------------------------------------------
+
+    std::vector<Zonotope> Z_; ///< the zonotopes whose intersection is the set
+
   public:
     static constexpr ClassId kClassId = ClassId::zono_bundle;
 
-    /// The bundle of a constrained zonotope or a polytope (CORA's zonoBundle(S)).
-    explicit ZonoBundle(const ConZonotope &cz);
-    explicit ZonoBundle(const Polytope &P);
+
+    // Construction --------------------------------------------------------------------------------
 
     /// The intersection of the zonotopes (CORA's zonoBundle(list)): at least one, of one dimension
     /// and one batch shape.
     explicit ZonoBundle(std::vector<Zonotope> zonotopes);
 
+
+    // Basic ---------------------------------------------------------------------------------------
+
     /// The members (CORA's Z) and their number (CORA's parallelSets).
     const std::vector<Zonotope> &zonotopes() const noexcept { return Z_; }
     int64_t parallel_sets() const noexcept { return int64_t(Z_.size()); }
 
-    /// The empty set of n >= 1 dimensions: the zonotopes {0} and {e_1}, which share no point.
-    /// CORA's has one zonotope whose center has no column.
-    static ZonoBundle empty(int64_t n);
-
-    /// The origin {0} in n >= 1 dimensions: one member without generators (CORA's origin).
-    static ZonoBundle origin(int64_t n);
-
 
     // Conversions ---------------------------------------------------------------------------------
 
-    /// A zonotope or a box as a bundle of one member (CORA's zonotope.zonoBundle,
-    /// interval.zonoBundle); static, because a one-element list is also a list of members.
-    static ZonoBundle from(const Zonotope &Z);
-    static ZonoBundle from(const Interval &I);
-
-    /// The member of least volume, the product of the sums of |G| per row (CORA's zonotope): an
-    /// enclosure of the bundle. Not a batch.
-    Zonotope zonotope() const;
-
-    /// The halfspace form: the intersection of the polytopes of the members (CORA's polytope).
-    Polytope polytope() const;
+    /// The bundle of a constrained zonotope or a polytope (CORA's zonoBundle(S)).
+    explicit ZonoBundle(const ConZonotope &cz);
+    explicit ZonoBundle(const Polytope &P);
 
     /// The same set as a constrained zonotope: the first member intersected exactly with the others
     /// in order (CORA's conZonotope(bundle)).
     ConZonotope con_zonotope() const;
 
+    /// The halfspace form: the intersection of the polytopes of the members (CORA's polytope).
+    Polytope polytope() const;
 
-    // Queries -------------------------------------------------------------------------------------
+    /// The member of least volume, the product of the sums of |G| per row (CORA's zonotope): an
+    /// enclosure of the bundle. Not a batch.
+    Zonotope zonotope() const;
 
-    /// Always true: a bundle is an intersection of bounded sets.
-    bool is_bounded() const;
 
-    /// Whether the set has a nonempty interior: every member is full-dimensional and so is the
-    /// intersection (decided on its constrained zonotope). Not a batch; tol: the repository one.
-    bool is_full_dim(Tol tol = std::nullopt) const;
+    // Operations ----------------------------------------------------------------------------------
+
+    /// The Cartesian product with a bundle (every pair of members), a zonotope, a box or a point
+    /// (n2), member by member: exact.
+    ZonoBundle cart_prod(const ZonoBundle &S) const;
+    ZonoBundle cart_prod(const Zonotope &Z) const;
+    ZonoBundle cart_prod(const Interval &I) const;
+    ZonoBundle cart_prod(const Tensor &p) const;
+
+    /// The Cartesian product of a point p (n1) with a bundle.
+    static ZonoBundle cart_prod(const Tensor &p, const ZonoBundle &bundle);
 
     /// Whether the bundle contains points (..., n) (all), a zonotope, a box or a bundle, up to tol.
     /// method "exact", "exact:zonotope", "exact:polytope" (the polytope of the bundle) or
@@ -117,6 +119,43 @@ class ZonoBundle : public ContSet {
                   Tol tol = std::nullopt) const;
     bool contains(const ZonoBundle &S, const std::string &method = "exact",
                   Tol tol = std::nullopt) const;
+
+    /// The empty set of n >= 1 dimensions: the zonotopes {0} and {e_1}, which share no point.
+    /// CORA's has one zonotope whose center has no column.
+    static ZonoBundle empty(int64_t n);
+
+    /// A bundle that encloses this one and S, member by member (S needs as many members).
+    ZonoBundle enclose(const ZonoBundle &S) const;
+    ZonoBundle enclose(const Zonotope &Z) const;
+
+    /// The same with the second set M this + S for a square M: M Z_i + S for a zonotope S, and
+    /// M Z_i + the zonotope of the box around S for a bundle S.
+    ZonoBundle enclose(const Tensor &M, const ZonoBundle &S) const;
+    ZonoBundle enclose(const Tensor &M, const Zonotope &Zplus) const;
+
+    /// A zonotope or a box as a bundle of one member (CORA's zonotope.zonoBundle,
+    /// interval.zonoBundle); static, because a one-element list is also a list of members.
+    static ZonoBundle from(const Zonotope &Z);
+    static ZonoBundle from(const Interval &I);
+
+    /// A random bundle, as CORA's generateRandom: dimension (default 1..10) and nr_zonotopes
+    /// (default 2..5), all members random zonotopes about one center, each moved so that the
+    /// center stays inside.
+    static ZonoBundle generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt,
+                                      std::optional<int64_t> nr_zonotopes = std::nullopt);
+
+    /// The intersection with a bundle, a zonotope or a box (CORA's and_): exact, the members of
+    /// both.
+    ZonoBundle intersect(const ZonoBundle &S) const;
+    ZonoBundle intersect(const Zonotope &Z) const;
+    ZonoBundle intersect(const Interval &I) const;
+
+    /// Always true: a bundle is an intersection of bounded sets.
+    bool is_bounded() const;
+
+    /// Whether the set has a nonempty interior: every member is full-dimensional and so is the
+    /// intersection (decided on its constrained zonotope). Not a batch; tol: the repository one.
+    bool is_full_dim(Tol tol = std::nullopt) const;
 
     /// Whether the bundle meets a bundle, a zonotope, a box or points (..., n) (all inside). Type
     /// "exact" asks whether the bundle of both is empty; "approx" tests the boxes, S's enlarged by
@@ -134,43 +173,15 @@ class ZonoBundle : public ContSet {
     /// other. Not a batch; tol: the repository one.
     bool isequal(const ZonoBundle &S, Tol tol = std::nullopt) const;
 
-
-    // Combining with other sets -------------------------------------------------------------------
-
-    /// The intersection with a bundle, a zonotope or a box (CORA's and_): exact, the members of
-    /// both.
-    ZonoBundle intersect(const ZonoBundle &S) const;
-    ZonoBundle intersect(const Zonotope &Z) const;
-    ZonoBundle intersect(const Interval &I) const;
-
-    /// The Cartesian product with a bundle (every pair of members), a zonotope, a box or a point
-    /// (n2), member by member: exact.
-    ZonoBundle cart_prod(const ZonoBundle &S) const;
-    ZonoBundle cart_prod(const Zonotope &Z) const;
-    ZonoBundle cart_prod(const Interval &I) const;
-    ZonoBundle cart_prod(const Tensor &p) const;
-
-    /// The Cartesian product of a point p (n1) with a bundle.
-    static ZonoBundle cart_prod(const Tensor &p, const ZonoBundle &bundle);
-
-    /// A bundle that encloses this one and S, member by member (S needs as many members).
-    ZonoBundle enclose(const ZonoBundle &S) const;
-    ZonoBundle enclose(const Zonotope &Z) const;
-
-    /// The same with the second set M this + S for a square M: M Z_i + S for a zonotope S, and
-    /// M Z_i + the zonotope of the box around S for a bundle S.
-    ZonoBundle enclose(const Tensor &M, const ZonoBundle &S) const;
-    ZonoBundle enclose(const Tensor &M, const Zonotope &Zplus) const;
-
     /// The bundle in N dimensions whose state dims[i] is state i (a permutation of all N states):
     /// every member lifted (CORA's lift_).
     ZonoBundle lift(int64_t N, const std::vector<int64_t> &dims) const;
 
-
-    // Maps and sums -------------------------------------------------------------------------------
-
     /// M * bundle for a matrix M (..., k, n) (CORA's mtimes): every member mapped, an enclosure.
     ZonoBundle linear_map(const Tensor &M) const;
+
+    /// The origin {0} in n >= 1 dimensions: one member without generators (CORA's origin).
+    static ZonoBundle origin(int64_t n);
 
     /// The Minkowski sum with a point v (..., n), a zonotope, a box or a bundle: every member plus
     /// every member of S (k1 k2 members, Althoff and Krogh, CDC 2011, Prop. 2: an enclosure; CORA
@@ -182,6 +193,12 @@ class ZonoBundle : public ContSet {
 
     /// An enclosure of {(x' Q_i x)_i | x in bundle}: every member's quad_map (CORA's quadMap).
     ZonoBundle quad_map(const std::vector<Tensor> &Q) const;
+
+    using ContSet::rand_point;
+
+    /// N random points as rows (N, n): type "standard" or "extreme", as ConZonotope::rand_point
+    /// of the constrained zonotope. Not a batch.
+    Tensor rand_point(int64_t N, Rng &rng, const std::string &type) const;
 
     /// Every member reduced to at most order * n generators (CORA's reduce), method "girard".
     ZonoBundle reduce(int order = 1, const std::string &method = "girard") const;
@@ -205,19 +222,9 @@ class ZonoBundle : public ContSet {
     ZonoBundle unite(const Zonotope &Z) const;
     ZonoBundle unite(const Interval &I) const;
 
-    using ContSet::rand_point;
-
-    /// N random points as rows (N, n): type "standard" or "extreme", as ConZonotope::rand_point
-    /// of the constrained zonotope. Not a batch.
-    Tensor rand_point(int64_t N, Rng &rng, const std::string &type) const;
-
-    /// A random bundle, as CORA's generateRandom: dimension (default 1..10) and nr_zonotopes
-    /// (default 2..5), all members random zonotopes about one center, each moved so that the
-    /// center stays inside.
-    static ZonoBundle generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt,
-                                      std::optional<int64_t> nr_zonotopes = std::nullopt);
-
   protected:
+    // Implementation of ContSet -------------------------------------------------------------------
+
     // The unchecked implementations of the ContSet interface and its generic operations.
     int64_t dim_impl() const override { return Z_.front().dim(); }
     Tensor center_impl() const override;
@@ -237,9 +244,6 @@ class ZonoBundle : public ContSet {
     Set enlarge_impl(const Tensor &factor) const override;
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
     Set enclose_impl(const ContSet &S2) const override;
-
-  private:
-    std::vector<Zonotope> Z_;
 };
 
 /// M * ZB maps, ZB + S sums, a point v translates; ZB - v translates by -v.

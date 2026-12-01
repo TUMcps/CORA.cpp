@@ -100,7 +100,6 @@ inline cora::Tensor vec(const std::vector<double> &v) {
 }
 
 /// A random direction in n dimensions: standard normal entries.
-
 inline std::vector<double> random_direction(cora::Rng &rng, int n) {
     std::vector<double> d(n);
     rng.normal(d.data(), d.size(), 1.0);

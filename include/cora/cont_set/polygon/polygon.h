@@ -46,8 +46,17 @@
 namespace cora {
 
 class Polygon : public ContSet {
+  private:
+    // Data ----------------------------------------------------------------------------------------
+
+    std::vector<Polytope> pieces_; ///< the convex pieces whose union is the polygon
+    Tensor like_; ///< (0, 2), of the pieces' backend and dtype, which new tensors are made like
+
   public:
     static constexpr ClassId kClassId = ClassId::polygon;
+
+
+    // Construction --------------------------------------------------------------------------------
 
     /// The union of convex pieces of the plane (CORALean's Polygon.ofPieces): polytopes of two
     /// dimensions, each bounded; a halfspace polytope is kept by its vertices. None: the empty set.
@@ -58,12 +67,8 @@ class Polygon : public ContSet {
     /// non-convex one is cut into convex pieces (ear clipping, merged greedily).
     explicit Polygon(const Tensor &V);
 
-    /// The empty polygon (CORA's polygon.empty(2)): no piece; n must be 2.
-    static Polygon empty(int64_t n = 2);
 
-    /// A two-dimensional set as a polygon (CORA's polygon(S)): its outline, cut into convex
-    /// pieces if it is not convex.
-    static Polygon from(const ContSet &S);
+    // Basic ---------------------------------------------------------------------------------------
 
     /// The convex pieces, in their order, and their number.
     const std::vector<Polytope> &pieces() const noexcept { return pieces_; }
@@ -73,26 +78,30 @@ class Polygon : public ContSet {
     const Tensor &like() const noexcept { return like_; }
 
 
-    // Conversions ---------------------------------------------------------------------------------
+    // Operations ----------------------------------------------------------------------------------
+
+    /// Whether the polygon holds all the points (..., 2): some vertex triangle of a piece holds
+    /// each (CORALean's containsPoint). tol: as CORA's, only 0 is modelled (default: unset).
+    bool contains(const Tensor &p, Tol tol = std::nullopt) const;
 
     /// The convex hull of the pieces (CORA's convHull_ and polytope(pgon)): the vertex polytope of
     /// the vertices of every piece, in their order.
     Polytope convex_hull() const;
     Polytope polytope() const;
 
-    /// The pieces themselves (CORA's splitIntoConvexSets), each convex.
-    std::vector<Polytope> split_into_convex_sets() const;
+    /// The empty polygon (CORA's polygon.empty(2)): no piece; n must be 2.
+    static Polygon empty(int64_t n = 2);
 
-    /// Triangles that cover the polygon without overlap (CORA's triangulation): the fan of the
-    /// hull of every piece, after the pieces are made disjoint.
-    std::vector<Polytope> triangulation() const;
+    /// A two-dimensional set as a polygon (CORA's polygon(S)): its outline, cut into convex
+    /// pieces if it is not convex.
+    static Polygon from(const ContSet &S);
 
+    /// The intersection (CORA's and_): every pair of pieces clipped, exactly up to rounding.
+    Polygon intersect(const Polygon &S) const;
 
-    // Queries -------------------------------------------------------------------------------------
-
-    /// Whether the polygon holds all the points (..., 2): some vertex triangle of a piece holds
-    /// each (CORALean's containsPoint). tol: as CORA's, only 0 is modelled (default: unset).
-    bool contains(const Tensor &p, Tol tol = std::nullopt) const;
+    /// Whether the polygon is convex: no piece, or one piece holds all (CORALean's isConvex);
+    /// true means convex, false may still be convex.
+    bool is_convex() const;
 
     /// Whether the polygons meet: false only if every pair of pieces is separated strictly along
     /// the normal of a vertex difference (CORALean's isDisjoint).
@@ -102,36 +111,35 @@ class Polygon : public ContSet {
     /// isequalPieces): true means the same region; false may still be the same region.
     bool isequal(const Polygon &S, Tol tol = std::nullopt) const;
 
-    /// Whether the polygon is convex: no piece, or one piece holds all (CORALean's isConvex);
-    /// true means convex, false may still be convex.
-    bool is_convex() const;
-
-    /// Whether the polygon is also a set of the CORA type: "emptySet" (no piece has a vertex).
-    bool representsa(const std::string &type, Tol tol = std::nullopt) const;
-
-    /// The area of the region (CORA's volume_): the pieces made disjoint by clipping, summed.
-    double volume() const;
-
-
-    // Combining with other sets -------------------------------------------------------------------
+    /// The convex hulls of every pair of pieces, one of each (CORA's linComb).
+    Polygon linear_combination(const Polygon &S) const;
 
     /// The Minkowski sum with a polygon (every pair of pieces, all vertex sums) or a point (2).
     Polygon plus(const Polygon &S) const;
     Polygon plus(const Tensor &p) const;
 
-    /// The union (CORA's or): the pieces of both.
-    Polygon unite(const Polygon &S) const;
-
-    /// The intersection (CORA's and_): every pair of pieces clipped, exactly up to rounding.
-    Polygon intersect(const Polygon &S) const;
+    /// Whether the polygon is also a set of the CORA type: "emptySet" (no piece has a vertex).
+    bool representsa(const std::string &type, Tol tol = std::nullopt) const;
 
     /// The difference (CORA's subtract and mldivide): every piece cut by the pieces of S.
     Polygon set_difference(const Polygon &S) const;
 
-    /// The convex hulls of every pair of pieces, one of each (CORA's linComb).
-    Polygon linear_combination(const Polygon &S) const;
+    /// The pieces themselves (CORA's splitIntoConvexSets), each convex.
+    std::vector<Polytope> split_into_convex_sets() const;
+
+    /// Triangles that cover the polygon without overlap (CORA's triangulation): the fan of the
+    /// hull of every piece, after the pieces are made disjoint.
+    std::vector<Polytope> triangulation() const;
+
+    /// The union (CORA's or): the pieces of both.
+    Polygon unite(const Polygon &S) const;
+
+    /// The area of the region (CORA's volume_): the pieces made disjoint by clipping, summed.
+    double volume() const;
 
   protected:
+    // Implementation of ContSet -------------------------------------------------------------------
+
     // The unchecked implementations of the ContSet interface and its generic operations.
     int64_t dim_impl() const override { return 2; }
     Tensor center_impl() const override;
@@ -150,11 +158,9 @@ class Polygon : public ContSet {
   private:
     /// The pieces as they are, checked by the public constructor.
     struct Unchecked {};
+
     Polygon(Unchecked, std::vector<Polytope> pieces, Tensor like);
     friend Polygon priv_polygon(std::vector<Polytope> pieces, const Tensor &like);
-
-    std::vector<Polytope> pieces_;
-    Tensor like_; // (0, 2), of the pieces' backend and dtype: what new tensors are made like
 };
 
 /// M * pgon, the image under the matrix M (2, 2).

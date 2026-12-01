@@ -38,9 +38,23 @@
 namespace cora {
 
 class NonlinearARX {
+  private:
+    // Data ----------------------------------------------------------------------------------------
+
+    InputDynamics fun_; ///< the function f of the window and the inputs, as given
+    NonlinearSys f_;    ///< f as a NonlinearSys of q components over the window and the inputs
+    int64_t m_;         ///< the number of inputs
+    int64_t p_;         ///< the order: the number of past time points
+    double time_step_;  ///< the sampling time
+
   public:
+    // Construction --------------------------------------------------------------------------------
+
     /// The model y(k) = f(window, inputs) of q outputs, m inputs and order p; f is called once.
     NonlinearARX(const InputDynamics &f, int64_t q, int64_t m, int64_t p, double time_step);
+
+
+    // Basic ---------------------------------------------------------------------------------------
 
     int64_t order() const noexcept { return p_; }          ///< p (CORA's n_p)
     int64_t output_dim() const { return f_.output_dim(); } ///< q
@@ -53,30 +67,42 @@ class NonlinearARX {
     /// f at the rows of windows (N, p q) and inputs (N, (p + 1) m) (CORA's mFile): (N, q).
     Tensor next_output(const Tensor &window, const std::optional<Tensor> &inputs) const;
 
+
+    // Operations ----------------------------------------------------------------------------------
+
+    /// The model as a NonlinearSysDT (CORA's nonlinearSysDT): the state is the window, the input
+    /// the p + 1 latest inputs, x+ = [the window without its oldest output; f(x, u)].
+    NonlinearSysDT nonlinear_sys_dt() const;
+
+
+    // Simulation ----------------------------------------------------------------------------------
+
     /// Runs from the first p outputs y0 (M, p, q) (or (p, q)) over t_final / time_step steps under
     /// the inputs u ((m), (K, m) or (M, K, m), K = steps + 1) (CORA's simulate): u and y.
     Trajectory simulate(const Tensor &y0, double t_final,
                         const std::optional<Tensor> &u = std::nullopt) const;
 
-    /// The GO model of `steps` time points of the model linearized along the run from y0 (p, q)
-    /// under u (K, m) (CORA's computeGO): C, D as LinearARX::compute_go, E (K, K, q, q) and F (K,
-    /// K, p q, q) the maps of the linearization errors l(j), the nominal outputs y (1, K, q).
-    GOModel compute_go(int64_t steps, const Tensor &y0, const std::optional<Tensor> &u) const;
+
+    // Reachability --------------------------------------------------------------------------------
 
     /// The reachable outputs (CORA's reach): the window of the first p outputs problem.initial_set
     /// (p q) under u_nom + U, by the reach of the state-space form [window; u(k-p..k-1)] with the
     /// input u(k), linearized at every step (NonlinearSysDT::post): the outputs, in time_point.
     ReachSet<> reach(const ReachProblem<> &problem, const alg::DiscreteLinearization &alg) const;
 
+
+    // Conformance and identification --------------------------------------------------------------
+
+    /// The GO model of `steps` time points of the model linearized along the run from y0 (p, q)
+    /// under u (K, m) (CORA's computeGO): C, D as LinearARX::compute_go, E (K, K, q, q) and F (K,
+    /// K, p q, q) the maps of the linearization errors l(j), the nominal outputs y (1, K, q).
+    GOModel compute_go(int64_t steps, const Tensor &y0, const std::optional<Tensor> &u) const;
+
     /// Reachset conformance synthesis (CORA's conform, white box): R0 (the window) and U (V
     /// entering with the output) scaled so that the measured outputs lie in the reachable outputs
     /// of the model linearized along every test case; the centers stay (CORA).
     ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Conform &alg = alg::ConformWhite{}) const;
-
-    /// The model as a NonlinearSysDT (CORA's nonlinearSysDT): the state is the window, the input
-    /// the p + 1 latest inputs, x+ = [the window without its oldest output; f(x, u)].
-    NonlinearSysDT nonlinear_sys_dt() const;
 
     /// The model y(k) = Theta phi(window, inputs) of order p fit to the outputs (else the states)
     /// of trajectories resampled at time_step (default: the mean step); CORA identifies the model
@@ -85,12 +111,6 @@ class NonlinearARX {
                                  const alg::NonlinearIdentify &alg = alg::Dmd{}, int64_t order = 2,
                                  const IdentifyBasis &basis = {},
                                  std::optional<double> time_step = std::nullopt);
-
-  private:
-    InputDynamics fun_;
-    NonlinearSys f_;
-    int64_t m_, p_;
-    double time_step_;
 };
 
 } // namespace cora

@@ -142,6 +142,50 @@ As in CORA's `@class` folders, a file of a class (every folder of `src/`, `src/g
 - `scripts/ci/split_class_files.py` and `scripts/ci/split_bindings.py` do the split; both are
   idempotent and are re-run after a rebase.
 
+The header of a class has the same sections in the same order (#400), so that the reader finds an
+operation where the folder listing of its class puts it. The rule covers the set classes
+(`include/cora/cont_set/<class>/<class>.h`) and the dynamics classes (`cont_dynamics` and
+`hybrid_dynamics`); each section stands under a marker line `    // Name ---...` up to column 100:
+
+| Section | Holds | Source file |
+|---|---|---|
+| `Data` (private) | the data members, one per line, each with a `///<` comment saying what it holds | none |
+| (no marker) | nested types and constants (`kClassId`), which the declarations below may name | none |
+| `Construction` | the constructors, the named constructors, the destructor | `<class>.cpp` |
+| `Basic` | accessors, shape queries, very small functions (inline ones too) | `basic.cpp` |
+| `Conversions` | the conversions to and from other set classes (sets only) | `conversions.cpp`, then the files named as the other class |
+| `Operators` | the operators of the class | `operators.cpp` |
+| `Operations` | every other operation, **alphabetical by the name of its source file** | one file each |
+| `Implementation of <Base>` (protected) | the `_impl` overrides of the base class, in the order of the base | none |
+| (private tail) | private constructors, friends, helpers; no marker | none |
+
+The dynamics classes have no `Conversions`; their operations are split by use, each section
+alphabetical by file name: `Operations` (what no other section holds), `Simulation` (`simulate*`),
+`Reachability` (`reach`, `post`, `init_reach`, the steps and their building blocks), `Verification`
+(`verify*`) and `Conformance and identification` (`conform`, `identify`, ...); the patterns are
+`DYNAMICS_USES` in `scripts/ci/header_sections.py`. A section that has no member is left out.
+
+- The data members come first because CORA's `classdef` opens with `properties`. A private nested
+  type or a constant that a member names stands above them, without a marker.
+- A declaration stands under the section its definition implies: a function defined in `basic.cpp`
+  under `Basic`, one in `plus.cpp` under `Operations`, whatever its theme. There are no thematic
+  sections (`Arithmetic`, `Measures`): they are what made two sections overlap.
+- A doc comment stands on its declaration, with no empty line between them; overloads that follow
+  one another without an empty line share the doc comment.
+- `scripts/ci/layout.py` checks all this for every header of a covered class
+  (`scripts/ci/header_sections.py`): the data first with a comment each, the sections in this order,
+  each declaration under the section of its file, `Operations` and the sections of the dynamics
+  sorted by file name. `scripts/ci/sort_header_sections.py` rewrites a header into this order by
+  script (idempotent, `--check` lists what would change; it keeps every doc comment with its
+  declaration, reports a declaration without a definition in the class folder and leaves the member
+  comments alone, which are handwritten). It is re-run after a rebase that touches a header.
+- Not covered, each for its reason: the headers outside `cont_set`, `cont_dynamics` and
+  `hybrid_dynamics` (`include/cora/global`, `nn`, `specification`, ...) have no folder of one file per
+  operation to mirror: `Tensor` is generated from `ops.def`, the oracle and the plot headers are
+  one request or figure per file, the learning classes (`nn/rl`, `nn/train`) group by role, and the base
+  classes `ContSet` and `Set` declare virtual interfaces. Nested classes and structs (`Polytope::
+  LinearPrograms`, the option structs) keep the order of their own header.
+
 `basic.cpp` and `operators.cpp` have no author block in the file's docstring (only the CORA block).
 Each function stands under its own banner and author block, as in CORALean's `Basic.lean`, so that
 each is reviewed on its own, with two empty lines between the functions:

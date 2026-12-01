@@ -720,8 +720,19 @@ def check_comments(lines, lang, issues, begin, end):
 
 
 def check_function_docs(lines, lang, issues):
-    """A doc comment ahead of a function is at most MAX_DOC_LINES lines."""
+    """A doc comment ahead of a function is at most MAX_DOC_LINES lines, and no empty line separates it
+    from the declaration."""
     if lang == "cpp":
+        # a doc comment (not `///<`) above an empty line above code: the empty line is wrong
+        for i in range(len(lines) - 1):
+            doc = lines[i].lstrip().startswith("///") and not lines[i].lstrip().startswith("///<")
+            # the next line of code (not a comment, not a closing brace) below the empty line
+            if doc and not lines[i + 1].strip():
+                below = next((x for x in lines[i + 1:] if x.strip()), "//")
+                if not below.lstrip().startswith(("//", "}", "#")):
+                    issues.append(f"line {i + 1}: an empty line between a doc comment and its declaration: "
+                                  "remove it, the comment belongs to the declaration below")
+        # a run of doc lines is short
         run = 0
         for i, line in enumerate(lines + [""]):
             if line.strip().startswith("///"):
@@ -931,7 +942,17 @@ def check_file(path, lines):
     check_sections(lines, lang, issues)
     if lang == "py":
         check_imports(path, lines, issues)
+    if lang == "cpp" and path.endswith(".h"):
+        issues.extend(check_header_sections(path, lines))
     return issues
+
+
+def check_header_sections(path, lines, defs=None):
+    """The sections of the header of a set or dynamics class (scripts/ci/header_sections.py): data first, the
+    fixed order of the sections, each declaration under the section of its source file, sorted by file name.
+    `defs` is {function name: [(file stem, parameter types)]}, read from src/ when None."""
+    import header_sections  # imports this module
+    return header_sections.check_header(path, lines, defs) if header_sections.is_target(path) else []
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #

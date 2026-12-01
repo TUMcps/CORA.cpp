@@ -117,7 +117,8 @@ def convert(path, text):
     out += [""] + (["#pragma once", ""] if pragma else []) + [lines[begin], ""]
     if pre:
         out += pre + ([""] * (2 if style == "doc" else 1))
-    out += trim_start(lines[begin + 1:])
+    code = trim_start(lines[begin + 1:])
+    out += join_doc_gaps(code) if style == "//" else code
     # two empty lines stand above the MAIN marker, as before
     if layout.marker("MAIN", lang) in out:
         at_main = out.index(layout.marker("MAIN", lang))
@@ -203,6 +204,19 @@ def normalize(doc, extras):
     out = [name] + ([""] + description if description else [])
     for block in blocks:
         out += [""] + block
+    return out
+
+
+def join_doc_gaps(lines):
+    """The lines without an empty line between a `///` doc comment and the declaration below it (#400): taking
+    a `// CORA:` tag out of the code left one, and the comment no longer stood on the declaration."""
+    out = []
+    for i, x in enumerate(lines):
+        if not x.strip() and out and out[-1].lstrip().startswith("///") and not out[-1].lstrip().startswith("///<"):
+            below = next((y for y in lines[i:] if y.strip()), "//")
+            if not below.lstrip().startswith(("//", "}", "#")):
+                continue
+        out.append(x)
     return out
 
 

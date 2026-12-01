@@ -38,12 +38,25 @@
 namespace cora {
 
 class PolyLevelSet {
+  private:
+    // Data ----------------------------------------------------------------------------------------
+
+    Tensor A_;    ///< the coefficients of the monomials (m, q), one row per equation
+    Tensor b_;    ///< the right-hand sides (m)
+    Exponents R_; ///< the exponents of the monomials, one column of p entries each
+    int64_t p_;   ///< the number of factors
+
   public:
+    // Construction --------------------------------------------------------------------------------
+
     /// The rows A mu_R(x) = b of p factors: A (m, q), b (m), R one exponent column per monomial.
     PolyLevelSet(Tensor A, Tensor b, Exponents R, int64_t p);
 
     /// No rows on p factors; the tensors are of the backend and dtype of `like`.
     static PolyLevelSet none(const Tensor &like, int64_t p);
+
+
+    // Basic ---------------------------------------------------------------------------------------
 
     const Tensor &A() const noexcept { return A_; }
     const Tensor &b() const noexcept { return b_; }
@@ -57,46 +70,41 @@ class PolyLevelSet {
 
     // Conversions ---------------------------------------------------------------------------------
 
-    /// The polynomial A mu_R(x) - b as a polynomial zonotope of the m rows over the factors ids:
-    /// center -b, one dependent generator per monomial (a column of A), nothing merged.
-    PolyZonotope lhs(const std::vector<int64_t> &ids) const;
-
     /// The rows as a level set of the p factors, each row an equation.
     LevelSet level_set() const;
-
-    /// Whether the points x (N, p) are in the box and meet every row within tol (LevelSet's test).
-    bool contains(const Tensor &x, Tol tol = std::nullopt) const;
 
 
     // Operations ----------------------------------------------------------------------------------
 
+    /// The rows of P below these, on the same factors, over both monomial lists (andRows).
+    PolyLevelSet and_rows(const PolyLevelSet &P) const;
+
     /// Both systems, each on its own block of factors (CORALean's cartProd).
     PolyLevelSet cart_prod(const PolyLevelSet &P) const;
 
-    /// The rows of P below these, on the same factors, over both monomial lists (andRows).
-    PolyLevelSet and_rows(const PolyLevelSet &P) const;
+    /// The monomials of equal exponents merged into the one of the least index, each sum from the
+    /// last to the first (CORALean's compact; PolyZonotope::compact_gens of lhs).
+    PolyLevelSet compact() const;
+
+    /// Whether the points x (N, p) are in the box and meet every row within tol (LevelSet's test).
+    bool contains(const Tensor &x, Tol tol = std::nullopt) const;
+
+    /// `a` copies of the rows, copy j on the j-th block of factors (copies).
+    PolyLevelSet copies(int64_t a) const;
+
+    /// The rows at x_k = cen + rad x_k: every monomial expanded binomially in x_k, one column per
+    /// power of each monomial, nothing merged (CORALean's getSubset).
+    PolyLevelSet get_subset(int64_t k, double cen, double rad) const;
+
+    /// The polynomial A mu_R(x) - b as a polynomial zonotope of the m rows over the factors ids:
+    /// center -b, one dependent generator per monomial (a column of A), nothing merged.
+    PolyZonotope lhs(const std::vector<int64_t> &ids) const;
 
     /// The same rows over p + r factors, the last r read by none (padVars).
     PolyLevelSet pad_vars(int64_t r) const;
 
     /// The rows over the factors f: factor k is this system's factor f[k] (reindexVars).
     PolyLevelSet reindex_vars(const std::vector<int64_t> &f) const;
-
-    /// `a` copies of the rows, copy j on the j-th block of factors (copies).
-    PolyLevelSet copies(int64_t a) const;
-
-    /// The monomials of equal exponents merged into the one of the least index, each sum from the
-    /// last to the first (CORALean's compact; PolyZonotope::compact_gens of lhs).
-    PolyLevelSet compact() const;
-
-    /// The rows at x_k = cen + rad x_k: every monomial expanded binomially in x_k, one column per
-    /// power of each monomial, nothing merged (CORALean's getSubset).
-    PolyLevelSet get_subset(int64_t k, double cen, double rad) const;
-
-  private:
-    Tensor A_, b_;
-    Exponents R_;
-    int64_t p_;
 };
 
 } // namespace cora

@@ -100,9 +100,23 @@ struct VerifySplit {
 // The system --------------------------------------------------------------------------------------
 
 class NeurNetContrSys {
+  private:
+    // Data ----------------------------------------------------------------------------------------
+
+    NonlinearSys plant_;       ///< the plant x' = f(x, u)
+    NeuralNetwork nn_;         ///< the network that gives the first inputs of the plant
+    double dt_;                ///< the control period: the network output is held over it
+    NonlinearSys closed_loop_; ///< the plant extended by the held network outputs as states with
+                               ///< zero derivative
+
   public:
+    // Construction --------------------------------------------------------------------------------
+
     /// The plant, its first nn.output_dim() inputs controlled by the network, sampled every dt.
     NeurNetContrSys(NonlinearSys plant, NeuralNetwork nn, double dt);
+
+
+    // Basic ---------------------------------------------------------------------------------------
 
     int64_t dim() const { return plant_.dim(); }
     int64_t num_controls() const { return nn_.output_dim(); }
@@ -112,6 +126,23 @@ class NeurNetContrSys {
     const NeuralNetwork &network() const { return nn_; }
     /// The extended system (x, u_nn) with the external inputs (CORA's obj.sys).
     const NonlinearSys &closed_loop() const { return closed_loop_; }
+
+
+    // Simulation ----------------------------------------------------------------------------------
+
+    /// The runs from the points x0 (N, n) with a constant external input u (N, n_ext) or (n_ext)
+    /// per run, sampled every time_step (at most dt) with the network output held over a period.
+    Trajectory simulate(const Tensor &x0, const std::optional<Tensor> &u, double t_final,
+                        double time_step) const;
+
+    /// simulate from `points` random points of X0, the first fraction_vertices of them corners,
+    /// each with a constant random external input of U (CORA's simulateRandom, type standard).
+    Trajectory simulate_random(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
+                               double time_step, int64_t points, double fraction_vertices,
+                               Rng &rng) const;
+
+
+    // Reachability --------------------------------------------------------------------------------
 
     /// The reachable sets from X0 with the external input set U (none: no external input) up to
     /// t_final, on zonotopes or on polynomial zonotopes.
@@ -132,16 +163,8 @@ class NeurNetContrSys {
                                  double t_final, const ClosedLoopOptions &options,
                                  const TimedSpecifications &specs) const;
 
-    /// The runs from the points x0 (N, n) with a constant external input u (N, n_ext) or (n_ext)
-    /// per run, sampled every time_step (at most dt) with the network output held over a period.
-    Trajectory simulate(const Tensor &x0, const std::optional<Tensor> &u, double t_final,
-                        double time_step) const;
 
-    /// simulate from `points` random points of X0, the first fraction_vertices of them corners,
-    /// each with a constant random external input of U (CORA's simulateRandom, type standard).
-    Trajectory simulate_random(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
-                               double time_step, int64_t points, double fraction_vertices,
-                               Rng &rng) const;
+    // Verification --------------------------------------------------------------------------------
 
     /// CORA's verify: random simulations, a violating one is reached from its start (FALSIFIED if
     /// that reach does not verify), else the whole set is reached with the specifications, and
@@ -168,12 +191,6 @@ class NeurNetContrSys {
     /// The dimension verify cuts a box at: the largest radius times mean(abs(sensitivity), 1) at
     /// the center, the first on ties.
     int64_t split_dimension(const Interval &box) const;
-
-  private:
-    NonlinearSys plant_;
-    NeuralNetwork nn_;
-    double dt_;
-    NonlinearSys closed_loop_;
 };
 
 } // namespace cora
