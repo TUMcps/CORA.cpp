@@ -54,6 +54,7 @@ def main():
             waiving("backend", check_one_code_path, path, lines, code_lines, found)
             waiving("backend", check_factories, path, lines, code_lines, found)
             waiving("tolerance", check_tolerance_literals, path, lines, lines, found)
+            check_bindings(path, lines, found)
         else:
             found = check_source(path)
         if found:
@@ -64,6 +65,7 @@ def main():
     check_layout_of_other_files(issues_by_file)
     # the Python files, their tests, clones, build jobs and portable types
     check_python_files(issues_by_file)
+    check_python_classes(issues_by_file)
     check_python_tests_cover_the_api(issues_by_file)
     check_clones(issues_by_file)
     check_build_jobs(issues_by_file)
@@ -237,7 +239,15 @@ def check_operation_docstring(path, lines, issues):
 MEMBER_FILES = ("basic", "conversions", "operators")
 
 # Folders of the classes (CORA's @class folders): a file named as its folder is the class's main file.
-CLASS_ROOTS = OPERATION_ROOTS + ("src/hybrid_dynamics/",)
+CLASS_ROOTS = ("src/",)
+
+# The folders of src/ that the one-purpose rule does not cover, each with its reason (the one list).
+CLASS_EXEMPT = (
+    ("src/global/backend/", "a backend implements the whole tensor interface of one library, one file each"),
+    ("src/global/oracle/", "the oracle files serialize one set class each: one request or reply per file"),
+    ("src/global/plot/", "the plot files are algorithms of the figure, not members of a class"),
+    ("src/global/python/", "the bindings have their own rule: bindings.cpp holds the module and its calls only"),
+)
 
 # The very small functions of basic.cpp and operators.cpp: a few statements, no loop (layout.py checks each one).
 FUNCTION_START = re.compile(r"([~\w:]*operator\s*[^\s\w(]+|[~\w:]+)\s*\(")
@@ -282,6 +292,45 @@ def is_class_header(r):
         len(parts) > 4 and parts[-2] == stem and os.path.exists(os.path.join(ROOT, "src", *parts[2:-1], stem + ".cpp")))
 
 
+def check_bindings(path, lines, issues):
+    """The bindings (#379): bindings.cpp holds PYBIND11_MODULE and the calls of the binders, the folder
+    bindings/ one bind_<x>.cpp per class or module that defines `bind_<x>`, bindings.h what they share."""
+    r = rel(path)
+    if r == "src/global/python/bindings.cpp":
+        for name, _, first, _, _ in definitions(lines):
+            if name != "PYBIND11_MODULE":
+                issues.append(f"line {first + 1}: {name} in bindings.cpp; it holds the module and the calls "
+                              "of the binders: a binding goes into bindings/bind_<x>.cpp")
+    elif r.startswith("src/global/python/bindings/bind_") and r.endswith(".cpp"):
+        base = os.path.splitext(os.path.basename(r))[0]
+        if not any(name == base for name, _, _, _, _ in definitions(lines)):
+            issues.append(f"it defines no {base}(py::module_ &): one file per class or module, named as its binder")
+    elif r.startswith("src/global/python/bindings") and r.endswith(".cpp"):
+        issues.append("a binding file stands in src/global/python/bindings/ and is named bind_<x>.cpp")
+
+
+# Public classes of the Python package: a module holds one, except these (a family is one purpose).
+PY_MULTI_CLASS = {
+    "errors.py": "the exception and warning classes of the package are one family",
+    "nn_verify.py": "VerifyResult and Instance are the two ends of one verification run",
+    "onnx_attack.py": "IntegerCells is the cell search that OnnxAttack runs",
+    "onnx_intervals.py": "Iv and Undecided are the box and the refusal of OnnxIntervals",
+    "vnnlib.py": "Case, NetworkInfo and Property are the parts of one parsed vnnlib file",
+}
+
+
+def check_python_classes(issues_by_file):
+    """One module per class or purpose (#379): a module of the package holds at most one public class."""
+    for path in files("src/global/python/cora/*.py"):
+        name = os.path.basename(path)
+        classes = [m.group(1) for m in re.finditer(r"^class ([A-Za-z]\w*)", "\n".join(read_lines(path)), re.M)]
+        if len(classes) > 1 and name not in PY_MULTI_CLASS:
+            issues_by_file.setdefault(rel(path), []).append(
+                f"it holds the classes {', '.join(classes)}: one module per class or purpose")
+        if len(classes) <= 1 and name in PY_MULTI_CLASS:
+            issues_by_file.setdefault(rel(path), []).append("it holds one class now: remove it from PY_MULTI_CLASS")
+
+
 def check_one_purpose(path, lines, issues):
     """One purpose per file (#379): the main file of a class holds its constructors, operators.cpp the
     operators, conversions.cpp the conversions that only forward, basic.cpp the small functions; an
@@ -289,12 +338,13 @@ def check_one_purpose(path, lines, issues):
     r = rel(path)
     parts = r.split("/")
     # the header of a class declares its operators, operators.cpp defines them
-    if r.endswith(".h") and r.startswith(CLASS_HEADER_ROOTS) and is_class_header(r):
+    if r.endswith(".h") and r.startswith("include/cora/") and is_class_header(r):
         for i, line in enumerate(code_only("\n".join(lines)).split("\n")):
             if re.match(r"^inline\b.*\boperator\s*[^\s\w(]+\s*\(", line):
                 issues.append(f"line {i + 1}: an operator is declared in the header and defined in operators.cpp")
         return
-    if not r.endswith(".cpp") or not r.startswith(CLASS_ROOTS) or "/private/" in r:
+    if not r.endswith(".cpp") or not r.startswith(CLASS_ROOTS) or "/private/" in r \
+            or r.startswith(tuple(f for f, _ in CLASS_EXEMPT)):
         return
     base = os.path.splitext(parts[-1])[0]
     # the class main file: only constructors (and named constructors, declared static)
@@ -623,6 +673,84 @@ def takes_no_input(path):
         all(has_no_wrong_value(p.strip(), enums) for p in sig.split(",") if p.strip()) for sig in signatures)
 
 
+# Tests owed: #385; the list may only shrink: a new file without a test fails.
+TESTS_OWED = (
+    # src/cont_dynamics/nonlin_das_sys
+    "src/cont_dynamics/nonlin_das_sys/constraints.cpp",
+    "src/cont_dynamics/nonlin_das_sys/constraints_columns.cpp",
+    "src/cont_dynamics/nonlin_das_sys/dynamics_columns.cpp",
+    "src/cont_dynamics/nonlin_das_sys/hessian_enclosure.cpp",
+    "src/cont_dynamics/nonlin_das_sys/jacobian.cpp",
+    "src/cont_dynamics/nonlin_das_sys/jacobian_columns.cpp",
+    "src/cont_dynamics/nonlin_das_sys/newton_algebraic.cpp",
+    "src/cont_dynamics/nonlin_das_sys/priv_validate_points.cpp",
+    "src/cont_dynamics/nonlin_das_sys/validate_state.cpp",
+    "src/cont_dynamics/nonlin_das_sys/variables.cpp",
+    # src/cont_dynamics/nonlinear_sys
+    "src/cont_dynamics/nonlinear_sys/dynamics.cpp",
+    "src/cont_dynamics/nonlinear_sys/dynamics_columns.cpp",
+    "src/cont_dynamics/nonlinear_sys/enclosure.cpp",
+    "src/cont_dynamics/nonlinear_sys/hessian.cpp",
+    "src/cont_dynamics/nonlinear_sys/hessian_enclosure.cpp",
+    "src/cont_dynamics/nonlinear_sys/jacobian.cpp",
+    "src/cont_dynamics/nonlinear_sys/jacobian_columns.cpp",
+    "src/cont_dynamics/nonlinear_sys/third_order_enclosure.cpp",
+    "src/cont_dynamics/nonlinear_sys/validate_point.cpp",
+    "src/cont_dynamics/nonlinear_sys/validate_vectors.cpp",
+    "src/cont_dynamics/nonlinear_sys/variables.cpp",
+    # src/cont_dynamics/trajectory
+    "src/cont_dynamics/trajectory/initial_state.cpp",
+    # src/cont_set/con_poly_zono
+    "src/cont_set/con_poly_zono/display_impl.cpp",
+    "src/cont_set/con_poly_zono/empty.cpp",
+    "src/cont_set/con_poly_zono/isequal.cpp",
+    "src/cont_set/con_poly_zono/origin.cpp",
+    "src/cont_set/con_poly_zono/representsa.cpp",
+    "src/cont_set/con_poly_zono/zonotope.cpp",
+    # src/cont_set/con_zonotope
+    "src/cont_set/con_zonotope/factor_polytope_of.cpp",
+    "src/cont_set/con_zonotope/factor_programs.cpp",
+    # src/cont_set/interval
+    "src/cont_set/interval/from_matrix.cpp",
+    # src/cont_set/level_set
+    "src/cont_set/level_set/fun_han.cpp",
+    "src/cont_set/level_set/gradient.cpp",
+    # src/cont_set/poly_level_set
+    "src/cont_set/poly_level_set/and_rows.cpp",
+    "src/cont_set/poly_level_set/cart_prod.cpp",
+    "src/cont_set/poly_level_set/compact.cpp",
+    "src/cont_set/poly_level_set/contains.cpp",
+    "src/cont_set/poly_level_set/copies.cpp",
+    "src/cont_set/poly_level_set/get_subset.cpp",
+    "src/cont_set/poly_level_set/level_set.cpp",
+    "src/cont_set/poly_level_set/lhs.cpp",
+    "src/cont_set/poly_level_set/pad_vars.cpp",
+    "src/cont_set/poly_level_set/reindex_vars.cpp",
+    # src/cont_set/taylm
+    "src/cont_set/taylm/embedded.cpp",
+    "src/cont_set/taylm/from_interval.cpp",
+    "src/cont_set/taylm/from_zonotope.cpp",
+    "src/cont_set/taylm/from_zonotope_and_box.cpp",
+    "src/cont_set/taylm/priv_check_order.cpp",
+    # src/specification/stl
+    "src/specification/stl/and_.cpp",
+    "src/specification/stl/from.cpp",
+    "src/specification/stl/interval.cpp",
+    "src/specification/stl/isequal.cpp",
+    "src/specification/stl/stl_cmp_dual.cpp",
+    "src/specification/stl/stl_cmp_negate.cpp",
+    "src/specification/stl/stl_expr_is_linear.cpp",
+    "src/specification/stl/stl_expr_isequal.cpp",
+    "src/specification/stl/stl_expr_minus.cpp",
+    "src/specification/stl/stl_expr_plus.cpp",
+    "src/specification/stl/stl_expr_times.cpp",
+    "src/specification/stl/stl_expr_to_string.cpp",
+    "src/specification/stl/stl_expr_variable_names.cpp",
+    "src/specification/stl/stl_expr_variables.cpp",
+    "src/specification/stl/stl_sort_names.cpp",
+)
+
+
 def cpp_only(path):
     """Whether the file says `CORA.cpp only: <reason>`: a member of the C++ class that CORA has no file
     for; the tests of the operations that call it cover it, it needs no test of its own."""
@@ -630,11 +758,19 @@ def cpp_only(path):
 
 
 def check_tests_exist(issues_by_file):
+    owed = set(TESTS_OWED)
     for path in files("src/**/*.cpp"):
-        if not is_operation(path) or cpp_only(path):
+        if not is_operation(path):
             continue
         pattern, found = operation_tests(path)
         issues = issues_by_file.setdefault(rel(path), [])
+        if rel(path) in owed:
+            # a file that has its test now leaves the list: the list may only shrink
+            if found:
+                issues.append("it has a test now: remove it from TESTS_OWED")
+            else:
+                del issues_by_file[rel(path)]
+            continue
         if not found:
             issues.append(f"no test: expected {pattern}")
             continue

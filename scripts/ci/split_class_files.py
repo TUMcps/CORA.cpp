@@ -48,9 +48,13 @@ QUERY = re.compile(r"shape|dim|rank|size|count|^num_|^kind$|^source$|^is_")
 SET_TYPES = set()
 OPERATIONS = {}
 
-# the folders whose classes follow the rule (CORA's @class folders)
-CLASS_ROOTS = ("src/cont_set/", "src/matrix_set/", "src/cont_dynamics/", "src/specification/", "src/nn/",
-               "src/hybrid_dynamics/")
+# more files of a class folder with members of the class: read with the main file, deleted after
+MEMBER_SOURCES = {"src/global/tensor": ["src/global/tensor/derived.cpp"]}
+
+# the folders that follow the rule: all of src/, but the exemptions of the convention check (one list there)
+CLASS_ROOTS = ("src/",)
+EXEMPT = ("src/global/backend/", "src/global/oracle/", "src/global/plot/", "src/global/python/")  # CLASS_EXEMPT in
+# tests/global/test_coding_conventions.py gives each one its reason
 
 
 def main(argv=None):
@@ -67,7 +71,8 @@ def main(argv=None):
 # the operations that other classes have a file for
     for name in tracked("src"):
         parts = name.split("/")
-        if name.endswith(".cpp") and name.startswith(CLASS_ROOTS) and len(parts) == 4 and parts[-1][:-4] != parts[-2]:
+        covered = name.startswith(CLASS_ROOTS) and not name.startswith(EXEMPT)
+        if name.endswith(".cpp") and covered and len(parts) == 4 and parts[-1][:-4] != parts[-2]:
             OPERATIONS.setdefault(parts[-1][:-4], set()).add(parts[-2])
     folders = args.folders or (class_folders() if args.all else [])
     status = 0
@@ -113,7 +118,7 @@ def class_folders():
     found = []
     for name in names.stdout.split("\n"):
         parts = name.split("/")
-        if name.endswith(".cpp") and name.startswith(CLASS_ROOTS) and len(parts) == 4 \
+        if name.endswith(".cpp") and name.startswith(CLASS_ROOTS) and not name.startswith(EXEMPT) and len(parts) == 4 \
                 and parts[-1][:-4] == parts[-2] and "private" not in parts:
             found.append("/".join(parts[:3]))
     return found
@@ -178,7 +183,7 @@ def definitions(lines, first, last):
             head = " ".join(blank_code(current)).split("{")[0]
 # a struct, a function or a constant
             m = FUNCTION.search(head)
-            kind = re.match(r"\s*(?:struct|class|enum class|enum)\s+([\w:]+)", head)
+            kind = re.match(r"\s*(?:template\s*<[^>]*>\s*)?(?:struct|class|enum class|enum)\s+([\w:]+)", head)
             if kind:
                 item = Item(comment, current, kind.group(1), head, (start, i))
                 item.kind = "main"
@@ -217,11 +222,26 @@ class Main:
 # the definitions below MAIN and the helpers above it
         self.items = definitions(lines, self.main + 1, self.end)
         self.helpers = self.read_helpers()
+# an aux_ function defined below MAIN (static) is a helper like those of the anonymous namespace
+        for item in [x for x in self.items if x.short().startswith("aux_") and x.head.lstrip().startswith("static")]:
+            self.items.remove(item)
+            text = "\n".join(item.comment + [item.lines[0].replace("static ", "", 1)] + item.lines[1:])
+            self.helpers.append(({item.short()}, text))
         rest = list(self.blocks[1:])
         self.author = rest.pop(0).texts if rest and rest[0].texts[0].startswith("Authors:") else []
         self.tags = rest.pop(0).texts if rest and layout.TAG_START.match(rest[0].texts[0]) else []
         for item in self.items:
             item.author, item.source = self.author, path
+
+    def absorb(self, other):
+        """The functions, helpers and includes of another file of the class, with their own author blocks."""
+        clash = {n for names, _ in self.helpers for n in names} & {n for names, _ in other.helpers for n in names}
+        if clash:
+            raise Problem(f"{other.path}: the helpers {sorted(clash)} are defined in both files")
+        self.helpers += other.helpers
+        self.items += other.items
+        known = set(self.include_groups)
+        self.include_groups += [x for x in other.include_groups if x.strip() and x not in known]
 
     def read_helpers(self):
         """The chunks of the anonymous namespace, split at empty lines at depth one: [(names, text)]."""
@@ -231,9 +251,12 @@ class Main:
         last = max((i for i in range(self.aux, self.main) if self.lines[i].startswith("} // namespace")), default=None)
         if first is None or last is None:
             raise Problem("the AUXILIARY section is no anonymous namespace")
-        chunks, current = [], []
-        for line in self.lines[first + 1:last] + [""]:
-            if line.strip():
+        chunks, current, depth = [], [], 0
+        inner = self.lines[first + 1:last] + [""]
+        code = blank_code(inner)
+        for line, text in zip(inner, code, strict=True):
+            depth += text.count("{") - text.count("}")
+            if line.strip() or depth > 0:  # an empty line inside braces does not end the chunk
                 current.append(line)
             elif current:
                 chunks.append(current)
@@ -262,7 +285,7 @@ def declared(chunk):
 
 
 def uses(text, name):
-    return re.search(rf"\b{re.escape(name)}\b", "\n".join(blank_code(text.split("\n")))) is not None
+    return re.search(rf"(?<![\w:.>])(?<!->){re.escape(name)}\b", "\n".join(blank_code(text.split("\n")))) is not None
 
 
 # ------------------------------------------------------------------------------- classifying
@@ -273,8 +296,12 @@ class Plan:
     def __init__(self, folder):
         self.folder = folder
         self.pending = {}
+        self.type_headers = {}
         self.cls = os.path.basename(folder)
         self.main = Main(f"{folder}/{self.cls}.cpp")
+        self.absorbed = MEMBER_SOURCES.get(folder, [])
+        for path in self.absorbed:
+            self.main.absorb(Main(path))
         self.type = self.type_name()
         self.header_path = self.find_header()
         self.header_items = self.read_header_operators()
@@ -454,6 +481,8 @@ class Plan:
     def flush(self):
         for path, text in self.pending.items():
             write(path, text)
+        for path in self.absorbed:
+            os.remove(os.path.join(ROOT, path))
 
     def share_types(self, items):
         """A struct that the main file defines and moved code uses goes into private/priv_<name>.h."""
@@ -468,10 +497,14 @@ class Plan:
             what = f"the type {it.name} of {self.type}, which several files use"
             doc = [f"// {name} - {what}", "//", f"// See also: {self.cls}"]
             out = doc + [""] + ["// " + x for x in self.main.author] + ["", "#pragma once", "", layout.BEGIN_MARKER, "",
-                  f'#include "{self.header_path[8:]}"', "", "namespace cora {", ""] + it.comment + it.lines \
+                  f'#include "{self.header_path[8:]}"'] + [f'#include "{self.folder[4:]}/private/{n}.h"'
+                  for t, n in self.type_headers.items() if re.search(rf"\b{t}\b", it.text())] \
+                + ["", "namespace cora {", ""] \
+                + it.comment + it.lines \
                 + ["", "} // namespace cora", "", layout.END_MARKER, ""]
             self.emit(path + ".h", "\n".join(out))
             it.kind = "moved"
+            self.type_headers[short] = name
             for x in items:
                 if x.kind != "moved":
                     x.extra_includes.append(f'#include "{self.folder[4:]}/private/{name}.h"')
@@ -480,15 +513,25 @@ class Plan:
         """A helper that several files use becomes the private/priv_<name> files of the folder: the
         types and the declarations in the header, the functions in the source (aux_x becomes priv_x)."""
         everything = self.main.items + self.header_items + [it for _, it in self.other_operators]
-        renames, files = {}, {}
-        for names, dests, k in self.shared_chunks:
+        renames, files, merged = {}, {}, set()
+        for names, _, k in self.shared_chunks:
             chunk = self.main.helpers[k][1]
             parts = definitions(chunk.split("\n"), 0, len(chunk.split("\n")))
             functions = [p for p in parts if p.name.startswith("aux_")]
             if not functions:
-                raise Problem(f"the helper {sorted(names)} of {sorted(dests)} has no aux_ function; split by hand")
+                # types, templates and constants only: a header named after the first of them
+                first = next((p.name for p in parts if p.name), None) or sorted(names)[0]
+                files[k] = "priv_" + snake(first.lstrip("k") if re.match(r"k[A-Z]", first) else first)
+                continue
             files[k] = "priv_" + functions[0].name[4:]
             renames.update({p.name: "priv_" + p.name[4:] for p in functions})
+            # overloads in two chunks (one per argument type) share one file
+            twin = next((j for j in files if j != k and files[j] == files[k] and j not in merged), None)
+            if twin is not None:
+                names0, text0 = self.main.helpers[twin]
+                self.main.helpers[twin] = (names0 | names, text0 + "\n\n" + chunk)
+                merged.add(k)
+                continue
             if os.path.exists(os.path.join(ROOT, f"{self.folder}/private/{files[k]}.cpp")):
                 raise Problem(f"{self.folder}/private/{files[k]}.cpp exists already")
 
@@ -506,10 +549,13 @@ class Plan:
             it.lines = [rename(x) for x in it.lines]
             it.comment = [rename(x) for x in it.comment]
         for _, _, k in self.shared_chunks:
+            if k in merged:
+                continue
             chunk = rename(self.main.helpers[k][1])
-            others = sorted(files[j] for j in files if j != k and any(uses(chunk, n) for n in renames.values()
-                                                                      if n.startswith("priv_") and files[j] == n))
-            self.emit(f"{self.folder}/private/{files[k]}.h", self.private_header(files[k], chunk))
+            # the other shared helpers that this one names: their headers
+            others = sorted(files[j] for j in files if j != k and files[j] != files[k] and any(
+                uses(chunk, renames.get(n, n)) for n in self.main.helpers[j][0]))
+            self.emit(f"{self.folder}/private/{files[k]}.h", self.private_header(files[k], chunk, others))
             lines = chunk.split("\n")
             parts = [p for p in definitions(lines, 0, len(lines)) if p.name.startswith("priv_")]
             if all(p.lines[0].startswith("template") for p in parts):
@@ -532,7 +578,7 @@ class Plan:
         includes = self.includes_for("\n".join(body), extra)
         return self.code_file(doc, self.main.author, self.tags_for([part]), includes, [], body)
 
-    def private_header(self, name, chunk):
+    def private_header(self, name, chunk, others=()):
         """The header: the types as they are, a declaration per function."""
         body = []
         lines = chunk.split("\n")
@@ -541,13 +587,18 @@ class Plan:
             if part.name.startswith("priv_") and part.lines[0].startswith("template"):
                 body += text + [""]
             elif part.name.startswith("priv_"):
-                head = " ".join(x.strip() for x in part.lines).split("{")[0].strip() + ";"
+                head = " ".join(x.strip() for x in part.lines).split("{")[0].strip().rstrip(";") + ";"
+                if "(" not in head:  # a variable is declared extern, its value stays in the source
+                    head = "extern " + head.split("=")[0].strip().rstrip(";") + ";"
                 body += part.comment + [head, ""]
             else:
                 body += text + [""]
         out = [f"// {name} - a helper of the functions of {self.type} that several files share", "//",
                f"// See also: {name}.cpp", ""] + ["// " + x for x in self.main.author] + ["", "#pragma once", "",
-               layout.BEGIN_MARKER, "", f'#include "{self.header_path[8:]}"', "", "namespace cora {", ""] \
+               layout.BEGIN_MARKER, "", f'#include "{self.header_path[8:]}"'] \
+            + [x for x in self.includes_for(chunk, [f'#include "{self.folder[4:]}/private/{o}.h"' for o in others])
+               if x != f'#include "{self.header_path[8:]}"'] \
+            + ["", "namespace cora {", ""] \
             + body + ["} // namespace cora", "", layout.END_MARKER, ""]
         return "\n".join(out)
 
@@ -596,9 +647,10 @@ class Plan:
         that lost their operators."""
         if all(it.kind == "main" for it in self.main.items) and not self.header_items and not self.other_operators:
             return  # the class follows the rule already
-        self.share_helpers()
         items = self.main.items
+        self.type_headers = {}
         self.share_types(items)
+        self.share_helpers()
         groups = {"basic": [i for i in items if i.kind == "basic"],
                   "conversions": [i for i in items if i.kind == "conversions"],
                   "operators": [i for i in items if i.kind == "operators"] + self.header_items
@@ -668,6 +720,9 @@ class Plan:
         """The includes of the main file that the code of the new file can use, with the extra ones in
         the first group (clang-format sorts them)."""
         keep = []
+        # the private headers of the types that the text names
+        extra = list(extra) + [f'#include "{self.folder[4:]}/private/{n}.h"' for n in self.type_headers.values()]
+        extra = sorted(set(extra))
         for line in self.main.include_groups:
             m = re.match(r'#include "cora/(?:[\w]+/)*(\w+)/\1\.h"', line)
             if m and m.group(1) != self.cls and camel(m.group(1)) not in text and m.group(1) not in text:

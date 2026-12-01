@@ -81,8 +81,8 @@ own item (its banner and author block, shown alone, stamped alone, counted alone
 
 ## One purpose per file
 
-As in CORA's `@class` folders, a file of a class (`src/cont_set`, `src/cont_dynamics`,
-`src/hybrid_dynamics`, `src/nn`, `src/specification`) has one purpose, named by the file
+As in CORA's `@class` folders, a file of a class (every folder of `src/`, `src/global/tensor`,
+`src/global/expr`, `src/global/rng` and `src/global/sparse_matrix` included) has one purpose, named by the file
 (`tests/global/test_coding_conventions.py` checks it, `scripts/ci/layout.py` checks the per-function blocks):
 
 - `<class>.cpp` (the main file, named as its folder) holds only the constructors, the named
@@ -102,9 +102,22 @@ As in CORA's `@class` folders, a file of a class (`src/cont_set`, `src/cont_dyna
   forms and its overloads shares one; a second class in the folder, as `StlExpr` in `stl/`,
   prefixes its functions: `stl_expr_plus.cpp`). A free function used by several files of the class
   is a `priv_<name>` of `private/`.
-- The file of a function that CORA has no file for says `CORA.cpp only: <reason>`; its tests are
-  those of the operations that call it, so it needs no test of its own and no `detail::Entry`
-  guard (the files of a class named by a CORA operation keep both).
+- The file of a function that CORA has no file for says `CORA.cpp only: <reason>`; it needs no
+  `detail::Entry` guard (the files of a class named by a CORA operation keep it). It still needs a
+  test: `TESTS_OWED` in `tests/global/test_coding_conventions.py` lists the files that have none today
+  (issue #385); the list may only shrink, and a new file without a test fails the check.
+- Not covered, each for its reason (`CLASS_EXEMPT` in the convention check, the one list): the backends
+  (`src/global/backend`: one backend per file), the oracle (`src/global/oracle`: one request or reply
+  per file), the plot files (`src/global/plot`) and the bindings (below).
+- Generated code stays generated: the Tensor operations expanded from `ops.def` stay in `ops.cpp`;
+  the plumbing `fused.cpp` and `device_memory.cpp` is one purpose each.
+- The Python bindings: `src/global/python/bindings.cpp` holds `PYBIND11_MODULE` and the calls of the
+  binders; `src/global/python/bindings/bind_<x>.cpp` binds one class or module with `bind_<x>(m)`;
+  `bindings/bindings.h` holds what they share. The Python package (`src/global/python/cora`) holds at
+  most one public class per module; the modules that hold a family are listed in `PY_MULTI_CLASS`
+  with the reason, and `__init__.py` keeps every public `cora.X` name.
+- `scripts/ci/split_class_files.py` and `scripts/ci/split_bindings.py` do the split; both are
+  idempotent and are re-run after a rebase.
 
 `basic.cpp` and `operators.cpp` have no author block in the file's docstring (only the CORA block).
 Each function stands under its own banner and author block, as in CORALean's `Basic.lean`, so that
@@ -221,7 +234,7 @@ CMake compiles every C++ example with `-include cora/global/banner.h`, which pri
    entry of every set). The header names the CORA file. The function begins with
    `detail::Entry entry;`, then `CORA_CHECK`s, then the computation against `Tensor`. CMake
    finds the file.
-3. Bind it in `src/global/python/bindings.cpp` (`.def("volume", &Zonotope::volume)`).
+3. Bind it in `src/global/python/bindings/bind_<class>.cpp` (`.def("volume", &Zonotope::volume)`).
 4. Test it in `tests/cont_set/zonotope/test_zonotope_volume.cpp`: the results, an invalid input
    with `test::raises`, and a call under `ChecksScope off(false)`. Add a Python test if the
    binding does more than forward.
@@ -254,7 +267,7 @@ To prototype in Python first, decorate a function with
 then checks the problem and calls it (see `src/global/python/cora/extend.py`).
 
 **A backend:** implement `Tensor::Impl` and `Tensor::Backend` (`src/global/backend/eigen.cpp` is
-the model) and register it in `aux_make_backend` (`src/global/tensor/tensor.cpp`). Only the backend and tensor
+the model) and register it in `aux_make_backend` (`src/global/tensor/backend.cpp`). Only the backend and tensor
 folders may know it.
 
 ## Python stubs
@@ -495,7 +508,7 @@ TikZ. The three-dimensional faces are the convex hull of the vertices (`hull_fac
 1. add the field to `PlotOptions` in `plot.h` and use it in `plot.cpp`, so that it ends up in a layer;
 2. if it needs a new layer field, add it to `Figure::Layer` and write it in `svg.cpp`, `tikz.cpp` and
    `_draw_*` of `python/cora/plot.py`;
-3. name it in `options_of` (`src/global/python/bindings.cpp`) and test it in `tests/global/plot/` and
+3. name it in `options_of` (`src/global/python/bindings/bind_plot.cpp`) and test it in `tests/global/plot/` and
    `tests/python/test_plot.py`. A TikZ option goes into `TikzOptions` and `tikz_options_of`.
 
 **Snapshots** (`tests/global/plot/snapshots/`) hold the layers of four figures (geometry compared
