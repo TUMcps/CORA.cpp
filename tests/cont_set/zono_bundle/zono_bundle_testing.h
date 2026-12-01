@@ -1,9 +1,11 @@
 // zono_bundle_testing - what the tests of the zonotope bundle share: random bundles and points
 //
 // Syntax:
-//           ZonoBundle bundle = test::random_zono_bundle(rng, n, k, m);   Tensor p =
-//           test::bundle_points(bundle, rng, N); Sets:     the members share one point (given back on
-//           request), so the intersection is not empty
+//           ZonoBundle bundle = test::random_zono_bundle(rng, n, k, m);
+//           Tensor p = test::bundle_points(bundle, rng, N);
+//
+// Sets:
+//           the members share one point (given back on request), so the intersection is not empty
 //
 // See also: testing.h
 

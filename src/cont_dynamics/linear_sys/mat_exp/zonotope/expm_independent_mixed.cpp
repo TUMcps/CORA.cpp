@@ -14,7 +14,8 @@
 //
 // Outputs:
 //           R - enclosure: the first part; enclosure_rest: the rest to max_order; powers and
-//           powers2 as expm_mixed; remainder the box of the rest
+//             powers2 as
+//             expm_mixed; remainder the box of the rest
 //
 // See also: expm_mixed,
 //           mat_exp::expm_independent

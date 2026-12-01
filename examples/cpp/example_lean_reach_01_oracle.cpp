@@ -7,12 +7,11 @@
 //
 // Syntax:
 //           CORACPP_ORACLE="cd CORALean && lake exe oracle"
-//           build/examples/cpp/example_lean_reach_01_oracle
+//             build/examples/cpp/example_lean_reach_01_oracle
 //
 // Outputs:
-//           per dtype the final interval of the
-//           nominal part, the width of the error box, and
-//           whether the lean set encloses CORA.cpp's; without an oracle a note and exit code 0
+//           per dtype the final interval of the nominal part, the width of the error box, and
+//             whether the lean set encloses CORA.cpp's; without an oracle a note and exit code 0
 //
 // See also: example_linear_reach_01_5dim, lean/zonotope.h
 

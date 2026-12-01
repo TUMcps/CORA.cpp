@@ -1,13 +1,13 @@
 // priv_members_refusal - what is wrong with the members of a bundle or with its operands
 //
 // Syntax:
-//           Refusal r = priv_members_refusal(zonotopes);   Refusal r = priv_operand_refusal(bundle,
-//           n, like, "intersect");
+//           Refusal r = priv_members_refusal(zonotopes);
+//           Refusal r = priv_operand_refusal(bundle, n, like, "intersect");
 //
 // Inputs:
 //           zonotopes - the members
 //           bundle, n, like - a bundle, and the dimension and a tensor of the batch shape of the
-//           other operand
+//             other operand
 //
 // Outputs:
 //           r - the identifier and text for CORA_CHECK, or nothing

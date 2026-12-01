@@ -3,8 +3,8 @@
 // Not for callers of the class: verify uses them.
 //
 // Syntax:
-//           priv_verify_ra_support_function(sys, params, specs);   priv_verify_ra_zonotope(sys,
-//           ...);
+//           priv_verify_ra_support_function(sys, params, specs);
+//           priv_verify_ra_zonotope(sys, ...);
 //
 // See also: linear_sys.h, verify.cpp
 

@@ -12,7 +12,7 @@
 //
 // Outputs:
 //           left, right - the pieces, which cover the bundle; split() has the pair of every
-//           coordinate
+//             coordinate
 //
 // See also: ZonoBundle::intersect, ConZonotope::split
 

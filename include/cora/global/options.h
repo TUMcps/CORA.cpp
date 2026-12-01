@@ -6,7 +6,7 @@
 //
 // Syntax:
 //           static constexpr auto fields() { return std::make_tuple(field("time_step",
-//           &S::time_step)); }
+//             &S::time_step)); }
 //           std::string hint = did_you_mean("time_stp", {"time_step", "t_final"});
 //
 // See also: cont_dynamics/cont_dynamics.h, cont_dynamics/linear_sys/linear_sys.h

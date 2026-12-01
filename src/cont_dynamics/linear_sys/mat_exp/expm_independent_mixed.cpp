@@ -5,7 +5,7 @@
 //
 // Syntax:
 //           mat_exp::ExpmMixedResult R = mat_exp::expm_independent_mixed(A, intermediate_order,
-//           max_order);
+//             max_order);
 //
 // Inputs:
 //           intermediate_order >= 1, max_order >= 0 - the orders of the two parts

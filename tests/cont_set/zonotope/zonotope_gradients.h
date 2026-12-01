@@ -1,8 +1,8 @@
 // zonotope_gradients - what the torch tests of the zonotope operations share: a gradient check
 //
 // Syntax:
-//           gradcheck("abs", [](const Inputs &x) { return Outputs{Zonotope(x[0], x[1]).abs()...};
-//           },
+//           gradcheck("abs",
+//                     [](const Inputs &x) { return Outputs{Zonotope(x[0], x[1]).abs()...}; },
 //                     {center, generators});
 //
 // Checks:

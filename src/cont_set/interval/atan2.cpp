@@ -8,8 +8,8 @@
 //
 // Outputs:
 //           R - the hull of atan2(y, x) at the four corners of the boxes, elementwise. As in CORA
-//           it
-//           is an enclosure only where the box does not meet the branch cut x < 0, y = 0
+//             it is an
+//             enclosure only where the box does not meet the branch cut x < 0, y = 0
 //
 // See also: atan, Tensor::atan2
 

@@ -7,9 +7,9 @@
 //
 // Syntax:
 //           ReachSet R = sys.reach({.initial_set = X0, .t_final = 2.0}, alg::Standard{.time_step =
-//           0.1});
+//             0.1});
 //           auto x = sys.simulate({.initial_state = x0, .t_final = 2.0}, alg::Exact{.time_step =
-//           0.1});
+//             0.1});
 //
 // See also: cont_dynamics/algorithms.h, cont_dynamics/linear_sys/linear_sys.h
 

@@ -8,7 +8,7 @@
 //
 // Outputs:
 //           cz - the first member intersected exactly with the others in order
-//           (ConZonotope::intersect)
+//             (ConZonotope::intersect)
 //
 // See also: ConZonotope::intersect, interval
 

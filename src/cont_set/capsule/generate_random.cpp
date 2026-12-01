@@ -4,8 +4,8 @@
 // 5 N(0, 1)^n and the radius U[0, 5] unless given; the generator is U[0, 1]^n.
 //
 // Syntax:
-//           C = Capsule::generate_random(rng);   C = Capsule::generate_random(rng, n, center,
-//           radius);
+//           C = Capsule::generate_random(rng);
+//           C = Capsule::generate_random(rng, n, center, radius);
 //
 // Inputs:
 //           rng - the generator of the random numbers

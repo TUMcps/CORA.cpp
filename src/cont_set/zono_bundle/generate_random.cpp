@@ -4,8 +4,8 @@
 // support point of a random direction: p stays inside every member.
 //
 // Syntax:
-//           ZonoBundle bundle = ZonoBundle::generate_random(rng); ZonoBundle::generate_random(rng,
-//           n, k);
+//           ZonoBundle bundle = ZonoBundle::generate_random(rng);
+//           ZonoBundle::generate_random(rng, n, k);
 //
 // Inputs:
 //           rng - random numbers

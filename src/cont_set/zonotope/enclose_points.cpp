@@ -6,8 +6,7 @@
 //
 // Syntax:
 //           Z = Zonotope::enclose_points(points);   Z = Zonotope::enclose_points(points,
-//           "stursberg");
-//           Z = Zonotope::enclose_points(points, U);
+//             "stursberg");
 //
 // Inputs:
 //           points - the points as rows (N, n)

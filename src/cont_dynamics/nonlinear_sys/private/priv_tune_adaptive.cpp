@@ -8,16 +8,13 @@
 //
 // Syntax:
 //           double dt = priv_optimal_delta_t(mu, red_factor, r_radius, rerr1, horizon, varphi,
-//           zeta_p);
+//             zeta_p);
 //
 // Inputs:
 //           see the declarations in priv_adaptive.h
 //
 // Outputs:
-//           see the declarations in
-//           priv_adaptive.h References:
-//           [1] M. Wetzlinger, A. Kulmburg, A. Le Penven and M. Althoff. "Adaptive Reachability
-//           Algorithms for Nonlinear Systems Using Abstraction Error Analysis", NAHS, 2022.
+//           see the declarations in priv_adaptive.h
 //
 // See also: priv_lin_reach_adaptive.cpp
 //

@@ -4,8 +4,8 @@
 // point of the box satisfy them: A x0 = b for a random A in [-5, 5] and x0 in [-1, 1].
 //
 // Syntax:
-//           ConZonotope cz = ConZonotope::generate_random(rng);   ConZonotope::generate_random(rng,
-//           n, c, m, p);
+//           ConZonotope cz = ConZonotope::generate_random(rng);
+//           ConZonotope::generate_random(rng, n, c, m, p);
 //
 // Inputs:
 //           rng - random numbers

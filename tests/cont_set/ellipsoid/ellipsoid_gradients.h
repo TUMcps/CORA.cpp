@@ -1,8 +1,8 @@
 // ellipsoid_gradients - what the torch tests of the ellipsoid share: inputs and outputs of a check
 //
 // Syntax:
-//           gradcheck("interval", [](const Inputs &x) { return parts(ellipsoid_of(x).interval());
-//           },
+//           gradcheck("interval",
+//                     [](const Inputs &x) { return parts(ellipsoid_of(x).interval()); },
 //                     random_ellipsoid_factors(3));
 //
 // Sets:

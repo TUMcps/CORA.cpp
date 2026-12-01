@@ -11,7 +11,7 @@
 //
 // Outputs:
 //           where the data lives, the error of the fit, the size of the sets and its gradient,
-//           times
+//             times
 //
 // See also: example_linear_arx_01
 

@@ -10,7 +10,7 @@
 //
 // Outputs:
 //           hull - the corners counter-clockwise; a point or a segment for a flat set; none for K =
-//           0
+//             0
 //
 // See also: priv_vertex_candidates, ConZonotope::vertices
 

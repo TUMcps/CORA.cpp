@@ -8,7 +8,7 @@
 //
 // Outputs:
 //           res - next applied to temporal & and | pushed inside, next of next summed (where the
-//           sum is exact)
+//             sum is exact)
 //
 // See also: stl.h
 

@@ -14,11 +14,12 @@
 //
 // Syntax:
 //           build/examples/cpp/example_neural_network_train_01_set_based [epochs, default 300]
-//           [custom]
+//             [custom]
 //
 // Outputs:
-//           accuracy and certified share of the training points for both models See also:
-//           the Python example of the same name, example_neural_network_verify_01
+//           accuracy and certified share of the training points for both models
+//
+// See also: the Python example of the same name, example_neural_network_verify_01
 
 // Authors:       Tobias Ladner
 // Written:       02-November-2026

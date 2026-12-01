@@ -1,13 +1,14 @@
 """instruction_counts - compares the instruction counts of the micro-benchmarks of two builds.
 
+Every benchmark runs under `valgrind --tool=callgrind`, counting the instructions of its measured
+region only (deterministic); without valgrind, under `perf stat -e instructions:u` (the whole
+process, noisy). A benchmark the base does not have is listed as new. A growth is accepted by a
+commit of the change (git log <base>..HEAD, with --accept-from <base>) that names it in a line
+`Accept-instructions: <benchmark>: <reason>`; the reason is required and printed. The acceptance
+lives in the history of that one change, never in a list in the tree.
+
 Syntax:
           python scripts/ci/instruction_counts.py --base <micro> --head <micro> [--threshold 3]
-          Every benchmark runs under `valgrind --tool=callgrind`, counting the instructions of its measured
-          region only (deterministic); without valgrind, under `perf stat -e instructions:u` (the whole
-          process, noisy). A benchmark the base does not have is listed as new. A growth is accepted by a
-          commit of the change (git log <base>..HEAD, with --accept-from <base>) that names it in a line
-          `Accept-instructions: <benchmark>: <reason>`; the reason is required and printed. The acceptance
-          lives in the history of that one change, never in a list in the tree.
 
 Inputs:
           two builds of benchmarks/micro (the program `micro`), one per commit, built in the same job

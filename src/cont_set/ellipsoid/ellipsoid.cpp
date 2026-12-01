@@ -7,9 +7,8 @@
 // zonotope of n independent generators (the SDP-based modes are not supported).
 //
 // Syntax:
-//           Ellipsoid E(Q);   Ellipsoid E(q, Q);   Ellipsoid E(q, Q, tol);   Ellipsoid E(I,
-//           method);
-//           Ellipsoid E(Z, method);
+//           Ellipsoid E(Q);   Ellipsoid E(q, Q);   Ellipsoid E(q, Q, tol);
+//           Ellipsoid E(I, method);   Ellipsoid E(Z, method);
 //
 // Inputs:
 //           q - center (..., n), finite, default 0

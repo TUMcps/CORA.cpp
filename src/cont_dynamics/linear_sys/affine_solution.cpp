@@ -14,7 +14,7 @@
 //
 // Outputs:
 //           S - time_point (Htp), constant (Pu), time_interval (Hti), state_curvature,
-//           input_curvature
+//             input_curvature
 //
 // See also: homogeneous_solution, particular_solution_constant, one_step
 

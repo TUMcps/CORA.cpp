@@ -1,9 +1,8 @@
 // polytope_testing - what the tests of the polytope share: random polytopes and points
 //
 // Syntax:
-//           Polytope P = test::random_polytope(rng, n, m);   Tensor X = test::sphere_points(rng, n,
-//           k);
-//           Tensor pts = test::sample_points(P, rng, N);   Tensor V = test::vertices_of(P);
+//           Polytope P = test::random_polytope(rng, n, m);
+//           Tensor X = test::sphere_points(rng, n, k);
 //
 // Sets:
 //           random_polytope: m random rows with positive offsets (the origin inside) and the box

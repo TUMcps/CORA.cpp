@@ -8,7 +8,7 @@
 //
 // Outputs:
 //           R - [acos(sup), acos(inf)] (acos decreases); Error::out_of_domain unless -1 <= inf and
-//           sup <= 1
+//             sup <= 1
 //
 // See also: atan2, Tensor::acos
 

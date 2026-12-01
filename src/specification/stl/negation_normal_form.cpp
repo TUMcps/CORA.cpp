@@ -8,7 +8,7 @@
 //
 // Outputs:
 //           res - the formula where ~ is pushed to the leaves; a negated comparison is the
-//           comparison that fails
+//             comparison that fails
 //
 // See also: stl.h
 

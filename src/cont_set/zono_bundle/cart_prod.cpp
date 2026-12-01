@@ -7,11 +7,12 @@
 //
 // Inputs:
 //           S - a bundle, a zonotope, a nonempty box or a point (n2); the point is first in the
-//           static form
+//             static form
 //
 // Outputs:
-//           R - the bundle of the products (Zonotope::cart_prod) See also:
-//           Zonotope::cart_prod, intersect
+//           R - the bundle of the products (Zonotope::cart_prod)
+//
+// See also: Zonotope::cart_prod, intersect
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026

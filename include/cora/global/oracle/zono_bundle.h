@@ -2,8 +2,10 @@
 //
 // Syntax:
 //           lean::ZonoBundle bundle(cora_bundle);   lean::ZonoBundle r = bundle.intersect(other);
-//           r.nominal(); Operations: one method per `zonoBundle.*` op of the oracle, named as CORA.cpp names
-//           CORA's (`and`
+//           r.nominal();
+//
+// Operations:
+//           one method per `zonoBundle.*` op of the oracle, named as CORA.cpp names CORA's (`and`
 //             is intersect, `cartProd` cart_prod); the ops of CORA's methods that CORA.cpp ports
 //
 // Parts:

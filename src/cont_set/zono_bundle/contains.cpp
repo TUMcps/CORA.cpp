@@ -12,7 +12,7 @@
 //
 // Inputs:
 //           S - points (..., n), one per row,, a zonotope, a box or a bundle of the dimension of
-//           bundle
+//             the bundle
 //           method - "exact" (default), "exact:zonotope", "exact:polytope" or "approx"
 //           tol - relaxes the norm of the points and the facet tests; default: the repository one
 //

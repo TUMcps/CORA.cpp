@@ -1,9 +1,11 @@
 // oracle - the dtype of new lean objects and the process that computes them (CORALean)
 //
+// dtypes:
+//           "binary64", "ieee:<format>" (e.g. ieee:binary32), "dyadic:<p>", "fixedpoint:<f>",
+//             "float" (native binary64, sound under hardware axioms), "nearest" (unsound)
+//
 // Syntax:
 //           lean::DTypeScope scope("ieee:binary32");   Json r = lean::call(request);
-//           dtypes:     "binary64", "ieee:<format>" (e.g. ieee:binary32), "dyadic:<p>", "fixedpoint:<f>",
-//           "float" (native binary64, sound under hardware axioms), "nearest" (unsound)
 //
 // Process:
 //           the command in CORACPP_ORACLE (run by sh -c) speaks one JSON line per request and
