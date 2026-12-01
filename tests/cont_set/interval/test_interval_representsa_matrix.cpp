@@ -1,6 +1,6 @@
 // test_interval_representsa_matrix - Interval representsa: the types of the stacked entries
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

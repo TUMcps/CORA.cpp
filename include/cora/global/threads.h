@@ -12,7 +12,7 @@
 //
 // See also: threads.cpp
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

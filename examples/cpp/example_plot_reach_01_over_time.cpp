@@ -11,7 +11,7 @@
 //
 // See also: example_plot_reach_01_over_time of the Python examples, example_plot_tikz_01_group
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

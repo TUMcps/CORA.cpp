@@ -41,8 +41,8 @@ def history_models(path, cache={}):
     if path in cache:
         return cache[path]
     sep = "\x1e"
-    log = git("log", "--follow", "--reverse", "--format=%x1e%H%x1f%B", "--name-status", "--", path)
-    commits = [c for c in log.split(sep) if c.strip()]
+    log = git("log", "--follow", "--format=%x1e%H%x1f%B", "--name-status", "--", path)
+    commits = [c for c in log.split(sep) if c.strip()][::-1]
     found = []
     for c in commits[:1]:
         found = models_of(c)

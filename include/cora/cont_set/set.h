@@ -10,7 +10,7 @@
 //
 // See also: cont_set/cont_set.h, cont_set/registry.h
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

@@ -6,7 +6,7 @@ backend at dtype nearest, where the answer is CORA.cpp's bit for bit (test_lean.
 Certified and LinearSys at binary64).
 """
 
-# Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
 # Last update:   07-November-2026
 # Reviewed:      ---

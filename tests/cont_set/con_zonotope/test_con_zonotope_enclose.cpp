@@ -1,6 +1,6 @@
 // test_con_zonotope_enclose - ConZonotope::enclose: a set that encloses a set and its image
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

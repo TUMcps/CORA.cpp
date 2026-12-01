@@ -1,6 +1,6 @@
 // test_mat_exp_expm_norm_infinity - Interval expm_norm_infinity: CORA's closed form
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

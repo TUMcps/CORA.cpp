@@ -3,7 +3,7 @@
 // The pieces are linear in the center and the generators once the generator or the coordinate
 // is chosen (on the values): the gradient of the choice made.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

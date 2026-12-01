@@ -1,6 +1,6 @@
 // test_fullspace_interval - fullspace interval: the box (-Inf, Inf)^n
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

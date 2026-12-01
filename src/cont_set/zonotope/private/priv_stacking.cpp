@@ -2,7 +2,7 @@
 //
 // See also: priv_stacking.h
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

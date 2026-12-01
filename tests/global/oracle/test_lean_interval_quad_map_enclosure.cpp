@@ -4,7 +4,7 @@
 // enclosure than CORA's zonotope map, so CORA.cpp's box only lies inside it. The bit-exact test is
 // against `interval.quadMapCora`, in test_lean_interval_quad_map.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

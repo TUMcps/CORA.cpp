@@ -25,7 +25,7 @@
 //    [2] A. P. Vinod, A. Weiss, S. Di Cairano. "Projection-free computation of robust controllable
 //        sets with constrained zonotopes", Automatica 175, 2025.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---

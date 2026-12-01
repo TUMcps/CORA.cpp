@@ -3,7 +3,7 @@
 (R2025b), output_set, correction_matrix_input, simulate with inputs, and the errors.
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---

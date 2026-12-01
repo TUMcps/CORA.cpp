@@ -14,7 +14,7 @@ Exit code:
           0 if all checks pass, else 1.
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---

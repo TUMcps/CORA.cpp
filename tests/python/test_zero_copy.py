@@ -6,7 +6,7 @@ an array that is not C-contiguous, or of another dtype, is copied. The benchmark
 trip of a 1000 x 1000 array against one copy of it.
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       03-November-2026
 # Last update:   18-November-2026
 # Reviewed:      ---

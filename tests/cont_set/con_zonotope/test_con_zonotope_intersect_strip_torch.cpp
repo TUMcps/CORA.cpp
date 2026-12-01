@@ -3,7 +3,7 @@
 // For a given gain the set is built of matrix products: differentiable in the set, the strips and
 // the gain.
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---

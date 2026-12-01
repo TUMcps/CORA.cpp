@@ -1,6 +1,6 @@
 // test_lean_fullspace_predicates - the predicates and the center of Fullspace against the oracle
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   04-November-2026
 // Reviewed:      ---

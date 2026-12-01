@@ -1,6 +1,6 @@
 // test_lean_interval_lift - Interval::lift against the CORALean oracle (its `lift`)
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

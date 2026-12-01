@@ -1,6 +1,6 @@
 // test_lean_interval_matrix_volume - Interval::volume against the CORALean oracle
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

@@ -19,7 +19,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 // ========================================  is_dense  ======================================== //
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
@@ -32,7 +32,7 @@ bool NeuralNetwork::is_dense() const {
 
 
 // ========================================  is_chain  ======================================== //
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---
@@ -45,7 +45,7 @@ bool NeuralNetwork::is_chain() const {
 
 
 // =========================================  source  ========================================= //
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---

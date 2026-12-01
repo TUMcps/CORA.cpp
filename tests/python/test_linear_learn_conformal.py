@@ -1,7 +1,7 @@
 """test_linear_learn_conformal - a conformal quantile enlarges the reachable boxes to cover trajectories
 """
 
-# Authors:       Claude Sonnet 5.5, Tobias Ladner
+# Authors:       Claude Sonnet 5.5
 # Written:       29-September-2026
 # Last update:   03-November-2026
 # Reviewed:      ---

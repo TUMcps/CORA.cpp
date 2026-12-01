@@ -1,6 +1,6 @@
 // test_nonlinear_sys_simulate - nonlinearSys simulate: exact on a linear system, and its limits
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

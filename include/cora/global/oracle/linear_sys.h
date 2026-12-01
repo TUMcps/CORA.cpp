@@ -21,7 +21,7 @@
 //
 // See also: lean/zonotope.h, contDynamics/linear_sys/linear_sys.h
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

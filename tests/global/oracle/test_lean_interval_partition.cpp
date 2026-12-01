@@ -3,7 +3,7 @@
 // The oracle answers one piece, given by the index of the cut in each coordinate; CORA.cpp
 // returns all of them, the last coordinate counting fastest.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

@@ -22,7 +22,7 @@
 //
 // See also: cora/cont_dynamics/algorithms.h, cora/cont_dynamics/cont_dynamics.h
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---

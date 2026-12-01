@@ -4,7 +4,7 @@ algorithm run through the checked entries, the registry, plotting and reach like
 errors, warnings and the scoped settings.
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---

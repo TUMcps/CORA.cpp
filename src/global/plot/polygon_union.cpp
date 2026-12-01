@@ -16,7 +16,7 @@
 //
 // See also: cora/global/plot/geometry.h, src/global/plot/geometry.cpp
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   03-November-2026
 // Reviewed:      ---

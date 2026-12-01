@@ -17,7 +17,7 @@
 //
 // See also: contDynamics/linear_sys/private/priv_verify_ra_zonotope.cpp
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       30-September-2026
 // Last update:   03-November-2026
 // Reviewed:      ---

@@ -234,7 +234,7 @@ Tensor Tensor::matrix_norm(Norm ord) const { return Tensor(impl_->matrix_norm(or
 
 
 // =========================================  square  ========================================= //
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -243,7 +243,7 @@ Tensor Tensor::square() const { return multiply(*this); }
 
 
 // ==========================================  clip  ========================================== //
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -252,7 +252,7 @@ Tensor Tensor::clip(double low, double high) const { return maximum(low).minimum
 
 
 // ==========================================  mean  ========================================== //
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -263,7 +263,7 @@ Tensor Tensor::mean(int axis, bool keepdims) const {
 
 
 // ======================================  count_nonzero  ===================================== //
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -275,7 +275,7 @@ Tensor Tensor::count_nonzero(int axis, bool keepdims) const {
 
 
 // =======================================  expand_dims  ====================================== //
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -290,7 +290,7 @@ Tensor Tensor::expand_dims(int axis) const {
 
 
 // ==========================================  trace  ========================================= //
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

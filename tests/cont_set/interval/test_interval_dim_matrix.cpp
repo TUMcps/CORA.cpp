@@ -1,6 +1,6 @@
 // test_interval_dim_matrix - Interval dim(rc): the number of rows and columns of an interval matrix
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

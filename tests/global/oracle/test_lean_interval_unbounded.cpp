@@ -1,6 +1,6 @@
 // test_lean_interval_unbounded - Interval::unbounded against the CORALean oracle (its `Inf`)
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

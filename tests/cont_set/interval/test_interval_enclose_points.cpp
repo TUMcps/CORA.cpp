@@ -1,6 +1,6 @@
 // test_interval_enclose_points - interval enclose_points: the smallest box around points
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

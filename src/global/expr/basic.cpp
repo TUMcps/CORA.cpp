@@ -39,7 +39,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 // =========================================  is_zero  ======================================== //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
@@ -48,7 +48,7 @@ bool Expr::is_zero() const { return ExprMaker::is_const(*this, 0); }
 
 
 // ==========================================  view  ========================================== //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
@@ -60,7 +60,7 @@ ExprView Expr::view() const {
 
 
 // =======================================  eval_tensor  ====================================== //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   24-November-2026
 // Reviewed:      ---

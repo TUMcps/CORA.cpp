@@ -1,7 +1,7 @@
 """test_plot - cora.plot draws what the C++ plotting core decided, with matplotlib
 """
 
-# Authors:       Claude Sonnet 5.5, Tobias Ladner
+# Authors:       Claude Sonnet 5.5
 # Written:       29-September-2026
 # Last update:   02-November-2026
 # Reviewed:      ---

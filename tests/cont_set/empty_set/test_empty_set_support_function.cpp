@@ -1,6 +1,6 @@
 // test_empty_set_support_function - EmptySet support_function: -Inf, the supremum over no point
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   04-November-2026
 // Reviewed:      ---

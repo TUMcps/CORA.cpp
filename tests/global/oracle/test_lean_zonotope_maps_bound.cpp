@@ -8,7 +8,7 @@
 // CORALean maps through a polynomial zonotope (a different, wider set), so its box only has to
 // lie inside the oracle's. Radius is compared within a relative 1e-12.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   21-November-2026
 // Reviewed:      ---

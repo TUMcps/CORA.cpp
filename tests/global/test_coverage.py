@@ -15,7 +15,7 @@ Exit code:
           0 if all pass.
 """
 
-# Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
+# Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 # Written:       02-November-2026
 # Last update:   21-November-2026
 # Reviewed:      ---

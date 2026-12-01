@@ -4,7 +4,7 @@ The constructors, the bounds, the sums, the norms, the squares, the powers and t
 exponential (cora.mat_exp).
 """
 
-# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       03-November-2026
 # Last update:   17-November-2026
 # Reviewed:      ---

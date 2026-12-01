@@ -21,7 +21,7 @@
 //           row-major, the last two axes are the matrix (..., rows, cols); a vector is a column
 //           (n, 1). Leading axes are batches on every backend and broadcast as in numpy.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---

@@ -14,7 +14,7 @@
 //
 // See also: priv_verify_ra_support_function, priv_reach_adaptive
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

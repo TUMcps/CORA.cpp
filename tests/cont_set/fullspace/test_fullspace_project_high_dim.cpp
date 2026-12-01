@@ -1,6 +1,6 @@
 // test_fullspace_project_high_dim - fullspace project_high_dim: only into the same dimension
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

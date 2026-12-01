@@ -16,7 +16,7 @@
 //
 // See also: expm_mixed, mat_exp::dependent_terms
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

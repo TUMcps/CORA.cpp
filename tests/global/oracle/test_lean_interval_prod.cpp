@@ -3,7 +3,7 @@
 // The product of the rows of an interval matrix is a row, in the oracle (from batch 5) and in
 // CORA.cpp. The oracles before gave a column; with them the matrix is not compared.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

@@ -3,7 +3,7 @@
 // The generators to merge are chosen on the values; given the choice the result is linear in
 // the generators ("kochdumper", "raghuraman") or a smooth function of them ("yang").
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

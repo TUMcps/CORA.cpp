@@ -15,7 +15,7 @@
 // below the support), the margin is within it, and a second pass at 0.01 over the 4.5 s still
 // unverified decides.
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---

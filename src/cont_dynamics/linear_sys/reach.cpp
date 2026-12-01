@@ -31,7 +31,7 @@
 //    [4] M. Althoff. "Reachability analysis of large linear systems with uncertain inputs in the
 //        Krylov subspace", IEEE TAC 65(2), 2020, pp. 477-492.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

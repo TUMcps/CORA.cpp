@@ -5,7 +5,7 @@
 // kinks of the piecewise ones. The conventions test requires a gradcheck("<op>", ...) here for
 // each.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---

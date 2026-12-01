@@ -1,6 +1,6 @@
 // test_zonotope_cart_prod_torch - zonotope cart_prod: gradients through torch
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

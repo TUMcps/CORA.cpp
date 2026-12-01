@@ -1,6 +1,6 @@
 // test_interval_project_high_dim - interval project_high_dim: a box placed into a larger space
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

@@ -1,6 +1,6 @@
 // test_fullspace_convex_hull - fullspace convex_hull: the hull with any set is the whole space
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

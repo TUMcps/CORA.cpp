@@ -2,7 +2,7 @@
 //
 // registration
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   03-November-2026
 // Reviewed:      ---

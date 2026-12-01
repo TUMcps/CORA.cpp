@@ -6,7 +6,7 @@
 // smooth in the center and generators: differentiable. reduce keeps the longest generators and
 // boxes the rest: piecewise, checked away from the ties.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

@@ -7,7 +7,7 @@
 // check is that CORA.cpp's point lies in the box; the box is not a point at nearest,
 // so no bit-exact test exists and there is no ORACLE tag.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

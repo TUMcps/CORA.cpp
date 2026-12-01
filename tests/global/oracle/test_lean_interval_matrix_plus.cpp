@@ -3,7 +3,7 @@
 // The sum with an interval matrix is the oracle's plus; a matrix or a number is the same with a
 // point matrix.
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

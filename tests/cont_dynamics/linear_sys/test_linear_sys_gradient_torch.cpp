@@ -3,7 +3,7 @@
 // autograd and with the hand-written backward pass of the matrix exponential, against central
 // differences.
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

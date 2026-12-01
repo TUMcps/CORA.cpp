@@ -19,7 +19,7 @@
 //    [1] A. Kulmburg, M. Althoff. "On the co-NP-completeness of the zonotope containment problem",
 //        European Journal of Control, 2021.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---

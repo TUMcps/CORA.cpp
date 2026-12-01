@@ -1,7 +1,7 @@
 """test_linear_sys_simulate - LinearSys.simulate and simulate_random in Python.
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---

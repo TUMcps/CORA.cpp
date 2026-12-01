@@ -1,6 +1,6 @@
 // test_zonotope_matrix_plus - matrix zonotope plus: the sum with a matrix zonotope or a matrix
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

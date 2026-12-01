@@ -1,7 +1,7 @@
 """test_stubs - the type stubs of the compiled module: shipped, fresh, documented, and they type-check
 """
 
-# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       04-November-2026
 # Last update:   06-November-2026
 # Reviewed:      ---

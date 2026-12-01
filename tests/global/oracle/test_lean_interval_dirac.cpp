@@ -4,7 +4,7 @@
 // margin that rounds away at nearest and answer the other way, so with them the exact mode leaves
 // it out.
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

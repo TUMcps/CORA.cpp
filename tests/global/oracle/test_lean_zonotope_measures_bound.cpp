@@ -9,7 +9,7 @@
 // c + L (y - C c) (bit for bit against `intersectStripCora` in
 // test_lean_zonotope_intersect_strip); is_intersecting is certified one way only (disjointness).
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   21-November-2026
 // Reviewed:      ---

@@ -20,7 +20,7 @@ Exit code:
           0 if clean, 1 with the findings, 2 if a tool or the compile database is missing.
 """
 
-# Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       04-November-2026
 # Last update:   09-November-2026
 # Reviewed:      ---

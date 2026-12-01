@@ -1,7 +1,7 @@
 """test_threads - cora.set_num_threads and cora.num_threads.
 """
 
-# Authors:       Tobias Ladner, Claude Sonnet 5.5
+# Authors:       Claude Sonnet 5.5
 # Written:       03-November-2026
 # Last update:   ---
 # Reviewed:      ---

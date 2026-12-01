@@ -1,6 +1,6 @@
 // test_zonotope_enclose_points - zonotope enclose_points: a zonotope around a cloud of points
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

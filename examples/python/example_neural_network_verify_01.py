@@ -15,7 +15,7 @@ Outputs:
 See also: example_linear_learn_01_dynamics, example_zonotope_01
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---

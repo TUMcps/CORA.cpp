@@ -11,7 +11,7 @@
 //
 // See also: tensor.h, eigen.h
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---

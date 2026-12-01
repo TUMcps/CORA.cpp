@@ -1,6 +1,6 @@
 // test_cont_set_interval - ContSet::interval: the box of any set
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

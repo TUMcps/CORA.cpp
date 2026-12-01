@@ -1,6 +1,6 @@
 // test_cont_set_mink_diff - ContSet::mink_diff: {x | x + S2 in S}
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

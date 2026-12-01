@@ -2,7 +2,7 @@
 //
 // sizes and the shared axes of a group, and what each kind of layer is written as
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

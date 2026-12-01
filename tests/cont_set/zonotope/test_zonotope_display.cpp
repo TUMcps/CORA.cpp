@@ -1,6 +1,6 @@
 // test_zonotope_display - zonotope display: the text that describes a zonotope
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

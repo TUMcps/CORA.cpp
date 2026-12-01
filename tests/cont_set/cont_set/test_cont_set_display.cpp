@@ -1,6 +1,6 @@
 // test_cont_set_display - ContSet::display: the text of a set, as `std::cout << S` prints it
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

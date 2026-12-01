@@ -1,6 +1,6 @@
 // test_zonotope_matrix_contains - matrix zonotope contains: whether matrices are in the set
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

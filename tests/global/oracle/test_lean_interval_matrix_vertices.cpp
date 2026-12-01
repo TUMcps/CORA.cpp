@@ -4,7 +4,7 @@
 // as CORA's unique does, are those of the oracle after the same sorting (equal bounds repeat
 // nothing here: the boxes have a positive radius).
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

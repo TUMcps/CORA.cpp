@@ -20,7 +20,7 @@
 //
 // See also: expm_independent, expm_mixed, exponential_remainder, dependent_terms
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---

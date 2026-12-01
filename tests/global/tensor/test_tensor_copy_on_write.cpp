@@ -5,7 +5,7 @@
 // linear reach allocates a fixed number of tensors per step on eigen, counted here by the global
 // operator new (Eigen's own aligned buffers are not counted; the fused kernels keep none per step).
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

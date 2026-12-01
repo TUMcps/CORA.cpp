@@ -1,6 +1,6 @@
 // test_nonlinear_sys_simulate_random - nonlinearSys simulate_random: points of the set, repeatable
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

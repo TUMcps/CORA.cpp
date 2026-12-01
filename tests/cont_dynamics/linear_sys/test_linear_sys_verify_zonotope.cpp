@@ -8,7 +8,7 @@
 // the output sets of the first run of the adaptive reachability algorithm are pasted from a MATLAB
 // run of verify for RAND01.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

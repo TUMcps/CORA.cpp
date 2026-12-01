@@ -1,6 +1,6 @@
 // test_tensor_backend_scope_torch - backend specs for libtorch, and backends that do not mix
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   23-November-2026
 // Reviewed:      ---

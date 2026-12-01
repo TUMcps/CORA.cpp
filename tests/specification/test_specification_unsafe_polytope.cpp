@@ -5,7 +5,7 @@
 // The expected answers are those of MATLAB CORA's check(specification(polytope(A, b),
 // 'unsafe_set'), zonotope(c, G)): safe iff the zonotope and the polytope have no common point.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

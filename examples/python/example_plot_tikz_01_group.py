@@ -13,7 +13,7 @@ Outputs:
 See also: example_plot_tikz_01_group of the C++ examples, example_plot_reach_01_over_time
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Opus 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---

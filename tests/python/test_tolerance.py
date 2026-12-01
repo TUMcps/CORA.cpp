@@ -1,7 +1,7 @@
 """test_tolerance - cora.tolerance, set_default_tolerance, default_tol and tol=None in Python.
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       03-November-2026
 # Last update:   ---
 # Reviewed:      ---

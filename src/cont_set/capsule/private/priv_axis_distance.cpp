@@ -16,7 +16,7 @@
 //
 // See also: priv_at_most, Capsule::contains
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---

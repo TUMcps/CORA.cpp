@@ -15,7 +15,7 @@
 //
 // See also: priv_reach_adaptive, priv_verify_ra_zonotope
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
