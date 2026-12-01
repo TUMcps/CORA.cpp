@@ -146,6 +146,31 @@ std::optional<TimedSpecification> timed_specification(const py::kwargs &kwargs) 
     return out;
 }
 
+/// The specifications of keyword arguments: specs, a list of Specification or of (Specification,
+/// (t0, t1)) pairs that must all hold (CORA's add(spec1, spec2)), or the one of spec.
+TimedSpecifications timed_specifications(const py::kwargs &kwargs) {
+    TimedSpecifications out;
+    if (kwargs.contains("specs") && !kwargs["specs"].is_none()) {
+        for (const py::handle item : kwargs["specs"]) {
+            // a pair (specification, (t0, t1)) or a specification for all times
+            if (py::isinstance<py::tuple>(item)) {
+                const py::tuple pair = item.cast<py::tuple>();
+                TimedSpecification one{py::cast<Specification>(pair[0])};
+                if (pair.size() > 1 && !pair[1].is_none()) {
+                    const auto t = py::cast<std::array<double, 2>>(pair[1]);
+                    one.time = std::make_pair(t[0], t[1]);
+                }
+                out.push_back(one);
+            } else {
+                out.push_back(TimedSpecification{py::cast<Specification>(item)});
+            }
+        }
+    } else if (const auto one = timed_specification(kwargs)) {
+        out.push_back(*one);
+    }
+    return out;
+}
+
 NeuralNetwork::Layer aux_nn_map(const py::object &layer);
 
 /// The linear map of a layer: a pair (W, b), or a dict of a conv2d, a gather or a matrix ('W').
