@@ -98,6 +98,7 @@ class ZonoBundle {
     /// The enclosure of this bundle and M * this + other (the oracle's `enclose`).
     ZonoBundle enclose(const Tensor &M, const ZonoBundle &other) const;
 
+
     // Scaling -------------------------------------------------------------------------------------
 
     /// Every member scaled about its center by factor (n, 1).

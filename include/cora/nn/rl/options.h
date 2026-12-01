@@ -92,6 +92,7 @@ struct SetActor {
     SetPropagation propagation;
 };
 
+
 // Attacks of the actor ----------------------------------------------------------------------------
 
 /// The baselines of Pattanaik et al.: the actor trains at points but acts on an attacked

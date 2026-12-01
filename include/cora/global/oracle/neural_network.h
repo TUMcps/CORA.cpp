@@ -113,6 +113,7 @@ struct NnLayer {
     static NnLayer lip_linear(const cora::Tensor &W, const cora::Tensor &b, double lambda);
 };
 
+
 // Lines of the neurons ----------------------------------------------------------------------------
 
 /// A line per neuron: slope x + offset +- error.

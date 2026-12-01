@@ -499,6 +499,7 @@ struct Polynomialization {
     }
 };
 
+
 // Adaptive linearization --------------------------------------------------------------------------
 
 /// CORA's alg "lin-adaptive" [Wetzlinger et al., NAHS 2022] as CORALean repairs it

@@ -162,6 +162,7 @@ class PolyZonotope {
     /// ascending order, without ids): the factors at the values, constants in the center.
     PolyZonotope get_subset(const std::vector<int64_t> &ids, const cora::Tensor &val) const;
 
+
     // Factors -------------------------------------------------------------------------------------
 
     /// The set with the factors of the given identifiers resolved at the point x.

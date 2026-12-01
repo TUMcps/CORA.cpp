@@ -584,6 +584,7 @@ class Interval : public ContSet {
     Interval from_matrix(Tensor inf, Tensor sup) const;
 };
 
+
 // Operators ---------------------------------------------------------------------------------------
 
 // Operators as in CORA: add, translate, scale, map (M * I) and multiply interval matrices (matmul).

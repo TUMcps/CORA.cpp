@@ -541,6 +541,7 @@ class ConZonotope : public ContSet {
     static Polytope factor_polytope_of(const Tensor &c, const Tensor &G, Tensor A, Tensor b);
 };
 
+
 // Operators ---------------------------------------------------------------------------------------
 
 // Operators, as CORA writes them: M * cz maps, s * cz scales, cz + S sums, a point v translates.

@@ -558,6 +558,7 @@ class Polytope : public ContSet {
     explicit Polytope(Parts parts);
 };
 
+
 // Operators ---------------------------------------------------------------------------------------
 
 // Operators, as CORA writes them: M * P maps, P + S sums, P - v shifts.

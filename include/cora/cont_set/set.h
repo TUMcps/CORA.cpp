@@ -80,6 +80,7 @@ class Set {
     std::shared_ptr<const ContSet> set_;
 };
 
+
 // Operators of the classes ---------------------------------------------------------------------
 
 /// A set class: derived from ContSet, but not the abstract class itself.

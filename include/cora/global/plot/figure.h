@@ -178,6 +178,7 @@ class Figure {
     /// Removes everything.
     void clear();
 
+
     // Output --------------------------------------------------------------------------------------
 
     /// The figure as SVG text, and written to `path`.

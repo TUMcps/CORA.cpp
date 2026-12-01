@@ -591,6 +591,7 @@ class Zonotope : public ContSet {
     friend Zonotope operator-(const Zonotope &Z);
 };
 
+
 // Operators ---------------------------------------------------------------------------------------
 
 // M * Z and matmul(M, Z) map (M @ Z), matmul(Z, M) is Z @ M; see the file docstring.

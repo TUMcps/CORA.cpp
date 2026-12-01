@@ -157,6 +157,7 @@ class Fullspace : public detail::DimensionSet {
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
 };
 
+
 // Operators ---------------------------------------------------------------------------------------
 
 /// The set scaled by the number s from either side (ContSet::times), in its own class.

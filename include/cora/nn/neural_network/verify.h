@@ -420,6 +420,7 @@ struct AttackResult {
     int64_t candidates = 0;
 };
 
+
 // Attacks -----------------------------------------------------------------------------------------
 
 /// A falsification method: run searches until now_seconds() reaches the deadline, or for `rounds`

@@ -389,6 +389,7 @@ class Tensor {
     /// A shared pointer to the implementation of a tensor.
     using Ptr = std::shared_ptr<const Impl>;
 
+
     // The backends --------------------------------------------------------------------------------
 
     /// What a backend implements: the core operations (pure virtual) and, optionally, faster
@@ -559,6 +560,7 @@ class Tensor {
         /// The sum of the absolute values of every row.
         virtual Ptr abs_sum_rows() const;
     };
+
 
     // The backend factory -------------------------------------------------------------------------
 
@@ -789,6 +791,8 @@ class Tensor {
 
     /// The elementwise inequality test of the tensor and another tensor or a number.
     Tensor not_equal(const Tensor &o) const { return binary(Binary::not_equal, o); }
+
+
     // Comparisons ---------------------------------------------------------------------------------
 
     // comparisons: 1 where they hold, else 0
@@ -807,6 +811,7 @@ class Tensor {
 
     /// The binary operation of the tensor and a number, optionally with the number first.
     Tensor scalar_op(Binary op, double s, bool scalar_first = false) &&;
+
 
     // The functions of one operand ----------------------------------------------------------------
 

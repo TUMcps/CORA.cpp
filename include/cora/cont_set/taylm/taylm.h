@@ -158,6 +158,7 @@ class Taylm {
     std::array<double, 2> polynomial_bounds() const;
 };
 
+
 // Operators ---------------------------------------------------------------------------------------
 
 /// The sum of two Taylor models.

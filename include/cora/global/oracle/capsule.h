@@ -103,6 +103,7 @@ class Capsule {
     /// The support function of the capsule in the direction dir.
     double support_function(const Tensor &d, int p = 100) const;
 
+
     // Representations -----------------------------------------------------------------------------
 
     /// Whether the capsule is a point or the origin (`capsule.representsa`, tolerance 0).

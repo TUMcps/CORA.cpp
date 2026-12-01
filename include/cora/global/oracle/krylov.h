@@ -54,6 +54,7 @@ struct KrylovBound : KrylovArnoldi {
     bool ok = false;
 };
 
+
 // Subspaces ---------------------------------------------------------------------------------------
 
 /// The subspace the order search returned.
@@ -85,6 +86,7 @@ struct KrylovCertificate {
     /// The rate of the decay.
     double rate = 0;
 };
+
 
 // Restarted windows -------------------------------------------------------------------------------
 

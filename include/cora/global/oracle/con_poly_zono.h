@@ -113,6 +113,7 @@ class ConPolyZono {
     /// The two sets that split the dependent factor id.
     std::pair<ConPolyZono, ConPolyZono> split_dep_factor(int64_t id) const;
 
+
     // Splits --------------------------------------------------------------------------------------
 
     /// The two sets that split the longest generator.

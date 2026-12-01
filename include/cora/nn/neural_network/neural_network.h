@@ -293,6 +293,7 @@ struct RegionPoly {
     double d;
 };
 
+
 // Reduction ---------------------------------------------------------------------------------------
 
 /// CORA's computeReducedNetwork name-value pairs: dynamic buckets (the shuffled centers) or the

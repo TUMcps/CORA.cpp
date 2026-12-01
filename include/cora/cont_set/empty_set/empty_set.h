@@ -166,6 +166,7 @@ class EmptySet : public detail::DimensionSet {
     Tensor norm_impl(Tensor::Norm type, const std::string &method) const override;
 };
 
+
 // Operators ---------------------------------------------------------------------------------------
 
 // Operators, as CORA writes them: a matrix or a number times the empty set.
