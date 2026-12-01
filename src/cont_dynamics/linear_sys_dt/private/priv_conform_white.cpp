@@ -504,6 +504,7 @@ struct Constraint {
 std::vector<Constraint> aux_constraints(const LinProg &lp) {
     const std::size_t n = std::size_t(lp.n), mi = lp.bineq.size(), me = lp.beq.size();
     std::vector<Constraint> all;
+    all.reserve(mi + me + 2 * n);
     for (std::size_t r = 0; r < mi; ++r)
         all.push_back({std::vector<double>(lp.Aineq.begin() + long(r * n),
                                            lp.Aineq.begin() + long((r + 1) * n)),
