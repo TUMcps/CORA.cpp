@@ -88,7 +88,9 @@ As in CORA's `@class` folders, a file of a class (`src/cont_set`, `src/cont_dyna
 - `<class>.cpp` (the main file, named as its folder) holds only the constructors, the named
   constructors (`static`) and the destructor.
 - `basic.cpp` holds the very small functions: accessors, shape and dimension queries and other
-  functions of at most 5 statements without a loop and without an algorithm of their own.
+  functions of at most 5 statements (a loop or a branch counts one more) without an algorithm of
+  their own; an operation of CORA (`cart_prod`, `contains`) and a conversion to another set class
+  have their own files, however short.
 - `conversions.cpp` holds the conversions that only call the matching method of the other set
   representation (such as `Zonotope::Zonotope(const Interval &I) : Zonotope(I.zonotope()) {}`); a
   conversion with its own algorithm keeps its own file (`zonotope/polytope.cpp`).
@@ -97,7 +99,12 @@ As in CORA's `@class` folders, a file of a class (`src/cont_set`, `src/cont_dyna
   define them inline. An operator forwards to the named function in its own file (`operator+` to
   `plus`), as CORA's `plus.m` and `mtimes.m` do, and has at most 5 statements.
 - Every other function gets its own file, named as the function (an operation with its `_impl`
-  forms shares one).
+  forms and its overloads shares one; a second class in the folder, as `StlExpr` in `stl/`,
+  prefixes its functions: `stl_expr_plus.cpp`). A free function used by several files of the class
+  is a `priv_<name>` of `private/`.
+- The file of a function that CORA has no file for says `CORA.cpp only: <reason>`; its tests are
+  those of the operations that call it, so it needs no test of its own and no `detail::Entry`
+  guard (the files of a class named by a CORA operation keep both).
 
 `basic.cpp` and `operators.cpp` have no author block in the file's docstring (only the CORA block).
 Each function stands under its own banner and author block, as in CORALean's `Basic.lean`, so that

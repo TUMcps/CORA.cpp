@@ -846,11 +846,17 @@ def check_function_blocks(path, lines, issues):
                           "one is expected")
         if k and not (lines[head - 1] == "" and lines[head - 2] == "" and lines[head - 3] != ""):
             issues.append(f"line {head + 1}: two empty lines stand above the banner of {name}")
-        statements = sum(code[i][0].count(";") for i in body) - sum(
-            code[i][0].count(";") - 1 for i in body if re.search(r"\bfor\s*\(", code[i][0]))
-        if any(re.search(r"\b(for|while)\b", code[i][0]) for i in body) or statements > BASIC_MAX_STATEMENTS:
-            issues.append(f"line {head + 1}: {name} is no small function (at most {BASIC_MAX_STATEMENTS} statements, "
-                          "no loop): it gets its own file, named as the function")
+        statements = small_statements("\n".join(code[i][0] for i in body))
+        if statements > BASIC_MAX_STATEMENTS:
+            issues.append(f"line {head + 1}: {name} is no small function (at most {BASIC_MAX_STATEMENTS} "
+                          "statements): it gets its own file, named as the function")
+
+
+def small_statements(code):
+    """The statements of a function body: its semicolons, a `for` header counted once, a loop or a
+    branch as one more (the code has its comments and strings blanked)."""
+    loops = len(re.findall(r"\b(?:for|while|if|switch)\s*\(", code))
+    return code.count(";") - 2 * len(re.findall(r"\bfor\s*\(", code)) + loops
 
 
 def banner(name):
@@ -890,7 +896,7 @@ MAX_DESCRIPTION = 12  # lines of prose in a docstring at the top of a file
 
 MAX_DOC_LINES = 3  # lines of a docstring ahead of a function
 
-BASIC_MAX_STATEMENTS = 5  # a function of basic.cpp and operators.cpp: a few statements, no loop
+BASIC_MAX_STATEMENTS = 5  # a function of basic.cpp and operators.cpp: a few statements
 
 MAX_CODE_RUN = 20  # lines of code without a comment
 
