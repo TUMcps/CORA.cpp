@@ -64,7 +64,13 @@ int main() {
               },
               Error::wrong_value),
           "contains: NaN tolerance");
-    // a point of another dimension is not rejected (bug, see the PR); no case here
+    check(test::raises([&] { (void)p.contains(Tensor::zeros({1, 2})); }, Error::dimension_mismatch),
+          "contains: wrong point dimension");
+    // an empty system tests the box only, but still refuses a point of another dimension
+    const PolyLevelSet none = PolyLevelSet::none(p.b(), 1);
+    check(test::raises([&] { (void)none.contains(Tensor::zeros({1, 2})); },
+                       Error::dimension_mismatch),
+          "contains: wrong point dimension, no rows");
 
     ChecksScope off(false);
     check(p.contains(Tensor::from_data({0.5}, {1, 1})), "contains: valid with checks off");

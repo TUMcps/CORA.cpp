@@ -779,7 +779,8 @@ def check_tests_exist(issues_by_file):
         if not found:
             issues.append(f"no test: expected {pattern}")
             continue
-        text = "\n".join("\n".join(read_lines(f)) for f in found)
+        # comments do not count: a real call is required
+        text = code_only("\n".join("\n".join(read_lines(f)) for f in found))
         if not takes_no_input(path) and not re.search(r"\braises\(", text):
             issues.append(f"its tests ({pattern}) call it with no invalid input: "
                           "test::raises(f, Error::<identifier>)")

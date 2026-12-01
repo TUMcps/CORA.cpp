@@ -37,6 +37,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyLevelSet PolyLevelSet::get_subset(int64_t k, double cen, double rad) const {
+    detail::Entry entry;
+    CORA_CHECK(k >= 0 && k < p_, Error::wrong_value, [&] {
+        return "get_subset: the factor " + std::to_string(k) + " is not in [0, " +
+               std::to_string(p_) + ")";
+    });
     ExpandedColumns x = priv_get_subset_expand(A_.matrix_transpose(), R_, std::size_t(k), cen, rad);
     return {x.G.matrix_transpose(), b_, std::move(x.E), p_};
 }

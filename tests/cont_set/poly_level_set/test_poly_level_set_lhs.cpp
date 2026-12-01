@@ -54,10 +54,11 @@ int main() {
               b + ": empty system lhs");
     });
 
-    // no raises(..., Error::dimension_mismatch) case yet: ids of length != p pass (bug, see PR)
+    const PolyLevelSet p(Tensor::from_data({1.0}, {1, 1}), Tensor::from_data({2.0}, {1}), {{1}}, 1);
+    check(test::raises([&] { (void)p.lhs({5, 6}); }, Error::wrong_value), "lhs: too many ids");
+    check(test::raises([&] { (void)p.lhs({}); }, Error::wrong_value), "lhs: too few ids");
 
     ChecksScope off(false);
-    const PolyLevelSet p(Tensor::from_data({1.0}, {1, 1}), Tensor::from_data({2.0}, {1}), {{1}}, 1);
     check(close(p.lhs({5}).center(), {-2.0}, 0), "lhs: valid with checks off");
     return test::finish("poly_level_set lhs");
 }

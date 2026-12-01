@@ -51,11 +51,14 @@ int main() {
               b + ": empty f yields zero vars");
     });
 
-    // no raises(..., Error::wrong_value) case yet: f outside [0, p) is not rejected (bug, see PR)
-
-    ChecksScope off(false);
     const PolyLevelSet p(Tensor::from_data({1.0, -3.0}, {1, 2}), Tensor::from_data({1.0}, {1}),
                          {{2, 1, 0}, {0, 0, 1}}, 3);
+    check(test::raises([&] { (void)p.reindex_vars({0, 3}); }, Error::wrong_value),
+          "reindex_vars: index beyond p");
+    check(test::raises([&] { (void)p.reindex_vars({-1}); }, Error::wrong_value),
+          "reindex_vars: negative index");
+
+    ChecksScope off(false);
     check(p.reindex_vars({2, 0, 1}).num_vars() == 3, "reindex_vars: valid with checks off");
     return test::finish("poly_level_set reindex_vars");
 }

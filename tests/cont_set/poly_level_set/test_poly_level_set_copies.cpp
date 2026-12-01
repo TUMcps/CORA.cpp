@@ -60,10 +60,10 @@ int main() {
               b + ": copies of empty system");
     });
 
-    // no raises(..., Error::wrong_value) case yet: copies(-1) is not rejected (bug, see the PR)
+    const PolyLevelSet p(Tensor::from_data({1.0}, {1, 1}), Tensor::from_data({0.0}, {1}), {{1}}, 1);
+    check(test::raises([&] { (void)p.copies(-1); }, Error::wrong_value), "copies: negative a");
 
     ChecksScope off(false);
-    const PolyLevelSet p(Tensor::from_data({1.0}, {1, 1}), Tensor::from_data({0.0}, {1}), {{1}}, 1);
     check(p.copies(2).num_vars() == 2, "copies: valid with checks off");
     return test::finish("poly_level_set copies");
 }

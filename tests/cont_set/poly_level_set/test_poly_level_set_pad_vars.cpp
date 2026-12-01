@@ -47,10 +47,10 @@ int main() {
               b + ": empty system padded");
     });
 
-    // no raises(..., Error::wrong_value) case yet: pad_vars(-1) is not rejected (bug, see the PR)
+    const PolyLevelSet p(Tensor::from_data({1.0}, {1, 1}), Tensor::from_data({0.0}, {1}), {{1}}, 1);
+    check(test::raises([&] { (void)p.pad_vars(-1); }, Error::wrong_value), "pad_vars: negative r");
 
     ChecksScope off(false);
-    const PolyLevelSet p(Tensor::from_data({1.0}, {1, 1}), Tensor::from_data({0.0}, {1}), {{1}}, 1);
     check(p.pad_vars(2).num_vars() == 3, "pad_vars: valid with checks off");
     return test::finish("poly_level_set pad_vars");
 }

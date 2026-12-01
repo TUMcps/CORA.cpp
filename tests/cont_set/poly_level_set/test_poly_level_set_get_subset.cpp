@@ -60,11 +60,14 @@ int main() {
               b + ": empty system");
     });
 
-    // no raises(..., Error::wrong_value) case yet: k outside [0, p) is not rejected (bug, see PR)
-
-    ChecksScope off(false);
     const PolyLevelSet p(Tensor::from_data({2.0, -1.0}, {1, 2}), Tensor::from_data({0.5}, {1}),
                          {{2, 0}, {0, 1}}, 2);
+    check(test::raises([&] { (void)p.get_subset(2, 0.5, 0.25); }, Error::wrong_value),
+          "get_subset: k beyond p");
+    check(test::raises([&] { (void)p.get_subset(-1, 0.5, 0.25); }, Error::wrong_value),
+          "get_subset: negative k");
+
+    ChecksScope off(false);
     check(p.get_subset(0, 0.5, 0.25).num_monomials() == 6, "get_subset: valid with checks off");
     return test::finish("poly_level_set get_subset");
 }
