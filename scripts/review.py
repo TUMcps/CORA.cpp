@@ -399,6 +399,13 @@ def self_test():
     sel = {u.rel for u in units(True, None, None, False, main=True)}
     assert {"src/cont_set/zonotope/zonotope.cpp", "include/cora/cont_set/zonotope/zonotope.h"} <= sel, sel
     assert not any(x.split("/")[0] not in ("src", "include") for x in sel), sel
+    # the members of a class (basic.cpp, operators.cpp) are items of their own, not main types
+    assert not any(x.endswith(("/basic.cpp", "/operators.cpp", "/conversions.cpp")) for x in sel), sel
+    # each function of a basic.cpp is an item of its own, labelled with its name
+    body = [layout.marker("MAIN"), ""] + fn("a") + fn("b") + [layout.marker("END")]
+    path = ROOT / "src" / "cont_set" / "zonotope" / "basic.cpp"
+    labels = [i.label() for i in items_of(path, ["// x", ""] + body)]
+    assert labels == ["src/cont_set/zonotope/basic.cpp (a)", "src/cont_set/zonotope/basic.cpp (b)"], labels
     print("review.py self-test: ok")
     return 0
 

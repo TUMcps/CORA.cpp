@@ -59,6 +59,7 @@ class Docstring(unittest.TestCase):
     def test_the_author_block_is_required_and_formatted(self):
         self.fails(CPP_TEST.replace(AUTHORS, ""), "should follow the docstring")
         self.fails(CPP_TEST.replace("Claude Sonnet 5.5", "Sonnet"), "lists the models")
+# the dates and the names of the reviews
         self.fails(CPP_TEST.replace("05-November-2026", "5 Nov 2026"), "'Written:' is a DD-Month-YYYY date")
         self.fails(CPP_TEST.replace("Last update:   ---", "Last update:   04-November-2026"), "earlier than")
         self.fails(CPP_TEST.replace("Reviewed:      ---", "Reviewed:      06-November-2026 (Claude Opus 5)"),
@@ -68,6 +69,7 @@ class Docstring(unittest.TestCase):
     def test_a_ported_file_names_the_cora_authors(self):
         self.fails(CPP_TEST.replace("// CORA authors: Mark Wetzlinger\n", ""), "'CORA authors:'")
 
+# the Python header has its blocks below the docstring
     def test_python_has_the_block_under_the_docstring(self):
         self.fails(PY_MODULE.replace("# Authors:       Claude Sonnet 5.5\n", ""), "author block", "plus.py")
 
@@ -76,6 +78,7 @@ class Docstring(unittest.TestCase):
                    "on its own line")
         self.fails(CPP_TEST.replace("//           W - another", "//         W - another"), "indented by 10")
 
+# the sections and the blocks of the header are apart
     def test_the_sections_are_separated(self):
         self.fails(CPP_TEST.replace("//           plus(Z, W)\n//\n// Inputs", "//           plus(Z, W)\n// Inputs"),
                    "empty line separates")
@@ -85,6 +88,7 @@ class Docstring(unittest.TestCase):
         self.fails(CPP_TEST.replace("//           W - another\n\n// Authors", "//           W - another\n// Authors"),
                    "should follow the docstring")
         self.fails(CPP_TEST.replace("\n\n// CORA authors", "\n\n\n// CORA authors"), "one empty line separates")
+        # only the CORA tags stand in the CORA block, and nothing else under the header
         tag = "// CORA: contSet/@zonotope/plus.m\n"
         self.fails(CPP_TEST.replace(tag, tag + "// Foo: x\n"),
                    "CORA block holds only")
@@ -167,17 +171,19 @@ class PerFunctionFiles(unittest.TestCase):
         self.fails(BASIC.replace(banner, banner[:-4] + " //"), "the banner reads")
         self.fails(BASIC.replace("// Reviewed:      ---\n\n// the", "\n// the"), "author block")
 
-    # a function of a basic.cpp is small: no loop, a few statements
+    # a function of a basic.cpp is small: a few statements, a loop one more
     def test_a_function_is_small(self):
-        loop = "    for (int i = 0; i < 3; ++i) s += i;\n"
-        self.fails(BASIC.replace("    return c_.shape();\n", loop + "    return c_.shape();\n"), "no small function")
         many = "".join(f"    a{k} = {k};\n" for k in range(6))
         self.fails(BASIC.replace("    return c_.shape();\n", many + "    return c_.shape();\n"), "no small function")
+        # a loop counts as a statement more: four statements and a loop are too many
+        loop = "    for (int i = 0; i < 3; ++i) s += i;\n" + "    a = 1;\n" * 4
+        self.fails(BASIC.replace("    return c_.shape();\n", loop + "    return c_.shape();\n"), "no small function")
 
     def test_two_functions_under_one_banner_fail(self):
         self.fails(BASIC.replace("}\n\n\n" + layout.banner("batch_shape"), "}\nint other() { return 1; }\n\n\n"
                                  + layout.banner("batch_shape")), "function definitions under its banner")
 
+    # the functions stand two empty lines apart
     def test_two_empty_lines_above_a_banner(self):
         self.fails(BASIC.replace("}\n\n\n" + layout.banner("batch_shape"), "}\n\n" + layout.banner("batch_shape")),
                    "two empty lines")

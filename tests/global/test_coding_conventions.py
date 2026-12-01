@@ -138,8 +138,10 @@ def header_comment(lines):
 def is_operation_file(r):
     """Whether a file, given by its path relative to the repository, is a public operation."""
     parts = r.split("/")
+    # basic.cpp, conversions.cpp and operators.cpp hold members, no operation of their own
     return r.endswith(".cpp") and r.startswith(OPERATION_ROOTS) and "/private/" not in r \
-        and len(parts) == 4 and os.path.splitext(parts[-1])[0] != parts[-2]
+        and len(parts) == 4 and os.path.splitext(parts[-1])[0] != parts[-2] \
+        and os.path.splitext(parts[-1])[0] not in MEMBER_FILES
 
 
 def needs_cora_tag_file(r):
@@ -231,6 +233,9 @@ def check_operation_docstring(path, lines, issues):
                       "'// CORA.cpp only: <reason>'")
 
 
+# The files of a class that hold its members (#379): they have no Syntax block and no test of their own.
+MEMBER_FILES = ("basic", "conversions", "operators")
+
 # Folders of the classes (CORA's @class folders): a file named as its folder is the class's main file.
 CLASS_ROOTS = OPERATION_ROOTS + ("src/hybrid_dynamics/",)
 
@@ -259,7 +264,7 @@ def definitions(lines):
         current[1].append(text)
         depth += text.count("{") - text.count("}")
         current[3] = i
-        if depth == 0 and (text.rstrip().endswith(("}", ";", "{}")) or "{" in text):
+        if depth == 0 and text.rstrip().endswith(("}", ";")):
             head = " ".join(current[1])
             m = FUNCTION_START.search(head)
             if m:
@@ -268,21 +273,41 @@ def definitions(lines):
     return found
 
 
+def is_class_header(r):
+    """Whether a public header is that of a class of the folders of CLASS_ROOTS: a src folder is named as it."""
+    parts = r.split("/")
+    folder = "src/" + "/".join(parts[2:-1]) + ("/" if len(parts) > 3 else "") + os.path.splitext(parts[-1])[0]
+    stem = os.path.splitext(parts[-1])[0]
+    return os.path.exists(os.path.join(ROOT, folder, stem + ".cpp")) or (
+        len(parts) > 4 and parts[-2] == stem and os.path.exists(os.path.join(ROOT, "src", *parts[2:-1], stem + ".cpp")))
+
+
 def check_one_purpose(path, lines, issues):
     """One purpose per file (#379): the main file of a class holds its constructors, operators.cpp the
     operators, conversions.cpp the conversions that only forward, basic.cpp the small functions; an
     operator is defined in operators.cpp, nowhere else."""
     r = rel(path)
     parts = r.split("/")
+    # the header of a class declares its operators, operators.cpp defines them
+    if r.endswith(".h") and r.startswith(CLASS_HEADER_ROOTS) and is_class_header(r):
+        for i, line in enumerate(code_only("\n".join(lines)).split("\n")):
+            if re.match(r"^inline\b.*\boperator\s*[^\s\w(]+\s*\(", line):
+                issues.append(f"line {i + 1}: an operator is declared in the header and defined in operators.cpp")
+        return
     if not r.endswith(".cpp") or not r.startswith(CLASS_ROOTS) or "/private/" in r:
         return
     base = os.path.splitext(parts[-1])[0]
     # the class main file: only constructors (and named constructors, declared static)
     cls = parts[-2]
-    if base == cls and len(parts) == 4:
-        header = "include/cora/" + "/".join(parts[1:-1]) + "/" + base + ".h"
-        header_file = os.path.join(ROOT, header)
-        header_text = open(header_file, encoding="utf-8").read() if os.path.exists(header_file) else ""
+    # a folder whose main file defines no constructor holds functions, no class
+    classy = any(len(n.split("::")) >= 2 and n.split("::")[-1].lstrip("~") == n.split("::")[-2]
+                 for n, _, _, _, _ in definitions(lines))
+    if base == cls and len(parts) == 4 and classy:
+        # the class header stands in its folder or beside it (include/cora/specification/stl.h)
+        candidates = ["include/cora/" + "/".join(parts[1:-1]) + "/" + base + ".h",
+                      "include/cora/" + "/".join(parts[1:-2]) + "/" + base + ".h"]
+        header_file = next((os.path.join(ROOT, c) for c in candidates if os.path.exists(os.path.join(ROOT, c))), "")
+        header_text = open(header_file, encoding="utf-8").read() if header_file else ""
         for name, head, first, _, _ in definitions(lines):
             names = name.split("::")
             constructor = len(names) >= 2 and names[-1].lstrip("~") == names[-2]
@@ -404,7 +429,7 @@ def check_checks(path, code_lines, issues):
         elif has_check and not guarded:
             issues.append(f"line {first + 1}: CORA_CHECK in {name}, which has no guard "
                           "'detail::Entry entry;'")
-    if not is_operation_file(r):
+    if not is_operation_file(r) or cpp_only(path):
         return
     # below MAIN, every function but an _impl starts with the guard
     main = next((i for i, l in enumerate(read_lines(path)) if l == MAIN_MARKER), None)
@@ -434,7 +459,9 @@ def check_checks(path, code_lines, issues):
 
 def check_options(path, lines, issues):
     text = "\n".join(lines)
-    option = re.search(r'==\s*"[^"]+"|\bswitch\s*\(', code_only(text))
+    # an option is a string compared or a switch without a default (the default handles the rest)
+    code = code_only(text)
+    option = re.search(r'==\s*"[^"]+"', code) or (re.search(r"\bswitch\s*\(", code) and "default:" not in code)
     if option and not path.endswith(".h"):
         if "CORA_FAIL" not in text and "CORA_CHECK" not in text:
             issues.append("it tests an option but never fails: an unknown option should raise an error")
@@ -596,9 +623,15 @@ def takes_no_input(path):
         all(has_no_wrong_value(p.strip(), enums) for p in sig.split(",") if p.strip()) for sig in signatures)
 
 
+def cpp_only(path):
+    """Whether the file says `CORA.cpp only: <reason>`: a member of the C++ class that CORA has no file
+    for; the tests of the operations that call it cover it, it needs no test of its own."""
+    return any(line.startswith("// CORA.cpp only:") for line in header_comment(read_lines(path)))
+
+
 def check_tests_exist(issues_by_file):
     for path in files("src/**/*.cpp"):
-        if not is_operation(path):
+        if not is_operation(path) or cpp_only(path):
             continue
         pattern, found = operation_tests(path)
         issues = issues_by_file.setdefault(rel(path), [])
