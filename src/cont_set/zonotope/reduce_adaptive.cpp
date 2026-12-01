@@ -69,6 +69,106 @@ double aux_norm(const std::vector<double> &v) {
     return std::sqrt(sum);
 }
 
+// The generators ----------------------------------------------------------------------------------
+
+/// The generators as they are stored: entry i of generator j is at j n + i (the generator rows).
+struct Gens {
+    const std::vector<double> &g;
+    int64_t n, h;
+
+    /// The magnitude of entry i of generator j.
+    double mag(int64_t i, int64_t j) const { return std::abs(g[std::size_t(j * n + i)]); }
+};
+
+/// The box (row sums), and Girard's metric (column sums less the largest entry) of the generators.
+struct Sums {
+    std::vector<double> box, metric, largest;
+};
+
+/// The box and the column sums and largest entries of the metric, in one pass.
+Sums aux_sums(const Gens &gens) {
+    const int64_t n = gens.n, h = gens.h;
+    Sums s{std::vector<double>(static_cast<std::size_t>(n)),
+           std::vector<double>(static_cast<std::size_t>(h), 0.0),
+           std::vector<double>(static_cast<std::size_t>(h), 0.0)};
+    for (int64_t i = n; i-- > 0;) {
+        double sum = 0;
+        for (int64_t j = h; j-- > 0;) {
+            const double x = gens.mag(i, j);
+            sum = x + sum;
+            s.metric[std::size_t(j)] = x + s.metric[std::size_t(j)];
+            s.largest[std::size_t(j)] = std::max(s.largest[std::size_t(j)], x);
+        }
+        s.box[std::size_t(i)] = sum;
+    }
+    return s;
+}
+
+/// The generators with metric 0 are boxed, the others are ranked (stable, smallest first).
+struct Split {
+    std::vector<char> boxed;
+    std::vector<LazyRank::Entry> rest;
+};
+
+/// The split of the generators by their metric.
+Split aux_split(const Sums &sums, int64_t h) {
+    Split sp{std::vector<char>(static_cast<std::size_t>(h), 0), {}};
+    sp.rest.reserve(static_cast<std::size_t>(h));
+    for (int64_t j = 0; j < h; ++j) {
+        const double m = sums.metric[std::size_t(j)] - sums.largest[std::size_t(j)];
+        if (m <= 0)
+            sp.boxed[std::size_t(j)] = 1;
+        else
+            sp.rest.emplace_back(m, std::size_t(j));
+    }
+    return sp;
+}
+
+/// Boxes the longest prefix of the ranked rest within the allowed distance (the bound only grows).
+void aux_box_prefix(const Gens &gens, Split &sp, double d_h_max) {
+    const int64_t n = gens.n;
+    LazyRank rank(std::move(sp.rest));
+    std::vector<double> cumulated(static_cast<std::size_t>(n), 0.0),
+        col(static_cast<std::size_t>(n));
+    while (!rank.empty()) {
+        const std::size_t j = rank.peek().second;
+        // the first of the largest entries drops out
+        std::size_t top = 0;
+        for (std::size_t i = 0; i < col.size(); ++i) {
+            col[i] = gens.mag(int64_t(i), int64_t(j));
+            if (col[top] < col[i]) top = i;
+        }
+        for (std::size_t i = 0; i < col.size(); ++i)
+            if (i != top) cumulated[i] = cumulated[i] + col[i];
+        if (!(2 * aux_norm(cumulated) <= d_h_max)) break;
+        sp.boxed[j] = 1;
+        rank.pop();
+    }
+}
+
+/// The kept generators in index order, then one diagonal generator per dimension for the box of the
+/// boxed ones.
+Zonotope aux_reduced(const Tensor &c, const Gens &gens, const std::vector<char> &boxed) {
+    const int64_t n = gens.n, h = gens.h;
+    std::vector<int64_t> kept;
+    kept.reserve(static_cast<std::size_t>(h));
+    for (int64_t j = 0; j < h; ++j)
+        if (!boxed[std::size_t(j)]) kept.push_back(j);
+    const int64_t q = static_cast<int64_t>(kept.size());
+    // the rows (q + n, n): the kept generators, then one box row per dimension
+    std::vector<double> out(static_cast<std::size_t>(n * (q + n)), 0.0);
+    for (int64_t l = 0; l < q; ++l)
+        for (int64_t i = 0; i < n; ++i)
+            out[std::size_t(l * n + i)] = gens.g[std::size_t(kept[std::size_t(l)] * n + i)];
+    for (int64_t i = 0; i < n; ++i) {
+        double sum = 0;
+        for (int64_t j = h; j-- > 0;)
+            if (boxed[std::size_t(j)]) sum = gens.mag(i, j) + sum;
+        out[std::size_t((q + i) * n + i)] = sum;
+    }
+    return {c, Tensor::like(c, out, {q + n, n})};
+}
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::reduce_adaptive are wrong.
@@ -94,76 +194,20 @@ Zonotope Zonotope::reduce_adaptive(double diag_percent) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(diag_percent, c_, G_);
 
-    const int64_t n = dim(), h = nr_generators();
-    // entry i of generator j is at j n + i (the generator rows)
+    // 1. the generators, their box and Girard's metric
     const std::vector<double> g = G_.data();
-    const auto at = [&](int64_t i, int64_t j) { return std::size_t(j * n + i); };
-    const auto a = [&](std::size_t k) { return std::abs(g[k]); };
+    const Gens gens{g, dim(), nr_generators()};
+    const Sums sums = aux_sums(gens);
 
-    // the box (row sums) and Girard's metric (column sums less the largest entry) in one pass
-    std::vector<double> box(static_cast<std::size_t>(n)), metric(static_cast<std::size_t>(h), 0.0),
-        largest(static_cast<std::size_t>(h), 0.0);
-    for (int64_t i = n; i-- > 0;) {
-        double sum = 0;
-        for (int64_t j = h; j-- > 0;) {
-            const double x = a(at(i, j));
-            sum = x + sum;
-            metric[std::size_t(j)] = x + metric[std::size_t(j)];
-            largest[std::size_t(j)] = std::max(largest[std::size_t(j)], x);
-        }
-        box[std::size_t(i)] = sum;
-    }
-    const double d_h_max = (diag_percent * 2) * aux_norm(box);
+    // 2. the allowed Hausdorff distance: the share of the norm of the box of Z
+    const double d_h_max = (diag_percent * 2) * aux_norm(sums.box);
 
-    // the generators with metric 0 are boxed, the others are ranked (stable, smallest first)
-    std::vector<char> boxed(static_cast<std::size_t>(h), 0);
-    std::vector<LazyRank::Entry> rest;
-    rest.reserve(static_cast<std::size_t>(h));
-    for (int64_t j = 0; j < h; ++j) {
-        const double m = metric[std::size_t(j)] - largest[std::size_t(j)];
-        if (m <= 0)
-            boxed[std::size_t(j)] = 1;
-        else
-            rest.emplace_back(m, std::size_t(j));
-    }
+    // 3. the generators with metric 0 are boxed, then the longest prefix of the ranked rest
+    Split split = aux_split(sums, gens.h);
+    aux_box_prefix(gens, split, d_h_max);
 
-    // the longest prefix of the rest within the allowed distance (the bound only grows)
-    LazyRank rank(std::move(rest));
-    std::vector<double> cumulated(static_cast<std::size_t>(n), 0.0),
-        col(static_cast<std::size_t>(n));
-    while (!rank.empty()) {
-        const std::size_t j = rank.peek().second;
-        // the first of the largest entries drops out
-        std::size_t top = 0;
-        for (std::size_t i = 0; i < col.size(); ++i) {
-            col[i] = a(at(int64_t(i), int64_t(j)));
-            if (col[top] < col[i]) top = i;
-        }
-        for (std::size_t i = 0; i < col.size(); ++i)
-            if (i != top) cumulated[i] = cumulated[i] + col[i];
-        if (!(2 * aux_norm(cumulated) <= d_h_max)) break;
-        boxed[j] = 1;
-        rank.pop();
-    }
-
-    // the kept generators in index order, then the box of the reduced ones
-    std::vector<int64_t> kept;
-    kept.reserve(static_cast<std::size_t>(h));
-    for (int64_t j = 0; j < h; ++j)
-        if (!boxed[std::size_t(j)]) kept.push_back(j);
-    const int64_t q = static_cast<int64_t>(kept.size());
-    // the rows (q + n, n): the kept generators, then one box row per dimension
-    std::vector<double> out(static_cast<std::size_t>(n * (q + n)), 0.0);
-    for (int64_t l = 0; l < q; ++l)
-        for (int64_t i = 0; i < n; ++i)
-            out[std::size_t(l * n + i)] = g[at(i, kept[std::size_t(l)])];
-    for (int64_t i = 0; i < n; ++i) {
-        double sum = 0;
-        for (int64_t j = h; j-- > 0;)
-            if (boxed[std::size_t(j)]) sum = a(at(i, j)) + sum;
-        out[std::size_t((q + i) * n + i)] = sum;
-    }
-    return {c_, Tensor::like(c_, out, {q + n, n})};
+    // 4. the kept generators, then the box of the reduced ones
+    return aux_reduced(c_, gens, split.boxed);
 }
 
 } // namespace cora

@@ -55,6 +55,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <optional>
 
 namespace cora {
 
@@ -130,6 +131,130 @@ Abstract aux_abstract(const NeuralNetwork &nn, const Zonotope &X, double rate,
     ro.seed = o.seed;
     ReducedNetwork R = nn.compute_reduced_network(X, ro);
     return {R.net, rate, R.output};
+}
+
+// The steps of explain ----------------------------------------------------------------------------
+
+/// What the freeing of the features reads: the network on sets and the arguments of explain.
+struct Freeing {
+    const NeuralNetwork &nn;
+    const Tensor &x;
+    int64_t label, inputs, classes;
+    double epsilon;
+    const std::vector<double> &steps;
+    const ExplainOptions &o;
+};
+
+/// The reduction rates: CORA's 0.1:0.1:1 unless given.
+std::vector<double> aux_rates(const std::vector<double> &given) {
+    std::vector<double> steps = given;
+    for (int k = 1; steps.empty() && k <= 10; ++k) steps.push_back(double(k) / 10.0);
+    return steps;
+}
+
+/// The network with the logit differences to the label as its output (a classifier), in normal
+/// form with dense layers only: sets go through dense layers, a convolution becomes its matrix.
+CORA_FROM_NUMBERS NeuralNetwork aux_set_network(const NeuralNetwork &self, int64_t label) {
+    const int64_t m = self.output_dim();
+    NeuralNetwork nn = self;
+    if (m > 1) {
+        std::vector<double> W(std::size_t(m * m), 0.0);
+        for (int64_t i = 0; i < m; ++i) W[std::size_t(i * m + i)] = 1.0;
+        for (int64_t i = 0; i < m; ++i) W[std::size_t(i * m + label)] -= 1.0;
+        std::vector<NeuralNetwork::Layer> layers = self.layers();
+        std::vector<Activation> activations = self.activations();
+        layers.push_back(
+            NeuralNetwork::Layer::linear(Tensor::from_data(W, {m, m}), Tensor::zeros({m})));
+        activations.push_back(Activation::identity);
+        nn = NeuralNetwork(layers, activations);
+    }
+    nn = nn.normal_form();
+    // a convolution becomes its matrix
+    if (!nn.is_dense()) {
+        std::vector<NeuralNetwork::Layer> dense;
+        for (const NeuralNetwork::Layer &layer : nn.layers())
+            dense.push_back(NeuralNetwork::Layer{layer.dense(), layer.b});
+        nn = NeuralNetwork(dense, nn.activations());
+    }
+    return nn;
+}
+
+/// Whether all features can be freed at once; then they are, in no time.
+bool aux_free_all(const Freeing &f, Explanation &out) {
+    out.times.assign(out.feat_order.size(), std::numeric_limits<double>::quiet_NaN());
+    NnOptions nno;
+    nno.poly_method = PolyMethod::regression;
+    const Zonotope all =
+        aux_input_set(f.x, f.epsilon, aux_features(out.feat_order, f.o.input_size));
+    if (!aux_check_specs(f.nn.evaluate(all, nno), f.o.output_threshold)) return false;
+    out.freed = out.feat_order;
+    out.times.assign(out.feat_order.size(), 0.0);
+    return true;
+}
+
+/// The next reduction rate after a failed one, or none if the feature is given up on at the
+/// original network: the next of the ladder ("all"), or a random one between this and 1.
+std::optional<double> aux_next_rate(double old, const Freeing &f, Rng &rng) {
+    if (old >= 1.0) return std::nullopt;
+    if (f.o.refine_method == "all") {
+        if (old >= f.steps.back()) return std::nullopt;
+        return *std::find_if(f.steps.begin(), f.steps.end(), [&](double r) { return r > old; });
+    }
+    double u = 0.0;
+    rng.uniform(&u, 1, 0.0, 1.0);
+    return 1.0 - (1.0 - old) * u;
+}
+
+/// Whether the features can be freed on abstract networks that are refined until the output set
+/// meets the specification, a counterexample holds on the original network, or none is left.
+CORA_FROM_NUMBERS bool aux_verified_by_refinement(const Freeing &f, const Zonotope &X,
+                                                  const std::vector<int64_t> &features,
+                                                  std::optional<Abstract> &abstract, Rng &rng) {
+    // an abstract network at the current rate (the first rate at the start)
+    abstract = aux_abstract(f.nn, X, abstract ? abstract->rate : f.steps.front(), f.o);
+    // the mask of the freed features, and the one-hot class to attack
+    std::vector<double> mask(std::size_t(f.inputs), 0.0), hot(std::size_t(f.classes), 0.0);
+    for (const int64_t i : features) mask[std::size_t(i)] = 1.0;
+    hot[std::size_t(f.classes > 1 ? f.label : 0)] = 1.0;
+    while (true) {
+        if (aux_check_specs(abstract->Y, f.o.output_threshold)) return true;
+        // a counterexample of the abstract net that holds on the original one
+        if (aux_has_neurons(abstract->net)) {
+            const Tensor z = abstract->net.compute_fgsm_attack(
+                f.x.reshape({1, f.inputs}), Tensor::from_data(hot, {1, f.classes}), f.epsilon,
+                Tensor::from_data(mask, {f.inputs}));
+            if (aux_violated(f.nn.evaluate(z))) return false;
+        }
+        // refine, or give up on the feature at the original network
+        const std::optional<double> next = aux_next_rate(abstract->rate, f, rng);
+        if (!next) return false;
+        abstract = aux_abstract(f.nn, X, *next, f.o);
+    }
+}
+
+/// Frees the features one by one, in order, as long as the output set meets the specification;
+/// stops if the next feature would exceed the timeout.
+void aux_free_one_by_one(const Freeing &f, Explanation &out) {
+    NnOptions nno;
+    nno.poly_method = PolyMethod::regression;
+    std::optional<Abstract> abstract;
+    Rng rng(f.o.seed);
+    double total = 0.0;
+    for (std::size_t i = 0; i < out.feat_order.size(); ++i) {
+        const double started = now_seconds();
+        std::vector<int64_t> trial = out.freed;
+        trial.push_back(out.feat_order[i]);
+        const std::vector<int64_t> features = aux_features(trial, f.o.input_size);
+        const Zonotope X = aux_input_set(f.x, f.epsilon, features);
+        const bool verified = f.o.method == "standard"
+                                  ? aux_check_specs(f.nn.evaluate(X, nno), f.o.output_threshold)
+                                  : aux_verified_by_refinement(f, X, features, abstract, rng);
+        out.times[i] = now_seconds() - started;
+        if (verified) out.freed = trial;
+        // stop if the next feature would exceed the timeout
+        total += out.times[i];
+        if (double(i + 2) * total / double(i + 1) > f.o.timeout) break;
+    }
 }
 
 // Checks ------------------------------------------------------------------------------------------
@@ -253,110 +378,28 @@ CORA_FROM_NUMBERS Explanation NeuralNetwork::explain(const Tensor &x, int64_t la
                                                      const ExplainOptions &options) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, x, label, output_dim(), epsilon, options);
 
-    const ExplainOptions &o = options;
-    const int64_t m = output_dim();
+    // 1. the reduction rates: CORA's 0.1:0.1:1 unless given
+    const std::vector<double> steps = aux_rates(options.refine_steps);
+    if (checks.on()) aux_check_late(*this, steps, options);
 
-    if (checks.on()) aux_check_inputs(*this, x, label, m, epsilon, o);
+    // 2. the logit differences to the label as the output of a classifier, in normal form
+    const NeuralNetwork nn = aux_set_network(*this, label);
+    if (checks.on()) aux_check_late(*this, options, nn);
 
-    // the reduction rates: CORA's 0.1:0.1:1 unless given
-    std::vector<double> steps = o.refine_steps;
-    for (int k = 1; steps.empty() && k <= 10; ++k) steps.push_back(double(k) / 10.0);
-
-    if (checks.on()) aux_check_late(*this, steps, o);
-
-    // the logit differences to the label as the output of a classifier, in normal form
-    NeuralNetwork nn = *this;
-    if (m > 1) {
-        std::vector<double> W(std::size_t(m * m), 0.0);
-        for (int64_t i = 0; i < m; ++i) W[std::size_t(i * m + i)] = 1.0;
-        for (int64_t i = 0; i < m; ++i) W[std::size_t(i * m + label)] -= 1.0;
-        std::vector<Layer> layers = layers_;
-        std::vector<Activation> activations = activations_;
-        layers.push_back(Layer::linear(Tensor::from_data(W, {m, m}), Tensor::zeros({m})));
-        activations.push_back(Activation::identity);
-        nn = NeuralNetwork(layers, activations);
-    }
-    nn = nn.normal_form();
-    // sets go through dense layers only: a convolution becomes its matrix
-    if (!nn.is_dense()) {
-        std::vector<Layer> dense;
-        for (const Layer &layer : nn.layers()) dense.push_back(Layer{layer.dense(), layer.b});
-        nn = NeuralNetwork(dense, nn.activations());
-    }
-
-    if (checks.on()) aux_check_late(*this, o, nn);
-
-    // the order of the features
+    // 3. the order of the features
     Explanation out;
-    out.feat_order = o.feat_order.empty()
-                         ? nn.input_neuron_order(o.feat_order_method, x, o.input_size)
-                         : o.feat_order;
+    out.feat_order = options.feat_order.empty()
+                         ? nn.input_neuron_order(options.feat_order_method, x, options.input_size)
+                         : options.feat_order;
+    if (checks.on()) aux_check_late(*this, options, out);
 
-    if (checks.on()) aux_check_late(*this, o, out);
-
-    out.times.assign(out.feat_order.size(), std::numeric_limits<double>::quiet_NaN());
-    NnOptions nno;
-    nno.poly_method = PolyMethod::regression;
-    // can all features be freed?
-    const Zonotope all = aux_input_set(x, epsilon, aux_features(out.feat_order, o.input_size));
-    if (aux_check_specs(nn.evaluate(all, nno), o.output_threshold)) {
-        out.freed = out.feat_order;
-        out.times.assign(out.feat_order.size(), 0.0);
-        return out;
-    }
-    // free the features one by one
-    std::optional<Abstract> abstract;
-    Rng rng(o.seed);
-    double total = 0.0;
-    for (std::size_t i = 0; i < out.feat_order.size(); ++i) {
-        const double started = now_seconds();
-        std::vector<int64_t> trial = out.freed;
-        trial.push_back(out.feat_order[i]);
-        const std::vector<int64_t> features = aux_features(trial, o.input_size);
-        const Zonotope X = aux_input_set(x, epsilon, features);
-        bool verified = false;
-        if (o.method == "standard") {
-            verified = aux_check_specs(nn.evaluate(X, nno), o.output_threshold);
-        } else {
-            // an abstract network at the current rate (the first rate at the start)
-            abstract = aux_abstract(nn, X, abstract ? abstract->rate : steps.front(), o);
-            // the mask of the freed features, and the one-hot class to attack
-            std::vector<double> mask(std::size_t(input_dim()), 0.0), hot(std::size_t(m), 0.0);
-            for (const int64_t f : features) mask[std::size_t(f)] = 1.0;
-            hot[std::size_t(m > 1 ? label : 0)] = 1.0;
-            while (true) {
-                verified = aux_check_specs(abstract->Y, o.output_threshold);
-                if (verified) break;
-                // a counterexample of the abstract net that holds on the original one
-                if (aux_has_neurons(abstract->net)) {
-                    const Tensor z = abstract->net.compute_fgsm_attack(
-                        x.reshape({1, input_dim()}), Tensor::from_data(hot, {1, m}), epsilon,
-                        Tensor::from_data(mask, {input_dim()}));
-                    if (aux_violated(nn.evaluate(z))) break;
-                }
-                // refine, or give up on the feature at the original network
-                const double old = abstract->rate;
-                if (old >= 1.0) break;
-                double next = 1.0;
-                if (o.refine_method == "all") {
-                    if (old >= steps.back()) break;
-                    next = *std::find_if(steps.begin(), steps.end(),
-                                         [&](double r) { return r > old; });
-                } else {
-                    double u = 0.0;
-                    rng.uniform(&u, 1, 0.0, 1.0);
-                    next = 1.0 - (1.0 - old) * u;
-                }
-                abstract = aux_abstract(nn, X, next, o);
-            }
-        }
-        out.times[i] = now_seconds() - started;
-        if (verified) out.freed = trial;
-        // stop if the next feature would exceed the timeout
-        total += out.times[i];
-        if (double(i + 2) * total / double(i + 1) > o.timeout) break;
-    }
+    // 4.a can all features be freed?
+    const Freeing f{nn, x, label, input_dim(), output_dim(), epsilon, steps, options};
+    if (aux_free_all(f, out)) return out;
+    // 4.b free the features one by one
+    aux_free_one_by_one(f, out);
     return out;
 }
 

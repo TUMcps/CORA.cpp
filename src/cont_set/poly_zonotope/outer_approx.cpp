@@ -58,6 +58,113 @@ Tensor aux_column_sums(const Tensor &A) {
     return sum;
 }
 
+// The steps ---------------------------------------------------------------------------------------
+
+/// The candidates among the dependent generators: those with a factor outside ids (the independent
+/// generators are candidates as well).
+std::vector<int64_t> aux_candidates(const std::vector<int64_t> &id, const Exponents &E,
+                                    const std::vector<int64_t> &ids, int64_t h) {
+    std::vector<bool> kept(id.size(), false);
+    for (const int64_t i : ids) {
+        const int64_t at = priv_find_id(id, i);
+        if (at >= 0) kept[std::size_t(at)] = true;
+    }
+    std::vector<int64_t> dependent;
+    for (int64_t i = 0; i < h; ++i)
+        for (std::size_t k = 0; k < id.size(); ++k)
+            if (!kept[k] && E[std::size_t(i)][k] > 0) {
+                dependent.push_back(i);
+                break;
+            }
+    return dependent;
+}
+
+/// The candidate generators, the dependent ones then the independent ones, the even ones halved:
+/// their monomial lies in [0, 1].
+Tensor aux_halved(const Tensor &G, const Tensor &GI, const Exponents &E,
+                  const std::vector<int64_t> &dependent) {
+    std::vector<double> halve;
+    for (const int64_t i : dependent) {
+        const std::vector<int> &col = E[std::size_t(i)];
+        const bool even = std::all_of(col.begin(), col.end(), [](int e) { return e % 2 == 0; });
+        halve.push_back(even ? 0.5 : 1.0);
+    }
+    const auto nd = int64_t(dependent.size());
+    const Tensor scaled = priv_rows(G, dependent).multiply(Tensor::like(G, halve, {nd, 1}));
+    return Tensor::concat({scaled, GI}, -2);
+}
+
+/// The candidates by the sum of their magnitudes, shortest first, the order of equals kept.
+std::vector<int64_t> aux_order(const Tensor &GGI) {
+    const int64_t total = GGI.shape()[0];
+    const std::vector<double> size = aux_row_sums(GGI.abs()).data();
+    std::vector<int64_t> order(static_cast<std::size_t>(total));
+    std::iota(order.begin(), order.end(), int64_t(0));
+    std::sort(order.begin(), order.end(), [&](int64_t a, int64_t b) {
+        return size[std::size_t(a)] != size[std::size_t(b)]
+                   ? size[std::size_t(a)] < size[std::size_t(b)]
+                   : a < b;
+    });
+    return order;
+}
+
+/// The number of candidates taken: the threshold per coordinate is tol times the largest magnitude,
+/// and the scan takes while the running sum stays within it.
+int64_t aux_scan_count(const Tensor &GGI, const std::vector<int64_t> &order, int64_t n,
+                       double tol) {
+    const int64_t total = GGI.shape()[0];
+    std::vector<double> abs_all = GGI.abs().data(), threshold(std::size_t(n), 0.0),
+                        running(std::size_t(n), 0.0);
+    for (int64_t j = 0; j < total; ++j)
+        for (int64_t k = 0; k < n; ++k)
+            threshold[std::size_t(k)] =
+                std::max(threshold[std::size_t(k)], abs_all[std::size_t(j * n + k)]);
+    for (double &t : threshold) t *= tol;
+    // take the candidates in order while their sum stays within the threshold
+    int64_t count = 0;
+    for (; count < total; ++count) {
+        const int64_t j = order[std::size_t(count)];
+        bool within = true;
+        for (int64_t k = 0; k < n; ++k)
+            within = within && abs_all[std::size_t(j * n + k)] + running[std::size_t(k)] <=
+                                   threshold[std::size_t(k)];
+        if (!within) break;
+        for (int64_t k = 0; k < n; ++k)
+            running[std::size_t(k)] = abs_all[std::size_t(j * n + k)] + running[std::size_t(k)];
+    }
+    return count;
+}
+
+/// The generators that were taken, per kind: the dependent ones leave, all of them go into the box.
+struct Taken {
+    std::vector<bool> removed, taken;
+};
+
+/// Which dependent and which independent generators the first `count` of the order are.
+Taken aux_taken(const std::vector<int64_t> &order, int64_t count,
+                const std::vector<int64_t> &dependent, int64_t h, int64_t q) {
+    const auto nd = int64_t(dependent.size());
+    Taken t{std::vector<bool>(std::size_t(h), false), std::vector<bool>(std::size_t(q), false)};
+    for (int64_t r = 0; r < count; ++r) {
+        const int64_t j = order[std::size_t(r)];
+        if (j < nd)
+            t.removed[std::size_t(dependent[std::size_t(j)])] = true;
+        else
+            t.taken[std::size_t(j - nd)] = true;
+    }
+    return t;
+}
+
+/// The radius of the box: the removed magnitudes plus the taken ones, each from the last row.
+Tensor aux_box_radius(const Tensor &G, const Tensor &GI, const Taken &t) {
+    std::vector<double> mask_g, mask_gi;
+    for (const bool r : t.removed) mask_g.push_back(r ? 1.0 : 0.0);
+    for (const bool x : t.taken) mask_gi.push_back(x ? 1.0 : 0.0);
+    const Tensor mg = Tensor::like(G, mask_g, {int64_t(t.removed.size()), 1});
+    const Tensor mgi = Tensor::like(G, mask_gi, {int64_t(t.taken.size()), 1});
+    return aux_column_sums(G.abs().multiply(mg)) + aux_column_sums(GI.abs().multiply(mgi));
+}
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::outer_approx are wrong.
@@ -76,83 +183,21 @@ PolyZonotope PolyZonotope::outer_approx(double tol, const std::vector<int64_t> &
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol);
 
-    const int64_t n = dim(), h = num_dependent(), q = GI_.shape()[0];
-    // The candidates ---------------------------------------------------------------------------
-    // the candidates: dependent generators with a factor outside ids, then the independent ones
-    std::vector<bool> kept(id_.size(), false);
-    for (const int64_t id : ids) {
-        const int64_t at = priv_find_id(id_, id);
-        if (at >= 0) kept[std::size_t(at)] = true;
-    }
-    std::vector<int64_t> dependent;
-    for (int64_t i = 0; i < h; ++i)
-        for (std::size_t k = 0; k < id_.size(); ++k)
-            if (!kept[k] && E_[std::size_t(i)][k] > 0) {
-                dependent.push_back(i);
-                break;
-            }
-    // the even ones are halved: their monomial lies in [0, 1]
-    std::vector<double> halve;
-    for (const int64_t i : dependent) {
-        const std::vector<int> &col = E_[std::size_t(i)];
-        const bool even = std::all_of(col.begin(), col.end(), [](int e) { return e % 2 == 0; });
-        halve.push_back(even ? 0.5 : 1.0);
-    }
-    const auto nd = int64_t(dependent.size());
-    const Tensor G = priv_rows(G_, dependent).multiply(Tensor::like(G_, halve, {nd, 1}));
-    const Tensor GGI = Tensor::concat({G, GI_}, -2);
-    // The scan ---------------------------------------------------------------------------------
-    // the candidates by the sum of their magnitudes, shortest first, the order of equals kept
-    const int64_t total = nd + q;
-    const std::vector<double> size = aux_row_sums(GGI.abs()).data();
-    std::vector<int64_t> order(static_cast<std::size_t>(total));
-    std::iota(order.begin(), order.end(), int64_t(0));
-    std::sort(order.begin(), order.end(), [&](int64_t a, int64_t b) {
-        return size[std::size_t(a)] != size[std::size_t(b)]
-                   ? size[std::size_t(a)] < size[std::size_t(b)]
-                   : a < b;
-    });
-    // the threshold per coordinate, and the scan: take while the running sum stays within it
-    std::vector<double> abs_all = GGI.abs().data(), threshold(std::size_t(n), 0.0),
-                        running(std::size_t(n), 0.0);
-    for (int64_t j = 0; j < total; ++j)
-        for (int64_t k = 0; k < n; ++k)
-            threshold[std::size_t(k)] =
-                std::max(threshold[std::size_t(k)], abs_all[std::size_t(j * n + k)]);
-    for (double &t : threshold) t *= tol;
-    int64_t count = 0;
-    for (; count < total; ++count) {
-        const int64_t j = order[std::size_t(count)];
-        bool within = true;
-        for (int64_t k = 0; k < n; ++k)
-            within = within && abs_all[std::size_t(j * n + k)] + running[std::size_t(k)] <=
-                                   threshold[std::size_t(k)];
-        if (!within) break;
-        for (int64_t k = 0; k < n; ++k)
-            running[std::size_t(k)] = abs_all[std::size_t(j * n + k)] + running[std::size_t(k)];
-    }
-    // The result -------------------------------------------------------------------------------
-    // the taken generators: dependent ones leave, all of them go into the box
-    std::vector<bool> removed(std::size_t(h), false), taken(std::size_t(q), false);
-    for (int64_t r = 0; r < count; ++r) {
-        const int64_t j = order[std::size_t(r)];
-        if (j < nd)
-            removed[std::size_t(dependent[std::size_t(j)])] = true;
-        else
-            taken[std::size_t(j - nd)] = true;
-    }
-    std::vector<double> mask_g, mask_gi;
+    // 1. the candidates: dependent generators with a factor outside ids, then the independent ones
+    const int64_t h = num_dependent(), q = GI_.shape()[0];
+    const std::vector<int64_t> dependent = aux_candidates(id_, E_, ids, h);
+    const Tensor GGI = aux_halved(G_, GI_, E_, dependent);
+
+    // 2. the scan: the shortest candidates are taken while their sum stays within the threshold
+    const std::vector<int64_t> order = aux_order(GGI);
+    const int64_t count = aux_scan_count(GGI, order, dim(), tol);
+
+    // 3. the taken generators leave, their box is added as the diagonal of the independent block
+    const Taken taken = aux_taken(order, count, dependent, h, q);
+    const Tensor radius = aux_box_radius(G_, GI_, taken);
     std::vector<int64_t> stay;
-    for (int64_t i = 0; i < h; ++i) {
-        mask_g.push_back(removed[std::size_t(i)] ? 1.0 : 0.0);
-        if (!removed[std::size_t(i)]) stay.push_back(i);
-    }
-    for (int64_t j = 0; j < q; ++j) mask_gi.push_back(taken[std::size_t(j)] ? 1.0 : 0.0);
-    // the radius of the box: the removed magnitudes plus the taken ones, each from the last row
-    const Tensor mg = Tensor::like(G_, mask_g, {h, 1}), mgi = Tensor::like(G_, mask_gi, {q, 1});
-    const Tensor radius =
-        aux_column_sums(G_.abs().multiply(mg)) + aux_column_sums(GI_.abs().multiply(mgi));
-    // the generators that stay, and the box as the diagonal of the independent block
+    for (int64_t i = 0; i < h; ++i)
+        if (!taken.removed[std::size_t(i)]) stay.push_back(i);
     Exponents E;
     for (const int64_t i : stay) E.push_back(E_[std::size_t(i)]);
     return {c_,

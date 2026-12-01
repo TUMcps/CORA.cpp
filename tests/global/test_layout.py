@@ -241,6 +241,78 @@ class InputChecks(unittest.TestCase):
         self.assertEqual(check(self.with_body(self.GOOD + "    if (checks.on()) aux_check_late(x);\n")), [])
 
 
+# the statement limit and the numbered steps of a main function
+class MainSteps(unittest.TestCase):
+    # a main function of a fake file under src/
+    PATH = "src/cont_set/zonotope/plus.cpp"
+
+    @staticmethod
+    def file(body, head="Zonotope Zonotope::plus(const Zonotope &Z) const {"):
+        return (f"// plus - the sum\n\n{BEGIN}\n\nnamespace cora {{\n\n{AUX}\n\n{MAIN}\n\n{head}\n{body}}}\n\n"
+                f"}} // namespace cora\n\n{END}\n")
+
+    def issues(self, body, **kw):
+        # the issues of the function with the given body; owed= replaces the owed list
+        owed = kw.get("owed", {})
+        # the owed list is replaced for the check, then restored
+        old, layout.owed_main_functions = layout.owed_main_functions, lambda: owed
+        try:
+            issues = []
+            head = kw.get("head", "Zonotope Zonotope::plus(const Zonotope &Z) const {")
+            layout.check_main_steps(self.PATH, self.file(body, head).split("\n"), issues)
+            return issues
+        finally:
+            layout.owed_main_functions = old
+
+    def test_ten_statements_pass_and_eleven_fail(self):
+        self.assertEqual(self.issues("    a();\n" * 10), [])
+        self.assertTrue(any("at most 10" in i for i in self.issues("    a();\n" * 11)))
+
+    # a loop counts its header once and every statement of its body
+    def test_a_loop_counts_its_body(self):
+        body = "    for (int i = 0; i < n; ++i) {\n" + "        a();\n" * 10 + "    }\n"
+        self.assertTrue(any("11 statements" in i for i in self.issues(body)))
+
+    def test_the_input_check_block_is_not_counted(self):
+        guard = "    // check inputs\n    InputChecks checks;\n    if (checks.on()) aux_check_inputs(x);\n\n"
+        self.assertEqual(self.issues(guard + "    a();\n" * 10), [])
+
+    def test_a_waiver_with_a_reason_excuses_a_function(self):
+        body = "    a();\n" * 11
+        head = "// NOLINT(length): a tight loop\nZonotope Zonotope::plus(const Zonotope &Z) const {"
+        self.assertEqual(self.issues(body, head=head), [])
+
+    def test_an_owed_function_may_not_grow_and_leaves_when_small(self):
+        owed = {(self.PATH, "Zonotope::plus"): 12}
+        self.assertEqual(self.issues("    a();\n" * 12, owed=owed), [])
+        self.assertTrue(any("may not grow" in i for i in self.issues("    a();\n" * 13, owed=owed)))
+        self.assertTrue(any("remove it from" in i for i in self.issues("    a();\n" * 10, owed=owed)))
+
+    # the files outside the rule
+    def test_private_and_basic_files_are_out_of_scope(self):
+        for path in ("src/cont_set/zonotope/private/priv_x.cpp", "src/cont_set/zonotope/basic.cpp", "tests/x.cpp"):
+            issues = []
+            layout.check_main_steps(path, self.file("    a();\n" * 30).split("\n"), issues)
+            self.assertEqual(issues, [])
+
+    def test_the_step_numbers_run_in_order(self):
+        good = "    // 1. a\n    a();\n\n    // 2.a b\n    b();\n    // 2.b c\n    c();\n\n    // 3. d\n    d();\n"
+        self.assertEqual(self.issues(good), [])
+        self.assertTrue(any("step numbers" in i for i in self.issues(good.replace("// 3.", "// 4."))))
+        self.assertTrue(any("step numbers" in i for i in self.issues(good.replace("2.b", "2.c"))))
+
+    def test_fix_renumbers_the_steps(self):
+        body = "    // 1. a\n    a();\n\n    // 3. b\n    b();\n\n    // 3.a c\n    c();\n    // 3.b d\n    d();\n"
+        fixed = main_steps.renumber(self.file(body).split("\n"))
+        found = [x.strip() for x in fixed if x.startswith("    // ")]
+        self.assertEqual(found, ["// 1. a", "// 2. b", "// 3.a c", "// 3.b d"])
+
+    def test_a_numbered_function_has_a_comment_above_every_step(self):
+        good = "    // 1. a\n    a();\n\n    // 2. b\n    b();\n"
+        self.assertEqual(self.issues(good), [])
+        self.assertTrue(any("comment above" in i for i in self.issues(good + "\n    c();\n")))
+
+
 # the comment rules
 class Comments(unittest.TestCase):
     def fails(self, text, message, name="test_plus.cpp"):
@@ -270,6 +342,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "ci"))
 
 import layout  # noqa: E402
+import main_steps  # noqa: E402
 
 
 # shell, CMake and .def files

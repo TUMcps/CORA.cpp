@@ -141,6 +141,121 @@ bool aux_is_point(const PolyZonotope &S) {
     return std::all_of(S.exponents().begin(), S.exponents().end(), zero);
 }
 
+/// The point of a set with no extent if it fulfills f <= 0 (CORA's "< 0 or within tol").
+std::optional<PolyZonotope> aux_point_inside(const LevelSet &ls, const PolyZonotope &S) {
+    const Tensor c = S.center() + S.generators().sum(-2);
+    const double g = ls.fun_han(c).item();
+    if (g < 0 || within_tol(g, 0.0)) return PolyZonotope(Zonotope(c, c.zeros_like({0, ls.dim()})));
+    return std::nullopt;
+}
+
+// The expansion -----------------------------------------------------------------------------------
+
+/// The second-order expansion of f about the center of a box: the state to solve for, the Lagrange
+/// remainder, and whether the expansion is unusable (flat) or too coarse for the box to gain.
+struct Expansion {
+    std::vector<double> m, r; ///< the center and the radius of the box
+    Derivatives D;
+    std::size_t var =
+        0;             ///< the state to solve for: the largest partial derivative (first on a tie)
+    Bounds rem;        ///< sum_i 1/6 d_i (d' T_i d) for the deviations d from the center
+    bool flat = false; ///< the constraint cannot be solved: no gradient
+    bool coarse = false; ///< the error 2 rad(rem + 1/2 d' H d) exceeds the box: nothing to gain
+};
+
+/// The expansion of the level set's f over the box I.
+Expansion aux_expansion(const LevelSet &ls, const Interval &I) {
+    const auto n = std::size_t(ls.dim());
+    const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
+    Expansion X;
+    X.m.resize(n);
+    X.r.resize(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        X.m[i] = 0.5 * (lo[i] + hi[i]);
+        X.r[i] = 0.5 * (hi[i] - lo[i]);
+    }
+    // the derivatives at the center, the state to solve for
+    X.D = aux_derivatives(ls, X.m, lo, hi, I.inf());
+    for (std::size_t i = 1; i < n; ++i)
+        if (std::abs(X.D.grad[i]) > std::abs(X.D.grad[X.var])) X.var = i;
+    X.flat = X.D.grad[X.var] == 0;
+    // the Lagrange remainder
+    std::vector<Bounds> dev(n);
+    for (std::size_t i = 0; i < n; ++i) dev[i] = {lo[i] - X.m[i], hi[i] - X.m[i]};
+    for (std::size_t i = 0; i < n; ++i)
+        X.rem = X.rem + detail::times(detail::times({1.0 / 6.0, 1.0 / 6.0}, dev[i]),
+                                      aux_quad_eval(X.D.third[i], dev));
+    // the error of the expansion: 2 rad(rem + 1/2 d' H d), too large for the box to gain
+    std::vector<std::vector<Bounds>> H(n, std::vector<Bounds>(n));
+    for (std::size_t i = 0; i < n; ++i)
+        for (std::size_t j = 0; j < n; ++j) H[i][j] = {X.D.hess[i][j], X.D.hess[i][j]};
+    // the quadratic form of the Hessian over the deviations
+    const Bounds quad = aux_quad_eval(H, dev);
+    const Bounds total = X.rem + detail::times({0.5, 0.5}, quad);
+    X.coarse = 2 * total.rad() > 2 * X.r[X.var];
+    return X;
+}
+
+/// The terms of the dependent generators in the row var: quadratic terms, then the linear ones of
+/// the other states; E holds their exponents.
+struct Terms {
+    std::vector<double> g_var;
+    Exponents E;
+    std::vector<std::size_t> others;
+};
+
+/// The quadratic and linear terms in the row var, divided by the derivative later.
+Terms aux_terms(const Expansion &X) {
+    const std::size_t n = X.m.size();
+    const Derivatives &D = X.D;
+    Terms t;
+    t.E = aux_quadratic_exponents(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        t.g_var.push_back(X.r[i] * X.r[i] * D.hess[i][i]);
+        for (std::size_t j = i + 1; j < n; ++j)
+            t.g_var.push_back(X.r[i] * X.r[j] * (D.hess[i][j] + D.hess[j][i]));
+    }
+    // the Taylor terms enter with -1/2
+    for (double &g : t.g_var) g = -(0.5 * g);
+    for (std::size_t i = 0; i < n; ++i)
+        if (i != X.var) t.others.push_back(i);
+    for (std::size_t i : t.others) {
+        t.g_var.push_back(-(D.grad[i] * X.r[i]));
+        std::vector<int> e(n, 0);
+        e[i] = 1;
+        t.E.push_back(e);
+    }
+    return t;
+}
+
+/// The polynomial zonotope that solves f = 0 for the state var: the row var holds the terms
+/// divided by the derivative, the other rows the box.
+PolyZonotope aux_solved_set(const Expansion &X, const Interval &I) {
+    const std::size_t n = X.m.size(), var = X.var;
+    const Derivatives &D = X.D;
+    // the terms of the row var, and the exponents of the dependent ones
+    Terms t = aux_terms(X);
+    const std::size_t h = t.g_var.size() + t.others.size();
+    std::vector<double> G(n * h, 0.0), c(n);
+    for (std::size_t k = 0; k < t.g_var.size(); ++k) G[k * n + var] = t.g_var[k] / D.grad[var];
+    for (std::size_t k = 0; k < t.others.size(); ++k) {
+        G[(t.g_var.size() + k) * n + t.others[k]] = X.r[t.others[k]];
+        std::vector<int> e(n, 0);
+        e[t.others[k]] = 1;
+        t.E.push_back(e);
+    }
+    // the center: solved for the state var
+    c = X.m;
+    c[var] = (-D.f - X.rem.center() + D.grad[var] * X.m[var]) / D.grad[var];
+    std::vector<double> GI(n, 0.0);
+    GI[var] = X.rem.rad() / D.grad[var];
+    std::vector<int64_t> ids(n);
+    for (std::size_t i = 0; i < n; ++i) ids[i] = int64_t(i) + 1;
+    return PolyZonotope(Tensor::like(I.inf(), c, {int64_t(n)}),
+                        Tensor::like(I.inf(), G, {int64_t(h), int64_t(n)}),
+                        Tensor::like(I.inf(), GI, {1, int64_t(n)}), std::move(t.E), std::move(ids));
+}
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LevelSet::intersect are wrong.
@@ -164,81 +279,21 @@ std::optional<PolyZonotope> LevelSet::intersect(const PolyZonotope &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, ops_, S);
 
-    // a set with no extent is a point: kept if it fulfills f <= 0 (CORA's "< 0 or within tol")
-    if (aux_is_point(S)) {
-        const Tensor c = S.center() + S.generators().sum(-2);
-        const double g = fun_han(c).item();
-        if (g < 0 || within_tol(g, 0.0)) return PolyZonotope(Zonotope(c, c.zeros_like({0, dim()})));
-        return std::nullopt;
-    }
-    // the box of the set, contracted to the level set
+    // 1. a set with no extent is a point: kept if it fulfills f <= 0 (CORA's "< 0 or within tol")
+    if (aux_is_point(S)) return aux_point_inside(*this, S);
+
+    // 2. the box of the set, contracted to the level set
     const std::optional<Interval> box = tighten_domain(S.interval());
     if (!box) return std::nullopt;
-    const Interval &I = *box;
-    const auto n = std::size_t(dim());
-    const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
-    std::vector<double> m(n), r(n);
-    for (std::size_t i = 0; i < n; ++i) {
-        m[i] = 0.5 * (lo[i] + hi[i]);
-        r[i] = 0.5 * (hi[i] - lo[i]);
-    }
-    const Derivatives D = aux_derivatives(*this, m, lo, hi, I.inf());
-    // the state to solve for: the largest partial derivative (the first on a tie)
-    std::size_t var = 0;
-    for (std::size_t i = 1; i < n; ++i)
-        if (std::abs(D.grad[i]) > std::abs(D.grad[var])) var = i;
-    if (D.grad[var] == 0) return PolyZonotope(I); // a flat constraint cannot be solved
-    // the Lagrange remainder: sum_i 1/6 d_i (d' T_i d) for the deviations d from the center
-    std::vector<Bounds> dev(n);
-    for (std::size_t i = 0; i < n; ++i) dev[i] = {lo[i] - m[i], hi[i] - m[i]};
-    Bounds rem;
-    for (std::size_t i = 0; i < n; ++i)
-        rem = rem + detail::times(detail::times({1.0 / 6.0, 1.0 / 6.0}, dev[i]),
-                                  aux_quad_eval(D.third[i], dev));
-    // the error of the expansion: 2 rad(rem + 1/2 d' H d), too large for the box to gain
-    std::vector<std::vector<Bounds>> H(n, std::vector<Bounds>(n));
-    for (std::size_t i = 0; i < n; ++i)
-        for (std::size_t j = 0; j < n; ++j) H[i][j] = {D.hess[i][j], D.hess[i][j]};
-    const Bounds quad = aux_quad_eval(H, dev);
-    const Bounds total = rem + detail::times({0.5, 0.5}, quad);
-    if (2 * total.rad() > 2 * r[var]) return PolyZonotope(I);
-    // the dependent generators: quadratic and linear terms in the row var, the deviations elsewhere
-    std::vector<double> g_var;
-    Exponents E = aux_quadratic_exponents(n);
-    for (std::size_t i = 0; i < n; ++i) {
-        g_var.push_back(r[i] * r[i] * D.hess[i][i]);
-        for (std::size_t j = i + 1; j < n; ++j)
-            g_var.push_back(r[i] * r[j] * (D.hess[i][j] + D.hess[j][i]));
-    }
-    for (double &g : g_var) g = -(0.5 * g);
-    std::vector<std::size_t> others;
-    for (std::size_t i = 0; i < n; ++i)
-        if (i != var) others.push_back(i);
-    for (std::size_t i : others) {
-        g_var.push_back(-(D.grad[i] * r[i]));
-        std::vector<int> e(n, 0);
-        e[i] = 1;
-        E.push_back(e);
-    }
-    // the rows (h, n): the entry var holds the terms divided by the derivative, the others the box
-    const std::size_t h = g_var.size() + others.size();
-    std::vector<double> G(n * h, 0.0), c(n);
-    for (std::size_t k = 0; k < g_var.size(); ++k) G[k * n + var] = g_var[k] / D.grad[var];
-    for (std::size_t k = 0; k < others.size(); ++k) {
-        G[(g_var.size() + k) * n + others[k]] = r[others[k]];
-        std::vector<int> e(n, 0);
-        e[others[k]] = 1;
-        E.push_back(e);
-    }
-    c = m;
-    c[var] = (-D.f - rem.center() + D.grad[var] * m[var]) / D.grad[var];
-    std::vector<double> GI(n, 0.0);
-    GI[var] = rem.rad() / D.grad[var];
-    std::vector<int64_t> ids(n);
-    for (std::size_t i = 0; i < n; ++i) ids[i] = int64_t(i) + 1;
-    return PolyZonotope(Tensor::like(I.inf(), c, {int64_t(n)}),
-                        Tensor::like(I.inf(), G, {int64_t(h), int64_t(n)}),
-                        Tensor::like(I.inf(), GI, {1, int64_t(n)}), std::move(E), std::move(ids));
+
+    // 3. f expanded to second order about the center of the box, with the Lagrange remainder
+    const Expansion X = aux_expansion(*this, *box);
+
+    // 4. a flat constraint cannot be solved, and a coarse expansion gains nothing: the box stays
+    if (X.flat || X.coarse) return PolyZonotope(*box);
+
+    // 5. the set that solves f = 0 for the state with the largest partial derivative
+    return aux_solved_set(X, *box);
 }
 
 } // namespace cora
