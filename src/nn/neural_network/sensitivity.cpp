@@ -39,21 +39,35 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NeuralNetwork::sensitivity are wrong.
+void aux_check_inputs(const NeuralNetwork &self, const Tensor &x) {
+    if (!(x.shape() == std::vector<int64_t>({self.input_dim()})))
+        CORA_FAIL(Error::dimension_mismatch, "sensitivity: the point must be a vector (" +
+                                                 std::to_string(self.input_dim()) +
+                                                 "), got the shape " + shape_text(x.shape()));
+    if (!(self.is_dense() && self.is_chain()))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("sensitivity: the layers must be a chain of matrices (Layer::dense)"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 // The Jacobian ------------------------------------------------------------------------------------
 
 Tensor NeuralNetwork::sensitivity(const Tensor &x) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(x.shape() == std::vector<int64_t>({input_dim()}), Error::dimension_mismatch, [&] {
-        return "sensitivity: the point must be a vector (" + std::to_string(input_dim()) +
-               "), got the shape " + shape_text(x.shape());
-    });
-    CORA_CHECK(is_dense() && is_chain(), Error::not_supported, [] {
-        return std::string("sensitivity: the layers must be a chain of matrices (Layer::dense)");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, x);
 
     // the forward pass: each layer's pre-activation z_k and the derivative of its activation there
     std::vector<Tensor> slopes;

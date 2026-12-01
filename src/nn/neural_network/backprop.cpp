@@ -69,27 +69,31 @@ std::vector<std::pair<Tensor, Tensor>> aux_boxes(const NeuralNetwork &nn, const 
 
 // The gradient over a box -------------------------------------------------------------------------
 
+/// Raises if the inputs of aux_backprop_interval_batch are wrong.
+void aux_check_inputs(const Tensor &l, const Tensor &u, const NeuralNetwork &nn, const Tensor &gl,
+                      const Tensor &gu, WeightGradients *weights) {
+    // the box and the gradients' bounds are rows of the sizes of the network
+    if (!(l.shape() == u.shape() && l.ndim() == 2 && l.shape()[1] == nn.input_dim() &&
+          gl.shape() == gu.shape() && gl.ndim() == 2 && gl.shape()[0] == l.shape()[0] &&
+          gl.shape()[1] == nn.output_dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "backprop_interval_batch: the box is rows (B, " + std::to_string(nn.input_dim()) +
+                      ") and the gradient bounds (B, " + std::to_string(nn.output_dim()) +
+                      "), got " + shape_text(l.shape()) + " and " + shape_text(gl.shape()));
+    if (!(nn.is_chain() && (!weights || nn.is_dense())))
+        CORA_FAIL(Error::not_supported,
+                  std::string("backprop_interval_batch: the layers must be a chain (dense with "
+                              "weights), no residuals or skips"));
+}
+
 /// The bounds of the gradient at the input over the box [l, u]; with the weights' gradients when
 /// `weights` is given.
 std::pair<Tensor, Tensor> aux_backprop_interval_batch(const NeuralNetwork &nn, const Tensor &l,
                                                       const Tensor &u, const Tensor &gl,
                                                       const Tensor &gu, WeightGradients *weights) {
-    detail::InputChecks checks; // ---
-    // the box and the gradients' bounds are rows of the sizes of the network
-    CORA_CHECK(l.shape() == u.shape() && l.ndim() == 2 && l.shape()[1] == nn.input_dim() &&
-                   gl.shape() == gu.shape() && gl.ndim() == 2 && gl.shape()[0] == l.shape()[0] &&
-                   gl.shape()[1] == nn.output_dim(),
-               Error::dimension_mismatch, [&] {
-                   return "backprop_interval_batch: the box is rows (B, " +
-                          std::to_string(nn.input_dim()) + ") and the gradient bounds (B, " +
-                          std::to_string(nn.output_dim()) + "), got " + shape_text(l.shape()) +
-                          " and " + shape_text(gl.shape());
-               });
-    CORA_CHECK(nn.is_chain() && (!weights || nn.is_dense()), Error::not_supported, [] {
-        return std::string("backprop_interval_batch: the layers must be a chain (dense with "
-                           "weights), no residuals or skips");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(l, u, nn, gl, gu, weights);
 
     const std::size_t K = nn.layers().size();
     // the boxes of the pre-activations, and of each layer's input
@@ -125,6 +129,35 @@ std::pair<Tensor, Tensor> aux_backprop_interval_batch(const NeuralNetwork &nn, c
     return {lo, hi};
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NeuralNetwork::backprop are wrong.
+void aux_check_inputs(const NeuralNetwork &self, const Tensor &x, const Tensor &grad_out) {
+    if (!(x.ndim() == 2 && x.shape()[1] == self.input_dim() && grad_out.ndim() == 2 &&
+          grad_out.shape()[0] == x.shape()[0] && grad_out.shape()[1] == self.output_dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "backprop: the points are rows (B, " + std::to_string(self.input_dim()) +
+                      ") and the gradients (B, " + std::to_string(self.output_dim()) + "), got " +
+                      shape_text(x.shape()) + " and " + shape_text(grad_out.shape()));
+    if (!(self.is_chain()))
+        CORA_FAIL(Error::not_supported,
+                  std::string("backprop: the layers must be a chain (no residuals or skips)"));
+}
+
+/// Raises if the inputs of NeuralNetwork::propagate_bounds are wrong.
+void aux_check_inputs(const NeuralNetwork &self, const std::vector<NeuralNetwork::Layer> &layers,
+                      int64_t i, const std::vector<NnBounds> &bounds) {
+    const int64_t K = int64_t(layers.size());
+    if (!(i >= 0 && i < K && int64_t(bounds.size()) == K))
+        CORA_FAIL(Error::wrong_value, "propagate_bounds: the layer " + std::to_string(i) +
+                                          " and one bound per layer (" + std::to_string(K) +
+                                          "), got " + std::to_string(bounds.size()));
+    if (!(self.is_chain()))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("propagate_bounds: the layers must be a chain (no residuals or skips)"));
+}
+
 } // namespace
 
 
@@ -133,18 +166,9 @@ std::pair<Tensor, Tensor> aux_backprop_interval_batch(const NeuralNetwork &nn, c
 // The gradient at points --------------------------------------------------------------------------
 
 Tensor NeuralNetwork::backprop(const Tensor &x, const Tensor &grad_out) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(x.ndim() == 2 && x.shape()[1] == input_dim() && grad_out.ndim() == 2 &&
-                   grad_out.shape()[0] == x.shape()[0] && grad_out.shape()[1] == output_dim(),
-               Error::dimension_mismatch, [&] {
-                   return "backprop: the points are rows (B, " + std::to_string(input_dim()) +
-                          ") and the gradients (B, " + std::to_string(output_dim()) + "), got " +
-                          shape_text(x.shape()) + " and " + shape_text(grad_out.shape());
-               });
-    CORA_CHECK(is_chain(), Error::not_supported, [] {
-        return std::string("backprop: the layers must be a chain (no residuals or skips)");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, x, grad_out);
 
     // the forward pass: the input of each activation
     std::vector<Tensor> pre;
@@ -184,16 +208,9 @@ std::pair<Tensor, Tensor> NeuralNetwork::backprop_interval_batch(const Tensor &l
 
 std::vector<NnBounds> NeuralNetwork::propagate_bounds(std::vector<NnBounds> bounds,
                                                       int64_t i) const {
-    detail::InputChecks checks; // ---
-    const int64_t K = int64_t(layers_.size());
-    CORA_CHECK(i >= 0 && i < K && int64_t(bounds.size()) == K, Error::wrong_value, [&] {
-        return "propagate_bounds: the layer " + std::to_string(i) + " and one bound per layer (" +
-               std::to_string(K) + "), got " + std::to_string(bounds.size());
-    });
-    CORA_CHECK(is_chain(), Error::not_supported, [] {
-        return std::string("propagate_bounds: the layers must be a chain (no residuals or skips)");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, layers_, i, bounds);
 
     // the bounds count when they are set and without a NaN (CORA's isempty and isnan)
     const auto has = [](const NnBounds &b) {

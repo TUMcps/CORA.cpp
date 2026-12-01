@@ -56,6 +56,59 @@ Tensor aux_expand(const Tensor &p, int64_t groups, int64_t per) {
     return column.reshape({groups * per});
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Layer::elementwise_affine are wrong.
+void aux_check_inputs(const Tensor &scale, int64_t n, const Tensor &offset) {
+    // CORA: scale and offset are scalars or vectors of the size of the input
+    if (!(aux_fits(scale, n) && aux_fits(offset, n)))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "Layer::elementwise_affine: scale and offset need one entry or " +
+                      std::to_string(n) + " entries, got " + shape_text(scale.shape()) + " and " +
+                      shape_text(offset.shape()));
+}
+
+/// Raises if the inputs of Layer::batch_norm are wrong.
+void aux_check_inputs(const std::vector<int64_t> &input, double epsilon) {
+    if (!(input.size() == 3 && epsilon >= 0))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "Layer::batch_norm: the input is (channels, height, width), got " +
+                      shape_text(input));
+}
+
+/// Raises if the inputs of Layer::batch_norm are wrong.
+void aux_check_late(const Tensor &scale, int64_t C, const Tensor &offset, const Tensor &mean,
+                    const Tensor &var) {
+    if (!(aux_fits(scale, C) && aux_fits(offset, C) && aux_fits(mean, C) && aux_fits(var, C)))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "Layer::batch_norm: scale, offset, mean and variance need one entry or " +
+                      std::to_string(C) + " entries (one per channel)");
+}
+
+/// Raises if the inputs of Layer::avg_pool2d are wrong.
+void aux_check_inputs(const std::vector<int64_t> &input, const std::array<int64_t, 2> &pool) {
+    if (!(input.size() == 3 && pool[0] >= 1 && pool[1] >= 1))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "Layer::avg_pool2d: the pool size is positive and the input (channels, "
+                  "height, width), got " +
+                      shape_text(input));
+}
+
+/// Raises if the inputs of Layer::lip_constr_linear are wrong.
+void aux_check_inputs(double lambda) {
+    if (!(lambda > 0))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("Layer::lip_constr_linear: lambda must be positive"));
+}
+
+/// Raises if the inputs of NeuralNetwork::num_params are wrong.
+void aux_check_inputs(const NeuralNetwork &self) {
+    if (!(self.is_dense()))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("NeuralNetwork::num_params: only dense layers keep their parameters"));
+}
+
 } // namespace
 
 
@@ -64,15 +117,15 @@ Tensor aux_expand(const Tensor &p, int64_t groups, int64_t per) {
 // The layers --------------------------------------------------------------------------------------
 
 NeuralNetwork::Layer NeuralNetwork::Layer::linear(const Tensor &W, const Tensor &b) {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     return Layer{W, b};
 }
 
 CORA_FROM_NUMBERS NeuralNetwork::Layer NeuralNetwork::Layer::identity(int64_t n) {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     // the gather of every input to its own output, without a bias
     std::vector<int64_t> index(static_cast<std::size_t>(n));
@@ -82,14 +135,9 @@ CORA_FROM_NUMBERS NeuralNetwork::Layer NeuralNetwork::Layer::identity(int64_t n)
 
 NeuralNetwork::Layer NeuralNetwork::Layer::elementwise_affine(const Tensor &scale,
                                                               const Tensor &offset, int64_t n) {
-    detail::InputChecks checks; // ---
-    // CORA: scale and offset are scalars or vectors of the size of the input
-    CORA_CHECK(aux_fits(scale, n) && aux_fits(offset, n), Error::wrong_input_in_constructor, [&] {
-        return "Layer::elementwise_affine: scale and offset need one entry or " +
-               std::to_string(n) + " entries, got " + shape_text(scale.shape()) + " and " +
-               shape_text(offset.shape());
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(scale, n, offset);
 
     // a gather of every input to its own output with the factors
     std::vector<int64_t> index(static_cast<std::size_t>(n));
@@ -101,18 +149,13 @@ NeuralNetwork::Layer NeuralNetwork::Layer::batch_norm(const Tensor &scale, const
                                                       const Tensor &mean, const Tensor &var,
                                                       const std::vector<int64_t> &input,
                                                       double epsilon) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(input.size() == 3 && epsilon >= 0, Error::wrong_input_in_constructor, [&] {
-        return "Layer::batch_norm: the input is (channels, height, width), got " +
-               shape_text(input);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(input, epsilon);
+
     const int64_t C = input[0], pixels = input[1] * input[2];
-    CORA_CHECK(aux_fits(scale, C) && aux_fits(offset, C) && aux_fits(mean, C) && aux_fits(var, C),
-               Error::wrong_input_in_constructor, [&] {
-                   return "Layer::batch_norm: scale, offset, mean and variance need one entry or " +
-                          std::to_string(C) + " entries (one per channel)";
-               });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(scale, C, offset, mean, var);
 
     // the folded map per channel: factor = scale / sqrt(var + epsilon), bias = offset - mean factor
     const Tensor spread = (aux_expand(var, C, 1) + epsilon).sqrt();
@@ -127,14 +170,9 @@ NeuralNetwork::Layer NeuralNetwork::Layer::batch_norm(const Tensor &scale, const
 CORA_FROM_NUMBERS NeuralNetwork::Layer NeuralNetwork::Layer::avg_pool2d(
     const std::array<int64_t, 2> &pool, const std::vector<int64_t> &input,
     const std::array<int64_t, 2> &stride, const std::array<int64_t, 4> &pads) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(input.size() == 3 && pool[0] >= 1 && pool[1] >= 1, Error::wrong_input_in_constructor,
-               [&] {
-                   return "Layer::avg_pool2d: the pool size is positive and the input (channels, "
-                          "height, width), got " +
-                          shape_text(input);
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(input, pool);
 
     Conv2d spec;
     spec.stride = stride[0] > 0 ? stride : pool;
@@ -148,10 +186,9 @@ CORA_FROM_NUMBERS NeuralNetwork::Layer NeuralNetwork::Layer::avg_pool2d(
 
 NeuralNetwork::Layer NeuralNetwork::Layer::lip_constr_linear(const Tensor &W, const Tensor &b,
                                                              double lambda) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(lambda > 0, Error::wrong_input_in_constructor,
-               [] { return std::string("Layer::lip_constr_linear: lambda must be positive"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(lambda);
 
     // N = diag(1 / max(1, |W| 1 / lambda)) scales the rows of W and b
     const Tensor norm = (W.abs().sum(1) / lambda).maximum(1.0);
@@ -161,8 +198,8 @@ NeuralNetwork::Layer NeuralNetwork::Layer::lip_constr_linear(const Tensor &W, co
 // The counts --------------------------------------------------------------------------------------
 
 std::vector<int64_t> NeuralNetwork::num_neurons() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     // the inputs of every layer, then the outputs of the last
     std::vector<int64_t> n;
@@ -173,11 +210,9 @@ std::vector<int64_t> NeuralNetwork::num_neurons() const {
 }
 
 int64_t NeuralNetwork::num_params() const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(is_dense(), Error::not_supported, [] {
-        return std::string("NeuralNetwork::num_params: only dense layers keep their parameters");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this);
 
     int64_t count = 0;
     for (const Layer &layer : layers_) count += layer.W.numel() + layer.b.numel();

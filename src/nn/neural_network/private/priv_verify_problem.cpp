@@ -157,8 +157,8 @@ NnProblem::NnProblem(const NeuralNetwork &net, const NnProperty &property,
 }
 
 void NnProblem::aux_set_property(const NnProperty &property) {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     property_ = property;
     const Tensor &like64 = net_->layers()[0].b, &like32 = net32_->layers()[0].b;
@@ -196,8 +196,8 @@ void NnProblem::aux_set_property(const NnProperty &property) {
 // The cases in chunks -----------------------------------------------------------------------------
 
 std::vector<std::vector<int64_t>> NnProblem::case_chunks(int64_t max_rows) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     // none for few rows: the bounding takes them all at once
     const int64_t P = A.shape()[0], K = A.shape()[1];
@@ -217,8 +217,8 @@ std::vector<std::vector<int64_t>> NnProblem::case_chunks(int64_t max_rows) const
 }
 
 NnProblem NnProblem::subproblem(const std::vector<int64_t> &cases) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     // the cases' boxes, their polytopes, the cases renumbered in order
     const int64_t n = property_.lo.shape()[1], K = property_.A.shape()[1];
@@ -262,8 +262,8 @@ NnProblem::NnProblem(const NnProblem &parent, const NnProperty &property)
 }
 
 NnProblem::CaseMargins NnProblem::aux_case_margins(const Tensor &y, const Tensor &cases) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     const int64_t S = y.shape()[0], Q = max_polys_, K = A32_.shape()[1], m = A32_.shape()[2];
     // each row's slots: the polytopes of its case, padded to Q

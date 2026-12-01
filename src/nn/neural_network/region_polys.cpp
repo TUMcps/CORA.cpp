@@ -64,6 +64,20 @@ PrivApprox aux_fit(Activation a, double l, double u, int order) {
     return priv_approx_poly(a, l, u, order, PolyMethod::regression);
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NeuralNetwork::find_region_polys are wrong.
+void aux_check_inputs(double tol, int order, double l_max, double u_max, double d_start,
+                      double d_end, const std::vector<double> &p_start,
+                      const std::vector<double> &p_end) {
+    if (!(tol > 0 && order >= 1 && l_max < u_max && d_start >= 0 && d_end >= 0 &&
+          !p_start.empty() && !p_end.empty()))
+        CORA_FAIL(Error::wrong_value,
+                  "find_region_polys: tol > 0, order >= 1, l_max < u_max, radii >= 0 and "
+                  "outer polynomials, got tol = " +
+                      std::to_string(tol) + ", order = " + std::to_string(order));
+}
+
 } // namespace
 
 
@@ -72,8 +86,8 @@ PrivApprox aux_fit(Activation a, double l, double u, int order) {
 // The merge buckets -------------------------------------------------------------------------------
 
 CORA_FROM_NUMBERS std::vector<double> NeuralNetwork::merge_buckets(Activation activation) {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     // the activation at the two infinities (NaN, as sqrt(-inf) is for MATLAB's complex inf, too)
     const Tensor limits = Tensor::from_data({-kInfinity, kInfinity}, {2});
@@ -89,15 +103,9 @@ std::vector<RegionPoly>
 NeuralNetwork::find_region_polys(Activation activation, double tol, int order, double l_max,
                                  double u_max, const std::vector<double> &p_start, double d_start,
                                  const std::vector<double> &p_end, double d_end) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(tol > 0 && order >= 1 && l_max < u_max && d_start >= 0 && d_end >= 0 &&
-                   !p_start.empty() && !p_end.empty(),
-               Error::wrong_value, [&] {
-                   return "find_region_polys: tol > 0, order >= 1, l_max < u_max, radii >= 0 and "
-                          "outer polynomials, got tol = " +
-                          std::to_string(tol) + ", order = " + std::to_string(order);
-               });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol, order, l_max, u_max, d_start, d_end, p_start, p_end);
 
     if (d_start > tol) warn("CORA:nn", "findRegionPolys: dStart > tol.");
     if (d_end > tol) warn("CORA:nn", "findRegionPolys: dEnd > tol.");

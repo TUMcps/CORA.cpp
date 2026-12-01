@@ -32,8 +32,8 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 NeuralNetworkModuleImpl::NeuralNetworkModuleImpl(const NeuralNetwork &nn) : structure_(nn) {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     if (!(nn.is_dense() && nn.is_chain()))
         CORA_FAIL(Error::not_supported,

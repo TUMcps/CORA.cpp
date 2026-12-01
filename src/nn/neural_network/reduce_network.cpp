@@ -289,6 +289,50 @@ Chain aux_compression_chain(const Tensor &like, int64_t n) {
     return c;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the set is no single zonotope of the network's input dimension, or min_searches is
+/// negative.
+void aux_check_inputs(const Zonotope &X, int64_t input_dim, int64_t min_searches) {
+    if (!(X.dim() == input_dim && X.center().ndim() == 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "compute_reduced_network: the set must be a single zonotope of dimension " +
+                      std::to_string(input_dim) + ", got dimension " + std::to_string(X.dim()));
+    if (!(min_searches >= 0))
+        CORA_FAIL(Error::wrong_value, std::string("compute_reduced_network: min_searches >= 0"));
+}
+
+/// Raises if an activation is none of ReLU, sigmoid, tanh, exp and softplus (the last may be none).
+void aux_check_activations(const std::vector<Activation> &activations) {
+    for (std::size_t k = 0; k < activations.size(); ++k) {
+        const Activation a = activations[k];
+        if (!(a == Activation::relu || a == Activation::sigmoid || a == Activation::tanh ||
+              a == Activation::exp || a == Activation::softplus ||
+              (a == Activation::identity && k + 1 == activations.size())))
+            CORA_FAIL(Error::not_supported,
+                      std::string("compute_reduced_network: the activations must be ReLU, "
+                                  "sigmoid, tanh, exp or softplus (the last may be none)"));
+    }
+}
+
+/// Raises if the tolerance or the rate takes neither one value nor one per layer.
+void aux_check_rates(const std::vector<double> &bucket_tol, const std::vector<double> &rate,
+                     std::size_t layers) {
+    for (const std::vector<double> *values : {&bucket_tol, &rate})
+        if (!(values->size() <= 1 || values->size() == layers))
+            CORA_FAIL(Error::wrong_value,
+                      "compute_reduced_network: BucketTol and ReductionRate take one value or one "
+                      "per layer (" +
+                          std::to_string(layers) + "), got " + std::to_string(values->size()));
+}
+
+/// Raises if the input box has a negative entry (input compression needs a positive input).
+void aux_check_positive(const Box &box) {
+    if (!(!box.first.less(box.first.zeros_like()).any(0).item()))
+        CORA_FAIL(Error::special_error, std::string("compute_reduced_network: the input has to be "
+                                                    "positive for input compression."));
+}
+
 } // namespace
 
 
@@ -296,26 +340,18 @@ Chain aux_compression_chain(const Tensor &like, int64_t n) {
 
 ReducedNetwork NeuralNetwork::compute_reduced_network(const Zonotope &X,
                                                       const ReduceOptions &options) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(X.dim() == input_dim() && X.center().ndim() == 1, Error::dimension_mismatch, [&] {
-        return "compute_reduced_network: the set must be a single zonotope of dimension " +
-               std::to_string(input_dim()) + ", got dimension " + std::to_string(X.dim());
-    });
-    CORA_CHECK(options.min_searches >= 0, Error::wrong_value,
-               [] { return std::string("compute_reduced_network: min_searches >= 0"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(X, input_dim(), options.min_searches);
+
     // the normal form as a chain of dense layers
     const NeuralNetwork normal = normal_form();
+    if (checks.on()) aux_check_activations(normal.activations_);
+
     Chain c;
     for (std::size_t k = 0; k < normal.layers_.size(); ++k) {
         const Layer &L = normal.layers_[k];
         const Activation a = normal.activations_[k];
-        CORA_CHECK(a == Activation::relu || a == Activation::sigmoid || a == Activation::tanh ||
-                       a == Activation::exp || a == Activation::softplus ||
-                       (a == Activation::identity && k + 1 == normal.layers_.size()),
-                   Error::not_supported, [] {
-                       return std::string("compute_reduced_network: the activations must be ReLU, "
-                                          "sigmoid, tanh, exp or softplus (the last may be none)");
-                   });
         c.W.push_back(L.plan ? L.dense() : L.W);
         c.b.push_back(L.b);
         c.act.push_back(a);
@@ -324,12 +360,8 @@ ReducedNetwork NeuralNetwork::compute_reduced_network(const Zonotope &X,
     c.dr.assign(c.size(), Tensor());
     c.merged.assign(c.size(), Tensor());
     // the tolerance and the rate: one value for all layers or one per layer
-    for (const std::vector<double> *values : {&options.bucket_tol, &options.reduction_rate})
-        CORA_CHECK(values->size() <= 1 || values->size() == c.size(), Error::wrong_value, [&] {
-            return "compute_reduced_network: BucketTol and ReductionRate take one value or one "
-                   "per layer (" +
-                   std::to_string(c.size()) + "), got " + std::to_string(values->size());
-        });
+    if (checks.on()) aux_check_rates(options.bucket_tol, options.reduction_rate, c.size());
+
     std::vector<double> tol = aux_per_layer(
         options.bucket_tol.empty() ? std::vector<double>{kBucketWidth} : options.bucket_tol,
         c.size());
@@ -346,11 +378,8 @@ ReducedNetwork NeuralNetwork::compute_reduced_network(const Zonotope &X,
         if (options.input_compression) {
             // the input must be positive; the identity reduced by a ReLU's buckets, then its map
             const Box box = aux_box(S);
-            CORA_CHECK(!box.first.less(box.first.zeros_like()).any(0).item(), Error::special_error,
-                       [] {
-                           return std::string("compute_reduced_network: the input has to be "
-                                              "positive for input compression.");
-                       });
+            if (checks.on()) aux_check_positive(box);
+
             Chain comp = aux_compression_chain(S.center(), S.dim());
             aux_reduce(comp, S, plain, {tol[0], tol[0]},
                        rate.empty() ? std::vector<double>()
@@ -369,7 +398,6 @@ ReducedNetwork NeuralNetwork::compute_reduced_network(const Zonotope &X,
         }
         S = aux_reduce(c, S, plain, tol, rate);
     }
-    // end of input checks ---
 
     // the network of the reduced layers
     std::vector<Layer> layers;

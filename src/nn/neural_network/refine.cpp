@@ -69,6 +69,15 @@ struct Candidate {
     std::size_t layer, neuron;
 };
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NeuralNetwork::refine are wrong.
+void aux_check_inputs(const RefineOptions &options) {
+    if (!(options.max_order >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "refine: max_order must be at least 1, got " + std::to_string(options.max_order));
+}
+
 } // namespace
 
 
@@ -77,8 +86,8 @@ struct Candidate {
 // RefinableLayers ---------------------------------------------------------------------------------
 
 std::vector<int64_t> NeuralNetwork::refinable_layers() const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     // the layers with a nonlinear activation
     std::vector<int64_t> out;
@@ -91,8 +100,8 @@ std::vector<int64_t> NeuralNetwork::refinable_layers() const {
 
 std::vector<std::vector<int>>
 NeuralNetwork::order_pattern(const std::vector<std::vector<int>> &orders) const {
-    detail::InputChecks checks; // ---
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
 
     // the orders of each refinable layer's neurons
     std::vector<std::vector<int>> out;
@@ -109,11 +118,9 @@ std::vector<std::vector<int>>
 NeuralNetwork::refine(const std::vector<std::vector<int>> &orders,
                       const std::vector<std::vector<double>> &heuristic,
                       const RefineOptions &options) const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(options.max_order >= 1, Error::wrong_value, [&] {
-        return "refine: max_order must be at least 1, got " + std::to_string(options.max_order);
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(options);
 
     // the orders of every neuron, and the heuristic of the refinable layers
     std::vector<std::vector<int>> out;

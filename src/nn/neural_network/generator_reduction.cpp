@@ -39,24 +39,43 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NeuralNetwork::reduce_generators are wrong.
+void aux_check_inputs(const ZonotopeBatch &Z) {
+    if (!(Z.c.ndim() == 2 && Z.G.ndim() == 3 && Z.G.shape()[0] == Z.c.shape()[0] &&
+          Z.G.shape()[2] == Z.c.shape()[1]))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "reduce_generators: the centers are (B, n) and the generators (B, q, "
+                  "n), got " +
+                      shape_text(Z.c.shape()) + " and " + shape_text(Z.G.shape()));
+}
+
+/// Raises if the inputs of NeuralNetwork::reduce_generators are wrong.
+void aux_check_late(int64_t max_gens, int64_t n) {
+    if (!(max_gens >= n))
+        CORA_FAIL(Error::wrong_value,
+                  "reduce_generators: max_gens must be at least the dimension " +
+                      std::to_string(n) + ", got " + std::to_string(max_gens));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ZonotopeBatch NeuralNetwork::reduce_generators(const ZonotopeBatch &Z, int64_t max_gens) {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(Z.c.ndim() == 2 && Z.G.ndim() == 3 && Z.G.shape()[0] == Z.c.shape()[0] &&
-                   Z.G.shape()[2] == Z.c.shape()[1],
-               Error::dimension_mismatch, [&] {
-                   return "reduce_generators: the centers are (B, n) and the generators (B, q, "
-                          "n), got " +
-                          shape_text(Z.c.shape()) + " and " + shape_text(Z.G.shape());
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(Z);
+
     const int64_t n = Z.c.shape()[1], q = Z.G.shape()[1];
-    CORA_CHECK(max_gens >= n, Error::wrong_value, [&] {
-        return "reduce_generators: max_gens must be at least the dimension " + std::to_string(n) +
-               ", got " + std::to_string(max_gens);
-    });
-    // end of input checks ---
+
+    if (checks.on()) aux_check_late(max_gens, n);
 
     const int64_t keep = max_gens - n;
     if (q <= keep) return Z;

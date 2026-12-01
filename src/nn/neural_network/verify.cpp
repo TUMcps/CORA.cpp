@@ -268,10 +268,12 @@ void aux_check_inputs(const std::vector<Activation> &activations, const NnProper
 NnVerifyResult NeuralNetwork::verify(const NnProperty &property, double timeout,
                                      const NnVerifyOptions &options,
                                      const ConfirmFn &confirm) const {
-    detail::InputChecks checks; // ---
+    // check inputs
+    InputChecks checks;
+
     const double start = now_seconds();
+
     if (checks.on()) aux_check_inputs(activations_, property, timeout, input_dim(), output_dim());
-    // end of input checks ---
 
     options.validate();
     NnProblem problem(*this, property, options, confirm);

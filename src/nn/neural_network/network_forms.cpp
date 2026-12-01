@@ -73,6 +73,34 @@ Tensor aux_matrix(const NeuralNetwork::Layer &layer) {
     return layer.plan ? layer.dense() : layer.W;
 }
 
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NeuralNetwork::input_neuron_order are wrong.
+void aux_check_inputs(const NeuralNetwork &self, const std::string &method,
+                      const std::vector<int64_t> &input_size) {
+    // the method and the sizes
+    if (!(method == "in-order" || method == "snake" || method == "sensitivity"))
+        CORA_FAIL(Error::wrong_value, "input_neuron_order: the method is 'in-order', 'snake' or "
+                                      "'sensitivity', got '" +
+                                          method + "'");
+    if (!(input_size.empty() ||
+          (input_size.size() == 3 &&
+           input_size[0] * input_size[1] * input_size[2] == self.input_dim())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "input_neuron_order: the input size (C, H, W) " + shape_text(input_size) +
+                      " must have the network's " + std::to_string(self.input_dim()) + " inputs");
+    if (!(method != "snake" || !input_size.empty()))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("input_neuron_order: a snake needs the input size"));
+}
+
+/// Raises if the inputs of NeuralNetwork::normal_form are wrong.
+void aux_check_inputs(const NeuralNetwork &self) {
+    if (!(self.is_chain()))
+        CORA_FAIL(Error::not_supported,
+                  std::string("normal_form: the layers must be a chain (no residuals or skips)"));
+}
+
 } // namespace
 
 
@@ -83,23 +111,9 @@ Tensor aux_matrix(const NeuralNetwork::Layer &layer) {
 std::vector<int64_t>
 NeuralNetwork::input_neuron_order(const std::string &method, const Tensor &x,
                                   const std::vector<int64_t> &input_size) const {
-    detail::InputChecks checks; // ---
-    // the method and the sizes
-    CORA_CHECK(method == "in-order" || method == "snake" || method == "sensitivity",
-               Error::wrong_value, [&] {
-                   return "input_neuron_order: the method is 'in-order', 'snake' or "
-                          "'sensitivity', got '" +
-                          method + "'";
-               });
-    CORA_CHECK(input_size.empty() || (input_size.size() == 3 &&
-                                      input_size[0] * input_size[1] * input_size[2] == input_dim()),
-               Error::dimension_mismatch, [&] {
-                   return "input_neuron_order: the input size (C, H, W) " + shape_text(input_size) +
-                          " must have the network's " + std::to_string(input_dim()) + " inputs";
-               });
-    CORA_CHECK(method != "snake" || !input_size.empty(), Error::wrong_value,
-               [] { return std::string("input_neuron_order: a snake needs the input size"); });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, method, input_size);
 
     // the pixels in order, or the snake's
     const int64_t pixels = input_size.empty() ? input_dim() : input_size[1] * input_size[2];
@@ -121,11 +135,9 @@ NeuralNetwork::input_neuron_order(const std::string &method, const Tensor &x,
 // The normal form ---------------------------------------------------------------------------------
 
 NeuralNetwork NeuralNetwork::normal_form() const {
-    detail::InputChecks checks; // ---
-    CORA_CHECK(is_chain(), Error::not_supported, [] {
-        return std::string("normal_form: the layers must be a chain (no residuals or skips)");
-    });
-    // end of input checks ---
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this);
 
     std::vector<Layer> layers;
     std::vector<Activation> activations;
