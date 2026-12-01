@@ -49,8 +49,16 @@ namespace cora {
 enum class CompOp { le, lt, eq };
 
 class LevelSet : public detail::DimensionSet {
+  private:
+    // Data ----------------------------------------------------------------------------------------
+    std::vector<Expr> eq_;
+    std::vector<CompOp> ops_;
+    std::vector<std::vector<Expr>> grad_; ///< grad_[i][j] = d f_i / d x_j
+
   public:
     static constexpr ClassId kClassId = ClassId::level_set;
+
+    // Construction --------------------------------------------------------------------------------
 
     /// The constraints f_i(x) ops_i 0 of the n states (the variables of Expr, 0-based).
     LevelSet(std::vector<Expr> eq, int64_t n, std::vector<CompOp> ops);
@@ -63,21 +71,16 @@ class LevelSet : public detail::DimensionSet {
     static LevelSet empty(int64_t n);
     static LevelSet inf(int64_t n);
 
+    // Basic ---------------------------------------------------------------------------------------
+
     const std::vector<Expr> &equations() const noexcept { return eq_; }
     const std::vector<CompOp> &comp_ops() const noexcept { return ops_; }
     int64_t num_equations() const noexcept { return int64_t(eq_.size()); }
 
-    /// The derivative of constraint i with respect to state j (CORA's der.grad).
-    const Expr &gradient(int64_t i, int64_t j) const;
+    // Operations ----------------------------------------------------------------------------------
 
-    /// The constraints at the points x (..., n), one per row: the values (..., m) (CORA's funHan).
-    Tensor fun_han(const Tensor &x) const;
-
-    /// A box (m) that holds the values of the constraints over the box I (n).
-    Interval fun_han(const Interval &I) const;
-
-
-    // Queries -------------------------------------------------------------------------------------
+    /// The complement of a single constraint with '<' or '<=': -f <= 0 or -f < 0 (CORA's not).
+    LevelSet complement() const;
 
     /// Whether all points (..., n) satisfy every constraint: f_i < tol for '<' and '<=' (up to
     /// within_tol), |f_i| <= tol for '=='. tol default: the repository tolerance.
@@ -95,6 +98,20 @@ class LevelSet : public detail::DimensionSet {
         return contains(I, tol);
     }
 
+    /// The constraints at the points x (..., n), one per row: the values (..., m) (CORA's funHan).
+    Tensor fun_han(const Tensor &x) const;
+
+    /// A box (m) that holds the values of the constraints over the box I (n).
+    Interval fun_han(const Interval &I) const;
+
+    /// The derivative of constraint i with respect to state j (CORA's der.grad).
+    const Expr &gradient(int64_t i, int64_t j) const;
+
+    /// A polynomial zonotope that holds the intersection with S (CORA's and_, "approx"; Kochdumper
+    /// et al., HSCC 2020): f == 0 expanded to second order and solved for one state; the box if
+    /// that is no tighter, none if empty. One '==' constraint only (see intersect.cpp).
+    std::optional<PolyZonotope> intersect(const PolyZonotope &S) const;
+
     /// Whether the set may meet S (CORA's isIntersecting_ with type "approx"): the interval
     /// evaluation of f over the box of S. False is certain, true says nothing.
     bool is_intersecting(const ContSet &S, Tol tol = std::nullopt) const;
@@ -104,8 +121,9 @@ class LevelSet : public detail::DimensionSet {
         return is_intersecting(S, tol);
     }
 
-
-    // Operations ----------------------------------------------------------------------------------
+    /// The set split into its equality constraints and the others (CORA's splitEquality); None
+    /// for a part without constraints.
+    std::pair<std::optional<LevelSet>, std::optional<LevelSet>> split_equality() const;
 
     /// The box I contracted to the points that can satisfy every constraint f_i = 0 (CORA's
     /// tightenDomain, "forwardBackward"): all constraints must be '=='. None if the contraction
@@ -113,19 +131,9 @@ class LevelSet : public detail::DimensionSet {
     std::optional<Interval> tighten_domain(const Interval &I,
                                            const std::string &type = "forwardBackward") const;
 
-    /// The complement of a single constraint with '<' or '<=': -f <= 0 or -f < 0 (CORA's not).
-    LevelSet complement() const;
-
-    /// A polynomial zonotope that holds the intersection with S (CORA's and_, "approx"; Kochdumper
-    /// et al., HSCC 2020): f == 0 expanded to second order and solved for one state; the box if
-    /// that is no tighter, none if empty. One '==' constraint only (see intersect.cpp).
-    std::optional<PolyZonotope> intersect(const PolyZonotope &S) const;
-
-    /// The set split into its equality constraints and the others (CORA's splitEquality); None
-    /// for a part without constraints.
-    std::pair<std::optional<LevelSet>, std::optional<LevelSet>> split_equality() const;
-
   protected:
+    // Implementation of detail::DimensionSet ------------------------------------------------------
+
     Tensor center_impl() const override;
     Tensor support_function_impl(const Tensor &d) const override;
     Interval interval_impl() const override;
@@ -135,11 +143,6 @@ class LevelSet : public detail::DimensionSet {
     std::vector<std::vector<Point3>> vertices_3d_impl() const override;
     std::string display_impl() const override;
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
-
-  private:
-    std::vector<Expr> eq_;
-    std::vector<CompOp> ops_;
-    std::vector<std::vector<Expr>> grad_; ///< grad_[i][j] = d f_i / d x_j
 };
 
 } // namespace cora

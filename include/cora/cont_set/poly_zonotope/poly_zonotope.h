@@ -87,11 +87,18 @@ class Capsule;
 class Ellipsoid;
 class ZonoBundle;
 class PolyZonotope : public ContSet {
+  private:
+    // Data ----------------------------------------------------------------------------------------
+    Tensor c_;
+    Tensor G_;
+    Tensor GI_;
+    Exponents E_;
+    std::vector<int64_t> id_;
+
   public:
     static constexpr ClassId kClassId = ClassId::poly_zonotope;
 
-
-    // Constructors --------------------------------------------------------------------------------
+    // Construction --------------------------------------------------------------------------------
 
     /// The polynomial zonotope of another set class: CORA defines them by vertices or Taylor
     /// models, Error::not_supported.
@@ -119,11 +126,7 @@ class PolyZonotope : public ContSet {
     /// polyZonotope(Z)); the identifiers are 1, 2, ...
     explicit PolyZonotope(const Zonotope &Z);
 
-    /// The box as a polynomial zonotope with one dependent generator per dimension.
-    explicit PolyZonotope(const Interval &I);
-
-    /// The set {0} of n dimensions (CORA's polyZonotope.origin).
-    static PolyZonotope origin(int64_t n);
+    // Basic ---------------------------------------------------------------------------------------
 
     /// The center c (n) and the generator rows G (h, n) and GI (q, n).
     const Tensor &center() const noexcept { return c_; }
@@ -136,68 +139,19 @@ class PolyZonotope : public ContSet {
     int64_t num_dependent() const noexcept { return int64_t(E_.size()); }
     int64_t num_factors() const noexcept { return int64_t(id_.size()); }
 
-
     // Conversions ---------------------------------------------------------------------------------
+
+    /// The box as a polynomial zonotope with one dependent generator per dimension.
+    explicit PolyZonotope(const Interval &I);
 
     /// A zonotope that contains the set (CORA's zonotope): a generator with only even exponents
     /// is a half-length generator and moves half of itself to the center.
     Zonotope zonotope() const;
 
-
     // Operations ----------------------------------------------------------------------------------
-
-    /// The Minkowski sum with a zonotope, a box or a point (n, 1): they join the independent part.
-    PolyZonotope plus(const Zonotope &Z) const;
-    PolyZonotope plus(const Interval &I) const;
-    PolyZonotope plus(const Tensor &v) const;
-
-    /// The Minkowski sum with a polynomial zonotope of its own factors (CORA's plus): the factors
-    /// are independent of those of this set.
-    PolyZonotope plus(const PolyZonotope &S) const;
-
-    /// The sum in which equal identifiers are the same factor (CORA's exactPlus): the dependency
-    /// between the summands stays, a subset of the plus.
-    PolyZonotope exact_plus(const PolyZonotope &S) const;
-
-    /// M * pZ for a matrix M (k, n): exact, the factors stay.
-    PolyZonotope linear_map(const Tensor &M) const;
-
-    /// [M] * pZ for an interval matrix (with (n, n) bounds): an enclosure, the width of the matrix
-    /// times the box of the set is added as independent generators (CORA's intervalMatrix mtimes).
-    PolyZonotope linear_map(const Interval &M) const;
-
-    /// A polynomial zonotope that contains the segments between the points of this set and of S
-    /// (CORA's enclose): the convex hull, with one new factor.
-    PolyZonotope enclose(const PolyZonotope &S) const;
 
     /// The Cartesian product with a zonotope (CORA's cartProd): its generators are independent.
     PolyZonotope cart_prod(const Zonotope &Z) const;
-
-    /// A polynomial zonotope of at most order * n generators that contains this one (CORA's reduce
-    /// with "girard"): the longest generators stay, the others become a zonotope that is reduced
-    /// to order 1 and joins the independent part. Not "adaptive" (docs/cora-differences.md).
-    PolyZonotope reduce(int order = 1) const;
-
-    /// The image of the quadratic map z_i = x' Q[i] x (CORA's quadMap(pZ, Q)): the dependent part
-    /// is exact (all products of two generators), the independent part is enclosed.
-    PolyZonotope quad_map(const std::vector<Tensor> &Q) const;
-
-    /// Whether the set may meet a polytope (CORA's isIntersecting_ with type "approx"): false is
-    /// certain, true says nothing. tol (default: the repository tolerance) widens the equalities.
-    bool is_intersecting(const Polytope &P, Tol tol = std::nullopt) const;
-    bool is_intersecting(const Polytope &P, const std::string &method,
-                         Tol tol = std::nullopt) const {
-        detail::check_predicate_method(method, "is_intersecting");
-        return is_intersecting(P, tol);
-    }
-
-    /// The halves along the factor with the identifier id (CORA's splitDepFactor): alpha becomes
-    /// (alpha +- 1) / 2, so the halves cover the set and have the identifiers of this one.
-    std::pair<PolyZonotope, PolyZonotope> split_dep_factor(int64_t id) const;
-
-    /// The halves along the factor of the exponent largest in the longest dependent generator
-    /// (CORA's splitLongestGen).
-    std::pair<PolyZonotope, PolyZonotope> split_longest_gen() const;
 
     /// The set without the generators that are zero and the factors that no generator uses (CORA's
     /// compact_ "all", whose exponent merging the constructor does). The only method is "all" (the
@@ -209,8 +163,31 @@ class PolyZonotope : public ContSet {
     /// from the last column to the first (CORALean's compactGens); no zero generator is dropped.
     PolyZonotope compact_gens() const;
 
+    /// A polynomial zonotope that contains the segments between two points of the set (CORA's
+    /// convHull_ of one argument: linear_combination with itself, no hull in general) or the union
+    /// of this set and S (CORA's convHull_ of two): the chords of each set, those with each other.
+    PolyZonotope convex_hull() const;
+    PolyZonotope convex_hull(const PolyZonotope &S) const;
+    PolyZonotope convex_hull(const Zonotope &Z) const;
+    PolyZonotope convex_hull(const Interval &I) const;
 
-    // The identifiers and the factors -------------------------------------------------------------
+    /// The image of z_i = sum_k x_k (x' T[i][k] x) (CORA's cubMap), exact over the factors: one
+    /// generator per ordered triple of generators. ind[i] lists the k that enter output i (default:
+    /// all).
+    PolyZonotope cubic_map(const std::vector<std::vector<Tensor>> &T,
+                           const std::vector<std::vector<int64_t>> &ind = {}) const;
+
+    /// CORA's empty: a polynomial zonotope has no empty member here (CORALean's wrapper holds it),
+    /// Error::not_supported.
+    static PolyZonotope empty(int64_t n);
+
+    /// A polynomial zonotope that contains the segments between the points of this set and of S
+    /// (CORA's enclose): the convex hull, with one new factor.
+    PolyZonotope enclose(const PolyZonotope &S) const;
+
+    /// The sum in which equal identifiers are the same factor (CORA's exactPlus): the dependency
+    /// between the summands stays, a subset of the plus.
+    PolyZonotope exact_plus(const PolyZonotope &S) const;
 
     /// The subset in which the factors ids take the values val (CORA's getSubset): the factors
     /// leave the set; a set without generators is the point, as a PolyZonotope. Unknown
@@ -222,34 +199,18 @@ class PolyZonotope : public ContSet {
     /// Error::wrong_value.
     PolyZonotope get_subset(const std::vector<int64_t> &ids, const Interval &val) const;
 
-    /// The set with the identifiers old_ids renamed to new_ids (CORA's replaceId): factors that get
-    /// the same identifier merge, their exponents add. Without old_ids all identifiers are renamed.
-    PolyZonotope replace_id(const std::vector<int64_t> &old_ids,
-                            const std::vector<int64_t> &new_ids) const;
-    PolyZonotope replace_id(const std::vector<int64_t> &new_ids) const;
-
-    /// The set with the factors ids that it lacks added, unused (CORA's restoreId): their exponents
-    /// are 0. Repeated identifiers in ids are Error::wrong_value.
-    PolyZonotope restore_id(const std::vector<int64_t> &ids) const;
-
-    /// The set without the factors ids (CORA's rmId): the factors are fixed to 1 and equal
-    /// generators merge. An identifier the set lacks is Error::wrong_value (CORA ignores it).
-    PolyZonotope rm_id(const std::vector<int64_t> &ids) const;
-
-    /// The part that depends on the factors ids alone (with the center) and the remainder (with the
-    /// independent generators), whose sum is this set (CORA's onlyId).
-    std::pair<PolyZonotope, PolyZonotope> only_id(const std::vector<int64_t> &ids) const;
-
-    /// The set without its independent generators (CORA's noIndep): a subset.
-    PolyZonotope no_indep() const;
-
-    /// CORA's empty: a polynomial zonotope has no empty member here (CORALean's wrapper holds it),
-    /// Error::not_supported.
-    static PolyZonotope empty(int64_t n);
-
     /// Whether the set has a nonempty interior (CORA's isFullDim): true only if shown, see
     /// docs/cora-differences.md. tol (default: the repository tolerance) is the rank tolerance.
     bool is_full_dim(Tol tol = std::nullopt) const;
+
+    /// Whether the set may meet a polytope (CORA's isIntersecting_ with type "approx"): false is
+    /// certain, true says nothing. tol (default: the repository tolerance) widens the equalities.
+    bool is_intersecting(const Polytope &P, Tol tol = std::nullopt) const;
+    bool is_intersecting(const Polytope &P, const std::string &method,
+                         Tol tol = std::nullopt) const {
+        detail::check_predicate_method(method, "is_intersecting");
+        return is_intersecting(P, tol);
+    }
 
     /// Whether the set equals S up to tol (CORA's isequal): both compacted, the identifiers
     /// aligned, the generators compared up to order (the independent ones also up to sign). A
@@ -258,52 +219,15 @@ class PolyZonotope : public ContSet {
     bool isequal(const Zonotope &Z, Tol tol = std::nullopt) const;
     bool isequal(const Interval &I, Tol tol = std::nullopt) const;
 
-    /// The sum with polynomial zonotopes whose factors are the same where the identifiers are
-    /// (CORA's sum): the centers add, the generators join over the union of the identifiers.
-    PolyZonotope sum(const std::vector<PolyZonotope> &list) const;
+    /// The derivative of the dependent part along each factor in ids (default: all), as a
+    /// polynomial zonotope over the same identifiers (CORA's jacobian): E[k, i] times generator i
+    /// with the exponent of k lowered by one, center 0.
+    std::vector<PolyZonotope>
+    jacobian(const std::optional<std::vector<int64_t>> &ids = std::nullopt) const;
 
-    /// The sets one below the other, in pairs, shared identifiers staying one factor (CORA's
-    /// stack).
-    static PolyZonotope stack(const std::vector<PolyZonotope> &sets);
-
-    /// The factors ids (default: all) set to the values x (CORA's resolve): constants move to the
-    /// center, equal exponents merge. A set without generators is a point, as a PolyZonotope here.
-    PolyZonotope resolve(const Tensor &x,
-                         const std::optional<std::vector<int64_t>> &ids = std::nullopt) const;
-
-    /// The factors ids (default: all) replaced by the coordinates of inner, polynomials in its own
-    /// factors, which are the same where the identifiers are (CORA's subs); inner has no
-    /// independent generators.
-    PolyZonotope subs(const PolyZonotope &inner,
-                      const std::optional<std::vector<int64_t>> &ids = std::nullopt) const;
-
-    /// A polynomial zonotope that contains the set and has no independent generators (CORALean's
-    /// restructure): the independent part is boxed to one generator per coordinate, made dependent.
-    PolyZonotope restructure() const;
-
-    /// Whether the set is also of the CORA type (CORA's representsa_), judged on the compact set;
-    /// the converted set is not returned. The vertex test of "polytope", "conZonotope" and
-    /// "zonoBundle" for a set that is no zonotope is Error::not_supported.
-    bool representsa(const std::string &type, Tol tol = std::nullopt) const;
-
-
-    // The maps ------------------------------------------------------------------------------------
-
-    /// The product of two matrix-valued sets, this one n x k and S k x m, each stored column by
-    /// column (CORA's matMap): exact over the shared factors, the products of independent factors
-    /// are new independent generators.
-    PolyZonotope matrix_map(const PolyZonotope &S, int64_t n, int64_t k, int64_t m) const;
-
-    /// The image of the polynomial z_i = sum_t coeff(i, t) prod_j x_j^E[t][j] (CORA's polyMap):
-    /// coeff (m, T), one exponent vector per term. The independent part becomes dependent
-    /// (docs/cora-differences.md).
-    PolyZonotope polynomial_map(const Tensor &coeff, const Exponents &E) const;
-
-    /// The image of z_i = sum_k x_k (x' T[i][k] x) (CORA's cubMap), exact over the factors: one
-    /// generator per ordered triple of generators. ind[i] lists the k that enter output i (default:
-    /// all).
-    PolyZonotope cubic_map(const std::vector<std::vector<Tensor>> &T,
-                           const std::vector<std::vector<int64_t>> &ind = {}) const;
+    /// The set in a space of dimension N with state i at position dims[i] (CORA's lift_, whose
+    /// projection is the inverse permutation): a permutation of the coordinates.
+    PolyZonotope lift(int64_t N, const std::vector<int64_t> &dims) const;
 
     /// The set of the points (1 - t)/2 x + (1 + t)/2 y, t in [-1, 1], x in this set, y in S (CORA's
     /// linComb): the factors of the two sets side by side, one new factor t. A zonotope or a box is
@@ -312,35 +236,114 @@ class PolyZonotope : public ContSet {
     PolyZonotope linear_combination(const Zonotope &Z) const;
     PolyZonotope linear_combination(const Interval &I) const;
 
-    /// A polynomial zonotope that contains the segments between two points of the set (CORA's
-    /// convHull_ of one argument: linear_combination with itself, no hull in general) or the union
-    /// of this set and S (CORA's convHull_ of two): the chords of each set, those with each other.
-    PolyZonotope convex_hull() const;
-    PolyZonotope convex_hull(const PolyZonotope &S) const;
-    PolyZonotope convex_hull(const Zonotope &Z) const;
-    PolyZonotope convex_hull(const Interval &I) const;
+    /// M * pZ for a matrix M (k, n): exact, the factors stay.
+    PolyZonotope linear_map(const Tensor &M) const;
 
-    /// The derivative of the dependent part along each factor in ids (default: all), as a
-    /// polynomial zonotope over the same identifiers (CORA's jacobian): E[k, i] times generator i
-    /// with the exponent of k lowered by one, center 0.
-    std::vector<PolyZonotope>
-    jacobian(const std::optional<std::vector<int64_t>> &ids = std::nullopt) const;
+    /// [M] * pZ for an interval matrix (with (n, n) bounds): an enclosure, the width of the matrix
+    /// times the box of the set is added as independent generators (CORA's intervalMatrix mtimes).
+    PolyZonotope linear_map(const Interval &M) const;
+
+    /// The product of two matrix-valued sets, this one n x k and S k x m, each stored column by
+    /// column (CORA's matMap): exact over the shared factors, the products of independent factors
+    /// are new independent generators.
+    PolyZonotope matrix_map(const PolyZonotope &S, int64_t n, int64_t k, int64_t m) const;
+
+    /// The set without its independent generators (CORA's noIndep): a subset.
+    PolyZonotope no_indep() const;
+
+    /// The part that depends on the factors ids alone (with the center) and the remainder (with the
+    /// independent generators), whose sum is this set (CORA's onlyId).
+    std::pair<PolyZonotope, PolyZonotope> only_id(const std::vector<int64_t> &ids) const;
+
+    /// The set {0} of n dimensions (CORA's polyZonotope.origin).
+    static PolyZonotope origin(int64_t n);
 
     /// A polynomial zonotope with the small dependent generators boxed (CORA's outerApprox): those
     /// that depend on a factor outside ids, sorted by size, while their sum stays within tol times
     /// the largest generator; they leave the dependent part and join the independent box.
     PolyZonotope outer_approx(double tol, const std::vector<int64_t> &ids) const;
 
-    /// The set in a space of dimension N with state i at position dims[i] (CORA's lift_, whose
-    /// projection is the inverse permutation): a permutation of the coordinates.
-    PolyZonotope lift(int64_t N, const std::vector<int64_t> &dims) const;
-
     /// A polynomial zonotope that contains the set, whose dependent generators are grouped by the
     /// exponents of the factors ids, each group (except the constant one) on a new factor (CORA's
     /// partZonotope). The chosen factors stay with zero exponents.
     PolyZonotope part_zonotope(const std::vector<int64_t> &ids) const;
 
+    /// The Minkowski sum with a zonotope, a box or a point (n, 1): they join the independent part.
+    PolyZonotope plus(const Zonotope &Z) const;
+    PolyZonotope plus(const Interval &I) const;
+    PolyZonotope plus(const Tensor &v) const;
+
+    /// The Minkowski sum with a polynomial zonotope of its own factors (CORA's plus): the factors
+    /// are independent of those of this set.
+    PolyZonotope plus(const PolyZonotope &S) const;
+
+    /// The image of the polynomial z_i = sum_t coeff(i, t) prod_j x_j^E[t][j] (CORA's polyMap):
+    /// coeff (m, T), one exponent vector per term. The independent part becomes dependent
+    /// (docs/cora-differences.md).
+    PolyZonotope polynomial_map(const Tensor &coeff, const Exponents &E) const;
+
+    /// The image of the quadratic map z_i = x' Q[i] x (CORA's quadMap(pZ, Q)): the dependent part
+    /// is exact (all products of two generators), the independent part is enclosed.
+    PolyZonotope quad_map(const std::vector<Tensor> &Q) const;
+
+    /// A polynomial zonotope of at most order * n generators that contains this one (CORA's reduce
+    /// with "girard"): the longest generators stay, the others become a zonotope that is reduced
+    /// to order 1 and joins the independent part. Not "adaptive" (docs/cora-differences.md).
+    PolyZonotope reduce(int order = 1) const;
+
+    /// The set with the identifiers old_ids renamed to new_ids (CORA's replaceId): factors that get
+    /// the same identifier merge, their exponents add. Without old_ids all identifiers are renamed.
+    PolyZonotope replace_id(const std::vector<int64_t> &old_ids,
+                            const std::vector<int64_t> &new_ids) const;
+    PolyZonotope replace_id(const std::vector<int64_t> &new_ids) const;
+
+    /// Whether the set is also of the CORA type (CORA's representsa_), judged on the compact set;
+    /// the converted set is not returned. The vertex test of "polytope", "conZonotope" and
+    /// "zonoBundle" for a set that is no zonotope is Error::not_supported.
+    bool representsa(const std::string &type, Tol tol = std::nullopt) const;
+
+    /// The factors ids (default: all) set to the values x (CORA's resolve): constants move to the
+    /// center, equal exponents merge. A set without generators is a point, as a PolyZonotope here.
+    PolyZonotope resolve(const Tensor &x,
+                         const std::optional<std::vector<int64_t>> &ids = std::nullopt) const;
+
+    /// The set with the factors ids that it lacks added, unused (CORA's restoreId): their exponents
+    /// are 0. Repeated identifiers in ids are Error::wrong_value.
+    PolyZonotope restore_id(const std::vector<int64_t> &ids) const;
+
+    /// A polynomial zonotope that contains the set and has no independent generators (CORALean's
+    /// restructure): the independent part is boxed to one generator per coordinate, made dependent.
+    PolyZonotope restructure() const;
+
+    /// The set without the factors ids (CORA's rmId): the factors are fixed to 1 and equal
+    /// generators merge. An identifier the set lacks is Error::wrong_value (CORA ignores it).
+    PolyZonotope rm_id(const std::vector<int64_t> &ids) const;
+
+    /// The halves along the factor with the identifier id (CORA's splitDepFactor): alpha becomes
+    /// (alpha +- 1) / 2, so the halves cover the set and have the identifiers of this one.
+    std::pair<PolyZonotope, PolyZonotope> split_dep_factor(int64_t id) const;
+
+    /// The halves along the factor of the exponent largest in the longest dependent generator
+    /// (CORA's splitLongestGen).
+    std::pair<PolyZonotope, PolyZonotope> split_longest_gen() const;
+
+    /// The sets one below the other, in pairs, shared identifiers staying one factor (CORA's
+    /// stack).
+    static PolyZonotope stack(const std::vector<PolyZonotope> &sets);
+
+    /// The factors ids (default: all) replaced by the coordinates of inner, polynomials in its own
+    /// factors, which are the same where the identifiers are (CORA's subs); inner has no
+    /// independent generators.
+    PolyZonotope subs(const PolyZonotope &inner,
+                      const std::optional<std::vector<int64_t>> &ids = std::nullopt) const;
+
+    /// The sum with polynomial zonotopes whose factors are the same where the identifiers are
+    /// (CORA's sum): the centers add, the generators join over the union of the identifiers.
+    PolyZonotope sum(const std::vector<PolyZonotope> &list) const;
+
   protected:
+    // Implementation of ContSet -------------------------------------------------------------------
+
     // The ContSet interface, as CORA's methods of the same names
     int64_t dim_impl() const override { return c_.shape()[0]; }
     Tensor center_impl() const override;
@@ -357,11 +360,6 @@ class PolyZonotope : public ContSet {
     bool is_bounded_impl() const override;
     bool is_full_dim_impl(Tol tol) const override;
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
-
-  private:
-    Tensor c_, G_, GI_;
-    Exponents E_;
-    std::vector<int64_t> id_;
 };
 
 /// M * PZ maps, PZ + S sums, a point v translates; PZ - v translates by -v.

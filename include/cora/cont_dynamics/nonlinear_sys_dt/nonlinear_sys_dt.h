@@ -43,7 +43,15 @@ namespace cora {
 // The System --------------------------------------------------------------------------------------
 
 class NonlinearSysDT {
+  private:
+    // Data ----------------------------------------------------------------------------------------
+    NonlinearSys state_;
+    NonlinearSys output_;
+    double time_step_;
+
   public:
+    // Construction --------------------------------------------------------------------------------
+
     /// The system x(k+1) = f(x(k)) of dimension n with sampling time dt; f is called once, here.
     NonlinearSysDT(const Dynamics &f, int64_t n, double time_step);
 
@@ -53,6 +61,8 @@ class NonlinearSysDT {
     /// The same with the output equation y = g(x, u) of r components.
     NonlinearSysDT(const InputDynamics &f, int64_t n, int64_t m, double time_step,
                    const InputDynamics &g, int64_t r);
+
+    // Basic ---------------------------------------------------------------------------------------
 
     int64_t dim() const { return state_.dim(); }
     int64_t input_dim() const { return state_.input_dim(); }
@@ -70,16 +80,14 @@ class NonlinearSysDT {
     /// g at x and u (CORA's out_mFile).
     Tensor output(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
 
-    /// The reachable states from problem.initial_set under problem.input_set at the times
-    /// k*time_step, k = 0..t_final/time_step: time_point, with the errors of the linearization in
-    /// `error` (CORA's Verror.L_x, the first being 0); the outputs are output_set(R, ...).
-    ReachSet<> reach(const ReachProblem<> &problem, const alg::DiscreteLinearization &alg) const;
+    // Simulation ----------------------------------------------------------------------------------
 
-    /// The step from R with the input set U (CORA's post and linReach): linearized at the center
-    /// of R; the set after the step, reduced, and the error that was added (CORA's Rnext and
-    /// Verror.L_x): auto [X, error] = sys.post(R, U, alg).
-    std::pair<Zonotope, Zonotope> post(const Zonotope &R, const std::optional<Zonotope> &U,
-                                       const alg::DiscreteLinearization &alg) const;
+    /// The trajectories from the rows of initial_state (N, n) under a constant input or the signal
+    /// input_signal (CORA's u), at the times k*time_step; t_final is a multiple of the sampling
+    /// time. With problem.with_output also the outputs y(k).
+    Trajectory simulate(const SimulationProblem &problem) const;
+
+    // Reachability --------------------------------------------------------------------------------
 
     /// The output sets of the reachable sets R of `problem`: time_point[k] the outputs at the
     /// states time_point[k], error[k] their errors (CORA's outputSet at every time point; the
@@ -92,10 +100,18 @@ class NonlinearSysDT {
     std::pair<Zonotope, Zonotope> output_set(const Zonotope &R, const std::optional<Zonotope> &U,
                                              const alg::DiscreteLinearization &alg) const;
 
-    /// The trajectories from the rows of initial_state (N, n) under a constant input or the signal
-    /// input_signal (CORA's u), at the times k*time_step; t_final is a multiple of the sampling
-    /// time. With problem.with_output also the outputs y(k).
-    Trajectory simulate(const SimulationProblem &problem) const;
+    /// The reachable states from problem.initial_set under problem.input_set at the times
+    /// k*time_step, k = 0..t_final/time_step: time_point, with the errors of the linearization in
+    /// `error` (CORA's Verror.L_x, the first being 0); the outputs are output_set(R, ...).
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::DiscreteLinearization &alg) const;
+
+    /// The step from R with the input set U (CORA's post and linReach): linearized at the center
+    /// of R; the set after the step, reduced, and the error that was added (CORA's Rnext and
+    /// Verror.L_x): auto [X, error] = sys.post(R, U, alg).
+    std::pair<Zonotope, Zonotope> post(const Zonotope &R, const std::optional<Zonotope> &U,
+                                       const alg::DiscreteLinearization &alg) const;
+
+    // Conformance and identification --------------------------------------------------------------
 
     /// The GO model of `steps` time points of the system linearized along the run from x0 (n)
     /// under u ((m) or (K, m)) (CORA's computeGO): A, B, C, D as LinearSysDT::compute_go of the
@@ -120,9 +136,6 @@ class NonlinearSysDT {
   private:
     /// The checks of the sets of an operation: one zonotope of the states, one of the inputs.
     void validate_sets(const char *op, const Zonotope &R, const std::optional<Zonotope> &U) const;
-
-    NonlinearSys state_, output_;
-    double time_step_;
 };
 
 } // namespace cora

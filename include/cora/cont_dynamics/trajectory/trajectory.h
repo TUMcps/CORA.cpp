@@ -48,13 +48,31 @@ struct DataPoints {
 };
 
 class Trajectory {
+  private:
+    // Data ----------------------------------------------------------------------------------------
+    std::optional<Tensor> u_;
+    std::optional<Tensor> x_;
+    std::optional<Tensor> y_;
+    std::optional<Tensor> locations_;
+    std::vector<double> t_;
+    double time_step_ = 0;
+    std::string name_;
+    bool constant_ = true;
+    int64_t M_ = 0;
+    int64_t S_ = 0;
+    int64_t K_ = 0;
+
   public:
+    // Construction --------------------------------------------------------------------------------
+
     /// The trajectories from the arrays above; a rank lower than stated means one trajectory
     /// (u (K_u, m)) or one trajectory and one realization (x and y (K, n)). The time vector t (K)
     /// or the sampling time gives the times; with both, the time step is checked against t.
     Trajectory(std::optional<Tensor> u, std::optional<Tensor> x, std::optional<Tensor> y,
                std::vector<double> t = {}, std::optional<double> time_step = std::nullopt,
                std::string name = "");
+
+    // Basic ---------------------------------------------------------------------------------------
 
     const std::optional<Tensor> &u() const noexcept { return u_; }
     const std::optional<Tensor> &x() const noexcept { return x_; }
@@ -68,23 +86,6 @@ class Trajectory {
     int64_t num_trajectories() const noexcept { return M_; } ///< M
     int64_t num_samples() const noexcept { return S_; }      ///< S (CORA's n_s)
     int64_t num_steps() const noexcept { return K_; }        ///< K (CORA's n_k)
-    /// The initial states (M, n): x at the first time point of the first realization.
-    Tensor initial_state() const;
-
-    /// What `simulate` returns: the runs from the points x[k] (..., N, n) at time point k, one
-    /// trajectory per start point (leading dimensions flattened, row-major). The times are t, or
-    /// k * time_step; y[k] (..., N, p) are the outputs, if any.
-    static Trajectory from_points(const std::vector<Tensor> &x, std::vector<double> t = {},
-                                  std::optional<double> time_step = std::nullopt,
-                                  const std::vector<Tensor> &y = {});
-
-    /// The states of the first realization at time point k, one row per trajectory (M, n); the
-    /// inverse of from_points for the states (and the outputs, if outputs).
-    Tensor points_at(int64_t k, bool outputs = false) const;
-
-    /// The points of every time point, points_at(0), ..., points_at(K - 1) (the outputs if
-    /// `outputs`): what `simulate` of a flow returned before.
-    std::vector<Tensor> points(bool outputs = false) const;
 
     /// The location of every point (M, K; -1 after a run stops) of a hybrid automaton's runs, if
     /// they were simulated (CORA's loc).
@@ -96,26 +97,38 @@ class Trajectory {
         return T;
     }
 
+    // Operations ----------------------------------------------------------------------------------
+
     /// The trajectories of all `parts` as one object, the shorter ones padded with NaN; the parts
     /// share the sampling time and the dimensions.
     static Trajectory concat(const std::vector<Trajectory> &parts);
-
-    /// The trajectories resampled at the multiples of time_step (default: the mean step) by linear
-    /// interpolation, extrapolated at the end (CORA's uniformTimeStepSize); unchanged if the steps
-    /// are uniform already.
-    Trajectory uniform_time_step(std::optional<double> time_step = std::nullopt) const;
 
     /// The pairs of successive states with their inputs (CORA's getDataPoints); one realization
     /// per trajectory. derivatives: also the derivatives by central differences.
     DataPoints data_points(bool derivatives = true) const;
 
-  private:
-    std::optional<Tensor> u_, x_, y_, locations_;
-    std::vector<double> t_;
-    double time_step_ = 0;
-    std::string name_;
-    bool constant_ = true;
-    int64_t M_ = 0, S_ = 0, K_ = 0;
+    /// What `simulate` returns: the runs from the points x[k] (..., N, n) at time point k, one
+    /// trajectory per start point (leading dimensions flattened, row-major). The times are t, or
+    /// k * time_step; y[k] (..., N, p) are the outputs, if any.
+    static Trajectory from_points(const std::vector<Tensor> &x, std::vector<double> t = {},
+                                  std::optional<double> time_step = std::nullopt,
+                                  const std::vector<Tensor> &y = {});
+
+    /// The initial states (M, n): x at the first time point of the first realization.
+    Tensor initial_state() const;
+
+    /// The states of the first realization at time point k, one row per trajectory (M, n); the
+    /// inverse of from_points for the states (and the outputs, if outputs).
+    Tensor points_at(int64_t k, bool outputs = false) const;
+
+    /// The points of every time point, points_at(0), ..., points_at(K - 1) (the outputs if
+    /// `outputs`): what `simulate` of a flow returned before.
+    std::vector<Tensor> points(bool outputs = false) const;
+
+    /// The trajectories resampled at the multiples of time_step (default: the mean step) by linear
+    /// interpolation, extrapolated at the end (CORA's uniformTimeStepSize); unchanged if the steps
+    /// are uniform already.
+    Trajectory uniform_time_step(std::optional<double> time_step = std::nullopt) const;
 };
 
 } // namespace cora

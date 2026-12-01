@@ -32,20 +32,25 @@
 namespace cora {
 
 class Transition {
+  private:
+    // Data ----------------------------------------------------------------------------------------
+    Region guard_;
+    LinearReset reset_;
+    int64_t target_;
+
   public:
+    // Construction --------------------------------------------------------------------------------
+
     /// The jump to the location `target` (0-based) through `guard`, mapped by `reset`; the
     /// dimension of the guard is that of the state before the jump.
     Transition(Region guard, LinearReset reset, int64_t target);
     Transition(const Interval &guard, LinearReset reset, int64_t target);
 
+    // Basic ---------------------------------------------------------------------------------------
+
     const Region &guard() const noexcept { return guard_; }
     const LinearReset &reset() const noexcept { return reset_; }
     int64_t target() const noexcept { return target_; }
-
-  private:
-    Region guard_;
-    LinearReset reset_;
-    int64_t target_;
 };
 
 } // namespace cora

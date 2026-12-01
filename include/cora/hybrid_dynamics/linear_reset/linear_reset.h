@@ -32,10 +32,20 @@
 namespace cora {
 
 class LinearReset {
+  private:
+    // Data ----------------------------------------------------------------------------------------
+    Tensor A_;
+    std::optional<Tensor> B_;
+    std::optional<Tensor> c_;
+
   public:
+    // Construction --------------------------------------------------------------------------------
+
     /// x+ = A x + B u + c; A (n+, n), B (n+, m) and c (n+) are optional single matrices.
     explicit LinearReset(Tensor A, std::optional<Tensor> B = std::nullopt,
                          std::optional<Tensor> c = std::nullopt);
+
+    // Basic ---------------------------------------------------------------------------------------
 
     const Tensor &A() const noexcept { return A_; }
     const std::optional<Tensor> &B() const noexcept { return B_; }
@@ -46,16 +56,14 @@ class LinearReset {
     int64_t post_state_dim() const { return A_.shape()[0]; }
     int64_t input_dim() const { return B_ ? B_->shape().back() : 0; }
 
+    // Operations ----------------------------------------------------------------------------------
+
     /// The image A X + B U + c of a zonotope or a zonotope bundle X; U (a zonotope of the input)
     /// enters only with B.
     Set evaluate(const ContSet &X, const std::optional<Zonotope> &U = std::nullopt) const;
 
     /// The images A x + B u + c of the points x (..., n), with the inputs u (..., m) or one (m).
     Tensor evaluate(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
-
-  private:
-    Tensor A_;
-    std::optional<Tensor> B_, c_;
 };
 
 } // namespace cora

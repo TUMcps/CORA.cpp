@@ -55,8 +55,19 @@ class Taylm {
     /// The exponents of the variables of one monomial.
     using Monomial = std::vector<int>;
 
+  private:
+    // Data ----------------------------------------------------------------------------------------
+    int64_t vars_;
+    int max_order_;
+    std::map<Monomial, double> terms_;
+    double rem_lo_ = 0;
+    double rem_hi_ = 0;
+
+  public:
     /// CORA's default for the degree of the polynomial part.
     static constexpr int kDefaultMaxOrder = 6;
+
+    // Construction --------------------------------------------------------------------------------
 
     /// The constant c in `vars` variables.
     static Taylm constant(double c, int64_t vars, int max_order = kDefaultMaxOrder);
@@ -64,6 +75,30 @@ class Taylm {
     /// A model with no dependency on the variables that holds the box [lo, hi]: the midpoint as
     /// the constant, the half-width as the remainder.
     static Taylm from_range(double lo, double hi, int64_t vars, int max_order = kDefaultMaxOrder);
+
+    // Basic ---------------------------------------------------------------------------------------
+
+    int64_t num_vars() const noexcept { return vars_; }
+    int max_order() const noexcept { return max_order_; }
+    /// The polynomial part: the coefficient of every monomial that has one.
+    const std::map<Monomial, double> &coefficients() const noexcept { return terms_; }
+    /// The remainder [lo, hi] that the polynomial part leaves.
+    std::array<double, 2> remainder() const noexcept { return {rem_lo_, rem_hi_}; }
+
+    Taylm uplus() const { return *this; }
+
+    // Conversions ---------------------------------------------------------------------------------
+
+    /// The bounds of the model over its variables (CORA's interval with method "int").
+    std::array<double, 2> bounds() const;
+    /// The same as a box of one dimension.
+    Interval interval() const;
+
+    // Operations ----------------------------------------------------------------------------------
+
+    /// The value of the expression f on the models x (one per variable of f): an enclosure of
+    /// its range over the variables' box, where the dependency stays as far as f is polynomial.
+    static Taylm evaluate(const Expr &f, const std::vector<Taylm> &x);
 
     /// The models x_i = mid + rad a_i of the coordinates of the box (finite bounds, one variable
     /// per coordinate), CORA's taylm(interval).
@@ -79,28 +114,6 @@ class Taylm {
     static std::vector<Taylm> from_zonotope_and_box(const Zonotope &Z, const Interval &U,
                                                     int max_order = kDefaultMaxOrder);
 
-    /// The value of the expression f on the models x (one per variable of f): an enclosure of
-    /// its range over the variables' box, where the dependency stays as far as f is polynomial.
-    static Taylm evaluate(const Expr &f, const std::vector<Taylm> &x);
-
-
-    // The data of a model -------------------------------------------------------------------------
-
-    int64_t num_vars() const noexcept { return vars_; }
-    int max_order() const noexcept { return max_order_; }
-    /// The polynomial part: the coefficient of every monomial that has one.
-    const std::map<Monomial, double> &coefficients() const noexcept { return terms_; }
-    /// The remainder [lo, hi] that the polynomial part leaves.
-    std::array<double, 2> remainder() const noexcept { return {rem_lo_, rem_hi_}; }
-
-    /// The bounds of the model over its variables (CORA's interval with method "int").
-    std::array<double, 2> bounds() const;
-    /// The same as a box of one dimension.
-    Interval interval() const;
-
-
-    // Arithmetic ----------------------------------------------------------------------------------
-
     /// The sum and the difference with a model of the same variables, and with a number.
     Taylm plus(const Taylm &S) const;
     Taylm plus(double s) const;
@@ -108,13 +121,14 @@ class Taylm {
     Taylm minus(double s) const;
     /// The negated model (CORA's uminus) and the model itself (CORA's uplus).
     Taylm uminus() const;
-    Taylm uplus() const { return *this; }
+
+    /// The n-th power for an integer n >= 0 (CORA's power/mpower), by repeated products.
+    Taylm power(int n) const;
+
     /// The product with a model of the same variables, and with a number: the terms above
     /// max_order and the remainders go to the remainder.
     Taylm times(const Taylm &S) const;
     Taylm times(double s) const;
-    /// The n-th power for an integer n >= 0 (CORA's power/mpower), by repeated products.
-    Taylm power(int n) const;
 
   private:
     Taylm(int64_t vars, int max_order) : vars_(vars), max_order_(max_order) {}
@@ -122,11 +136,6 @@ class Taylm {
     Taylm embedded(int64_t before, int64_t after) const;
     /// The range of the polynomial part alone, by the monomial bounds.
     std::array<double, 2> polynomial_bounds() const;
-
-    int64_t vars_;
-    int max_order_;
-    std::map<Monomial, double> terms_;
-    double rem_lo_ = 0, rem_hi_ = 0;
 };
 
 Taylm operator+(const Taylm &a, const Taylm &b);
