@@ -731,17 +731,6 @@ TESTS_OWED = (
     # src/cont_set/level_set
     "src/cont_set/level_set/fun_han.cpp",
     "src/cont_set/level_set/gradient.cpp",
-    # src/cont_set/poly_level_set
-    "src/cont_set/poly_level_set/and_rows.cpp",
-    "src/cont_set/poly_level_set/cart_prod.cpp",
-    "src/cont_set/poly_level_set/compact.cpp",
-    "src/cont_set/poly_level_set/contains.cpp",
-    "src/cont_set/poly_level_set/copies.cpp",
-    "src/cont_set/poly_level_set/get_subset.cpp",
-    "src/cont_set/poly_level_set/level_set.cpp",
-    "src/cont_set/poly_level_set/lhs.cpp",
-    "src/cont_set/poly_level_set/pad_vars.cpp",
-    "src/cont_set/poly_level_set/reindex_vars.cpp",
     # src/cont_set/taylm
     "src/cont_set/taylm/embedded.cpp",
     "src/cont_set/taylm/from_interval.cpp",
