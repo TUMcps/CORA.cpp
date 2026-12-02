@@ -12,7 +12,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
-// Last update:   30-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the Tensor operation table replaces MATLAB's matrices.
@@ -52,23 +52,41 @@ thread_local bool aux_strict = false;
 
 // ===========================================  MAIN  =========================================== //
 
-const std::vector<OpInfo> &tensor_ops() { return aux_table(); }
+const std::vector<OpInfo> &tensor_ops() {
+    // 1. the rows of ops.def
+    return aux_table();
+}
 
-const OpInfo &op_info(TensorOp op) { return aux_table()[static_cast<std::size_t>(op)]; }
+const OpInfo &op_info(TensorOp op) {
+    // 1. the row of the operation
+    return aux_table()[static_cast<std::size_t>(op)];
+}
 
-GradientsScope::GradientsScope(bool strict) : previous_(aux_strict) { aux_strict = strict; }
+GradientsScope::GradientsScope(bool strict) : previous_(aux_strict) {
+    // 1. the scope's mode, restored when it ends
+    aux_strict = strict;
+}
 
-GradientsScope::~GradientsScope() { aux_strict = previous_; }
+GradientsScope::~GradientsScope() {
+    // 1. the mode before the scope
+    aux_strict = previous_;
+}
 
 // One warning per operation and process; strict, an error.
 Tensor detail::without_gradient(TensorOp op, const Tensor &t) {
+    // 1. a tensor without gradient passes
     if (!t.requires_grad()) return t;
+    // 2. the row of the operation
     const OpInfo &info = op_info(op);
+    // 3. what to say about it
     const std::string message = std::string("CoraTensor::") + info.name +
                                 " is not differentiable: its result carries no gradient";
+    // 4. strict mode fails
     if (aux_strict) CORA_FAIL(Error::not_supported, message + " (strict_gradients is on)");
+    // 5. else it warns once
     if (!aux_warned[static_cast<std::size_t>(op)].exchange(true))
         warn("CORA:notDifferentiable", message);
+    // 6. the tensor without gradient
     return t.detach();
 }
 

@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA switches its checks by options; here by scopes.
@@ -48,15 +48,19 @@ thread_local signed char aux_override = -1;
 // ===========================================  MAIN  =========================================== //
 
 bool checks_enabled() noexcept {
+    // 1. a scope's setting wins
     if (aux_override >= 0) return aux_override == 1;
+    // 2. else the default
     return aux_default().load(std::memory_order_relaxed);
 }
 
 void set_checks_enabled(bool enabled) noexcept {
+    // 1. the default setting
     aux_default().store(enabled, std::memory_order_relaxed);
 }
 
 ChecksScope::ChecksScope(bool enabled) noexcept : previous_(aux_override) {
+    // 1. the setting of the scope, restored when it ends
     aux_override = enabled ? 1 : 0;
 }
 

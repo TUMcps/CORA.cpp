@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   23-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -47,7 +47,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Tensor::matmul(const Tensor &o) const {
+    // 1. both operands are on one backend
     detail::check_pair(*this, o, "matmul");
+    // 2. the backend multiplies
     return Tensor(impl_->matmul(*o.impl_));
 }
 

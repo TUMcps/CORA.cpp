@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   23-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the printing of operator<<
@@ -33,11 +33,17 @@ namespace cora {
 
 // The shape, then the values row by row.
 std::ostream &tensor_print(std::ostream &out, const Tensor &t) {
+    // 1. the shape
     const Shape shape = t.shape();
+    // 2. the entries
     const std::vector<double> data = t.data();
+    // 3. the length of a row
     const int64_t cols = shape.empty() ? 1 : shape.back();
+    // 4. the header
     out << "Tensor(shape " << priv_text(shape) << ")";
+    // 5. the entries, row by row
     for (std::size_t i = 0; i < data.size(); ++i) out << (i % cols == 0 ? "\n  " : " ") << data[i];
+    // 6. result
     return out << "\n";
 }
 

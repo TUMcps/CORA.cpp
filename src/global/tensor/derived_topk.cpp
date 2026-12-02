@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -50,7 +50,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::pair<Tensor, Tensor> derived::topk(const Tensor &x, int64_t k, int axis, bool largest) {
+    // 1. the indices of the first k in the sorting order
     const Tensor idx = x.detach().argsort(axis, largest).slice(axis, 0, k);
+    // 2. the values at the indices, and the indices
     return {x.take_along_axis(idx, axis), idx};
 }
 

@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -50,7 +50,9 @@ namespace cora {
 
 // Counting the nonzero entries works for an empty axis too.
 Tensor Tensor::any(int axis, bool keepdims) const {
+    // 1. the operation has no gradient
     const Tensor x = detail::without_gradient(TensorOp::any, *this);
+    // 2. some entry is nonzero if the count of nonzero ones is positive
     return x.count_nonzero(axis, keepdims).scalar_op(Binary::greater, 0.0);
 }
 

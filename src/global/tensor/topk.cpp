@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   23-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -51,16 +51,22 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::pair<Tensor, Tensor> Tensor::topk(int64_t k, int axis, bool largest) const {
+    // 1. the axis, counted from the back if negative
     const int a = detail::axis_of(axis, ndim(), "topk");
+    // 2. k entries at most
     if (k < 0 || k > shape()[a])
         CORA_FAIL(Error::wrong_value, "CoraTensor::topk: k = " + std::to_string(k) +
                                           " is outside 0.." + std::to_string(shape()[a]));
+    // 3. the backend selects
     const auto [values, indices] = impl_->topk(k, a, largest);
+    // 4. result
     return {Tensor(values), Tensor(indices)};
 }
 
 std::pair<Tensor::Ptr, Tensor::Ptr> Tensor::Impl::topk(int64_t k, int axis, bool largest) const {
+    // 1. the values and indices by sorting
     const auto [values, indices] = derived::topk(Tensor(self()), k, axis, largest);
+    // 2. result
     return {values.ptr(), indices.ptr()};
 }
 

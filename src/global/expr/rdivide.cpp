@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
-// Last update:   24-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the algorithm behind an operator of Expr
@@ -32,10 +32,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Expr rdivide(const Expr &a, const Expr &b) {
+    // 1. a division by 0 has no value
     if (ExprMaker::is_const(b, 0))
         CORA_FAIL(Error::out_of_domain, "cora: an expression divides by the constant 0");
+    // 2. 0 / b is 0
     if (ExprMaker::is_const(a, 0)) return Expr(0.0);
+    // 3. a / 1 is a
     if (ExprMaker::is_const(b, 1)) return a;
+    // 4. else a quotient node
     return ExprMaker::make(ExprOp::div, a, b);
 }
 

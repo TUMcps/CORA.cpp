@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the thread pool has no CORA counterpart.
@@ -142,58 +142,85 @@ void aux_apply(int n) {
 // The CPUs of a quota: ceil(quota / period), from whichever cgroup version has the text.
 int quota_cpus(const std::string &cpu_max, const std::string &cfs_quota,
                const std::string &cfs_period) {
+    // 1. the quota and its period
     double quota = 0, period = 0;
+    // 2. from cgroup v2 or v1
     if (!cpu_max.empty()) {
         std::istringstream(cpu_max) >> quota >> period; // "max <period>" fails to read: no quota
     } else {
         std::istringstream(cfs_quota) >> quota; // -1: no quota
         std::istringstream(cfs_period) >> period;
     }
+    // 3. no quota is no limit
     if (quota <= 0 || period <= 0) return 0;
+    // 4. whole CPUs, rounded up
     return std::max(1, static_cast<int>(std::ceil(quota / period)));
 }
 
 // Quota, affinity and cores: the least.
-int available_threads() { return aux_default_threads(); }
+int available_threads() {
+    // 1. the default count
+    return aux_default_threads();
+}
 
 // The pools, once: the environment's count, else the default.
 void configure_threads() {
+    // 1. configured once
     if (configured != 0) return;
+    // 2. the environment's count, if any
     const int requested = aux_requested();
+    // 3. the environment's count, else the default
     const int n = requested > 0 ? requested : aux_default_threads();
+    // 4. the count in force
     configured = n;
+    // 5. the pools take it
     aux_apply(n);
 }
 
 // The pools to n, or to the configured default for n < 1.
 void set_num_threads(int n) {
+    // 1. the environment's count, if any
     const int requested = aux_requested();
+    // 2. a count below one asks for the environment's or the default
     n = n >= 1 ? n : (requested > 0 ? requested : aux_default_threads());
+    // 3. the count in force
     configured = n;
+    // 4. the pools take it
     aux_apply(n);
 }
 
 // The width the pools were set to.
 int max_threads() {
+    // 1. the pools are configured
     configure_threads();
+    // 2. the count in force
     return configured;
 }
 
 
 // Regions -----------------------------------------------------------------------------------------
 
+// Eigen -------------------------------------------------------------------------------------------
+
 // A product gets as many threads as its work can keep busy, at most the pool.
 EigenThreads::EigenThreads(long long work) : previous_(Eigen::nbThreads()) {
+    // 1. one thread per share of the work
     const long long by_work = std::max<long long>(1, work / kMinWorkPerEigenThread);
+    // 2. never more than the pool has
     Eigen::setNbThreads(static_cast<int>(std::min<long long>(by_work, max_threads())));
 }
 
 // Back to the pool on the way out.
-EigenThreads::~EigenThreads() { Eigen::setNbThreads(previous_); }
+EigenThreads::~EigenThreads() {
+    // 1. the count before the scope
+    Eigen::setNbThreads(previous_);
+}
 
 // The whole pool once the work clears the bar, else one thread: never a team in between.
 int threads_for(long long iterations, long long work) {
+    // 1. one iteration or little work needs no pool
     if (iterations <= 1 || work < kMinWorkPerThread) return 1; // no pool needed, none configured
+    // 2. the whole pool once the work clears the bar, else one thread
     return work >= kMinWorkPerThread * max_threads() ? max_threads() : 1;
 }
 

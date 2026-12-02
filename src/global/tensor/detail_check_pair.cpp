@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   23-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -65,10 +65,14 @@ std::string aux_place(const Tensor::Impl &a, const Tensor::Impl &b) {
 
 // Always on, checks or not: operands of two backends would be read as the wrong type.
 void detail::check_pair(const Tensor &a, const Tensor &b, const char *op) {
+    // 1. both tensors must be defined
     if (!a.defined() || !b.defined())
         CORA_FAIL(Error::wrong_value, std::string("CoraTensor::") + op + ": an undefined tensor");
+    // 2. the places of the tensors
     const Tensor::Impl &x = a.impl(), &y = b.impl();
+    // 3. on one backend, device and dtype they fit
     if (x.backend == y.backend && x.device == y.device && x.dtype == y.dtype) return;
+    // 4. else the places are named in the error
     CORA_FAIL(Error::wrong_value, std::string("CoraTensor::") + op +
                                       ": expected all tensors on one backend, device and dtype, "
                                       "but the first is on " +

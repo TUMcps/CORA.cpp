@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -50,9 +50,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::pair<Tensor, Tensor> Tensor::eigh() const {
+    // 1. a matrix is needed
     priv_require_matrix(*this, "eigh");
+    // 2. the eigenvalues and eigenvectors by the backend
     const auto [w, v] = impl_->eigh();
+    // 3. the eigenvectors as a tensor
     const Tensor V(v);
+    // 4. the eigenvectors with the sign fixed
     return {Tensor(w), priv_fix_columns(V, V).first};
 }
 

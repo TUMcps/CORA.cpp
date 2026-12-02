@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -48,11 +48,15 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Tensor::matrix_transpose() const {
+    // 1. a matrix is needed
     priv_require_matrix(*this, "matrix_transpose");
-    // the axes are valid by construction: straight to the backend, without the checks
+    // 2. the axes in order
     std::vector<int> axes(static_cast<std::size_t>(ndim()));
+    // 3. the identity permutation
     std::iota(axes.begin(), axes.end(), 0);
+    // 4. the last two axes swap
     std::swap(axes[ndim() - 1], axes[ndim() - 2]);
+    // 5. the backend permutes
     return Tensor(impl().permute_dims(axes));
 }
 

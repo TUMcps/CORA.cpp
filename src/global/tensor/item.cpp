@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   23-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -48,9 +48,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 double Tensor::item() const {
+    // 1. there is one entry
     if (numel() != 1)
         CORA_FAIL(Error::wrong_value,
                   "CoraTensor::item: needs one entry, got " + priv_text(shape()));
+    // 2. the entry
     return data()[0];
 }
 
