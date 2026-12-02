@@ -14,7 +14,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   10-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of NonlinearSys, split from nonlinear_sys.cpp
@@ -60,6 +60,7 @@ Tensor NonlinearSys::dynamics_columns(const Tensor &x, const std::optional<Tenso
     InputChecks checks;
     if (checks.on()) aux_check_inputs(x, n_, m_, u);
 
+    // 1. the dynamics of the columns
     return Tensor::concat(Expr::eval_tensor(f_, variables(x, u)), -1).matrix_transpose();
 }
 

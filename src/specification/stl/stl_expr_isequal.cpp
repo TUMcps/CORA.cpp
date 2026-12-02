@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Stl, split from stl.cpp
@@ -35,7 +35,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool StlExpr::isequal(const StlExpr &other) const {
+    // 1. different kinds differ
     if (kind() != other.kind()) return false;
+    // 2. equal by kind
     switch (kind()) {
     case StlExprKind::variable:
         return name() == other.name();

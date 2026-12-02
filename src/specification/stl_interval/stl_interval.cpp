@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -46,12 +46,17 @@ StlInterval::StlInterval(double lb, double ub, bool lc, bool rc) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(lb, ub);
 
-    // an infinite bound is open; an infinite lower bound leaves no time (CORALean: finite lb)
-    if (std::isinf(lb) || lb > ub || (lb == ub && !(lc && rc))) return; // the empty interval
+    // 1. an infinite lower bound or no points leave the empty interval
+    if (std::isinf(lb) || lb > ub || (lb == ub && !(lc && rc))) return;
+    // 2. lower bound
     lower_ = lb;
+    // 3. upper bound
     upper_ = ub;
+    // 4. closed at the lower end
     lc_ = lc;
+    // 5. closed at the upper end unless infinite
     rc_ = std::isinf(ub) ? false : rc;
+    // 6. not empty
     empty_ = false;
 }
 

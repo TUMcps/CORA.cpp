@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -39,6 +39,35 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The mean squared distance of the flow of the location from the first state to the trajectory x,
+/// as long as it stays in the invariant; infinite if the first state is not in the invariant.
+double aux_flow_cost(const Location &L, const Tensor &x, const std::optional<Tensor> &u,
+                     double time_step) {
+    const int64_t K = x.shape()[0];
+    const Tensor x0 = x.slice(0, 0, 1).squeeze(0);
+    if (!priv_region_contains(L.invariant(), x0, numerics::kRegionSlack, "best_initial_location"))
+        return std::numeric_limits<double>::infinity();
+    // the flow from the first state, as long as it stays in the invariant
+    Tensor z = x0;
+    double cost = 0;
+    int64_t count = 1;
+    for (int64_t k = 1; k < K; ++k) {
+        std::optional<Tensor> uk;
+        if (u) uk = u->ndim() == 1 ? *u : u->slice(0, k - 1, k).squeeze(0);
+        z = priv_flow_step(L, z, uk, time_step);
+        if (!priv_region_contains(L.invariant(), z, numerics::kRegionSlack,
+                                  "best_initial_location"))
+            break;
+        cost += (z - x.slice(0, k, k + 1).squeeze(0)).square().sum().item();
+        ++count;
+    }
+    // the mean squared distance
+    return cost / double(count);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of HybridAutomaton::best_initial_location are wrong.
@@ -61,36 +90,19 @@ int64_t HybridAutomaton::best_initial_location(const Tensor &x, double time_step
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, x, time_step);
 
-    const int64_t K = x.shape()[0];
-    const Tensor x0 = x.slice(0, 0, 1).squeeze(0);
+    // 1. the least cost so far
     double best = std::numeric_limits<double>::infinity();
+    // 2. the location of the least cost
     int64_t choice = 0;
+    // 3. the cost of the flow of each location, the least wins
     for (int64_t l = 0; l < int64_t(locations_.size()); ++l) {
-        const Location &L = locations_[std::size_t(l)];
-        if (!priv_region_contains(L.invariant(), x0, numerics::kRegionSlack,
-                                  "best_initial_location"))
-            continue;
-        // the flow from the first state, as long as it stays in the invariant
-        Tensor z = x0;
-        double cost = 0;
-        int64_t count = 1;
-        for (int64_t k = 1; k < K; ++k) {
-            std::optional<Tensor> uk;
-            if (u) uk = u->ndim() == 1 ? *u : u->slice(0, k - 1, k).squeeze(0);
-            z = priv_flow_step(L, z, uk, time_step);
-            if (!priv_region_contains(L.invariant(), z, numerics::kRegionSlack,
-                                      "best_initial_location"))
-                break;
-            cost += (z - x.slice(0, k, k + 1).squeeze(0)).square().sum().item();
-            ++count;
-        }
-        // the mean squared distance; the least wins
-        cost /= double(count);
+        const double cost = aux_flow_cost(locations_[std::size_t(l)], x, u, time_step);
         if (cost < best) {
             best = cost;
             choice = l;
         }
     }
+    // 4. the best location
     return choice;
 }
 

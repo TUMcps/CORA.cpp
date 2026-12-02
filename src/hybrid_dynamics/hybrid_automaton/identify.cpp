@@ -29,7 +29,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -49,7 +49,8 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of HybridAutomaton::identify are wrong.
-void aux_check_inputs(const Trajectory &trajectories) {
+void aux_check_inputs(const Trajectory &trajectories, const alg::HybridIdentify &alg) {
+    alg.validate();
     if (!(trajectories.x().has_value()))
         CORA_FAIL(Error::wrong_value, std::string("identify: the trajectories need the states x"));
     if (!(trajectories.num_steps() >= 3))
@@ -66,13 +67,13 @@ HybridAutomaton HybridAutomaton::identify(const Trajectory &trajectories,
                                           const alg::HybridIdentify &alg) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) alg.validate();
+    if (checks.on()) aux_check_inputs(trajectories, alg);
 
-    if (checks.on()) aux_check_inputs(trajectories);
-
-    // the data, the clusters of the local models, then the automaton of the clusters
+    // 1. the data: the points and the jumps
     const HybridData data = priv_hybrid_data(trajectories, alg.jump_factor);
+    // 2. the clusters of the local models
     const HybridClusters clusters = priv_hybrid_clusters(data, alg);
+    // 3. the automaton of the clusters
     return priv_hybrid_automaton(data, clusters);
 }
 

@@ -24,7 +24,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -156,10 +156,12 @@ Trajectory LinearSysDT::simulate(const Tensor &x0, double t_final, const std::op
     // 1. the steps, and the signals of every time point
     const int64_t steps = priv_steps(*this, t_final, "simulate");
     if (checks.on()) aux_check_signal_length(u, steps, D_.has_value());
+    // 2. the signals of the runs
     const Signals signals = aux_signals(*this, x0.shape()[0], steps, u, w, v);
 
-    // 2. the states and outputs at every time point
+    // 3. the states and outputs at every time point
     const Matrices matrices{A_, B_, C_, D_, E_, F_, c_, k_};
+    // 4. the runs
     return aux_run(matrices, x0, signals, steps, time_step_);
 }
 

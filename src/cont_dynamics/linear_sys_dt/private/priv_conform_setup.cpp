@@ -21,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Laura Luetzow
@@ -227,6 +227,7 @@ ConformResult priv_conform_result(const ReachProblem<> &problem, const ConformSu
     const auto moved_center = [&](const Zonotope &Z, int64_t at) {
         return moved ? Z.center() + solution.dc.slice(0, at, at + Z.dim()) : Z.center();
     };
+    // the initial set with its factors and center move
     result.sets.initial_set =
         Zonotope(moved_center(s.X0, 0),
                  s.X0.generators().multiply(alpha.slice(0, 0, eta_x).reshape(Shape{eta_x, 1})));
@@ -240,6 +241,7 @@ ConformResult priv_conform_result(const ReachProblem<> &problem, const ConformSu
         dim += Z.dim();
         return S;
     };
+    // the input set, if the system has inputs
     if (s.m > 0) {
         const Zonotope U =
             problem.input_set
@@ -247,9 +249,24 @@ ConformResult priv_conform_result(const ReachProblem<> &problem, const ConformSu
                 : scaled(Zonotope(alpha.zeros_like(Shape{s.m}), alpha.zeros_like(Shape{1, s.m})));
         if (problem.input_set) result.sets.input_set = U;
     }
+    // the disturbance and noise sets
     if (problem.disturbance_set) result.sets.disturbance_set = scaled(*problem.disturbance_set);
     if (problem.noise_set) result.sets.noise_set = scaled(*problem.noise_set);
     return result;
+}
+
+ConformModels priv_conform_stack(const std::vector<Tensor> &Cs, const std::vector<Tensor> &Ds,
+                                 const std::vector<Tensor> &ys) {
+    std::optional<Tensor> D;
+    if (!Ds.empty()) D = Tensor::stack(Ds, 0);
+    return {Tensor::stack(Cs, 0), Tensor::stack(ys, 0), D};
+}
+
+ConformResult priv_conform_models_result(const ReachProblem<> &problem, const ConformSuite &s,
+                                         const ConformModels &models, const alg::Conform &alg) {
+    const ConformData data = priv_conform_data(s, models.C, models.D, models.y, false);
+    const alg::ConformWhite &a = std::get<alg::ConformWhite>(alg);
+    return priv_conform_result(problem, s, data, priv_conform_program(data, a));
 }
 
 

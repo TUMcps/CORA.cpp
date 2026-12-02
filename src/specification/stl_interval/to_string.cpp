@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -36,9 +36,13 @@ std::string StlInterval::to_string() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the empty interval
     if (empty_) return "{}";
+    // 2. a stream
     std::ostringstream os;
+    // 3. bounds with brackets for closed or open ends
     os << (lc_ ? '[' : '(') << lower_ << ", " << upper_ << (rc_ ? ']' : ')');
+    // 4. the text
     return os.str();
 }
 

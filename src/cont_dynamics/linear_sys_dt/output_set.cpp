@@ -22,7 +22,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -40,6 +40,23 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The set Y plus the effect of the input D u of this step: the nominal input around the
+/// uncertain one (past the last row of the nominal input: the last).
+Zonotope aux_add_input(const Zonotope &Y, const LinearSysDT &self, const ReachProblem<> &problem,
+                       int64_t step) {
+    const Tensor &D = *self.D();
+    const int64_t last = problem.input ? std::min(step, problem.input->shape()[0] - 1) : 0;
+    const Tensor u = problem.input ? (problem.input->ndim() == 1
+                                          ? *problem.input
+                                          : problem.input->slice(0, last, last + 1).squeeze(0))
+                                   : D.zeros_like(Shape{self.input_dim()});
+    if (problem.input_set) return Y + (*problem.input_set + u).linear_map(D);
+    return Y + D.matmul(u.reshape(Shape{self.input_dim(), 1})).reshape(Shape{self.output_dim()});
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSysDT::output_set are wrong.
@@ -82,21 +99,15 @@ Zonotope LinearSysDT::output_set(const Zonotope &R, const ReachProblem<> &proble
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, R, problem, F_);
 
+    // 1. the states mapped to the outputs
     Zonotope Y = C_ ? R.linear_map(*C_) : R;
-    if (D_) {
-        // the uncertain input around the nominal one of this step (past the last row: the last)
-        const int64_t last = problem.input ? std::min(step, problem.input->shape()[0] - 1) : 0;
-        const Tensor u = problem.input ? (problem.input->ndim() == 1
-                                              ? *problem.input
-                                              : problem.input->slice(0, last, last + 1).squeeze(0))
-                                       : D_->zeros_like(Shape{input_dim()});
-        if (problem.input_set)
-            Y = Y + (*problem.input_set + u).linear_map(*D_);
-        else
-            Y = Y + D_->matmul(u.reshape(Shape{input_dim(), 1})).reshape(Shape{output_dim()});
-    }
+    // 2. plus the effect of the input
+    if (D_) Y = aux_add_input(Y, *this, problem, step);
+    // 3. plus the constant output
     if (k_) Y = Y + *k_;
+    // 4. plus the effect of the noise
     if (problem.noise_set) Y = Y + problem.noise_set->linear_map(*F_);
+    // 5. the output set
     return Y;
 }
 

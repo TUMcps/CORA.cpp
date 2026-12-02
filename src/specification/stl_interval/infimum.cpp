@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -34,7 +34,9 @@ StlEndpoint StlInterval::infimum() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the empty interval has no infimum
     if (empty_) return {std::nan(""), true};
+    // 2. the lower bound and whether it is attained
     return {lower_, lc_};
 }
 

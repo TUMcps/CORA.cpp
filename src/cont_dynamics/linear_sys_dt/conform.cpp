@@ -30,7 +30,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   30-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Laura Luetzow
@@ -70,8 +70,11 @@ ConformResult LinearSysDT::conform(const Trajectory &test_suite, const ReachProb
 
     if (checks.on()) aux_check_inputs(problem);
 
+    // 1. the setup of the conformance problem
     const ConformSetup setup = priv_conform_setup(*this, test_suite, problem, "conform");
+    // 2. its data
     const ConformData data = priv_conform_data(setup);
+    // 3. the algorithm decides
     return std::visit(
         [&](const auto &a) -> ConformResult {
             using A = std::decay_t<decltype(a)>;

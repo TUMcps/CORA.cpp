@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -52,6 +52,7 @@ double Stl::minimum_time() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the earliest time in the formula
     return aux_earliest(*this, 0.0);
 }
 

@@ -19,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -39,6 +39,27 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The outputs of the time points of all runs: the given first p, then each from the window of the
+/// last p outputs and the inputs through the dynamics.
+std::vector<Tensor> aux_outputs(const NonlinearARX &self, const Tensor &Y0,
+                                const std::optional<Tensor> &U, int64_t K) {
+    const int64_t M = Y0.shape()[0], p = self.order(), q = self.output_dim();
+    std::vector<Tensor> ys;
+    ys.reserve(std::size_t(K));
+    for (int64_t k = 0; k < p; ++k) ys.push_back(Y0.slice(1, k, k + 1).squeeze(1));
+    Tensor window = Y0.reshape(Shape{M, p * q});
+    for (int64_t k = p; k < K; ++k) {
+        const Tensor y = self.next_output(
+            window, U ? std::optional<Tensor>(priv_arx_window(*U, k, p)) : std::nullopt);
+        ys.push_back(y);
+        window = Tensor::concat({window.slice(1, q, p * q), y}, 1);
+    }
+    return ys;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearARX::simulate are wrong.
@@ -59,27 +80,21 @@ Trajectory NonlinearARX::simulate(const Tensor &y0, double t_final,
                                   const std::optional<Tensor> &u) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(priv_steps(time_step_, t_final, "simulate") + 1, p_, u, m_);
 
+    // 1. the sizes: order, outputs, inputs
     const int64_t p = p_, q = output_dim(), m = m_;
+    // 2. the number of time points
     const int64_t K = priv_steps(time_step_, t_final, "simulate") + 1;
-
-    if (checks.on()) aux_check_inputs(K, p, u, m);
-
-    // the first outputs and the inputs of every run, then the recursion
+    // 3. the initial window of outputs of every run
     const Tensor Y0 = priv_arx_initial(y0, p, q);
-    const int64_t M = Y0.shape()[0];
-    std::optional<Tensor> U;
-    if (m > 0) U = priv_arx_inputs(u, Y0, M, K, m, false);
-    std::vector<Tensor> ys;
-    ys.reserve(std::size_t(K));
-    for (int64_t k = 0; k < p; ++k) ys.push_back(Y0.slice(1, k, k + 1).squeeze(1));
-    Tensor window = Y0.reshape(Shape{M, p * q});
-    for (int64_t k = p; k < K; ++k) {
-        const Tensor y = next_output(window, U ? std::optional<Tensor>(priv_arx_window(*U, k, p))
-                                               : std::nullopt);
-        ys.push_back(y);
-        window = Tensor::concat({window.slice(1, q, p * q), y}, 1);
-    }
+    // 4. the inputs of every run
+    const std::optional<Tensor> U =
+        m > 0 ? std::optional<Tensor>(priv_arx_inputs(u, Y0, Y0.shape()[0], K, m, false))
+              : std::nullopt;
+    // 5. the outputs of the time points: the recursion
+    const std::vector<Tensor> ys = aux_outputs(*this, Y0, U, K);
+    // 6. the trajectory of the outputs
     return Trajectory(U, std::nullopt, Tensor::stack(ys, 1).expand_dims(1), {}, time_step_);
 }
 

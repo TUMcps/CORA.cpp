@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -57,8 +57,9 @@ StlInterval StlInterval::minus(const StlInterval &other) const {
     // check inputs
     InputChecks checks;
 
+    // 1. empty operand: empty
     if (empty_ || other.empty_) return {};
-    // lower - upper' (inf if upper' is) to upper - lower'
+    // 2. lower - upper' to upper - lower', clamped at zero
     return aux_clamped(lower_ - other.upper_, upper_ - other.lower_, lc_ && other.rc_,
                        rc_ && other.lc_);
 }
@@ -67,7 +68,9 @@ StlInterval StlInterval::minus(double c) const {
     // check inputs
     InputChecks checks;
 
+    // 1. empty: empty
     if (empty_) return {};
+    // 2. shifted by the number
     return aux_clamped(lower_ - c, upper_ - c, lc_, rc_);
 }
 
@@ -76,8 +79,11 @@ StlInterval StlInterval::minus(const Interval &J) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(J);
 
+    // 1. the bounds of the Interval
     const double inf = J.inf().item(), sup = J.sup().item();
+    // 2. empty: empty
     if (empty_ || sup < inf) return {};
+    // 3. shifted by the Interval
     return aux_clamped(lower_ - sup, upper_ - inf, lc_, rc_);
 }
 

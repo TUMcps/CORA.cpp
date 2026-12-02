@@ -19,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   09-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -67,14 +67,15 @@ void aux_validate(const Location &loc) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Location::Location are wrong.
-void aux_check_inputs(const LinearSys &sys, const Tensor &c_, int64_t n) {
+void aux_check_inputs(const LinearSys &sys, const std::optional<Tensor> &c) {
+    const int64_t n = sys.dim();
     if (!(sys.A().ndim() == 2 && !sys.C()))
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("Location: the flow must be one system without an output map C"));
-    if (!(c_.shape() == std::vector<int64_t>({n})))
+    if (!(!c || c->shape() == std::vector<int64_t>({n})))
         CORA_FAIL(Error::wrong_input_in_constructor, "Location: c must be a vector (" +
                                                          std::to_string(n) + "), got the shape " +
-                                                         shape_text(c_.shape()));
+                                                         shape_text(c->shape()));
 }
 
 } // namespace
@@ -88,14 +89,13 @@ Location::Location(std::string name, Region invariant, std::vector<Transition> t
       transitions_(std::move(transitions)), flow_(std::move(flow)) {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(std::get<LinearSys>(flow_), c);
 
-    // one flow without an output map, and c of its states
+    // 1. one flow without an output map
     const auto &sys = std::get<LinearSys>(flow_);
-    const int64_t n = sys.dim();
-    c_ = c ? std::move(*c) : sys.A().zeros_like({n});
-
-    if (checks.on()) aux_check_inputs(sys, c_, n);
-
+    // 2. the offset c of its states: given or zero
+    c_ = c ? std::move(*c) : sys.A().zeros_like({sys.dim()});
+    // 3. the invariant and the guards fit the flow
     aux_validate(*this);
 }
 
@@ -107,7 +107,7 @@ Location::Location(std::string name, Region invariant, std::vector<Transition> t
     // check inputs
     InputChecks checks;
 
-    // the system checked its c; the invariant and the guards remain
+    // 1. the system checked its c; the invariant and the guards remain
     aux_validate(*this);
 }
 
@@ -119,6 +119,7 @@ Location::Location(std::string name, Region invariant, std::vector<Transition> t
     // check inputs
     InputChecks checks;
 
+    // 1. the invariant and the guards fit the flow
     aux_validate(*this);
 }
 

@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -33,8 +33,11 @@ std::vector<Specification> add(const std::vector<Specification> &specs1,
     // check inputs
     InputChecks checks;
 
+    // 1. the first list
     std::vector<Specification> all = specs1;
+    // 2. followed by the second
     all.insert(all.end(), specs2.begin(), specs2.end());
+    // 3. both lists
     return all;
 }
 

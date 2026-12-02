@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -80,6 +80,7 @@ Stl Stl::negation_normal_form() const {
     // check inputs
     InputChecks checks;
 
+    // 1. negations pushed to the predicates
     return aux_push(*this, false);
 }
 

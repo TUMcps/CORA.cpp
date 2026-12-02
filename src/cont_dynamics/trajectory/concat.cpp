@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's arrays of trajectory objects are one batched object here
@@ -99,16 +99,21 @@ Trajectory Trajectory::concat(const std::vector<Trajectory> &parts) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(parts);
 
-    // the longest part carries the times
+    // 1. the longest part carries the times
     const Trajectory *longest = &parts.front();
+    // 2. find it
     for (const Trajectory &T : parts)
         if (T.num_steps() > longest->num_steps()) longest = &T;
 
+    // 3. its number of time points
     const int64_t K = longest->num_steps();
-    // the time axis is 1 for the inputs and 2 for the states and outputs
+    // 4. the inputs joined, along the time axis (1 for the inputs, 2 for states and outputs)
     std::optional<Tensor> u = aux_join(parts, &Trajectory::u, 1, K, "u");
+    // 5. the states joined
     std::optional<Tensor> x = aux_join(parts, &Trajectory::x, 2, K, "x");
+    // 6. the outputs joined
     std::optional<Tensor> y = aux_join(parts, &Trajectory::y, 2, K, "y");
+    // 7. the joined trajectory
     return Trajectory(u, x, y, longest->t(), longest->time_step(), longest->name());
 }
 

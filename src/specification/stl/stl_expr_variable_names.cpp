@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Stl, split from stl.cpp
@@ -36,8 +36,9 @@ namespace cora {
 
 // The names below the node, sorted as getVariables sorts them.
 std::vector<std::string> StlExpr::variable_names() const {
+    // 1. the names below the node
     std::vector<std::string> names;
-    // a variable names itself, an operation collects its operands'
+    // 2. collect the names: a variable names itself
     switch (node_->kind) {
     case StlExprKind::variable:
         names.push_back(node_->name);
@@ -51,7 +52,9 @@ std::vector<std::string> StlExpr::variable_names() const {
         names = left().variable_names();
         for (auto &name : right().variable_names()) names.push_back(name);
     }
+    // 3. sort the names
     stl_sort_names(names);
+    // 4. names
     return names;
 }
 

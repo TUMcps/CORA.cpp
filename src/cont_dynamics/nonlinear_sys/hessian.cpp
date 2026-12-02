@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   10-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of NonlinearSys, split from nonlinear_sys.cpp
@@ -40,15 +40,22 @@ std::vector<Tensor> NonlinearSys::hessian(const Tensor &x, const std::optional<T
     InputChecks checks;
     if (checks.on()) validate_vectors("hessian", x, u);
 
+    // 1. the number of variables
     const int64_t d = n_ + m_;
-    // the point is one column of CORA's evaluation
+    // 2. the point is one column of CORA's evaluation
     const Tensor xc = x.expand_dims(-1);
+    // 3. the input as a column
     const std::optional<Tensor> uc = u ? std::optional<Tensor>(u->expand_dims(-1)) : std::nullopt;
+    // 4. the variables
     const std::vector<Tensor> z = variables(xc, uc);
+    // 5. the Hessians
     std::vector<Tensor> out;
+    // 6. room for one per output
     out.reserve(std::size_t(r_));
+    // 7. the Hessian of each output
     for (int64_t i = 0; i < r_; ++i)
         out.push_back(Expr::eval_matrix(hessian_, std::size_t(i * d * d), d, d, z, xc));
+    // 8. the Hessians
     return out;
 }
 

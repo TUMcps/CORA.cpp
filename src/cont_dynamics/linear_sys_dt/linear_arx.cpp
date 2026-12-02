@@ -29,7 +29,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -208,14 +208,16 @@ LinearARX LinearSysDT::linear_arx(const std::string &method) const {
 
     // 2. the Markov parameters: C A^i for i = 0..n, and C A^i B'
     const std::vector<Tensor> CA = aux_observability_rows(X.C, A_, X.n);
+    // 3. the Markov parameters
     const std::vector<Tensor> CAB = aux_markov(CA, X.B);
 
-    // 3.a the model by Cayley-Hamilton
+    // 4.a the model by Cayley-Hamilton
     if (method == "cayley_hamilton") return aux_cayley_hamilton(A_, X, CAB, time_step_);
 
-    // 3.b the model by the deadbeat observer, of the observability index
+    // 4.b the model by the deadbeat observer, of the observability index
     const int64_t p = aux_observability_index(CA, X.n);
     if (checks.on()) aux_check_late(p);
+    // 5. the model by deadbeat
     return aux_deadbeat(A_, X, CA, CAB, p, time_step_);
 }
 

@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Benedikt Seidl
@@ -130,11 +130,11 @@ Bools aux_recursive(const Stl &phi, const StlTrace &tr) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Stl::model_check_trace are wrong.
-void aux_check_inputs(const StlTrace &tr, const std::vector<double> &t) {
+void aux_check_inputs(const std::vector<double> &t) {
     // only uniformly sampled traces
-    if (tr.m >= 2) {
+    if (t.size() >= 2) {
         double lo = INFINITY, hi = -INFINITY;
-        for (std::size_t i = 1; i < tr.m; ++i) {
+        for (std::size_t i = 1; i < t.size(); ++i) {
             lo = std::min(lo, t[i] - t[i - 1]);
             hi = std::max(hi, t[i] - t[i - 1]);
         }
@@ -154,10 +154,11 @@ bool Stl::model_check_trace(const Tensor &x, const std::vector<double> &t) const
     // check inputs
     InputChecks checks;
 
+    if (checks.on()) aux_check_inputs(t);
+
+    // 1. the trace as a matrix, one row per time
     const StlTrace tr = priv_trace(*this, x, t, "model_check_trace");
-
-    if (checks.on()) aux_check_inputs(tr, t);
-
+    // 2. the values of the formula at the samples, the first is the verdict
     return aux_recursive(*this, tr)[0] != 0;
 }
 

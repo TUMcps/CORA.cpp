@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -34,7 +34,9 @@ StlEndpoint StlInterval::supremum() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the empty interval has no supremum
     if (empty_) return {std::nan(""), true};
+    // 2. the upper bound and whether it is attained
     return {upper_, rc_};
 }
 

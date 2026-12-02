@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -33,6 +33,7 @@ bool is_empty(const std::vector<Specification> &specs) {
     // check inputs
     InputChecks checks;
 
+    // 1. empty if there is no specification
     return specs.empty();
 }
 

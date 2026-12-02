@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Stl, split from stl.cpp
@@ -35,9 +35,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 void stl_sort_names(std::vector<std::string> &names) {
+    // 1. sort by length, then alphabetically
     std::sort(names.begin(), names.end(), [](const std::string &a, const std::string &b) {
         return a.size() != b.size() ? a.size() < b.size() : a < b;
     });
+    // 2. remove duplicates
     names.erase(std::unique(names.begin(), names.end()), names.end());
 }
 

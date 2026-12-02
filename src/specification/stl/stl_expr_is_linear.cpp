@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Stl, split from stl.cpp
@@ -37,6 +37,7 @@ namespace cora {
 
 // A variable or number is linear, a product with a number as one factor is, a power is not.
 bool StlExpr::is_linear() const {
+    // 1. linear by kind
     switch (node_->kind) {
     case StlExprKind::variable:
     case StlExprKind::number:
@@ -51,6 +52,7 @@ bool StlExpr::is_linear() const {
     case StlExprKind::pow:
         return false;
     }
+    // 2. any other kind is a bug
     CORA_FAIL(Error::report_to_dev, "is_linear: an unknown expression kind");
 }
 

@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Stl, split from stl.cpp
@@ -36,10 +36,15 @@ namespace cora {
 
 // Conjunction and disjunction: the node of both operands.
 Stl Stl::and_(const Stl &other) const {
+    // 1. a node of the conjunction
     auto node = StlAccess::make(StlKind::and_);
+    // 2. left operand
     node->l = node_;
+    // 3. right operand
     node->r = other.node_;
+    // 4. temporal if an operand is
     node->temporal = node_->temporal || other.node_->temporal;
+    // 5. the formula
     return Stl(std::shared_ptr<const Node>(node));
 }
 

@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Trajectory, split from trajectory.cpp
@@ -53,6 +53,7 @@ Tensor Trajectory::initial_state() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(x_);
 
+    // 1. the first state of every trajectory
     return x_->slice(1, 0, 1).slice(2, 0, 1).reshape(Shape{M_, x_->shape()[3]});
 }
 

@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -35,6 +35,7 @@ Stl Stl::conjunctive_normal_form(StlNnf nnf) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the formula as conjunction of clauses
     return priv_normal_form(*this, StlKind::or_, StlKind::and_, nnf);
 }
 

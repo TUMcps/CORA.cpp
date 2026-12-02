@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Stl, split from stl.cpp
@@ -51,33 +51,36 @@ std::string aux_num2str(double x) {
     return buf;
 }
 
+/// A power: a sum, difference or product as base is bracketed.
+std::string aux_power(const StlExpr &e) {
+    const StlExprKind b = e.left().kind();
+    const bool bracket = b == StlExprKind::add || b == StlExprKind::sub || b == StlExprKind::mul;
+    return (bracket ? "(" + e.left().to_string() + ")" : e.left().to_string()) + "^" +
+           std::to_string(e.exponent());
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 std::string StlExpr::to_string() const {
-    const auto operand = [](const StlExpr &e) { return e.to_string(); };
+    // 1. written by kind
     switch (kind()) {
     case StlExprKind::variable:
         return name();
     case StlExprKind::number:
         return aux_num2str(value());
     case StlExprKind::add:
-        return operand(left()) + " + " + operand(right());
+        return left().to_string() + " + " + right().to_string();
     case StlExprKind::sub:
-        return operand(left()) + " - " + operand(right());
+        return left().to_string() + " - " + right().to_string();
     case StlExprKind::mul:
-        return operand(left()) + "*" + operand(right());
-    case StlExprKind::pow: {
-        // a sum, difference or product as base is bracketed
-        const StlExprKind b = left().kind();
-        const bool bracket =
-            b == StlExprKind::add || b == StlExprKind::sub || b == StlExprKind::mul;
-        return (bracket ? "(" + operand(left()) + ")" : operand(left())) + "^" +
-               std::to_string(exponent());
+        return left().to_string() + "*" + right().to_string();
+    case StlExprKind::pow:
+        return aux_power(*this);
     }
-    }
+    // 2. no such kind
     CORA_FAIL(Error::report_to_dev, "to_string: an unknown expression kind");
 }
 

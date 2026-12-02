@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -35,7 +35,8 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinParamSys::LinParamSys are wrong.
-void aux_check_inputs(const Zonotope &A_) {
+void aux_check_inputs(const Zonotope &A_, const std::optional<Tensor> &B_,
+                      const std::optional<Tensor> &c) {
     // one square set of matrices, B with its rows and c a column of them
     if (!(A_.center().ndim() == 2 && A_.elem_rank() == 2 &&
           A_.center().size(-2) == A_.center().size(-1) && A_.center().size(-1) > 0))
@@ -43,10 +44,8 @@ void aux_check_inputs(const Zonotope &A_) {
                   "LinParamSys: A must be one square matrix zonotope (n, n), got the "
                   "center shape " +
                       shape_text(A_.center().shape()));
-}
-
-/// Raises if the inputs of LinParamSys::LinParamSys are wrong.
-void aux_check_late(const std::optional<Tensor> &B_, int64_t n, const std::optional<Tensor> &c) {
+    // B has the rows of A, c is a vector of them
+    const int64_t n = A_.center().size(-2);
     if (!(!B_ || (B_->ndim() == 2 && B_->shape()[0] == n)))
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "LinParamSys: B must be a matrix (n, m) with the " + std::to_string(n) +
@@ -67,13 +66,10 @@ LinParamSys::LinParamSys(Zonotope A, std::optional<Tensor> B, std::optional<Tens
     : A_(std::move(A)), B_(std::move(B)), type_(type) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(A_);
+    if (checks.on()) aux_check_inputs(A_, B_, c);
 
-    const int64_t n = A_.center().size(-2);
-
-    if (checks.on()) aux_check_late(B_, n, c);
-
-    c_ = c ? *c : A_.center().zeros_like({n});
+    // 1. the offset c: given or zero
+    c_ = c ? *c : A_.center().zeros_like({A_.center().size(-2)});
 }
 
 } // namespace cora

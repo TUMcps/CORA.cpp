@@ -21,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -41,7 +41,9 @@ namespace {
 
 /// Raises if the inputs of LinParamSys::init_reach are wrong.
 void aux_check_inputs(const LinParamSys &self, const Zonotope &R_init,
-                      const std::optional<Tensor> &B, const Zonotope &U, const Tensor &u_trans) {
+                      const std::optional<Tensor> &B, const Zonotope &U, const Tensor &u_trans,
+                      const alg::LinParamReach &alg) {
+    std::get<alg::LinParamStandard>(alg).validate();
     // the initial set in the state space, the inputs of the columns of B
     if (!(R_init.center().expand_dims(-1).shape() == std::vector<int64_t>({self.dim(), 1}) &&
           R_init.generators().ndim() == 2))
@@ -67,13 +69,15 @@ LinParamStep LinParamSys::init_reach(const Zonotope &R_init, const Zonotope &U,
     // check inputs
     InputChecks checks;
 
+    if (checks.on()) aux_check_inputs(*this, R_init, B_, U, u_trans, alg);
+
+    // 1. the algorithm of the standard form
     const auto &a = std::get<alg::LinParamStandard>(alg);
-    if (checks.on()) a.validate();
-
-    if (checks.on()) aux_check_inputs(*this, R_init, B_, U, u_trans);
-
+    // 2. the mappings of the step
     LinParamMappings mappings = priv_mappings(*this, U, u_trans, a);
+    // 3. the curvature of the initial set
     const Zonotope curvature = mappings.correction * R_init;
+    // 4. the first step
     return priv_first_step(R_init, curvature, std::move(mappings), a);
 }
 

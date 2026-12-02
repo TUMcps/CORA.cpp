@@ -19,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -38,11 +38,48 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The input set without its center, which is the constant input u_trans (CORA's uTrans); the
+/// zero set if there is no input set.
+std::pair<Zonotope, Tensor> aux_input_split(const Zonotope &R0,
+                                            const std::optional<Zonotope> &input, int64_t m) {
+    Zonotope U = Zonotope(R0.center().zeros_like({m}), R0.center().zeros_like({0, m}));
+    Tensor u_trans = U.center();
+    if (input) {
+        U = *input;
+        bool shifted = false;
+        for (double v : U.center().data()) shifted = shifted || v != 0;
+        if (shifted) {
+            u_trans = U.center();
+            U = U - u_trans;
+        }
+    }
+    return {U, u_trans};
+}
+
+/// The reach set with the initial set as its first time point, if the time points are computed.
+ReachSet<> aux_initial_sets(const Zonotope &R0, const alg::LinParamStandard &a) {
+    ReachSet<> out;
+    out.time_step = a.time_step;
+    if (a.comp_time_point) out.time_point.push_back(R0);
+    return out;
+}
+
+/// The sets of a step appended to the reach set.
+void aux_append_step(ReachSet<> &out, const LinParamStep &R) {
+    out.time_interval.push_back(R.time_interval);
+    if (R.time_point) out.time_point.push_back(*R.time_point);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinParamSys::reach are wrong.
 void aux_check_inputs(const LinParamSys &self, const ReachProblem<> &problem,
-                      const alg::LinParamStandard &a, const std::optional<Tensor> &B) {
+                      const alg::LinParamReach &alg, const std::optional<Tensor> &B) {
+    const auto &a = std::get<alg::LinParamStandard>(alg);
+    a.validate();
     // the fields the system uses
     reject_unused("reach", problem, Uses::nothing);
     // an initial set, a positive horizon of at least one step, an input set of B's columns
@@ -67,38 +104,25 @@ ReachSet<> LinParamSys::reach(const ReachProblem<> &problem, const alg::LinParam
     // check inputs
     InputChecks checks;
 
+    if (checks.on()) aux_check_inputs(*this, problem, alg, B_);
+
+    // 1. the algorithm of the standard form
     const auto &a = std::get<alg::LinParamStandard>(alg);
-    if (checks.on()) a.validate();
-
-    if (checks.on()) aux_check_inputs(*this, problem, a, B_);
-
-    const Zonotope &R0 = *problem.initial_set;
-    // the input set without its center, which is the constant input (CORA's uTrans)
-    const int64_t m = B_ ? input_dim() : 1;
-    Zonotope U = Zonotope(R0.center().zeros_like({m}), R0.center().zeros_like({0, m}));
-    Tensor u_trans = U.center();
-    if (problem.input_set) {
-        U = *problem.input_set;
-        bool shifted = false;
-        for (double v : U.center().data()) shifted = shifted || v != 0;
-        if (shifted) {
-            u_trans = U.center();
-            U = U - u_trans;
-        }
-    }
-    // the steps of 0:dt:t_final
-    const auto steps =
-        static_cast<int>(std::floor(problem.t_final / a.time_step + numerics::kStepCount));
-    ReachSet<> out;
-    out.time_step = a.time_step;
-    if (a.comp_time_point) out.time_point.push_back(R0);
-    LinParamStep R = init_reach(R0, U, u_trans, a);
-    for (int k = 0; k < steps; ++k) {
-        // the sets of step k, then the next step
+    // 2. the input set without its center, which is the constant input
+    const auto [U, u_trans] =
+        aux_input_split(*problem.initial_set, problem.input_set, B_ ? input_dim() : 1);
+    // 3. the reach set, starting with the initial set
+    ReachSet<> out = aux_initial_sets(*problem.initial_set, a);
+    // 4. the first step
+    LinParamStep R = init_reach(*problem.initial_set, U, u_trans, a);
+    // 5. the steps of 0:dt:t_final: the sets of each, then the next step
+    for (int k = 0;
+         k < static_cast<int>(std::floor(problem.t_final / a.time_step + numerics::kStepCount));
+         ++k) {
         if (k > 0) R = priv_next_step(R, a);
-        out.time_interval.push_back(R.time_interval);
-        if (R.time_point) out.time_point.push_back(*R.time_point);
+        aux_append_step(out, R);
     }
+    // 6. the reach set
     return out;
 }
 

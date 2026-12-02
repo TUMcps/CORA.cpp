@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -50,10 +50,15 @@ StlExpr StlExpr::power(double k) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(k);
 
+    // 1. the power node
     auto node = std::make_shared<StlExpr::Node>();
+    // 2. of kind pow
     node->kind = StlExprKind::pow;
+    // 3. on this expression
     node->l = node_;
+    // 4. with the exponent
     node->exponent = static_cast<int64_t>(k);
+    // 5. the power
     return StlExpr(std::shared_ptr<const StlExpr::Node>(node));
 }
 

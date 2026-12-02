@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -59,8 +59,11 @@ std::pair<Stl, std::vector<Stl>> Stl::assign_identifiers() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the formulas that are numbered
     std::vector<Stl> list;
+    // 2. the formula with numbered nodes
     Stl res = aux_number(*this, list);
+    // 3. both
     return {res, list};
 }
 

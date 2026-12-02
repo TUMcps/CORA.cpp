@@ -26,7 +26,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      01-December-2026 (Tobias Ladner)
 
 // CORA authors: Laura Luetzow
@@ -67,15 +67,18 @@ GOModel NonlinearSysDT::compute_go(int64_t steps, const Tensor &x0,
     // check inputs
     InputChecks checks;
 
-    const int64_t n = dim(), m = input_dim(), K = steps;
+    if (checks.on()) aux_check_inputs(steps, x0, dim(), input_dim(), u);
 
-    if (checks.on()) aux_check_inputs(K, x0, n, m, u);
-
-    // the inputs at every time point, then the run and its Jacobians
+    // 1. the number of inputs
+    const int64_t m = input_dim();
+    // 2. the inputs at every time point: none
     std::optional<Tensor> u_k;
+    // 3. or the given one repeated, or the given signal
     if (m > 0)
-        u_k = u->ndim() == 1 ? u->expand_dims(0).broadcast_to(Shape{K, m}) : u->slice(0, 0, K);
-    return priv_go_linearized(*this, x0, u_k, K, 0, 0);
+        u_k = u->ndim() == 1 ? u->expand_dims(0).broadcast_to(Shape{steps, m})
+                             : u->slice(0, 0, steps);
+    // 4. the run and its Jacobians
+    return priv_go_linearized(*this, x0, u_k, steps, 0, 0);
 }
 
 } // namespace cora

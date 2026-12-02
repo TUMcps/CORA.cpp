@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -47,6 +47,7 @@ StlInterval StlInterval::to_right() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(empty_);
 
+    // 1. the times after: from the upper bound on
     return {upper_, std::numeric_limits<double>::infinity(), !rc_, false};
 }
 

@@ -23,7 +23,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -106,14 +106,18 @@ Set LinearReset::evaluate(const ContSet &X, const std::optional<Zonotope> &U) co
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, X, U, B_);
 
+    // 1. a zonotope: its image
     if (X.class_id() == ClassId::zonotope)
         return aux_image(*this, static_cast<const Zonotope &>(X), U);
+    // 2. a polynomial zonotope: its image
     if (X.class_id() == ClassId::poly_zonotope)
         return aux_image(*this, static_cast<const PolyZonotope &>(X), U);
-    // a bundle maps zonotope by zonotope
+    // 3. the images of the parts of a bundle
     std::vector<Zonotope> parts;
+    // 4. map zonotope by zonotope
     for (const Zonotope &Z : static_cast<const ZonoBundle &>(X).zonotopes())
         parts.push_back(aux_image(*this, Z, U));
+    // 5. the bundle of the images
     return ZonoBundle(std::move(parts));
 }
 
@@ -122,10 +126,13 @@ Tensor LinearReset::evaluate(const Tensor &x, const std::optional<Tensor> &u) co
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, x, u, B_);
 
-    // CORA's columns inside: one column per point
+    // 1. one column per point, as CORA's columns: A x
     Tensor y = A_.matmul(x.expand_dims(-1)).squeeze(-1);
+    // 2. plus the input, B u
     if (B_ && u) y = y + B_->matmul(u->expand_dims(-1)).squeeze(-1);
+    // 3. plus the offset c
     if (c_) y = y + *c_;
+    // 4. the images
     return y;
 }
 

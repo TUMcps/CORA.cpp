@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   09-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Location, split from location.cpp
@@ -31,7 +31,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 const std::optional<Tensor> &Location::B() const {
+    // 1. no input matrix for a nonlinear flow
     static const std::optional<Tensor> none;
+    // 2. the input matrix of the flow
     return std::visit(
         [](const auto &f) -> const std::optional<Tensor> & {
             if constexpr (std::is_same_v<std::decay_t<decltype(f)>, NonlinearSys>)

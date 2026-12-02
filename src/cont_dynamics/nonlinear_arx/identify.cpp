@@ -30,7 +30,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -54,7 +54,10 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearARX::identify are wrong.
-void aux_check_inputs(int64_t order, const std::optional<double> &time_step) {
+void aux_check_inputs(int64_t order, const std::optional<double> &time_step,
+                      const alg::NonlinearIdentify &alg, const IdentifyBasis &basis) {
+    std::visit([](const auto &a) { a.validate(); }, alg);
+    basis.validate();
     if (!(order >= 1))
         CORA_FAIL(Error::wrong_value, std::string("identify: the order p must be >= 1"));
     if (!(!time_step || (*time_step > 0 && std::isfinite(*time_step))))
@@ -71,20 +74,20 @@ NonlinearARX NonlinearARX::identify(const Trajectory &trajectories,
                                     const IdentifyBasis &basis, std::optional<double> time_step) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) {
-        std::visit([](const auto &a) { a.validate(); }, alg);
-        basis.validate();
-    }
+    if (checks.on()) aux_check_inputs(order, time_step, alg, basis);
 
-    if (checks.on()) aux_check_inputs(order, time_step);
-
+    // 1. a uniform time step
     const Trajectory T = trajectories.uniform_time_step(time_step);
+    // 2. the states and inputs of the trajectories
     const PrivData data = priv_data(T, true);
+    // 3. the order, the number of outputs and of inputs
     const int64_t p = order, q = data.x.shape()[2], m = data.u ? data.u->shape()[2] : 0;
-    // the windows of outputs and inputs against the output that follows
+    // 4. the windows of outputs and inputs against the output that follows
     const ArxPoints points = priv_arx_points(data.x, data.u, p);
+    // 5. the dynamics fitted to them
     const InputDynamics f = priv_identify(alg, basis, points.windows, points.inputs, points.next,
                                           PrivModel::arx, T.time_step(), p, data);
+    // 6. the model
     return NonlinearARX(f, q, m, p, T.time_step());
 }
 

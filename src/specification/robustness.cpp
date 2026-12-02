@@ -28,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -241,6 +241,23 @@ std::vector<double> aux_values(const Specification &spec, const Tensor &points,
 }
 
 
+/// The least value over the specifications, point by point.
+std::vector<double> aux_least_values(const std::vector<Specification> &specs, const Tensor &points,
+                                     double tol) {
+    std::vector<double> val;
+    for (std::size_t k = 0; k < specs.size(); ++k) {
+        const std::vector<double> v = aux_values(specs[k], points, {}, tol);
+        if (k == 0) val = v;
+        // not an input check: the number of points follows from the windows
+        if (v.size() != val.size())
+            CORA_FAIL(Error::special_error,
+                      "robustness: the specifications are active for different points");
+        for (std::size_t i = 0; i < v.size(); ++i) val[i] = std::min(val[i], v[i]);
+    }
+    return val;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of robustness are wrong.
@@ -251,13 +268,6 @@ void aux_check_inputs(const std::vector<double> &times, const Tensor &points) {
     check_tol(std::nullopt, "robustness");
     if (!(times.size() == static_cast<std::size_t>(points.ndim() == 2 ? points.shape()[0] : 0)))
         CORA_FAIL(Error::special_error, std::string("robustness: give one time per point"));
-}
-
-/// Raises if two specifications are active for different numbers of points.
-void aux_check_points(std::size_t count, std::size_t first) {
-    if (!(count == first))
-        CORA_FAIL(Error::special_error,
-                  std::string("robustness: the specifications are active for different points"));
 }
 
 } // namespace
@@ -272,9 +282,11 @@ Tensor robustness(const Specification &spec, const Tensor &points) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs();
 
+    // 1. tolerance
     const double tol = resolve_tol(std::nullopt);
-
+    // 2. the value of each point in the window
     const std::vector<double> v = aux_values(spec, points, {}, tol);
+    // 3. the values as a tensor
     return Tensor::like(points, v, {static_cast<int64_t>(v.size())});
 }
 
@@ -284,12 +296,13 @@ double robustness(const Specification &spec, const Tensor &points,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(times, points);
 
+    // 1. tolerance
     const double tol = resolve_tol(std::nullopt);
-
-    // the least value over the points in the window
+    // 2. the least value starts at infinity
     double val = std::numeric_limits<double>::infinity();
+    // 3. the least value over the points in the window
     for (const double v : aux_values(spec, points, times, tol)) val = std::min(val, v);
-    // the least value is the robustness of the trajectory
+    // 4. the robustness of the trajectory
     return val;
 }
 
@@ -297,17 +310,11 @@ Tensor robustness(const std::vector<Specification> &specs, const Tensor &points)
     // check inputs
     InputChecks checks;
 
+    // 1. tolerance
     const double tol = resolve_tol(std::nullopt);
-
-    // the least value over the specifications, point by point
-    std::vector<double> val;
-    for (std::size_t k = 0; k < specs.size(); ++k) {
-        const std::vector<double> v = aux_values(specs[k], points, {}, tol);
-        if (k == 0) val = v;
-        if (checks.on()) aux_check_points(v.size(), val.size());
-        for (std::size_t i = 0; i < v.size(); ++i) val[i] = std::min(val[i], v[i]);
-    }
-
+    // 2. the least value over the specifications, point by point
+    const std::vector<double> val = aux_least_values(specs, points, tol);
+    // 3. the values as a tensor
     return Tensor::like(points, val, {static_cast<int64_t>(val.size())});
 }
 
@@ -317,11 +324,14 @@ double robustness(const std::vector<Specification> &specs, const Tensor &points,
     InputChecks checks;
     if (checks.on()) aux_check_inputs();
 
+    // 1. tolerance
     const double tol = resolve_tol(std::nullopt);
-
+    // 2. the least value starts at infinity
     double val = std::numeric_limits<double>::infinity();
+    // 3. the least value over the specifications and the points in their windows
     for (const Specification &spec : specs)
         for (const double v : aux_values(spec, points, times, tol)) val = std::min(val, v);
+    // 4. the robustness of the trajectory
     return val;
 }
 

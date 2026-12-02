@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -39,6 +39,18 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The reach set that starts at X0, with no error at the first time point.
+ReachSet<> aux_initial_sets(const Zonotope &X0, double time_step, int64_t n) {
+    ReachSet<> R;
+    R.time_step = time_step;
+    R.time_point.push_back(X0);
+    R.error.push_back(Zonotope(X0.center().zeros_like({n}), X0.center().zeros_like({0, n})));
+    return R;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSysDT::validate_sets are wrong.
@@ -97,6 +109,7 @@ std::pair<Zonotope, Zonotope> NonlinearSysDT::post(const Zonotope &R,
         alg.validate();
     }
 
+    // 1. the set after one linearized step
     return priv_lin_reach(*this, R, U, alg);
 }
 
@@ -106,32 +119,30 @@ ReachSet<> NonlinearSysDT::reach(const ReachProblem<> &problem,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(problem);
 
-    const Zonotope &X0 = *problem.initial_set;
     if (checks.on()) {
-        validate_sets("reach", X0, problem.input_set);
+        validate_sets("reach", *problem.initial_set, problem.input_set);
         alg.validate();
     }
-
     if (checks.on()) aux_check_late(problem);
 
-    // the times 0, dt, ..., as MATLAB's colon
+    // 1. the number of steps: the times 0, dt, ..., as MATLAB's colon
     const int steps =
         static_cast<int>(std::floor(problem.t_final / time_step_ + numerics::kStepCount));
-    const std::optional<Zonotope> U = priv_input_set(*this, X0.center(), problem.input_set);
-    const auto zero = [&](int64_t d) {
-        return Zonotope(X0.center().zeros_like({d}), X0.center().zeros_like({0, d}));
-    };
-    ReachSet<> R;
-    R.time_step = time_step_;
-    R.time_point.push_back(X0);
-    R.error.push_back(zero(dim()));
-    Zonotope X = X0;
+    // 2. the input set
+    const std::optional<Zonotope> U =
+        priv_input_set(*this, problem.initial_set->center(), problem.input_set);
+    // 3. the reach set, starting with the initial set
+    ReachSet<> R = aux_initial_sets(*problem.initial_set, time_step_, dim());
+    // 4. the current set
+    Zonotope X = *problem.initial_set;
+    // 5. one linearized step after the other
     for (int k = 0; k < steps; ++k) {
         auto [next, error] = priv_lin_reach(*this, X, U, alg);
         X = std::move(next);
         R.time_point.push_back(X);
         R.error.push_back(std::move(error));
     }
+    // 6. the reach set
     return R;
 }
 

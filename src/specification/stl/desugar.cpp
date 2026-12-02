@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -25,6 +25,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The temporal operator as until: phi R psi = ~(~phi U ~psi), F phi = true U phi,
+/// G phi = ~(true U ~phi), X[a] phi = true U[a, a] phi.
+Stl aux_desugar_temporal(const Stl &phi) {
+    switch (phi.kind()) {
+    case StlKind::until:
+        return phi.lhs().desugar().until(phi.rhs().desugar(), phi.interval());
+    case StlKind::release:
+        return phi.lhs().desugar().not_().until(phi.rhs().desugar().not_(), phi.interval()).not_();
+    case StlKind::finally:
+        return Stl(true).until(phi.lhs().desugar(), phi.interval());
+    case StlKind::globally:
+        return Stl(true).until(phi.lhs().desugar().not_(), phi.interval()).not_();
+    case StlKind::next:
+        return Stl(true).until(phi.lhs().desugar(), phi.interval());
+    default:
+        CORA_FAIL(Error::report_to_dev, "desugar: unknown formula kind");
+    }
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -32,19 +58,8 @@ Stl Stl::desugar() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the connectives by their operands, the temporal operators as until
     switch (kind()) {
-    case StlKind::until:
-        return lhs().desugar().until(rhs().desugar(), interval());
-    // phi R psi = ~(~phi U ~psi)
-    case StlKind::release:
-        return lhs().desugar().not_().until(rhs().desugar().not_(), interval()).not_();
-    // F phi = true U phi, G phi = ~(true U ~phi), X[a] phi = true U[a, a] phi
-    case StlKind::finally:
-        return Stl(true).until(lhs().desugar(), interval());
-    case StlKind::globally:
-        return Stl(true).until(lhs().desugar().not_(), interval()).not_();
-    case StlKind::next:
-        return Stl(true).until(lhs().desugar(), interval());
     case StlKind::and_:
         return lhs().desugar().and_(rhs().desugar());
     case StlKind::or_:
@@ -55,8 +70,9 @@ Stl Stl::desugar() const {
     case StlKind::false_:
     case StlKind::comparison:
         return *this;
+    default:
+        return aux_desugar_temporal(*this);
     }
-    CORA_FAIL(Error::report_to_dev, "desugar: unknown formula kind");
 }
 
 } // namespace cora

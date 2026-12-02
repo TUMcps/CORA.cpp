@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -34,10 +34,12 @@ split_logic(const std::vector<Specification> &specs) {
     // check inputs
     InputChecks checks;
 
+    // 1. the two lists
     std::vector<Specification> non_logic, logic;
-    // each specification goes to the list of its kind
+    // 2. each specification goes to the list of its kind
     for (const Specification &spec : specs)
         (spec.type() == SpecType::logic ? logic : non_logic).push_back(spec);
+    // 3. both lists
     return {non_logic, logic};
 }
 

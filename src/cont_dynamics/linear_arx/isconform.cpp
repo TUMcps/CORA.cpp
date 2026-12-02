@@ -25,7 +25,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Laura Luetzow
@@ -63,13 +63,20 @@ ConformCheck LinearARX::isconform(const Trajectory &test_suite, const ReachProbl
     InputChecks checks;
     if (checks.on()) aux_check_inputs(problem);
 
+    // 1. the test suite with the windows of outputs and inputs
     const ConformSuite s = priv_arx_conform_suite(test_suite, problem, order(), output_dim(),
                                                   input_dim(), time_step_, A_bar_, "isconform");
+    // 2. the data of the conformance problem
     const ConformData data = priv_arx_conform_data(*this, s);
+    // 3. the result
     ConformCheck c;
+    // 4. whether each point is inside the data
     c.inside = priv_conform_inside(data, tol);
+    // 5. the deviations
     c.deviations = data.deviations;
+    // 6. conform if all are inside
     c.conform = c.inside.min().item() > 0;
+    // 7. the result
     return c;
 }
 

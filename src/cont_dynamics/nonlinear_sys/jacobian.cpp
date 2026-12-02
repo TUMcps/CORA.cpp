@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   10-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of NonlinearSys, split from nonlinear_sys.cpp
@@ -41,7 +41,7 @@ Jacobians NonlinearSys::jacobian(const Tensor &x, const std::optional<Tensor> &u
     InputChecks checks;
     if (checks.on()) validate_vectors("jacobian", x, u);
 
-    // the point is one column of CORA's evaluation
+    // 1. the point is one column of CORA's evaluation
     return jacobian_columns(x.expand_dims(-1),
                             u ? std::optional<Tensor>(u->expand_dims(-1)) : std::nullopt);
 }

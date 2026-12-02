@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -51,6 +51,7 @@ Stl Stl::next(double a) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(a);
 
+    // 1. the temporal node of the formula
     return priv_temporal(StlKind::next, *this, nullptr, StlInterval(a));
 }
 

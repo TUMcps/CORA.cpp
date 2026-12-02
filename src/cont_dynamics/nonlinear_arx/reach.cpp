@@ -22,7 +22,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -51,7 +51,9 @@ Zonotope aux_block(const Zonotope &Z, int64_t a, int64_t b) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearARX::reach are wrong.
-void aux_check_inputs(const ReachProblem<> &problem, int64_t n, int64_t m) {
+void aux_check_inputs(const ReachProblem<> &problem, int64_t n, int64_t m, int64_t p,
+                      double time_step, const alg::DiscreteLinearization &alg) {
+    alg.validate();
     // the fields the system uses, and the initial window
     reject_unused("reach", problem, Uses::input);
     if (!(problem.initial_set && problem.initial_set->dim() == n))
@@ -64,10 +66,8 @@ void aux_check_inputs(const ReachProblem<> &problem, int64_t n, int64_t m) {
     if (!(!problem.disturbance_set && !problem.noise_set))
         CORA_FAIL(Error::not_supported,
                   std::string("reach: no disturbance or noise sets for nonlinearARX"));
-}
-
-/// Raises if the inputs of NonlinearARX::reach are wrong.
-void aux_check_late(int64_t K, int64_t p, const ReachProblem<> &problem, int64_t m) {
+    // the horizon holds the given outputs, the nominal input has a row per time point
+    const int64_t K = priv_steps(time_step, problem.t_final, "reach") + 1;
     if (!(K >= p))
         CORA_FAIL(Error::wrong_value,
                   std::string("reach: the horizon must hold the given outputs"));
@@ -136,19 +136,17 @@ ReachSet<> NonlinearARX::reach(const ReachProblem<> &problem,
                                const alg::DiscreteLinearization &alg) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(problem, p_ * output_dim(), m_, p_, time_step_, alg);
 
-    // 1. the sizes, and the number of time points
+    // 1. the sizes: order, outputs, inputs, window
     const int64_t p = p_, q = output_dim(), m = m_, n = p * q;
-    if (checks.on()) aux_check_inputs(problem, n, m);
-    if (checks.on()) alg.validate();
+    // 2. the number of time points
     const int64_t K = priv_steps(time_step_, problem.t_final, "reach") + 1;
-    if (checks.on()) aux_check_late(K, p, problem, m);
-
-    // 2. the state-space form [window; u(k-p..k-1)] and its initial set
+    // 3. the state-space form [window; u(k-p..k-1)]
     const NonlinearSysDT sys(aux_state_space(fun_, n, q, m), n + p * m, m, time_step_);
+    // 4. its initial set
     const Zonotope R = aux_initial_state(problem, p, m);
-
-    // 3. the given outputs, then one post per step
+    // 5. the given outputs, then one post per step
     return aux_outputs(sys, R, problem, alg, K, p, q, m);
 }
 

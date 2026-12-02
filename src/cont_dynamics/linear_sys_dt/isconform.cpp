@@ -29,7 +29,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -103,13 +103,21 @@ ConformCheck LinearSysDT::isconform(const Trajectory &test_suite, const ReachPro
     // check inputs
     InputChecks checks;
 
+    // 1. infinite horizon: its own check
     if (std::isinf(problem.t_final)) return aux_infinite_horizon(*this, test_suite, problem, tol);
+    // 2. the setup of the conformance problem
     const ConformSetup setup = priv_conform_setup(*this, test_suite, problem, "isconform");
+    // 3. its data
     const ConformData data = priv_conform_data(setup);
+    // 4. the result
     ConformCheck c;
+    // 5. whether each sample is inside
     c.inside = priv_conform_inside(data, tol);
+    // 6. the deviations
     c.deviations = data.deviations;
+    // 7. conform if all are inside
     c.conform = c.inside.min().item() > 0;
+    // 8. the result
     return c;
 }
 

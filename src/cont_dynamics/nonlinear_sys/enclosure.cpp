@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   10-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of NonlinearSys, split from nonlinear_sys.cpp
@@ -42,11 +42,14 @@ Range NonlinearSys::enclosure(const Range &x, const std::optional<Range> &u) con
     if (checks.on())
         validate_point("enclosure", x.lo, u ? std::optional<Tensor>(u->lo) : std::nullopt);
 
+    // 1. the enclosures: lower and upper bounds
     std::vector<Tensor> lo, hi;
+    // 2. the enclosure of each component
     for (const Range &r : Expr::enclose(f_, variables(x, u))) {
         lo.push_back(r.lo);
         hi.push_back(r.hi);
     }
+    // 3. the bounds of all components
     return {Tensor::concat(lo, -2), Tensor::concat(hi, -2)};
 }
 

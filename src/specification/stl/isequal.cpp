@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Stl, split from stl.cpp
@@ -37,7 +37,9 @@ namespace cora {
 
 // Same structure; and and or commute, the windows compare by their bounds (CORA's isequal).
 bool Stl::isequal(const Stl &other) const {
+    // 1. different kinds differ
     if (kind() != other.kind()) return false;
+    // 2. compare by kind
     switch (kind()) {
     case StlKind::true_:
     case StlKind::false_:
@@ -49,6 +51,7 @@ bool Stl::isequal(const Stl &other) const {
     case StlKind::or_:
         return (lhs().isequal(other.lhs()) && rhs().isequal(other.rhs())) ||
                (lhs().isequal(other.rhs()) && rhs().isequal(other.lhs()));
+    // 3. no such kind
     // the windows compare by their bounds
     case StlKind::finally:
     case StlKind::globally:

@@ -28,7 +28,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Laura Luetzow
@@ -49,7 +49,8 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearARX::conform are wrong.
-void aux_check_inputs(const ReachProblem<> &problem) {
+void aux_check_inputs(const ReachProblem<> &problem, const alg::Conform &alg) {
+    std::visit([](const auto &a) { a.validate(); }, alg);
     if (!(problem.t_final >= 0))
         CORA_FAIL(Error::wrong_value,
                   std::string("conform: t_final must be >= 0 (0: the whole suite)"));
@@ -64,14 +65,16 @@ ConformResult LinearARX::conform(const Trajectory &test_suite, const ReachProble
                                  const alg::Conform &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
+    if (checks.on()) aux_check_inputs(problem, alg);
 
-    if (checks.on()) aux_check_inputs(problem);
-
+    // 1. the test suite with the windows of outputs and inputs
     const ConformSuite s = priv_arx_conform_suite(test_suite, problem, order(), output_dim(),
                                                   input_dim(), time_step_, A_bar_, "conform");
+    // 2. the data of the conformance problem
     const ConformData data = priv_arx_conform_data(*this, s);
+    // 3. the white-noise algorithm
     const alg::ConformWhite &a = std::get<alg::ConformWhite>(alg);
+    // 4. the conformance result
     return priv_conform_result(problem, s, data, priv_conform_program(data, a));
 }
 

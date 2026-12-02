@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -49,9 +49,12 @@ bool StlInterval::contains(double t, Tol tol) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol);
 
+    // 1. tolerance
     const double tl = resolve_tol(tol);
 
+    // 2. the empty interval contains nothing
     if (empty_) return false;
+    // 3. inside or at a closed end
     return (lower_ < t && t < upper_) || (lc_ && within_tol(lower_, t, tl)) ||
            (rc_ && within_tol(upper_, t, tl));
 }
@@ -61,14 +64,20 @@ bool StlInterval::contains(const StlInterval &S, Tol tol) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol);
 
+    // 1. tolerance
     const double tl = resolve_tol(tol);
 
+    // 2. the empty interval contains only the empty one
     if (empty_) return S.empty_;
+    // 3. the empty interval is contained
     if (S.empty_) return true;
+    // 4. the upper end is included
     const bool upper_included =
         upper_ > S.upper_ || (within_tol(upper_, S.upper_, tl) && (rc_ || !S.rc_));
+    // 5. the lower end is included
     const bool lower_included =
         lower_ < S.lower_ || (within_tol(lower_, S.lower_, tl) && (lc_ || !S.lc_));
+    // 6. both ends are included
     return lower_included && upper_included;
 }
 

@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -35,24 +35,47 @@
 #include <cmath>
 #include <cstdio>
 #include <sstream>
+#include <tuple>
 
 namespace cora {
+
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The comparison with its sides arranged as CORALean's STL.Tree.compare does: a number stays on
+/// the right, one on the left swaps the sides, two expressions become e1 - e2 op 0.
+std::tuple<StlCmp, StlExpr, StlExpr> aux_arrange(StlCmp op, const StlExpr &e1, const StlExpr &e2) {
+    if (e2.kind() == StlExprKind::number) return {op, e1, e2};
+    if (e1.kind() == StlExprKind::number) return {stl_cmp_dual(op), e2, e1};
+    return {op, e1.minus(e2), StlExpr(0.0)};
+}
+
+} // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 StlExpr::StlExpr(double c) {
+    // 1. the node
     auto node = std::make_shared<Node>();
+    // 2. its value
     node->value = c;
+    // 3. the node is the expression
     node_ = node;
 }
 
 // A variable node: the name and the 0-based index of its state component.
 StlExpr StlExpr::variable(const std::string &name, int64_t index) {
+    // 1. the node
     auto node = std::make_shared<Node>();
+    // 2. of kind variable
     node->kind = StlExprKind::variable;
+    // 3. its name
     node->name = name;
+    // 4. its state index
     node->index = index;
+    // 5. the variable
     return StlExpr(std::shared_ptr<const Node>(node));
 }
 
@@ -60,21 +83,17 @@ Stl::Stl(bool value) { node_ = StlAccess::make(value ? StlKind::true_ : StlKind:
 
 // The comparison node; the sides are arranged as CORALean's STL.Tree.compare does.
 Stl Stl::compare(StlCmp op, const StlExpr &e1, const StlExpr &e2) {
+    // 1. the node of a comparison
     auto node = StlAccess::make(StlKind::comparison);
-    const bool n1 = e1.kind() == StlExprKind::number, n2 = e2.kind() == StlExprKind::number;
-    if (n2) {
-        node->op = op; // a number on the right stays there
-        node->e1 = e1;
-        node->e2 = e2;
-    } else if (n1) {
-        node->op = stl_cmp_dual(op); // a number on the left swaps the sides
-        node->e1 = e2;
-        node->e2 = e1;
-    } else {
-        node->op = op; // two expressions: e1 - e2 op 0
-        node->e1 = e1.minus(e2);
-        node->e2 = StlExpr(0.0);
-    }
+    // 2. the sides arranged
+    const auto [cmp, l, r] = aux_arrange(op, e1, e2);
+    // 3. operator
+    node->op = cmp;
+    // 4. left side
+    node->e1 = l;
+    // 5. right side
+    node->e2 = r;
+    // 6. the comparison
     return Stl(std::shared_ptr<const Node>(node));
 }
 

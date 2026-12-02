@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   10-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of NonlinearSys, split from nonlinear_sys.cpp
@@ -62,13 +62,16 @@ Tensor NonlinearSys::dynamics(const Tensor &x, const std::optional<Tensor> &u) c
     InputChecks checks;
     if (checks.on()) aux_check_inputs(x, n_, m_, u);
 
-    // a vector is one column, the rows of a matrix its columns
+    // 1. whether x is one point
     const bool vector = x.shape().size() == 1;
+    // 2. the columns of a point or a batch
     const auto columns = [](const Tensor &t) {
         return t.shape().size() == 1 ? t.expand_dims(-1) : t.matrix_transpose();
     };
+    // 3. the dynamics on the columns
     const Tensor f =
         dynamics_columns(columns(x), u ? std::optional<Tensor>(columns(*u)) : std::nullopt);
+    // 4. the values in the shape of x
     return vector ? f.squeeze(-1) : f.matrix_transpose();
 }
 

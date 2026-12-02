@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Florian Lercher
@@ -96,12 +96,17 @@ StlTimes Stl::get_times() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the times found
     Collected out;
+    // 2. walk the formula, collecting times and windows
     aux_walk(*this, Time{true, 0.0, StlInterval()}, out);
-    // both lists get the length of the longer one
+    // 3. the length of the longer list
     const std::size_t n = std::max(out.points.size(), out.windows.size());
+    // 4. pad the points to it
     out.points.resize(n);
+    // 5. pad the windows to it
     out.windows.resize(n);
+    // 6. windows and points of the formula
     return {out.windows, out.points};
 }
 

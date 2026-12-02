@@ -27,7 +27,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Laura Luetzow
@@ -121,18 +121,23 @@ GOModel LinearARX::compute_go(int64_t steps, const std::optional<Tensor> &y0,
     // check inputs
     InputChecks checks;
 
+    if (checks.on()) aux_check_inputs(steps, order());
+
     // 1. the sizes: order, outputs, inputs, time points
     const int64_t p = order(), q = output_dim(), m = input_dim(), K = steps;
-    if (checks.on()) aux_check_inputs(K, p);
 
-    // 2. the coefficients of the outputs, and the window of the last p outputs
+    // 2. the coefficients of the outputs
     GOModel G = aux_output_coefficients(A_bar_, B_bar_, K, p, q, m);
+    // 3. and of the window of the last p outputs
     aux_window(G, A_bar_, K, p, q, m);
 
-    // 3. the nominal trajectory of the initial output, if given
+    // 4. without an initial output, no nominal trajectory
     if (!y0) return G;
+    // 5. the nominal trajectory of the initial output
     const Trajectory run = simulate(*y0, double(K - 1) * time_step_, u);
+    // 6. its outputs
     G.y = run.y()->squeeze(1);
+    // 7. the model
     return G;
 }
 
