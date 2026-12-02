@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -39,6 +39,27 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The image by a number: the whole space, or the origin for 0.
+Set aux_scalar_image(const Fullspace &S, const Tensor &M) {
+    if (!within_tol(M.item(), 0.0, machine_eps(M.dtype()))) return S;
+    const Tensor origin = M.zeros_like({S.dim()});
+    return Interval(origin, origin);
+}
+
+/// The image by a matrix: rows that are entirely zero stay at 0, all others are unbounded.
+Set aux_matrix_image(const Fullspace &S, const Tensor &M) {
+    const int64_t m = M.size(-2);
+    const Tensor zero_row = M.abs().max(-1, true).equal(M.zeros_like({m, 1}));
+    if (zero_row.max().item() == 0) return m == S.dim() ? Set(S) : Set(Fullspace(m));
+    const double kInf = std::numeric_limits<double>::infinity();
+    const Tensor zero = M.zeros_like({m}), zero_rows = zero_row.squeeze(-1);
+    return Interval(Tensor::where(zero_rows, zero, zero.full_like({m}, -kInf)),
+                    Tensor::where(zero_rows, zero, zero.full_like({m}, kInf)));
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Fullspace::linear_map are wrong.
@@ -61,29 +82,21 @@ Set Fullspace::linear_map(const Tensor &M) const {
     // check inputs
     InputChecks checks;
 
+    if (checks.on()) aux_check_inputs(M, M.numel() == 1, n_);
+
+    // 1. a number or a matrix
     const bool scalar = M.numel() == 1;
-
-    if (checks.on()) aux_check_inputs(M, scalar, n_);
-
-    if (scalar) {
-        if (!within_tol(M.item(), 0.0, machine_eps(M.dtype()))) return *this;
-        const Tensor origin = M.zeros_like({n_});
-        return Interval(origin, origin);
-    }
-    // rows that are entirely zero stay at 0, all others are unbounded
-    const int64_t m = M.size(-2);
-    const Tensor zero_row = M.abs().max(-1, true).equal(M.zeros_like({m, 1}));
-    if (zero_row.max().item() == 0) return m == n_ ? Set(*this) : Set(Fullspace(m));
-    const double kInf = std::numeric_limits<double>::infinity();
-    const Tensor zero = M.zeros_like({m}), zero_rows = zero_row.squeeze(-1);
-    return Interval(Tensor::where(zero_rows, zero, zero.full_like({m}, -kInf)),
-                    Tensor::where(zero_rows, zero, zero.full_like({m}, kInf)));
+    // 2. a number keeps the space or maps it to 0
+    if (scalar) return aux_scalar_image(*this, M);
+    // 3. a matrix
+    return aux_matrix_image(*this, M);
 }
 
 Set Fullspace::linear_map(const Interval &) const {
     // check inputs
     InputChecks checks;
 
+    // 1. not supported
     CORA_FAIL(Error::noops, "linear_map: the product of an interval matrix and the whole space "
                             "is not implemented (CORA: CORA:noops)");
 }

@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -56,9 +56,10 @@ Set ContSet::times(const Tensor &factor) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, factor);
 
-    // what the generic entry owns is checked: the class checks the rest
+    // 1. what the generic entry owns is checked: the class checks the rest
     checks.hand_over();
 
+    // 2. the class operation
     return times_impl(factor);
 }
 
@@ -66,12 +67,15 @@ Set ContSet::times(double factor) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the class checks the rest
     checks.hand_over();
 
+    // 2. the class operation
     return times_impl(center_impl().full_like({1}, factor));
 }
 
 Set ContSet::times_impl(const Tensor &factor) const {
+    // 1. the class operation
     return linear_map_impl(factor.ones_like({dim_impl()}).multiply(factor).expand_dims(-1).diag());
 }
 

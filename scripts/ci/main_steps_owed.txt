@@ -111,7 +111,6 @@ src/cont_dynamics/nonlin_das_sys/reach.cpp::NonlinDASys::reach 13
 src/cont_dynamics/nonlinear_sys/linearize.cpp::NonlinearSys::linearize_impl 13
 src/cont_set/con_poly_zono/compact.cpp::ConPolyZono::compact 13
 src/cont_set/ellipsoid/mink_diff.cpp::Ellipsoid::mink_diff 13
-src/cont_set/fullspace/linear_map.cpp::Fullspace::linear_map 13
 src/cont_set/interval/display.cpp::Interval::display_impl 13
 src/cont_set/interval/generate_random_matrix.cpp::Interval::generate_random_matrix 13
 src/cont_set/taylm/from_zonotope.cpp::Taylm::from_zonotope 13

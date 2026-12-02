@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -34,10 +34,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Fullspace::support_function_impl(const Tensor &d) const {
-    // max d'x over R^n is Inf unless d = 0; the largest |d_i| tells which
+    // 1. max d'x over R^n is Inf unless d = 0; the largest |d_i| tells which
     const Tensor largest = d.abs().max(-1);
 
+    // 2. infinity
     const double kInf = std::numeric_limits<double>::infinity();
+    // 3. the support function
     return Tensor::where(largest.equal(largest.zeros_like()), largest,
                          largest.full_like(largest.shape(), kInf));
 }

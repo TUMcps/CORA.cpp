@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -58,12 +58,15 @@ std::vector<Set> ContSet::decompose(const std::vector<std::array<int64_t, 2>> &b
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, blocks);
 
+    // 1. the parts
     std::vector<Set> parts;
+    // 2. one per block
     for (const std::array<int64_t, 2> &block : blocks) {
         std::vector<int64_t> dims;
         for (int64_t d = block[0]; d <= block[1]; ++d) dims.push_back(d);
         parts.push_back(project(dims));
     }
+    // 3. all parts
     return parts;
 }
 

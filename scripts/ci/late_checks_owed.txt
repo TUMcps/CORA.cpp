@@ -52,15 +52,11 @@ src/cont_dynamics/trajectory/uniform_time_step.cpp 1
 src/cont_set/con_poly_zono/exact_plus.cpp 1
 src/cont_set/con_poly_zono/get_subset.cpp 1
 src/cont_set/con_poly_zono/lift.cpp 1
-src/cont_set/cont_set/lift.cpp 1
-src/cont_set/cont_set/project_on_hyperplane.cpp 1
 src/cont_set/ellipsoid/cart_prod.cpp 2
 src/cont_set/ellipsoid/ellipsoid.cpp 2
 src/cont_set/ellipsoid/is_intersecting.cpp 1
 src/cont_set/ellipsoid/plus.cpp 2
 src/cont_set/ellipsoid/unite.cpp 1
-src/cont_set/empty_set/linear_map.cpp 1
-src/cont_set/fullspace/linear_map.cpp 1
 src/cont_set/interval/boundary_point.cpp 1
 src/cont_set/interval/cart_prod.cpp 1
 src/cont_set/interval/diag.cpp 1

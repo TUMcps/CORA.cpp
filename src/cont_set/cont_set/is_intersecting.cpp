@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   03-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -47,8 +47,10 @@ bool is_intersecting(const ContSet &S1, const ContSet &S2, Tol tol) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(S1, S2, tol);
 
+    // 1. the class checks the rest
     checks.hand_over();
 
+    // 2. dispatch to the classes of the sets
     return detail::is_intersecting_impl(S1, S2, tol);
 }
 

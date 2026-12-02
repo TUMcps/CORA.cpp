@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -34,6 +34,7 @@ EmptySet EmptySet::lift(int64_t N, const std::vector<int64_t> &dims) const {
     InputChecks checks;
     if (checks.on()) detail::check_lift(dim(), N, dims);
 
+    // 1. the empty set of N dimensions
     return EmptySet(N);
 }
 

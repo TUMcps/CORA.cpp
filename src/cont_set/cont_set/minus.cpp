@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -62,8 +62,10 @@ Set ContSet::minus(const Tensor &p) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, p);
 
+    // 1. the class checks the rest
     checks.hand_over();
 
+    // 2. the class operation
     return translate_impl(-p);
 }
 
@@ -72,9 +74,10 @@ Set ContSet::minus(const Tensor &p, const ContSet &S) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(p, S);
 
-    // -S + p: the matrix -I maps, the vector translates
+    // 1. -S + p: the matrix -I maps, the vector translates
     checks.hand_over();
 
+    // 2. the set plus the vector
     return S.linear_map_impl(-p.eye_like(S.dim()))->translate_impl(p);
 }
 

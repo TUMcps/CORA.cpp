@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -48,10 +48,13 @@ bool Fullspace::isequal(const ContSet &S, Tol tol) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol);
 
+    // 1. dimension
     if (S.dim() != n_) return false;
+    // 2. itself
     if (S.class_id() == ClassId::fullspace) return true;
+    // 3. only the unbounded box
     if (S.class_id() != ClassId::interval) return false;
-    // infinite bounds must agree exactly, so only the box (-Inf, Inf)^n matches
+    // 4. infinite bounds must agree exactly, so only the box (-Inf, Inf)^n matches
     return static_cast<const Interval &>(S).isequal(Interval::unbounded(n_), 0.0).all();
 }
 

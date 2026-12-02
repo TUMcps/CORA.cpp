@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Victor Gassmann
@@ -36,8 +36,10 @@ std::string ContSet::display() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the class checks the rest
     checks.hand_over();
 
+    // 2. the class operation
     return display_impl();
 }
 

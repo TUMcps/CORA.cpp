@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   04-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -41,6 +41,14 @@ namespace cora {
 namespace {
 // Checks ------------------------------------------------------------------------------------------
 
+/// The positions of the states: the given ones, or in order.
+std::vector<int64_t> aux_positions(int64_t n, const std::optional<std::vector<int64_t>> &proj) {
+    if (proj) return *proj;
+    std::vector<int64_t> positions(static_cast<std::size_t>(n));
+    std::iota(positions.begin(), positions.end(), int64_t{0});
+    return positions;
+}
+
 /// Raises if the inputs of ContSet::lift are wrong.
 void aux_check_inputs(const ContSet &self, int64_t N, const std::vector<int64_t> &positions) {
     detail::check_project_high_dim(self.dim(), N, positions, "lift");
@@ -55,21 +63,26 @@ namespace detail {
 
 
 LiftPlan lift_plan(int64_t n, int64_t N, const std::vector<int64_t> &dims) {
+    // 1. the plan
     LiftPlan plan;
+    // 2. the dimensions are checked
     check_project_high_dim(n, N, dims, "lift");
+    // 3. the number of dimensions
     if (int64_t(dims.size()) != N)
         CORA_FAIL(Error::not_defined,
                   std::string("lift: the new dimensions cannot be unbounded, as the "
                               "set is always bounded; dims must be a permutation of "
                               "all N states"));
-    // the state at position j of the result is the state i with dims[i] = j
+    // 4. the state at position j of the result is the state i with dims[i] = j
     plan.source.assign(std::size_t(N), -1);
+    // 5. the position of each state
     for (int64_t i = 0; i < N; ++i) {
         if (plan.source[dims[i]] >= 0)
             CORA_FAIL(Error::wrong_value,
                       "lift: the position " + std::to_string(dims[i]) + " is used twice");
         plan.source[dims[i]] = i;
     }
+    // 6. the plan
     return plan;
 }
 
@@ -79,17 +92,14 @@ LiftPlan lift_plan(int64_t n, int64_t N, const std::vector<int64_t> &dims) {
 Set ContSet::lift(int64_t N, const std::optional<std::vector<int64_t>> &proj) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, N, aux_positions(dim(), proj));
 
-    std::vector<int64_t> positions(dim());
-    if (proj)
-        positions = *proj;
-    else
-        std::iota(positions.begin(), positions.end(), int64_t{0});
-
-    if (checks.on()) aux_check_inputs(*this, N, positions);
-
+    // 1. the positions of the states
+    const std::vector<int64_t> positions = aux_positions(dim(), proj);
+    // 2. the class checks the rest
     checks.hand_over();
 
+    // 3. the class operation
     return lift_impl(N, positions);
 }
 

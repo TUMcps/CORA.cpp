@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -33,6 +33,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS Tensor EmptySet::norm_impl(Tensor::Norm, const std::string &) const {
+    // 1. minus infinity
     return Tensor::zeros(Shape{}).full_like(Shape{}, -std::numeric_limits<double>::infinity());
 }
 

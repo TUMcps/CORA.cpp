@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -57,6 +57,7 @@ bool Fullspace::contains(const ContSet &S, Tol tol) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol, S, n_);
 
+    // 1. contains everything
     return true;
 }
 

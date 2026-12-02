@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -50,9 +50,10 @@ bool EmptySet::isequal(const ContSet &S, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol_arg, S);
 
-    // checks tol only
+    // 1. checks tol only
     resolve_tol(tol_arg, S.center().dtype());
 
+    // 2. equal if empty too
     return S.dim() == n_ && priv_is_empty_set(S);
 }
 

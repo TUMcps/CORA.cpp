@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -33,6 +33,7 @@ namespace detail {
 
 
 bool contains_impl(const ContSet &S1, const ContSet &S2, Tol tol) {
+    // 1. dispatch to the classes of the sets
     return lookup(BinaryOp::contains, S1, S2, tol);
 }
 

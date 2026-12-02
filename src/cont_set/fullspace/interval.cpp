@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Tobias Ladner
@@ -29,7 +29,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Fullspace::interval_impl() const {
+    // 1. R^0 has no box
     if (n_ == 0) CORA_FAIL(Error::out_of_domain, "interval: the dimension must be positive in R^0");
+    // 2. the unbounded box
     return Interval::unbounded(n_);
 }
 

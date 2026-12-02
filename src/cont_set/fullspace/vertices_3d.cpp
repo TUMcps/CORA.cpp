@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   04-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -29,6 +29,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<std::vector<Point3>> Fullspace::vertices_3d_impl() const {
+    // 1. via the box
     return interval_impl().vertices_3d();
 }
 

@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -49,8 +49,8 @@ void aux_check_inputs(const ContSet &self, const Tensor &c, const Tensor &d) {
                       shape_text(d.shape()));
 }
 
-/// Raises if the inputs of ContSet::project_on_hyperplane are wrong.
-void aux_check_late(const Tensor &length) {
+/// Fails if the normal is zero: there is no hyperplane.
+void aux_require_normal(const Tensor &length) {
     if (!(length.min().item() > 0))
         CORA_FAIL(
             Error::wrong_value,
@@ -67,17 +67,21 @@ Set ContSet::project_on_hyperplane(const Tensor &c, const Tensor &d) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, c, d);
 
-    // the normal as a column, the offset as (..., 1, 1): the products below are CORA's
+    // 1. the normal as a column, the offset as (..., 1, 1): the products below are CORA's
     const Tensor column = c.expand_dims(-1), at = d.reshape({1, 1});
+    // 2. length of the normal
     const Tensor length = column.vector_norm(Tensor::Norm::two, -2, true);
+    // 3. the normal must not be zero
+    aux_require_normal(length);
 
-    if (checks.on()) aux_check_late(length);
-
-    // the constraint with a unit normal, as normalizeConstraints
+    // 4. the constraint with a unit normal, as normalizeConstraints
     const Tensor unit = column.divide(length), offset = at.divide(length);
+    // 5. the projection matrix
     const Tensor A = unit.eye_like(dim()) - unit.matmul(unit.matrix_transpose());
+    // 6. the class checks the rest
     checks.hand_over();
 
+    // 7. the class operation
     return linear_map_impl(A)->translate_impl(unit.multiply(offset).squeeze(-1));
 }
 

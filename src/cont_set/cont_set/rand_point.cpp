@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -51,8 +51,10 @@ Tensor ContSet::rand_point(int64_t N, Rng &rng) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(N);
 
+    // 1. the class checks the rest
     checks.hand_over();
 
+    // 2. the class operation
     return rand_point_impl(N, rng);
 }
 
