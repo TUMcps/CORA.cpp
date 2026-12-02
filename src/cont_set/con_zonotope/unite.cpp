@@ -43,7 +43,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -83,6 +83,11 @@ void aux_check_inputs(const ConZonotope &cz, const std::vector<ConZonotope> &oth
     if (cz.c().ndim() != 1)
         CORA_FAIL(Error::not_supported, std::string("unite: it supports single sets, not a batch"));
     for (const ConZonotope &S : others) priv_check_pair("unite", cz, S, true);
+}
+
+/// The point p (n) as a set without generators.
+ConZonotope aux_point(const Tensor &p) {
+    return {p, zeros_block(p.expand_dims(-1), 0, p.size(-1))};
 }
 
 
@@ -135,6 +140,7 @@ ConZonotope ConZonotope::unite(const std::vector<ConZonotope> &others, const std
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, others, method, order);
 
+    // 1. the union
     return aux_unite(*this, others);
 }
 
@@ -144,6 +150,7 @@ ConZonotope ConZonotope::unite(const ConZonotope &S, const std::string &method,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, {S}, method, order);
 
+    // 1. the union
     return aux_unite(*this, {S});
 }
 
@@ -154,6 +161,7 @@ ConZonotope ConZonotope::unite(const Zonotope &Z, const std::string &method,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, {ConZonotope(Z)}, method, order);
 
+    // 1. the union
     return aux_unite(*this, {ConZonotope(Z)});
 }
 
@@ -164,6 +172,7 @@ ConZonotope ConZonotope::unite(const Interval &I, const std::string &method,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, {ConZonotope(I)}, method, order);
 
+    // 1. the union
     return aux_unite(*this, {ConZonotope(I)});
 }
 
@@ -172,11 +181,11 @@ ConZonotope ConZonotope::unite(const Tensor &p, const std::string &method,
                                std::optional<int> order) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, {aux_point(p)}, method, order);
 
-    const ConZonotope S(p, zeros_block(p.expand_dims(-1), 0, p.size(-1)));
-
-    if (checks.on()) aux_check_inputs(*this, {S}, method, order);
-
+    // 1. the point as a set
+    const ConZonotope S = aux_point(p);
+    // 2. the union
     return aux_unite(*this, {S});
 }
 

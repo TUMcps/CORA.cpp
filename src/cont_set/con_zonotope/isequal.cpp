@@ -28,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -135,8 +135,10 @@ bool ConZonotope::isequal(const ConZonotope &S, Tol tol) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol, c_, S);
 
+    // 1. tolerance
     const double tol_value = resolve_tol(tol, c_.dtype());
 
+    // 2. compare
     return aux_isequal(*this, S, tol_value);
 }
 
@@ -145,9 +147,10 @@ bool ConZonotope::isequal(const Zonotope &Z, Tol tol) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol, c_, Z);
 
+    // 1. tolerance
     const double tol_value = resolve_tol(tol, c_.dtype());
 
-    // a zonotope equals a set that has no constraints and is that zonotope
+    // 2. a zonotope equals a set that has no constraints and is that zonotope
     return Z.dim() == dim() && !priv_is_empty(priv_host_con_zonotope(*this)) && A().numel() == 0 &&
            Zonotope(c_, G_).isequal(Z, tol_value);
 }
@@ -156,8 +159,9 @@ bool ConZonotope::isequal(const Interval &I, Tol tol) const {
     // check inputs
     InputChecks checks;
 
-    // an empty box is equal to an empty set only
+    // 1. an empty box is equal to an empty set only
     if (I.is_empty()) return priv_is_empty(priv_host_con_zonotope(*this));
+    // 2. as a zonotope
     return isequal(I.zonotope(), tol);
 }
 

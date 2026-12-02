@@ -34,7 +34,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   21-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -207,6 +207,47 @@ std::vector<int64_t> aux_batch(const Tensor &t, std::size_t rank) {
     return std::vector<int64_t>(t.shape().begin(), t.shape().end() - std::ptrdiff_t(rank));
 }
 
+/// The number of sets of a batch with the leading axes `lead`.
+int64_t aux_batch_size(const std::vector<int64_t> &lead) {
+    int64_t B = 1;
+    for (const int64_t d : lead) B *= d;
+    return B;
+}
+
+/// The bounds of a batch without constraints: the zonotope's box and the unit box.
+Bounds aux_unconstrained(const Tensor &c, const Tensor &G, const Tensor &dr) {
+    const int64_t B = c.shape()[0], m = G.shape()[2];
+    const Tensor radius = dr + G.abs_sum();
+    return {c - radius, c + radius, c.full_like({B, m, 1}, -1.0), c.full_like({B, m, 1}, 1.0)};
+}
+
+/// The bounds of a batch with constraints A y <= b (A (B, p, q), b (B, p, 1)): the union of the
+/// constraint rows, where a member without a point gets NaN bounds.
+Bounds aux_constrained(const Tensor &c, const Tensor &G, const Tensor &dr, const Tensor &A,
+                       const Tensor &b, int num_union_const,
+                       const ConZonotope::BoundsOptions &options) {
+    const int64_t n = c.shape()[1], m = G.shape()[2], q = A.shape()[2];
+    const Tensor padded = Tensor::concat({G, zeros_block(G, n, q - m)}, -1);
+    const Bounds r = aux_union(c, padded, dr, A, b, num_union_const, options);
+    // a member without a point: the factor bounds cross, or the box is not a number
+    const Tensor crossed = r.bl.greater(r.bu).any(-2, true);
+    const Tensor missing = r.l.isnan().maximum(r.u.isnan()).any(-2, true).maximum(crossed);
+    const Tensor nan = r.l.full_like(r.l.shape(), kNaN);
+    return {Tensor::where(missing, nan, r.l), Tensor::where(missing, nan, r.u),
+            Tensor::where(missing, r.bl.zeros_like(), r.bl),
+            Tensor::where(missing, r.bu.zeros_like(), r.bu)};
+}
+
+/// The bounds back in the batch shape of the sets, as vectors.
+Bounds aux_unbatched(const Bounds &r, const std::vector<int64_t> &lead) {
+    const auto back = [&](const Tensor &t) {
+        Shape shape = lead;
+        shape.push_back(t.shape()[1]);
+        return t.reshape(shape);
+    };
+    return {back(r.l), back(r.u), back(r.bl), back(r.bu)};
+}
+
 /// The input checks: the shapes of the parts fit each other, and the options are known.
 void aux_check_inputs(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b,
                       const std::optional<Tensor> &dr_arg, int num_union_const,
@@ -276,46 +317,29 @@ ConZonotope::approximate_bounds(const Tensor &c, const Tensor &G, const Tensor &
                                 const std::optional<BoundsOptions> &options_arg) {
     // check inputs
     InputChecks checks;
+    if (checks.on())
+        aux_check_inputs(c, G, A, b, dr_arg, num_union_const,
+                         options_arg.value_or(BoundsOptions{}));
 
+    // 1. the method and its options
     const BoundsOptions options = options_arg.value_or(BoundsOptions{});
-
-    if (checks.on()) aux_check_inputs(c, G, A, b, dr_arg, num_union_const, options);
-
-    // the batch as one axis
+    // 2. the leading axes of the batch
     const std::vector<int64_t> lead = aux_batch(c, 1);
-    int64_t B = 1;
-    for (const int64_t d : lead) B *= d;
-    const int64_t p = A.shape()[A.ndim() - 2];
-    const int64_t n = c.shape().back(), m = G.shape()[G.ndim() - 2], q = A.shape().back();
-    const auto shaped = [&](const Tensor &t, int64_t rows, int64_t cols) {
-        return t.reshape({B, rows, cols});
-    };
-    // the algorithm runs on CORA's columns: c (B, n, 1), G (B, n, m)
-    const Tensor c3 = shaped(c, n, 1), G3 = shaped(G, m, n).matrix_transpose();
-    const Tensor dr3 = dr_arg ? shaped(*dr_arg, n, 1) : c3.zeros_like();
-    Bounds r;
-    if (p == 0) {
-        // no constraint: the zonotope's box and the unit box
-        const Tensor radius = dr3 + G3.abs_sum();
-        r = {c3 - radius, c3 + radius, c3.full_like({B, m, 1}, -1.0), c3.full_like({B, m, 1}, 1.0)};
-    } else {
-        const Tensor padded = Tensor::concat({G3, zeros_block(G3, n, q - m)}, -1);
-        r = aux_union(c3, padded, dr3, shaped(A, p, q), shaped(b, p, 1), num_union_const, options);
-        // a member without a point: the factor bounds cross, or the box is not a number
-        const Tensor crossed = r.bl.greater(r.bu).any(-2, true);
-        const Tensor missing = r.l.isnan().maximum(r.u.isnan()).any(-2, true).maximum(crossed);
-        const Tensor nan = r.l.full_like(r.l.shape(), kNaN);
-        r = {Tensor::where(missing, nan, r.l), Tensor::where(missing, nan, r.u),
-             Tensor::where(missing, r.bl.zeros_like(), r.bl),
-             Tensor::where(missing, r.bu.zeros_like(), r.bu)};
-    }
-    // back to the batch shape of the sets, as vectors
-    const auto back = [&](const Tensor &t) {
-        Shape shape = lead;
-        shape.push_back(t.shape()[1]);
-        return t.reshape(shape);
-    };
-    return {back(r.l), back(r.u), back(r.bl), back(r.bu)};
+    // 3. the batch size and the dimensions
+    const int64_t B = aux_batch_size(lead), n = c.shape().back(), m = G.shape()[G.ndim() - 2],
+                  p = A.shape()[A.ndim() - 2], q = A.shape().back();
+    // 4. the batch as one axis, on CORA's columns: c (B, n, 1)
+    const Tensor c3 = c.reshape({B, n, 1});
+    // 5. the generators as columns (B, n, m)
+    const Tensor G3 = G.reshape({B, m, n}).matrix_transpose();
+    // 6. the radius of the disturbance
+    const Tensor dr3 = dr_arg ? dr_arg->reshape({B, n, 1}) : c3.zeros_like();
+    // 7. the bounds, with or without constraints
+    const Bounds r = p == 0 ? aux_unconstrained(c3, G3, dr3)
+                            : aux_constrained(c3, G3, dr3, A.reshape({B, p, q}),
+                                              b.reshape({B, p, 1}), num_union_const, options);
+    // 8. back to the batch shape of the sets
+    return aux_unbatched(r, lead);
 }
 
 } // namespace cora

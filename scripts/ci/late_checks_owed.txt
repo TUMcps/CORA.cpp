@@ -52,17 +52,6 @@ src/cont_dynamics/trajectory/uniform_time_step.cpp 1
 src/cont_set/con_poly_zono/exact_plus.cpp 1
 src/cont_set/con_poly_zono/get_subset.cpp 1
 src/cont_set/con_poly_zono/lift.cpp 1
-src/cont_set/con_zonotope/approximate_bounds.cpp 1
-src/cont_set/con_zonotope/cart_prod.cpp 4
-src/cont_set/con_zonotope/compact.cpp 1
-src/cont_set/con_zonotope/contains.cpp 1
-src/cont_set/con_zonotope/enclose.cpp 2
-src/cont_set/con_zonotope/intersect.cpp 2
-src/cont_set/con_zonotope/interval_cert.cpp 1
-src/cont_set/con_zonotope/is_intersecting.cpp 2
-src/cont_set/con_zonotope/rescale.cpp 1
-src/cont_set/con_zonotope/unite.cpp 1
-src/cont_set/con_zonotope/zonotope.cpp 1
 src/cont_set/cont_set/lift.cpp 1
 src/cont_set/cont_set/project_on_hyperplane.cpp 1
 src/cont_set/ellipsoid/cart_prod.cpp 2

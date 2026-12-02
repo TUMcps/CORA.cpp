@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Severin Prenitzer, Adrian Kulmburg
@@ -91,21 +91,26 @@ Tensor ConZonotope::rand_point(int64_t N, Rng &rng, const std::string &type) con
     InputChecks checks;
     if (checks.on()) priv_check_rand_point(N, type);
 
+    // 1. the points
     return rand_point_impl(N, rng, type);
 }
 
 Tensor ConZonotope::rand_point_impl(int64_t N, Rng &rng) const {
+    // 1. standard points
     return rand_point_impl(N, rng, "standard");
 }
 
 // an unknown type was refused by priv_check_rand_point (CORA_FAIL) in the entry
 Tensor ConZonotope::rand_point_impl(int64_t N, Rng &rng, const std::string &type) const {
+    // 1. no constraint: the zonotope
     if (A().shape()[A().ndim() - 2] == 0) return Zonotope(c_, G_).rand_point(N, rng, type);
-    // the sampling runs on CORA's columns (n, N); the points are their rows
+    // 2. the sampling runs on CORA's columns (n, N); the points are their rows
     if (type == "extreme") return aux_extreme(*this, N, rng).matrix_transpose();
-    // the candidates are points of the set, and so are their convex combinations
+    // 3. the candidates are points of the set, and so are their convex combinations
     const Tensor V = priv_vertex_candidates(*this);
+    // 4. nothing to mix
     if (V.shape().back() == 0) return V.matrix_transpose();
+    // 5. mixed points
     return aux_mixed(V, N, rng).matrix_transpose();
 }
 

@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of ConZonotope, split from con_zonotope.cpp
@@ -55,6 +55,7 @@ Polytope ConZonotope::factor_polytope_of(const Tensor &c, const Tensor &G, Tenso
     InputChecks checks;
     if (checks.on()) aux_check_inputs(c, G, A, b);
 
+    // 1. the equalities
     return Polytope::equalities(std::move(A), std::move(b));
 }
 

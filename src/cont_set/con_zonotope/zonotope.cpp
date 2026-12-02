@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -108,9 +108,9 @@ void aux_check_inputs(const std::string &method, const Tensor &c) {
                   std::string("zonotope: it supports a single set, not a batch"));
 }
 
-/// Raises if the inputs of ConZonotope::zonotope are wrong.
-void aux_check_late(const ConZonotope &self) {
-    if (!(!priv_is_empty(priv_host_con_zonotope(self))))
+/// Fails if the set is empty: CORA.cpp has no empty zonotope.
+void aux_require_points(const ConZonotope &self) {
+    if (priv_is_empty(priv_host_con_zonotope(self)))
         CORA_FAIL(Error::empty_set,
                   std::string("zonotope: the set is empty and CORA.cpp has no empty zonotope"));
 }
@@ -125,12 +125,15 @@ Zonotope ConZonotope::zonotope(const std::string &method) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(method, c_);
 
+    // 1. no constraint: the zonotope as it is
     if (A().shape()[A().ndim() - 2] == 0) return Zonotope(c_, G_);
-
-    if (checks.on()) aux_check_late(*this);
-
+    // 2. a set without points has no zonotope
+    aux_require_points(*this);
+    // 3. the null space of the constraints
     if (method == "nullSpace") return aux_null_space(*this);
+    // 4. else the reduced set
     const ConZonotope reduced = reduce(int(G_.size(-2) / dim()) + 1);
+    // 5. its zonotope
     return Zonotope(reduced.c(), reduced.generators());
 }
 

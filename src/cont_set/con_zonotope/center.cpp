@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Adrian Kulmburg
@@ -77,11 +77,13 @@ Tensor aux_center_full(const ConZonotope &cz) {
 // ===========================================  MAIN  =========================================== //
 
 Tensor ConZonotope::center_impl() const {
+    // 1. no constraint: the center
     if (A().shape()[A().ndim() - 2] == 0) return c_;
+    // 2. the set on the host
     const HostConZonotope H = priv_host_con_zonotope(*this);
-    // an empty set has no center
+    // 3. an empty set has no center
     if (priv_is_empty(H)) return c_.full_like(c_.shape(), std::numeric_limits<double>::quiet_NaN());
-    // the products run on CORA's columns
+    // 4. the products run on CORA's columns
     return (is_full_dim() ? aux_center_full(*this) : aux_center_flat(*this, H)).squeeze(-1);
 }
 

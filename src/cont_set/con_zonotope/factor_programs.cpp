@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of ConZonotope, split from con_zonotope.cpp
@@ -33,7 +33,9 @@ namespace cora {
 
 // the factors in the unit box
 Polytope::LinearPrograms ConZonotope::factor_programs() const {
+    // 1. number of factors
     const auto m = std::size_t(G_.shape()[G_.ndim() - 2]);
+    // 2. the programs over the unit box
     return F_.linear_programs(std::vector<double>(m, -1.0), std::vector<double>(m, 1.0));
 }
 

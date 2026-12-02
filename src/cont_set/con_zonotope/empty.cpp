@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -50,7 +50,7 @@ CORA_FROM_NUMBERS ConZonotope ConZonotope::empty(int64_t n) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(n);
 
-    // the factor polytope {x in R^0 | 0 = 1}
+    // 1. the factor polytope {x in R^0 | 0 = 1}
     return {Tensor::zeros({n}), Tensor::zeros({0, n}),
             Polytope::equalities(Tensor::ones({1, 0}), Tensor::ones({1}))};
 }

@@ -30,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -135,9 +135,11 @@ ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, con
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, C, phi, y, method);
 
+    // 1. the zonotope around the strip
     const Zonotope Z = Zonotope(c_, G_).intersect_strip(C, phi, y, method);
-    // CORA's 'bravo' returns the zonotope around the strip, without the constraints
+    // 2. CORA's 'bravo' returns the zonotope around the strip, without the constraints
     if (method == "bravo") return ConZonotope(Z);
+    // 3. the set with the strip constraints
     return aux_with_strips(*this, Z, C, phi, y);
 }
 
@@ -147,14 +149,20 @@ ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, con
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, C, phi, y, lambda);
 
-    // CORALean's order: c + L (y - C c), G - L (C G) and L diag(phi), not (I - L C) G
+    // 1. CORALean's order: c + L (y - C c), G - L (C G) and L diag(phi), not (I - L C) G
     const Zonotope image = Zonotope(c_, G_).linear_map(C);
+    // 2. shifted center
     const Tensor shifted =
         c_.expand_dims(-1) + lambda.matmul(y.expand_dims(-1) - image.center().expand_dims(-1));
+    // 3. generators as columns
     const Tensor G = G_.matrix_transpose();
+    // 4. kept generators
     const Tensor kept = G - lambda.matmul(image.generators().matrix_transpose());
+    // 5. added generators
     const Tensor added = lambda.multiply(phi.expand_dims(-2));
+    // 6. the zonotope
     const Zonotope Z(shifted.squeeze(-1), Tensor::concat({kept, added}, -1).matrix_transpose());
+    // 7. the set with the strip constraints
     return aux_with_strips(*this, Z, C, phi, y);
 }
 
@@ -164,6 +172,7 @@ ConZonotope ConZonotope::intersect_strip(const Tensor &C, const Tensor &phi, con
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, C, phi, y, aux);
 
+    // 1. the set with the strip constraints
     return aux_with_strips(*this, Zonotope(c_, G_).intersect_strip(C, phi, y, aux), C, phi, y);
 }
 

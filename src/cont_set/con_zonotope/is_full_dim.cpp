@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Adrian Kulmburg
@@ -88,13 +88,18 @@ std::pair<bool, Tensor> ConZonotope::is_full_dim_subspace(Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol_arg, c_);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
 
+    // 2. dimension
     const int64_t n = dim();
+    // 3. no constraint: the generators span
     if (A().shape()[0] == 0) return aux_span(G_.matrix_transpose(), n, tol);
+    // 4. the free generators
     const std::optional<Tensor> free = aux_free_generators(*this);
-    // an empty set has no interior
+    // 5. an empty set has no interior
     if (!free) return {false, G_.matrix_transpose().zeros_like({n, 0})};
+    // 6. the span
     return aux_span(*free, n, tol);
 }
 
@@ -103,6 +108,7 @@ bool ConZonotope::is_full_dim(Tol tol) const {
     InputChecks checks;
     if (checks.on()) aux_check_is_full_dim(tol, c_);
 
+    // 1. the first part
     return is_full_dim_subspace(tol).first;
 }
 

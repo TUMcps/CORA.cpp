@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -58,8 +58,9 @@ ConZonotope ConZonotope::con_intersect(const ConZonotope &cz2, const Tensor &M) 
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, M, cz2);
 
-    // the agreement of M c + M G x with the second set
+    // 1. the agreement of M c + M G x with the second set
     const auto [Mc, MG] = Tensor::zonotope_linear_map(M, c_, G_);
+    // 2. the agreement of the sets
     return priv_agreement(*this, cz2, Mc, MG);
 }
 

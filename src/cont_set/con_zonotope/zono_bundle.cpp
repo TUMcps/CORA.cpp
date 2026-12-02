@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -33,6 +33,7 @@
 #include "global/blocks.h"
 #include "global/gram_schmidt.h"
 #include <cmath>
+#include <optional>
 
 namespace cora {
 
@@ -60,6 +61,35 @@ Zonotope aux_slab(const Tensor &like, const std::vector<double> &a, double lower
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// The slabs of the rows [T; -T] y <= [1 - p0; 1 + p0], each row normalized, one zonotope per
+/// factor (m of them).
+std::vector<Zonotope> aux_slabs(const Tensor &c, const Tensor &T, const Tensor &p0, int64_t m) {
+    const int64_t p = T.shape()[1];
+    const Tensor rows = Tensor::concat({T, T * -1.0}, 0);
+    const Tensor offsets = Tensor::concat({p0 * -1.0 + 1.0, p0 + 1.0}, 0);
+    const Tensor length = rows.multiply(rows).sum(-1, true).sqrt();
+    const std::vector<double> a = rows.divide(length).data(), u = offsets.divide(length).data();
+    std::vector<Zonotope> slabs;
+    slabs.reserve(static_cast<std::size_t>(m));
+    for (int64_t i = 0; i < m; ++i)
+        slabs.push_back(aux_slab(c.expand_dims(-1),
+                                 std::vector<double>(a.begin() + i * p, a.begin() + (i + 1) * p),
+                                 u[std::size_t(m + i)], u[std::size_t(i)], std::sqrt(double(m))));
+    return slabs;
+}
+
+/// The bundle of a set without constraints (its zonotope) or without points (the empty bundle);
+/// nothing for the others.
+std::optional<ZonoBundle> aux_trivial(const ConZonotope &self) {
+    if (self.A().shape()[self.A().ndim() - 2] == 0)
+        return ZonoBundle::from(Zonotope(self.c(), self.generators()));
+    if (priv_is_empty(priv_host_con_zonotope(self))) return ZonoBundle::empty(self.dim());
+    return std::nullopt;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::zono_bundle are wrong.
@@ -79,25 +109,22 @@ ZonoBundle ConZonotope::zono_bundle() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(c_);
 
-    if (A().shape()[A().ndim() - 2] == 0) return ZonoBundle::from(Zonotope(c_, G_));
-    if (priv_is_empty(priv_host_con_zonotope(*this))) return ZonoBundle::empty(dim());
-    const int64_t m = A().shape()[1];
-    const Tensor p0 = A().pinv().matmul(priv_b_column(*this)), T = null_space(A());
+    // 1. no constraint or no point
+    std::optional<ZonoBundle> trivial = aux_trivial(*this);
+    // 2. the bundle, if so
+    if (trivial) return std::move(*trivial);
+    // 3. a particular solution of the constraints
+    const Tensor p0 = A().pinv().matmul(priv_b_column(*this));
+    // 4. the free directions
+    const Tensor T = null_space(A());
+    // 5. the center shifted by the particular solution
     const Tensor shift = c_.expand_dims(-1) + G_.matrix_transpose().matmul(p0);
-    const int64_t p = T.shape()[1];
-    // no free direction: the constraints fix the factors, and the set is a point
-    if (p == 0) return ZonoBundle::from(Zonotope(shift.squeeze(-1), G_.zeros_like({0, dim()})));
-    // the rows [T; -T] y <= [1 - p0; 1 + p0], each normalized
-    const Tensor rows = Tensor::concat({T, T * -1.0}, 0);
-    const Tensor offsets = Tensor::concat({p0 * -1.0 + 1.0, p0 + 1.0}, 0);
-    const Tensor length = rows.multiply(rows).sum(-1, true).sqrt();
-    const std::vector<double> a = rows.divide(length).data(), u = offsets.divide(length).data();
-    std::vector<Zonotope> slabs;
-    slabs.reserve(static_cast<std::size_t>(m));
-    for (int64_t i = 0; i < m; ++i)
-        slabs.push_back(aux_slab(c_.expand_dims(-1),
-                                 std::vector<double>(a.begin() + i * p, a.begin() + (i + 1) * p),
-                                 u[std::size_t(m + i)], u[std::size_t(i)], std::sqrt(double(m))));
+    // 6. no free direction: the constraints fix the factors, and the set is a point
+    if (T.shape()[1] == 0)
+        return ZonoBundle::from(Zonotope(shift.squeeze(-1), G_.zeros_like({0, dim()})));
+    // 7. one slab per factor
+    std::vector<Zonotope> slabs = aux_slabs(c_, T, p0, A().shape()[1]);
+    // 8. their intersection mapped to the original coordinates
     return ZonoBundle(std::move(slabs))
         .linear_map(G_.matrix_transpose().matmul(T))
         .plus(shift.squeeze(-1));

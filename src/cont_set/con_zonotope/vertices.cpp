@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -53,18 +53,25 @@ std::vector<Point3> aux_points(const Tensor &V) {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Outline> ConZonotope::vertices_impl() const {
+    // 1. no constraint: the zonotope
     if (A().shape()[A().ndim() - 2] == 0) return Zonotope(c_, G_).vertices();
+    // 2. the hull of the candidates
     return {priv_hull_polygon(priv_vertex_candidates(*this))};
 }
 
 std::vector<std::vector<Point3>> ConZonotope::vertices_3d_impl() const {
+    // 1. no constraint: the zonotope
     if (A().shape()[A().ndim() - 2] == 0) return Zonotope(c_, G_).vertices_3d();
+    // 2. the corners
     std::vector<Point3> corners;
-    // the corners of the faces of the hull of the candidates are its vertices, each listed once
+    // 3. the corners of the faces of the hull of the candidates are its vertices, each listed once
     for (const std::vector<Point3> &face : hull_faces(aux_points(priv_vertex_candidates(*this))))
         corners.insert(corners.end(), face.begin(), face.end());
+    // 4. sorted
     std::sort(corners.begin(), corners.end());
+    // 5. each listed once
     corners.erase(std::unique(corners.begin(), corners.end()), corners.end());
+    // 6. the vertices
     return {corners};
 }
 
