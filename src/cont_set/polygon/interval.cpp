@@ -30,26 +30,38 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
-// ===========================================  MAIN  =========================================== //
+namespace {
 
-Interval Polygon::interval_impl() const {
-    // 1. no piece: empty
-    if (pieces_.empty()) return Interval::empty(2);
-    // 2. the box of the last piece
-    const Interval last = pieces_.back().interval();
-    // 3. its bounds
+/// The bounds of the union of the pieces' boxes, CORALean's intervalOfList: box_0 or (box_1 or
+/// (... or box_last)), from the last piece.
+std::pair<std::vector<double>, std::vector<double>>
+aux_bounds(const std::vector<Polytope> &pieces) {
+    const Interval last = pieces.back().interval();
     std::vector<double> lo = last.inf().data(), hi = last.sup().data();
-    // 4. CORALean's intervalOfList: box_0 or (box_1 or (... or box_last)), from the last piece
-    for (std::size_t i = pieces_.size() - 1; i-- > 0;) {
-        const Interval box = pieces_[i].interval();
+    for (std::size_t i = pieces.size() - 1; i-- > 0;) {
+        const Interval box = pieces[i].interval();
         const std::vector<double> l = box.inf().data(), h = box.sup().data();
         for (int j = 0; j < 2; ++j) {
             lo[j] = priv_minimum(l[j], lo[j]);
             hi[j] = priv_maximum(h[j], hi[j]);
         }
     }
-    // 5. the box
+    return {lo, hi};
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+Interval Polygon::interval_impl() const {
+    // 1. no piece: empty
+    if (pieces_.empty()) return Interval::empty(2);
+    // 2. the bounds of the pieces' boxes
+    const auto [lo, hi] = aux_bounds(pieces_);
+    // 3. the box
     return Interval(Tensor::like(like_, lo, {2}), Tensor::like(like_, hi, {2}));
 }
 

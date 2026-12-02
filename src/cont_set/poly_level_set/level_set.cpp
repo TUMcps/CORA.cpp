@@ -31,28 +31,39 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The row i of the level set: sum_k A(i, k) prod_j x_j^R[k][j] - b_i, with the q monomials per
+/// row and the exponents R of the p variables.
+Expr aux_row(const std::vector<double> &a, double b_i, int64_t i, int64_t q, int64_t p,
+             const Exponents &R) {
+    Expr f(-b_i);
+    for (int64_t k = 0; k < q; ++k) {
+        Expr mono(a[std::size_t(i * q + k)]);
+        for (int64_t j = 0; j < p; ++j)
+            if (const int e = R[std::size_t(k)][std::size_t(j)]; e > 0)
+                mono = mono * pow(Expr::var(int(j)), e);
+        f = f + mono;
+    }
+    return f;
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 LevelSet PolyLevelSet::level_set() const {
-    // 1. row i: sum_k A(i, k) prod_j x_j^R[k][j] - b_i
+    // 1. the coefficients and the offsets
     const std::vector<double> a = A_.data(), b = b_.data();
     // 2. numbers of rows and monomials
     const int64_t m = num_rows(), q = num_monomials();
     // 3. the rows
     std::vector<Expr> rows;
-    // 4. one per row
-    for (int64_t i = 0; i < m; ++i) {
-        Expr f(-b[std::size_t(i)]);
-        for (int64_t k = 0; k < q; ++k) {
-            Expr mono(a[std::size_t(i * q + k)]);
-            for (int64_t j = 0; j < p_; ++j)
-                if (const int e = R_[std::size_t(k)][std::size_t(j)]; e > 0)
-                    mono = mono * pow(Expr::var(int(j)), e);
-            f = f + mono;
-        }
-        rows.push_back(f);
-    }
+    // 4. one expression per row
+    for (int64_t i = 0; i < m; ++i) rows.push_back(aux_row(a, b[std::size_t(i)], i, q, p_, R_));
     // 5. the level set
     return {rows, p_, std::vector<CompOp>(std::size_t(m), CompOp::eq)};
 }

@@ -99,27 +99,26 @@ void aux_check_inputs(const Tensor &V) {
     if (!(V.defined() && V.ndim() == 2 && V.size(-1) == 2))
         CORA_FAIL(Error::wrong_input_in_constructor,
                   "polygon: the boundary must be a matrix (p, 2), one vertex per row");
-}
-
-/// Raises if the inputs of Polygon::Polygon are wrong.
-void aux_check_late(const std::vector<double> &data) {
-    for (const double x : data)
+    for (const double x : V.data())
         if (!(std::isfinite(x) || std::isnan(x)))
             CORA_FAIL(
                 Error::wrong_input_in_constructor,
                 std::string("polygon: the boundary must be finite (NaN rows separate regions)"));
 }
 
-/// Raises if the inputs of Polygon::Polygon are wrong.
-void aux_check_late(const std::vector<double> &data, const std::vector<std::vector<Piece>> &split) {
-    // a region inside another is a hole in CORA, which is not ported
+/// The convex parts of every region of the boundary rows. A region inside another is a hole in
+/// CORA, which is not ported; an algorithm that cannot go on fails, checks or not.
+std::vector<std::vector<Piece>> aux_convex_regions(const std::vector<double> &data) {
     const std::vector<Piece> regions = aux_regions(data);
+    std::vector<std::vector<Piece>> split;
+    for (const Piece &region : regions) split.push_back(priv_convex_split(region));
     for (std::size_t i = 0; i < split.size(); ++i)
         for (std::size_t j = 0; j < regions.size(); ++j)
             if (!(i == j || !aux_inside(regions[j], split[i])))
                 CORA_FAIL(
                     Error::not_supported,
                     std::string("polygon: a region inside another (a hole) is not supported"));
+    return split;
 }
 
 } // namespace
@@ -151,21 +150,11 @@ Polygon::Polygon(const Tensor &V) : ContSet(kClassId) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(V);
 
-    // 1. the vertices
-    const std::vector<double> data = V.data();
-
-    if (checks.on()) aux_check_late(data);
-
-    // 2. the backend
+    // 1. the backend
     like_ = aux_like(V);
-    // 3. the convex parts
-    std::vector<std::vector<Piece>> split;
-    // 4. of every region
-    for (const Piece &region : aux_regions(data)) split.push_back(priv_convex_split(region));
-
-    if (checks.on()) aux_check_late(data, split);
-
-    // 5. the pieces
+    // 2. the convex parts of every region
+    const std::vector<std::vector<Piece>> split = aux_convex_regions(V.data());
+    // 3. the pieces
     for (const std::vector<Piece> &pieces : split)
         for (const Piece &piece : pieces) pieces_.push_back(priv_piece(piece, like_));
 }

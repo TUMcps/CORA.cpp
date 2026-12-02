@@ -76,6 +76,12 @@ Shape aux_joint(const Shape &a, const Shape &b) {
     return out;
 }
 
+/// The flags as 0 and 1.
+std::vector<uint8_t> aux_normalize(std::vector<uint8_t> flags) {
+    for (uint8_t &f : flags) f = f != 0;
+    return flags;
+}
+
 } // namespace
 
 
@@ -93,21 +99,17 @@ EmptyMask::EmptyMask(const Shape &batch, std::vector<uint8_t> flags) {
                                                  " flags for the batch " + shape_text(batch));
     // 2. the members that are empty
     const auto set = std::count_if(flags.begin(), flags.end(), [](uint8_t f) { return f != 0; });
-    // 3. none is empty
-    if (set == 0) return; // no member is empty
-    // 4. all are empty
-    if (set == static_cast<int64_t>(flags.size())) {
-        state_ = State::all;
+    // 3. none or all are empty: a uniform mask, which keeps no flags
+    if (set == 0 || set == static_cast<int64_t>(flags.size())) {
+        state_ = set == 0 ? State::none : State::all;
         return;
     }
-    // 5. some members are empty: keep the flags, normalized to 0 and 1
+    // 4. some members are empty: keep the flags
     state_ = State::mixed;
-    // 6. the batch shape
+    // 5. the batch shape
     shape_ = batch;
-    // 7. flags as 0 and 1
-    for (uint8_t &f : flags) f = f != 0;
-    // 8. the flags
-    flags_ = std::move(flags);
+    // 6. the flags as 0 and 1
+    flags_ = aux_normalize(std::move(flags));
 }
 
 

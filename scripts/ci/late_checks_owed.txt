@@ -52,8 +52,6 @@ src/cont_dynamics/trajectory/uniform_time_step.cpp 1
 src/cont_set/con_poly_zono/exact_plus.cpp 1
 src/cont_set/con_poly_zono/get_subset.cpp 1
 src/cont_set/con_poly_zono/lift.cpp 1
-src/cont_set/polygon/from.cpp 1
-src/cont_set/polygon/polygon.cpp 2
 src/cont_set/taylm/from_interval.cpp 1
 src/cont_set/taylm/from_zonotope.cpp 1
 src/cont_set/taylm/taylm.cpp 1
