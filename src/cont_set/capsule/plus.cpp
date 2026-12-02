@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -76,12 +76,15 @@ Capsule Capsule::plus(const Capsule &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
-    // the squared lengths order the generators as the lengths do; on a tie ours stays
+    // 1. squared generator lengths: they order the generators as the lengths do
     const Tensor mine = gc().square().sum(-2, true), theirs = S.gc().square().sum(-2, true);
+    // 2. keep the longer generator; on a tie ours stays
     const Tensor keep_ours = theirs.less_equal(mine);
+    // 3. the shorter generator is absorbed in the radius
     const Tensor absorbed = Tensor::where(keep_ours, priv_norm(S.gc()), priv_norm(gc()));
+    // 4. radius
     const Tensor r = rc().add(S.rc()).add(absorbed);
-    // either operand empty: the sum is empty
+    // 5. capsule: either operand empty makes the sum empty
     return {Unchecked{}, cc().add(S.cc()), Tensor::where(keep_ours, gc(), S.gc()), r,
             empty_.either(S.empty_)};
 }
@@ -91,6 +94,7 @@ Capsule Capsule::plus(const Tensor &v) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, v);
 
+    // 1. capsule: shifted center
     return {Unchecked{}, cc().add(v.expand_dims(-1)), gc(), rc(), empty_};
 }
 
@@ -99,9 +103,10 @@ Capsule Capsule::plus(const Interval &I) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I);
 
-    // the box widens the radius by that of the ball around it, the 2-norm of its radius
+    // 1. radius: widened by the ball around the box
     const Tensor r =
         rc().add(I.half_width().vector_norm(Tensor::Norm::two, -1).expand_dims(-1).expand_dims(-1));
+    // 2. capsule
     return {Unchecked{}, cc().add(I.center().expand_dims(-1)), gc(), r, empty_};
 }
 

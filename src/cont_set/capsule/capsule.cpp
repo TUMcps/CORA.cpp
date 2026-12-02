@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -135,15 +135,22 @@ Capsule::Capsule(const Interval &I) : ContSet(kClassId) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(I);
 
-    const Tensor rad = I.half_width().expand_dims(-1); // a column, as the capsule's algorithms
+    // 1. half widths of the box, as a column
+    const Tensor rad = I.half_width().expand_dims(-1);
+    // 2. dimension
     const int64_t n = rad.shape()[rad.ndim() - 2];
-    // the first widest edge: one-hot over the rows
+    // 3. the first widest edge: one-hot over the rows
     const Tensor widest = rad.argmax(static_cast<int>(rad.ndim()) - 2, true);
+    // 4. the axis of the capsule: the widest edge
     const Tensor on_axis = rad.arange_like(n).reshape({n, 1}).equal(widest);
+    // 5. the other edges
     const Tensor others =
         rad.multiply(on_axis.multiply(rad.ones_like()).negative().add(rad.ones_like()));
+    // 6. center: of the box
     c_ = I.center();
+    // 7. generator: along the widest edge
     g_ = rad.multiply(on_axis).squeeze(-1);
+    // 8. radius: the norm of the other edges
     r_ = priv_norm(others).squeeze(-1).squeeze(-1);
 }
 
@@ -153,14 +160,21 @@ Capsule::Capsule(const Zonotope &Z) : ContSet(kClassId) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(Z);
 
+    // 1. dimension
     const int64_t n = Z.dim();
-    // B: the left singular vectors of [-G, G], completed to n columns
+    // 2. generators of the zonotope, transposed
     const Tensor G = Z.generators().matrix_transpose();
+    // 3. B: the left singular vectors of [-G, G]
     Tensor B = Tensor::concat({G.negative(), G}, 1).svd()[0];
+    // 4. complete B to n columns
     if (B.shape().back() < n) B = Tensor::concat({B, G.eye_like(n)}, 1).qr().first;
+    // 5. the box of the rotated zonotope as a capsule
     const Capsule rotated(Z.linear_map(B.matrix_transpose()).interval());
+    // 6. center: rotated back
     c_ = B.matmul(rotated.cc()).squeeze(-1);
+    // 7. generator: rotated back
     g_ = B.matmul(rotated.gc()).squeeze(-1);
+    // 8. radius: unchanged
     r_ = rotated.r_;
 }
 

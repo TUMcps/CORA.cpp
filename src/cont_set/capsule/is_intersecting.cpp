@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -62,9 +62,9 @@ Mask Capsule::is_intersecting(const Tensor &p, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, cc(), p);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, cc().dtype());
-
-    // the points of the numeric case are CORA's call of contains_
+    // 2. the points of the numeric case are CORA's call of contains
     return contains(p, tol);
 }
 
@@ -73,11 +73,15 @@ bool Capsule::is_intersecting(const Capsule &S, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, cc(), S);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, cc().dtype());
-
+    // 2. distance of the two axes
     const Tensor distance = priv_segment_distance(cc(), gc(), S.cc(), S.gc());
+    // 3. the axes are within the radii
     const Tensor meet = priv_at_most(distance, rc().add(S.rc()), tol);
+    // 4. neither capsule is empty
     const Tensor present = (1.0 - priv_empty_mask(*this)).multiply(1.0 - priv_empty_mask(S));
+    // 5. intersecting
     return priv_all(present.multiply(meet));
 }
 

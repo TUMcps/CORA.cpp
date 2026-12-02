@@ -4,7 +4,8 @@
 //
 // Center and generator permuted, the radius kept. CORA's lift_ projects onto dims, which is the
 // inverse permutation and the same only where dims is its own inverse; CORA.cpp follows the
-// meaning of lift.
+// meaning of lift. The plan fails checks on or off: the generic checks do not see the
+// permutation.
 //
 // Syntax:
 //           Cl = C.lift(N, dims);
@@ -20,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -40,8 +41,9 @@ Capsule Capsule::lift(int64_t N, const std::vector<int64_t> &dims) const {
     // check inputs
     InputChecks checks;
 
+    // 1. where the lifted dimensions come from (fails checks on or off)
     const detail::LiftPlan plan = detail::lift_plan(dim(), N, dims);
-    // lift_plan fails checks on or off: the generic checks do not see the permutation
+    // 2. capsule: the old dimensions placed, the new ones zero
     return {Unchecked{}, cc().take(plan.source, -2), gc().take(plan.source, -2), rc(), empty_};
 }
 

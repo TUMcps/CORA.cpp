@@ -2,7 +2,8 @@
 //
 // The radius is max(|g| + r, |S.g| + S.r): every point of each capsule is within that of its
 // center. The hull with an empty capsule is the other one (CORA stops with an unassigned output
-// there).
+// there). The generator is half the difference of the centers, as CORALean computes it, not
+// c - (c + S.c) / 2.
 //
 // Syntax:
 //           Cres = C.convex_hull(S);
@@ -17,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -55,15 +56,19 @@ Capsule Capsule::convex_hull(const Capsule &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
-    // g is half the difference of the centers, as CORALean computes it, not c - (c + S.c) / 2
+    // 1. center and generator: from the two centers
     const Tensor c = cc().add(S.cc()) / 2.0, g = cc().subtract(S.cc()) / 2.0;
+    // 2. reach of each capsule from its center
     const Tensor reach = priv_norm(gc()).add(rc()), reach2 = priv_norm(S.gc()).add(S.rc());
+    // 3. radius: the larger reach
     const Tensor r = reach.maximum(reach2);
-    // an empty operand adds nothing: the hull is the other capsule
+    // 4. which operands are empty
     const Tensor mine = priv_empty_mask(*this), theirs = priv_empty_mask(S);
+    // 5. an empty operand adds nothing: the hull is the other capsule
     const auto pick = [&](const Tensor &hull, const Tensor &own, const Tensor &other) {
         return Tensor::where(theirs, own, Tensor::where(mine, other, hull));
     };
+    // 6. capsule
     return {Unchecked{}, pick(c, cc(), S.cc()), pick(g, gc(), S.gc()), pick(r, rc(), S.rc()),
             empty_.both(S.empty_)};
 }

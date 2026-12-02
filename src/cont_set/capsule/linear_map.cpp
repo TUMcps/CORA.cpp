@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -56,9 +56,11 @@ Capsule Capsule::linear_map(const Tensor &M) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, M);
 
-    // c M' and g M' of the vectors, g as a generator row
+    // 1. center and generator: mapped, the generator as a generator row
     const auto [c, g] = Tensor::zonotope_linear_map(M, c_, g_.expand_dims(-2));
+    // 2. radius: scaled by the Frobenius norm
     const Tensor scaled = rc().multiply(M.matrix_norm(Tensor::Norm::fro));
+    // 3. capsule
     return {Unchecked{}, c.expand_dims(-1), g.matrix_transpose(), scaled, empty_};
 }
 

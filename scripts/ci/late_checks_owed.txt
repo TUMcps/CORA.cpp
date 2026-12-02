@@ -49,9 +49,6 @@ src/cont_dynamics/nonlinear_sys_dt/reach.cpp 2
 src/cont_dynamics/nonlinear_sys_dt/simulate.cpp 2
 src/cont_dynamics/trajectory/trajectory.cpp 2
 src/cont_dynamics/trajectory/uniform_time_step.cpp 1
-src/cont_set/capsule/contains.cpp 1
-src/cont_set/capsule/ellipsoid.cpp 1
-src/cont_set/capsule/polytope.cpp 1
 src/cont_set/con_poly_zono/exact_plus.cpp 1
 src/cont_set/con_poly_zono/get_subset.cpp 1
 src/cont_set/con_poly_zono/lift.cpp 1

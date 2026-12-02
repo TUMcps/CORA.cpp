@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -35,10 +35,15 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<std::vector<Point3>> Capsule::vertices_3d_impl() const {
+    // 1. center, generator and radius of every member as plain numbers
     const std::vector<double> cs = cc().data(), gs = gc().data(), rs = r_.data();
+    // 2. which members are empty
     const std::vector<uint8_t> empty = empty_.flags(r_.shape());
+    // 3. points of a unit sphere
     const std::vector<Point3> sphere = unit_sphere_points(200);
+    // 4. point sets
     std::vector<std::vector<Point3>> out;
+    // 5. a sphere around each end of the axis, for each nonempty member
     for (std::size_t b = 0; b < rs.size(); ++b) {
         if (empty[b]) continue;
         std::vector<Point3> points;
@@ -49,6 +54,7 @@ std::vector<std::vector<Point3>> Capsule::vertices_3d_impl() const {
                                   cs[3 * b + 2] + sign * gs[3 * b + 2] + rs[b] * u[2]});
         out.push_back(points);
     }
+    // 6. point sets
     return out;
 }
 

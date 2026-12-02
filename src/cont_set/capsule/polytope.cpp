@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -39,6 +39,8 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+// Steps -------------------------------------------------------------------------------------------
 
 /// CORA's gramSchmidt of [g, the unit vectors but the one of the largest |g_i|]: orthonormal
 /// columns, the first along g; the identity for g = 0.
@@ -62,20 +64,57 @@ Tensor aux_basis(const Tensor &g, const Tensor &eye) {
     return Tensor::concat(basis, -1);
 }
 
+/// Whether all entries of x are zero up to the machine precision.
+bool aux_zero(const Tensor &x) {
+    return priv_all(within_tol(x, x.zeros_like(), machine_eps(x.dtype())));
+}
+
+/// The interval of a capsule of dimension 1: |x - c| <= |g| + r.
+Polytope aux_interval_polytope(const Capsule &C) {
+    const Tensor reach =
+        C.generator().expand_dims(-1).abs().add(C.r().expand_dims(-1).expand_dims(-1));
+    return {Tensor::like(C.c().expand_dims(-1), {1.0, -1.0}, {2, 1}),
+            Tensor::concat({C.c().expand_dims(-1) + reach, reach - C.c().expand_dims(-1)}, 0)
+                .squeeze(-1)};
+}
+
+/// The polytope of a capsule without radius, B the orthonormal basis along g: the segment
+/// |b1'x| <= |g|, and b'x = 0 for the other columns, shifted by c.
+Polytope aux_segment_polytope(const Capsule &C, const Tensor &B) {
+    const Tensor Bt = B.matrix_transpose();
+    const Tensor A1 = Bt.slice(0, 0, 1), Ae = Bt.slice(0, 1, C.dim());
+    const Tensor length = priv_norm(C.generator().expand_dims(-1)).reshape({1, 1});
+    // the offsets on CORA's columns, then the polytope's vectors
+    return {Tensor::concat({A1, A1.negative()}, 0),
+            (Tensor::concat({length, length}, 0) +
+             Tensor::concat({A1, A1.negative()}, 0).matmul(C.c().expand_dims(-1)))
+                .squeeze(-1),
+            Ae, Ae.matmul(C.c().expand_dims(-1)).squeeze(-1)};
+}
+
+/// The outer polytope of a capsule, B the orthonormal basis along g: the faces of the box of B,
+/// each at its support value a'c + |a'g| + r |a|, in this order as CORALean's boundDotUp.
+Polytope aux_outer_polytope(const Capsule &C, const Tensor &B) {
+    // the negated rows as 0 - B', so that a zero stays +0 as CORALean prints it
+    const Tensor Bt = B.matrix_transpose(), A = Tensor::concat({Bt, Bt.zeros_like() - Bt}, 0);
+    const Tensor length = priv_norm(A.matrix_transpose()).reshape({2 * C.dim(), 1});
+    return {A, (A.matmul(C.c().expand_dims(-1)) + A.matmul(C.generator().expand_dims(-1)).abs() +
+                C.r().expand_dims(-1).expand_dims(-1).multiply(length))
+                   .squeeze(-1)};
+}
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Capsule::polytope are wrong.
-void aux_check_inputs(const std::string &method, const Tensor &cc) {
+void aux_check_inputs(const std::string &method, const Capsule &self) {
     if (!(method == "exact" || method == "outer" || method == "inner"))
         CORA_FAIL(Error::wrong_value,
                   "polytope: the method must be 'exact', 'outer' or 'inner', got '" + method + "'");
-    if (!(cc.ndim() == 2))
+    if (!(self.c().ndim() == 1))
         CORA_FAIL(Error::not_supported,
                   std::string("polytope: it supports a single capsule, not a batch"));
-}
-
-/// Raises if the inputs of Capsule::polytope are wrong.
-void aux_check_late(const std::string &method) {
+    // a point, an interval and a segment are polytopes whatever the method
+    if (self.is_empty() || self.dim() == 1 || aux_zero(self.r())) return;
     if (!(method != "exact"))
         CORA_FAIL(Error::no_exact_alg,
                   std::string("polytope: a capsule is no polytope, use 'outer'"));
@@ -92,40 +131,20 @@ void aux_check_late(const std::string &method) {
 Polytope Capsule::polytope(const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, cc());
+    if (checks.on()) aux_check_inputs(method, *this);
 
-    const int64_t n = dim();
-    if (is_empty()) return Polytope::empty(n);
-    const double eps = machine_eps(cc().dtype());
-    const auto zero = [&](const Tensor &x) { return priv_all(within_tol(x, x.zeros_like(), eps)); };
-    if (n == 1) {
-        // an interval: |x - c| <= |g| + r
-        const Tensor reach = gc().abs().add(rc());
-        return {Tensor::like(cc(), {1.0, -1.0}, {2, 1}),
-                Tensor::concat({cc() + reach, reach - cc()}, 0).squeeze(-1)};
-    }
-    if (zero(gc()) && zero(rc())) return Polytope(c_.expand_dims(0));
-    // the orthonormal basis B, its first column along g
-    const Tensor B = aux_basis(gc(), cc().eye_like(n));
-    // the negated rows as 0 - B', so that a zero stays +0 as CORALean prints it
-    const Tensor Bt = B.matrix_transpose(), A = Tensor::concat({Bt, Bt.zeros_like() - Bt}, 0);
-    if (zero(rc())) {
-        // the segment: |b1'x| <= |g|, and b'x = 0 for the other columns, shifted by c
-        const Tensor A1 = Bt.slice(0, 0, 1), Ae = Bt.slice(0, 1, n);
-        const Tensor length = priv_norm(gc()).reshape({1, 1});
-        // the offsets on CORA's columns, then the polytope's vectors
-        return {Tensor::concat({A1, A1.negative()}, 0),
-                (Tensor::concat({length, length}, 0) +
-                 Tensor::concat({A1, A1.negative()}, 0).matmul(cc()))
-                    .squeeze(-1),
-                Ae, Ae.matmul(cc()).squeeze(-1)};
-    }
-
-    if (checks.on()) aux_check_late(method);
-
-    // the support values a'c + |a'g| + r |a| of the rows, in this order as CORALean's boundDotUp
-    const Tensor length = priv_norm(A.matrix_transpose()).reshape({2 * n, 1});
-    return {A, (A.matmul(cc()) + A.matmul(gc()).abs() + rc().multiply(length)).squeeze(-1)};
+    // 1. the empty capsule is the empty polytope
+    if (is_empty()) return Polytope::empty(dim());
+    // 2. in one dimension: an interval
+    if (dim() == 1) return aux_interval_polytope(*this);
+    // 3. a point: its own polytope
+    if (aux_zero(gc()) && aux_zero(rc())) return Polytope(c_.expand_dims(0));
+    // 4. orthonormal basis, its first column along the generator
+    const Tensor B = aux_basis(gc(), cc().eye_like(dim()));
+    // 5. without radius: a segment
+    if (aux_zero(rc())) return aux_segment_polytope(*this, B);
+    // 6. outer polytope: the box of the basis, widened by the radius
+    return aux_outer_polytope(*this, B);
 }
 
 } // namespace cora

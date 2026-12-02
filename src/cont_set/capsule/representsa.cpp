@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -55,6 +55,28 @@ void aux_check_inputs(const std::string &type, const Tol &tol_arg, const Tensor 
                   "representsa: the comparison of a capsule with '" + type + "' is not supported");
 }
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// Whether the entries of x are all zero within the tolerance.
+bool aux_zero(const Tensor &x, double tol) { return priv_all(within_tol(x, x.zeros_like(), tol)); }
+
+/// Whether the generator lies on at most one axis: all but one of its entries are zero.
+bool aux_on_one_axis(const Tensor &g, double tol, int64_t n) {
+    const Tensor flat = within_tol(g, g.zeros_like(), tol);
+    return flat.sum().item() >= static_cast<double>(n - 1);
+}
+
+/// Whether the capsule is the set of the type, for the types the shape of the capsule decides: one
+/// dimension, no generator (a ball), no radius (a segment).
+bool aux_decided_by_shape(const std::string &type, bool one_dim, bool ball, bool segment) {
+    if (type == "ellipsoid") return one_dim || ball || segment;
+    if (priv_type_in(type, {"conHyperplane", "conZonotope", "polytope", "zonoBundle", "zonotope"}))
+        return one_dim || segment;
+    if (type == "hyperplane") return one_dim;
+    // the sets that every capsule is, and the ones that none is
+    return type == "capsule" || type == "convexSet";
+}
+
 } // namespace
 
 
@@ -65,27 +87,19 @@ bool Capsule::representsa(const std::string &type, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(type, tol_arg, cc());
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, cc().dtype());
-
-    const int64_t n = dim();
-    // the empty capsule is what representsa_emptyObject says
+    // 2. the empty capsule is what representsa_emptyObject says
     if (is_empty()) return !priv_type_in(type, {"origin", "point", "fullspace"});
-    const auto zero = [&](const Tensor &x) { return priv_all(within_tol(x, x.zeros_like(), tol)); };
-    const bool segment_is_point = zero(gc()), no_radius = zero(rc());
-    const bool is_point = segment_is_point && no_radius;
-    if (type == "origin") return is_point && zero(cc());
-    if (type == "point") return is_point;
-    if (type == "interval") {
-        // a box has all but one of the generator's entries at zero
-        const Tensor flat = within_tol(gc(), gc().zeros_like(), tol);
-        return n == 1 || (no_radius && flat.sum().item() >= static_cast<double>(n - 1));
-    }
-    if (type == "ellipsoid") return n == 1 || segment_is_point || no_radius;
-    if (priv_type_in(type, {"conHyperplane", "conZonotope", "polytope", "zonoBundle", "zonotope"}))
-        return n == 1 || no_radius;
-    if (type == "hyperplane") return n == 1;
-    // the sets that every capsule is, and the ones that none is
-    return type == "capsule" || type == "convexSet";
+    // 3. shape: no generator (a ball), no radius (a segment)
+    const bool ball = aux_zero(gc(), tol), segment = aux_zero(rc(), tol);
+    // 4. a point is a ball without radius
+    if (type == "origin" || type == "point")
+        return ball && segment && (type == "point" || aux_zero(cc(), tol));
+    // 5. a box has no radius and its generator on one axis
+    if (type == "interval") return dim() == 1 || (segment && aux_on_one_axis(gc(), tol, dim()));
+    // 6. the other types follow from the shape
+    return aux_decided_by_shape(type, dim() == 1, ball, segment);
 }
 
 } // namespace cora

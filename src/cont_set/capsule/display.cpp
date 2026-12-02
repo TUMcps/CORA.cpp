@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -30,10 +30,15 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::string Capsule::display_impl() const {
+    // 1. header
     std::string text = "capsule\n";
+    // 2. dimension
     text += "- dimension: " + std::to_string(dim()) + "\n";
+    // 3. center
     text += "- center:\n" + format_matrix(cc(), "    ");
+    // 4. generator
     text += "- generator:\n" + format_matrix(gc(), "    ");
+    // 5. radius
     return text + "- radius:\n" + format_matrix(rc(), "    ");
 }
 

@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Matthias Althoff
@@ -41,7 +41,7 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Capsule::ellipsoid are wrong.
-void aux_check_inputs(const std::string &method, const Tensor &cc) {
+void aux_check_inputs(const std::string &method, const Capsule &self, const Tensor &cc) {
     if (!(method == "exact" || method == "outer" || method == "inner"))
         CORA_FAIL(Error::wrong_value,
                   "ellipsoid: the method must be 'exact', 'outer' or 'inner', got '" + method +
@@ -49,12 +49,10 @@ void aux_check_inputs(const std::string &method, const Tensor &cc) {
     if (!(cc.ndim() == 2))
         CORA_FAIL(Error::not_supported,
                   std::string("ellipsoid: it supports a single capsule, not a batch"));
-}
-
-/// Raises if the inputs of Capsule::ellipsoid are wrong.
-void aux_check_late(const Tensor &gc, const std::string &method) {
+    if (self.is_empty()) return;
     // CORA ignores the method for a capsule without generator, which is a ball
-    const bool ball = priv_all(gc.equal(gc.zeros_like()));
+    const bool ball = priv_all(
+        self.generator().expand_dims(-1).equal(self.generator().expand_dims(-1).zeros_like()));
     if (!ball) {
         if (!(method != "exact"))
             CORA_FAIL(
@@ -73,12 +71,11 @@ void aux_check_late(const Tensor &gc, const std::string &method) {
 Ellipsoid Capsule::ellipsoid(const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, cc());
+    if (checks.on()) aux_check_inputs(method, *this, cc());
 
+    // 1. the empty capsule is the empty ellipsoid
     if (is_empty()) return Ellipsoid::empty(dim());
-
-    if (checks.on()) aux_check_late(gc(), method);
-
+    // 2. a ball around the center
     return {c_, rc().square().multiply(c_.eye_like(dim()))};
 }
 

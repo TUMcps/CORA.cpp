@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5, Tobias Ladner
 // Written:       20-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: batching, MATLAB CORA has no batch of sets
@@ -55,15 +55,18 @@ Capsule Capsule::stack(const std::vector<Capsule> &Cs) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(Cs);
 
-    // the parts and the masks of the members, stacked along a new first axis
+    // 1. centers, generators and radii of the members
     std::vector<Tensor> cs, gs, rs;
+    // 2. empty masks of the members
     std::vector<EmptyMask> masks;
+    // 3. collect the parts of each member
     for (const Capsule &C : Cs) {
         cs.push_back(C.c_.expand_dims(-1));
         gs.push_back(C.g_.expand_dims(-1));
         rs.push_back(C.rc());
         masks.push_back(C.empty_mask());
     }
+    // 4. stacked along a new first axis
     return {Unchecked{}, Tensor::stack(cs), Tensor::stack(gs), Tensor::stack(rs),
             EmptyMask::stack(masks, Cs[0].r_.shape())};
 }

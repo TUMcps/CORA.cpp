@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -63,6 +63,7 @@ Capsule Capsule::enclose(const Capsule &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
+    // 1. convex hull
     return convex_hull(S);
 }
 
@@ -71,6 +72,7 @@ Capsule Capsule::enclose(const Tensor &M, const Capsule &Cplus) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, M, Cplus);
 
+    // 1. not supported
     CORA_FAIL(Error::not_supported,
               "enclose(M, Cplus) is not supported: CORA returns the hull of C and M * Cplus, which "
               "does not enclose the documented M * C + Cplus, and the sum of capsules is not "
@@ -78,7 +80,9 @@ Capsule Capsule::enclose(const Tensor &M, const Capsule &Cplus) const {
 }
 
 Set Capsule::enclose_impl(const ContSet &S2) const {
+    // 1. other classes are not handled
     if (S2.class_id() != ClassId::capsule) priv_noops("enclose", *this, &S2);
+    // 2. enclose the capsule
     return enclose(static_cast<const Capsule &>(S2));
 }
 

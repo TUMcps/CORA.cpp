@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -54,8 +54,9 @@ Zonotope Capsule::zonotope() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this);
 
-    // the generator row, then r times the axes (a symmetric matrix, its rows are its columns)
+    // 1. without radius: the generator row (a symmetric matrix, its rows are its columns)
     if (priv_all(rc().equal(rc().zeros_like()))) return Zonotope(c_, g_.expand_dims(-2));
+    // 2. the generator row, then r times the axes
     return Zonotope(c_,
                     Tensor::concat({g_.expand_dims(-2), rc().multiply(c_.eye_like(dim()))}, -2));
 }

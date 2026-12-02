@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -34,9 +34,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Capsule::center_impl() const {
-    // a batch cannot hold members of different shapes
+    // 1. a batch cannot hold members of different shapes
     if (c_.ndim() == 1 && is_empty())
         return c_.full_like(c_.shape(), std::numeric_limits<double>::quiet_NaN());
+    // 2. center
     return c_;
 }
 

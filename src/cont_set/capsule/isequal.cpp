@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -52,18 +52,24 @@ bool Capsule::isequal(const Capsule &S, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol_arg, cc());
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, cc().dtype());
-
+    // 2. other dimension
     if (S.dim() != dim()) return false;
+    // 3. fields agree within the tolerance
     const auto agree = [&](const Tensor &a, const Tensor &b) {
         return within_tol(a, b, tol).min(-2, true);
     };
+    // 4. all three fields agree
     const Tensor same =
         agree(cc(), S.cc()).multiply(agree(gc(), S.gc())).multiply(agree(rc(), S.rc()));
+    // 5. which capsules are empty
     const Tensor mine = priv_empty_mask(*this), theirs = priv_empty_mask(S);
-    // two empty capsules are equal whatever their other fields hold
+    // 6. two empty capsules are equal whatever their other fields hold
     const Tensor both_empty = mine.multiply(theirs);
+    // 7. two nonempty capsules are equal if their fields agree
     const Tensor both_set = (1.0 - mine).multiply(1.0 - theirs).multiply(same);
+    // 8. equal
     return priv_all(both_empty.maximum(both_set));
 }
 

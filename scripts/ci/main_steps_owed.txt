@@ -39,8 +39,6 @@ src/nn/neural_network/conv2d.cpp::NeuralNetwork::Layer::aux_product 23
 src/cont_dynamics/linear_sys/input_solution.cpp::LinearSys::input_solution 22
 src/cont_dynamics/nonlinear_sys_dt/reach.cpp::NonlinearSysDT::reach 22
 src/cont_dynamics/nonlinear_sys_dt/simulate.cpp::NonlinearSysDT::simulate 22
-src/cont_set/capsule/representsa.cpp::Capsule::representsa 22
-src/cont_set/capsule/vertices.cpp::Capsule::vertices_impl 22
 src/cont_set/poly_zonotope/linear_combination.cpp::PolyZonotope::linear_combination 22
 src/cont_set/polytope/compact.cpp::Polytope::compact 22
 src/global/plot/svg.cpp::Figure::save 22
@@ -60,7 +58,6 @@ src/cont_set/polytope/rand_point.cpp::Polytope::rand_point 20
 src/global/gram_schmidt.cpp::gram_schmidt 20
 src/cont_dynamics/linear_sys/identify.cpp::LinearSys::identify 19
 src/cont_dynamics/linear_sys/mat_exp/exponential_remainder.cpp::mat_exp::exponential_remainder 19
-src/cont_set/capsule/polytope.cpp::Capsule::polytope 19
 src/cont_set/con_zonotope/zono_bundle.cpp::ConZonotope::zono_bundle 19
 src/cont_set/interval/partition.cpp::Interval::partition 19
 src/cont_set/zonotope/dominant_directions.cpp::Zonotope::dominant_directions 19
@@ -71,7 +68,6 @@ src/cont_dynamics/linear_arx/identify.cpp::LinearARX::identify 18
 src/cont_dynamics/linear_arx/simulate.cpp::LinearARX::simulate 18
 src/cont_dynamics/neur_net_contr_sys/simulate.cpp::NeurNetContrSys::simulate 18
 src/cont_dynamics/nonlinear_sys/simulate.cpp::NonlinearSys::simulate 18
-src/cont_set/capsule/rand_point.cpp::Capsule::rand_point_impl 18
 src/cont_set/con_zonotope/interval_cert.cpp::ConZonotope::Cut::certificate 18
 src/cont_set/interval/generate_random.cpp::Interval::generate_random 18
 src/cont_set/poly_zonotope/is_intersecting.cpp::PolyZonotope::is_intersecting 18
@@ -95,7 +91,6 @@ src/nn/neural_network/evaluate.cpp::NeuralNetwork::evaluate 17
 src/cont_dynamics/linear_sys/generate_random.cpp::LinearSys::generate_random 16
 src/cont_dynamics/linear_sys/mat_exp/dependent_terms.cpp::mat_exp::dependent_terms 16
 src/cont_dynamics/linear_sys_dt/identify.cpp::LinearSysDT::identify 16
-src/cont_set/capsule/enclose_points.cpp::Capsule::enclose_points 16
 src/cont_set/ellipsoid/enclose_points.cpp::Ellipsoid::enclose_points 16
 src/cont_set/poly_zonotope/jacobian.cpp::PolyZonotope::jacobian 16
 src/cont_set/poly_zonotope/quad_map.cpp::PolyZonotope::quad_map 16
