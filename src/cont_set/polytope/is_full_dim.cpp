@@ -185,7 +185,7 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &like) {
 }
 
 /// Raises if the inputs of Polytope::is_full_dim are wrong.
-void aux_check_inputs_2(const Tol &tol_arg, const Tensor &like) {
+void aux_check_is_full_dim(const Tol &tol_arg, const Tensor &like) {
     check_tol(tol_arg, like.dtype(), "is_full_dim");
 }
 
@@ -231,7 +231,7 @@ bool Polytope::is_full_dim(Tol tol_arg) const {
 
     const Tensor &like = is_h_rep() ? A_ : V_;
 
-    if (checks.on()) aux_check_inputs_2(tol_arg, like);
+    if (checks.on()) aux_check_is_full_dim(tol_arg, like);
 
     const double tol = resolve_tol(tol_arg, like.dtype());
     if (is_v_rep() || dim() == 1) return is_full_dim_subspace(tol).first;

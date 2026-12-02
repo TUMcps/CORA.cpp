@@ -43,7 +43,7 @@ void aux_check_inputs(const Tensor &B) {
 }
 
 /// Raises if the inputs of Interval::kron are wrong.
-void aux_check_inputs_2(const Tensor &A) {
+void aux_check_kron_matrix(const Tensor &A) {
     if (!(A.ndim() >= 2))
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("kron: the numeric factor must be a matrix"));
@@ -78,7 +78,7 @@ Interval Interval::kron(const Tensor &B) const {
 Interval Interval::kron(const Tensor &A, const Interval &I) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs_2(A);
+    if (checks.on()) aux_check_kron_matrix(A);
 
     const Tensor c1 = A.kron(I.inf_matrix()), c2 = A.kron(I.sup_matrix());
     return Interval::matrix(c1.minimum(c2), c1.maximum(c2));

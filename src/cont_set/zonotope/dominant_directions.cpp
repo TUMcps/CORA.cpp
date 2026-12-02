@@ -51,6 +51,19 @@ Tensor aux_nonzero_generators(const Tensor &G) {
     return priv_select_generators(G, present.nonzero(), -1);
 }
 
+/// The nonzero generators of the zonotope as CORA's columns (n, count); they must span the n
+/// dimensions.
+Tensor aux_spanning_generators(const Tensor &G_rows, int64_t n) {
+    const Tensor G = aux_nonzero_generators(G_rows.matrix_transpose());
+    const int64_t count = G.shape().back();
+    if (!(count >= n))
+        CORA_FAIL(Error::degenerate_set, "dominant_directions: " + std::to_string(count) +
+                                             " nonzero generators span "
+                                             "fewer than the " +
+                                             std::to_string(n) + " dimensions of the zonotope");
+    return G;
+}
+
 // Volumes -----------------------------------------------------------------------------------------
 
 /// The volume of P box(P^-1 Z) up to the factor 2^n, for the matrices P (B, n, n): infinity if P is
@@ -119,12 +132,6 @@ void aux_check_inputs(std::optional<int> length1, std::optional<int> length2, co
         CORA_FAIL(Error::not_supported,
                   std::string("dominant_directions: the choice of generators is made per zonotope; "
                               "it supports a single zonotope, not a batch"));
-    const int64_t count = aux_nonzero_generators(G.matrix_transpose()).shape().back();
-    if (!(count >= n))
-        CORA_FAIL(Error::degenerate_set, "dominant_directions: " + std::to_string(count) +
-                                             " nonzero generators span "
-                                             "fewer than the " +
-                                             std::to_string(n) + " dimensions of the zonotope");
 }
 
 } // namespace
@@ -142,7 +149,7 @@ Tensor Zonotope::dominant_directions(std::optional<int> length1, std::optional<i
     // 2. how many of the subsets of largest volume are kept
     const int filter_length2 = length2.value_or(int(dim()) + 3);
     // 3. the nonzero generators, CORA's columns (the result takes them, with gradients)
-    const Tensor G = aux_nonzero_generators(G_.matrix_transpose());
+    const Tensor G = aux_spanning_generators(G_, dim());
     // 4. the choice is made on detached values
     const Tensor Gd = G.detach();
     // 5. the longest generators

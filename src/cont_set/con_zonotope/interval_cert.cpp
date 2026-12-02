@@ -215,7 +215,7 @@ void aux_check_inputs(const Tensor &c) {
 }
 
 /// Raises if the inputs of Cut::interval_cert are wrong.
-void aux_check_inputs_2(const Tensor &c) {
+void aux_check_interval_cert(const Tensor &c) {
     if (!(c.ndim() == 1))
         CORA_FAIL(Error::not_supported, std::string("interval_cert: a single set, not a batch"));
 }
@@ -277,7 +277,7 @@ std::optional<ConZonotope::Certificate> ConZonotope::Cut::certificate() const {
 Interval ConZonotope::Cut::interval_cert(const Certificate &w) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs_2(c);
+    if (checks.on()) aux_check_interval_cert(c);
 
     const Host H = aux_host_cut(*this);
 

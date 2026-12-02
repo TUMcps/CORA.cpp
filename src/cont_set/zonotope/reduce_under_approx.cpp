@@ -150,12 +150,20 @@ bool aux_unsupported(const std::string &method) {
     return false;
 }
 
+/// Raises if the order leaves fewer than `least` generators (`what` names the use).
+void aux_check_kept(int64_t kept, int64_t least, double order, const char *what) {
+    if (!(kept >= least))
+        CORA_FAIL(Error::wrong_value, "reduce_under_approx: the order " + format_number(order) +
+                                          " leaves no generator" + what);
+}
+
 // Steps -------------------------------------------------------------------------------------------
 
 /// The reduction of Raghuraman: the longest generators stay, the others are merged by a pattern
 /// into them.
 Zonotope aux_raghuraman(const Zonotope &Z, double order) {
     const int64_t kept = int64_t(std::floor(order * double(Z.dim())));
+    aux_check_kept(kept, 1, order, "");
     const auto [big, small] = aux_by_length(Z.generators().matrix_transpose(), kept);
     return Zonotope(Z.center(),
                     (Z.generators().matrix_transpose().matmul(aux_raghuraman_pattern(big, small)))
@@ -166,6 +174,7 @@ Zonotope aux_raghuraman(const Zonotope &Z, double order) {
 /// one.
 Zonotope aux_kochdumper(const Zonotope &Z, double order) {
     const int64_t kept = int64_t(std::floor(order * double(Z.dim()) - 1));
+    aux_check_kept(kept, 0, order, " for the sum");
     const auto [big, small] = aux_by_length(Z.generators().matrix_transpose(), kept);
     const Tensor merged = small.multiply(small.slice(-2, 0, 1).sign()).sum(-1, true);
     return Zonotope(Z.center(),
@@ -174,16 +183,9 @@ Zonotope aux_kochdumper(const Zonotope &Z, double order) {
 
 // Checks ------------------------------------------------------------------------------------------
 
-/// Raises if the order leaves fewer than `least` generators (`what` names the use).
-void aux_check_kept(int64_t kept, int64_t least, double order, const char *what) {
-    if (!(kept >= least))
-        CORA_FAIL(Error::wrong_value, "reduce_under_approx: the order " + format_number(order) +
-                                          " leaves no generator" + what);
-}
-
 /// Raises if the method is unknown or unsupported, the order is not positive, or the set is a
 /// batch.
-void aux_check_inputs(const std::string &method, double order, const Zonotope &self) {
+void aux_check_inputs(const std::string &method, double order, const Tensor &c) {
     // a method of CORA, then one this port has; an order; a single zonotope
     if (!(method == "yang" || method == "raghuraman" || method == "kochdumper" || method == "sum" ||
           aux_unsupported(method)))
@@ -195,16 +197,9 @@ void aux_check_inputs(const std::string &method, double order, const Zonotope &s
     if (!(!std::isnan(order) && order > 0))
         CORA_FAIL(Error::wrong_value,
                   "reduce_under_approx: the order must be positive, got " + format_number(order));
-    if (!(self.center().ndim() == 1))
+    if (!(c.ndim() == 1))
         CORA_FAIL(Error::not_supported,
                   std::string("reduce_under_approx: it supports a single zonotope, not a batch"));
-    // the order must leave generators, where the set is reduced
-    const Zonotope Z = self.compact("zeros", machine_eps(self.center().dtype()));
-    if (!(double(Z.dim()) * order < double(Z.nr_generators())) || method == "yang") return;
-    if (method == "raghuraman")
-        aux_check_kept(int64_t(std::floor(order * double(Z.dim()))), 1, order, "");
-    else
-        aux_check_kept(int64_t(std::floor(order * double(Z.dim()) - 1)), 0, order, " for the sum");
 }
 
 } // namespace
@@ -215,7 +210,7 @@ void aux_check_inputs(const std::string &method, double order, const Zonotope &s
 Zonotope Zonotope::reduce_under_approx(const std::string &method, double order) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, order, *this);
+    if (checks.on()) aux_check_inputs(method, order, c_);
 
     // 1. CORA reduces only when order * n generators would be fewer than there are
     const Zonotope Z = compact("zeros", machine_eps(c_.dtype()));

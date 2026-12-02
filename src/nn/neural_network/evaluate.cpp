@@ -664,7 +664,7 @@ void aux_check_inputs(const NeuralNetwork &self, const PolyZonotope &X) {
 }
 
 /// Raises if the inputs of NeuralNetwork::approx_errors are wrong.
-void aux_check_inputs_2(const NeuralNetwork &self, const PolyZonotope &X) {
+void aux_check_approx_errors(const NeuralNetwork &self, const PolyZonotope &X) {
     if (!(X.dim() == self.input_dim()))
         CORA_FAIL(Error::dimension_mismatch, "approx_errors: the set has the dimension " +
                                                  std::to_string(X.dim()) + ", the network takes " +
@@ -1098,7 +1098,7 @@ std::vector<std::vector<double>> NeuralNetwork::approx_errors(const PolyZonotope
                                                               const NnOptions &options) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs_2(*this, X);
+    if (checks.on()) aux_check_approx_errors(*this, X);
 
     aux_check_options(options);
     std::vector<std::vector<double>> errors;

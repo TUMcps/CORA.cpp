@@ -264,7 +264,7 @@ void aux_check_inputs(int64_t points) {
 }
 
 /// Raises if the inputs of NeurNetContrSys::verify are wrong.
-void aux_check_inputs_2(int64_t points) {
+void aux_check_verify_points(int64_t points) {
     // the same for a zonotope, which is its own set of start points
     if (!(points >= 1))
         CORA_FAIL(Error::wrong_value, std::string("verify: needs at least one simulated run"));
@@ -327,7 +327,7 @@ ClosedLoopVerdict NeurNetContrSys::verify(const Zonotope &X0, const std::optiona
                                           Rng &rng, const VerifySplit &split) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs_2(points);
+    if (checks.on()) aux_check_verify_points(points);
 
     return aux_verify(*this, X0, X0, U, t_final, options, specs, points, rng, split);
 }

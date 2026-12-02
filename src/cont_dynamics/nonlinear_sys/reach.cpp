@@ -145,7 +145,7 @@ void aux_check_inputs(const PolyReachProblem &problem) {
 }
 
 /// Raises if the inputs of NonlinearSys::reach are wrong.
-void aux_check_inputs_2(const PolyReachProblem &problem) {
+void aux_check_poly_problem(const PolyReachProblem &problem) {
     // as for the other algorithms: a start set and a positive finite horizon
     if (!(problem.initial_set.has_value()))
         CORA_FAIL(Error::wrong_value, std::string("reach: the problem needs an initial_set"));
@@ -346,7 +346,7 @@ PolyReachSet NonlinearSys::reach(const PolyReachProblem &problem,
                                  const alg::PolynomializationAdaptive &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs_2(problem);
+    if (checks.on()) aux_check_poly_problem(problem);
 
     if (checks.on()) {
         validate_poly_sets("reach", *problem.initial_set, problem.input_set);

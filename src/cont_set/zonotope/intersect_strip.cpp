@@ -93,14 +93,17 @@ Tensor aux_gain_alamo_frad(const Zonotope &Z, const Tensor &C, const Tensor &phi
 }
 
 /// The gain "wang-FRad": R C' (C R C' + F F')^-1 with R = A G G' A' + E E'.
-Tensor aux_gain_wang_frad(const Zonotope &Z, const Zonotope::StripObserver &aux) {
+Tensor aux_gain_wang_frad(const Zonotope &Z, const Tensor &C, const Zonotope::StripObserver &aux) {
     const Tensor &G = Z.generators().matrix_transpose();
     const Tensor P = G.matmul(G.matrix_transpose());
     const Tensor Rbar =
         aux.A.matmul(P).matmul(aux.A.matrix_transpose()) + aux.E.matmul(aux.E.matrix_transpose());
     const Tensor S = aux.C.matmul(Rbar).matmul(aux.C.matrix_transpose()) +
                      aux.F.matmul(aux.F.matrix_transpose());
-    return Rbar.matmul(aux.C.matrix_transpose()).matmul(S.inv());
+    const Tensor gain = Rbar.matmul(aux.C.matrix_transpose()).matmul(S.inv());
+    // the observer's output matrix must fit the strips for the gain to
+    priv_check_gain(Z.dim(), C, gain, "intersect_strip");
+    return gain;
 }
 
 // Bravo -------------------------------------------------------------------------------------------
@@ -183,7 +186,6 @@ void aux_check_inputs(const Zonotope &self, const Tensor &C, const Tensor &phi, 
     // the gain of "wang-FRad" from the observer's matrices
     priv_check_strip(self.dim(), C, phi, y, "intersect_strip");
     priv_check_observer(self.dim(), aux, "intersect_strip");
-    priv_check_gain(self.dim(), C, aux_gain_wang_frad(self, aux), "intersect_strip");
 }
 
 } // namespace
@@ -228,7 +230,7 @@ Zonotope Zonotope::intersect_strip(const Tensor &C, const Tensor &phi, const Ten
     if (checks.on()) aux_check_inputs(*this, C, phi, y, aux);
 
     // 1. gain: from the observer's matrices
-    const Tensor lambda = aux_gain_wang_frad(*this, aux);
+    const Tensor lambda = aux_gain_wang_frad(*this, C, aux);
     // 2. zonotope: intersected with the strip by that gain
     return aux_from_lambda(*this, phi.expand_dims(-1), C, y.expand_dims(-1), lambda);
 }

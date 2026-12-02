@@ -89,7 +89,7 @@ void aux_check_inputs(const NetworkSystemDT &self, const Tensor &x, const Tensor
 }
 
 /// Raises if the inputs of NetworkSystemDT::output are wrong.
-void aux_check_inputs_2(const NetworkSystemDT &self, const Tensor &x, const Tensor &u) {
+void aux_check_output(const NetworkSystemDT &self, const Tensor &x, const Tensor &u) {
     if (!(x.shape() == std::vector<int64_t>{self.num_states()} &&
           u.shape() == std::vector<int64_t>{self.num_inputs()}))
         CORA_FAIL(Error::dimension_mismatch,
@@ -97,7 +97,7 @@ void aux_check_inputs_2(const NetworkSystemDT &self, const Tensor &x, const Tens
 }
 
 /// Raises if the inputs of NetworkSystemDT::output_jacobian_u are wrong.
-void aux_check_inputs_3(const NetworkSystemDT &self, const Tensor &x, const Tensor &u) {
+void aux_check_output_jacobian_u(const NetworkSystemDT &self, const Tensor &x, const Tensor &u) {
     if (!(x.shape() == std::vector<int64_t>{self.num_states()} &&
           u.shape() == std::vector<int64_t>{self.num_inputs()}))
         CORA_FAIL(Error::dimension_mismatch,
@@ -134,7 +134,7 @@ Tensor NetworkSystemDT::next_state(const Tensor &x, const Tensor &u) const {
 Tensor NetworkSystemDT::output(const Tensor &x, const Tensor &u) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs_2(*this, x, u);
+    if (checks.on()) aux_check_output(*this, x, u);
 
     std::vector<Tensor> derivative;
     return aux_forward(net_, x, u, derivative).squeeze(-1);
@@ -150,7 +150,7 @@ Tensor NetworkSystemDT::output_jacobian_x(const Tensor &x) const {
 Tensor NetworkSystemDT::output_jacobian_u(const Tensor &x, const Tensor &u) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs_3(*this, x, u);
+    if (checks.on()) aux_check_output_jacobian_u(*this, x, u);
 
     // the forward pass gives the derivative of each layer's activation
     std::vector<Tensor> derivative;

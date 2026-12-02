@@ -71,7 +71,7 @@ void aux_check_inputs(const Tensor &A_) {
 }
 
 /// Raises if the inputs of LinearSys::LinearSys are wrong.
-void aux_check_inputs_2(const Tensor &A_) {
+void aux_check_system_matrices(const Tensor &A_) {
     // A square, B with the rows of A, C with its columns
     if (!(A_.defined() && aux_square(A_)))
         CORA_FAIL(Error::wrong_input_in_constructor,
@@ -103,7 +103,7 @@ LinearSys::LinearSys(Tensor A, Tensor B, std::optional<Tensor> C)
     : A_(std::move(A)), B_(std::move(B)), C_(std::move(C)) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs_2(A_);
+    if (checks.on()) aux_check_system_matrices(A_);
 
     aux_check_input_output(*B_, C_, dim());
 }

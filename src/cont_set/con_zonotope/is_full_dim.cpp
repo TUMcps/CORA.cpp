@@ -72,7 +72,7 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &c) {
 }
 
 /// Raises if the inputs of ConZonotope::is_full_dim are wrong.
-void aux_check_inputs_2(const Tol &tol, const Tensor &c) {
+void aux_check_is_full_dim(const Tol &tol, const Tensor &c) {
     check_tol(tol, c.dtype(), "is_full_dim");
 }
 
@@ -99,7 +99,7 @@ std::pair<bool, Tensor> ConZonotope::is_full_dim_subspace(Tol tol_arg) const {
 bool ConZonotope::is_full_dim(Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs_2(tol, c_);
+    if (checks.on()) aux_check_is_full_dim(tol, c_);
 
     return is_full_dim_subspace(tol).first;
 }

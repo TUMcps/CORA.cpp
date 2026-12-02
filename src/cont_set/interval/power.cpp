@@ -136,7 +136,7 @@ void aux_check_inputs(const Tensor &base, const Interval &exponent) {
 }
 
 /// Raises if the inputs of Interval::power are wrong.
-void aux_check_inputs_2(const Tensor &inf, const Interval &exponent) {
+void aux_check_power_interval(const Tensor &inf, const Interval &exponent) {
     if (!(priv_broadcastable(inf.shape(), exponent.inf().shape())))
         CORA_FAIL(Error::dimension_mismatch,
                   "power: the bounds " + shape_text(inf.shape()) + " and the exponents " +
@@ -185,7 +185,7 @@ Interval Interval::power(const Tensor &base, const Interval &exponent) {
 Interval Interval::power(const Interval &exponent) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs_2(inf_, exponent);
+    if (checks.on()) aux_check_power_interval(inf_, exponent);
 
     const auto [lo, hi] = aux_hull_power({inf_, sup_}, {exponent.inf(), exponent.sup()});
     priv_check_nan("power", lo, hi, "base >= 0");
