@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -559,6 +559,30 @@ F aux_find(const std::map<std::tuple<int, std::string, std::string>, F> &table, 
     return {};
 }
 
+/// The function of the built-in table for op(a, b), the lower precedence first, swapped for a
+/// commutative op; none if there is none. The bool says whether the operands are to be swapped.
+template <class F>
+std::pair<F, bool> aux_table_entry(const F (&table)[kOps][kClasses][kClasses], BinaryOp op,
+                                   ClassId a, ClassId b) {
+    const int o = static_cast<int>(op), i = static_cast<int>(a), j = static_cast<int>(b);
+    if (const F f = table[o][i][j]) return {f, false};
+    if (is_commutative(op))
+        if (const F f = table[o][j][i]) return {f, true};
+    return {F{}, false};
+}
+
+/// The function registered at run time (`member` of Dynamic) for op(S1, S2), found under the lock
+/// and copied out of it; the bool says whether the operands are to be swapped.
+template <class Map>
+std::pair<typename Map::mapped_type, bool> aux_dynamic_entry(Map Dynamic::*member, BinaryOp op,
+                                                             const ContSet &S1, const ContSet &S2) {
+    Dynamic &dynamic = aux_dynamic();
+    std::lock_guard<std::mutex> lock(dynamic.mutex);
+    bool swapped = false;
+    typename Map::mapped_type g = aux_find(dynamic.*member, op, S1, S2, swapped);
+    return {g, swapped};
+}
+
 /// The text of a missing pair: both classes and what to do.
 std::string aux_noops(BinaryOp op, const ContSet &S1, const ContSet &S2) {
     return std::string(binary_op_name(op)) + " is not implemented for " + S1.class_name() +
@@ -589,15 +613,19 @@ void aux_check_inputs(BinaryOp op, const ContSet &S1, const ContSet &S2,
 
 /// The name of an operation, as in Python and in the messages.
 const char *binary_op_name(BinaryOp op) noexcept {
+    // 1. the names, in the order of the operations
     constexpr const char *names[] = {"plus",      "intersect", "unite",           "convex_hull",
                                      "cart_prod", "contains",  "is_intersecting", "isequal"};
+    // 2. the name of the operation
     return names[static_cast<int>(op)];
 }
 
 /// The operation of a name; an error for an unknown one.
 BinaryOp binary_op(const std::string &name) {
+    // 1. the operation with that name
     for (int op = 0; op < kOps; ++op)
         if (name == binary_op_name(static_cast<BinaryOp>(op))) return static_cast<BinaryOp>(op);
+    // 2. no such operation
     CORA_FAIL(Error::wrong_value,
               "unknown binary operation '" + name +
                   "'; use plus, intersect, unite, convex_hull, cart_prod, contains, "
@@ -606,21 +634,28 @@ BinaryOp binary_op(const std::string &name) {
 
 /// Every implemented pair: the built-in table, then the registered ones.
 std::vector<BinaryPair> binary_pairs() {
+    // 1. the pairs
     std::vector<BinaryPair> pairs;
+    // 2. the built-in table: every pair with a function
     for (int op = 0; op < kOps; ++op)
         for (int a = 0; a < kClasses; ++a)
             for (int b = 0; b < kClasses; ++b)
                 if (kTable.set[op][a][b] || kTable.predicate[op][a][b])
                     pairs.push_back({static_cast<BinaryOp>(op), class_name(static_cast<ClassId>(a)),
                                      class_name(static_cast<ClassId>(b))});
+    // 3. the pairs registered at run time
     Dynamic &dynamic = aux_dynamic();
+    // 4. read under the lock
     std::lock_guard<std::mutex> lock(dynamic.mutex);
+    // 5. the set functions
     for (const auto &[key, f] : dynamic.set)
         pairs.push_back(
             {static_cast<BinaryOp>(std::get<0>(key)), std::get<1>(key), std::get<2>(key), true});
+    // 6. the predicates
     for (const auto &[key, f] : dynamic.predicate)
         pairs.push_back(
             {static_cast<BinaryOp>(std::get<0>(key)), std::get<1>(key), std::get<2>(key), true});
+    // 7. the pairs
     return pairs;
 }
 
@@ -630,16 +665,22 @@ std::vector<BinaryPair> binary_pairs() {
 /// A pair of sets registered at run time (Python), by class names.
 void register_binary(BinaryOp op, const std::string &left, const std::string &right,
                      SetFunction f) {
+    // 1. the table of the pairs registered at run time
     Dynamic &dynamic = aux_dynamic();
+    // 2. changed under the lock
     std::lock_guard<std::mutex> lock(dynamic.mutex);
+    // 3. the pair
     dynamic.set[{static_cast<int>(op), left, right}] = std::move(f);
 }
 
 /// A pair of a predicate registered at run time.
 void register_binary(BinaryOp op, const std::string &left, const std::string &right,
                      PredicateFunction f) {
+    // 1. the table of the pairs registered at run time
     Dynamic &dynamic = aux_dynamic();
+    // 2. changed under the lock
     std::lock_guard<std::mutex> lock(dynamic.mutex);
+    // 3. the pair
     dynamic.predicate[{static_cast<int>(op), left, right}] = std::move(f);
 }
 
@@ -649,46 +690,35 @@ void register_binary(BinaryOp op, const std::string &left, const std::string &ri
 namespace detail {
 
 Set lookup(BinaryOp op, const ContSet &S1, const ContSet &S2) {
-    const int o = static_cast<int>(op), a = static_cast<int>(S1.class_id()),
-              b = static_cast<int>(S2.class_id());
-    // the table, by class ids: O(1), the lower precedence first
-    if (const SetFn f = kTable.set[o][a][b]) return f(S1, S2);
-    if (is_commutative(op))
-        if (const SetFn f = kTable.set[o][b][a]) return f(S2, S1);
-    // not in the table: a pair registered at run time, or none
-    SetFunction g;
-    bool swapped = false;
-    {
-        Dynamic &dynamic = aux_dynamic();
-        std::lock_guard<std::mutex> lock(dynamic.mutex);
-        g = aux_find(dynamic.set, op, S1, S2, swapped);
-    }
-    if (g) return swapped ? g(S2, S1) : g(S1, S2);
+    // 1. the table, by class ids: O(1), the lower precedence first
+    const auto [f, swapped] = aux_table_entry(kTable.set, op, S1.class_id(), S2.class_id());
+    // 2. a pair of the table
+    if (f) return swapped ? f(S2, S1) : f(S1, S2);
+    // 3. not in the table: a pair registered at run time, or none
+    const auto [g, dynamic_swapped] = aux_dynamic_entry(&Dynamic::set, op, S1, S2);
+    // 4. a pair registered at run time
+    if (g) return dynamic_swapped ? g(S2, S1) : g(S1, S2);
+    // 5. no pair
     CORA_FAIL(Error::noops, aux_noops(op, S1, S2));
 }
 
 bool lookup(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol) {
-    const int o = static_cast<int>(op), a = static_cast<int>(S1.class_id()),
-              b = static_cast<int>(S2.class_id());
-    // the table, by class ids: O(1), the lower precedence first
-    if (const PredicateFn f = kTable.predicate[o][a][b]) return f(S1, S2, tol);
-    if (is_commutative(op))
-        if (const PredicateFn f = kTable.predicate[o][b][a]) return f(S2, S1, tol);
-    // not in the table: a pair registered at run time, or none
-    PredicateFunction g;
-    bool swapped = false;
-    {
-        Dynamic &dynamic = aux_dynamic();
-        std::lock_guard<std::mutex> lock(dynamic.mutex);
-        g = aux_find(dynamic.predicate, op, S1, S2, swapped);
-    }
-    if (g) return swapped ? g(S2, S1, tol) : g(S1, S2, tol);
+    // 1. the table, by class ids: O(1), the lower precedence first
+    const auto [f, swapped] = aux_table_entry(kTable.predicate, op, S1.class_id(), S2.class_id());
+    // 2. a pair of the table
+    if (f) return swapped ? f(S2, S1, tol) : f(S1, S2, tol);
+    // 3. not in the table: a pair registered at run time, or none
+    const auto [g, dynamic_swapped] = aux_dynamic_entry(&Dynamic::predicate, op, S1, S2);
+    // 4. a pair registered at run time
+    if (g) return dynamic_swapped ? g(S2, S1, tol) : g(S1, S2, tol);
+    // 5. no pair
     CORA_FAIL(Error::noops, aux_noops(op, S1, S2));
 }
 
 void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2, const char *context) {
-    // the product is the one operation of sets of different dimensions
+    // 1. the product is the one operation of sets of different dimensions
     if (op == BinaryOp::cart_prod || S1.dim() == S2.dim()) return;
+    // 2. the dimensions differ
     CORA_FAIL(Error::dimension_mismatch, std::string(context) + binary_op_name(op) +
                                              ": the sets differ in dimension, " + S1.class_name() +
                                              " of " + std::to_string(S1.dim()) + " and " +
@@ -697,9 +727,11 @@ void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2, const cha
 
 void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol,
                     const char *context) {
+    // 1. the operands
     check_operands(op, S1, S2, context);
-    // an unset tol is resolved by the class
+    // 2. an unset tol is resolved by the class
     if (!tol || *tol >= 0) return;
+    // 3. a negative tol
     CORA_FAIL(Error::wrong_value, std::string(context) + binary_op_name(op) +
                                       ": tol must be nonnegative, got " + std::to_string(*tol));
 }
@@ -709,9 +741,9 @@ Set dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(op, S1, S2);
 
-    // the class's own operation is then the outermost, as for a direct call: it checks too
+    // 1. the class's own operation is then the outermost, as for a direct call: it checks too
     checks.hand_over();
-
+    // 2. the operation of the pair
     return lookup(op, S1, S2);
 }
 
@@ -720,8 +752,9 @@ bool dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(op, S1, S2, tol);
 
+    // 1. the class's own operation is then the outermost, as for a direct call: it checks too
     checks.hand_over();
-
+    // 2. the operation of the pair
     return lookup(op, S1, S2, tol);
 }
 

@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -53,7 +53,9 @@ std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split_dep_factor(int64_t id) co
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, id);
 
+    // 1. the range of the factor and its middle
     const Tensor lo = c().full_like({1}, -1.0), mid = c().zeros_like({1}), hi = c().ones_like({1});
+    // 2. the subsets of both halves
     return {get_subset(id, Interval(lo, mid)), get_subset(id, Interval(mid, hi))};
 }
 

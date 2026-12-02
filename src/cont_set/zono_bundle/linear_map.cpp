@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -67,6 +67,7 @@ ZonoBundle ZonoBundle::linear_map(const Tensor &M) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, M);
 
+    // 1. the map applies to every member
     return aux_mapped(Z_, M);
 }
 

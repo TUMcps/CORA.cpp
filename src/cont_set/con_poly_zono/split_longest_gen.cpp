@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -44,30 +44,21 @@ bool aux_alone(const Exponents &E, std::size_t i, std::size_t j) {
     return true;
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split_longest_gen() const {
-    // check inputs
-    InputChecks checks;
-
-    const Exponents &E = exponents();
-    const std::size_t p = ids().size(), h = E.size(), n = std::size_t(dim());
-    if (p == 0) return {*this, *this};
-    // the columns that count: all but the lone linear ones, unless every column is one
-    std::vector<bool> alone(h, false);
-    std::size_t count = 0;
-    for (std::size_t j = 0; j < h; ++j)
+/// The columns that are lone linear ones (a factor alone, to the power 1).
+std::vector<bool> aux_alone_columns(const Exponents &E, std::size_t p) {
+    std::vector<bool> alone(E.size(), false);
+    for (std::size_t j = 0; j < E.size(); ++j)
         for (std::size_t i = 0; i < p && !alone[j]; ++i)
             if (aux_alone(E, i, j)) alone[j] = true;
-    for (const bool a : alone) count += a ? 1 : 0;
-    const bool all = count >= h;
-    // the squared length of each column, an all-even one halved first
-    const std::vector<double> g = generators().data();
-    std::vector<double> len(h);
-    for (std::size_t j = 0; j < h; ++j) {
+    return alone;
+}
+
+/// The squared length of each generator column of the host matrix g (h, n), an all-even one
+/// halved first.
+std::vector<double> aux_squared_lengths(const Exponents &E, const std::vector<double> &g,
+                                        std::size_t n) {
+    std::vector<double> len(E.size());
+    for (std::size_t j = 0; j < E.size(); ++j) {
         bool even = true;
         for (const int e : E[j]) even = even && e % 2 == 0;
         double s = 0;
@@ -77,18 +68,49 @@ std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split_longest_gen() const {
         }
         len[j] = s;
     }
-    // the measure of each factor, and the first of the largest
+    return len;
+}
+
+/// The factor with the largest measure: the sum of the lengths of the columns that count (all but
+/// the lone linear ones, unless all count) that read it; the first of the largest.
+std::size_t aux_longest_factor(const Exponents &E, const std::vector<bool> &alone, bool all,
+                               const std::vector<double> &len, std::size_t p) {
     std::size_t best = 0;
     double best_len = 0;
     for (std::size_t i = 0; i < p; ++i) {
         double s = 0;
-        for (std::size_t j = h; j-- > 0;)
+        for (std::size_t j = E.size(); j-- > 0;)
             s = ((all || !alone[j]) && E[j][i] > 0 ? len[j] : 0.0) + s;
         if (i == 0 || !(s <= best_len)) {
             best = i;
             best_len = s;
         }
     }
+    return best;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split_longest_gen() const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the exponents
+    const Exponents &E = exponents();
+    // 2. no factor: nothing to split
+    if (ids().empty()) return {*this, *this};
+    // 3. the lone linear columns, which count only if every column is one
+    const std::vector<bool> alone = aux_alone_columns(E, ids().size());
+    // 4. whether every column counts
+    const bool all = std::count(alone.begin(), alone.end(), true) >= std::ptrdiff_t(E.size());
+    // 5. the squared length of each column
+    const std::vector<double> len = aux_squared_lengths(E, generators().data(), std::size_t(dim()));
+    // 6. the factor with the largest measure
+    const std::size_t best = aux_longest_factor(E, alone, all, len, ids().size());
+    // 7. split along it
     return split_dep_factor(ids()[best]);
 }
 

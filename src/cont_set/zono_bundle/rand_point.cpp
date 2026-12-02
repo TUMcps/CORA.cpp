@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -41,10 +41,12 @@ Tensor ZonoBundle::rand_point(int64_t N, Rng &rng, const std::string &type) cons
     InputChecks checks;
     if (checks.on()) priv_check_rand_point(N, type);
 
+    // 1. the points of the intersection of the members
     return con_zonotope().rand_point(N, rng, type);
 }
 
 Tensor ZonoBundle::rand_point_impl(int64_t N, Rng &rng) const {
+    // 1. the points of the intersection of the members
     return con_zonotope().rand_point(N, rng);
 }
 

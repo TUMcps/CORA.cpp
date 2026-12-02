@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -50,16 +50,20 @@ bool ZonoBundle::is_full_dim(Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol_arg, Z_);
 
+    // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
+    // 2. every member must be full dimensional
     for (const Zonotope &Z : Z_)
         if (!Z.is_full_dim(tol)) return false;
+    // 3. and the intersection of the members
     return con_zonotope().is_full_dim(tol);
 }
 
 bool ZonoBundle::is_full_dim_impl(Tol tol) const {
-    // the entry of ContSet checked the tolerance only: a batch cannot be decided, checks on or off
+    // 1. a batch cannot be decided, checks on or off
     priv_check_batch(Z_.front().center().expand_dims(-1), "is_full_dim");
+    // 2. the same as for one set
     return is_full_dim(tol);
 }
 

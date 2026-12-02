@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of ConPolyZono, split from con_poly_zono.cpp
@@ -63,11 +63,13 @@ bool ConPolyZono::isequal(const ConPolyZono &S, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg);
 
+    // 1. the tolerance
     const double tol = resolve_tol(tol_arg, c().dtype());
 
-    // the structure, then every number, field by field
+    // 2. the structure must agree
     if (exponents() != S.exponents() || constraint_exponents() != S.constraint_exponents())
         return false;
+    // 3. every number must agree
     return aux_close(c(), S.c(), tol) && aux_close(generators(), S.generators(), tol) &&
            aux_close(independent_generators(), S.independent_generators(), tol) &&
            aux_close(A(), S.A(), tol) && aux_close(b(), S.b(), tol);

@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
@@ -45,7 +45,8 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Taylm::constant are wrong.
-void aux_check_inputs(int64_t vars) {
+void aux_check_inputs(int64_t vars, int max_order) {
+    priv_check_order(max_order, "Taylm::constant");
     if (!(vars >= 0))
         CORA_FAIL(Error::wrong_value,
                   std::string("Taylm::constant: the number of variables must be nonnegative"));
@@ -66,13 +67,13 @@ void aux_check_inputs(double lo, double hi) {
 Taylm Taylm::constant(double c, int64_t vars, int max_order) {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(vars, max_order);
 
-    priv_check_order(max_order, "Taylm::constant");
-
-    if (checks.on()) aux_check_inputs(vars);
-
+    // 1. a model without terms
     Taylm t(vars, max_order);
+    // 2. the constant term, unless it is zero
     if (c != 0.0) t.terms_[Monomial(std::size_t(vars), 0)] = c;
+    // 3. the model
     return t;
 }
 
@@ -81,10 +82,13 @@ Taylm Taylm::from_range(double lo, double hi, int64_t vars, int max_order) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(lo, hi);
 
-    // the midpoint is exact, the half-width is the remainder
+    // 1. the midpoint is exact, the half-width is the remainder
     Taylm t = constant(0.5 * (lo + hi), vars, max_order);
+    // 2. the lower end of the remainder
     t.rem_lo_ = -0.5 * (hi - lo);
+    // 3. the upper end
     t.rem_hi_ = 0.5 * (hi - lo);
+    // 4. the model
     return t;
 }
 

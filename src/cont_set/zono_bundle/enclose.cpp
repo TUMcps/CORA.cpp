@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -83,10 +83,13 @@ void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S, const Tensor 
     aux_check_matrix(self, M);
 }
 
-/// Raises if the inputs of ZonoBundle::enclose are wrong.
-void aux_check_late(const Interval &box) {
+/// The zonotope of the box of the bundle S (CORA's plus replaces the bundle by it); an empty box
+/// fails, checks or not, as the algorithm cannot go on.
+Zonotope aux_box_zonotope(const ZonoBundle &S) {
+    const Interval box = S.interval();
     if (!(!box.is_empty()))
         CORA_FAIL(Error::not_supported, std::string("enclose: the second bundle is empty"));
+    return box.zonotope();
 }
 
 } // namespace
@@ -101,10 +104,13 @@ ZonoBundle ZonoBundle::enclose(const ZonoBundle &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
-    // member i of the result encloses member i of both bundles
+    // 1. member i of the result encloses member i of both bundles
     std::vector<Zonotope> hulls;
+    // 2. room for one hull per member
     hulls.reserve(Z_.size());
+    // 3. the hull of each pair of members
     for (std::size_t i = 0; i < Z_.size(); ++i) hulls.push_back(Z_[i].enclose(S.zonotopes()[i]));
+    // 4. the bundle of the hulls
     return ZonoBundle(std::move(hulls));
 }
 
@@ -113,10 +119,13 @@ ZonoBundle ZonoBundle::enclose(const Zonotope &Z) const {
     InputChecks checks;
     if (checks.on()) priv_check_operand(*this, Z.dim(), Z.center().expand_dims(-1), "enclose");
 
-    // the zonotope is enclosed with every member
+    // 1. the zonotope is enclosed with every member
     std::vector<Zonotope> hulls;
+    // 2. room for one result per member
     hulls.reserve(Z_.size());
+    // 3. the hull of each member with the zonotope
     for (const Zonotope &A : Z_) hulls.push_back(A.enclose(Z));
+    // 4. the bundle of the hulls
     return ZonoBundle(std::move(hulls));
 }
 
@@ -128,10 +137,13 @@ ZonoBundle ZonoBundle::enclose(const Tensor &M, const Zonotope &Zplus) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, Zplus, M);
 
-    // member i of the second set is M Z_i + Zplus
+    // 1. member i of the second set is M Z_i + Zplus
     std::vector<Zonotope> hulls;
+    // 2. room for one result per member
     hulls.reserve(Z_.size());
+    // 3. the hull of each member and its image
     for (const Zonotope &A : Z_) hulls.push_back(A.enclose(M, Zplus));
+    // 4. the bundle of the hulls
     return ZonoBundle(std::move(hulls));
 }
 
@@ -140,21 +152,20 @@ ZonoBundle ZonoBundle::enclose(const Tensor &M, const ZonoBundle &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S, M);
 
-    // CORA's plus replaces the bundle by the zonotope of its box
-    const Interval box = S.interval();
-
-    if (checks.on()) aux_check_late(box);
-
-    const Zonotope around = box.zonotope();
-    // then it is a zonotope shift
+    // 1. CORA's plus replaces the bundle by the zonotope of its box
+    const Zonotope around = aux_box_zonotope(S);
+    // 2. then it is a zonotope shift
     std::vector<Zonotope> hulls;
+    // 3. room for one result per member
     hulls.reserve(Z_.size());
+    // 4. the hull of each member and its image
     for (const Zonotope &A : Z_) hulls.push_back(A.enclose(M, around));
+    // 5. the bundle of the hulls
     return ZonoBundle(std::move(hulls));
 }
 
 Set ZonoBundle::enclose_impl(const ContSet &S2) const {
-    // the entry of ContSet checked the dimension only: the members must pair up, checks on or off
+    // 1. a bundle: the members must pair up, checks on or off
     if (S2.class_id() == ClassId::zono_bundle) {
         const ZonoBundle &S = static_cast<const ZonoBundle &>(S2);
         priv_check_operand(*this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1),
@@ -162,11 +173,13 @@ Set ZonoBundle::enclose_impl(const ContSet &S2) const {
         aux_check_count(*this, S);
         return enclose(S);
     }
+    // 2. a zonotope: the dimension is checked
     if (S2.class_id() == ClassId::zonotope) {
         const Zonotope &Z = static_cast<const Zonotope &>(S2);
         priv_check_operand(*this, Z.dim(), Z.center().expand_dims(-1), "enclose");
         return enclose(Z);
     }
+    // 3. no other set is supported
     priv_noops("enclose", *this, &S2);
 }
 

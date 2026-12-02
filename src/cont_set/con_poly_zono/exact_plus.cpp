@@ -17,7 +17,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -46,9 +46,13 @@ void aux_check_inputs(const ConPolyZono &self, const ConPolyZono &S) {
             std::string("exact_plus: both sets need the same identifiers, in the same order"));
 }
 
-/// Raises if the inputs of ConPolyZono::exact_plus are wrong.
-void aux_check_late(const ConPolyZono &other, const PolyZonotope &poly, const PolyLevelSet &cons) {
-    if (!(other.isequal(ConPolyZono(poly, cons), 0.0)))
+/// Fails unless both sets have identical constraints; an algorithm that cannot go on fails, checks
+/// or not.
+void aux_require_same_constraints(const ConPolyZono &self, const ConPolyZono &S) {
+    const ConPolyZono other(PolyZonotope(self.c(), self.generators(), self.independent_generators(),
+                                         self.exponents(), self.ids(), detail::Verbatim{}),
+                            S.constraints());
+    if (!(other.isequal(self, 0.0)))
         CORA_FAIL(Error::wrong_value,
                   std::string("exact_plus: only defined for sets with identical constraints"));
 }
@@ -63,15 +67,13 @@ ConPolyZono ConPolyZono::exact_plus(const ConPolyZono &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
-    const ConPolyZono other(PolyZonotope(c(), generators(), independent_generators(), exponents(),
-                                         ids(), detail::Verbatim{}),
-                            S.cons_);
-
-    if (checks.on()) aux_check_late(other, poly_, cons_);
-
-    // the exponents of both on the same factors, side by side
+    // 1. only sets with identical constraints
+    aux_require_same_constraints(*this, S);
+    // 2. the exponents of both on the same factors, side by side
     Exponents E = exponents();
+    // 3. append the exponents of the other set
     E.insert(E.end(), S.exponents().begin(), S.exponents().end());
+    // 4. the sum: the centers add, the generators side by side
     return {PolyZonotope(c() + S.c(), Tensor::concat({generators(), S.generators()}, 0),
                          Tensor::concat({independent_generators(), S.independent_generators()}, 0),
                          std::move(E), ids(), detail::Verbatim{}),

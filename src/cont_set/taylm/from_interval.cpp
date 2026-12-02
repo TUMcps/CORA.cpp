@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Taylm, split from taylm.cpp
@@ -35,10 +35,21 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Taylm::from_interval are wrong.
-void aux_check_inputs(const Interval &I) {
+void aux_check_inputs(const Interval &I, int max_order) {
+    priv_check_order(max_order, "Taylm::from_interval");
     if (!(I.is_bounded().all() && !I.is_empty() && I.elem_rank() == 1 && I.inf().ndim() == 1))
         CORA_FAIL(Error::wrong_value,
                   std::string("Taylm::from_interval: the box must be one bounded box"));
+}
+
+/// The terms of the variable of the coordinate i of n: the center and, with the radius, the
+/// linear term of the coordinate with the bounds lo and hi.
+std::map<Taylm::Monomial, double> aux_coordinate_terms(double lo, double hi, int64_t n, int64_t i) {
+    std::map<Taylm::Monomial, double> terms;
+    const double mid = 0.5 * (lo + hi), rad = 0.5 * (hi - lo);
+    if (mid != 0.0) terms[Taylm::Monomial(std::size_t(n), 0)] = mid;
+    if (rad != 0.0) terms[priv_unit(n, i)] = rad;
+    return terms;
 }
 
 } // namespace
@@ -49,24 +60,21 @@ void aux_check_inputs(const Interval &I) {
 std::vector<Taylm> Taylm::from_interval(const Interval &I, int max_order) {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(I, max_order);
 
-    priv_check_order(max_order, "Taylm::from_interval");
-
-    if (checks.on()) aux_check_inputs(I);
-
-    // one variable per coordinate of the box
+    // 1. the bounds of the box
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
+    // 2. one variable per coordinate
     const auto n = int64_t(lo.size());
+    // 3. the models
     std::vector<Taylm> out;
+    // 4. each coordinate is its center plus its radius times its variable
     for (int64_t i = 0; i < n; ++i) {
         Taylm t(n, max_order);
-        // x_i = mid + rad a_i, with the constant and the linear term
-        const double mid = 0.5 * (lo[std::size_t(i)] + hi[std::size_t(i)]);
-        const double rad = 0.5 * (hi[std::size_t(i)] - lo[std::size_t(i)]);
-        if (mid != 0.0) t.terms_[Monomial(std::size_t(n), 0)] = mid;
-        if (rad != 0.0) t.terms_[priv_unit(n, i)] = rad;
+        t.terms_ = aux_coordinate_terms(lo[std::size_t(i)], hi[std::size_t(i)], n, i);
         out.push_back(std::move(t));
     }
+    // 5. the models
     return out;
 }
 

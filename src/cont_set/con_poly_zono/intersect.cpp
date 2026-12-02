@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -54,11 +54,14 @@ ConPolyZono ConPolyZono::dependent() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the numbers of generators and factors
     const int64_t p = int64_t(ids().size()), q = independent_generators().shape()[0];
+    // 2. the independent generators as dependent ones on fresh factors
     const PolyZonotope P(c(), Tensor::concat({generators(), independent_generators()}, 0),
                          c().zeros_like({0, dim()}),
                          priv_block_exponents(exponents(), p, priv_identity_exponents(q), q),
                          priv_append_fresh_ids(ids(), q), detail::Verbatim{});
+    // 3. the dependent form
     return {P, cons_.pad_vars(q)};
 }
 
@@ -67,15 +70,21 @@ ConPolyZono ConPolyZono::intersect(const ConPolyZono &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
+    // 1. both sets in dependent form
     const ConPolyZono a = dependent(), b = S.dependent();
+    // 2. their numbers of factors
     const int64_t p1 = int64_t(a.ids().size()), p2 = int64_t(b.ids().size());
+    // 3. the number of generators of the other set
     const int64_t h2 = b.generators().shape()[0];
+    // 4. the exponents of both on the factors side by side
     const Exponents E = priv_block_exponents(a.exponents(), p1, b.exponents(), p2);
-    // the agreement rows: [G1', -G2'] (n, h1 + h2) = c2 - c1
+    // 5. the rows that make both sets agree
     const Tensor rows =
         Tensor::concat({a.generators(), b.generators().zeros_like() - b.generators()}, 0)
             .matrix_transpose();
+    // 6. the agreement as constraints
     const PolyLevelSet agree(rows, priv_plus_zero(b.c() - a.c()), E, p1 + p2);
+    // 7. the intersection: the first set with the constraints of both and the agreement
     return priv_set(a.c(), Tensor::concat({a.generators(), c().zeros_like({h2, dim()})}, 0),
                     c().zeros_like({0, dim()}), E, a.cons_.cart_prod(b.cons_).and_rows(agree));
 }

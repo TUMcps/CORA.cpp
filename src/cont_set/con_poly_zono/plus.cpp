@@ -19,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -71,8 +71,11 @@ ConPolyZono ConPolyZono::plus(const ConPolyZono &S) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the dimensions must match
     aux_same_dim(dim(), S.dim());
+    // 2. the number of factors of each set
     const int64_t p1 = int64_t(ids().size()), p2 = int64_t(S.ids().size());
+    // 3. the sum: the centers add, the generators and constraints side by side
     return priv_set(c() + S.c(), Tensor::concat({generators(), S.generators()}, 0),
                     Tensor::concat({independent_generators(), S.independent_generators()}, 0),
                     priv_block_exponents(exponents(), p1, S.exponents(), p2),
@@ -83,11 +86,13 @@ ConPolyZono ConPolyZono::plus(const Zonotope &Z) const {
     // check inputs
     InputChecks checks;
 
-    // the zonotope joins the independent part
+    // 1. the dimensions must match
     aux_same_dim(dim(), Z.dim());
+    // 2. the zonotope joins the independent generators
     const PolyZonotope P(c() + Z.center(), generators(),
                          Tensor::concat({independent_generators(), Z.generators()}, 0), exponents(),
                          ids(), detail::Verbatim{});
+    // 3. the sum, the constraints stay
     return {P, cons_};
 }
 
@@ -96,7 +101,7 @@ ConPolyZono ConPolyZono::plus(const Tensor &v) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, v);
 
-    // a point moves the center
+    // 1. a point moves the center
     return {PolyZonotope(c() + v, generators(), independent_generators(), exponents(), ids(),
                          detail::Verbatim{}),
             cons_};

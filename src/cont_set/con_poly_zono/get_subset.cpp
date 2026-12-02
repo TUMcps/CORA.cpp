@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -37,7 +37,8 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConPolyZono::get_subset are wrong.
-void aux_check_inputs(int64_t k, int64_t id, const Interval &val) {
+void aux_check_inputs(const ConPolyZono &self, int64_t id, const Interval &val) {
+    const int64_t k = priv_find_id(self.ids(), id);
     if (!(k >= 0))
         CORA_FAIL(Error::wrong_value,
                   "get_subset: " + std::to_string(id) + " is not an identifier of the set");
@@ -53,16 +54,19 @@ void aux_check_inputs(int64_t k, int64_t id, const Interval &val) {
 ConPolyZono ConPolyZono::get_subset(int64_t id, const Interval &val) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, id, val);
 
+    // 1. the position of the factor
     const int64_t k = priv_find_id(ids(), id);
 
-    if (checks.on()) aux_check_inputs(k, id, val);
-
-    // the center and the radius of the box
+    // 2. the ends of the interval
     const double lo = val.inf().item(), hi = val.sup().item();
+    // 3. its center and radius
     const double cen = (hi + lo) * 0.5, rad = (hi - lo) * 0.5;
+    // 4. the generators with the factor replaced
     const ExpandedColumns x =
         priv_get_subset_expand(generators(), exponents(), std::size_t(k), cen, rad);
+    // 5. the subset, with the constraints replaced too
     return {PolyZonotope(c(), x.G, independent_generators(), x.E, ids(), detail::Verbatim{}),
             cons_.get_subset(k, cen, rad)};
 }

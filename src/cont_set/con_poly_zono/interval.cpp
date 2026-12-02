@@ -19,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -36,12 +36,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval ConPolyZono::interval_impl() const {
-    // the reach of each block, then the center minus and plus them, in that order
+    // 1. the reach of each block of generators
     const Tensor r_dep = generators().abs().sum(0), r_indep = independent_generators().abs().sum(0);
+    // 2. the box around the center
     return {c() - r_dep - r_indep, c() + r_dep + r_indep};
 }
 
 Tensor ConPolyZono::support_function_impl(const Tensor &d) const {
+    // 1. the support function of the zonotope
     return zonotope().support_function(d);
 }
 

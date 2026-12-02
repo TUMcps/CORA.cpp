@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -80,6 +80,7 @@ std::pair<ZonoBundle, ZonoBundle> ZonoBundle::split(int64_t N) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, N);
 
+    // 1. the cut of the box along the coordinate
     return aux_split_dim(*this, interval(), N);
 }
 
@@ -88,10 +89,13 @@ std::vector<std::pair<ZonoBundle, ZonoBundle>> ZonoBundle::split() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this);
 
+    // 1. the pieces
     std::vector<std::pair<ZonoBundle, ZonoBundle>> pieces;
+    // 2. room for one result per member
     pieces.reserve(static_cast<std::size_t>(dim()));
-    // the pair of each coordinate, each cut from the box of the bundle
+    // 3. the pair of each coordinate, each cut from the box of the bundle
     for (int64_t d = 0; d < dim(); ++d) pieces.push_back(split(d));
+    // 4. the pieces
     return pieces;
 }
 

@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Tobias Ladner
@@ -50,6 +50,36 @@ void aux_check_inputs(const std::optional<int64_t> &dimension,
                                           std::to_string(*nr_zonotopes));
 }
 
+/// The number of zonotopes: given, else CORA's 1 + randi(4) (the draw is made either way).
+int64_t aux_count(Rng &rng, const std::optional<int64_t> &nr_zonotopes) {
+    double draw = 0.0;
+    rng.uniform(&draw, 1, 0.0, 4.0);
+    return nr_zonotopes ? *nr_zonotopes : 2 + int64_t(draw);
+}
+
+/// The point the members share, standard normal in n coordinates.
+std::vector<double> aux_common_point(Rng &rng, int64_t n) {
+    std::vector<double> p(static_cast<std::size_t>(n));
+    rng.normal(p.data(), p.size(), 1.0);
+    return p;
+}
+
+/// A random zonotope centered at the point p, moved by a random part of the way to a vertex of
+/// itself in a random direction.
+CORA_FROM_NUMBERS Zonotope aux_member(Rng &rng, int64_t n, const std::vector<double> &p) {
+    const Tensor center = Tensor::from_data(p, {n});
+    const Zonotope Z = Zonotope::generate_random(rng, n, center);
+    std::vector<double> d(static_cast<std::size_t>(n)), s(1);
+    rng.uniform(d.data(), d.size(), 0.0, 1.0);
+    rng.uniform(s.data(), 1, 0.0, 1.0);
+    const Tensor direction = Tensor::like(center, d, {n, 1});
+    const Tensor v = Z.center() + Z.generators()
+                                      .matrix_transpose()
+                                      .matmul(Z.generators().matmul(direction).sign())
+                                      .squeeze(-1);
+    return Z + (v - center) * s[0];
+}
+
 } // namespace
 
 
@@ -61,28 +91,17 @@ CORA_FROM_NUMBERS ZonoBundle ZonoBundle::generate_random(Rng &rng, std::optional
     InputChecks checks;
     if (checks.on()) aux_check_inputs(dimension, nr_zonotopes);
 
+    // 1. the dimension
     const int64_t n = dimension ? *dimension : priv_random_dimension(rng);
-    // CORA: 1 + randi(4) zonotopes
-    double draw = 0.0;
-    rng.uniform(&draw, 1, 0.0, 4.0);
-    const int64_t k = nr_zonotopes ? *nr_zonotopes : 2 + int64_t(draw);
-    std::vector<double> p(static_cast<std::size_t>(n));
-    rng.normal(p.data(), p.size(), 1.0);
+    // 2. the number of zonotopes
+    const int64_t k = aux_count(rng, nr_zonotopes);
+    // 3. the point that all members contain
+    const std::vector<double> p = aux_common_point(rng, n);
+    // 4. the members
     std::vector<Zonotope> members;
-    for (int64_t i = 0; i < k; ++i) {
-        const Tensor center = Tensor::from_data(p, {n});
-        const Zonotope Z = Zonotope::generate_random(rng, n, center);
-        // a vertex of Z in a random direction, and a random part of the way to it
-        std::vector<double> d(static_cast<std::size_t>(n)), s(1);
-        rng.uniform(d.data(), d.size(), 0.0, 1.0);
-        rng.uniform(s.data(), 1, 0.0, 1.0);
-        const Tensor direction = Tensor::like(center, d, {n, 1});
-        const Tensor v = Z.center() + Z.generators()
-                                          .matrix_transpose()
-                                          .matmul(Z.generators().matmul(direction).sign())
-                                          .squeeze(-1);
-        members.push_back(Z + (v - center) * s[0]);
-    }
+    // 5. each member is a random zonotope through the point
+    for (int64_t i = 0; i < k; ++i) members.push_back(aux_member(rng, n, p));
+    // 6. the bundle
     return ZonoBundle(std::move(members));
 }
 

@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -68,6 +68,7 @@ ZonoBundle ZonoBundle::intersect(const ZonoBundle &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
+    // 1. the members of both bundles
     return aux_appended(*this, S.zonotopes());
 }
 
@@ -77,6 +78,7 @@ ZonoBundle ZonoBundle::intersect(const Zonotope &Z) const {
     InputChecks checks;
     if (checks.on()) priv_check_operand(*this, Z.dim(), Z.center().expand_dims(-1), "intersect");
 
+    // 1. the zonotope joins the bundle
     return aux_appended(*this, {Z});
 }
 
@@ -85,7 +87,7 @@ ZonoBundle ZonoBundle::intersect(const Interval &I) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I);
 
-    // the box joins the bundle as a zonotope
+    // 1. the box joins the bundle as a zonotope
     return aux_appended(*this, {I.zonotope()});
 }
 

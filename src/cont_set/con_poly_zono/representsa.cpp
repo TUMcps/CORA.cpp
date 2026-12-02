@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of ConPolyZono, split from con_poly_zono.cpp
@@ -52,11 +52,13 @@ bool ConPolyZono::representsa(const std::string &type, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg);
 
+    // 1. the tolerance
     const double tol = resolve_tol(tol_arg, c().dtype());
 
-    // a point: no generator in either block
+    // 2. a point: no generator in either block
     if (type == "point")
         return generators().shape()[0] == 0 && independent_generators().shape()[0] == 0;
+    // 3. empty: a constraint row without monomials that cannot hold
     if (type == "emptySet") {
         // a row without monomials and with b != 0 holds nowhere
         const std::vector<double> rhs = b().data();
@@ -65,6 +67,7 @@ bool ConPolyZono::representsa(const std::string &type, Tol tol_arg) const {
             if (std::abs(v) > tol) return true;
         return false;
     }
+    // 4. other types are not supported
     CORA_FAIL(Error::not_supported, "representsa: the type \"" + type +
                                         "\" is not supported for a constrained polynomial "
                                         "zonotope (\"point\", \"emptySet\")");

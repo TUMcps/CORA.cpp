@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -34,8 +34,11 @@ ConZonotope ZonoBundle::con_zonotope() const {
     // check inputs
     InputChecks checks;
 
+    // 1. start with the first member
     ConZonotope cz(Z_.front());
+    // 2. intersect with each further member
     for (std::size_t i = 1; i < Z_.size(); ++i) cz = cz.intersect(Z_[i]);
+    // 3. the intersection as a constrained zonotope
     return cz;
 }
 

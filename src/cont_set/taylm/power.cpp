@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
@@ -52,12 +52,14 @@ Taylm Taylm::power(int n) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(n);
 
+    // 1. the result and the base to the power of the bit
     Taylm result = constant(1.0, vars_, max_order_), base = *this;
-    // binary exponentiation, one multiplication per bit
+    // 2. binary exponentiation, one multiplication per bit
     for (int k = n; k > 0; k >>= 1) {
         if (k & 1) result = result.times(base);
         if (k > 1) base = base.times(base);
     }
+    // 3. the power
     return result;
 }
 

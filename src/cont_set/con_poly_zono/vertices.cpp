@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -45,36 +45,43 @@ bool aux_feasible(const ConPolyZono &S) {
     return true;
 }
 
+/// The pieces after one round of halving: the halves whose rows can hold, compact; a set without
+/// factors stays.
+std::vector<ConPolyZono> aux_halve(const std::vector<ConPolyZono> &pieces) {
+    std::vector<ConPolyZono> next;
+    for (const ConPolyZono &S : pieces) {
+        if (S.ids().empty()) {
+            next.push_back(S);
+            continue;
+        }
+        auto [a, b] = S.split_longest_gen();
+        if (aux_feasible(a)) next.push_back(a.compact());
+        if (aux_feasible(b)) next.push_back(b.compact());
+    }
+    return next;
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Outline> ConPolyZono::vertices_impl() const {
+    // 1. start with the set
     std::vector<ConPolyZono> pieces = {*this};
-    // four rounds of halving, the pieces that cannot hold dropped
-    for (int round = 0; round < 4; ++round) {
-        std::vector<ConPolyZono> next;
-        for (const ConPolyZono &S : pieces) {
-            if (S.ids().empty()) {
-                next.push_back(S);
-                continue;
-            }
-            // the halves, those whose rows can hold
-            auto [a, b] = S.split_longest_gen();
-            if (aux_feasible(a)) next.push_back(a.compact());
-            if (aux_feasible(b)) next.push_back(b.compact());
-        }
-        pieces = std::move(next);
-    }
-    // each piece drawn as its zonotope
+    // 2. four rounds of halving, the pieces that cannot hold dropped
+    for (int round = 0; round < 4; ++round) pieces = aux_halve(pieces);
+    // 3. the outlines
     std::vector<Outline> out;
+    // 4. each piece drawn as its zonotope
     for (const ConPolyZono &S : pieces)
         for (Outline &P : S.zonotope().vertices()) out.push_back(std::move(P));
+    // 5. the outlines
     return out;
 }
 
 std::vector<std::vector<Point3>> ConPolyZono::vertices_3d_impl() const {
+    // 1. a 3-D plot is not available
     CORA_FAIL(
         Error::not_supported,
         "vertices_3d: a constrained polynomial zonotope has no 3-D plot (CORA's plot3D splits "

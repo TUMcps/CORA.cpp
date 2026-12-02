@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Niklas Kochdumper
@@ -54,6 +54,13 @@ void aux_check_inputs(const std::string &type, const Tol &tol_arg, const std::ve
                                             type + "' is not supported");
 }
 
+/// Whether every member is a box.
+bool aux_every_member_is_box(const std::vector<Zonotope> &members, double tol) {
+    for (const Zonotope &Z : members)
+        if (!Z.representsa("interval", tol)) return false;
+    return true;
+}
+
 } // namespace
 
 
@@ -64,16 +71,16 @@ bool ZonoBundle::representsa(const std::string &type, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(type, tol_arg, Z_);
 
+    // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
-
+    // 2. types a bundle never is
     if (priv_type_in(type, {"halfspace", "hyperplane", "probZonotope", "fullspace"})) return false;
+    // 3. the origin and the empty set: decided by the intersection of the members
     if (type == "origin" || type == "emptySet") return con_zonotope().representsa(type, tol);
+    // 4. other types than the box hold for any bundle
     if (type != "interval") return true;
-    // a box has a box for every member, and so has the empty set
-    if (dim() == 1 || priv_bundle_is_empty(*this)) return true;
-    for (const Zonotope &Z : Z_)
-        if (!Z.representsa("interval", tol)) return false;
-    return true;
+    // 5. a box has a box for every member, and so has the empty set
+    return dim() == 1 || priv_bundle_is_empty(*this) || aux_every_member_is_box(Z_, tol);
 }
 
 } // namespace cora

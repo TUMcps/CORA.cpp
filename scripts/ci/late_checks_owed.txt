@@ -49,13 +49,6 @@ src/cont_dynamics/nonlinear_sys_dt/reach.cpp 2
 src/cont_dynamics/nonlinear_sys_dt/simulate.cpp 2
 src/cont_dynamics/trajectory/trajectory.cpp 2
 src/cont_dynamics/trajectory/uniform_time_step.cpp 1
-src/cont_set/con_poly_zono/exact_plus.cpp 1
-src/cont_set/con_poly_zono/get_subset.cpp 1
-src/cont_set/con_poly_zono/lift.cpp 1
-src/cont_set/taylm/from_interval.cpp 1
-src/cont_set/taylm/from_zonotope.cpp 1
-src/cont_set/taylm/taylm.cpp 1
-src/cont_set/zono_bundle/enclose.cpp 1
 src/global/oracle/linear_sys.cpp 2
 src/hybrid_dynamics/hybrid_automaton/identify.cpp 1
 src/hybrid_dynamics/hybrid_automaton/reach.cpp 1
