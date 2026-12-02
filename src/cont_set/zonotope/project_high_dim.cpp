@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -81,6 +81,7 @@ Zonotope Zonotope::project_high_dim(int64_t N, const std::vector<int64_t> &dims)
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, N, dims, elem_rank_);
 
+    // 1. zonotope: center and generators embedded in N dimensions
     return {aux_embed(c_, N, dims), aux_embed(G_, N, dims)};
 }
 

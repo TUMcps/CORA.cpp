@@ -31,7 +31,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -48,6 +48,17 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+// Steps -------------------------------------------------------------------------------------------
+
+/// The indices of the nonzero generators, the rows of G.
+std::vector<int64_t> aux_nonzero_rows(const Tensor &G) {
+    const std::vector<double> size = G.abs().sum(-1).data();
+    std::vector<int64_t> keep;
+    for (std::size_t j = 0; j < size.size(); ++j)
+        if (size[j] > 0) keep.push_back(int64_t(j));
+    return keep;
+}
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -67,17 +78,17 @@ Zonotope Zonotope::reduce_pca() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(c_, G_);
 
-    // the nonzero generators; with at most n of them nothing is reduced
-    const std::vector<double> size = G_.abs().sum(-1).data();
-    std::vector<int64_t> keep;
-    for (std::size_t j = 0; j < size.size(); ++j)
-        if (size[j] > 0) keep.push_back(int64_t(j));
+    // 1. the nonzero generators
+    const std::vector<int64_t> keep = aux_nonzero_rows(G_);
+    // 2. with at most n of them nothing is reduced
     if (int64_t(keep.size()) <= dim()) return *this;
-    const Tensor G = G_.take(keep, -2); // the rows of the kept generators
-    // the axes: the covariance of the points [G, -G] has them; its scale does not matter
+    // 3. the rows of the kept generators
+    const Tensor G = G_.take(keep, -2);
+    // 4. the axes: the covariance of the points [G, -G] has them; its scale does not matter
     const Tensor U = G.matrix_transpose().matmul(G).svd()[0];
+    // 5. the box of the generators in those axes
     const Tensor box = G.matmul(U).abs().sum(-2).expand_dims(-1);
-    // the generators U diag(box) as rows diag(box) U'
+    // 6. zonotope: the generators U diag(box) as rows diag(box) U'
     return {c_, box.diag().matmul(U.matrix_transpose())};
 }
 

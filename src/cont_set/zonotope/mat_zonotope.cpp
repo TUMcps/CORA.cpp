@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -49,9 +49,11 @@ Zonotope Zonotope::mat_zonotope() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(elem_rank_);
 
-    // the generators as (..., m, n, 1): one column matrix per generator
+    // 1. shape of the generators
     Shape shape = G_.shape();
+    // 2. as (..., m, n, 1): one column matrix per generator
     shape.push_back(1);
+    // 3. matrix zonotope
     return matrix(c_.expand_dims(-1), G_.reshape(shape));
 }
 

@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Tobias Ladner
@@ -107,6 +107,7 @@ Zonotope Zonotope::matmul(const Zonotope &B) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, B);
 
+    // 1. product with matrices, or with vectors
     return B.elem_rank() == 2 ? aux_of_matrices(c_, G_, B.center(), B.generators())
                               : aux_of_vectors(c_, G_, B.center(), B.generators());
 }

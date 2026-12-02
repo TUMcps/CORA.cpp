@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -46,6 +46,26 @@ void aux_check_inputs(const Tensor &c) {
                   std::string("simplex: it supports a single zonotope, not a batch"));
 }
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// The outer normals of a regular simplex of n dimensions, row-major (n + 1, n): the basis
+/// orthogonal to the ones vector; column j of its remainder is vertex j, and facet j is opposite to
+/// it.
+std::vector<double> aux_simplex_normals(int64_t n) {
+    const Rows B = gram_schmidt(Row(std::size_t(n + 1), 1.0));
+    std::vector<double> normals(std::size_t((n + 1) * n));
+    for (int64_t j = 0; j <= n; ++j) {
+        double norm = 0.0;
+        for (int64_t k = 0; k < n; ++k)
+            norm += B[std::size_t(k + 1)][std::size_t(j)] * B[std::size_t(k + 1)][std::size_t(j)];
+        norm = std::sqrt(norm);
+        // the outer normal points away from the vertex
+        for (int64_t k = 0; k < n; ++k)
+            normals[std::size_t(j * n + k)] = -B[std::size_t(k + 1)][std::size_t(j)] / norm;
+    }
+    return normals;
+}
+
 } // namespace
 
 
@@ -56,21 +76,13 @@ Polytope Zonotope::simplex() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(c_);
 
+    // 1. dimension
     const int64_t n = dim();
-    // the basis orthogonal to the ones vector: column j of its remainder is vertex j of a simplex
-    const Rows B = gram_schmidt(Row(std::size_t(n + 1), 1.0));
-    std::vector<double> normals(std::size_t((n + 1) * n));
-    for (int64_t j = 0; j <= n; ++j) {
-        double norm = 0.0;
-        for (int64_t k = 0; k < n; ++k)
-            norm += B[std::size_t(k + 1)][std::size_t(j)] * B[std::size_t(k + 1)][std::size_t(j)];
-        norm = std::sqrt(norm);
-        // facet j is opposite vertex j: its outer normal points away from the vertex
-        for (int64_t k = 0; k < n; ++k)
-            normals[std::size_t(j * n + k)] = -B[std::size_t(k + 1)][std::size_t(j)] / norm;
-    }
+    // 2. normals of the facets of a regular simplex
+    const std::vector<double> normals = aux_simplex_normals(n);
+    // 3. the normals as a matrix
     const Tensor A = Tensor::like(c_.expand_dims(-1), normals, {n + 1, n});
-    // the offsets on CORA's columns, then the polytope's vector (m)
+    // 4. polytope: the offsets on CORA's columns, then the polytope's vector (m)
     return {A,
             (A.matmul(c_.expand_dims(-1)) + A.matmul(G_.matrix_transpose()).abs_sum()).squeeze(-1)};
 }

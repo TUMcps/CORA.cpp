@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -36,7 +36,11 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::underapproximate are wrong.
-void aux_check_inputs(const Tensor &G, int64_t n) {
+void aux_check_inputs(const Zonotope &self) {
+    const Tensor &G = self.generators();
+    const int64_t n = self.dim();
+    // as many generators as dimensions: the directions are the generators, not chosen
+    if (self.nr_generators() <= n) return;
     // more generators than dimensions: the nested dominant_directions does not check
     if (!(G.matrix_transpose().ndim() == 2))
         CORA_FAIL(
@@ -74,13 +78,11 @@ void aux_check_inputs(const Zonotope &self, const Tensor &S_rows) {
 Tensor Zonotope::underapproximate() const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this);
 
-    const int64_t n = dim(), m = nr_generators();
-    if (m <= n) return underapproximate(G_);
-
-    if (checks.on()) aux_check_inputs(G_, n);
-
-    // the dominant directions are columns (n, n); the directions here are rows
+    // 1. as many generators as dimensions or fewer: the generators are the directions
+    if (nr_generators() <= dim()) return underapproximate(G_);
+    // 2. the dominant directions are columns (n, n); the directions here are rows
     return underapproximate(dominant_directions().matrix_transpose());
 }
 
@@ -89,16 +91,20 @@ Tensor Zonotope::underapproximate(const Tensor &S_rows) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S_rows);
 
-    // CORA's columns of the directions (n, k)
+    // 1. CORA's columns of the directions (n, k)
     const Tensor S = S_rows.matrix_transpose();
-    // sign(s_i' g_j) for every direction and generator, (..., k, m)
+    // 2. sign(s_i' g_j) for every direction and generator, (..., k, m)
     const Tensor signs = S.matrix_transpose().matmul(G_.matrix_transpose()).sign();
-    const Tensor offset = G_.matrix_transpose().matmul(signs.matrix_transpose()); // (..., n, k)
+    // 3. offset of the vertex of each direction from the center, (..., n, k)
+    const Tensor offset = G_.matrix_transpose().matmul(signs.matrix_transpose());
+    // 4. each vertex and its mirror image
     const Tensor both = Tensor::stack({c_.expand_dims(-1) + offset, c_.expand_dims(-1) - offset},
                                       int(offset.ndim()));
+    // 5. shape with the vertex and its mirror image side by side
     Shape shape = offset.shape();
+    // 6. twice as many columns
     shape.back() *= 2;
-    // columns 2i, 2i + 1: the vertex and its mirror image; as rows (..., 2k, n)
+    // 7. columns 2i, 2i + 1: the vertex and its mirror image; as rows (..., 2k, n)
     return both.reshape(shape).matrix_transpose();
 }
 

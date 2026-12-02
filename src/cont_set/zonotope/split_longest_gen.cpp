@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -53,10 +53,13 @@ std::pair<Zonotope, Zonotope> Zonotope::split_longest_gen() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(G_);
 
+    // 1. no generators: nothing to split
     if (nr_generators() == 0) return {*this, *this};
-    const Tensor length = G_.detach().square().sum(-1); // the choice carries no gradient
-
+    // 2. squared length of each generator: the choice carries no gradient
+    const Tensor length = G_.detach().square().sum(-1);
+    // 3. split along the longest generator
     const auto [lower, upper] = priv_split_generator(*this, int64_t(length.argmax(0).item()));
+    // 4. halves, the upper first
     return {upper, lower};
 }
 

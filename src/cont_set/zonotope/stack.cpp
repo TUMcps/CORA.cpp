@@ -13,7 +13,7 @@
 
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: batching, MATLAB CORA has no batch of sets
@@ -39,6 +39,15 @@ Tensor aux_pad_generators(const Tensor &G, int64_t m, int axis) {
     if (missing == 0) return G;
     shape[axis] = missing;
     return Tensor::concat({G, G.zeros_like(shape)}, axis);
+}
+
+// Steps -------------------------------------------------------------------------------------------
+
+/// The most generators of a member.
+int64_t aux_most_generators(const std::vector<Zonotope> &Zs) {
+    int64_t m = 0;
+    for (const Zonotope &Z : Zs) m = std::max(m, Z.nr_generators());
+    return m;
 }
 
 // Checks ------------------------------------------------------------------------------------------
@@ -70,17 +79,20 @@ Zonotope Zonotope::stack(const std::vector<Zonotope> &Zs) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(Zs);
 
-    // every member padded to the most generators, on the generator axis
+    // 1. every member is padded on the generator axis
     const int axis = int(Zs[0].center().ndim() - Zs[0].elem_rank());
-    int64_t m = 0;
-    for (const Zonotope &Z : Zs) m = std::max(m, Z.nr_generators());
+    // 2. to the most generators
+    const int64_t m = aux_most_generators(Zs);
+    // 3. centers and padded generators of the members
     std::vector<Tensor> cs, Gs;
+    // 4. collect them
     for (const Zonotope &Z : Zs) {
         cs.push_back(Z.center());
         Gs.push_back(aux_pad_generators(Z.generators(), m, axis));
     }
-    // the new batch axis comes first
+    // 5. vectors: the new batch axis comes first
     if (Zs[0].elem_rank() == 1) return {Tensor::stack(cs), Tensor::stack(Gs)};
+    // 6. matrices
     return matrix(Tensor::stack(cs), Tensor::stack(Gs));
 }
 

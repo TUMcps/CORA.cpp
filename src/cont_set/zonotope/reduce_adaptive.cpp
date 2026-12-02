@@ -34,7 +34,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -194,19 +194,19 @@ Zonotope Zonotope::reduce_adaptive(double diag_percent) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(diag_percent, c_, G_);
 
-    // 1. the generators, their box and Girard's metric
+    // 1. the generators as numbers
     const std::vector<double> g = G_.data();
+    // 2. the generators with their dimensions
     const Gens gens{g, dim(), nr_generators()};
+    // 3. their box and Girard's metric
     const Sums sums = aux_sums(gens);
-
-    // 2. the allowed Hausdorff distance: the share of the norm of the box of Z
+    // 4. the allowed Hausdorff distance: the share of the norm of the box of Z
     const double d_h_max = (diag_percent * 2) * aux_norm(sums.box);
-
-    // 3. the generators with metric 0 are boxed, then the longest prefix of the ranked rest
+    // 5. the generators with metric 0 are boxed
     Split split = aux_split(sums, gens.h);
+    // 6. then the longest prefix of the ranked rest
     aux_box_prefix(gens, split, d_h_max);
-
-    // 4. the kept generators, then the box of the reduced ones
+    // 7. the kept generators, then the box of the reduced ones
     return aux_reduced(c_, gens, split.boxed);
 }
 

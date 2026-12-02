@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -53,9 +53,12 @@ Zonotope Zonotope::tensor_multiplication_zono(const Tensor &M_center,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, M_center, list, M_generators);
 
+    // 1. product with the center matrix
     Zonotope result = priv_tensor_multiplication(*this, M_center, list);
+    // 2. plus the product with each generator matrix
     for (const Tensor &M : M_generators)
         result = result.plus(priv_tensor_multiplication(*this, M, list));
+    // 3. zonotope
     return result;
 }
 

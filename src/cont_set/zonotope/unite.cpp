@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -169,6 +169,7 @@ Zonotope aux_point(const Zonotope &Z, const Tensor &p, const std::string &method
 
 Zonotope Zonotope::unite(const std::vector<Zonotope> &Zs, const std::string &method,
                          std::optional<int> order) const {
+    // 1. union with the sets
     return aux_sets(*this, Zs, method, order);
 }
 
@@ -176,16 +177,19 @@ Zonotope Zonotope::unite(const std::vector<Zonotope> &Zs, const std::string &met
 
 Zonotope Zonotope::unite(const Zonotope &Z2, const std::string &method,
                          std::optional<int> order) const {
+    // 1. union with the set
     return aux_sets(*this, {Z2}, method, order);
 }
 
 Zonotope Zonotope::unite(const Interval &I, const std::string &method,
                          std::optional<int> order) const {
+    // 1. union with the box
     return aux_box(*this, I, method, order);
 }
 
 Zonotope Zonotope::unite(const Tensor &p, const std::string &method,
                          std::optional<int> order) const {
+    // 1. union with the point
     return aux_point(*this, p, method, order);
 }
 

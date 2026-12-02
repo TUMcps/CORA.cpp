@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Matthias Althoff
@@ -59,7 +59,9 @@ Polytope Zonotope::polytope() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(c_);
 
+    // 1. halfspaces of the zonotope
     const auto [C, d] = priv_zonotope_halfspaces(*this);
+    // 2. polytope
     return {C, d.squeeze(-1)};
 }
 

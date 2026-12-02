@@ -17,7 +17,7 @@
 
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -84,25 +84,27 @@ Zonotope Zonotope::plus(const Zonotope &Z2) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, Z2, elem_rank_);
 
-    // the batch dims broadcast; the generators join along their own axis
+    // 1. center: the batch dims broadcast
     const Tensor c = c_ + Z2.center();
+    // 2. the axis the generators join along
     const int64_t axis = c.ndim() - elem_rank_;
+    // 3. generators broadcast to the batch of the sum
     const auto widen = [&](const Tensor &G) {
         Shape s;
         for (int64_t i = 0; i < axis; ++i) s.push_back(c.shape()[i]);
         for (int64_t i = G.ndim() - elem_rank_ - 1; i < G.ndim(); ++i) s.push_back(G.shape()[i]);
         return G.shape() == s ? G : G.broadcast_to(s);
     };
+    // 4. zonotope: the generators of both
     return {c, Tensor::concat({widen(G_), widen(Z2.generators())}, int(axis)), elem_rank_};
 }
-
 
 Zonotope Zonotope::plus(const Interval &I) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, elem_rank_, I);
 
-    // the box as a zonotope: its center, and its radius as one generator per axis
+    // 1. the box as a zonotope: its center, and its radius as one generator per axis
     return {c_ + I.center(), Tensor::concat({G_, I.half_width().expand_dims(-1).diag()}, -2)};
 }
 
@@ -113,6 +115,7 @@ Zonotope Zonotope::plus(const Tensor &v) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, v);
 
+    // 1. zonotope: shifted center
     return {c_ + v, G_, elem_rank_};
 }
 

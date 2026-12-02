@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Tobias Ladner
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -48,6 +48,7 @@ Zonotope Zonotope::transpose() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(elem_rank_);
 
+    // 1. transposed center and generators
     return matrix(c_.matrix_transpose(), G_.matrix_transpose());
 }
 

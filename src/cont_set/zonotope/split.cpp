@@ -27,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -78,6 +78,17 @@ std::pair<Zonotope, Zonotope> aux_cut(const Tensor &c, const Tensor &G, const Te
             Zonotope(shifted - g2, Tensor::concat({g2.expand_dims(-2), G}, -2))};
 }
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// The part of aux_dir perpendicular to orig_dir, as CORA computes it: aux_dir minus its part along
+/// orig_dir, as a column.
+Tensor aux_perpendicular(const Tensor &orig_dir, const Tensor &aux_dir) {
+    const Tensor orig = orig_dir.expand_dims(-1), aux = aux_dir.expand_dims(-1);
+    const Tensor length = orig.vector_norm(Tensor::Norm::two, -2, true);
+    const Tensor part = aux.matrix_transpose().matmul(orig).divide(length);
+    return aux - orig.multiply(part).divide(length);
+}
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::split are wrong.
@@ -88,14 +99,12 @@ void aux_check_inputs(const Zonotope &self, int64_t N) {
 }
 
 /// Raises if the inputs of Zonotope::split are wrong.
-void aux_check_inputs(int max_order) {
+void aux_check_inputs(const Zonotope &self, int64_t N, int max_order) {
     if (!(max_order >= 1))
         CORA_FAIL(Error::wrong_value,
                   "split: max_order must be at least 1, got " + std::to_string(max_order));
-}
-
-/// Raises if the inputs of Zonotope::split are wrong.
-void aux_check_late(int64_t N, const Zonotope &reduced) {
+    // the generators of the reduced zonotope are the ones that can be cut
+    const Zonotope reduced = self.reduce(max_order);
     if (!(N >= 0 && N < reduced.nr_generators()))
         CORA_FAIL(Error::wrong_value,
                   "split: the generator " + std::to_string(N) + " is not in [0, " +
@@ -126,18 +135,10 @@ void aux_check_inputs_2(const Zonotope &self, const Tensor &orig_dir, const Tens
                       return "split: the directions must be vectors of " +
                              std::to_string(self.dim()) + " entries";
                   })());
-}
-
-/// Raises if the inputs of Zonotope::split are wrong.
-void aux_check_late(const Tensor &orig) {
     // the split direction is not zero
-    if (!(orig.abs().sum().item() > 0))
+    if (!(orig_dir.expand_dims(-1).abs().sum().item() > 0))
         CORA_FAIL(Error::wrong_value, std::string("split: orig_dir must not be zero"));
-}
-
-/// Raises if the inputs of Zonotope::split are wrong.
-void aux_check_late_2(const Tensor &perpendicular) {
-    if (!(perpendicular.abs().sum().item() > 0))
+    if (!(aux_perpendicular(orig_dir, aux_dir).abs().sum().item() > 0))
         CORA_FAIL(Error::wrong_value,
                   std::string("split: aux_dir must not be parallel to orig_dir"));
 }
@@ -169,7 +170,7 @@ std::pair<Zonotope, Zonotope> Zonotope::split(int64_t N) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, N);
 
-    // the halves of the box, which has a generator for every coordinate
+    // 1. the halves of the box, which has a generator for every coordinate
     return priv_split_generator(aux_box(*this), N);
 }
 
@@ -177,23 +178,26 @@ std::vector<std::pair<Zonotope, Zonotope>> Zonotope::split() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the box, which has a generator for every coordinate
     const Zonotope box = aux_box(*this);
+    // 2. the halves of the box along each coordinate
     std::vector<std::pair<Zonotope, Zonotope>> pieces;
+    // 3. room for one pair per coordinate
     pieces.reserve(dim());
+    // 4. split along each coordinate
     for (int64_t N = 0; N < dim(); ++N) pieces.push_back(priv_split_generator(box, N));
+    // 5. pieces
     return pieces;
 }
 
 std::pair<Zonotope, Zonotope> Zonotope::split(int64_t N, int max_order) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(max_order);
+    if (checks.on()) aux_check_inputs(*this, N, max_order);
 
-    // the generators of the reduced zonotope are the ones that can be cut
+    // 1. the generators of the reduced zonotope are the ones that can be cut
     const Zonotope reduced = reduce(max_order);
-
-    if (checks.on()) aux_check_late(N, reduced);
-
+    // 2. halves
     return priv_split_generator(reduced, N);
 }
 
@@ -204,8 +208,9 @@ std::pair<Zonotope, Zonotope> Zonotope::split(const Tensor &dir) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, c_, dir);
 
-    // CORA's column of the direction
+    // 1. generators without the part along the direction, and the new generator along it
     const auto [rest, new_gen] = aux_decompose(G_, aux_unit(dir.expand_dims(-1)));
+    // 2. halves
     return aux_cut(c_, rest, new_gen, 0.0);
 }
 
@@ -214,18 +219,9 @@ std::pair<Zonotope, Zonotope> Zonotope::split(const Tensor &orig_dir, const Tens
     InputChecks checks;
     if (checks.on()) aux_check_inputs_2(*this, orig_dir, aux_dir);
 
-    // CORA's columns of the directions
-    const Tensor orig = orig_dir.expand_dims(-1), aux = aux_dir.expand_dims(-1);
-
-    if (checks.on()) aux_check_late(orig);
-
-    // aux_dir minus its part along orig_dir, as CORA computes it
-    const Tensor length = orig.vector_norm(Tensor::Norm::two, -2, true);
-    const Tensor part = aux.matrix_transpose().matmul(orig).divide(length);
-    const Tensor perpendicular = aux - orig.multiply(part).divide(length);
-
-    if (checks.on()) aux_check_late_2(perpendicular);
-
+    // 1. aux_dir minus its part along orig_dir
+    const Tensor perpendicular = aux_perpendicular(orig_dir, aux_dir);
+    // 2. halves: split by the perpendicular direction
     return split(perpendicular.squeeze(-1));
 }
 
@@ -234,14 +230,20 @@ std::vector<Zonotope> Zonotope::split(const Tensor &a, double d) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs_3(*this, c_, a);
 
-    // the plane's position along the new generator, in its units
+    // 1. CORA's column of the normal
     const Tensor column = a.expand_dims(-1);
+    // 2. generators without the part along the normal, and the new generator along it
     const auto [rest, new_gen] = aux_decompose(G_, aux_unit(column));
+    // 3. the normal as a row
     const Tensor at = column.matrix_transpose();
+    // 4. the plane's position along the new generator, in its units
     const double beta =
         (d - at.matmul(c_.expand_dims(-1)).item()) / at.matmul(new_gen.expand_dims(-1)).item();
+    // 5. the plane misses the zonotope: nothing to split
     if (!(std::abs(beta) < 1)) return {*this};
+    // 6. the two halves
     const auto [lower, upper] = aux_cut(c_, rest, new_gen, beta);
+    // 7. pieces
     return {lower, upper};
 }
 

@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -84,6 +84,14 @@ Tensor aux_gram_volume(const Tensor &G, const Tensor &skip) {
     return safe.cholesky().diagonal().prod(-2, true);
 }
 
+/// The zero volume of each member (...), as CORA's (..., 1, 1): for a zonotope of too few
+/// generators.
+Tensor aux_zero_volumes(const Tensor &c) {
+    Shape shape = c.expand_dims(-1).shape();
+    shape[shape.size() - 2] = 1;
+    return c.expand_dims(-1).zeros_like(shape);
+}
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::volume are wrong.
@@ -94,10 +102,6 @@ void aux_check_inputs(const std::string &method, int order) {
     if (!(order >= 1))
         CORA_FAIL(Error::wrong_value,
                   "volume: the order must be a positive integer, got " + std::to_string(order));
-}
-
-/// Raises if the inputs of Zonotope::volume are wrong.
-void aux_check_late(const std::string &method) {
     if (!(method != "reduce"))
         CORA_FAIL(Error::not_supported,
                   std::string("volume: the method 'reduce' needs the order reduction 'pca', which "
@@ -114,22 +118,20 @@ Tensor Zonotope::volume(const std::string &method, int order) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(method, order);
 
-    // a matrix zonotope as the zonotope of its stacked matrices (CORA's matZonotope.volume)
+    // 1. a matrix zonotope as the zonotope of its stacked matrices (CORA's matZonotope.volume)
     if (elem_rank_ == 2) return stacked().volume(method, order);
-
-    if (checks.on()) aux_check_late(method);
-
+    // 2. dimension, and number of generators
     const int64_t n = dim(), m = nr_generators();
-    // the volume of each member (...), computed as CORA's (..., 1, 1)
-    Shape shape = c_.expand_dims(-1).shape();
-    shape[shape.size() - 2] = 1;
-    const Tensor zero = c_.expand_dims(-1).zeros_like(shape);
+    // 3. the volume of each member (...), computed as CORA's (..., 1, 1)
+    const Tensor zero = aux_zero_volumes(c_);
+    // 4. fewer generators than dimensions: no volume
     if (m < n) return zero.squeeze(-1).squeeze(-1);
+    // 5. which members have generators of too low rank
     const Tensor deficient = aux_rank_deficient(G_.matrix_transpose());
-    // the exact or the Gram volume, zero if the generators are deficient
+    // 6. the exact or the Gram volume, zero if the generators are deficient
     const Tensor value = method == "exact" ? aux_sum_of_determinants(G_.matrix_transpose())
                                            : aux_gram_volume(G_.matrix_transpose(), deficient);
-    // 2^n is a power of two: the scaling is exact
+    // 7. 2^n is a power of two: the scaling is exact
     return Tensor::where(deficient, zero, value * std::ldexp(1.0, int(n))).squeeze(-1).squeeze(-1);
 }
 

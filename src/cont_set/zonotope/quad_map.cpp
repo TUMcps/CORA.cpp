@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -107,9 +107,11 @@ Zonotope Zonotope::quad_map(const std::vector<Tensor> &Q) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, Q);
 
-    // M = [c G]' Q [c G] for every output; the squares and mixed terms are its entries
+    // 1. center and generators as rows, and as columns
     const Tensor full_t = aux_full_rows(*this), full = full_t.matrix_transpose();
+    // 2. number of generators
     const int64_t N = nr_generators();
+    // 3. M = [c G]' Q [c G] for every output; the squares and mixed terms are its entries
     return aux_outputs(full, N + N * (N + 1) / 2, Q, [&](const Tensor &Qi) {
         return priv_quad_map_single_row(full_t.matmul(Qi).matmul(full), N);
     });
@@ -120,10 +122,12 @@ Zonotope Zonotope::quad_map(const Zonotope &Z2, const std::vector<Tensor> &Q) co
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, Q, Z2);
 
-    // M = [c G]' Q [c2 G2] for every output; its entries in column-major order are the products
+    // 1. center and generators of both as rows, and of each as columns
     const Tensor full_t = aux_full_rows(*this), full = full_t.matrix_transpose(),
                  full2 = aux_full_rows(Z2).matrix_transpose();
+    // 2. number of generators of the output: the products
     const int64_t width = (nr_generators() + 1) * (Z2.nr_generators() + 1) - 1;
+    // 3. M = [c G]' Q [c2 G2] for every output; its entries in column-major order are the products
     return aux_outputs(full, width, Q, [&](const Tensor &Qi) {
         return aux_mixed_row(full_t.matmul(Qi).matmul(full2));
     });

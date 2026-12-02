@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -52,8 +52,9 @@ int64_t Zonotope::rank(Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol_arg, G_);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, G_.dtype());
-
+    // 2. rank of the generators
     return nr_generators() == 0 ? 0 : G_.matrix_rank(tol);
 }
 

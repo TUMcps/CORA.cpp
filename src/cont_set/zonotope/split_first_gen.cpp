@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -55,11 +55,13 @@ std::pair<Zonotope, Zonotope> Zonotope::split_first_gen() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(G_);
 
+    // 1. no generators: nothing to split
     if (nr_generators() == 0) return {*this, *this};
-    // the choice is made on detached values and carries no gradient
+    // 2. the choice is made on detached values and carries no gradient
     const Tensor values = G_.detach();
+    // 3. score of each generator: its alignment with the others
     const Tensor score = values.matmul(values.matrix_transpose()).abs().sum(-1);
-
+    // 4. halves: split along the best generator
     return priv_split_generator(*this, int64_t(score.argmax(0).item()));
 }
 

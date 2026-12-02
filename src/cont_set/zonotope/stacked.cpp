@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Tobias Ladner
@@ -51,8 +51,9 @@ Zonotope Zonotope::stacked() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(elem_rank_);
 
-    // the stacked generators, one per row
+    // 1. the number of generators
     const int64_t h = G_.size(-3);
+    // 2. zonotope of the stacked columns, the stacked generators one per row
     return {priv_stack_columns(c_).squeeze(-1), G_.matrix_transpose().reshape(priv_replace_tail(
                                                     G_, 3, {h, G_.size(-2) * G_.size(-1)}))};
 }

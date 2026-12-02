@@ -25,7 +25,7 @@
 
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Tobias Ladner
@@ -280,6 +280,7 @@ Zonotope Zonotope::mink_diff(const Zonotope &subtrahend, const std::string &meth
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, subtrahend, method, c_);
 
+    // 1. difference by the method
     return aux_mink_diff(*this, subtrahend, method);
 }
 
@@ -288,6 +289,7 @@ Zonotope Zonotope::mink_diff(const Interval &subtrahend, const std::string &meth
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, subtrahend, method, c_);
 
+    // 1. difference by the method, the box as a zonotope
     return aux_mink_diff(*this, aux_subtrahend_of_box(subtrahend), method);
 }
 
@@ -296,15 +298,20 @@ Zonotope Zonotope::mink_diff(const Tensor &p, const std::string &method) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, p, method);
 
+    // 1. a point is subtracted by shifting
     return *this - p;
 }
 
 Set Zonotope::mink_diff_impl(const ContSet &S2, const std::optional<std::string> &type) const {
+    // 1. method: given, or approx
     const std::string method = type.value_or("approx");
+    // 2. zonotope
     if (S2.class_id() == ClassId::zonotope)
         return mink_diff(static_cast<const Zonotope &>(S2), method);
+    // 3. interval
     if (S2.class_id() == ClassId::interval)
         return mink_diff(static_cast<const Interval &>(S2), method);
+    // 4. other classes are not handled
     CORA_FAIL(Error::noops, "mink_diff is not implemented for Zonotope and " + S2.class_name());
 }
 

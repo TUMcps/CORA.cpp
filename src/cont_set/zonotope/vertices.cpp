@@ -13,7 +13,7 @@
 
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Daniel Heß
@@ -82,13 +82,20 @@ Outline aux_polygon(const double *c, const double *G, int64_t m) {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Outline> Zonotope::vertices_impl() const {
+    // 1. centers and generators as numbers
     const std::vector<double> cs = c_.data(), Gs = G_.matrix_transpose().data();
+    // 2. number of generators
     const int64_t m = nr_generators();
+    // 3. number of members
     const std::size_t batch = cs.size() / 2;
+    // 4. outlines
     std::vector<Outline> out;
+    // 5. room for one per member
     out.reserve(batch);
+    // 6. the polygon of each member
     for (std::size_t b = 0; b < batch; ++b)
         out.push_back(aux_polygon(&cs[2 * b], &Gs[static_cast<std::size_t>(2 * m) * b], m));
+    // 7. outlines
     return out;
 }
 

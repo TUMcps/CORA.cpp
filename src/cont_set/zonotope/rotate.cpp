@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -70,8 +70,11 @@ Zonotope Zonotope::rotate(const std::vector<int64_t> &dims, double angle) const 
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, dims, angle);
 
+    // 1. cosine and sine of the angle
     const double cosine = std::cos(angle), sine = std::sin(angle);
+    // 2. rotation matrix
     const Tensor R = Tensor::like(c_, {cosine, -sine, sine, cosine}, {2, 2});
+    // 3. zonotope: center and generators rotated in the plane of the dimensions
     return {aux_rotate_rows(c_.expand_dims(-2), R, dims).squeeze(-2), aux_rotate_rows(G_, R, dims)};
 }
 

@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -48,6 +48,7 @@ CORA_FROM_NUMBERS Zonotope Zonotope::origin(int64_t n) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(n);
 
+    // 1. the point at the origin: no generators
     return {Tensor::zeros({n}), Tensor::zeros({0, n})};
 }
 
