@@ -349,7 +349,8 @@ class SyntaxForms(unittest.TestCase):
     def test_what_cannot_be_counted_is_skipped(self):
         with tempfile.TemporaryDirectory() as root:
             Path(root, "src/cont_set/zonotope").mkdir(parents=True)
-            Path(root, "src/cont_set/zonotope/zonotope.h").write_text(SYNTAX_HEADER + "template <class T> void tmpl(T x);\n")
+            header = SYNTAX_HEADER + "template <class T> void tmpl(T x);\n"
+            Path(root, "src/cont_set/zonotope/zonotope.h").write_text(header)
             # a file name and why it is not counted
             for path, reason in (("src/cont_set/zonotope/basic.cpp", "several operations"),
                                  ("src/cont_set/zonotope/zonotope.cpp", "constructors"),
@@ -372,7 +373,7 @@ class SyntaxForms(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             folder = Path(root, "src/cont_set/zonotope")
             folder.mkdir(parents=True)
-            (folder / "zonotope.h").write_text(HEADER)
+            (folder / "zonotope.h").write_text(SYNTAX_HEADER)
             # a block with two of the four forms, on one line
             lines = SYNTAX_CPP.replace("SYNTAX", "Zres = Z.plus(Z2);   Zres = Z.plus(I, tol);").split("\n")
             path = "src/cont_set/zonotope/plus.cpp"
