@@ -126,7 +126,8 @@ LinearARX aux_cayley_hamilton(const Tensor &A, const Extended &X, const std::vec
     return LinearARX(Tensor::stack(Abar, 0), Tensor::stack(Bbar, 0), dt);
 }
 
-/// The observability index: the least p with O_p of rank n (0 if none).
+/// The observability index: the least p with O_p of rank n; fails if there is none, the system is
+/// not observable.
 int64_t aux_observability_index(const std::vector<Tensor> &CA, int64_t n) {
     int64_t p = 0;
     for (int64_t k = 1; k <= n && p == 0; ++k)
@@ -134,6 +135,8 @@ int64_t aux_observability_index(const std::vector<Tensor> &CA, int64_t n) {
                 .detach()
                 .matrix_rank() == n)
             p = k;
+    if (!(p > 0))
+        CORA_FAIL(Error::not_supported, std::string("linear_arx: the system is not observable"));
     return p;
 }
 
@@ -187,12 +190,6 @@ void aux_check_inputs(const std::string &method, const std::optional<Tensor> &c,
                   std::string("linear_arx: an ARX model has no offsets c and k"));
 }
 
-/// Raises if the inputs of LinearSysDT::linear_arx are wrong.
-void aux_check_late(int64_t p) {
-    if (!(p > 0))
-        CORA_FAIL(Error::not_supported, std::string("linear_arx: the system is not observable"));
-}
-
 } // namespace
 
 
@@ -216,7 +213,6 @@ LinearARX LinearSysDT::linear_arx(const std::string &method) const {
 
     // 4.b the model by the deadbeat observer, of the observability index
     const int64_t p = aux_observability_index(CA, X.n);
-    if (checks.on()) aux_check_late(p);
     // 5. the model by deadbeat
     return aux_deadbeat(A_, X, CA, CAB, p, time_step_);
 }
