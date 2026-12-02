@@ -19,6 +19,7 @@ Exit code:
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
+import importlib.util
 import sys
 import tempfile
 import unittest
@@ -557,6 +558,8 @@ class HeaderSections(unittest.TestCase):
 
 
 # the comment that an editor shows: the rules of #384, one fake header at a time
+# libclang is a quality tool (scripts/requirements-quality.txt): the checks job has it, the build jobs do not
+@unittest.skipUnless(importlib.util.find_spec("clang"), "libclang is not installed")
 class Hover(unittest.TestCase):
     """The comment an editor shows for a declaration (scripts/ci/hover_comments.py, #384), on fake headers."""
 
