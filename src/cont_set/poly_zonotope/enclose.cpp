@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -65,6 +65,60 @@ Exponents aux_with_row(const Exponents &E, int value, std::size_t count) {
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// The identifier of the new factor: one above the largest identifier of the two sets.
+int64_t aux_new_id(const std::vector<int64_t> &id1, const std::vector<int64_t> &id2) {
+    if (id1.empty() && id2.empty()) return 1;
+    return std::max(id1.empty() ? 0 : *std::max_element(id1.begin(), id1.end()),
+                    id2.empty() ? 0 : *std::max_element(id2.begin(), id2.end())) +
+           1;
+}
+
+/// The enclosure of two sets over the same factors: the points at t = 0 and 1, and the difference
+/// of the centers.
+PolyZonotope aux_enclose_same_factors(const PolyZonotope &A, const PolyZonotope &B, int64_t new_id,
+                                      const Tensor &GI) {
+    const Tensor G = Tensor::concat({A.generators() * 0.5 + B.generators() * 0.5,
+                                     A.generators() * 0.5 - B.generators() * 0.5,
+                                     ((A.center() - B.center()) * 0.5).expand_dims(0)},
+                                    -2);
+    const auto h = std::size_t(A.num_dependent());
+    Exponents E = aux_with_row(A.exponents(), 0, h);
+    for (const std::vector<int> &col : aux_with_row(A.exponents(), 1, h)) E.push_back(col);
+    std::vector<int> last(A.ids().size() + 1, 0);
+    last.back() = 1;
+    E.push_back(std::move(last));
+    std::vector<int64_t> id = A.ids();
+    id.push_back(new_id);
+    const PolyZonotope body((A.center() + B.center()) * 0.5, G, GI, std::move(E), std::move(id));
+    return aux_keep_independent(body, GI);
+}
+
+/// The enclosure over different factors: [c, G] of each set on t = 0 and t = 1, over the union of
+/// the identifiers.
+PolyZonotope aux_enclose_other_factors(const PolyZonotope &A, const PolyZonotope &B, int64_t new_id,
+                                       const Tensor &GI) {
+    const MergedIds ids = priv_merge_ids(A.ids(), B.ids());
+    const std::size_t p = ids.id.size();
+    Exponents E1 = priv_extend_exponents(A.exponents(), ids.position1, p);
+    Exponents E2 = priv_extend_exponents(B.exponents(), ids.position2, p);
+    E1.insert(E1.begin(), std::vector<int>(p, 0));
+    E2.insert(E2.begin(), std::vector<int>(p, 0));
+    const Tensor G1 = Tensor::concat({A.center().expand_dims(0), A.generators()}, -2),
+                 G2 = Tensor::concat({B.center().expand_dims(0), B.generators()}, -2);
+    const Tensor G = Tensor::concat({G1, G1, G2, G2 * -1.0}, -2) * 0.5;
+    Exponents E = aux_with_row(E1, 0, E1.size());
+    for (const std::vector<int> &col : aux_with_row(E1, 1, E1.size())) E.push_back(col);
+    for (const std::vector<int> &col : aux_with_row(E2, 0, E2.size())) E.push_back(col);
+    for (const std::vector<int> &col : aux_with_row(E2, 1, E2.size())) E.push_back(col);
+    std::vector<int64_t> id = ids.id;
+    id.push_back(new_id);
+    return aux_keep_independent(
+        priv_fold_constants({A.center().zeros_like(), G, GI, std::move(E), std::move(id)}), GI);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::enclose are wrong.
@@ -85,46 +139,14 @@ PolyZonotope PolyZonotope::enclose(const PolyZonotope &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
-    const int64_t new_id =
-        (id_.empty() && S.id_.empty())
-            ? 1
-            : std::max(id_.empty() ? 0 : *std::max_element(id_.begin(), id_.end()),
-                       S.id_.empty() ? 0 : *std::max_element(S.id_.begin(), S.id_.end())) +
-                  1;
+    // 1. the identifier of the new factor
+    const int64_t new_id = aux_new_id(id_, S.id_);
+    // 2. the independent generators
     const Tensor GI = aux_independent(*this, S);
-    if (id_ == S.id_ && E_ == S.E_) {
-        // the same factors: the points at t = 0 and 1, and the difference of the centers
-        const Tensor G = Tensor::concat(
-            {G_ * 0.5 + S.G_ * 0.5, G_ * 0.5 - S.G_ * 0.5, ((c_ - S.c_) * 0.5).expand_dims(0)}, -2);
-        const auto h = std::size_t(num_dependent());
-        Exponents E = aux_with_row(E_, 0, h);
-        for (const std::vector<int> &col : aux_with_row(E_, 1, h)) E.push_back(col);
-        std::vector<int> last(id_.size() + 1, 0);
-        last.back() = 1;
-        E.push_back(std::move(last));
-        std::vector<int64_t> id = id_;
-        id.push_back(new_id);
-        const PolyZonotope body((c_ + S.c_) * 0.5, G, GI, std::move(E), std::move(id));
-        return aux_keep_independent(body, GI);
-    }
-    // other factors: [c, G] of each set on t = 0 and t = 1, over the union of the identifiers
-    const MergedIds ids = priv_merge_ids(id_, S.id_);
-    const std::size_t p = ids.id.size();
-    Exponents E1 = priv_extend_exponents(E_, ids.position1, p);
-    Exponents E2 = priv_extend_exponents(S.E_, ids.position2, p);
-    E1.insert(E1.begin(), std::vector<int>(p, 0));
-    E2.insert(E2.begin(), std::vector<int>(p, 0));
-    const Tensor G1 = Tensor::concat({c_.expand_dims(0), G_}, -2),
-                 G2 = Tensor::concat({S.c_.expand_dims(0), S.G_}, -2);
-    const Tensor G = Tensor::concat({G1, G1, G2, G2 * -1.0}, -2) * 0.5;
-    Exponents E = aux_with_row(E1, 0, E1.size());
-    for (const std::vector<int> &col : aux_with_row(E1, 1, E1.size())) E.push_back(col);
-    for (const std::vector<int> &col : aux_with_row(E2, 0, E2.size())) E.push_back(col);
-    for (const std::vector<int> &col : aux_with_row(E2, 1, E2.size())) E.push_back(col);
-    std::vector<int64_t> id = ids.id;
-    id.push_back(new_id);
-    return aux_keep_independent(
-        priv_fold_constants({c_.zeros_like(), G, GI, std::move(E), std::move(id)}), GI);
+    // 3. the same factors: a line segment between the two sets
+    if (id_ == S.id_ && E_ == S.E_) return aux_enclose_same_factors(*this, S, new_id, GI);
+    // 4. other factors: over the union of the identifiers
+    return aux_enclose_other_factors(*this, S, new_id, GI);
 }
 
 } // namespace cora

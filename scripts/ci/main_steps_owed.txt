@@ -3,7 +3,6 @@
 src/nn/rl/agent/train.cpp::Agent::train 67
 src/nn/rl/evaluate/benchmark.cpp::benchmark 40
 src/nn/neural_network/refine.cpp::NeuralNetwork::refine 36
-src/cont_set/poly_zonotope/split_dep_factor.cpp::PolyZonotope::split_dep_factor 34
 src/nn/rl/agent/load.cpp::Agent::load 34
 src/cont_dynamics/linear_sys/error_solution_adaptive.cpp::LinearSys::error_solution_adaptive 32
 src/global/expr/to_json.cpp::Expr::to_json 32
@@ -21,14 +20,12 @@ src/cont_set/polytope/representsa.cpp::Polytope::representsa 28
 src/nn/neural_network/evaluate.cpp::priv_product_line 28
 src/nn/rl/environment/step.cpp::CtrlEnvironment::step 28
 src/cont_dynamics/linear_sys/init_reach.cpp::LinearSys::init_reach 27
-src/cont_set/poly_zonotope/compact_gens.cpp::PolyZonotope::compact_gens 27
 src/nn/rl/evaluate/evaluate_agents_statistically.cpp::evaluate_agents_statistically 27
 src/cont_dynamics/trajectory/uniform_time_step.cpp::Trajectory::uniform_time_step 26
 src/cont_set/interval/representsa.cpp::Interval::representsa 26
 src/global/plot/polygon_union.cpp::union_polygons 26
 src/global/tensor/derived_conv_lists.cpp::derived::conv_lists 26
 src/nn/rl/environment/step_set.cpp::CtrlEnvironment::step_set 26
-src/cont_set/poly_zonotope/enclose.cpp::PolyZonotope::enclose 25
 src/global/plot/plot.cpp::plot 25
 src/hybrid_dynamics/hybrid_automaton/best_initial_location.cpp::HybridAutomaton::best_initial_location 25
 src/nn/rl/options/agent_options_validate.cpp::AgentOptions::validate 25
@@ -43,12 +40,10 @@ src/cont_dynamics/nonlin_das_sys/simulate.cpp::NonlinDASys::simulate 23
 src/cont_dynamics/trajectory/trajectory.cpp::Trajectory::Trajectory 23
 src/cont_set/con_poly_zono/reduce.cpp::ConPolyZono::reduce 23
 src/cont_set/con_zonotope/rescale.cpp::ConZonotope::rescale 23
-src/cont_set/poly_zonotope/representsa.cpp::PolyZonotope::representsa 23
 src/global/sparse_matrix/quad_bound_up.cpp::SparseMatrix::quad_bound_up 23
 src/nn/neural_network/conv2d.cpp::NeuralNetwork::Layer::aux_product 23
 src/cont_dynamics/linear_sys/input_solution.cpp::LinearSys::input_solution 22
 src/cont_dynamics/nonlinear_sys_dt/simulate.cpp::NonlinearSysDT::simulate 22
-src/cont_set/poly_zonotope/linear_combination.cpp::PolyZonotope::linear_combination 22
 src/cont_set/polytope/compact.cpp::Polytope::compact 22
 src/global/plot/svg.cpp::Figure::save 22
 src/nn/neural_network/evaluate.cpp::priv_derivative 22
@@ -56,14 +51,11 @@ src/nn/rl/losses/actor_loss.cpp::actor_loss 22
 src/specification/stl/combine_next.cpp::Stl::combine_next 22
 src/cont_dynamics/nonlinear_sys_dt/conform.cpp::NonlinearSysDT::conform 21
 src/cont_set/con_zonotope/interval_tight.cpp::ConZonotope::Cut::interval_tight 21
-src/cont_set/poly_zonotope/only_id.cpp::PolyZonotope::only_id 21
-src/cont_set/poly_zonotope/zonotope.cpp::PolyZonotope::zonotope 21
 src/cont_set/polygon/rand_point.cpp::Polygon::rand_point_impl 21
 src/global/plot/plot.cpp::plot_over_time 21
 src/nn/neural_network/network_forms.cpp::NeuralNetwork::normal_form 21
 src/cont_set/ellipsoid/rand_point.cpp::Ellipsoid::rand_point_impl 20
 src/cont_set/interval/rdivide.cpp::Interval::rdivide 20
-src/cont_set/poly_zonotope/polynomial_map.cpp::PolyZonotope::polynomial_map 20
 src/cont_set/polytope/rand_point.cpp::Polytope::rand_point 20
 src/global/gram_schmidt.cpp::gram_schmidt 20
 src/nn/rl/agent/update.cpp::Agent::update 20
@@ -80,8 +72,6 @@ src/cont_dynamics/neur_net_contr_sys/simulate.cpp::NeurNetContrSys::simulate 18
 src/cont_dynamics/nonlinear_sys/simulate.cpp::NonlinearSys::simulate_points 18
 src/cont_set/con_zonotope/interval_cert.cpp::ConZonotope::Cut::certificate 18
 src/cont_set/interval/generate_random.cpp::Interval::generate_random 18
-src/cont_set/poly_zonotope/is_intersecting.cpp::PolyZonotope::is_intersecting 18
-src/cont_set/poly_zonotope/restructure.cpp::PolyZonotope::restructure 18
 src/cont_set/polytope/isequal.cpp::Polytope::isequal 18
 src/nn/neural_network/conv2d.cpp::NeuralNetwork::Layer::to 18
 src/nn/rl/environment/reset.cpp::CtrlEnvironment::reset 18
@@ -91,7 +81,6 @@ src/cont_dynamics/nonlin_das_sys/linearize.cpp::NonlinDASys::linearize 17
 src/cont_dynamics/nonlinear_arx/simulate.cpp::NonlinearARX::simulate 17
 src/cont_set/con_zonotope/generate_random.cpp::ConZonotope::generate_random 17
 src/cont_set/ellipsoid/contains.cpp::Ellipsoid::contains 17
-src/cont_set/poly_zonotope/cubic_map.cpp::PolyZonotope::cubic_map 17
 src/cont_set/polytope/linear_programs.cpp::Polytope::LinearPrograms::chebyshev_center 17
 src/cont_set/zono_bundle/generate_random.cpp::ZonoBundle::generate_random 17
 src/global/expr/eval_matrix.cpp::Expr::eval_matrix 17
@@ -104,8 +93,6 @@ src/cont_dynamics/linear_sys/mat_exp/dependent_terms.cpp::mat_exp::dependent_ter
 src/cont_dynamics/linear_sys_dt/identify.cpp::LinearSysDT::identify 16
 src/cont_dynamics/nonlinear_sys_dt/reach.cpp::NonlinearSysDT::reach 16
 src/cont_set/ellipsoid/enclose_points.cpp::Ellipsoid::enclose_points 16
-src/cont_set/poly_zonotope/jacobian.cpp::PolyZonotope::jacobian 16
-src/cont_set/poly_zonotope/quad_map.cpp::PolyZonotope::quad_map 16
 src/cont_set/polytope/generate_random.cpp::Polytope::generate_random 16
 src/nn/neural_network/conv2d.cpp::NeuralNetwork::Layer::aux_windows 16
 src/cont_dynamics/linear_sys/post.cpp::LinearSys::post 15
@@ -113,8 +100,6 @@ src/cont_dynamics/nonlinear_sys/nonlinear_sys.cpp::NonlinearSys::NonlinearSys 15
 src/cont_set/ellipsoid/vertices_3d.cpp::Ellipsoid::vertices_3d_impl 15
 src/cont_set/interval/exact_square.cpp::Interval::exact_square 15
 src/cont_set/interval/zonotope.cpp::Interval::zonotope 15
-src/cont_set/poly_zonotope/poly_zonotope.cpp::PolyZonotope::PolyZonotope 15
-src/cont_set/poly_zonotope/replace_id.cpp::PolyZonotope::replace_id 15
 src/cont_set/polytope/linear_programs.cpp::Polytope::LinearPrograms::bounds 15
 src/global/tensor/tensor.cpp::Tensor::block_diag 15
 src/nn/neural_network/activation_lines.cpp::priv_regression_slope 15
@@ -151,7 +136,6 @@ src/cont_set/ellipsoid/mink_diff.cpp::Ellipsoid::mink_diff 13
 src/cont_set/fullspace/linear_map.cpp::Fullspace::linear_map 13
 src/cont_set/interval/display.cpp::Interval::display_impl 13
 src/cont_set/interval/generate_random_matrix.cpp::Interval::generate_random_matrix 13
-src/cont_set/poly_zonotope/outer_approx.cpp::PolyZonotope::outer_approx 13
 src/cont_set/polytope/hausdorff_distance.cpp::Polytope::hausdorff_distance 13
 src/cont_set/polytope/less_equal.cpp::Polytope::less_equal 13
 src/cont_set/polytope/project.cpp::Polytope::project 13
@@ -171,9 +155,6 @@ src/cont_set/con_poly_zono/vertices.cpp::ConPolyZono::vertices_impl 12
 src/cont_set/con_zonotope/cut.cpp::ConZonotope::cut 12
 src/cont_set/cont_set/empty_mask.cpp::EmptyMask::EmptyMask 12
 src/cont_set/interval/vertices_3d.cpp::Interval::vertices_3d_impl 12
-src/cont_set/poly_zonotope/resolve.cpp::PolyZonotope::resolve 12
-src/cont_set/poly_zonotope/rm_id.cpp::PolyZonotope::rm_id 12
-src/cont_set/poly_zonotope/sum.cpp::PolyZonotope::sum 12
 src/global/plot/figure.cpp::Figure::add_polygons 12
 src/global/plot/figure.cpp::Figure::next_color 12
 src/global/tensor/tile.cpp::Tensor::tile 12
@@ -192,8 +173,6 @@ src/cont_set/con_zonotope/interval_cert.cpp::ConZonotope::Cut::interval_cert_tig
 src/cont_set/interval/center.cpp::Interval::center 11
 src/cont_set/level_set/split_equality.cpp::LevelSet::split_equality 11
 src/cont_set/level_set/tighten_domain.cpp::LevelSet::tighten_domain 11
-src/cont_set/poly_zonotope/matrix_map.cpp::PolyZonotope::matrix_map 11
-src/cont_set/poly_zonotope/rand_point.cpp::PolyZonotope::rand_point_impl 11
 src/cont_set/polygon/interval.cpp::Polygon::interval_impl 11
 src/cont_set/polytope/plus.cpp::Polytope::plus 11
 src/cont_set/polytope/polytope.cpp::Polytope::Polytope 11

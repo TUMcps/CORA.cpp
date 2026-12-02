@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -63,8 +63,9 @@ PolyZonotope PolyZonotope::linear_map(const Tensor &M) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, M);
 
-    // on the rows: c M' and G M', GI M'
+    // 1. on the rows: c M' and G M', GI M'
     const auto [c, G] = Tensor::zonotope_linear_map(M, c_, G_);
+    // 2. the image
     return {c, G, GI_.matmul(M.matrix_transpose()), E_, id_, detail::Normalized{}};
 }
 
@@ -73,12 +74,17 @@ PolyZonotope PolyZonotope::linear_map(const Interval &M) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, M);
 
-    // the center and radius of the matrix; the largest |x| of the set, |center| + rad of its box
+    // 1. the center and radius of the matrix; the largest |x| of the set, |center| + rad of its box
     const Tensor Mc = (M.sup() + M.inf()) * 0.5, R = M.half_width();
+    // 2. the box of the set
     const Interval box = interval();
+    // 3. largest magnitude per coordinate
     const Tensor S = (box.center().abs() + box.half_width()).expand_dims(-1);
+    // 4. independent generators
     const Tensor GI = Tensor::concat({GI_.matmul(Mc.matrix_transpose()), R.matmul(S).diag()}, -2);
+    // 5. center and generators
     const auto [c, G] = Tensor::zonotope_linear_map(Mc, c_, G_);
+    // 6. the image
     return {c, G, GI, E_, id_, detail::Normalized{}};
 }
 

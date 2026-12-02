@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -37,6 +37,62 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The generators of the first part (no factor outside the mask has an exponent) and of the
+/// second, and the exponents of the first part over the factors inside the mask.
+struct Parts {
+    std::vector<int64_t> part, rest;
+    Exponents E_in;
+};
+
+/// Which of the factors are in ids.
+std::vector<bool> aux_inside(const std::vector<int64_t> &id, const std::vector<int64_t> &ids) {
+    std::vector<bool> inside(id.size(), false);
+    for (std::size_t i = 0; i < id.size(); ++i)
+        inside[i] = std::find(ids.begin(), ids.end(), id[i]) != ids.end();
+    return inside;
+}
+
+/// The factors inside the mask, in the order of the set.
+std::vector<int64_t> aux_inside_ids(const std::vector<int64_t> &id,
+                                    const std::vector<bool> &inside) {
+    std::vector<int64_t> id_in;
+    for (std::size_t i = 0; i < id.size(); ++i)
+        if (inside[i]) id_in.push_back(id[i]);
+    return id_in;
+}
+
+/// A generator is in the first part if no factor outside the mask has an exponent.
+Parts aux_split_generators(const Exponents &E, const std::vector<bool> &inside) {
+    Parts out;
+    for (std::size_t j = 0; j < E.size(); ++j) {
+        bool only = true;
+        std::vector<int> col;
+        for (std::size_t i = 0; i < inside.size(); ++i) {
+            if (inside[i])
+                col.push_back(E[j][i]);
+            else
+                only = only && E[j][i] == 0;
+        }
+        if (only) {
+            out.part.push_back(int64_t(j));
+            out.E_in.push_back(std::move(col));
+        } else {
+            out.rest.push_back(int64_t(j));
+        }
+    }
+    return out;
+}
+
+/// The exponent columns j of E.
+Exponents aux_columns(const Exponents &E, const std::vector<int64_t> &columns) {
+    Exponents out;
+    for (const int64_t j : columns) out.push_back(E[std::size_t(j)]);
+    return out;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::only_id are wrong.
@@ -58,39 +114,18 @@ std::pair<PolyZonotope, PolyZonotope> PolyZonotope::only_id(const std::vector<in
     InputChecks checks;
     if (checks.on()) aux_check_inputs(ids, id_);
 
-    // the factors in ids, in the order of the set
-    std::vector<bool> inside(id_.size(), false);
-    std::vector<int64_t> id_in;
-    for (std::size_t i = 0; i < id_.size(); ++i)
-        if (std::find(ids.begin(), ids.end(), id_[i]) != ids.end()) {
-            inside[i] = true;
-            id_in.push_back(id_[i]);
-        }
-    // a generator is in the first part if no factor outside ids has an exponent
-    std::vector<int64_t> part, rest;
-    Exponents E_in;
-    for (std::size_t j = 0; j < E_.size(); ++j) {
-        bool only = true;
-        std::vector<int> col;
-        for (std::size_t i = 0; i < id_.size(); ++i) {
-            if (inside[i])
-                col.push_back(E_[j][i]);
-            else
-                only = only && E_[j][i] == 0;
-        }
-        if (only) {
-            part.push_back(int64_t(j));
-            E_in.push_back(std::move(col));
-        } else {
-            rest.push_back(int64_t(j));
-        }
-    }
-    // the second part keeps the other generators with their exponents over all factors
-    Exponents E_rest;
-    for (const int64_t j : rest) E_rest.push_back(E_[std::size_t(j)]);
-    return {PolyZonotope(c_, priv_rows(G_, part), GI_.zeros_like({0, dim()}), std::move(E_in),
-                         std::move(id_in)),
-            PolyZonotope(c_.zeros_like(), priv_rows(G_, rest), GI_, std::move(E_rest), id_)};
+    // 1. which factors are in ids
+    const std::vector<bool> inside = aux_inside(id_, ids);
+    // 2. their identifiers, in the order of the set
+    std::vector<int64_t> id_in = aux_inside_ids(id_, inside);
+    // 3. the generators of the first part and of the second
+    Parts parts = aux_split_generators(E_, inside);
+    // 4. the second part keeps the other generators with their exponents over all factors
+    Exponents E_rest = aux_columns(E_, parts.rest);
+    // 5. the two parts
+    return {PolyZonotope(c_, priv_rows(G_, parts.part), GI_.zeros_like({0, dim()}),
+                         std::move(parts.E_in), std::move(id_in)),
+            PolyZonotope(c_.zeros_like(), priv_rows(G_, parts.rest), GI_, std::move(E_rest), id_)};
 }
 
 } // namespace cora

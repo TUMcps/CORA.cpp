@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   23-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -163,10 +163,12 @@ PolyZonotope PolyZonotope::get_subset(const std::vector<int64_t> &ids, const Ten
     InputChecks checks;
     if (checks.on()) aux_check_inputs(val, ids);
 
+    // 1. the generators and exponents
     State s{G_, E_};
-    // one factor after the other, as CORA does
+    // 2. one factor after the other, as CORA does
     for (std::size_t i = 0; i < ids.size(); ++i)
         aux_point(s, aux_position(id_, ids[i]), val.slice(-1, int64_t(i), int64_t(i) + 1));
+    // 3. the set without the factors
     return aux_finish(*this, s);
 }
 
@@ -175,9 +177,11 @@ PolyZonotope PolyZonotope::get_subset(const std::vector<int64_t> &ids, const Int
     InputChecks checks;
     if (checks.on()) aux_check_inputs(val, ids);
 
-    // the center and the radius of every box
+    // 1. the center and the radius of every box
     const Tensor center = val.center(), radius = (val.sup() - val.inf()) * 0.5;
+    // 2. the generators and exponents
     State s{G_, E_};
+    // 3. one factor after the other
     for (std::size_t i = 0; i < ids.size(); ++i) {
         const Tensor c = center.slice(-1, int64_t(i), int64_t(i) + 1),
                      r = radius.slice(-1, int64_t(i), int64_t(i) + 1);
@@ -185,6 +189,7 @@ PolyZonotope PolyZonotope::get_subset(const std::vector<int64_t> &ids, const Int
         if (r.item() == 1.0 && c.item() == 0.0) continue;
         aux_box(s, aux_position(id_, ids[i]), c, r);
     }
+    // 4. the set without the factors
     return aux_finish(*this, s);
 }
 

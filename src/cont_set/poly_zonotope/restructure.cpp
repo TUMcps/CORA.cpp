@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -37,39 +37,39 @@
 namespace cora {
 
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The radius of the independent part, the sum from the last generator to the first.
+Tensor aux_radius(const Tensor &c, const Tensor &GI) {
+    Tensor radius = c.zeros_like();
+    for (int64_t j = GI.shape()[0]; j-- > 0;)
+        radius = GI.slice(-2, j, j + 1).squeeze(-2).abs() + radius;
+    return radius;
+}
+
+} // namespace
+
+
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::restructure() const {
     // check inputs
     InputChecks checks;
 
-    const int64_t n = dim(), q = GI_.shape()[0];
-    // the radius of the independent part, the sum from the last generator to the first
-    Tensor radius = c_.zeros_like();
-    for (int64_t j = q; j-- > 0;) radius = GI_.slice(-2, j, j + 1).squeeze(-2).abs() + radius;
-    // the boxes and the zero columns of the error box, each on a factor of its own
-    const int64_t k = 2 * n, p = int64_t(id_.size());
-    // fresh identifiers above those of the set
-    const int64_t fresh =
-        (id_.empty() ? int64_t(0) : *std::max_element(id_.begin(), id_.end())) + 1;
-    // the exponents of the old columns padded, then one unit column per new factor
-    std::vector<int64_t> id = id_;
-    for (int64_t j = 0; j < k; ++j) id.push_back(fresh + j);
-    Exponents E;
-    for (const std::vector<int> &col : E_) {
-        std::vector<int> e = col;
-        e.resize(std::size_t(p + k), 0);
-        E.push_back(std::move(e));
-    }
-    for (int64_t j = 0; j < k; ++j) {
-        std::vector<int> e(std::size_t(p + k), 0);
-        e[std::size_t(p + j)] = 1;
-        E.push_back(std::move(e));
-    }
-    // the boxes as diagonal generators, then the zero columns of the empty error box
-    const Tensor zeros = c_.zeros_like({n, n});
+    // 1. the boxes and the zero columns of the error box, each on a factor of its own
+    const int64_t n = dim(), k = 2 * n;
+    // 2. the radius of the independent part
+    const Tensor radius = aux_radius(c_, GI_);
+    // 3. fresh identifiers above those of the set
+    std::vector<int64_t> id = priv_append_fresh_ids(id_, k);
+    // 4. one unit exponent column per new factor
+    Exponents E = priv_padded_exponents(E_, id_.size(), k);
+    // 5. the boxes as diagonal generators, then the zero columns of the empty error box
     return {c_,
-            Tensor::concat({G_, radius.expand_dims(-1).diag(), zeros}, -2),
+            Tensor::concat({G_, radius.expand_dims(-1).diag(), c_.zeros_like({n, n})}, -2),
             GI_.zeros_like({0, n}),
             std::move(E),
             std::move(id),

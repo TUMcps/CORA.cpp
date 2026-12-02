@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       12-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the merge of CORALean's PolyZonotope.compactGens, which keeps every column.
@@ -31,6 +31,51 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The generators of each exponent column merged: the columns (n numbers each) and exponents.
+struct Merged {
+    std::vector<double> columns;
+    Exponents E;
+};
+
+/// The first column of each class of equal exponent columns.
+std::vector<int64_t> aux_representatives(const std::vector<int64_t> &rep) {
+    std::vector<int64_t> kept;
+    for (std::size_t j = 0; j < rep.size(); ++j)
+        if (rep[j] == int64_t(j)) kept.push_back(int64_t(j));
+    return kept;
+}
+
+/// The sums of the classes of generators (rows (h, n) in g), each from the last member to the first
+/// (masked zeros add nothing).
+Merged aux_merge_classes(const std::vector<double> &g, int64_t n, const Exponents &E_,
+                         const std::vector<int64_t> &rep, const std::vector<int64_t> &kept) {
+    const int64_t h = int64_t(rep.size());
+    const auto k = kept.size();
+    std::vector<std::vector<int64_t>> members(k);
+    std::vector<std::size_t> slot(static_cast<std::size_t>(h));
+    for (std::size_t t = 0; t < k; ++t) slot[std::size_t(kept[t])] = t;
+    for (int64_t l = 0; l < h; ++l) members[slot[std::size_t(rep[std::size_t(l)])]].push_back(l);
+    // the sums, class by class
+    Merged out;
+    out.columns.resize(std::size_t(n) * k);
+    for (std::size_t t = 0; t < k; ++t) {
+        out.E.push_back(E_[std::size_t(kept[t])]);
+        for (int64_t i = 0; i < n; ++i) {
+            double sum = 0;
+            for (std::size_t m = members[t].size(); m-- > 0;)
+                sum = g[std::size_t(members[t][m] * n + i)] + sum;
+            out.columns[t * std::size_t(n) + std::size_t(i)] = sum;
+        }
+    }
+    return out;
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -38,34 +83,18 @@ PolyZonotope PolyZonotope::compact_gens() const {
     // check inputs
     InputChecks checks;
 
-    const int64_t n = dim(), h = num_dependent();
-    // the least column of each exponent column
+    // 1. the least column of each exponent column
     const std::vector<int64_t> rep = priv_least_equal_column(E_);
-    std::vector<int64_t> kept;
-    kept.reserve(static_cast<std::size_t>(h));
-    for (int64_t j = 0; j < h; ++j)
-        if (rep[std::size_t(j)] == j) kept.push_back(j);
-    if (int64_t(kept.size()) == h) return *this;
-    // the sums of the classes, each from the last member to the first (masked zeros add nothing)
-    const std::vector<double> g = G_.data();
-    const auto k = kept.size();
-    std::vector<std::vector<int64_t>> members(k);
-    std::vector<std::size_t> slot(static_cast<std::size_t>(h));
-    for (std::size_t t = 0; t < k; ++t) slot[std::size_t(kept[t])] = t;
-    for (int64_t l = 0; l < h; ++l) members[slot[std::size_t(rep[std::size_t(l)])]].push_back(l);
-    std::vector<double> merged(std::size_t(n) * k);
-    Exponents E;
-    for (std::size_t t = 0; t < k; ++t) {
-        E.push_back(E_[std::size_t(kept[t])]);
-        for (int64_t i = 0; i < n; ++i) {
-            double sum = 0;
-            for (std::size_t m = members[t].size(); m-- > 0;)
-                sum = g[std::size_t(members[t][m] * n + i)] + sum;
-            merged[t * std::size_t(n) + std::size_t(i)] = sum;
-        }
-    }
-    return {
-        c_, Tensor::like(G_, merged, {int64_t(k), n}), GI_, std::move(E), id_, detail::Verbatim{}};
+    // 2. the columns that stay
+    const std::vector<int64_t> kept = aux_representatives(rep);
+    // 3. nothing to merge
+    if (int64_t(kept.size()) == num_dependent()) return *this;
+    // 4. the sums of the equal columns
+    Merged merged = aux_merge_classes(G_.data(), dim(), E_, rep, kept);
+    // 5. the set with the merged generators
+    return {c_,  Tensor::like(G_, merged.columns, {int64_t(kept.size()), dim()}),
+            GI_, std::move(merged.E),
+            id_, detail::Verbatim{}};
 }
 
 } // namespace cora

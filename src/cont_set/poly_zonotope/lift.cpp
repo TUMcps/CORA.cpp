@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -39,13 +39,15 @@ PolyZonotope PolyZonotope::lift(int64_t N, const std::vector<int64_t> &dims) con
     // check inputs
     InputChecks checks;
 
+    // 1. where the dimensions go
     const detail::LiftPlan plan = detail::lift_plan(dim(), N, dims);
-    // lift_plan fails checks on or off: the generic checks do not see the permutation
+    // 2. lift_plan fails checks on or off: the generic checks do not see the permutation
     return {c_.take(plan.source, -1), G_.take(plan.source, -1), GI_.take(plan.source, -1), E_, id_,
             detail::Verbatim{}};
 }
 
 Set PolyZonotope::lift_impl(int64_t N, const std::vector<int64_t> &proj) const {
+    // 1. lift
     return lift(N, proj);
 }
 

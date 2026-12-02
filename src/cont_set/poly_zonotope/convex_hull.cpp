@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -60,6 +60,7 @@ PolyZonotope PolyZonotope::convex_hull() const {
     // check inputs
     InputChecks checks;
 
+    // 1. via the linear combination
     return linear_combination(*this);
 }
 
@@ -68,14 +69,16 @@ PolyZonotope PolyZonotope::convex_hull(const PolyZonotope &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
-    // the chords of the dependent parts with themselves, then with each other
+    // 1. the chords of the dependent parts with themselves, then with each other
     const PolyZonotope hull =
         no_indep()
             .linear_combination(no_indep())
             .linear_combination(S.no_indep().linear_combination(S.no_indep()));
-    // the independent generators: the pairing of the two blocks and the (zero) center column
+    // 2. the independent generators: the pairing of the two blocks and the (zero) center column
     const Tensor pairs = priv_pair_independent(GI_, S.GI_);
+    // 3. independent generators
     const Tensor GI = Tensor::concat({pairs, c_.zeros_like({1, dim()})}, -2);
+    // 4. the hull
     return {hull.center(), hull.generators(), GI, hull.exponents(), hull.ids(), detail::Verbatim{}};
 }
 
@@ -83,6 +86,7 @@ PolyZonotope PolyZonotope::convex_hull(const Zonotope &Z) const {
     // check inputs
     InputChecks checks;
 
+    // 1. via polynomial zonotope
     return convex_hull(PolyZonotope(Z));
 }
 
@@ -90,6 +94,7 @@ PolyZonotope PolyZonotope::convex_hull(const Interval &I) const {
     // check inputs
     InputChecks checks;
 
+    // 1. via polynomial zonotope
     return convex_hull(PolyZonotope(I));
 }
 

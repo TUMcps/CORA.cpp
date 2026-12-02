@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -137,20 +137,25 @@ PolyZonotope PolyZonotope::part_zonotope(const std::vector<int64_t> &ids) const 
 
     // 1. the factors that are grouped, and the pattern of every generator in them
     const int64_t h = num_dependent();
+    // 2. the factors chosen
     const std::vector<bool> chosen = aux_chosen(id_, ids);
+    // 3. the generator patterns
     const std::vector<Pattern> pattern = aux_patterns(E_, chosen, h);
 
-    // 2. the distinct patterns, each at the place of its last occurrence, get a new factor each
+    // 4. the distinct patterns, each at the place of its last occurrence, get a new factor each
     const std::vector<Pattern> groups = aux_groups(pattern);
+    // 5. fresh identifiers
     std::vector<int64_t> id = priv_append_fresh_ids(id_, int64_t(groups.size()));
 
-    // 3. per generator: halved or not, the exponent columns of both blocks
+    // 6. per generator: halved or not, the exponent columns of both blocks
     Blocks b = aux_blocks(E_, pattern, groups, chosen, dim());
 
-    // 4. the halves, then a copy where the generator is shifted, +0 elsewhere
+    // 7. the halves, then a copy where the generator is shifted, +0 elsewhere
     const Tensor w = Tensor::like(G_, b.halve, {h, 1}),
                  mask = Tensor::like(G_, b.shifted, {h, dim()});
+    // 8. halved generators
     const Tensor halves = G_.multiply(w);
+    // 9. the set
     return {c_,
             Tensor::concat({halves, Tensor::where(mask, halves, G_.zeros_like())}, -2),
             GI_,

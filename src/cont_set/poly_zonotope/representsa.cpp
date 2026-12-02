@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -37,6 +37,7 @@
 #include "global/format.h"
 
 #include <algorithm>
+#include <optional>
 
 namespace cora {
 
@@ -71,6 +72,57 @@ bool aux_is_zonotope(const PolyZonotope &P) {
 
 // Checks ------------------------------------------------------------------------------------------
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// Fails if the test of the set for the type is not ported (a set that is no zonotope).
+void aux_require_ported(const PolyZonotope &P, const std::string &type) {
+    if (!(P.dim() == 1 || aux_is_zonotope(P)))
+        CORA_FAIL(Error::not_supported, "representsa: the test of a polynomial zonotope for '" +
+                                            type + "' (CORA's vertex and cone test) is not ported");
+}
+
+/// Whether S represents the type, if its compact set P decides it; nothing for the other types.
+std::optional<bool> aux_decide(const PolyZonotope &S, const PolyZonotope &P,
+                               const std::string &type, double tol) {
+    const int64_t n = P.dim();
+    const bool point = P.num_dependent() == 0 && P.independent_generators().shape()[0] == 0;
+    if (type == "origin")
+        return (point && P.center().abs().max().item() <= tol) || P.interval().norm().item() <= tol;
+    if (type == "point") {
+        // CORALean's test on the set as it is: every generator entry zero up to tol
+        const auto zero = [&](const Tensor &g) {
+            return g.shape()[0] == 0 || g.abs().max().item() <= tol;
+        };
+        return zero(S.generators()) && zero(S.independent_generators());
+    }
+    // the types decided by the shape of the compact set
+    if (type == "capsule" || type == "ellipsoid") return n == 1 || point;
+    if (type == "conPolyZono" || type == "polyZonotope") return true;
+    if (type == "zonotope") return n == 1 || aux_is_zonotope(P);
+    if (type == "interval")
+        return n == 1 || (aux_is_zonotope(P) && P.zonotope().representsa("interval", tol));
+    if (type == "parallelotope")
+        return n == 1 || (P.num_dependent() == 0 && P.zonotope().representsa(type, tol));
+    if (type == "conZonotope" || type == "polytope" || type == "zonoBundle") {
+        // CORA's vertex and cone test is not ported
+        aux_require_ported(P, type);
+        return true;
+    }
+    return std::nullopt;
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the type is one that the comparison does not support.
+void aux_check_comparison(const std::string &type) {
+    if (!(type != "conHyperplane" && type != "levelSet" && type != "polygon" &&
+          type != "convexSet"))
+        CORA_FAIL(Error::not_supported,
+                  "representsa: the comparison of a polynomial zonotope with '" + type +
+                      "' is not supported");
+}
+
 /// Raises if the type is unknown to CORA, the tolerance is negative, or the set is a batch.
 void aux_check_inputs(const std::string &type, const Tol &tol, const Tensor &c) {
     if (!(std::find(std::begin(kTypes), std::end(kTypes), type) != std::end(kTypes)))
@@ -80,22 +132,7 @@ void aux_check_inputs(const std::string &type, const Tol &tol, const Tensor &c) 
     if (!(c.ndim() == 1))
         CORA_FAIL(Error::not_supported,
                   std::string("representsa: it supports a single set, not a batch"));
-}
-
-/// Raises if the test of the set for the type is not ported (a set that is no zonotope).
-void aux_check_not_ported(const PolyZonotope &P, const std::string &type) {
-    if (!(P.dim() == 1 || aux_is_zonotope(P)))
-        CORA_FAIL(Error::not_supported, "representsa: the test of a polynomial zonotope for '" +
-                                            type + "' (CORA's vertex and cone test) is not ported");
-}
-
-/// Raises if the type is one that the comparison does not support.
-void aux_check_comparison(const std::string &type) {
-    if (!(type != "conHyperplane" && type != "levelSet" && type != "polygon" &&
-          type != "convexSet"))
-        CORA_FAIL(Error::not_supported,
-                  "representsa: the comparison of a polynomial zonotope with '" + type +
-                      "' is not supported");
+    aux_check_comparison(type);
 }
 
 } // namespace
@@ -108,38 +145,15 @@ bool PolyZonotope::representsa(const std::string &type, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(type, tol_arg, c_);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-
+    // 2. the compact set
     const PolyZonotope P = compact();
-    const int64_t n = P.dim();
-    const bool point = P.num_dependent() == 0 && P.independent_generators().shape()[0] == 0;
-    if (type == "origin")
-        return (point && P.center().abs().max().item() <= tol) || P.interval().norm().item() <= tol;
-    if (type == "point") {
-        // CORALean's test on the set as it is: every generator entry zero up to tol
-        const auto zero = [&](const Tensor &g) {
-            return g.shape()[0] == 0 || g.abs().max().item() <= tol;
-        };
-        return zero(G_) && zero(GI_);
-    }
-    // the types decided by the shape of the compact set
-    if (type == "capsule" || type == "ellipsoid") return n == 1 || point;
-    if (type == "conPolyZono" || type == "polyZonotope") return true;
-    if (type == "zonotope") return n == 1 || aux_is_zonotope(P);
-    if (type == "interval")
-        return n == 1 || (aux_is_zonotope(P) && P.zonotope().representsa("interval", tol));
-    if (type == "parallelotope")
-        return n == 1 || (P.num_dependent() == 0 && P.zonotope().representsa(type, tol));
-    if (type == "conZonotope" || type == "polytope" || type == "zonoBundle") {
-        // CORA's vertex and cone test is not ported
-        if (checks.on()) aux_check_not_ported(P, type);
-        return true;
-    }
-
-    // the comparison with the remaining types is not supported
-    if (checks.on()) aux_check_comparison(type);
-
-    // halfspace, probZonotope, hyperplane, emptySet, fullspace
+    // 3. the types decided by its shape
+    const std::optional<bool> decided = aux_decide(*this, P, type, tol);
+    // 4. the answer, if decided
+    if (decided) return *decided;
+    // 5. halfspace, probZonotope, hyperplane, emptySet, fullspace
     return false;
 }
 

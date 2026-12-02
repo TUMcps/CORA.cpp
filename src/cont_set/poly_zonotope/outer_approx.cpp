@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -43,6 +43,7 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Sums --------------------------------------------------------------------------------------------
 
 /// The sum of the entries of every row of A (r, n), added from the last entry to the first.
 Tensor aux_row_sums(const Tensor &A) {
@@ -166,6 +167,21 @@ Tensor aux_box_radius(const Tensor &G, const Tensor &GI, const Taken &t) {
     return aux_column_sums(G.abs().multiply(mg)) + aux_column_sums(GI.abs().multiply(mgi));
 }
 
+/// The dependent generators that were not removed.
+std::vector<int64_t> aux_staying(const std::vector<bool> &removed) {
+    std::vector<int64_t> stay;
+    for (std::size_t i = 0; i < removed.size(); ++i)
+        if (!removed[i]) stay.push_back(int64_t(i));
+    return stay;
+}
+
+/// The exponent columns j of E.
+Exponents aux_columns(const Exponents &E, const std::vector<int64_t> &columns) {
+    Exponents out;
+    for (const int64_t j : columns) out.push_back(E[std::size_t(j)]);
+    return out;
+}
+
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -185,27 +201,25 @@ PolyZonotope PolyZonotope::outer_approx(double tol, const std::vector<int64_t> &
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol);
 
-    // 1. the candidates: dependent generators with a factor outside ids, then the independent ones
-    const int64_t h = num_dependent(), q = GI_.shape()[0];
-    const std::vector<int64_t> dependent = aux_candidates(id_, E_, ids, h);
+    // 1. the dependent candidates: the generators with a factor outside ids
+    const std::vector<int64_t> dependent = aux_candidates(id_, E_, ids, num_dependent());
+    // 2. all candidates, the independent ones last
     const Tensor GGI = aux_halved(G_, GI_, E_, dependent);
-
-    // 2. the scan: the shortest candidates are taken while their sum stays within the threshold
+    // 3. the shortest first
     const std::vector<int64_t> order = aux_order(GGI);
+    // 4. how many are taken while their sum stays within the threshold
     const int64_t count = aux_scan_count(GGI, order, dim(), tol);
-
-    // 3. the taken generators leave, their box is added as the diagonal of the independent block
-    const Taken taken = aux_taken(order, count, dependent, h, q);
+    // 5. which generators are taken
+    const Taken taken = aux_taken(order, count, dependent, num_dependent(), GI_.shape()[0]);
+    // 6. the box of the taken generators
     const Tensor radius = aux_box_radius(G_, GI_, taken);
-    std::vector<int64_t> stay;
-    for (int64_t i = 0; i < h; ++i)
-        if (!taken.removed[std::size_t(i)]) stay.push_back(i);
-    Exponents E;
-    for (const int64_t i : stay) E.push_back(E_[std::size_t(i)]);
+    // 7. the dependent generators that stay
+    const std::vector<int64_t> stay = aux_staying(taken.removed);
+    // 8. the box is added as the diagonal of the independent block
     return {c_,
             priv_rows(G_, stay),
             Tensor::concat({GI_, radius.expand_dims(-1).diag()}, -2),
-            std::move(E),
+            aux_columns(E_, stay),
             id_,
             detail::Verbatim{}};
 }

@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -36,6 +36,46 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The distinct identifiers in order of first occurrence, and the row each factor goes to.
+struct Distinct {
+    std::vector<int64_t> id;
+    std::vector<std::size_t> row;
+};
+
+/// The identifiers with each of old_ids replaced by the entry of new_ids.
+std::vector<int64_t> aux_renamed(const std::vector<int64_t> &id,
+                                 const std::vector<int64_t> &old_ids,
+                                 const std::vector<int64_t> &new_ids) {
+    std::vector<int64_t> renamed = id;
+    for (std::size_t i = 0; i < old_ids.size(); ++i)
+        renamed[std::size_t(priv_find_id(id, old_ids[i]))] = new_ids[i];
+    return renamed;
+}
+
+/// The distinct identifiers of the renamed ones and the row each of them goes to.
+Distinct aux_distinct(const std::vector<int64_t> &renamed) {
+    Distinct out;
+    out.row.resize(renamed.size());
+    for (std::size_t i = 0; i < renamed.size(); ++i) {
+        const int64_t at = priv_find_id(out.id, renamed[i]);
+        out.row[i] = at < 0 ? out.id.size() : std::size_t(at);
+        if (at < 0) out.id.push_back(renamed[i]);
+    }
+    return out;
+}
+
+/// The exponents over the distinct factors: those of factors that merge add up.
+Exponents aux_merged_exponents(const Exponents &E, const std::vector<std::size_t> &row,
+                               std::size_t count) {
+    Exponents out(E.size(), std::vector<int>(count, 0));
+    for (std::size_t j = 0; j < E.size(); ++j)
+        for (std::size_t i = 0; i < row.size(); ++i) out[j][row[i]] += E[j][i];
+    return out;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::replace_id are wrong.
@@ -58,6 +98,7 @@ PolyZonotope PolyZonotope::replace_id(const std::vector<int64_t> &new_ids) const
     // check inputs
     InputChecks checks;
 
+    // 1. rename all identifiers
     return replace_id(id_, new_ids);
 }
 
@@ -67,21 +108,14 @@ PolyZonotope PolyZonotope::replace_id(const std::vector<int64_t> &old_ids,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(old_ids, new_ids, id_);
 
-    std::vector<int64_t> renamed = id_;
-    for (std::size_t i = 0; i < old_ids.size(); ++i)
-        renamed[std::size_t(priv_find_id(id_, old_ids[i]))] = new_ids[i];
-    // the distinct identifiers in order of first occurrence, and the row each factor goes to
-    std::vector<int64_t> id;
-    std::vector<std::size_t> row(renamed.size());
-    for (std::size_t i = 0; i < renamed.size(); ++i) {
-        const int64_t at = priv_find_id(id, renamed[i]);
-        row[i] = at < 0 ? id.size() : std::size_t(at);
-        if (at < 0) id.push_back(renamed[i]);
-    }
-    Exponents E(E_.size(), std::vector<int>(id.size(), 0));
-    for (std::size_t j = 0; j < E_.size(); ++j)
-        for (std::size_t i = 0; i < renamed.size(); ++i) E[j][row[i]] += E_[j][i];
-    return {c_, G_, GI_, std::move(E), std::move(id), detail::Verbatim{}};
+    // 1. the identifiers renamed
+    const std::vector<int64_t> renamed = aux_renamed(id_, old_ids, new_ids);
+    // 2. the distinct ones and the row each factor goes to
+    Distinct distinct = aux_distinct(renamed);
+    // 3. the exponents over them
+    Exponents E = aux_merged_exponents(E_, distinct.row, distinct.id.size());
+    // 4. the set
+    return {c_, G_, GI_, std::move(E), std::move(distinct.id), detail::Verbatim{}};
 }
 
 } // namespace cora

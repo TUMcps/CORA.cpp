@@ -83,11 +83,6 @@ src/cont_set/interval/prod.cpp 1
 src/cont_set/interval/rdivide.cpp 1
 src/cont_set/interval/sum.cpp 1
 src/cont_set/interval/vertex_matrices.cpp 1
-src/cont_set/poly_zonotope/cubic_map.cpp 2
-src/cont_set/poly_zonotope/polynomial_map.cpp 1
-src/cont_set/poly_zonotope/representsa.cpp 2
-src/cont_set/poly_zonotope/resolve.cpp 1
-src/cont_set/poly_zonotope/subs.cpp 1
 src/cont_set/polygon/from.cpp 1
 src/cont_set/polygon/polygon.cpp 2
 src/cont_set/polytope/cart_prod.cpp 3

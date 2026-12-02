@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -38,6 +38,47 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The identifiers of all summands, sorted.
+std::vector<int64_t> aux_all_ids(const PolyZonotope &first, const std::vector<PolyZonotope> &list) {
+    std::vector<int64_t> id = first.ids();
+    for (const PolyZonotope &S : list) id = priv_merge_ids(id, S.ids()).id;
+    return id;
+}
+
+/// The exponents of all summands over the identifiers `id`, one after the other.
+Exponents aux_all_exponents(const PolyZonotope &first, const std::vector<PolyZonotope> &list,
+                            const std::vector<int64_t> &id) {
+    const auto extended = [&](const PolyZonotope &S) {
+        return priv_extend_exponents(S.exponents(), priv_merge_ids(id, S.ids()).position2,
+                                     id.size());
+    };
+    Exponents E = extended(first);
+    for (const PolyZonotope &S : list) {
+        const Exponents Ej = extended(S);
+        E.insert(E.end(), Ej.begin(), Ej.end());
+    }
+    return E;
+}
+
+/// The generators of all summands stacked, the ones `part` returns (dependent or independent).
+template <class Part>
+Tensor aux_stack(const PolyZonotope &first, const std::vector<PolyZonotope> &list, Part part) {
+    std::vector<Tensor> G = {part(first)};
+    for (const PolyZonotope &S : list) G.push_back(part(S));
+    return Tensor::concat(G, -2);
+}
+
+/// The center of the sum: the centers of the list nested to the right, as CORALean's sumDown.
+Tensor aux_center_sum(const Tensor &c, const std::vector<PolyZonotope> &list) {
+    Tensor c_sum;
+    for (std::size_t j = list.size(); j-- > 0;)
+        c_sum = c_sum.defined() ? list[j].center() + c_sum : list[j].center();
+    return c_sum.defined() ? c + c_sum : c;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::sum are wrong.
@@ -59,26 +100,17 @@ PolyZonotope PolyZonotope::sum(const std::vector<PolyZonotope> &list) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, list);
 
-    // the identifiers of all summands, sorted
-    std::vector<int64_t> id = id_;
-    for (const PolyZonotope &S : list) id = priv_merge_ids(id, S.id_).id;
-    const auto extended = [&](const PolyZonotope &S) {
-        return priv_extend_exponents(S.E_, priv_merge_ids(id, S.id_).position2, id.size());
-    };
-    Exponents E = priv_extend_exponents(E_, priv_merge_ids(id, id_).position2, id.size());
-    std::vector<Tensor> G = {G_}, GI = {GI_};
-    Tensor c_sum;
-    for (const PolyZonotope &S : list) {
-        const Exponents Ej = extended(S);
-        E.insert(E.end(), Ej.begin(), Ej.end());
-        G.push_back(S.G_);
-        GI.push_back(S.GI_);
-    }
-    // the centers of the list nested to the right, as CORALean's sumDown
-    for (std::size_t j = list.size(); j-- > 0;)
-        c_sum = c_sum.defined() ? list[j].c_ + c_sum : list[j].c_;
-    return {c_sum.defined() ? c_ + c_sum : c_, Tensor::concat(G, -2), Tensor::concat(GI, -2),
-            std::move(E), std::move(id)};
+    // 1. the identifiers of all summands
+    std::vector<int64_t> id = aux_all_ids(*this, list);
+    // 2. their exponents over these
+    Exponents E = aux_all_exponents(*this, list, id);
+    // 3. the dependent generators
+    const Tensor G = aux_stack(*this, list, [](const PolyZonotope &S) { return S.generators(); });
+    // 4. the independent generators
+    const Tensor GI =
+        aux_stack(*this, list, [](const PolyZonotope &S) { return S.independent_generators(); });
+    // 5. the set
+    return {aux_center_sum(c_, list), G, GI, std::move(E), std::move(id)};
 }
 
 } // namespace cora

@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -35,6 +35,40 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The positions of the factors that are not in ids.
+std::vector<std::size_t> aux_remaining(const std::vector<int64_t> &id,
+                                       const std::vector<int64_t> &ids) {
+    std::vector<std::size_t> keep;
+    for (std::size_t i = 0; i < id.size(); ++i)
+        if (std::find(ids.begin(), ids.end(), id[i]) == ids.end()) keep.push_back(i);
+    return keep;
+}
+
+/// The identifiers at the positions keep.
+std::vector<int64_t> aux_remaining_ids(const std::vector<int64_t> &id,
+                                       const std::vector<std::size_t> &keep) {
+    std::vector<int64_t> out;
+    out.reserve(keep.size());
+    for (const std::size_t i : keep) out.push_back(id[i]);
+    return out;
+}
+
+/// The exponents of every generator restricted to the factors at the positions keep.
+Exponents aux_remaining_exponents(const Exponents &E, const std::vector<std::size_t> &keep) {
+    Exponents out;
+    out.reserve(E.size());
+    for (const std::vector<int> &col : E) {
+        std::vector<int> kept;
+        kept.reserve(keep.size());
+        for (const std::size_t i : keep) kept.push_back(col[i]);
+        out.push_back(std::move(kept));
+    }
+    return out;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::rm_id are wrong.
@@ -54,22 +88,15 @@ PolyZonotope PolyZonotope::rm_id(const std::vector<int64_t> &ids) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(ids, id_);
 
-    std::vector<std::size_t> keep;
-    for (std::size_t i = 0; i < id_.size(); ++i)
-        if (std::find(ids.begin(), ids.end(), id_[i]) == ids.end()) keep.push_back(i);
-    // the remaining identifiers and, per generator, the remaining exponents
-    std::vector<int64_t> id;
-    id.reserve(keep.size());
-    for (const std::size_t i : keep) id.push_back(id_[i]);
-    Exponents E;
-    E.reserve(E_.size());
-    for (const std::vector<int> &col : E_) {
-        std::vector<int> kept;
-        kept.reserve(keep.size());
-        for (const std::size_t i : keep) kept.push_back(col[i]);
-        E.push_back(std::move(kept));
-    }
+    // 1. the factors that stay
+    const std::vector<std::size_t> keep = aux_remaining(id_, ids);
+    // 2. their identifiers
+    std::vector<int64_t> id = aux_remaining_ids(id_, keep);
+    // 3. the remaining exponents of each generator
+    const Exponents E = aux_remaining_exponents(E_, keep);
+    // 4. equal exponent columns merged
     MergedColumns merged = priv_merge_columns(G_, E);
+    // 5. the set
     return {c_, std::move(merged.G), GI_, std::move(merged.E), std::move(id), detail::Verbatim{}};
 }
 

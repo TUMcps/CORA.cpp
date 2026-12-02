@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -51,11 +51,15 @@ PolyZonotope PolyZonotope::cart_prod(const Zonotope &Z) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(Z);
 
+    // 1. dimensions and generator counts
     const int64_t n = dim(), n2 = Z.dim(), q = GI_.shape()[0], q2 = Z.nr_generators();
-    // zeros after the dependent generators; the independent ones on the block diagonal
+    // 2. zeros after the dependent generators; the independent ones on the block diagonal
     const Tensor G = Tensor::concat({G_, G_.zeros_like({G_.shape()[0], n2})}, -1);
+    // 3. independent generators of this set
     const Tensor top = Tensor::concat({GI_, GI_.zeros_like({q, n2})}, -1);
+    // 4. independent generators of the other set
     const Tensor bottom = Tensor::concat({GI_.zeros_like({q2, n}), Z.generators()}, -1);
+    // 5. the product
     return {Tensor::concat({c_, Z.center()}, -1),
             G,
             Tensor::concat({top, bottom}, -2),

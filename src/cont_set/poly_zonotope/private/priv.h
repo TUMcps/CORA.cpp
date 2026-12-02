@@ -83,6 +83,10 @@ std::vector<int64_t> priv_append_fresh_ids(const std::vector<int64_t> &ids, int6
 /// identifiers.
 Exponents priv_extended_exponents(const Exponents &E, std::size_t rows);
 
+/// The exponents E of p factors with k new factors: the old columns padded with zeros, then one
+/// unit column per new factor.
+Exponents priv_padded_exponents(const Exponents &E, std::size_t p, int64_t k);
+
 /// CORALean's absorbRounding at an empty error box: the independent generators and one zero
 /// column per coordinate become dependent generators, each on a new factor. Nothing is merged.
 PolyZonotope priv_absorb_rounding(const PolyZonotope &set);

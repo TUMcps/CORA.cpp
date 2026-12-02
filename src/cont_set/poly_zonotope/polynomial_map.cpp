@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -47,6 +47,48 @@ namespace {
 PolyZonotope aux_tidy(const PolyZonotope &S) {
     return priv_fold_constants(
         {S.center(), S.generators(), S.independent_generators(), S.exponents(), S.ids()});
+}
+
+
+// Steps -------------------------------------------------------------------------------------------
+
+/// The terms of exponent 0 (the constant) and the other terms.
+struct Terms {
+    std::vector<int64_t> constant, other;
+};
+
+/// Splits the terms by whether all their exponents are 0.
+Terms aux_split_terms(const Exponents &E) {
+    Terms out;
+    for (std::size_t t = 0; t < E.size(); ++t)
+        (std::all_of(E[t].begin(), E[t].end(), [](int e) { return e == 0; }) ? out.constant
+                                                                             : out.other)
+            .push_back(int64_t(t));
+    return out;
+}
+
+/// The product of the coordinates of D, each as often as the exponents say.
+PolyZonotope aux_monomial(const PolyZonotope &D, const std::vector<int> &exponents) {
+    std::optional<PolyZonotope> product;
+    for (int64_t j = 0; j < D.dim(); ++j)
+        for (int e = 0; e < exponents[std::size_t(j)]; ++e) {
+            const PolyZonotope xj = D.project({j}).as<PolyZonotope>();
+            // the product, its equal exponents merged and its constants in the center
+            product = product ? aux_tidy(priv_multiply(*product, xj)) : xj;
+        }
+    return *product;
+}
+
+/// The sum of the monomials of the given terms, each times its column of coefficients.
+std::optional<PolyZonotope> aux_sum_terms(const PolyZonotope &D, const Tensor &coeff,
+                                          const Exponents &E, const std::vector<int64_t> &terms) {
+    std::optional<PolyZonotope> result;
+    for (const int64_t t : terms) {
+        const PolyZonotope term =
+            aux_monomial(D, E[std::size_t(t)]).linear_map(coeff.slice(-1, t, t + 1));
+        result = result ? result->exact_plus(term) : term;
+    }
+    return result;
 }
 
 
@@ -77,34 +119,23 @@ void aux_check_inputs(const Tensor &coeff, const Exponents &E, int64_t n) {
 PolyZonotope PolyZonotope::polynomial_map(const Tensor &coeff, const Exponents &E) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(coeff, E, dim());
 
-    const int64_t n = dim();
-
-    if (checks.on()) aux_check_inputs(coeff, E, n);
-
-    const int64_t m = coeff.shape()[0];
+    // 1. the rounding absorbed
     const PolyZonotope D = priv_absorb_rounding(*this);
-    // the constant: the coefficients of the terms of exponent 0, added up
-    std::vector<int64_t> constant, terms;
-    for (std::size_t t = 0; t < E.size(); ++t)
-        (std::all_of(E[t].begin(), E[t].end(), [](int e) { return e == 0; }) ? constant : terms)
-            .push_back(int64_t(t));
-    Tensor c = coeff.zeros_like({m});
-    if (!constant.empty()) c = priv_rows(coeff.matrix_transpose(), constant).sum(-2);
-    std::optional<PolyZonotope> result;
-    for (const int64_t t : terms) {
-        // the coordinates of the term, each as often as its exponent says
-        std::optional<PolyZonotope> product;
-        for (int64_t j = 0; j < n; ++j)
-            for (int e = 0; e < E[std::size_t(t)][std::size_t(j)]; ++e) {
-                const PolyZonotope xj = D.project({j}).as<PolyZonotope>();
-                // the product, its equal exponents merged and its constants in the center
-                product = product ? aux_tidy(priv_multiply(*product, xj)) : xj;
-            }
-        const PolyZonotope term = product->linear_map(coeff.slice(-1, t, t + 1));
-        result = result ? result->exact_plus(term) : term;
-    }
-    if (!result) return {c, G_.zeros_like({0, m}), G_.zeros_like({0, m}), {}, id_};
+    // 2. the constant terms and the others
+    const Terms terms = aux_split_terms(E);
+    // 3. the constant: the coefficients of the terms of exponent 0, added up
+    const Tensor c = terms.constant.empty()
+                         ? coeff.zeros_like({coeff.shape()[0]})
+                         : priv_rows(coeff.matrix_transpose(), terms.constant).sum(-2);
+    // 4. the other terms, summed
+    const std::optional<PolyZonotope> result = aux_sum_terms(D, coeff, E, terms.other);
+    // 5. no other term: the constant alone
+    if (!result)
+        return {
+            c, G_.zeros_like({0, coeff.shape()[0]}), G_.zeros_like({0, coeff.shape()[0]}), {}, id_};
+    // 6. the constant added
     return result->plus(c);
 }
 

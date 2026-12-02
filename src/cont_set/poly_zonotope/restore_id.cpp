@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -53,12 +53,16 @@ PolyZonotope PolyZonotope::restore_id(const std::vector<int64_t> &ids) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(ids);
 
+    // 1. identifiers
     std::vector<int64_t> id = id_;
+    // 2. the new ones
     for (const int64_t v : ids)
         if (priv_find_id(id_, v) < 0) id.push_back(v);
-    // zero exponents for the new identifiers in every column
+    // 3. zero exponents for the new identifiers in every column
     Exponents E = E_;
+    // 4. pad the exponents
     for (std::vector<int> &col : E) col.resize(id.size(), 0);
+    // 5. the set
     return {c_, G_, GI_, std::move(E), std::move(id), detail::Verbatim{}};
 }
 
