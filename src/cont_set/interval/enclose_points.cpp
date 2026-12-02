@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -49,6 +49,7 @@ Interval Interval::enclose_points(const Tensor &points) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(points);
 
+    // 1. the box of the points
     return {points.min(-2), points.max(-2)};
 }
 

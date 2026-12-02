@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -65,7 +65,9 @@ Interval Interval::times(const Interval &I2) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(inf_, I2);
 
+    // 1. the products
     const auto [lo, hi] = priv_times(inf_, sup_, I2.inf(), I2.sup());
+    // 2. the box
     return {lo, hi, std::max(elem_rank_, I2.elem_rank_), empty_.either(I2.empty_)};
 }
 
@@ -74,7 +76,9 @@ Interval Interval::times(const Tensor &factor) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(inf_, factor);
 
+    // 1. the products
     const auto [lo, hi] = priv_times(inf_, sup_, factor, factor);
+    // 2. the box
     return with(lo, hi);
 }
 

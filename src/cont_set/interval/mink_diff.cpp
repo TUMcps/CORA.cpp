@@ -23,7 +23,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -103,6 +103,7 @@ Interval Interval::mink_diff(const Interval &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
+    // 1. the difference of the bounds
     return aux_box_or_empty(*this, inf_ - S.inf(), sup_ - S.sup());
 }
 
@@ -111,6 +112,7 @@ Interval Interval::mink_diff(const Tensor &p) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, elem_rank_, p);
 
+    // 1. minus the point
     return minus(p);
 }
 
@@ -119,21 +121,25 @@ Interval Interval::mink_diff(const ContSet &S, const std::optional<std::string> 
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S, method);
 
-    // the support function of S along +-e_i bounds coordinate i of the difference
+    // 1. the support function of S along +-e_i bounds coordinate i of the difference
     const Tensor axes = inf_.eye_like(dim());
+    // 2. the lower and upper parts
     std::vector<Tensor> up, down;
+    // 3. per coordinate
     for (int64_t i = 0; i < dim(); ++i) {
         const Tensor e = axes.slice(-2, i, i + 1).squeeze(-2);
         // a direction is a vector (n), its support (...) one coordinate
         up.push_back(S.support_function(e).expand_dims(-1));
         down.push_back(S.support_function(-e).expand_dims(-1));
     }
+    // 4. the box, empty if the bounds cross
     return aux_box_or_empty(*this, inf_ + Tensor::concat(down, -1), sup_ - Tensor::concat(up, -1));
 }
 
 Set Interval::mink_diff_impl(const ContSet &S2, const std::optional<std::string> &method) const {
-    // a box takes the exact rule of boxes, whatever the method; any other set the support function
+    // 1. a box takes the exact rule, any other set the support function
     if (S2.class_id() == ClassId::interval) return mink_diff(static_cast<const Interval &>(S2));
+    // 2. the difference
     return mink_diff(S2, method);
 }
 

@@ -19,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -92,18 +92,22 @@ Tensor Interval::boundary_point(const Tensor &dir, const std::optional<Tensor> &
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, elem_rank_, dir);
 
-    // the empty interval has no boundary: NaN
+    // 1. the empty interval has no boundary: NaN
     if (is_empty()) return dir.full_like(dir.shape(), std::numeric_limits<double>::quiet_NaN());
+    // 2. the start point
     const Tensor start = start_point ? *start_point : center();
 
     if (checks.on()) aux_check_late(*this, start);
 
-    // the step to the nearest bound along dir
+    // 3. the step to the nearest bound along dir
     const Tensor step = aux_step_to_bound(*this, dir, start).min(-1, true);
+    // 4. infinity
     const double kInf = std::numeric_limits<double>::infinity();
-    // the ray never leaves where no bound is finite: it ends at +-Inf in the coordinates of dir
+    // 5. the ray never leaves where no bound is finite: it ends at +-Inf in the coordinates of dir
     const Tensor leaves = step.less(step.full_like(step.shape(), kInf));
+    // 6. the point at infinity
     const Tensor at_infinity = Tensor::where(dir.equal(dir.zeros_like()), start, dir.sign() * kInf);
+    // 7. the boundary point
     return Tensor::where(leaves, dir.multiply(step) + start, at_infinity);
 }
 

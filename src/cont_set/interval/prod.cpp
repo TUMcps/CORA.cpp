@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk
@@ -53,16 +53,21 @@ Interval Interval::prod(std::optional<int> dim) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the dimension
     const int along = dim.value_or(this->dim(1) == 1 ? 2 : 1);
 
     if (checks.on()) aux_check_inputs(along);
 
-    // columns are rows of the transpose
+    // 2. columns are rows of the transpose
     const Tensor a = along == 1 ? inf_matrix() : inf_matrix().matrix_transpose();
+    // 3. upper bounds
     const Tensor b = along == 1 ? sup_matrix() : sup_matrix().matrix_transpose();
+    // 4. the products
     Tensor lo = a.slice(-2, 0, 1).ones_like(), hi = lo;
+    // 5. one factor after the other
     for (int64_t i = a.size(-2) - 1; i >= 0; --i)
         std::tie(lo, hi) = priv_times(a.slice(-2, i, i + 1), b.slice(-2, i, i + 1), lo, hi);
+    // 6. the box
     return along == 1 ? from_matrix(lo, hi)
                       : from_matrix(lo.matrix_transpose(), hi.matrix_transpose());
 }

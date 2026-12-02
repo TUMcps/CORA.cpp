@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -83,14 +83,18 @@ Ellipsoid Ellipsoid::unite(const Ellipsoid &S, const std::string &method) const 
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, method, S);
 
+    // 1. an empty operand
     if (priv_is_empty(S)) return *this;
+    // 2. inner or empty
     if (method == "inner" || priv_is_empty(*this)) return method == "inner" ? *this : S;
 
     if (checks.on()) aux_check_late(Q_, S);
 
-    // a point inside the other ellipsoid adds nothing
+    // 3. a point inside the other ellipsoid adds nothing
     if (priv_is_point(S) && contains(S.q_).all()) return *this;
+    // 4. a point inside
     if (priv_is_point(*this) && S.contains(q_).all()) return S;
+    // 5. not supported
     CORA_FAIL(Error::not_supported,
               "unite: the smallest ellipsoid around two ellipsoids needs an SDP solver");
 }
@@ -100,6 +104,7 @@ Ellipsoid Ellipsoid::unite(const Tensor &p, const std::string &method) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, p);
 
+    // 1. the union with the point
     return unite(Ellipsoid(p, Q_.zeros_like({dim(), dim()}), tol_), method);
 }
 

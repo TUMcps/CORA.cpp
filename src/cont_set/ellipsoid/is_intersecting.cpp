@@ -27,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Mark Wetzlinger
@@ -87,9 +87,10 @@ Mask Ellipsoid::is_intersecting(const Tensor &p, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, Q_, p);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, Q_.dtype());
 
-    // a point meets the ellipsoid if it lies in it
+    // 2. a point meets the ellipsoid if it lies in it
     return contains(p, "exact", tol);
 }
 
@@ -98,17 +99,22 @@ bool Ellipsoid::is_intersecting(const Ellipsoid &S, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S, tol_arg, Q_);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, Q_.dtype());
+    // 2. empty: no
     if (priv_is_empty(*this) || priv_is_empty(S)) return false;
 
     if (checks.on()) aux_check_late(Q_, S);
 
-    // a point meets the other ellipsoid if the other contains it
+    // 3. a point meets the other ellipsoid if the other contains it
     const auto is_point = [&](const Ellipsoid &E) {
         return within_tol(E.Q_, E.Q_.zeros_like(), tol).min().item() != 0.0;
     };
+    // 4. a point of this
     if (is_point(*this)) return S.contains(q_, "exact", tol).all();
+    // 5. a point of the other
     if (is_point(S)) return contains(S.q_, "exact", tol).all();
+    // 6. not supported
     CORA_FAIL(Error::not_supported,
               "is_intersecting: the distance of two ellipsoids needs a solver");
 }

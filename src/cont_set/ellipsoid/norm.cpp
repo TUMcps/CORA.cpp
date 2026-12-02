@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -36,13 +36,16 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Ellipsoid::norm_impl(Tensor::Norm type, const std::string &) const {
+    // 1. only the 2-norm
     if (type != Tensor::Norm::two)
         CORA_FAIL(Error::no_exact_alg, "norm: the ellipsoid has only the Euclidean norm");
+    // 2. empty
     if (priv_is_empty(*this))
         return q_.full_like(Shape{}, -std::numeric_limits<double>::infinity());
+    // 3. not a point
     if (q_.abs().max().item() != 0.0)
         CORA_FAIL(Error::not_supported, "norm: not yet implemented for a nonzero center");
-    // the eigenvalues ascend, so the last is the largest
+    // 4. the eigenvalues ascend, so the last is the largest
     return Q_.eigh().first.max(static_cast<int>(Q_.ndim()) - 2).squeeze(-1).sqrt();
 }
 

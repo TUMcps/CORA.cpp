@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -60,18 +60,24 @@ Tensor Ellipsoid::distance(const Tensor &p) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, p, Q_);
 
-    // in the basis of Q, the squared deviations weigh 1 / s_i, or 1 / tol where s_i counts as 0
+    // 1. in the basis of Q, the squared deviations weigh 1 / s_i, or 1 / tol where s_i counts as 0
     const std::array<Tensor, 3> usv = Q_.svd();
+    // 2. singular values
     const Tensor &s = usv[1];
+    // 3. those that count
     const Tensor kept =
         s.greater(s.zeros_like()).multiply(s.greater_equal(s.slice(0, 0, 1) * tol_));
+    // 4. the weights
     const Tensor weight =
         Tensor::where(kept, s.ones_like().divide(Tensor::where(kept, s, s.ones_like())),
                       s.full_like(s.shape(), 1.0 / tol_));
-    // the points as CORA's columns (n, N), the measures back in the shape of the points
+    // 5. the points as CORA's columns (n, N), the measures back in the shape of the points
     const Shape batch(std::vector<int64_t>(p.shape().begin(), p.shape().end() - 1));
+    // 6. the points as columns
     const Tensor P = p.reshape({p.numel() / dim(), dim()}).matrix_transpose();
+    // 7. the deviations in the basis
     const Tensor w = usv[0].matrix_transpose().matmul(P - q_.expand_dims(-1));
+    // 8. the measures
     return (w.square().multiply(weight).sum(0, true) - 1.0).reshape(batch);
 }
 

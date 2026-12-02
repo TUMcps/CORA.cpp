@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -35,11 +35,17 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<std::vector<Point3>> Ellipsoid::vertices_3d_impl() const {
+    // 1. empty: refused
     if (priv_is_empty(*this)) CORA_FAIL(Error::empty_set, "vertices_3d: the ellipsoid is empty");
+    // 2. the generators
     const Tensor G = priv_generator_columns(Q_).matmul(Q_.svd()[0].matrix_transpose());
+    // 3. centers and generators
     const std::vector<double> qs = q_.data(), Gs = G.data();
+    // 4. the sphere
     const std::vector<Point3> sphere = unit_sphere_points(200);
+    // 5. the solids
     std::vector<std::vector<Point3>> out;
+    // 6. one per member
     for (std::size_t b = 0; b < qs.size() / 3; ++b) {
         const double *g = &Gs[9 * b];
         std::vector<Point3> points;
@@ -52,6 +58,7 @@ std::vector<std::vector<Point3>> Ellipsoid::vertices_3d_impl() const {
         }
         out.push_back(points);
     }
+    // 7. the solids
     return out;
 }
 

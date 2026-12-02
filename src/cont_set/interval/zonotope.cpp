@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -35,6 +35,29 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The indices of the axes with a radius in some member of a batch.
+std::vector<int64_t> aux_axes_with_radius(const Tensor &r) {
+    Tensor any_radius = r.detach().not_equal(r.zeros_like(r.shape()));
+    while (any_radius.ndim() > 1) any_radius = any_radius.any(0);
+    return any_radius.nonzero();
+}
+
+/// The zonotope of one interval (n): the generators of its axes directly, no dense n x n diagonal.
+Zonotope aux_axis_generators(const Tensor &c, const Tensor &r, const std::vector<int64_t> &axes) {
+    const int64_t n = r.shape()[0], k = static_cast<int64_t>(axes.size());
+    const std::vector<double> radius = r.data();
+    // generator j is the row (k, n) with the radius of the axis axes[j]
+    std::vector<double> G(static_cast<size_t>(n * k), 0.0);
+    for (int64_t j = 0; j < k; ++j) {
+        const int64_t axis = axes[static_cast<size_t>(j)];
+        G[static_cast<size_t>(j * n + axis)] = radius[static_cast<size_t>(axis)];
+    }
+    return Zonotope(c, k == 0 ? r.zeros_like({0, n}) : Tensor::like(r, G, {k, n}));
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::zonotope are wrong.
@@ -58,25 +81,15 @@ Zonotope Interval::zonotope() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, elem_rank_, inf_);
 
+    // 1. the center
     const Tensor c = center();
+    // 2. the radius reaches both ends
     const Tensor r = (sup_ - c).maximum(c - inf_);
-    // the axes with a radius (in some member of a batch), by their index
-    Tensor any_radius = r.detach().not_equal(r.zeros_like(r.shape()));
-    while (any_radius.ndim() > 1) any_radius = any_radius.any(0);
-    const std::vector<int64_t> axes = any_radius.nonzero();
-    if (r.ndim() == 1 && !r.requires_grad()) {
-        // one interval (n): the generators of its axes directly, no dense n x n diagonal
-        const int64_t n = r.shape()[0], k = static_cast<int64_t>(axes.size());
-        const std::vector<double> radius = r.data();
-        // generator j is the row (k, n) with the radius of the axis axes[j]
-        std::vector<double> G(static_cast<size_t>(n * k), 0.0);
-        for (int64_t j = 0; j < k; ++j) {
-            const int64_t axis = axes[static_cast<size_t>(j)];
-            G[static_cast<size_t>(j * n + axis)] = radius[static_cast<size_t>(axis)];
-        }
-        return Zonotope(c, k == 0 ? r.zeros_like({0, n}) : Tensor::like(r, G, {k, n}));
-    }
-    // the rows of the diagonal at the axes with a radius (the diagonal is symmetric)
+    // 3. the axes with a radius
+    const std::vector<int64_t> axes = aux_axes_with_radius(r);
+    // 4. one interval: the generators of its axes directly
+    if (r.ndim() == 1 && !r.requires_grad()) return aux_axis_generators(c, r, axes);
+    // 5. the rows of the diagonal at the axes with a radius (the diagonal is symmetric)
     return Zonotope(c, priv_select_generators(r.expand_dims(-1).diag(), axes));
 }
 

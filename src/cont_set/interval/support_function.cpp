@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -29,9 +29,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Interval::support_function_impl(const Tensor &d) const {
-    // the products of CORA's columns: the direction and the box as (..., n, 1)
+    // 1. the products of CORA's columns: the direction and the box as (..., n, 1)
     const Tensor column = d.expand_dims(-1);
+    // 2. center and radius as columns
     const Tensor c = center().expand_dims(-1), r = half_width().expand_dims(-1);
+    // 3. the support function
     return (column.matrix_transpose().matmul(c) + column.abs().matrix_transpose().matmul(r))
         .squeeze(-1)
         .squeeze(-1);

@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Adrian Kulmburg
@@ -60,6 +60,7 @@ Tensor Ellipsoid::ellipsoid_norm(const Tensor &p) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, p);
 
+    // 1. the norm
     return priv_ellipsoid_norm(*this, p.expand_dims(-1)).squeeze(-1).squeeze(-1);
 }
 

@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -71,6 +71,7 @@ Interval Interval::matmul(const Interval &B) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, B, inf_);
 
+    // 1. the product
     return priv_matmul(*this, B);
 }
 
@@ -80,7 +81,9 @@ Interval Interval::matmul(const Tensor &M) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, M);
 
+    // 1. the product with the matrix
     auto [lo, hi] = Tensor::interval_matmul(inf_matrix(), sup_matrix(), M);
+    // 2. the box
     return from_matrix(std::move(lo), std::move(hi));
 }
 

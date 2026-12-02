@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -41,19 +41,25 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Ellipsoid::support_function_impl(const Tensor &direction) const {
-    // the products of CORA's column of the direction, (..., 1, 1), then (...)
+    // 1. the products of CORA's column of the direction, (..., 1, 1), then (...)
     const Tensor d = direction.expand_dims(-1);
+    // 2. the shape
     Shape shape = direction.shape();
+    // 3. batch
     shape.pop_back();
+    // 4. empty: minus infinity
     if (priv_is_empty(*this)) return d.full_like(shape, -std::numeric_limits<double>::infinity());
+    // 5. the transposed direction
     const Tensor dt = d.matrix_transpose();
-    // d'(Q d), the order of CORALean's Ellipsoid.supportFuncUp, so lean is bit for bit
+    // 6. d'(Q d), the order of CORALean's Ellipsoid.supportFuncUp, so lean is bit for bit
     const Tensor shift = dt.matmul(q_.expand_dims(-1)), quadratic = dt.matmul(Q_.matmul(d));
-    // a point has no spread; the root of the placeholder 1 keeps its gradient finite
+    // 7. a point has no spread; the root of the placeholder 1 keeps its gradient finite
     const Tensor point =
         within_tol(Q_, Q_.zeros_like(), machine_eps(Q_.dtype())).all(-1, true).all(-2, true);
+    // 8. the spread
     const Tensor spread =
         Tensor::where(point, quadratic.zeros_like(), quadratic.maximum(0.0).sqrt());
+    // 9. the support function
     return shift.add(spread).squeeze(-1).squeeze(-1);
 }
 

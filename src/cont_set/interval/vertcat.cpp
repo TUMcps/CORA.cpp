@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -55,6 +55,7 @@ Interval Interval::vertcat(const std::vector<Interval> &Is) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(Is);
 
+    // 1. the joined matrix
     return priv_join(Is, 1);
 }
 

@@ -17,7 +17,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Tobias Ladner
@@ -83,14 +83,18 @@ Interval Interval::diag(int64_t k) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the bound matrices
     const Tensor lo = inf_matrix(), hi = sup_matrix();
+    // 2. rows and columns
     const int64_t rows = lo.size(-2), cols = lo.size(-1);
+    // 3. vector or matrix
     const bool vector = rows == 1 || cols == 1;
 
     if (checks.on()) aux_check_inputs(vector, k, cols, rows, inf_);
 
-    // a vector gives the matrix, a matrix the box of its diagonal
+    // 4. a vector gives the matrix, a matrix the box of its diagonal
     if (vector) return {aux_diagonal_matrix(lo, k), aux_diagonal_matrix(hi, k), 2, empty_};
+    // 5. the diagonal
     return {aux_diagonal_column(lo, k).squeeze(-1), aux_diagonal_column(hi, k).squeeze(-1), 1,
             empty_};
 }

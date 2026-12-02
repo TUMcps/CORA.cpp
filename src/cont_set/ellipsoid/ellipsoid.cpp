@@ -30,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Matthias Althoff
@@ -159,6 +159,7 @@ Ellipsoid::Ellipsoid(Tensor q, Tensor Q, Tol tol)
     InputChecks checks;
     if (checks.on()) aux_check_constructor(q_, Q_, tol);
 
+    // 1. tolerance
     tol_ = resolve_tol(tol, Q_.dtype());
 }
 
@@ -173,16 +174,20 @@ Ellipsoid::Ellipsoid(const Interval &I, const std::string &method)
     InputChecks checks;
     if (checks.on()) aux_check_inputs(method, I);
 
-    // radii below the minimum are widened to it, unless they are 0
+    // 1. radii below the minimum are widened to it, unless they are 0
     const Tensor rad = I.half_width();
+    // 2. the radii that count
     const Tensor positive = rad.greater(rad.zeros_like());
+    // 3. widened
     const Tensor widened = Tensor::where(
         rad.less(rad.full_like(rad.shape(), numerics::kBoxRadiusMin)),
         Tensor::where(positive, rad.full_like(rad.shape(), numerics::kBoxRadiusMin), rad), rad);
 
     if (checks.on()) aux_check_late(widened);
 
+    // 4. dimension
     const double n = static_cast<double>(I.dim());
+    // 5. the ellipsoid
     *this = Ellipsoid(I.center(), widened.expand_dims(-1).square().diag() * n);
 }
 
@@ -192,10 +197,11 @@ Ellipsoid::Ellipsoid(const Zonotope &Z, const std::string &method)
     InputChecks checks;
     if (checks.on()) aux_check_inputs(method, Z);
 
-    // the generators are the rows of G (m, n): G' G is CORA's G G' of the columns
+    // 1. the generators are the rows of G (m, n): G' G is CORA's G G' of the columns
     const Tensor &c = Z.center(), &G = Z.generators();
+    // 2. dimension
     const int64_t n = Z.dim();
-    // a point: no generator, or generators of length 0
+    // 3. a point: no generator, or generators of length 0
     if (G.size(-2) == 0 || G.abs().max().item() == 0.0) {
         *this = Ellipsoid(c, c.zeros_like({n, n}));
         return;
@@ -203,8 +209,9 @@ Ellipsoid::Ellipsoid(const Zonotope &Z, const std::string &method)
 
     if (checks.on()) aux_check_late(G, n);
 
-    // the ellipsoid through the corners is n times larger than the inscribed one
+    // 4. the ellipsoid through the corners is n times larger than the inscribed one
     const double factor = method.rfind("outer", 0) == 0 ? static_cast<double>(n) : 1.0;
+    // 5. the ellipsoid
     *this = Ellipsoid(c, G.matrix_transpose().matmul(G) * factor);
 }
 

@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -33,6 +33,7 @@ Tensor Interval::half_width() const {
     // check inputs
     InputChecks checks;
 
+    // 1. half the width
     return (sup_ - inf_) * 0.5;
 }
 

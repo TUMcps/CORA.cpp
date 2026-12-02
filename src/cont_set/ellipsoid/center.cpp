@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -34,8 +34,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Ellipsoid::center_impl() const {
+    // 1. empty: no center
     if (priv_is_empty(*this))
         return q_.full_like(q_.shape(), std::numeric_limits<double>::quiet_NaN());
+    // 2. the center
     return q_;
 }
 

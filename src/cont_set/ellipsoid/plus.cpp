@@ -28,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Mark Wetzlinger
@@ -99,8 +99,9 @@ Ellipsoid Ellipsoid::plus(const Tensor &v) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, v);
 
-    // the sum with an empty set is empty
+    // 1. the sum with an empty set is empty
     if (priv_is_empty(*this)) return *this;
+    // 2. shifted
     return {q_ + v, Q_, tol_};
 }
 
@@ -109,17 +110,18 @@ Ellipsoid Ellipsoid::plus(const Ellipsoid &S, const std::string &method) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S, method);
 
-    // the sum with an empty set is empty
+    // 1. the sum with an empty set is empty
     if (priv_is_empty(*this) || priv_is_empty(S)) return Ellipsoid::empty(dim());
 
     // the sum of single ellipsoids
     if (checks.on()) aux_check_single(Q_, S.Q());
 
-    // points add exactly: the sum with a point is a shift, with the origin the ellipsoid itself
+    // 2. points add exactly: the sum with a point is a shift, with the origin the ellipsoid itself
     if (priv_is_point(S)) return {q_ + S.q_, Q_, tol_};
+    // 3. a point
     if (priv_is_point(*this)) return {q_ + S.q_, S.Q_, S.tol_};
 
-    // in one dimension the sum of the intervals is the sum of the radii
+    // 4. in one dimension the sum of the intervals is the sum of the radii
     if (dim() == 1) {
         const Tensor radius = Q_.sqrt() + S.Q_.sqrt();
         return {q_ + S.q_, radius.square(), std::min(tol_, S.tol_)};
@@ -128,13 +130,15 @@ Ellipsoid Ellipsoid::plus(const Ellipsoid &S, const std::string &method) const {
     // the enclosure by Halder's weight: the method and full dimensions
     if (checks.on()) aux_check_halder(*this, S, method);
 
+    // 5. tolerance
     const double tol = std::min(tol_, S.tol_);
 
-    // the eigenvalues l of Q1^-1 Q2, from the simultaneous diagonalization
+    // 6. the eigenvalues l of Q1^-1 Q2, from the simultaneous diagonalization
     const std::vector<double> l = priv_simdiag(Q_, S.Q_, tol).second.diagonal().data();
 
-    // the fixed point of the weight beta; an algorithm that cannot go on fails, checks or not
+    // 7. the fixed point of the weight beta; an algorithm that cannot go on fails, checks or not
     double beta = 0.5, next = beta;
+    // 8. the fixed point
     for (int step = 0;; ++step) {
         double numerator = 0.0, denominator = 0.0;
         for (const double li : l) {
@@ -148,9 +152,11 @@ Ellipsoid Ellipsoid::plus(const Ellipsoid &S, const std::string &method) const {
                       std::string("plus: the fixed point of Halder did not converge"));
         beta = next;
     }
+    // 9. the weight must be positive
     if (!(next > 0.0 && !within_tol(next, 0.0, tol)))
         CORA_FAIL(Error::special_error, std::string("plus: the weight of Halder is almost zero"));
 
+    // 10. the sum
     return {q_ + S.q_, Q_ * (1.0 + 1.0 / next) + S.Q_ * (1.0 + next), tol};
 }
 

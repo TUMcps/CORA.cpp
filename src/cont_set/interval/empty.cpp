@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -47,8 +47,9 @@ CORA_FROM_NUMBERS Interval Interval::empty(int64_t n) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(n);
 
-    // the bounds keep the dimension; the mask says the set is empty
+    // 1. the bounds keep the dimension; the mask says the set is empty
     const Tensor zero = Tensor::zeros({n});
+    // 2. the empty box
     return {zero, zero, 1, EmptyMask::all_members()};
 }
 

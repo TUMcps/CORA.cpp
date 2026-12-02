@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Victor Gassmann
@@ -115,29 +115,38 @@ Ellipsoid Ellipsoid::enclose_points(const Tensor &points_rows, const std::string
     InputChecks checks;
     if (checks.on()) aux_check_inputs(points_rows, method);
 
-    // the points as CORA's columns (n, p)
+    // 1. the points as CORA's columns (n, p)
     const Tensor points = points_rows.matrix_transpose();
+    // 2. sizes
     const int64_t n = points.shape()[0], count = points.shape()[1];
+    // 3. the mean
     const Tensor c = points.mean(1, true);
+    // 4. centered
     const Tensor centered = points - c;
-    // the padded cloud has a full rotation T, even for fewer points than dimensions
+    // 5. the padded cloud has a full rotation T, even for fewer points than dimensions
     const Tensor padded =
         count < n ? Tensor::concat({centered, centered.zeros_like({n, n - count})}, 1) : centered;
+    // 6. the rotation
     const Tensor T = padded.svd()[0];
+    // 7. the rank
     const int64_t rank = padded.matrix_rank();
-    // a cloud of one point is that point
+    // 8. a cloud of one point is that point
     if (rank == 0) return {c.squeeze(-1), points.zeros_like({n, n})};
-    // a cloud that spans the space: CORALean's order
+    // 9. a cloud that spans the space: CORALean's order
     if (rank == n && n >= 2 && method == "cov") return aux_full_rank(c, centered, T);
+    // 10. the reduced ellipsoid
     const auto [Q_reduced, q_reduced] =
         aux_reduced(T.matrix_transpose().matmul(centered).slice(0, 0, rank), method);
+    // 11. missing directions
     const int64_t missing = n - rank;
-    // back in the original space: the directions without spread get no extent
+    // 12. back in the original space: the directions without spread get no extent
     const Tensor Q_full =
         missing > 0 ? Tensor::block_diag({Q_reduced, points.zeros_like({missing, missing})})
                     : Q_reduced;
+    // 13. the full center
     const Tensor q_full =
         missing > 0 ? Tensor::concat({q_reduced, points.zeros_like({missing, 1})}, 0) : q_reduced;
+    // 14. the ellipsoid
     return {(T.matmul(q_full) + c).squeeze(-1), priv_congruence(T, Q_full)};
 }
 

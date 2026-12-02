@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
@@ -81,13 +81,16 @@ Mask Interval::contains(const Tensor &p, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, inf_, p);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, inf_.dtype());
 
-    // the bounds and the points broadcast to one shape (a batch of boxes, or of points)
+    // 2. the bounds and the points broadcast to one shape (a batch of boxes, or of points)
     const Tensor zero = p.zeros_like() + inf_.zeros_like();
+    // 3. the points
     const Tensor x = p + zero;
-    // coordinate by coordinate as CORA's interval.contains_: inf - tol <= x <= sup + tol
+    // 4. coordinate by coordinate as CORA's interval.contains_: inf - tol <= x <= sup + tol
     const Tensor inside = aux_above(inf_ + zero, x, tol).minimum(aux_under(sup_ + zero, x, tol));
+    // 5. the mask
     return Mask(priv_all_entries(inside, *this).minimum(priv_present(*this)));
 }
 
@@ -96,6 +99,7 @@ Mask Interval::contains(const Tensor &p, const std::string &method, Tol tol) con
     InputChecks checks;
     if (checks.on()) aux_check_method(method, tol, inf_.dtype());
 
+    // 1. via the tolerance
     return contains(p, resolve_tol(tol, inf_.dtype()));
 }
 

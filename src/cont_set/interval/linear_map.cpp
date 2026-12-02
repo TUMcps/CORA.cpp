@@ -17,7 +17,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -53,8 +53,9 @@ Interval Interval::linear_map(const Tensor &M) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, M);
 
-    // a box is the column (n, 1) of the product
+    // 1. a box is the column (n, 1) of the product
     auto [lo, hi] = Tensor::matmul_interval(M, inf_matrix(), sup_matrix());
+    // 2. the image
     return from_matrix(std::move(lo), std::move(hi));
 }
 

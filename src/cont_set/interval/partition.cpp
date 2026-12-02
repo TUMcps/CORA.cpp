@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -86,15 +86,22 @@ std::vector<Interval> Interval::partition(int64_t splits) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, splits, elem_rank_);
 
+    // 1. dimension
     const int64_t n = dim();
+    // 2. the number of pieces
     int64_t count = 1;
+    // 3. each coordinate
     for (int64_t i = 0; i < n; ++i) count *= splits;
 
+    // 4. the fractions of the cuts
     const auto [smaller, larger] = aux_fractions(splits);
+    // 5. the widths
     const Tensor width = sup_ - inf_;
+    // 6. the pieces
     std::vector<Interval> pieces;
-    // one cut counter per coordinate
+    // 7. one cut counter per coordinate
     std::vector<int64_t> cut(n, 0);
+    // 8. one piece per cell
     for (int64_t piece = 0; piece < count; ++piece) {
         // the cuts of the piece, the first coordinate counting slowest
         std::vector<double> from(n), to(n);
@@ -110,6 +117,7 @@ std::vector<Interval> Interval::partition(int64_t splits) const {
         pieces.push_back(with(inf_ + width.multiply(Tensor::like(inf_, from, {n})),
                               inf_ + width.multiply(Tensor::like(inf_, to, {n}))));
     }
+    // 9. the pieces
     return pieces;
 }
 

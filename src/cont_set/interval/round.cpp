@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -58,10 +58,14 @@ Interval Interval::round(int64_t digits, const std::string &type) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(digits, type);
 
+    // 1. the type significant is not supported
     if (type == "significant")
         CORA_FAIL(Error::not_supported, "round: the type 'significant' is not supported");
+    // 2. no digits
     if (digits == 0) return with(inf_.round(), sup_.round());
+    // 3. the scale
     const double scale = std::pow(10.0, static_cast<double>(digits));
+    // 4. rounded at the scale
     return with((inf_ * scale).round() / scale, (sup_ * scale).round() / scale);
 }
 

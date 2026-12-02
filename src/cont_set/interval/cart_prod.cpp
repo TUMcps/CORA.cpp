@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -75,13 +75,16 @@ Interval Interval::cart_prod(const Interval &I2) const {
     // check inputs
     InputChecks checks;
 
-    // an empty operand is neutral
+    // 1. an empty operand is neutral
     if (is_empty()) return I2;
+    // 2. nothing to join
     if (I2.is_empty()) return *this;
+    // 3. the join dimension
     const int dim = aux_join_dim(*this, I2);
 
     if (checks.on()) aux_check_inputs(dim, inf_, I2);
 
+    // 4. the joined box
     return priv_join({*this, I2}, dim);
 }
 
@@ -90,7 +93,7 @@ Interval Interval::cart_prod(const Tensor &p) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(p);
 
-    // the point is the degenerate box [p, p]
+    // 1. the point is the degenerate box [p, p]
     return cart_prod(Interval(p, p));
 }
 
@@ -99,7 +102,7 @@ Interval Interval::cart_prod(const Tensor &p, const Interval &I) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(p);
 
-    // the point is the degenerate box [p, p]
+    // 1. the point is the degenerate box [p, p]
     return Interval(p, p).cart_prod(I);
 }
 

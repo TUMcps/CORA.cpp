@@ -19,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Tobias Ladner
@@ -82,8 +82,9 @@ CORA_FROM_NUMBERS Interval Interval::generate_random(Rng &rng, std::optional<int
     InputChecks checks;
     if (checks.on()) aux_check_inputs(dimension, max_radius);
 
-    // the dimension: given, else that of the center or the radii, else random
+    // 1. the dimension: given, else that of the center or the radii, else random
     int64_t n = 0;
+    // 2. given or from the parts
     if (dimension)
         n = *dimension;
     else if (center)
@@ -92,20 +93,25 @@ CORA_FROM_NUMBERS Interval Interval::generate_random(Rng &rng, std::optional<int
         n = max_radius->size(-1);
     else
         n = priv_random_dimension(rng);
-    // what is drawn lives where the given center or radii do, else on the current backend
+    // 3. what is drawn lives where the given center or radii do, else on the current backend
     const Tensor *given = center ? &*center : max_radius ? &*max_radius : nullptr;
+    // 4. the draw
     const auto draw = [&](double low, double high) {
         const std::vector<double> values = aux_uniform(rng, n, low, high);
         return given ? Tensor::like(*given, values, {n}) : Tensor::from_data(values, {n});
     };
+    // 5. the center
     const Tensor c = center ? *center : draw(-2.0, 2.0);
+    // 6. the radius
     Tensor r = max_radius ? *max_radius : draw(0.0, 10.0);
+    // 7. one radius for all
     if (r.numel() == 1) r = r.reshape({1}).tile({n});
 
     if (checks.on()) aux_check_late(n, c, r);
 
-    // the radius, symmetric to keep the center
+    // 8. the radius, symmetric to keep the center
     const Tensor radius = (r * 0.5).multiply(draw(0.0, 1.0));
+    // 9. the box
     return {c - radius, c + radius};
 }
 

@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -59,11 +59,14 @@ Interval Interval::kron(const Interval &I2) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the bound matrices
     const Tensor a = inf_matrix(), b = sup_matrix(), a2 = I2.inf_matrix(), b2 = I2.sup_matrix();
+    // 2. the four corner products
     const Tensor c1 = a.kron(a2), c2 = a.kron(b2), c3 = b.kron(a2), c4 = b.kron(b2);
+    // 3. their hull
     const Interval K = Interval::matrix(c1.minimum(c2).minimum(c3.minimum(c4)),
                                         c1.maximum(c2).maximum(c3.maximum(c4)));
-    // two boxes (columns) give a box
+    // 4. two boxes (columns) give a box
     return elem_rank_ == 1 && I2.elem_rank_ == 1 ? from_matrix(K.inf_, K.sup_) : K;
 }
 
@@ -72,7 +75,9 @@ Interval Interval::kron(const Tensor &B) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(B);
 
+    // 1. the products at both ends
     const Tensor c1 = inf_matrix().kron(B), c2 = sup_matrix().kron(B);
+    // 2. the hull
     return Interval::matrix(c1.minimum(c2), c1.maximum(c2));
 }
 
@@ -81,7 +86,9 @@ Interval Interval::kron(const Tensor &A, const Interval &I) {
     InputChecks checks;
     if (checks.on()) aux_check_kron_matrix(A);
 
+    // 1. the products at both ends
     const Tensor c1 = A.kron(I.inf_matrix()), c2 = A.kron(I.sup_matrix());
+    // 2. the hull
     return Interval::matrix(c1.minimum(c2), c1.maximum(c2));
 }
 

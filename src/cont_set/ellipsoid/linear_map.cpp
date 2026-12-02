@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -53,7 +53,9 @@ Ellipsoid Ellipsoid::linear_map(const Tensor &M) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, M);
 
+    // 1. empty
     if (priv_is_empty(*this)) return Ellipsoid::empty(M.size(-2));
+    // 2. the image
     return {M.matmul(q_.expand_dims(-1)).squeeze(-1), priv_congruence(M, Q_), tol_};
 }
 

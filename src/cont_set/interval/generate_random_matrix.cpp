@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
-// Last update:   17-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -91,8 +91,9 @@ CORA_FROM_NUMBERS Interval Interval::generate_random_matrix(
     InputChecks checks;
     if (checks.on()) aux_check_inputs(dimension, max_radius);
 
-    // the size: given, else that of the center or the radii, else random
+    // 1. the size: given, else that of the center or the radii, else random
     std::array<int64_t, 2> n{0, 0};
+    // 2. given or from the parts
     if (dimension)
         n = *dimension;
     else if (center)
@@ -101,12 +102,16 @@ CORA_FROM_NUMBERS Interval Interval::generate_random_matrix(
         n = {max_radius->size(-2), max_radius->size(-1)};
     else
         n = {aux_random_size(rng), aux_random_size(rng)};
+    // 3. the center
     const Tensor c = center ? *center : aux_random(rng, n[0], n[1], 10.0, true);
+    // 4. the radius
     Tensor r = max_radius ? *max_radius : aux_random(rng, n[0], n[1], 10.0, false);
+    // 5. one radius for all
     if (max_radius && r.numel() == 1) r = r.reshape({1, 1}).tile({n[0], n[1]});
 
     if (checks.on()) aux_check_late(c, r);
 
+    // 6. the matrix
     return from_center_delta(c, r);
 }
 

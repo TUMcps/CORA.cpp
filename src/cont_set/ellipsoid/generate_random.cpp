@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -73,27 +73,39 @@ CORA_FROM_NUMBERS Ellipsoid Ellipsoid::generate_random(Rng &rng, std::optional<i
     InputChecks checks;
     if (checks.on()) aux_check_inputs(dimension, center);
 
+    // 1. largest dimension
     constexpr int64_t kMaxDimension = 30; // CORA's maxdim
+    // 2. the dimension
     const int64_t n = dimension ? *dimension
                       : center  ? center->shape()[0]
                                 : priv_random_dimension(rng, kMaxDimension);
+    // 3. the draw
     const auto draw = [&](int64_t rows, int64_t cols) {
         std::vector<double> values(static_cast<std::size_t>(rows * cols));
         rng.normal(values.data(), values.size(), 1.0);
         return Tensor::from_data(values, {rows, cols});
     };
+    // 4. the center
     const Tensor q = center ? *center : draw(n, 1).squeeze(-1);
+    // 5. a random matrix
     const Tensor A = draw(n, n);
+    // 6. a positive semidefinite matrix
     const Tensor S = A.matrix_transpose().matmul(A);
-    // singular values below sqrt(tol) of the largest are lifted, so Q is not degenerate by accident
+    // 7. lift the small singular values, so Q is not degenerate by accident
     const std::array<Tensor, 3> usv = ((S + S.matrix_transpose()) * 0.5).svd();
+    // 8. singular values
     std::vector<double> s = usv[1].data();
+    // 9. the largest
     const double largest = s.front(),
                  smallest = std::sqrt(resolve_tol(std::nullopt, S.dtype())) * largest;
+    // 10. random weights
     std::vector<double> u(s.size());
+    // 11. draw
     rng.uniform(u.data(), u.size(), 0.0, 1.0);
+    // 12. lift the small ones
     for (std::size_t i = 0; i < s.size(); ++i)
         if (s[i] < smallest) s[i] = largest + 0.5 * (largest - smallest) * u[i];
+    // 13. degenerate
     if (is_degenerate) {
         // randi(n) of the values are zeroed, at randi(n_d) positions drawn with repetition
         double draw_u = 0.0;
@@ -107,12 +119,17 @@ CORA_FROM_NUMBERS Ellipsoid Ellipsoid::generate_random(Rng &rng, std::optional<i
                 static_cast<int64_t>(std::floor(static_cast<double>(zeroed) * draw_u))))] = 0.0;
         }
     }
+    // 14. the shape matrix
     Tensor Q = usv[0].multiply(Tensor::from_data(s, {1, n})).matmul(usv[0].matrix_transpose());
+    // 15. symmetric
     Q = (Q + Q.matrix_transpose()) * 0.5;
-    // entries beyond 10 in magnitude: scale the largest to 10
+    // 16. entries beyond 10 in magnitude: scale the largest to 10
     const double biggest = std::max(std::abs(Q.min().item()), Q.max().item());
+    // 17. the largest entry
     constexpr double kMaxAbsValue = 10.0;
+    // 18. scaled
     if (Q.abs().max().item() > kMaxAbsValue) Q = Q * (kMaxAbsValue / biggest);
+    // 19. the ellipsoid
     return {q, Q};
 }
 

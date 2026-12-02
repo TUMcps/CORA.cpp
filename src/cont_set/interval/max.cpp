@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -40,7 +40,9 @@ Interval Interval::max(const ContSet &Y) const {
     InputChecks checks;
     if (checks.on()) priv_check_extremum(*this, Y, "max");
 
+    // 1. the box
     const Interval box = Y.interval();
+    // 2. the maxima
     return with(inf_.maximum(box.inf()), sup_.maximum(box.sup()));
 }
 
@@ -49,6 +51,7 @@ Interval Interval::max(const Tensor &Y) const {
     InputChecks checks;
     if (checks.on()) priv_check_extremum(*this, Y, "max");
 
+    // 1. the maxima
     return with(inf_.maximum(Y), sup_.maximum(Y));
 }
 
@@ -56,7 +59,7 @@ Tensor Interval::max() const {
     // check inputs
     InputChecks checks;
 
-    // the largest value of the box in each entry is its supremum
+    // 1. the largest value of the box in each entry is its supremum
     return sup_;
 }
 

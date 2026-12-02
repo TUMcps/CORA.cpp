@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -35,8 +35,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set Ellipsoid::project_impl(const std::vector<int64_t> &dims) const {
+    // 1. empty
     if (priv_is_empty(*this)) return Ellipsoid::empty(static_cast<int64_t>(dims.size()));
+    // 2. the selection
     const Tensor P = select_dims(q_, dims, dim());
+    // 3. the projection
     return Ellipsoid(P.matmul(q_.expand_dims(-1)).squeeze(-1), priv_congruence(P, Q_), tol_);
 }
 

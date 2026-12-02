@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -59,24 +59,34 @@ Interval Interval::exact_square() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, inf_);
 
-    // a box of one coordinate is the 1 x 1 matrix
+    // 1. a box of one coordinate is the 1 x 1 matrix
     if (elem_rank_ == 1) {
         const Interval square = matrix(inf_matrix(), sup_matrix()).exact_square();
         return from_matrix(square.inf_, square.sup_);
     }
+    // 2. bounds
     const Tensor &lo = inf_, &hi = sup_;
+    // 3. pair sums of the diagonal
     const auto [pair_lo, pair_hi] = priv_diagonal_pair_sums(*this);
+    // 4. dependent sums
     const auto [sum_lo, sum_hi] = priv_dependent_sums(*this);
-    // off the diagonal: A(i, j) (A(i, i) + A(j, j)) plus the terms that occur once
+    // 5. off the diagonal: A(i, j) (A(i, i) + A(j, j)) plus the terms that occur once
     const auto [off_lo, off_hi] = priv_times(lo, hi, pair_lo, pair_hi);
-    // on it: the square of the diagonal entry, 0 at the lower end if the entry straddles 0
+    // 6. on it: the square of the diagonal entry, 0 at the lower end if the entry straddles 0
     const Tensor a = lo.diagonal(), b = hi.diagonal(), zero = a.zeros_like();
+    // 7. squares of the ends
     const Tensor aa = a.multiply(a), bb = b.multiply(b);
+    // 8. a sign-definite entry
     const Tensor one_sided = a.greater_equal(zero).maximum(b.less_equal(zero));
+    // 9. the lower diagonal
     const Tensor diagonal_lo = Tensor::where(one_sided, aa.minimum(bb), zero);
+    // 10. identity
     const Tensor identity = lo.eye_like(lo.size(-1));
+    // 11. lower bound
     const Tensor head_lo = Tensor::where(identity, diagonal_lo, off_lo);
+    // 12. upper bound
     const Tensor head_hi = Tensor::where(identity, aa.maximum(bb), off_hi);
+    // 13. the square
     return with(head_lo + sum_lo, head_hi + sum_hi);
 }
 

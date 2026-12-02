@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -53,10 +53,13 @@ Tensor Ellipsoid::semi_axes(int64_t i) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, i);
 
+    // 1. empty: none
     if (priv_is_empty(*this)) return q_.zeros_like({0});
-    // the eigenvalues ascend: the last i, reversed (eigh gives them as a column (..., n, 1))
+    // 2. the eigenvalues ascend: the last i, reversed (eigh gives them as a column (..., n, 1))
     const Tensor values = Q_.eigh().first;
+    // 3. the eigenvalue axis
     const int axis = static_cast<int>(values.ndim()) - 2;
+    // 4. the largest semi-axes
     return values.slice(axis, dim() - i, dim()).flip(axis).maximum(0.0).sqrt().squeeze(-1);
 }
 

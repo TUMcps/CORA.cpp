@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -51,13 +51,17 @@ Interval Interval::divide(double d) const {
     // check inputs
     InputChecks checks;
 
+    // 1. infinity
     const double kInf = std::numeric_limits<double>::infinity();
+    // 2. division by 0
     if (d == 0)
         return with(inf_.full_like(inf_.shape(), -kInf), sup_.full_like(sup_.shape(), kInf));
+    // 3. the quotients at the ends
     const Tensor q1 = inf_ / d, q2 = sup_ / d;
 
     if (checks.on()) aux_check_inputs(q1, q2);
 
+    // 4. ordered
     return with(q1.minimum(q2), q1.maximum(q2));
 }
 

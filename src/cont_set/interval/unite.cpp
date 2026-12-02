@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -60,7 +60,7 @@ Interval Interval::unite(const Interval &I2) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I2);
 
-    // CORA's convHull_ ends in or: one code path
+    // 1. CORA's convHull_ ends in or: one code path
     return convex_hull(I2);
 }
 
@@ -69,6 +69,7 @@ Interval Interval::unite(const Tensor &p) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, p);
 
+    // 1. the hull with the point
     return convex_hull(Interval(p, p, elem_rank_, {}));
 }
 

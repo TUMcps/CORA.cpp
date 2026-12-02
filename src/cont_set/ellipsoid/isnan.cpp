@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -37,6 +37,7 @@ bool Ellipsoid::isnan() const {
     // check inputs
     InputChecks checks;
 
+    // 1. no NaN
     return false;
 }
 

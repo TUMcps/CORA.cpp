@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -67,10 +67,12 @@ std::vector<Tensor> Interval::vertex_matrices() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the size
     const int64_t rows = dim(1), cols = dim(2), n = rows * cols;
 
     if (checks.on()) aux_check_inputs(n);
 
+    // 2. the matrices
     return cora::vertex_matrices(aux_corners(priv_vec(*this), n), rows, cols);
 }
 

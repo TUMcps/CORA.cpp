@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -59,16 +59,25 @@ bool Ellipsoid::is_bigger(const Ellipsoid &E2) const {
     InputChecks checks;
     if (checks.on()) priv_check_pair(*this, E2, "is_bigger");
 
+    // 1. tolerance
     const double tol = std::min(tol_, E2.tol());
+    // 2. full dimension: Loewner order
     if (is_full_dim()) return aux_loewner(Q_, E2.Q(), tol);
+    // 3. the other is full dimension
     if (E2.is_full_dim()) return false;
-    // both degenerate: compare in the subspace that both span, seen in the basis U of Q1 + Q2
+    // 4. both degenerate: compare in the subspace that both span, seen in the basis U of Q1 + Q2
     const Tensor sum = (Q_ + E2.Q()) * 0.5;
+    // 5. the rank
     const int64_t r = sum.matrix_rank();
+    // 6. full rank
     if (r == dim()) return false;
+    // 7. a point
     if (r == 0) return true;
+    // 8. the basis
     const Tensor U = sum.svd()[0];
+    // 9. the origin
     const Tensor origin = Q_.zeros_like({r});
+    // 10. compare in the subspace
     return Ellipsoid(origin, aux_subspace_shape(U, Q_, r), tol_)
         .is_bigger(Ellipsoid(origin, aux_subspace_shape(U, E2.Q(), r), E2.tol()));
 }

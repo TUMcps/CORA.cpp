@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -93,7 +93,9 @@ Interval Interval::enlarge(const Tensor &factor) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, factor);
 
+    // 1. the enlarged bounds
     auto [lo, hi] = aux_enlarge(*this, factor);
+    // 2. the box
     return with(std::move(lo), std::move(hi));
 }
 
@@ -102,7 +104,9 @@ Interval Interval::enlarge(double factor) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(factor);
 
+    // 1. the enlarged bounds
     auto [lo, hi] = aux_enlarge(*this, inf_.full_like({1}, factor));
+    // 2. the box
     return with(std::move(lo), std::move(hi));
 }
 
