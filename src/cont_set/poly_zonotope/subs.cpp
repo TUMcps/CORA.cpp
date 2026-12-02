@@ -206,7 +206,7 @@ PolyZonotope PolyZonotope::subs(const PolyZonotope &inner,
     Terms terms = aux_terms(*this, id_, idu, f, inner, powers);
 
     // 6. equal exponents merge, the constants join the center
-    return aux_merge_and_fold(*this, std::move(terms), f.id);
+    return aux_merge_and_fold(*this, terms, f.id);
 }
 
 } // namespace cora
