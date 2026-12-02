@@ -25,6 +25,7 @@ namespace cora {
 // Last update:   10-November-2026
 // Reviewed:      ---
 
+/// Whether all second derivatives of f vanish identically (CORA's out_isLinear).
 bool NonlinearSys::is_affine() const {
     return std::all_of(hessian_.begin(), hessian_.end(), [](const Expr &h) { return h.is_zero(); });
 }

@@ -85,9 +85,16 @@ inline double resolve_tol(Tol tol) noexcept { return resolve_tol(tol, DType::flo
 /// Sets the tolerance of every operation on this thread that is given none, until the scope ends.
 class ToleranceScope {
   public:
+    /// Sets the default tolerance for the scope.
     explicit ToleranceScope(double tol) noexcept;
+
+    /// Restores the default tolerance that was set before.
     ~ToleranceScope();
+
+    /// A scope cannot be copied.
     ToleranceScope(const ToleranceScope &) = delete;
+
+    /// A scope cannot be assigned.
     ToleranceScope &operator=(const ToleranceScope &) = delete;
 
   private:
@@ -112,15 +119,14 @@ inline constexpr double kBatchNormEpsilon = 1e-5;   ///< nnBatchNormLayer: the v
 inline constexpr double kBoxMargin = 1e-10;  ///< the absolute margin of an inflated enclosure
 inline constexpr double kNewtonStep = 1e-10; ///< a Newton step of this 2-norm ends the iteration
 inline constexpr double kInternalConsistency = 1e-9; ///< recomputed bounds agree up to this
-inline constexpr double kHorizonMatch =
-    1e-3;                                  ///< nonlinear adaptive: a horizon this close to the step
+/// Nonlinear adaptive: a horizon this close to the step counts as equal.
+inline constexpr double kHorizonMatch = 1e-3;
 inline constexpr double kZeroWidth = 1e-8; ///< nonlinear adaptive: a width below this is zero
-inline constexpr double kGainResidual =
-    1e-9;                                 ///< nonlinear adaptive: the bisection of the gain ends
+/// Nonlinear adaptive: the bisection of the gain ends below this residual.
+inline constexpr double kGainResidual = 1e-9;
 inline constexpr double kGainStep = 1e-6; ///< nonlinear adaptive: or when the gain moves less
-inline constexpr double kScalingSlack =
-    10.0 *
-    0x1p-52; ///< nonlinear adaptive: a ratio of step sizes this close to a whole number is one
+/// Nonlinear adaptive: a ratio of step sizes this close to a whole number is one.
+inline constexpr double kScalingSlack = 10.0 * 0x1p-52;
 inline constexpr double kHorizonEnd = 1e-12; ///< nonlinear adaptive: the time left that ends reach
 
 
@@ -177,8 +183,8 @@ inline constexpr int64_t kSubsetBlock = int64_t{1} << 22;      ///< entries per 
 inline constexpr double kSimplexPivot = 1e-9;    ///< smallest usable tableau entry in a ratio test
 inline constexpr double kSimplexOptimal = 1e-9;  ///< reduced costs above -this are optimal
 inline constexpr double kSimplexFeasible = 1e-8; ///< relative phase-1 residual that is feasible
-inline constexpr double kNullSpaceSpread =
-    1e-12; ///< relative spread of a factor range that is one point
+/// The relative spread of a factor range that counts as one point.
+inline constexpr double kNullSpaceSpread = 1e-12;
 inline constexpr double kSimplexTie = 1e-12;    ///< relative gap under which two ratios tie
 inline constexpr double kSimplexDrive = 1e-7;   ///< entry that lets an artificial leave the basis
 inline constexpr double kLpDistanceZero = 1e-9; ///< a program distance below this counts as 0
@@ -193,11 +199,11 @@ inline constexpr double kPolytopeFacet = 1e-9; ///< polytope: a point this close
 inline constexpr double kPolytopeNnls = 1e-10; ///< polytope: nonnegative least squares stops here
 inline constexpr double kPolytopeHausdorff = 1e-10; ///< polytope: CORA's tol for equal sets
 inline constexpr double kPolytopeSum = 1e-10; ///< polytope plus: CORA's tol for R^n, empty, origin
-inline constexpr double kPolytopeProject =
-    1e-12; ///< polytope project: tol of the compaction per step
+/// Polytope project: the tolerance of the compaction per step.
+inline constexpr double kPolytopeProject = 1e-12;
 inline constexpr double kPolytopeCompact = 1e-9; ///< polytope minkDiff in 1D: tol of its compaction
-inline constexpr double kPolytopeMeet =
-    1e-6; ///< polytope isIntersecting: a program value below meets
+/// Polytope is_intersecting: a program value below this meets.
+inline constexpr double kPolytopeMeet = 1e-6;
 inline constexpr double kPolytopeFullDim = 1e-9;  ///< polytope isFullDim: an inradius below is zero
 inline constexpr double kPolytopeSubspace = 1e-8; ///< polytope isFullDim: a step below is zero
 inline constexpr double kPolytopeDistance = 1e-12;   ///< polytope distance: CORA's tol for meeting
@@ -222,8 +228,8 @@ inline constexpr double kGuardMeet = 1e-8; ///< CORA's tol: a set that meets a g
 inline constexpr double kGuardContains = 1e-6; ///< CORA's tol: a set inside a halfspace of a guard
 inline constexpr double kGuardTimePoint = 1e-10; ///< CORA's tol: a time-point set on the hyperplane
 inline constexpr double kGuardFlat = 1e-12;      ///< zonoGirard: CORA's bounds this close are one
-inline constexpr double kGuardSide =
-    100 * std::numeric_limits<double>::epsilon(); ///< CORA's 100 eps: a center this close is inside
+/// CORA's 100 eps: a center this close to a guard is inside.
+inline constexpr double kGuardSide = 100 * std::numeric_limits<double>::epsilon();
 
 
 // Conformance and identification ------------------------------------------------------------------
@@ -232,8 +238,8 @@ inline constexpr double kConformRobustness = 1e-9; ///< CORA's cs.robustness: ma
 inline constexpr double kSamplingMatch = 1e-6;     ///< CORA's tol: a test case's sampling time
 inline constexpr double kLevenbergStart = 1e-3;    ///< Levenberg-Marquardt: the first damping
 inline constexpr double kLevenbergStop = 1e-12; ///< Levenberg-Marquardt: a relative gain that stops
-inline constexpr double kCharacteristicZero =
-    1e4 * std::numeric_limits<double>::epsilon(); ///< CORA's linearARX: a coefficient of poly(A)
+/// CORA's linearARX: a coefficient of poly(A) below this is zero.
+inline constexpr double kCharacteristicZero = 1e4 * std::numeric_limits<double>::epsilon();
 
 
 // Geometry of zonotopes and pictures --------------------------------------------------------------
@@ -257,8 +263,8 @@ inline constexpr double kAxisRange = 1e-12;     ///< an axis range below this is
 inline constexpr double kPrintZero = 1e-12;     ///< a coordinate below this prints as 0
 inline constexpr double kParallelRows = 1e-12;  ///< unit rows this close (per entry) are parallel
 inline constexpr double kRankDrop = 1e-12; ///< a pivot below this part of the largest entry is zero
-inline constexpr double kStlPolytopeMeet =
-    1e-8;                                  ///< CORA robustness: tolerance of the intersection test
+/// STL: a program value below this means that a polytope meets.
+inline constexpr double kStlPolytopeMeet = 1e-8;
 inline constexpr double kTickSlack = 1e-9; ///< part of a step that the last tick may overshoot
 
 } // namespace numerics

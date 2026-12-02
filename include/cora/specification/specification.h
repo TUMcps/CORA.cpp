@@ -41,11 +41,24 @@
 
 namespace cora {
 
-enum class SpecType { safe_set, unsafe_set, invariant, custom, logic };
+/// The kind of specification.
+enum class SpecType {
+    /// The reachable sets must stay in the set.
+    safe_set,
+    /// The reachable sets must stay out of the set.
+    unsafe_set,
+    /// The reachable sets must stay in the invariant.
+    invariant,
+    /// A user-defined specification.
+    custom,
+    /// A logic formula over the reachable sets.
+    logic,
+};
 
 /// The closed time interval [t0, t1] in which a specification is active.
 using TimeSpan = std::pair<double, double>;
 
+/// A specification on reachable sets: a set and the kind of check.
 class Specification {
   public:
     // Construction --------------------------------------------------------------------------------
@@ -70,6 +83,7 @@ class Specification {
 
     // Queries -------------------------------------------------------------------------------------
 
+    /// The kind of the specification.
     SpecType type() const { return type_; }
 
     /// The formula of a logic specification; Error::wrong_value for another type.
@@ -188,6 +202,8 @@ double robustness(const Specification &spec, const Tensor &points,
 
 /// The least robustness over a list of specifications, per point or over the trajectory.
 Tensor robustness(const std::vector<Specification> &specs, const Tensor &points);
+
+/// The robustness of a list of specifications at the points.
 double robustness(const std::vector<Specification> &specs, const Tensor &points,
                   const std::vector<double> &times);
 

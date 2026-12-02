@@ -49,36 +49,86 @@ namespace cora::lean {
 
 /// A request operand in wire form, built implicitly from the types an op takes.
 struct Wire {
+    /// The JSON of the argument.
     Json json;
+    /// The element type of the argument.
     std::string dtype;
 
+    /// An argument of the JSON and the element type.
     Wire(Json j, std::string dt) : json(std::move(j)), dtype(std::move(dt)) {}
+
+    /// An argument that is a number.
     Wire(double x);
+
+    /// An argument that is a boolean.
     Wire(bool b);
+
+    /// An argument that is a string.
     Wire(const char *s);
+
+    /// An argument that is a string.
     Wire(const std::string &s);
+    /// An argument that is an integer.
     template <class I, std::enable_if_t<std::is_integral_v<I> && !std::is_same_v<I, bool>, int> = 0>
     Wire(I n) : json(static_cast<int64_t>(n)) {}
+
+    /// An argument that is a list of indices.
     Wire(const std::vector<int64_t> &indices);
+
+    /// An argument that is a list of flags.
     Wire(const std::vector<bool> &flags);
+
+    /// An argument that is a list of lists of indices.
     Wire(const std::vector<std::vector<int64_t>> &index_lists);
+
+    /// An argument that is a tensor.
     Wire(const Tensor &T);
     // the sets, one constructor each
     Wire(const Interval &I);
+
+    /// An argument that is the whole space.
     Wire(const Fullspace &F);
+
+    /// An argument that is a zonotope.
     Wire(const Zonotope &Z);
+
+    /// An argument that is a constrained zonotope.
     Wire(const ConZonotope &cz);
+
+    /// An argument that is a matrix zonotope.
     Wire(const MatZonotope &A);
+
+    /// An argument that is a zonotope bundle.
     Wire(const ZonoBundle &bundle);
+
+    /// An argument that is a polynomial zonotope.
     Wire(const PolyZonotope &P);
+
+    /// An argument that is a polytope.
     Wire(const Polytope &P);
+
+    /// An argument that is a polygon.
     Wire(const Polygon &pgon);
+
+    /// An argument that is an ellipsoid.
     Wire(const Ellipsoid &E);
+
+    /// An argument that is a capsule.
     Wire(const Capsule &C);
+
+    /// An argument that is a list of tensors.
     Wire(const std::vector<Tensor> &Ts);
+
+    /// An argument that is a list of lists of tensors.
     Wire(const std::vector<std::vector<Tensor>> &Tss);
+
+    /// An argument that is a list of zonotopes.
     Wire(const std::vector<Zonotope> &Zs);
+
+    /// An argument that is a list of polytopes.
     Wire(const std::vector<Polytope> &Ps);
+
+    /// An argument that is a list of polynomial zonotopes.
     Wire(const std::vector<PolyZonotope> &Ps);
 };
 
@@ -87,7 +137,9 @@ Wire number(double x);
 
 /// One member of a request: `{"Z", Z}`.
 struct Operand {
+    /// The key of the argument in the request.
     const char *key;
+    /// The argument.
     Wire wire;
 };
 
@@ -97,6 +149,7 @@ struct Operand {
 /// The parsed response of an op and the dtype its values are in.
 class Reply {
   public:
+    /// The reply of the dtype and the JSON.
     Reply(std::string dtype, Json json) : dtype_(std::move(dtype)), json_(std::move(json)) {}
 
     /// The member `key` as a T; throws if it is missing or not a T.
@@ -115,6 +168,8 @@ class Reply {
     /// The answer of a `contains` (a proof when true) or an `isIntersecting` (a proof of
     /// disjointness, so a proof when false) request.
     Certified proved_contains() const;
+
+    /// The answer of a disjointness check that the oracle proved.
     Certified proved_disjoint() const;
 
   private:

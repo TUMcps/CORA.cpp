@@ -61,6 +61,7 @@ struct IdentifyBasis {
     bool input_affine = true;                        ///< the inputs enter linearly
     std::optional<InputDynamics> phi = std::nullopt; ///< the templates of the user
 
+    /// Refuses invalid values of the options.
     void validate() const {
         detail::Validation entry;
         CORA_CHECK(phi || kind == "quad" || kind == "cubic" || kind == "trig" || kind == "all",
@@ -75,8 +76,9 @@ struct IdentifyBasis {
 /// The affine system of a step (CORA's linearize: linsys, linParams and linError): x' = A x + u
 /// with u in U + u_const, expanded at (x_star, u_star).
 struct Linearized {
-    Tensor x_star, u_star,
-        f0;         ///< the expansion point (n), (m) and f there (n) (CORA's p.x, p.u, f0)
+    Tensor x_star;  ///< the expansion point (n) (CORA's p.x)
+    Tensor u_star;  ///< the expansion input (m) (CORA's p.u)
+    Tensor f0;      ///< f at the expansion point (n) (CORA's f0)
     LinearSys sys;  ///< x' = A x with the input u in the state space (B = I)
     Zonotope U;     ///< B (U - u_star) without its center (CORA's linParams.U)
     Tensor u_const; ///< f0 plus that center (n) (CORA's linParams.uTrans)
@@ -85,7 +87,11 @@ struct Linearized {
 /// One step of reach: the set over the step and at its end, and the linearization error that
 /// the next step starts from (CORA's Rnext.ti, Rnext.tp.set and Rnext.tp.error).
 struct NonlinearStep {
-    Zonotope time_interval, time_point;
+    /// The set over the step.
+    Zonotope time_interval;
+    /// The set at the end of the step.
+    Zonotope time_point;
+    /// The linearization error.
     Tensor error;
 };
 
@@ -94,13 +100,18 @@ struct NonlinearStep {
 
 /// The sets of reach with alg::Polynomialization: the same fields as NonlinearStep.
 struct PolyNonlinearStep {
-    PolyZonotope time_interval, time_point;
+    /// The polynomial set over the step.
+    PolyZonotope time_interval;
+    /// The polynomial set at the end of the step.
+    PolyZonotope time_point;
+    /// The linearization error.
     Tensor error;
 };
 
 
 // The System --------------------------------------------------------------------------------------
 
+/// The nonlinear system x' = f(x, u).
 class NonlinearSys {
   private:
     struct ThirdOrder; // the third-order tensor, derived once on first use (nonlinear_sys.cpp)
@@ -132,6 +143,7 @@ class NonlinearSys {
 
     // Basic ---------------------------------------------------------------------------------------
 
+    /// The number n of states.
     int64_t dim() const { return n_; }
     /// The number of components of f (n, but the r of the output equation of a NonlinearSysDT).
     int64_t output_dim() const { return r_; }
@@ -139,6 +151,8 @@ class NonlinearSys {
     bool is_affine() const;
     /// The components of f, as written on the symbolic states and inputs.
     const std::vector<Expr> &expressions() const { return f_; }
+
+    /// The number m of inputs.
     int64_t input_dim() const { return m_; }
 
 
@@ -222,6 +236,8 @@ class NonlinearSys {
     /// The same two steps for alg "lin" from a polynomial zonotope.
     PolyNonlinearStep init_reach(const PolyZonotope &R0, const std::optional<Zonotope> &U,
                                  const alg::Linearization &alg) const;
+
+    /// The next polynomial step from a step, with the input set U.
     PolyNonlinearStep post(const PolyNonlinearStep &step, const std::optional<Zonotope> &U,
                            const alg::Linearization &alg) const;
 
@@ -240,6 +256,8 @@ class NonlinearSys {
                                  const IdentifyBasis &basis = {});
 
   private:
+    // Private -------------------------------------------------------------------------------------
+
     /// The points of simulate per time point, each (N, n).
     std::vector<Tensor> simulate_points(const SimulationProblem &problem,
                                         const alg::NonlinearSimulate &alg) const;

@@ -35,16 +35,21 @@ struct Rounded;
 /// A matrix (rows x cols) of exact values in one dtype.
 class Tensor {
   public:
+    /// An empty matrix.
     Tensor() = default;
 
     /// From a cora::Tensor (a column or a matrix) of the current dtype; throws if a value is not
     /// representable in it. Implicit, so an operation takes a cora::Tensor where it wants one.
     Tensor(const cora::Tensor &x) : Tensor(from(x)) {}
+
+    /// The matrix of exact values of a tensor of CORA.cpp.
     static Tensor from(const cora::Tensor &x);
 
     /// The exact text of a double in the current dtype ("m*2^e", "m*10^e" for fixedpoint): the
     /// wire form of a scalar. decode is its inverse; it throws if the text is not a double.
     static std::string encode(double x);
+
+    /// The value of the text of a number, as a double.
     static double decode(const std::string &text);
 
     /// Back to a cora::Tensor (double); throws if a value is not a double.
@@ -54,12 +59,19 @@ class Tensor {
     /// enclosed outward.
     Rounded round_to(const std::string &dtype, const std::string &mode = "nearest") const;
 
+    /// The element type of the values.
     const std::string &dtype() const { return dtype_; }
+
+    /// The number of rows.
     int64_t rows() const { return rows_; }
+
+    /// The number of columns.
     int64_t cols() const { return cols_; }
 
     /// The wire form {"rows", "cols", "data"} and back (`dtype` names the values' dtype).
     Json to_json() const;
+
+    /// The tensor of a JSON value of the wire format of the oracle.
     static Tensor from_json(const std::string &dtype, const Json &j);
 
   private:

@@ -48,44 +48,38 @@ Polytope polytope_arg(const py::handle &o) {
 // ===========================================  MAIN  =========================================== //
 
 void bind_polytope(py::module_ &m) {
-    py::class_<Polytope, ContSet>(
-        m, "Polytope", "The polytope {x : A x <= b, Ae x = be} or the hull of vertices V.")
-        .def(py::init<const Zonotope &>(), py::arg("Z"), "The polytope of a zonotope")
+    py::class_<Polytope, ContSet>(m, "Polytope", docs::Polytope)
+        .def(py::init<const Zonotope &>(), py::arg("Z"), docs::Polytope_Polytope_8)
         .def(py::init<const ConZonotope &>(), py::arg("cz"),
              // the next step of the same case
-             "The polytope of a constrained zonotope")
-        .def(py::init<const ZonoBundle &>(), py::arg("zB"), "The polytope of a bundle")
+             docs::Polytope_Polytope_9)
+        .def(py::init<const ZonoBundle &>(), py::arg("zB"), docs::Polytope_Polytope_10)
         .def(py::init<const Capsule &, const std::string &>(), py::arg("C"),
-             py::arg("method") = "exact", "The polytope of a capsule")
-        .def(py::init<const PolyZonotope &>(), py::arg("pZ"), "Not supported, see the message")
+             py::arg("method") = "exact", docs::Polytope_Polytope_3)
+        .def(py::init<const PolyZonotope &>(), py::arg("pZ"), docs::Polytope_Polytope)
         .def(py::init([](const py::object &first, const py::object &b, const py::object &Ae,
                          const py::object &be) { return polytope_of(first, b, Ae, be); }),
              py::arg("A"), py::arg("b") = py::none(), py::arg("Ae") = py::none(),
-             py::arg("be") = py::none(),
-             "Polytope(V): vertices (p, n); Polytope(A, b[, Ae, be]): halfspaces; Polytope(I): a "
-             "box")
-        .def_static("empty", &Polytope::empty, py::arg("n"), "The empty set of n dimensions")
-        .def_static("inf", &Polytope::inf, py::arg("n"), "R^n")
+             py::arg("be") = py::none(), docs::Polytope_Polytope_4)
+        .def_static("empty", &Polytope::empty, py::arg("n"), docs::Polytope_empty)
+        .def_static("inf", &Polytope::inf, py::arg("n"), docs::Polytope_inf)
         .def_static(
             "enclose_points",
             [](const py::object &points) {
                 // the hull of the points
                 return Polytope::enclose_points(point_of(points, "the points"));
             },
-            py::arg("points"), "The hull of the points (N, n), one per row, by its extreme points")
+            py::arg("points"), docs::Polytope_enclose_points)
         .def_property_readonly(
-            "A", [](const Polytope &P) { return matrix(P.A()); },
-            "The inequality matrix (..., m, n)")
+            "A", [](const Polytope &P) { return matrix(P.A()); }, docs::Polytope_A)
         .def_property_readonly(
-            "b", [](const Polytope &P) { return values(P.b()); }, "The inequality offset (..., m)")
+            "b", [](const Polytope &P) { return values(P.b()); }, docs::Polytope_b)
         .def_property_readonly(
-            "Ae", [](const Polytope &P) { return matrix(P.Ae()); },
-            "The equality matrix (..., me, n)")
+            "Ae", [](const Polytope &P) { return matrix(P.Ae()); }, docs::Polytope_Ae)
         .def_property_readonly(
-            "be", [](const Polytope &P) { return values(P.be()); }, "The equality offset (..., me)")
+            "be", [](const Polytope &P) { return values(P.be()); }, docs::Polytope_be)
         .def_property_readonly(
-            "V", [](const Polytope &P) { return matrix(P.V()); },
-            "The vertices (..., p, n), one per row")
+            "V", [](const Polytope &P) { return matrix(P.V()); }, docs::Polytope_V)
         .def(
             "constraints",
             [](const Polytope &P) {
@@ -93,10 +87,10 @@ void bind_polytope(py::module_ &m) {
                 // the halfspaces as a tuple
                 return py::make_tuple(matrix(C.A), values(C.b), matrix(C.Ae), values(C.be));
             },
-            "(A, b, Ae, be): the halfspaces, from the vertices if need be")
-        .def("box", &Polytope::box, "The polytope of the tightest box")
-        .def("is_h_rep", &Polytope::is_h_rep, "Whether the halfspace representation is stored")
-        .def("is_v_rep", &Polytope::is_v_rep, "Whether the vertex representation is stored")
+            docs::Polytope_constraints)
+        .def("box", &Polytope::box, docs::Polytope_box)
+        .def("is_h_rep", &Polytope::is_h_rep, docs::Polytope_is_h_rep)
+        .def("is_v_rep", &Polytope::is_v_rep, docs::Polytope_is_v_rep)
         .def(
             "center_by",
             [](const Polytope &P, const std::string &method) { return values(P.center(method)); },
@@ -108,8 +102,7 @@ void bind_polytope(py::module_ &m) {
             [](const Polytope &P, const std::optional<std::string> &method, Tol tol) {
                 return P.compact(method.value_or("all"), tol);
             },
-            py::arg("method") = py::none(), py::arg("tol") = py::none(),
-            "Without redundancy: all (default), A, Ae, aligned, zeros, AtoAe or V")
+            py::arg("method") = py::none(), py::arg("tol") = py::none(), docs::Polytope_compact)
         .def(
             "con_zonotope",
             [](const Polytope &P, const std::string &method, const std::optional<Interval> &box) {
@@ -117,7 +110,7 @@ void bind_polytope(py::module_ &m) {
                 return P.con_zonotope(method, box);
             },
             py::arg("method") = "exact:supportFunc", py::arg("box") = py::none(),
-            "The polytope as a constrained zonotope: exact:supportFunc or exact:vertices")
+            docs::Polytope_con_zonotope)
         .def(
             "contains",
             [](const Polytope &P, const py::object &S, const std::string &method, Tol tol) {
@@ -126,7 +119,7 @@ void bind_polytope(py::module_ &m) {
                 return P.contains(point_of(S, "the points"), method, tol);
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
-            "Whether the polytope contains the points (..., n) or a set")
+            docs::Polytope_contains)
         .def(
             "intersect",
             [](const Polytope &P, const py::object &S, Tol tol) {
@@ -134,29 +127,28 @@ void bind_polytope(py::module_ &m) {
                 // intersection with a polytope, a box or a point
                 return P.intersect(point_of(S, "the point"), tol);
             },
-            py::arg("S"), py::arg("tol") = py::none(),
-            "The intersection with a polytope, a box or a point")
+            py::arg("S"), py::arg("tol") = py::none(), docs::Polytope_intersect_3)
         .def(
             "cart_prod",
             [](const Polytope &P, const py::object &S) {
                 if (py::isinstance<ContSet>(S)) return P.cart_prod(polytope_arg(S));
                 return P.cart_prod(point_of(S, "the point"));
             },
-            py::arg("S"), "The Cartesian product with a polytope, a box or a point")
+            py::arg("S"), docs::Polytope_cart_prod)
         .def(
             "convex_hull",
             [](const Polytope &P, const py::object &S) {
                 if (py::isinstance<ContSet>(S)) return P.convex_hull(polytope_arg(S));
                 return P.convex_hull(point_of(S, "the point"));
             },
-            py::arg("S"), "The convex hull with a polytope, a box or a point")
+            py::arg("S"), docs::Polytope_convex_hull)
         // enclose with a set
         .def(
             "enclose",
             [](const Polytope &P, const ContSet &S2) {
                 return object_of(static_cast<const ContSet &>(P).enclose(S2));
             },
-            py::arg("P2"), "The convex hull of the polytope and P2")
+            py::arg("P2"), docs::Polytope_enclose)
         .def(
             "hausdorff_distance",
             [](const Polytope &P, const py::object &S) {
@@ -164,9 +156,9 @@ void bind_polytope(py::module_ &m) {
                 if (py::isinstance<Polytope>(S)) return P.hausdorff_distance(py::cast<Polytope>(S));
                 return P.hausdorff_distance(point_of(S, "the points"));
             },
-            py::arg("S"), "The Hausdorff distance to a polytope, a box or the points (N, n)")
+            py::arg("S"), docs::Polytope_hausdorff_distance)
         // the second batch: the statics, the queries, the maps and the conversions
-        .def_static("origin", &Polytope::origin, py::arg("n"), "The origin of R^n as a polytope")
+        .def_static("origin", &Polytope::origin, py::arg("n"), docs::Polytope_origin)
         .def_static(
             "generate_random",
             [](cora::Rng &rng, std::optional<int64_t> dimension,
@@ -177,22 +169,18 @@ void bind_polytope(py::module_ &m) {
             },
             py::arg("rng"), py::arg("dimension") = py::none(),
             py::arg("nr_constraints") = py::none(), py::arg("is_degenerate") = py::none(),
-            py::arg("is_bounded") = py::none(),
-            "A random polytope; unset properties are drawn from the generator")
+            py::arg("is_bounded") = py::none(), docs::Polytope_generate_random)
         // the queries
         .def("representsa", &Polytope::representsa, py::arg("type"), py::arg("tol") = py::none(),
-             "Whether the polytope is also a set of the CORA type ('origin', 'point', "
-             "'emptySet', 'fullspace', 'interval', 'zonotope', ...)")
-        .def("volume", &Polytope::volume, "The volume (0 if it is not full-dimensional)")
+             docs::Polytope_representsa)
+        .def("volume", &Polytope::volume, docs::Polytope_volume)
         .def(
             "is_full_dim_subspace",
             [](const Polytope &P, Tol tol) {
                 const auto [full, subspace] = P.is_full_dim_subspace(tol);
                 return py::make_tuple(full, matrix(subspace));
             },
-            py::arg("tol") = py::none(),
-            "(full, subspace): whether the polytope is full-dimensional, else an orthonormal "
-            "basis of the subspace it spans")
+            py::arg("tol") = py::none(), docs::Polytope_is_full_dim_subspace)
         // the comparisons with sets and points
         .def(
             "isequal",
@@ -201,8 +189,7 @@ void bind_polytope(py::module_ &m) {
                 if (py::isinstance<ContSet>(S)) return P.isequal(py::cast<const ContSet &>(S), tol);
                 return P.isequal(point_of(S, "the point"), tol);
             },
-            py::arg("S"), py::arg("tol") = py::none(),
-            "Whether the polytope equals a set or a point")
+            py::arg("S"), py::arg("tol") = py::none(), docs::Polytope_isequal)
         // the intersection test by the class of the operand
         .def(
             "is_intersecting",
@@ -220,10 +207,10 @@ void bind_polytope(py::module_ &m) {
                 return P.is_intersecting(point_of(S, "the point"), method, tol);
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
-            "Whether the polytope and a set or a point intersect; type 'exact' or 'approx'")
+            docs::Polytope_is_intersecting)
         // containment in a set, as a method and as the operator
         .def("less_equal", &Polytope::less_equal, py::arg("S"), py::arg("tol") = py::none(),
-             "Whether the polytope is a subset of S")
+             docs::Polytope_less_equal)
         .def(
             "__le__", [](const Polytope &P, const ContSet &S) { return P.less_equal(S); },
             py::arg("S"), "Whether the polytope is a subset of S")
@@ -234,7 +221,7 @@ void bind_polytope(py::module_ &m) {
                 if (py::isinstance<Polytope>(S)) return py::cast(P.distance(py::cast<Polytope>(S)));
                 return values(P.distance(point_of(S, "the points")));
             },
-            py::arg("S"), "The distance to a polytope or the signed distance to points (..., n)")
+            py::arg("S"), docs::Polytope_distance)
         // the sets built from the set
         .def(
             "unite",
@@ -243,13 +230,13 @@ void bind_polytope(py::module_ &m) {
                 if (py::isinstance<Interval>(S)) return P.unite(py::cast<Interval>(S));
                 return P.unite(point_of(S, "the point"));
             },
-            py::arg("S"), "The convex hull of the union with a polytope, a box or points")
+            py::arg("S"), docs::Polytope_unite)
         // the normal forms and the reductions
-        .def("complement", &Polytope::complement, "The union of the complementary halfspaces")
+        .def("complement", &Polytope::complement, docs::Polytope_complement)
         .def("normalize_constraints", &Polytope::normalize_constraints, py::arg("type") = "b",
-             "Rows of unit norm ('A') or of unit offset ('b')")
+             docs::Polytope_normalize_constraints)
         .def("reduce_over_domain", &Polytope::reduce_over_domain, py::arg("dom"),
-             py::arg("type") = "outer", "Drops the constraints that are inactive on the box dom")
+             py::arg("type") = "outer", docs::Polytope_reduce_over_domain)
         .def(
             "reduce",
             [](const Polytope &P, int order, const std::string &method,
@@ -258,7 +245,7 @@ void bind_polytope(py::module_ &m) {
                 return P.reduce(order, method, rng ? &rng->get() : nullptr);
             },
             py::arg("order") = 1, py::arg("method") = "rand", py::arg("rng") = py::none(),
-            "An enclosing polytope with at most order * dim constraints")
+            docs::Polytope_reduce)
         .def(
             "set_difference",
             [](const Polytope &P, const Polytope &S) {
@@ -267,20 +254,18 @@ void bind_polytope(py::module_ &m) {
                 for (const Polytope &part : P.set_difference(S)) parts.append(part);
                 return parts;
             },
-            py::arg("S"), "Polytopes whose union is the set difference (CORA's mldivide)")
+            py::arg("S"), docs::Polytope_set_difference)
         // the conversions and the samples
-        .def("zonotope", &Polytope::zonotope, py::arg("method") = "outer",
-             "A zonotope that encloses the polytope")
-        .def("zono_bundle", &Polytope::zono_bundle, "The polytope as a zonotope bundle")
+        .def("zonotope", &Polytope::zonotope, py::arg("method") = "outer", docs::Polytope_zonotope)
+        .def("zono_bundle", &Polytope::zono_bundle, docs::Polytope_zono_bundle)
         .def("ellipsoid", &Polytope::ellipsoid, py::arg("method") = "outer",
-             "An ellipsoid that encloses the polytope")
+             docs::Polytope_ellipsoid)
         .def(
             "rand_point",
             [](const Polytope &P, int64_t N, cora::Rng &rng, const std::string &type) {
                 return matrix(P.rand_point(N, rng, type));
             },
-            py::arg("N"), py::arg("rng"), py::arg("type") = "standard",
-            "N random points as rows (N, n); type 'standard' or 'extreme'");
+            py::arg("N"), py::arg("rng"), py::arg("type") = "standard", docs::Polytope_rand_point);
 }
 
 // NOLINTEND(backend,clones)

@@ -270,16 +270,13 @@ py::dict aux_benchmark(const BenchmarkResult &r) {
 // ===========================================  MAIN  =========================================== //
 
 void bind_rl(py::module_ &m) {
-    py::class_<Environment, PyEnvironment, std::shared_ptr<Environment>>(
-        m, "Environment",
-        "What an agent acts in: subclass it and define reset() -> observations (N, n), step(action "
-        "(N, m)) -> (observations, rewards (N), terminated (N), truncated (N)), observation_dim(), "
-        "action_dim() and optionally num_envs()")
+    py::class_<Environment, PyEnvironment, std::shared_ptr<Environment>>(m, "Environment",
+                                                                         docs::Environment)
         .def(py::init<>())
-        .def("num_envs", &Environment::num_envs, "The number of environments run side by side")
-        .def("observation_dim", &Environment::observation_dim, "The dimension of an observation")
-        .def("action_dim", &Environment::action_dim, "The dimension of an action")
-        .def("reset", &Environment::reset, "Resets the environments: the observations (N, n)")
+        .def("num_envs", &Environment::num_envs, docs::Environment_num_envs)
+        .def("observation_dim", &Environment::observation_dim, docs::Environment_observation_dim)
+        .def("action_dim", &Environment::action_dim, docs::Environment_action_dim)
+        .def("reset", &Environment::reset, docs::Environment_reset)
         .def(
             "step",
             [](Environment &env, const torch::Tensor &action) {
@@ -287,65 +284,56 @@ void bind_rl(py::module_ &m) {
                 const StepResult r = env.step(action);
                 return py::make_tuple(r.observation, r.reward, r.terminated, r.truncated);
             },
-            py::arg("action"),
-            "One step with the actions (N, m): (observations, rewards, terminated, truncated)");
+            py::arg("action"), docs::Environment_step);
 
     py::class_<CtrlEnvironment, Environment, std::shared_ptr<CtrlEnvironment>>(
-        m, "CtrlEnvironment",
-        "CORA's control environment: a NonlinearSys plant, a reward, a collision check")
-        .def(
-            py::init([](const NonlinearSys &plant, const py::function &reward,
-                        const py::function &collision, const std::vector<double> &x0_inf,
-                        const std::vector<double> &x0_sup, const py::kwargs &kwargs) {
-                // the box and the keywords become the options
-                EnvOptions o;
-                o.x0_inf = x0_inf;
-                o.x0_sup = x0_sup;
-                Keywords k(kwargs, "CtrlEnvironment");
-                if (auto v = k.take("initial")) o.initial = aux_initial(v->cast<std::string>());
-                k.number("dt", o.dt);
-                k.number("time_step", o.time_step);
-                k.number("max_step", o.max_step);
-                k.number("max_steps", o.max_steps);
-                k.number("collision_check", o.collision_check);
-                k.number("time_limit_terminal", o.time_limit_terminal);
-                k.number("num_envs", o.num_envs);
-                k.number("seed", o.seed);
-                k.number("device", o.device);
-                // the set-valued reach of CORA's lin algorithm
-                k.number("taylor_terms", o.reach.taylor_terms);
-                k.number("zonotope_order", o.reach.zonotope_order);
-                k.number("tensor_order", o.reach.tensor_order);
-                k.number("error_order", o.reach.error_order);
-                k.number("intermediate_order", o.reach.intermediate_order);
-                std::optional<py::function> set_reward, set_collision;
-                if (auto v = k.take("set_reward")) set_reward = v->cast<py::function>();
-                if (auto v = k.take("set_collision")) set_collision = v->cast<py::function>();
-                k.finish();
-                // the functions of Python become the reward and the collision
-                auto env = std::make_shared<CtrlEnvironment>(plant, aux_reward(reward),
-                                                             aux_collision(collision), o);
-                if (set_reward && set_collision)
-                    env->set_set_functions(
-                        [f = *set_reward](const ReachSet<> &R) {
-                            const py::gil_scoped_acquire gil;
-                            return f(R).cast<double>();
-                        },
-                        [f = *set_collision](const ReachSet<> &R) {
-                            // the Python function needs the GIL
-                            const py::gil_scoped_acquire gil;
-                            return f(R).cast<bool>();
-                        });
-                return env;
-            }),
-            py::arg("plant"), py::arg("reward"), py::arg("collision"), py::arg("x0_inf"),
-            py::arg("x0_sup"),
-            "plant x' = f(x, u); reward(x (N, T, n), t (T)) -> (N); collision(x) -> (N, bool); the "
-            "box of the initial states; keywords: initial ('uniform', 'symmetric', 'center', "
-            "'inf', 'sup'), dt, time_step, max_step, max_steps, collision_check, "
-            "time_limit_terminal, num_envs, seed, device, the reach's taylor_terms, "
-            "zonotope_order, tensor_order, error_order, intermediate_order, and set_reward(R) -> "
-            "float, set_collision(R) -> bool of a ReachSet (for step_set and benchmark)")
+        m, "CtrlEnvironment", docs::CtrlEnvironment)
+        .def(py::init([](const NonlinearSys &plant, const py::function &reward,
+                         const py::function &collision, const std::vector<double> &x0_inf,
+                         const std::vector<double> &x0_sup, const py::kwargs &kwargs) {
+                 // the box and the keywords become the options
+                 EnvOptions o;
+                 o.x0_inf = x0_inf;
+                 o.x0_sup = x0_sup;
+                 Keywords k(kwargs, "CtrlEnvironment");
+                 if (auto v = k.take("initial")) o.initial = aux_initial(v->cast<std::string>());
+                 k.number("dt", o.dt);
+                 k.number("time_step", o.time_step);
+                 k.number("max_step", o.max_step);
+                 k.number("max_steps", o.max_steps);
+                 k.number("collision_check", o.collision_check);
+                 k.number("time_limit_terminal", o.time_limit_terminal);
+                 k.number("num_envs", o.num_envs);
+                 k.number("seed", o.seed);
+                 k.number("device", o.device);
+                 // the set-valued reach of CORA's lin algorithm
+                 k.number("taylor_terms", o.reach.taylor_terms);
+                 k.number("zonotope_order", o.reach.zonotope_order);
+                 k.number("tensor_order", o.reach.tensor_order);
+                 k.number("error_order", o.reach.error_order);
+                 k.number("intermediate_order", o.reach.intermediate_order);
+                 std::optional<py::function> set_reward, set_collision;
+                 if (auto v = k.take("set_reward")) set_reward = v->cast<py::function>();
+                 if (auto v = k.take("set_collision")) set_collision = v->cast<py::function>();
+                 k.finish();
+                 // the functions of Python become the reward and the collision
+                 auto env = std::make_shared<CtrlEnvironment>(plant, aux_reward(reward),
+                                                              aux_collision(collision), o);
+                 if (set_reward && set_collision)
+                     env->set_set_functions(
+                         [f = *set_reward](const ReachSet<> &R) {
+                             const py::gil_scoped_acquire gil;
+                             return f(R).cast<double>();
+                         },
+                         [f = *set_collision](const ReachSet<> &R) {
+                             // the Python function needs the GIL
+                             const py::gil_scoped_acquire gil;
+                             return f(R).cast<bool>();
+                         });
+                 return env;
+             }),
+             py::arg("plant"), py::arg("reward"), py::arg("collision"), py::arg("x0_inf"),
+             py::arg("x0_sup"), docs::CtrlEnvironment_CtrlEnvironment)
         .def(
             "step_set",
             [](const CtrlEnvironment &env, const Zonotope &state, const Zonotope &action,
@@ -355,24 +343,19 @@ void bind_rl(py::module_ &m) {
                 return py::make_tuple(s.state, s.reward, s.done, s.reach, s.failed);
             },
             py::arg("state"), py::arg("action"), py::arg("step_number") = 1,
-            "The reachable set of a control step from the set of states with the set of actions: "
-            "(next states, reward, done, ReachSet, failed: the reachability analysis failed)")
+            docs::CtrlEnvironment_step_set)
         .def(
             "initial_set",
             [](const CtrlEnvironment &env, const std::string &initial) {
                 return env.initial_set(aux_initial(initial));
             },
-            py::arg("initial") = "inf",
-            "The set of the initial states: the box of x0 as a zonotope, or its center, inf or sup "
-            "point")
+            py::arg("initial") = "inf", docs::CtrlEnvironment_initial_set)
         .def_property_readonly("step_number", &CtrlEnvironment::step_number,
-                               "The number of steps since the last reset")
-        .def_property_readonly("state", &CtrlEnvironment::state,
-                               "The current states of the environments (N, n)");
+                               docs::CtrlEnvironment_step_number)
+        .def_property_readonly("state", &CtrlEnvironment::state, docs::CtrlEnvironment_state);
 
     // the replay buffer, for programs with their own loop
-    py::class_<ReplayBuffer, std::shared_ptr<ReplayBuffer>>(
-        m, "ReplayBuffer", "The transitions an agent learns from, on the device")
+    py::class_<ReplayBuffer, std::shared_ptr<ReplayBuffer>>(m, "ReplayBuffer", docs::ReplayBuffer)
         .def(
             py::init([](int64_t capacity, int64_t observation_dim, int64_t action_dim, int64_t gens,
                         const std::string &dtype, const std::string &device, uint64_t seed) {
@@ -397,9 +380,7 @@ void bind_rl(py::module_ &m) {
                 b.add(t);
             },
             py::arg("state"), py::arg("action"), py::arg("reward"), py::arg("next_state"),
-            py::arg("terminated"), py::arg("action_gens") = py::none(),
-            "Stores the transitions, one per row (the oldest are overwritten when full); the "
-            "generators of the action sets with action_gens")
+            py::arg("terminated"), py::arg("action_gens") = py::none(), docs::ReplayBuffer_add)
         .def(
             "sample",
             [](ReplayBuffer &b, int64_t batch) {
@@ -414,7 +395,7 @@ void bind_rl(py::module_ &m) {
                 if (s.action_gens.defined()) d["action_gens"] = s.action_gens;
                 return d;
             },
-            py::arg("batch"), "A batch of stored transitions drawn at random, as a dict of tensors")
+            py::arg("batch"), docs::ReplayBuffer_sample)
         // the visual data of the episodes
         .def("reset", &ReplayBuffer::reset, "Empties the buffer")
         .def("store_visual", &ReplayBuffer::store_visual, py::arg("trajectory"), py::arg("episode"),
@@ -429,30 +410,22 @@ void bind_rl(py::module_ &m) {
         .def_property_readonly("position", &ReplayBuffer::position,
                                "The row the next transition is written to");
 
-    py::class_<Agent, std::shared_ptr<Agent>>(m, "Agent",
-                                              "DdpgAgent and Td3Agent: actor, critics, buffer")
-        .def("act", &Agent::act, py::arg("observation"),
-             "The actor's actions (N, m), without noise")
+    py::class_<Agent, std::shared_ptr<Agent>>(m, "Agent", docs::Agent)
+        .def("act", &Agent::act, py::arg("observation"), docs::Agent_act)
         .def(
             "act_set",
             [](const Agent &a, const torch::Tensor &observation) {
                 const SetValue s = a.act_set(observation);
                 return py::make_tuple(s.c, s.G);
             },
-            py::arg("observation"),
-            "The action sets (center (N, m), generators (N, q, m)) over the noise ball")
+            py::arg("observation"), docs::Agent_act_set)
         // the steps of the loop, one method each
         .def("explore", &Agent::explore, py::arg("observation"), py::arg("noise"),
-             py::arg("factor") = 1.0,
-             "The action executed while training: the actor's (at an attacked observation for the "
-             "adversarial actors) plus factor times the exploration noise, clamped to [-1, 1] if "
-             "bounded")
+             py::arg("factor") = 1.0, docs::Agent_explore)
         .def("next_exploration", &Agent::next_exploration, py::arg("previous"),
-             "The exploration noise of the next step (Gaussian, or Ornstein-Uhlenbeck from the "
-             "previous)")
+             docs::Agent_next_exploration)
         .def("observe", &Agent::observe, py::arg("state"), py::arg("action"), py::arg("reward"),
-             py::arg("next_state"), py::arg("terminated"),
-             "Stores transitions in the replay buffer")
+             py::arg("next_state"), py::arg("terminated"), docs::Agent_observe)
         .def(
             "attack",
             [](Agent &a, const torch::Tensor &observation, const std::string &kind, double epsilon,
@@ -474,7 +447,7 @@ void bind_rl(py::module_ &m) {
             py::arg("samples") = 200,
             "The observations attacked within the ball of radius epsilon: 'rand', 'extreme', "
             "'naive' or 'grad' (the worst of `samples` by the first target critic)")
-        .def("ready", &Agent::ready, "Whether the buffer holds a batch")
+        .def("ready", &Agent::ready, docs::Agent_ready)
         .def(
             "update",
             [](Agent &a) {
@@ -494,7 +467,7 @@ void bind_rl(py::module_ &m) {
                 // the scalars of the update as a dict
                 return d;
             },
-            "One update on a batch of the buffer: the critics, the actor, the targets; the losses")
+            docs::Agent_update)
         .def(
             "target_values",
             [](Agent &a, const py::dict &batch) {
@@ -505,8 +478,7 @@ void bind_rl(py::module_ &m) {
                 if (batch.contains("action_gens")) t.action_gens = get("action_gens");
                 return a.target_values(t);
             },
-            py::arg("batch"),
-            "The targets of the critics on a batch (a dict as ReplayBuffer.sample returns it)")
+            py::arg("batch"), docs::Agent_target_values)
         .def(
             "train",
             [](Agent &a, Environment &env, int64_t episodes, int64_t print_freq, int64_t vis_rate,
@@ -529,11 +501,9 @@ void bind_rl(py::module_ &m) {
             py::arg("env"), py::arg("episodes") = 2000, py::arg("print_freq") = 50,
             py::arg("vis_rate") = 0,
             py::arg("early_stop") = std::numeric_limits<double>::infinity(),
-            py::arg("verbose") = false,
-            "CORA's train: the loop over episodes; the history as a dict")
+            py::arg("verbose") = false, docs::Agent_train)
         // the networks of the agent, as copies
-        .def_property_readonly("actor_network", &Agent::actor_network,
-                               "The actor as a NeuralNetwork (a copy, detached)")
+        .def_property_readonly("actor_network", &Agent::actor_network, docs::Agent_actor_network)
         .def(
             "critic_network",
             [](const Agent &a, std::size_t i) { return a.critic(i).module()->trained(); },
@@ -541,11 +511,10 @@ void bind_rl(py::module_ &m) {
         .def(
             "target_actor_network", [](const Agent &a) { return a.actor().target_network(); },
             "The target actor as a NeuralNetwork (a copy)")
-        .def_property_readonly("num_critics", &Agent::num_critics,
-                               "The number of critics: 1 (DDPG) or 2 (TD3)")
+        .def_property_readonly("num_critics", &Agent::num_critics, docs::Agent_num_critics)
         .def_property_readonly(
             "buffer", [](Agent &a) { return &a.buffer(); },
-            py::return_value_policy::reference_internal, "The replay buffer of the agent")
+            py::return_value_policy::reference_internal, docs::Agent_buffer)
         .def(
             "benchmark",
             [](const Agent &a, CtrlEnvironment &env, double perturbation,
@@ -573,54 +542,40 @@ void bind_rl(py::module_ &m) {
             [](const Agent &a, const py::object &path, bool buffer) {
                 a.save(py::str(py::module_::import("os").attr("fspath")(path)), buffer);
             },
-            py::arg("path"), py::arg("buffer") = false,
-            "Saves the agent to a file (torch's archive): networks, targets, optimizers, options, "
-            "generators; the replay buffer's rows only with buffer=True")
+            py::arg("path"), py::arg("buffer") = false, docs::Agent_save)
         .def_static(
             "load",
             [](const py::object &path, const std::string &device) {
                 return std::shared_ptr<Agent>(
                     Agent::load(py::str(py::module_::import("os").attr("fspath")(path)), device));
             },
-            py::arg("path"), py::arg("device") = "",
-            "The DdpgAgent or Td3Agent of a file of save, on `device` (empty: the saved one)");
+            py::arg("path"), py::arg("device") = "", docs::Agent_load);
 
     // the two agents: DDPG, then TD3
-    py::class_<DdpgAgent, Agent, std::shared_ptr<DdpgAgent>>(m, "DdpgAgent", "CORA's agentDDPG")
-        .def(
-            py::init([](const NeuralNetwork &actor, const NeuralNetwork &critic,
-                        const py::kwargs &kwargs) {
-                // the options come from the keywords
-                return std::make_shared<DdpgAgent>(
-                    actor, critic, aux_agent_options<DdpgOptions>(kwargs, "DdpgAgent"));
-            }),
-            py::arg("actor"), py::arg("critic"),
-            "keywords: gamma, tau, batch_size, buffer_size, noise (a radius or generators (n, q)), "
-            "exploration ('ou'|'gaussian'), exploration_scale, exploration_decay, actor_optim, "
-            "critic_optim, actor_method ('point'|'set'|'rand'|'extreme'|'naive'|'grad'), "
-            "actor_eta, actor_omega, actor_samples, actor_alpha, actor_beta, critic_method "
-            "('point'|'set'), critic_eta, poly_method, num_approx_err, approx_error_order, "
-            "custom_backward, exact_backprop, seed, device, threads, ramp_episodes");
+    py::class_<DdpgAgent, Agent, std::shared_ptr<DdpgAgent>>(m, "DdpgAgent", docs::DdpgAgent)
+        .def(py::init([](const NeuralNetwork &actor, const NeuralNetwork &critic,
+                         const py::kwargs &kwargs) {
+                 // the options come from the keywords
+                 return std::make_shared<DdpgAgent>(
+                     actor, critic, aux_agent_options<DdpgOptions>(kwargs, "DdpgAgent"));
+             }),
+             py::arg("actor"), py::arg("critic"), docs::DdpgAgent_DdpgAgent);
 
     // TD3 has a second critic and the smoothing of the target
-    py::class_<Td3Agent, Agent, std::shared_ptr<Td3Agent>>(m, "Td3Agent", "CORA's agentTD3")
-        .def(
-            py::init([](const NeuralNetwork &actor, const NeuralNetwork &critic1,
-                        const NeuralNetwork &critic2, const py::kwargs &kwargs) {
-                // TD3 gets the options of DDPG and its own
-                return std::make_shared<Td3Agent>(
-                    actor, critic1, critic2, aux_agent_options<Td3Options>(kwargs, "Td3Agent"));
-            }),
-            py::arg("actor"), py::arg("critic1"), py::arg("critic2"),
-            "the keywords of DdpgAgent and target_noise, target_noise_on ('observation'|'action'), "
-            "target_clip, policy_delay");
+    py::class_<Td3Agent, Agent, std::shared_ptr<Td3Agent>>(m, "Td3Agent", docs::Td3Agent)
+        .def(py::init([](const NeuralNetwork &actor, const NeuralNetwork &critic1,
+                         const NeuralNetwork &critic2, const py::kwargs &kwargs) {
+                 // TD3 gets the options of DDPG and its own
+                 return std::make_shared<Td3Agent>(
+                     actor, critic1, critic2, aux_agent_options<Td3Options>(kwargs, "Td3Agent"));
+             }),
+             py::arg("actor"), py::arg("critic1"), py::arg("critic2"), docs::Td3Agent_Td3Agent);
 
     // the pieces of an update, for a loop of one's own
     m.def("td_target", &td_target, py::arg("reward"), py::arg("terminated"), py::arg("q"),
-          py::arg("gamma"), "r + (1 - terminated) gamma q");
+          py::arg("gamma"), docs::td_target);
     // the pieces of an update as functions
-    m.def("volume_loss", &volume_loss, py::arg("G"),
-          "CORA's volume loss of generators (B, q, k): the mean over the batch of sum log(2 r)");
+    m.def("volume_loss", &volume_loss, py::arg("G"), docs::volume_loss);
     m.def(
         "compare_agents",
         [](const std::vector<std::shared_ptr<Agent>> &agents, CtrlEnvironment &env,
@@ -643,7 +598,7 @@ void bind_rl(py::module_ &m) {
             return d;
         },
         py::arg("agents"), py::arg("env"), py::arg("perturbation"), py::arg("initial") = "inf",
-        "CORA's compareAgents: the three evaluations per agent and perturbation");
+        docs::compare_agents);
 }
 
 // NOLINTEND(backend,clones)

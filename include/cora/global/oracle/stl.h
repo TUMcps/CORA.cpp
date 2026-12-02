@@ -31,7 +31,11 @@ namespace cora::lean {
 
 /// The wire form of an expression, a formula and an interval.
 Json stl_json(const StlExpr &e);
+
+/// The wire form of an STL formula.
 Json stl_json(const Stl &phi);
+
+/// The wire form of an STL interval.
 Json stl_json(const StlInterval &I);
 
 /// The number of variables the oracle is told: one past the largest index, at least 1.

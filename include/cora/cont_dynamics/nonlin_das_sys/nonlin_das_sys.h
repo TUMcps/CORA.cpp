@@ -64,8 +64,16 @@ struct DaeLinearized : Linearized {
 /// step, and the linearization error the next step starts from (CORA's Rnext.ti, .tp.set, .y,
 /// .tp.error_x and .tp.error_y).
 struct DaeStep {
-    Zonotope time_interval, time_point, algebraic;
-    Tensor error_x, error_y;
+    /// The reachable set over the step.
+    Zonotope time_interval;
+    /// The reachable set at the end of the step.
+    Zonotope time_point;
+    /// The set of the algebraic variables.
+    Zonotope algebraic;
+    /// The linearization error of the states.
+    Tensor error_x;
+    /// The linearization error of the algebraic variables.
+    Tensor error_y;
 };
 
 struct DaeDecomposition; // after the class: it holds a decomposition into systems
@@ -73,18 +81,26 @@ struct DaeDecomposition; // after the class: it holds a decomposition into syste
 
 // The System --------------------------------------------------------------------------------------
 
+/// The differential-algebraic system x' = f(x, y, u), 0 = g(x, y, u).
 class NonlinDASys {
   public:
     /// The system of n states, m inputs and p algebraic variables; f and g are called once, here.
     NonlinDASys(const DaeDynamics &f, const DaeDynamics &g, int64_t n, int64_t m, int64_t p);
 
+    /// The number n of states.
     int64_t dim() const { return n_; }
+
+    /// The number m of inputs.
     int64_t input_dim() const { return m_; }
+
+    /// The number p of constraints.
     int64_t constraint_dim() const { return p_; }
 
     /// f and g at the rows of x (N, n), y (N, p) and u (N, m) or one vector (m): (N, n) and
     /// (N, p); vectors x (n) and y (p) give vectors.
     Tensor dynamics(const Tensor &x, const Tensor &y, const Tensor &u) const;
+
+    /// The value of the constraints g(x, y, u).
     Tensor constraints(const Tensor &x, const Tensor &y, const Tensor &u) const;
 
     /// The Jacobians of f and of g at the point x (n), y (p) and u (m): CORA's [A, B, C, D, E, F]
@@ -165,14 +181,25 @@ class NonlinDASys {
 /// on the states and constraints it owns, the other variables it reads as inputs. X, Y select its
 /// states and constraints; Uy, Uu and Uv its inputs from y, from u and from the voltages v_gen.
 struct DaeSubsystem {
+    /// The system that the subsystem belongs to.
     NonlinDASys sys;
-    Tensor X, Y, Uv, Uy, Uu;
+    /// The set X of the states.
+    Tensor X;
+    /// The set Y of the algebraic variables.
+    Tensor Y;
+    /// The set Uv of the inputs of the states.
+    Tensor Uv;
+    /// The set Uy of the inputs of the algebraic variables.
+    Tensor Uy;
+    /// The set Uu of the inputs.
+    Tensor Uu;
 };
 
 /// A decomposition of the system into subsystems whose equations are the rows of f and g they own
 /// (CORA's options.index, subsystemHessian and Vgen): the Lagrange remainder of the whole system is
 /// the sum of the remainders of its parts.
 struct DaeDecomposition {
+    /// The subsystems of the partition.
     std::vector<DaeSubsystem> subsystems;
     Tensor v_gen; ///< the constant voltages (nv) the inputs of Uv read (CORA's options.Vgen)
 };

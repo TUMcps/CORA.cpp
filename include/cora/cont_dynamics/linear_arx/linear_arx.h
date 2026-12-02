@@ -40,6 +40,7 @@
 
 namespace cora {
 
+/// The linear ARX model y(k) = sum_i A_i y(k-i) + sum_i B_i u(k-i).
 class LinearARX {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -58,13 +59,26 @@ class LinearARX {
 
     // Basic ---------------------------------------------------------------------------------------
 
+    /// The output matrices A-bar of the state-space form.
     const Tensor &A_bar() const noexcept { return A_bar_; }
+
+    /// The input matrices B-bar of the state-space form.
     const Tensor &B_bar() const noexcept { return B_bar_; }
+
+    /// The sampling time of the model.
     double time_step() const noexcept { return time_step_; }
-    int64_t order() const { return A_bar_.shape()[0]; }      ///< p (CORA's n_p)
-    int64_t output_dim() const { return A_bar_.shape()[1]; } ///< q
-    int64_t input_dim() const { return B_bar_.shape()[2]; }  ///< m
-    int64_t dim() const { return order() * output_dim(); }   ///< p q, the window of outputs
+
+    /// The order p of the model (CORA's n_p).
+    int64_t order() const { return A_bar_.shape()[0]; }
+
+    /// The number q of outputs.
+    int64_t output_dim() const { return A_bar_.shape()[1]; }
+
+    /// The number m of inputs.
+    int64_t input_dim() const { return B_bar_.shape()[2]; }
+
+    /// The window p q of outputs.
+    int64_t dim() const { return order() * output_dim(); }
 
 
     // Simulation ----------------------------------------------------------------------------------

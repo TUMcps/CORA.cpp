@@ -37,6 +37,7 @@
 
 namespace cora {
 
+/// The polynomial equalities A x^R = b on factors, as CORALean's PolyLevelSet.
 class PolyLevelSet {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -58,13 +59,22 @@ class PolyLevelSet {
 
     // Basic ---------------------------------------------------------------------------------------
 
+    /// The matrix A of the constraints A x^R = b.
     const Tensor &A() const noexcept { return A_; }
+
+    /// The offset b of the equalities.
     const Tensor &b() const noexcept { return b_; }
+
+    /// The exponent matrix R of the monomials.
     const Exponents &exponents() const noexcept { return R_; }
 
     /// The rows m, the monomials q and the factors p.
     int64_t num_rows() const noexcept { return A_.shape()[0]; }
+
+    /// The number of monomials.
     int64_t num_monomials() const noexcept { return int64_t(R_.size()); }
+
+    /// The number of variables.
     int64_t num_vars() const noexcept { return p_; }
 
 

@@ -55,17 +55,21 @@ namespace cora {
 
 /// A trajectory that violates a specification: the state at time 0 and the time it is violated.
 struct Falsification {
+    /// The initial state of the counterexample.
     Tensor x0;
+    /// The time at which the counterexample violates the specification.
     double time;
 };
 
 /// The outcome of verify (CORA's res, fals and savedata).
 struct VerifyResult {
+    /// Whether the specification holds for every reachable state.
     bool verified = false;
     double computation_time = 0; ///< seconds spent, as CORA's savedata.tComp
     int iterations = 0;          ///< passes of the adaptive loop
     double time_step = 0;        ///< the step size of the last pass
     int num_steps = 0;           ///< the number of steps of the last pass
+    /// A counterexample, if the specification was violated.
     std::optional<Falsification> falsification;
 };
 
@@ -85,47 +89,97 @@ struct CanonicalForm;
 /// The homogeneous solution of one step (CORA's Htp, Hti, C_state): e^{A dt} X at the end of the
 /// step, the enclosure of the whole step, and the curvature enlargement F X it contains.
 struct HomogeneousSolution {
-    Zonotope time_point, time_interval, state_curvature;
+    /// The solution at the end of the step.
+    Zonotope time_point;
+    /// The solution over the step.
+    Zonotope time_interval;
+    /// The curvature error of the state.
+    Zonotope state_curvature;
 };
 
 /// The solution of one step for the constant input u (CORA's Ptp, C_input, Pti): the set at the
 /// end of the step, the curvature enlargement G u, and the enclosure conv(0, Ptp) + G u.
 struct ConstantSolution {
-    Zonotope time_point, input_curvature, time_interval;
+    /// The solution at the end of the step.
+    Zonotope time_point;
+    /// The curvature error of the input.
+    Zonotope input_curvature;
+    /// The solution over the step.
+    Zonotope time_interval;
 };
 
 /// The solution of one step with a constant input (CORA's Htp, Pu, Hti, C_state, C_input): the
 /// set at the end, the part of the input, the enclosure of the step and the two curvatures.
 struct AffineSolution {
-    Zonotope time_point, constant, time_interval, state_curvature, input_curvature;
+    /// The solution at the end of the step.
+    Zonotope time_point;
+    /// The constant part of the input solution.
+    Zonotope constant;
+    /// The solution over the step.
+    Zonotope time_interval;
+    /// The curvature error of the state.
+    Zonotope state_curvature;
+    /// The curvature error of the input.
+    Zonotope input_curvature;
 };
 
 /// One step of reach (CORA's Rtp, Rti, Htp, Hti, PU, Pu, C_state, C_input): the reachable sets
 /// at the end and over the step, then the homogeneous solutions (time point, interval), the
 /// time-varying and the constant part of the input, and the two curvatures.
 struct OneStep {
-    Zonotope time_point, time_interval, homogeneous_time_point, homogeneous_time_interval,
-        time_varying, constant, state_curvature, input_curvature;
+    /// The solution at the end of the step.
+    Zonotope time_point;
+    /// The solution over the step.
+    Zonotope time_interval;
+    /// The homogeneous solution at the end of the step.
+    Zonotope homogeneous_time_point;
+    /// The homogeneous solution over the step.
+    Zonotope homogeneous_time_interval;
+    /// The time-varying part of the input solution.
+    Zonotope time_varying;
+    /// The constant part of the input solution.
+    Zonotope constant;
+    /// The curvature error of the state.
+    Zonotope state_curvature;
+    /// The curvature error of the input.
+    Zonotope input_curvature;
 };
 
 /// What trajectory_error returns (CORA's E_err, c_tilde, d_tilde): the set that encloses the error
 /// of the linearized trajectory, and the boxes of the coefficients and the offset it gives n' x.
 struct TrajectoryError {
+    /// The error set of the step.
     Zonotope error;
-    Interval c_tilde, d_tilde;
+    /// The interval c-tilde of the Krylov error bound.
+    Interval c_tilde;
+    /// The interval d-tilde of the Krylov error bound.
+    Interval d_tilde;
 };
 
 /// What a step carries to the next (CORA's options.Rhom, Rhom_tp, Raux, Rpar, Rtrans): the
 /// homogeneous sets over the step and at its end, the first input solution (aux), the sum of the
 /// input solutions so far (par; a box if wrapping-free) and the constant input (trans).
 struct ReachState {
-    Zonotope homogeneous, homogeneous_time_point, aux, par, trans;
+    /// The homogeneous solution of the step.
+    Zonotope homogeneous;
+    /// The homogeneous solution at the end of the step.
+    Zonotope homogeneous_time_point;
+    /// The auxiliary set of the input solution.
+    Zonotope aux;
+    /// The set of the parameter-dependent part of the input.
+    Zonotope par;
+    /// The set of the translation of the input.
+    Zonotope trans;
 };
 
 /// The sets of one step of init_reach or post with the state for the next (CORA's Rfirst/Rnext
 /// .ti and .tp, and the options they update).
 struct ReachStep {
-    Zonotope time_interval, time_point;
+    /// The reachable set over the step.
+    Zonotope time_interval;
+    /// The reachable set at the end of the step.
+    Zonotope time_point;
+    /// The state that the next step starts from.
     ReachState state;
 };
 
@@ -136,6 +190,7 @@ struct LinearFit;
 
 // The System --------------------------------------------------------------------------------------
 
+/// The linear system x' = A x + B u, y = C x.
 class LinearSys {
   private:
     /// The dense A of a sparse system, formed once and shared by the copies of the system.
@@ -173,7 +228,11 @@ class LinearSys {
     const Tensor &A() const;
     /// The sparse A of a system built from one, else null.
     const SparseMatrix *A_sparse() const noexcept { return A_sparse_.get(); }
+
+    /// The input matrix B (n, m), if there is one.
     const std::optional<Tensor> &B() const noexcept { return B_; }
+
+    /// The output matrix C (p, n), if there is one.
     const std::optional<Tensor> &C() const noexcept { return C_; }
 
     /// The number of states n.
@@ -182,7 +241,10 @@ class LinearSys {
 
     // Operators -----------------------------------------------------------------------------------
 
+    /// Whether two linear systems are equal.
     bool operator==(const LinearSys &other) const { return isequal(other); }
+
+    /// Whether two linear systems differ.
     bool operator!=(const LinearSys &other) const { return !isequal(other); }
 
 
@@ -344,23 +406,31 @@ class LinearSys {
     static LinearFit identify(const Trajectory &trajectories, const alg::LinearIdentify &alg);
 
   private:
+    // Private -------------------------------------------------------------------------------------
+
     /// The points of simulate per time point, each (..., N, n).
     std::vector<Tensor> simulate_points(const SimulationProblem &problem,
                                         const alg::LinearSimulate &alg) const;
 };
 
+/// Prints the matrices of the linear system.
 std::ostream &operator<<(std::ostream &out, const LinearSys &sys);
 
 /// canonical_form's result; defined after LinearSys, which it holds.
 struct CanonicalForm {
+    /// The linear system of the reach-avoid problem.
     LinearSys sys;
+    /// The input set U.
     Zonotope U;
+    /// The constant input u.
     Tensor u;
 };
 
 /// What identify returns: the system and its constant input c (n), x' = A x + B u + c.
 struct LinearFit {
+    /// The linear system of the sampled problem.
     LinearSys sys;
+    /// The constant offset c.
     Tensor c;
 };
 

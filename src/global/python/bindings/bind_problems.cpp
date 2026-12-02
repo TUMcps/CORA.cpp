@@ -110,21 +110,22 @@ void bind_problems(py::module_ &m) {
         .def_readonly("t_start", &ReachProblem<>::t_start, "The start time")
         .def_readonly("t_final", &ReachProblem<>::t_final, "The final time");
 
-    py::class_<Falsification>(m, "Falsification", "A trajectory that violates a specification.")
+    py::class_<Falsification>(m, "Falsification", docs::Falsification)
         .def_property_readonly(
             "x0", [](const Falsification &f) { return values(f.x0.squeeze(-1)); },
-            "the state at time 0")
-        .def_readonly("time", &Falsification::time, "the time it is violated");
+            docs::Falsification_x0)
+        .def_readonly("time", &Falsification::time, docs::Falsification_time);
 
-    py::class_<VerifyResult>(m, "VerifyResult", "The outcome of verify.")
-        .def_readonly("verified", &VerifyResult::verified,
-                      "True if the specification holds on the whole horizon")
-        .def_readonly("computation_time", &VerifyResult::computation_time, "seconds spent")
+    py::class_<VerifyResult>(m, "VerifyResult", docs::VerifyResult)
+        .def_readonly("verified", &VerifyResult::verified, docs::VerifyResult_verified)
+        .def_readonly("computation_time", &VerifyResult::computation_time,
+                      docs::VerifyResult_computation_time)
         // the fields of the verification result
-        .def_readonly("iterations", &VerifyResult::iterations, "passes of the adaptive loop")
-        .def_readonly("time_step", &VerifyResult::time_step, "step size of the last pass")
-        .def_readonly("num_steps", &VerifyResult::num_steps, "number of steps of the last pass")
-        .def_readonly("falsification", &VerifyResult::falsification, "a Falsification, or None");
+        .def_readonly("iterations", &VerifyResult::iterations, docs::VerifyResult_iterations)
+        .def_readonly("time_step", &VerifyResult::time_step, docs::VerifyResult_time_step)
+        .def_readonly("num_steps", &VerifyResult::num_steps, docs::VerifyResult_num_steps)
+        .def_readonly("falsification", &VerifyResult::falsification,
+                      docs::VerifyResult_falsification);
 }
 
 // NOLINTEND(backend,clones)

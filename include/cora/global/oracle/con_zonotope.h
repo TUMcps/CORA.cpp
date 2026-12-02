@@ -34,6 +34,7 @@
 
 namespace cora::lean {
 
+/// A constrained zonotope of exact values, computed by CORALean.
 class ConZonotope {
   public:
     /// An exact constrained zonotope (empty error boxes) in the current dtype.
@@ -72,7 +73,9 @@ class ConZonotope {
     /// A box from dual certificates and the multipliers it was made from
     /// (`conZonotope.intervalCert`).
     struct Cert {
+        /// The box around the set.
         Interval I;
+        /// The certificate weights of the box.
         cora::ConZonotope::Certificate weights;
     };
 
@@ -85,9 +88,16 @@ class ConZonotope {
 
     // Set operations ---------------------------------------------------------------------------
 
+    /// The intersection with another constrained zonotope.
     ConZonotope intersect(const ConZonotope &cz2) const;
+
+    /// The convex hull of the constrained zonotope and another one.
     ConZonotope convex_hull(const ConZonotope &cz2) const;
+
+    /// The Cartesian product of the constrained zonotope and another one.
     ConZonotope cart_prod(const ConZonotope &cz2) const;
+
+    /// The intersection with another constrained zonotope under the map R, as CORA's conIntersect.
     ConZonotope con_intersect(const ConZonotope &cz2, const Tensor &R) const;
 
     /// The enclosure of this set and M * this + cz2 (the oracle's `enclose`).
@@ -99,21 +109,32 @@ class ConZonotope {
 
     /// The cubic map T_ij x x x; method "zeros" of compact.
     ConZonotope cub_map(const std::vector<std::vector<Tensor>> &T) const;
+
+    /// The constrained zonotope without redundancy.
     ConZonotope compact(const std::string &method = "zeros", double tol = 0) const;
 
+    /// The empty constrained zonotope of n dimensions.
     static ConZonotope empty(int64_t n);
+
+    /// The constrained zonotope that holds only the origin.
     static ConZonotope origin(int64_t n);
 
     /// The sum with a constrained zonotope and the image M * this.
     ConZonotope plus(const ConZonotope &cz2) const;
+
+    /// The image under the matrix M, as CORA's mtimes.
     ConZonotope mtimes(const Tensor &M) const;
 
     /// The projection onto dims and the lift to N dimensions with state i at position dims[i].
     ConZonotope project(const std::vector<int64_t> &dims) const;
+
+    /// The constrained zonotope lifted to N dimensions, its coordinates at the positions dims.
     ConZonotope lift(int64_t N, const std::vector<int64_t> &dims) const;
 
     /// Girard's reduction to the order, and the quadratic map with the matrices Q.
     ConZonotope reduce(int order) const;
+
+    /// The image under the quadratic map with the matrices Q.
     ConZonotope quad_map(const std::vector<Tensor> &Q) const;
 
     /// The halves of the set cut at the center of the box in coordinate dim.
@@ -128,13 +149,20 @@ class ConZonotope {
     /// Structural equality; a proof of emptiness (a true proves it); whether the sets intersect,
     /// proved only when disjoint (the value false with proved set).
     bool isequal(const ConZonotope &cz2, double tol = 0) const;
+
+    /// Whether the set represents the empty set.
     bool representsa_empty() const;
+
+    /// Whether the constrained zonotope intersects another set.
     Certified is_intersecting(const ConZonotope &cz2, double tol = 0) const;
 
     /// A zonotope or a box as a constrained zonotope without constraints.
     static ConZonotope from_zonotope(const Zonotope &Z);
+
+    /// The constrained zonotope of a box.
     static ConZonotope from_interval(const Interval &I);
 
+    /// Whether the constrained zonotope is bounded.
     bool is_bounded() const;
 
     /// An upper bound of the support function along dir (a linear program's bound).
@@ -144,9 +172,14 @@ class ConZonotope {
     /// interior point: the certificate is a right inverse of G; a set with an equality row is
     /// never proved (false says only that no proof was found).
     bool contains(const Tensor &point, double tol = 0) const;
+
+    /// Whether the constrained zonotope has a nonempty interior.
     bool is_full_dim(double tol = 0) const;
 
+    /// The constrained zonotope as JSON, the wire format of the oracle.
     Json to_json() const;
+
+    /// The constrained zonotope of a JSON value of the wire format of the oracle.
     static ConZonotope from_json(const std::string &dtype, const Json &j);
 
   private:

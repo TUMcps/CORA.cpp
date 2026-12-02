@@ -41,33 +41,27 @@ Ellipsoid ellipsoid_of(const py::handle &o) { return py::cast<Ellipsoid>(o); }
 // ===========================================  MAIN  =========================================== //
 
 void bind_ellipsoid(py::module_ &m) {
-    py::class_<Ellipsoid, ContSet>(m, "Ellipsoid",
-                                   "The ellipsoid {x : (x - q)' Q^+ (x - q) <= 1} of the shape "
-                                   "matrix Q and the center q.")
+    py::class_<Ellipsoid, ContSet>(m, "Ellipsoid", docs::Ellipsoid)
         .def(py::init<const Interval &, const std::string &>(), py::arg("I"),
-             py::arg("method") = "outer", "An ellipsoid that holds a box; method 'outer'")
+             py::arg("method") = "outer", docs::Ellipsoid_Ellipsoid_2)
         .def(py::init<const Zonotope &, const std::string &>(), py::arg("Z"),
-             py::arg("method") = "outer:norm_bnd",
-             "An ellipsoid that holds a zonotope of n independent generators")
+             py::arg("method") = "outer:norm_bnd", docs::Ellipsoid_Ellipsoid_2)
         // a shape matrix alone is centered at 0 (an array as tol fails here: the next form)
         .def(py::init<const Polytope &, const std::string &>(), py::arg("P"),
-             py::arg("method") = "outer", "An ellipsoid that holds (or lies in) a polytope")
+             py::arg("method") = "outer", docs::Ellipsoid_Ellipsoid_2)
         .def(py::init<const Capsule &, const std::string &>(), py::arg("C"),
-             py::arg("method") = "exact", "An ellipsoid that holds a capsule")
-        .def(py::init<const PolyZonotope &>(), py::arg("pZ"), "Not supported, see the message")
+             py::arg("method") = "exact", docs::Ellipsoid_Ellipsoid_2)
+        .def(py::init<const PolyZonotope &>(), py::arg("pZ"), docs::Ellipsoid_Ellipsoid)
         .def(py::init(
                  [](const py::object &Q, Tol tol) { return Ellipsoid(tensor_of(Q, "Q"), tol); }),
-             py::arg("Q"), py::arg("tol") = py::none(), "shape matrix Q (..., n, n) around 0")
+             py::arg("Q"), py::arg("tol") = py::none(), docs::Ellipsoid_Ellipsoid_2)
         // the center first, as every set
         .def(py::init([](const py::object &q, const py::object &Q, Tol tol) {
                  return Ellipsoid(point_of(q, "the center"), tensor_of(Q, "Q"), tol);
              }),
-             py::arg("q"), py::arg("Q"), py::arg("tol") = py::none(),
-             "center q (..., n) and shape matrix Q (..., n, n); tol bounds the asymmetry and the "
-             "negative eigenvalues of Q")
-        .def_static("empty", &Ellipsoid::empty, py::arg("n"), "The empty ellipsoid of n dimensions")
-        .def_static("origin", &Ellipsoid::origin, py::arg("n"),
-                    "The ellipsoid that is the origin of R^n")
+             py::arg("q"), py::arg("Q"), py::arg("tol") = py::none(), docs::Ellipsoid_Ellipsoid_3)
+        .def_static("empty", &Ellipsoid::empty, py::arg("n"), docs::Ellipsoid_empty)
+        .def_static("origin", &Ellipsoid::origin, py::arg("n"), docs::Ellipsoid_origin)
         // a random ellipsoid
         .def_static(
             "generate_random",
@@ -81,26 +75,23 @@ void bind_ellipsoid(py::module_ &m) {
             },
             // the next step of the same case
             py::arg("rng"), py::arg("dimension") = py::none(), py::arg("center") = py::none(),
-            py::arg("is_degenerate") = false,
-            "A random ellipsoid: the dimension (default that of center, else random in 1..30), "
-            "whether Q is singular, and the center")
+            py::arg("is_degenerate") = false, docs::Ellipsoid_generate_random)
         .def(
             "rand_point",
             [](const Ellipsoid &E, int64_t N, cora::Rng &rng, const std::string &type) {
                 return matrix(E.rand_point(N, rng, type));
             },
-            py::arg("N"), py::arg("rng"), py::arg("type") = "standard",
-            "N random points as rows (N, n); type 'standard', 'uniform' or 'extreme'")
+            py::arg("N"), py::arg("rng"), py::arg("type") = "standard", docs::Ellipsoid_rand_point)
         // small queries: NaN, semi-axes, volume and equality
-        .def("isnan", &Ellipsoid::isnan, "Whether the ellipsoid holds NaN: always False")
+        .def("isnan", &Ellipsoid::isnan, docs::Ellipsoid_isnan)
         .def(
             "semi_axes", [](const Ellipsoid &E, int64_t i) { return values(E.semi_axes(i)); },
-            py::arg("i") = 1, "The semi-axes (..., i): the roots of the i largest eigenvalues of Q")
+            py::arg("i") = 1, docs::Ellipsoid_semi_axes)
         .def(
             "ball_radius", [](const Ellipsoid &E) { return values(E.ball_radius()); },
-            "The radius of the ball around the center that holds the ellipsoid (...)")
+            docs::Ellipsoid_ball_radius)
         // the empty members
-        .def("is_empty", &Ellipsoid::is_empty, "Whether the ellipsoid is empty")
+        .def("is_empty", &Ellipsoid::is_empty, docs::Ellipsoid_is_empty)
         .def_property_readonly(
             "empty_mask",
             [](const Ellipsoid &E) {
@@ -110,19 +101,18 @@ void bind_ellipsoid(py::module_ &m) {
             },
             "Which members of the batch are empty, a bool array of the batch shape")
         .def(
-            "volume", [](const Ellipsoid &E) { return values(E.volume()); }, "The volume (...)")
+            "volume", [](const Ellipsoid &E) { return values(E.volume()); }, docs::Ellipsoid_volume)
         .def(
             "isequal",
             [](const Ellipsoid &E, const Ellipsoid &S, Tol tol) { return E.isequal(S, tol); },
-            py::arg("S"), py::arg("tol") = py::none(),
-            "Whether the ellipsoids are equal up to tol, or both empty")
+            py::arg("S"), py::arg("tol") = py::none(), docs::Ellipsoid_isequal)
         // the distance of points, the intersection tests and the sums
         .def(
             "distance",
             [](const Ellipsoid &E, const py::object &p) {
                 return values(E.distance(point_of(p, "the points")));
             },
-            py::arg("p"), "(x - q)' Q^-1 (x - q) - 1 for the points p (..., n): negative inside")
+            py::arg("p"), docs::Ellipsoid_distance)
         // meeting points or an ellipsoid
         .def(
             "is_intersecting",
@@ -133,8 +123,7 @@ void bind_ellipsoid(py::module_ &m) {
                 return values(E.is_intersecting(point_of(S, "the points"), method, tol));
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
-            "Whether the ellipsoid meets an ellipsoid (one a point) or contains the points (..., "
-            "n)")
+            docs::Ellipsoid_is_intersecting_2)
         // the Minkowski sum
         .def(
             "plus",
@@ -142,8 +131,7 @@ void bind_ellipsoid(py::module_ &m) {
                 if (py::isinstance<Ellipsoid>(S)) return E.plus(ellipsoid_of(S), method);
                 return E.plus(point_of(S, "the vector"));
             },
-            py::arg("S"), py::arg("method") = "outer:halder",
-            "The Minkowski sum with a vector or an ellipsoid (the enclosure of Halder)")
+            py::arg("S"), py::arg("method") = "outer:halder", docs::Ellipsoid_plus_2)
         // differences and unions
         .def(
             "mink_diff",
@@ -152,56 +140,50 @@ void bind_ellipsoid(py::module_ &m) {
                 if (py::isinstance<Ellipsoid>(S2)) return E.mink_diff(ellipsoid_of(S2));
                 return E.mink_diff(point_of(S2, "the vector"));
             },
-            py::arg("S2"), py::arg("method") = py::none(),
-            "The Minkowski difference with a vector or an ellipsoid")
+            py::arg("S2"), py::arg("method") = py::none(), docs::Ellipsoid_mink_diff)
         .def(
             "unite",
             [](const Ellipsoid &E, const py::object &S, const std::string &method) {
                 if (py::isinstance<Ellipsoid>(S)) return E.unite(ellipsoid_of(S), method);
                 return E.unite(point_of(S, "the point"), method);
             },
-            py::arg("S"), py::arg("method") = "outer",
-            "An ellipsoid that holds the union with an ellipsoid or a point")
-        .def("convex_hull", &Ellipsoid::convex_hull, py::arg("S"),
-             "An ellipsoid that holds the convex hull with S")
+            py::arg("S"), py::arg("method") = "outer", docs::Ellipsoid_unite)
+        .def("convex_hull", &Ellipsoid::convex_hull, py::arg("S"), docs::Ellipsoid_convex_hull)
         // the parallelotope around or inside the ellipsoid
         .def("zonotope", &Ellipsoid::zonotope, py::arg("method") = "outer:box",
-             py::arg("number_of_generators") = py::none(),
-             "A zonotope that holds ('outer:box') or lies in ('inner:box') the ellipsoid")
+             py::arg("number_of_generators") = py::none(), docs::Ellipsoid_zonotope)
         .def_property_readonly(
-            "Q", [](const Ellipsoid &E) { return matrix(E.Q()); }, "The shape matrix Q (..., n, n)")
+            "Q", [](const Ellipsoid &E) { return matrix(E.Q()); }, docs::Ellipsoid_Q)
         .def_property_readonly(
-            "q", [](const Ellipsoid &E) { return values(E.q()); }, "The center q (..., n)")
-        .def_property_readonly("tol", &Ellipsoid::tol, "The tolerance of the object")
-        .def("is_bounded", &Ellipsoid::is_bounded, "Always true")
+            "q", [](const Ellipsoid &E) { return values(E.q()); }, docs::Ellipsoid_q)
+        .def_property_readonly("tol", &Ellipsoid::tol, docs::Ellipsoid_tol)
+        .def("is_bounded", &Ellipsoid::is_bounded, docs::Ellipsoid_is_bounded)
         .def("is_full_dim", &Ellipsoid::is_full_dim, py::arg("tol") = py::none(),
-             "Whether the shape matrix has full rank; tol replaces the tolerance of the object")
+             docs::Ellipsoid_is_full_dim)
         .def(
             "generators", [](const Ellipsoid &E) { return matrix(E.generators()); },
-            "The generators (..., n, n), one per row, with G' G = Q")
+            docs::Ellipsoid_generators)
         // the generators and the norm of the ellipsoid
         .def(
             "ellipsoid_norm",
             [](const Ellipsoid &E, const py::object &p) {
                 return values(E.ellipsoid_norm(point_of(p, "p")));
             },
-            py::arg("p"), "The norm of p whose unit ball is the ellipsoid shifted to the origin")
-        .def("is_bigger", &Ellipsoid::is_bigger, py::arg("E2"), "Whether E2 - q2 lies in E - q")
+            py::arg("p"), docs::Ellipsoid_ellipsoid_norm)
+        .def("is_bigger", &Ellipsoid::is_bigger, py::arg("E2"), docs::Ellipsoid_is_bigger)
         .def(
             "is_bad_dir",
             [](const Ellipsoid &E, const Ellipsoid &E2, const py::object &L) {
                 return E.is_bad_dir(E2, tensor_of(L, "L"));
             },
-            py::arg("E2"), py::arg("L"),
-            "For every row of L (k, n) whether it is a bad direction of the Minkowski difference")
+            py::arg("E2"), py::arg("L"), docs::Ellipsoid_is_bad_dir)
         .def_static(
             "enclose_points",
             [](const py::object &points, const std::string &method) {
                 // an ellipsoid around points
                 return Ellipsoid::enclose_points(point_of(points, "the points"), method);
             },
-            py::arg("points"), py::arg("method") = "cov",
-            "An ellipsoid that contains the points (p, n), one per row; method 'cov'")
+            py::arg("points"), py::arg("method") = "cov", docs::Ellipsoid_enclose_points)
         .def(
             "intersect_strip",
             [](const Ellipsoid &E, const py::object &C, const py::object &phi, const py::object &y,
@@ -220,18 +202,14 @@ void bind_ellipsoid(py::module_ &m) {
                 return py::make_tuple(result.first, result.second);
             },
             py::arg("C"), py::arg("phi"), py::arg("y"), py::arg("sigma_sq_prev") = 0.0,
-            py::arg("method") = py::none(),
-            "(E2, sigma_sq): an ellipsoid with the intersection with the strip |C x - y| <= phi "
-            "(method 'Gollamudi1996', a number phi) or the measurement model {V, bar_V} "
-            "(method 'Liu2016')")
+            py::arg("method") = py::none(), docs::Ellipsoid_intersect_strip)
         .def(
             "intersect",
             [](const Ellipsoid &E, const py::object &S, const std::string &method) {
                 if (py::isinstance<Ellipsoid>(S)) return E.intersect(ellipsoid_of(S), method);
                 return E.intersect(point_of(S, "the point"));
             },
-            py::arg("S"), py::arg("method") = "outer",
-            "The intersection with an ellipsoid or a point (an ellipsoid with Q = 0 or empty)")
+            py::arg("S"), py::arg("method") = "outer", docs::Ellipsoid_intersect_2)
         .def(
             "cart_prod",
             [](const Ellipsoid &E, const py::object &S, const std::string &method) {
@@ -239,8 +217,7 @@ void bind_ellipsoid(py::module_ &m) {
                 // Cartesian product with an ellipsoid or a point
                 return E.cart_prod(point_of(S, "the point"), method);
             },
-            py::arg("S"), py::arg("method") = "outer",
-            "The Cartesian product with an ellipsoid (of the bounding boxes) or a point (exact)")
+            py::arg("S"), py::arg("method") = "outer", docs::Ellipsoid_cart_prod)
         .def(
             "contains",
             [](const Ellipsoid &E, const py::object &S, const std::string &method,
@@ -255,7 +232,7 @@ void bind_ellipsoid(py::module_ &m) {
                 return values(E.contains(point_of(S, "the points"), method, tol));
             },
             py::arg("S"), py::arg("method") = "exact", py::arg("tol") = py::none(),
-            "Whether the ellipsoid contains the points (..., n), a zonotope, a box or an ellipsoid")
+            docs::Ellipsoid_contains)
         // the ellipsoid enclosing an ellipsoid or a set
         .def(
             "enclose",
@@ -265,14 +242,13 @@ void bind_ellipsoid(py::module_ &m) {
                     return object_of(Set(E.enclose(static_cast<const Ellipsoid &>(S2))));
                 return object_of(static_cast<const ContSet &>(E).enclose(S2));
             },
-            py::arg("S2"), "The outer union of E and S2; needs an SDP solver")
+            py::arg("S2"), docs::Ellipsoid_enclose)
         .def(
             "enclose",
             [](const Ellipsoid &E, const py::object &M, const Ellipsoid &Eplus) {
                 return E.enclose(tensor_of(M, "the matrix"), Eplus);
             },
-            py::arg("M"), py::arg("Eplus"),
-            "The outer union of E and M Eplus (CORA's code); needs an SDP solver");
+            py::arg("M"), py::arg("Eplus"), docs::Ellipsoid_enclose_2);
 }
 
 // NOLINTEND(backend,clones)

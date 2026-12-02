@@ -19,7 +19,7 @@
 // ===========================================  MAIN  =========================================== //
 
 void bind_rng(py::module_ &m) {
-    py::class_<cora::Rng>(m, "Rng", "Random numbers; a seed makes a draw repeatable.")
+    py::class_<cora::Rng>(m, "Rng", docs::Rng)
         .def(py::init<uint64_t>(), py::arg("seed") = 0)
         .def(
             "uniform",
@@ -28,8 +28,7 @@ void bind_rng(py::module_ &m) {
                 rng.uniform(out.mutable_data(), std::size_t(count), low, high);
                 return out;
             },
-            py::arg("count"), py::arg("low") = 0.0, py::arg("high") = 1.0,
-            "count numbers of U[low, high), the stream of the C++ Rng::uniform")
+            py::arg("count"), py::arg("low") = 0.0, py::arg("high") = 1.0, docs::Rng_uniform)
         // the normal draws of the same stream
         .def(
             "normal",
@@ -38,8 +37,7 @@ void bind_rng(py::module_ &m) {
                 rng.normal(out.mutable_data(), std::size_t(count), scale);
                 return out;
             },
-            py::arg("count"), py::arg("scale") = 1.0,
-            "count numbers of scale N(0, 1), the stream of the C++ Rng::normal");
+            py::arg("count"), py::arg("scale") = 1.0, docs::Rng_normal);
 }
 
 // NOLINTEND(backend,clones)

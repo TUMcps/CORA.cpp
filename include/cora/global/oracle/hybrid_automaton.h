@@ -39,28 +39,42 @@ namespace cora::lean {
 
 /// A transition: the hyperplane guard, the reset x -> W x + w and the target location.
 struct HybridTransition {
+    /// The guard of the transition.
     cora::Polytope guard;
-    cora::Tensor W, w;
+    /// The matrix W of the reset.
+    cora::Tensor W;
+    /// The offset w of the reset.
+    cora::Tensor w;
+    /// The index of the target location.
     int64_t target;
 };
 
 /// A location: the flow with its input set, the invariant, the transitions and the time step.
 struct HybridLocation {
+    /// The flow of the location.
     Flow flow;
+    /// The invariant of the location.
     cora::Polytope invariant;
+    /// The transitions that leave the location.
     std::vector<HybridTransition> transitions;
+    /// The time step of the location.
     double time_step;
 };
 
 /// A stay of the analysis: its location, the branch that produced it (none for the first), its
 /// time-interval sets and the lower and upper end of its start time.
 struct HybridBranch {
+    /// The index of the location that was visited.
     int64_t location;
+    /// The index of the visit that this one follows.
     std::optional<int64_t> parent;
+    /// The sets over the steps of the visit.
     std::vector<cora::Zonotope> time_interval;
+    /// The start time of the visit and its end.
     std::array<double, 2> t_start;
 };
 
+/// The reach loop of a hybrid automaton of CORALean.
 struct HybridAutomaton {
     /// The branches in the order of analysis, from R0 in start_loc at t_start up to t_final; the
     /// transitions into final_loc (default: none) are not scanned. check_flow maps onto the

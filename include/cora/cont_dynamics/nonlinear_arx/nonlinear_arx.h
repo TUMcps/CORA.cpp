@@ -37,6 +37,7 @@
 
 namespace cora {
 
+/// The nonlinear ARX model y(k) = f(y(k-p..k-1), u(k-p..k)).
 class NonlinearARX {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -56,10 +57,19 @@ class NonlinearARX {
 
     // Basic ---------------------------------------------------------------------------------------
 
-    int64_t order() const noexcept { return p_; }          ///< p (CORA's n_p)
-    int64_t output_dim() const { return f_.output_dim(); } ///< q
-    int64_t input_dim() const noexcept { return m_; }      ///< m
-    int64_t dim() const { return p_ * output_dim(); }      ///< p q
+    /// The order p of the model (CORA's n_p).
+    int64_t order() const noexcept { return p_; }
+
+    /// The number q of outputs.
+    int64_t output_dim() const { return f_.output_dim(); }
+
+    /// The number m of inputs.
+    int64_t input_dim() const noexcept { return m_; }
+
+    /// The window p q of past outputs.
+    int64_t dim() const { return p_ * output_dim(); }
+
+    /// The sampling time of the model.
     double time_step() const noexcept { return time_step_; }
     /// f as a NonlinearSys of the window (p q states) and the inputs ((p + 1) m) with q components.
     const NonlinearSys &equation() const noexcept { return f_; }

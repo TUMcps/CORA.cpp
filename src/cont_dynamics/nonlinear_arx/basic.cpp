@@ -22,6 +22,7 @@ namespace cora {
 // Last update:   ---
 // Reviewed:      ---
 
+/// f at the rows of windows (N, p q) and inputs (N, (p + 1) m) (CORA's mFile): (N, q).
 Tensor NonlinearARX::next_output(const Tensor &window, const std::optional<Tensor> &inputs) const {
     return f_.dynamics(window, m_ > 0 ? inputs : std::nullopt);
 }

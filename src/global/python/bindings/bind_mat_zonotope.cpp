@@ -24,31 +24,32 @@ void bind_mat_zonotope(py::module_ &parent) {
     using mat_exp::ExpmOneParamResult;
     using mat_exp::ZonotopeExpmMixedResult;
     // the result of the two-part series
-    py::class_<ZonotopeExpmMixedResult>(m, "ZonotopeExpmMixedResult",
-                                        "The result of mat_exp.expm_mixed of a matrix zonotope")
+    py::class_<ZonotopeExpmMixedResult>(m, "ZonotopeExpmMixedResult", docs::ZonotopeExpmMixedResult)
         .def_readonly("enclosure", &ZonotopeExpmMixedResult::enclosure,
-                      "The terms to the intermediate order, a matrix zonotope")
+                      docs::ZonotopeExpmMixedResult_enclosure)
         .def_readonly("enclosure_rest", &ZonotopeExpmMixedResult::enclosure_rest,
-                      "The rest of the series, an interval matrix")
+                      docs::ZonotopeExpmMixedResult_enclosure_rest)
         .def_readonly("powers", &ZonotopeExpmMixedResult::powers,
-                      "The powers of orders 1 to intermediate_order")
-        .def_readonly("powers2", &ZonotopeExpmMixedResult::powers2, "The powers of the second part")
-        .def_readonly("remainder", &ZonotopeExpmMixedResult::remainder, "The remainder box");
+                      docs::ZonotopeExpmMixedResult_powers)
+        .def_readonly("powers2", &ZonotopeExpmMixedResult::powers2,
+                      docs::ZonotopeExpmMixedResult_powers2)
+        .def_readonly("remainder", &ZonotopeExpmMixedResult::remainder,
+                      docs::ZonotopeExpmMixedResult_remainder);
     // the result of the one-parameter exponential
-    py::class_<ExpmOneParamResult>(m, "ExpmOneParamResult", "The result of mat_exp.expm_one_param")
+    py::class_<ExpmOneParamResult>(m, "ExpmOneParamResult", docs::ExpmOneParamResult)
         .def_readonly("enclosure", &ExpmOneParamResult::enclosure,
-                      "The matrix zonotope of the Taylor terms")
-        .def_readonly("remainder", &ExpmOneParamResult::remainder, "The remainder box, to be added")
-        .def_readonly("powers", &ExpmOneParamResult::powers,
-                      "The powers of r M, powers[k] of order k + 1")
+                      docs::ExpmOneParamResult_enclosure)
+        .def_readonly("remainder", &ExpmOneParamResult::remainder,
+                      docs::ExpmOneParamResult_remainder)
+        .def_readonly("powers", &ExpmOneParamResult::powers, docs::ExpmOneParamResult_powers)
         .def_readonly("constant_input", &ExpmOneParamResult::constant_input,
-                      "With an input, the zonotope of its terms, else None");
+                      docs::ExpmOneParamResult_constant_input);
     // the series of a matrix zonotope
     using ZonotopePair = std::pair<Zonotope, Zonotope> (*)(const Zonotope &, double);
     m.def("dependent_terms", static_cast<ZonotopePair>(&mat_exp::dependent_terms), py::arg("A"),
-          py::arg("r"), "(r^2 A^2, I + A r + A^2 r^2 / 2) of a matrix zonotope");
+          py::arg("r"), docs::dependent_terms);
     m.def("matrix_power", &mat_exp::matrix_power, py::arg("A"), py::arg("exponent"),
-          "The power A^k of a square matrix zonotope (the identity for 0)");
+          docs::matrix_power);
     m.def(
         "powers",
         [](const Zonotope &A, int64_t max_order, std::optional<int64_t> initial_order,
@@ -60,22 +61,20 @@ void bind_mat_zonotope(py::module_ &parent) {
             return mat_exp::powers(A, max_order);
         },
         py::arg("A"), py::arg("max_order"), py::arg("initial_order") = py::none(),
-        py::arg("initial_power") = py::none(),
-        "The powers of a matrix zonotope from initial_order (default 1) to max_order");
+        py::arg("initial_power") = py::none(), docs::powers_2);
     // the enclosures of the exponential
     m.def("expm", py::overload_cast<const Zonotope &, int64_t>(&mat_exp::expm), py::arg("A"),
-          py::arg("max_order") = 10, "The enclosure of exp(M) over a matrix zonotope");
+          py::arg("max_order") = 10, docs::expm);
     m.def("expm_independent",
           py::overload_cast<const Zonotope &, int64_t>(&mat_exp::expm_independent), py::arg("A"),
-          py::arg("max_order"), "The enclosure of exp(M) with every power on its own");
+          py::arg("max_order"), docs::expm_independent);
     using Mixed = ZonotopeExpmMixedResult (*)(const Zonotope &, double, int64_t, int64_t);
     m.def("expm_mixed", static_cast<Mixed>(&mat_exp::expm_mixed), py::arg("A"), py::arg("r"),
-          py::arg("intermediate_order"), py::arg("max_order"),
-          "The series of a matrix zonotope in two parts, up to and beyond intermediate_order");
+          py::arg("intermediate_order"), py::arg("max_order"), docs::expm_mixed);
     using IndMixed = ZonotopeExpmMixedResult (*)(const Zonotope &, int64_t, int64_t);
     m.def("expm_independent_mixed", static_cast<IndMixed>(&mat_exp::expm_independent_mixed),
           py::arg("A"), py::arg("intermediate_order"), py::arg("max_order"),
-          "The independent-power series of a matrix zonotope in two parts");
+          docs::expm_independent_mixed);
     m.def(
         "expm_one_param",
         [](const Zonotope &A, double r, int64_t max_order, const py::object &u_trans) {
@@ -87,8 +86,7 @@ void bind_mat_zonotope(py::module_ &parent) {
                                            Zonotope(u, u.zeros_like({0, u.shape().back()})));
         },
         py::arg("A"), py::arg("r"), py::arg("max_order"), py::arg("u_trans") = py::none(),
-        "The Taylor series of exp(M r) for the matrices C + b G of a set with one generator, "
-        "with the terms of an input u_trans (a zonotope with one generator or a vector)");
+        docs::expm_one_param);
 }
 
 // NOLINTEND(backend,clones)

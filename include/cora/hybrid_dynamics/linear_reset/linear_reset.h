@@ -31,6 +31,7 @@
 
 namespace cora {
 
+/// The reset x+ = A x + B u + c of a transition.
 class LinearReset {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -49,13 +50,22 @@ class LinearReset {
 
     // Basic ---------------------------------------------------------------------------------------
 
+    /// The matrix A of the reset.
     const Tensor &A() const noexcept { return A_; }
+
+    /// The input matrix B of the reset, if it has one.
     const std::optional<Tensor> &B() const noexcept { return B_; }
+
+    /// The offset c of the reset, if it has one.
     const std::optional<Tensor> &c() const noexcept { return c_; }
 
     /// The dimensions of the state before the jump, after it, and of the input (0 without B).
     int64_t pre_state_dim() const { return A_.shape().back(); }
+
+    /// The dimension of the state after the reset.
     int64_t post_state_dim() const { return A_.shape()[0]; }
+
+    /// The number of inputs of the reset.
     int64_t input_dim() const { return B_ ? B_->shape().back() : 0; }
 
 

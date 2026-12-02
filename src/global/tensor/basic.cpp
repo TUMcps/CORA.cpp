@@ -40,6 +40,7 @@ namespace cora {
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+/// Raises the error that a shape has more than kMaxRank axes.
 void Shape::aux_too_many_axes() {
     CORA_FAIL(Error::not_supported,
               "CoraTensor: at most " + std::to_string(kMaxRank) + " axes are supported");
@@ -52,6 +53,7 @@ void Shape::aux_too_many_axes() {
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+/// The name of the device: "cpu", "cuda:0", ...
 std::string Device::name() const {
     return type == Type::cpu ? "cpu" : "cuda:" + std::to_string(index);
 }
@@ -63,6 +65,7 @@ std::string Device::name() const {
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+/// Sets the number of threads of the backend, where it has any.
 void detail::set_backend_threads([[maybe_unused]] int n) {
 #ifdef CORACPP_TORCH
     torch_set_threads(n);
@@ -76,6 +79,7 @@ void detail::set_backend_threads([[maybe_unused]] int n) {
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+/// A tensor of the shape that holds a value, in the type and on the device of this one.
 Tensor Tensor::full_like(const Shape &shape, double value) const {
     return Tensor(impl_->full(shape, value));
 }
@@ -87,6 +91,7 @@ Tensor Tensor::full_like(const Shape &shape, double value) const {
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+/// 0, 1, ..., n-1 as a 1-D tensor.
 Tensor Tensor::arange_like(int64_t n) const { return Tensor(impl_->arange(n)); }
 
 
@@ -96,6 +101,7 @@ Tensor Tensor::arange_like(int64_t n) const { return Tensor(impl_->arange(n)); }
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+/// The size of `axis` (negative counts from the end).
 int64_t Tensor::size(int axis) const { return impl_->shape[detail::axis_of(axis, ndim(), "size")]; }
 
 
@@ -105,6 +111,7 @@ int64_t Tensor::size(int axis) const { return impl_->shape[detail::axis_of(axis,
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+/// The backend's name: "eigen", "lean" or "torch".
 const char *Tensor::backend_name() const { return priv_backend_name(impl_->backend); }
 
 
@@ -114,6 +121,8 @@ const char *Tensor::backend_name() const { return priv_backend_name(impl_->backe
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+/// Whether matmul sums as Eigen's dense kernels do (the Eigen backend), so that a host loop can
+/// reproduce a product bit for bit.
 bool Tensor::products_as_eigen() const { return impl_->backend == backend_id::eigen; }
 
 
@@ -123,6 +132,7 @@ bool Tensor::products_as_eigen() const { return impl_->backend == backend_id::ei
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+/// The same values on `device` ("cpu", "gpu", "cuda:1"), or in another dtype.
 Tensor Tensor::to(DType dtype) const { return Tensor(impl_->to(dtype)); }
 
 
@@ -132,6 +142,7 @@ Tensor Tensor::to(DType dtype) const { return Tensor(impl_->to(dtype)); }
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+/// The implementation of the tensor for a change in place if it is not shared, else null.
 Tensor::Impl *Tensor::unique() {
     return impl_ && impl_.use_count() == 1 ? const_cast<Impl *>(impl_.get()) : nullptr;
 }
@@ -143,6 +154,7 @@ Tensor::Impl *Tensor::unique() {
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+/// op(x, s) with a number s; scalar_first gives op(s, x).
 Tensor Tensor::scalar_op(Binary op, double s, bool scalar_first) const & {
     return Tensor(impl_->scalar(op, s, scalar_first));
 }
@@ -164,6 +176,7 @@ Tensor Tensor::unary(Unary op) const & { return Tensor(impl_->unary(op)); }
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+/// The index of the maximum of the tensor along an axis.
 Tensor Tensor::argmax(int axis, bool keepdims) const {
     return reduce(Reduce::argmax, axis, keepdims);
 }
@@ -175,6 +188,7 @@ Tensor Tensor::argmax(int axis, bool keepdims) const {
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+/// The index of the minimum of the tensor along an axis.
 Tensor Tensor::argmin(int axis, bool keepdims) const {
     return reduce(Reduce::argmin, axis, keepdims);
 }
@@ -211,6 +225,7 @@ Tensor Tensor::broadcast_to(const Shape &s) const { return Tensor(impl_->broadca
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+/// The Cholesky factor of a symmetric positive definite matrix.
 Tensor Tensor::cholesky() const { return Tensor(impl_->cholesky()); }
 
 
@@ -220,6 +235,7 @@ Tensor Tensor::cholesky() const { return Tensor(impl_->cholesky()); }
 // Last update:   23-November-2026
 // Reviewed:      ---
 
+/// The matrix exponential.
 Tensor Tensor::expm() const { return Tensor(impl_->expm()); }
 
 
@@ -239,6 +255,7 @@ Tensor Tensor::matrix_norm(Norm ord) const { return Tensor(impl_->matrix_norm(or
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+/// The elementwise square of the tensor.
 Tensor Tensor::square() const { return multiply(*this); }
 
 
@@ -248,6 +265,7 @@ Tensor Tensor::square() const { return multiply(*this); }
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+/// The entries limited to the range from low to high.
 Tensor Tensor::clip(double low, double high) const { return maximum(low).minimum(high); }
 
 
@@ -257,6 +275,7 @@ Tensor Tensor::clip(double low, double high) const { return maximum(low).minimum
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+/// The mean of the tensor along an axis.
 Tensor Tensor::mean(int axis, bool keepdims) const {
     return sum(axis, keepdims) / static_cast<double>(size(axis));
 }
@@ -268,6 +287,7 @@ Tensor Tensor::mean(int axis, bool keepdims) const {
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+/// The count of the nonzero entries of the tensor along an axis.
 Tensor Tensor::count_nonzero(int axis, bool keepdims) const {
     const Tensor x = detail::without_gradient(TensorOp::count_nonzero, *this);
     return x.scalar_op(Binary::not_equal, 0.0).sum(axis, keepdims);
@@ -295,6 +315,7 @@ Tensor Tensor::expand_dims(int axis) const {
 // Last update:   18-November-2026
 // Reviewed:      ---
 
+/// The trace of a matrix.
 Tensor Tensor::trace() const { return diagonal().sum(-2, true); }
 
 } // namespace cora

@@ -28,6 +28,7 @@
 
 namespace cora::detail {
 
+/// The base of the sets that are given by their dimension alone, the empty set and the whole space.
 class DimensionSet : public ContSet {
   protected:
     /// A set of class id in n >= 0 dimensions (Error::wrong_input_in_constructor otherwise).

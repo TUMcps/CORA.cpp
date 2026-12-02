@@ -35,9 +35,16 @@ void set_checks_enabled(bool enabled) noexcept;
 /// Turns the checks on or off on this thread until the scope ends.
 class ChecksScope {
   public:
+    /// Turns the input checks on or off for the scope.
     explicit ChecksScope(bool enabled) noexcept;
+
+    /// Restores the checks that were set before.
     ~ChecksScope();
+
+    /// A scope cannot be copied.
     ChecksScope(const ChecksScope &) = delete;
+
+    /// A scope cannot be assigned.
     ChecksScope &operator=(const ChecksScope &) = delete;
 
   private:
@@ -54,16 +61,24 @@ inline thread_local int entry_depth = 0;
 /// release() when it has checked what it owns: the class's own entry is then outermost.
 class Entry {
   public:
+    /// Enters a public function, with the checks of the current setting.
     Entry() noexcept {
         if constexpr (checks_compiled) active_ = ++entry_depth == 1 && checks_enabled();
     }
+
+    /// Leaves the public function.
     ~Entry() {
         if constexpr (checks_compiled)
             if (!released_) --entry_depth;
     }
+
+    /// An entry cannot be copied.
     Entry(const Entry &) = delete;
+
+    /// An entry cannot be assigned.
     Entry &operator=(const Entry &) = delete;
 
+    /// Whether this entry checks its inputs.
     bool check() const noexcept { return checks_compiled && active_; }
 
     /// Ends this entry before its function returns: the depth is back to what it was.
@@ -85,6 +100,7 @@ class Entry {
 /// depth, since the entry point that calls it does so only when it checks itself.
 class Validation {
   public:
+    /// Whether the inputs are checked now.
     bool check() const noexcept { return checks_compiled && checks_enabled(); }
 };
 

@@ -44,6 +44,7 @@ namespace cora {
 // Last update:   24-November-2026
 // Reviewed:      ---
 
+/// Whether the expression is the constant 0.
 bool Expr::is_zero() const { return ExprMaker::is_const(*this, 0); }
 
 
@@ -53,6 +54,9 @@ bool Expr::is_zero() const { return ExprMaker::is_const(*this, 0); }
 // Last update:   24-November-2026
 // Reviewed:      ---
 
+/// The root of the tree for a walk over it: the operation, its constant (`value`: the number of a
+/// constant, the real exponent of an rpow), its index (the variable of a var, the integer exponent
+/// of a pow) and the operands `a` and `b` (empty where the operation has none).
 ExprView Expr::view() const {
     const Node &n = *node_;
     return {n.op, n.value, n.index, n.a, n.b};

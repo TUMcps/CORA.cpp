@@ -42,15 +42,21 @@
 
 namespace cora {
 
+/// The policy network of an agent: its parameters, its target, its optimizer and its training step.
 class Actor {
   public:
+    /// The actor of a network, with options and the tensor options of the device.
     Actor(const NeuralNetwork &nn, const ActorOptions &options,
           const torch::TensorOptions &tensor_options);
     /// The actions (B, m) of the network, or of its target, at the observations (B, n); no graph.
     torch::Tensor act(const torch::Tensor &observation) const;
+
+    /// The action of the target network for an observation.
     torch::Tensor act_target(const torch::Tensor &observation) const;
     /// The network on the parameters now (differentiable in them), and on the target's.
     NeuralNetwork network() const { return module_->network(); }
+
+    /// The target network.
     NeuralNetwork target_network() const { return target_->network(); }
     /// Whether the last layer has an activation (CORA then clamps the actions to [-1, 1]).
     bool bounded() const;
@@ -60,14 +66,24 @@ class Actor {
     RlLoss train(const Critic &critic, const torch::Tensor &state, const Noise &noise);
     /// The target follows the network: tau network + (1 - tau) target.
     void update_target(double tau);
+
+    /// The module of the actor.
     NeuralNetworkModule &module() { return module_; }
+
+    /// The module of the actor, read only.
     const NeuralNetworkModule &module() const { return module_; }
     /// The target network's module (soft updates follow the network).
     NeuralNetworkModule &target() { return target_; }
+
+    /// The module of the target network.
     const NeuralNetworkModule &target() const { return target_; }
+
+    /// The options of the actor.
     const ActorOptions &options() const { return options_; }
     /// A factor on the weights eta of the sizes of the sets (a ramp over the training; 1: none).
     void set_weight_scale(double scale) { weight_scale_ = scale; }
+
+    /// The optimizer of the actor.
     torch::optim::Optimizer &optimizer() { return *optimizer_; }
 
   private:

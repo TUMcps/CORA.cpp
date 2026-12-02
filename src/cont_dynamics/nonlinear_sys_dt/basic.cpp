@@ -31,6 +31,7 @@ Tensor NonlinearSysDT::next_state(const Tensor &x, const std::optional<Tensor> &
 // Last update:   ---
 // Reviewed:      ---
 
+/// g at x and u (CORA's out_mFile).
 Tensor NonlinearSysDT::output(const Tensor &x, const std::optional<Tensor> &u) const {
     return output_.dynamics(x, u);
 }

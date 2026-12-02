@@ -1,7 +1,10 @@
 // color - CORA's colors, as MATLAB CORA's CORAcolor
 //
 // Syntax:
-//           Color c = cora_color("CORA:reachSet", num_colors, cidx);
+//           Color c = cora_color(identifier);
+//           Color c = cora_color(identifier, num_colors);
+//           Color c = cora_color(identifier, num_colors, cidx);
+//           Color c = cora_color(identifier, num_colors, cidx, alpha);
 //
 // Inputs:
 //           identifier - "CORA:<name>[:light|:dark]"
@@ -15,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller

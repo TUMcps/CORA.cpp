@@ -184,16 +184,15 @@ py::dict history_dict(const TrainHistory &h) {
 // ===========================================  MAIN  =========================================== //
 
 void bind_train(py::module_ &m) {
-    py::class_<OptimizerOptions>(m, "OptimizerOptions",
-                                 "CORA's nnSGDOptimizer / nnAdamOptimizer, on torch's SGD and Adam")
+    py::class_<OptimizerOptions>(m, "OptimizerOptions", docs::OptimizerOptions)
         .def_static("adam", &OptimizerOptions::adam, py::arg("lr") = 1e-3, py::arg("beta1") = 0.9,
                     py::arg("beta2") = 0.999,
                     py::arg("epsilon") = 1e-8, // NOLINT(tolerance): Adam's hyperparameter
                     py::arg("lambda_") = 0.0, py::arg("amsgrad") = false,
-                    "nnAdamOptimizer; lambda_ is the L2 weight decay")
+                    docs::OptimizerOptions_adam)
         .def_static("sgd", &OptimizerOptions::sgd, py::arg("lr") = 1e-3, py::arg("momentum") = 0.9,
-                    py::arg("lambda_") = 0.0, "nnSGDOptimizer; lambda_ is the L2 weight decay")
-        .def_readwrite("lr", &OptimizerOptions::lr, "The learning rate")
+                    py::arg("lambda_") = 0.0, docs::OptimizerOptions_sgd)
+        .def_readwrite("lr", &OptimizerOptions::lr, docs::OptimizerOptions_lr)
         .def("__repr__", &OptimizerOptions::print);
     // the network's method, next to evaluate
     py::object cls = m.attr("NeuralNetwork");
@@ -256,8 +255,7 @@ void bind_train(py::module_ &m) {
         "ramp_up, val_freq, print_freq, early_stop, seed, device)");
 #ifdef CORACPP_TORCH // NOLINT(backend): the losses exist only with libtorch
     // the losses, for the user's own loop
-    py::class_<Loss, std::shared_ptr<Loss>>(
-        m, "Loss", "A training method as a loss of (network, x, t): total, center, vol")
+    py::class_<Loss, std::shared_ptr<Loss>>(m, "Loss", docs::Loss)
         .def(
             "__call__",
             [](Loss &loss, const NeuralNetwork &net, const py::object &x, const py::object &t) {
@@ -274,19 +272,15 @@ void bind_train(py::module_ &m) {
                 // the loss at points, without the sets
                 return values(loss.at_points(net, point_of(x, "x"), point_of(t, "t")));
             },
-            py::arg("network"), py::arg("x"), py::arg("t"), "The objective at points (validation)")
-        .def("set_progress", &Loss::set_progress, py::arg("scale"),
-             "The progress of the noise's ramp-up in [0, 1]");
+            py::arg("network"), py::arg("x"), py::arg("t"), docs::Loss_at_points)
+        .def("set_progress", &Loss::set_progress, py::arg("scale"), docs::Loss_set_progress);
     m.def(
         "make_loss",
         [](const std::string &method, const py::kwargs &kwargs) {
             const TrainKeywords k = train_keywords(method, kwargs, false);
             return std::shared_ptr<Loss>(make_loss(k.method));
         },
-        py::arg("method") = "point",
-        "The loss of a training method ('point', 'set', 'madry', 'gowal', 'trades', 'sabr') with "
-        "its "
-        "options as keywords (see NeuralNetwork.train)");
+        py::arg("method") = "point", docs::make_loss);
     // CORA's backward passes as custom autograd functions
     m.def(
         "evaluate_zonotope_batch_custom",
@@ -305,9 +299,7 @@ void bind_train(py::module_ &m) {
         py::arg("network"), py::arg("c"), py::arg("G"),
         py::arg("num_approx_err") = std::numeric_limits<double>::infinity(),
         py::arg("poly_method") = "bounds", py::arg("approx_error_order") = "sequential",
-        py::arg("exact") = true,
-        "network.evaluate_zonotope_batch with the backward pass of CORA's backpropZonotopeBatch "
-        "(custom autograd function; the weights' gradients too)");
+        py::arg("exact") = true, docs::evaluate_zonotope_batch_custom);
     m.def(
         "evaluate_interval_batch_custom",
         [](const NeuralNetwork &nn, const py::object &l, const py::object &u) {
@@ -316,11 +308,7 @@ void bind_train(py::module_ &m) {
                 evaluate_interval_batch_custom(nn, point_of(l, "l"), point_of(u, "u"));
             return py::make_tuple(values(lo), values(hi));
         },
-        py::arg("network"), py::arg("l"), py::arg("u"),
-        "The output box of the network over the boxes [l, u] (interval arithmetic) with the "
-        "backward "
-        "pass of CORA's backpropIntervalBatch (custom autograd function; the weights' gradients "
-        "too)");
+        py::arg("network"), py::arg("l"), py::arg("u"), docs::evaluate_interval_batch_custom);
 #endif
 }
 

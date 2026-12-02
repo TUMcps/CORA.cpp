@@ -33,6 +33,7 @@ struct TikzOptions {
     /// Whether to remove vertices that lie within `thin_tolerance` of the line through their
     /// neighbors, as matlab2tikz's cleanfigure does; the tolerance is a fraction of the axis range.
     bool thin = true;
+    /// The tolerance below which points of a path are thinned out.
     double thin_tolerance = numerics::kThinTolerance;
 
     /// Whether the coordinates of every layer go to a table next to the .tikz file,

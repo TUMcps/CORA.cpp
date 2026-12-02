@@ -51,14 +51,24 @@ namespace cora {
 
 /// The scalars of a loss with their graph: the total, the loss of the center, the size term.
 struct RlLoss {
-    torch::Tensor total, center, vol;
+    /// The total loss.
+    torch::Tensor total;
+    /// The loss of the center.
+    torch::Tensor center;
+    /// The loss of the volume.
+    torch::Tensor vol;
 };
 
 /// The output set of a network over a batch of zonotopes (B, n), (B, q, n): center (B, m) and
 /// generators (B, q + errors, m).
 struct SetValue {
-    torch::Tensor c, G;
+    /// The center of the set of the value.
+    torch::Tensor c;
+    /// The generators of the set of the value.
+    torch::Tensor G;
 };
+
+/// The value of a network on a set of the center c and the generators G.
 SetValue evaluate_set(const NeuralNetwork &net, const torch::Tensor &c, const torch::Tensor &G,
                       const SetPropagation &propagation);
 

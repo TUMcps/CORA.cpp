@@ -19,6 +19,7 @@ namespace cora {
 // Last update:   01-December-2026
 // Reviewed:      ---
 
+/// Empties the buffer (CORA's resetBuffer).
 void ReplayBuffer::reset() {
     size_ = position_ = 0;
     visual_episode_.clear();

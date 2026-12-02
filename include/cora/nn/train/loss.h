@@ -54,11 +54,18 @@ namespace cora {
 
 /// The scalars of a batch's loss, with their autograd graph (center and vol for the records).
 struct LossValue {
-    Tensor total, center, vol;
+    /// The total loss.
+    Tensor total;
+    /// The loss of the center.
+    Tensor center;
+    /// The loss of the volume.
+    Tensor vol;
 };
 
+/// A training method as a composable loss over a batch.
 class Loss {
   public:
+    /// Deletes a loss through a pointer to the base.
     virtual ~Loss() = default;
     /// The loss of the batch (x, t) of the network.
     virtual LossValue operator()(const NeuralNetwork &net, const Tensor &x, const Tensor &t) = 0;

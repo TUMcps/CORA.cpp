@@ -46,8 +46,10 @@ namespace cora {
 class Fullspace;
 class Rng;
 
+/// The empty set of n dimensions.
 class EmptySet : public detail::DimensionSet {
   public:
+    /// The class id of EmptySet.
     static constexpr ClassId kClassId = ClassId::empty_set;
 
 
@@ -69,11 +71,17 @@ class EmptySet : public detail::DimensionSet {
     /// Whether the set contains S: true exactly if S is empty, up to tol as CORA passes it on.
     /// Points p (..., N, n) are contained if there are none (N = 0).
     bool contains(const ContSet &S, Tol tol = std::nullopt) const;
+
+    /// Whether the empty set contains the set S: only the empty set is contained.
     bool contains(const ContSet &S, const std::string &method, Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "contains");
         return contains(S, tol);
     }
+
+    /// Whether the empty set contains each point p: never.
     bool contains(const Tensor &p, Tol tol = std::nullopt) const;
+
+    /// Whether the empty set contains each point p, by the method: never.
     bool contains(const Tensor &p, const std::string &method, Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "contains");
         return contains(p, tol);
@@ -97,6 +105,8 @@ class EmptySet : public detail::DimensionSet {
 
     /// Whether S meets the set (CORA's isIntersecting_): never.
     bool is_intersecting(const ContSet &S, Tol tol = std::nullopt) const;
+
+    /// Whether the empty set intersects the set S, by the method: never.
     bool is_intersecting(const ContSet &S, const std::string &method,
                          Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "is_intersecting");
@@ -114,11 +124,17 @@ class EmptySet : public detail::DimensionSet {
     /// M * E for a matrix M (..., k, n), a number or an interval matrix: the empty set of k
     /// dimensions (CORA's mtimes).
     EmptySet linear_map(const Tensor &M) const;
+
+    /// The image under an interval matrix: the empty set.
     EmptySet linear_map(const Interval &M) const;
+
+    /// The image under a number: the empty set.
     EmptySet linear_map(double s) const;
 
     /// The Minkowski sum with a set, or a translation by a point v (..., n): the empty set.
     EmptySet plus(const ContSet &S) const;
+
+    /// The empty set shifted by a point: the empty set.
     EmptySet plus(const Tensor &v) const;
 
     /// The empty set in N dimensions (CORA's projectHighDim_), with the checks of lift.
@@ -150,9 +166,10 @@ class EmptySet : public detail::DimensionSet {
     Tensor norm_impl(Tensor::Norm type, const std::string &method) const override;
 };
 
+
+// Operators ---------------------------------------------------------------------------------------
+
 // Operators, as CORA writes them: a matrix or a number times the empty set.
-EmptySet operator*(const Tensor &M, const EmptySet &E);
-EmptySet operator*(const Interval &M, const EmptySet &E);
 EmptySet operator*(double s, const EmptySet &E);
 
 } // namespace cora

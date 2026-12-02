@@ -32,6 +32,7 @@ Interval operator+(const Interval &I, const Tensor &v) { return I.with(I.inf_ + 
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The sum of a box and a number.
 Interval operator+(const Interval &I, double s) { return I.with(I.inf_ + s, I.sup_ + s); }
 
 
@@ -41,6 +42,7 @@ Interval operator+(const Interval &I, double s) { return I.with(I.inf_ + s, I.su
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The box scaled by the number s.
 Interval operator*(double s, const Interval &I) {
     return s >= 0 ? I.with(I.inf_ * s, I.sup_ * s) : I.with(I.sup_ * s, I.inf_ * s);
 }
@@ -62,6 +64,7 @@ Interval operator+(const Interval &I, const Interval &I2) { return I.plus(I2); }
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The sum of a point and a box.
 Interval operator+(const Tensor &v, const Interval &I) { return I + v; }
 
 
@@ -71,6 +74,7 @@ Interval operator+(const Tensor &v, const Interval &I) { return I + v; }
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The sum of a number and a box.
 Interval operator+(double s, const Interval &I) { return I + s; }
 
 
@@ -80,6 +84,7 @@ Interval operator+(double s, const Interval &I) { return I + s; }
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The difference of two boxes.
 Interval operator-(const Interval &I, const Interval &I2) { return I.minus(I2); }
 
 
@@ -89,6 +94,7 @@ Interval operator-(const Interval &I, const Interval &I2) { return I.minus(I2); 
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The difference of a box and a point.
 Interval operator-(const Interval &I, const Tensor &v) { return I.minus(v); }
 
 
@@ -98,6 +104,7 @@ Interval operator-(const Interval &I, const Tensor &v) { return I.minus(v); }
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The difference of a box and a number.
 Interval operator-(const Interval &I, double s) { return I + -s; }
 
 
@@ -107,6 +114,7 @@ Interval operator-(const Interval &I, double s) { return I + -s; }
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The difference of a number and a box.
 Interval operator-(double s, const Interval &I) { return I.uminus() + s; }
 
 
@@ -116,6 +124,7 @@ Interval operator-(double s, const Interval &I) { return I.uminus() + s; }
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The difference of a point and a box.
 Interval operator-(const Tensor &v, const Interval &I) { return Interval::minus(v, I); }
 
 
@@ -125,6 +134,7 @@ Interval operator-(const Tensor &v, const Interval &I) { return Interval::minus(
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The box divided by a number.
 Interval operator/(const Interval &I, double d) { return I.divide(d); }
 
 
@@ -134,6 +144,7 @@ Interval operator/(const Interval &I, double d) { return I.divide(d); }
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// Whether the box I lies in the box I2.
 bool operator<=(const Interval &I, const Interval &I2) { return I.less_equal(I2); }
 
 
@@ -143,6 +154,7 @@ bool operator<=(const Interval &I, const Interval &I2) { return I.less_equal(I2)
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// Whether the box I lies in the interior of the box I2.
 bool operator<(const Interval &I, const Interval &I2) { return I.less(I2); }
 
 
@@ -152,6 +164,7 @@ bool operator<(const Interval &I, const Interval &I2) { return I.less(I2); }
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The box scaled by the number s, from the right.
 Interval operator*(const Interval &I, double s) { return s * I; }
 
 
@@ -161,6 +174,7 @@ Interval operator*(const Interval &I, double s) { return s * I; }
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The negated box.
 Interval operator-(const Interval &I) { return I.uminus(); }
 
 
@@ -170,6 +184,7 @@ Interval operator-(const Interval &I) { return I.uminus(); }
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The box itself.
 Interval operator+(const Interval &I) { return I.uplus(); }
 
 
@@ -179,6 +194,7 @@ Interval operator+(const Interval &I) { return I.uplus(); }
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The product of a matrix and a box.
 Interval operator*(const Tensor &M, const Interval &I) { return I.linear_map(M); }
 
 
@@ -188,6 +204,7 @@ Interval operator*(const Tensor &M, const Interval &I) { return I.linear_map(M);
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The product of a box and a matrix.
 Interval operator*(const Interval &I, const Tensor &M) { return I.matmul(M); }
 
 
@@ -197,6 +214,7 @@ Interval operator*(const Interval &I, const Tensor &M) { return I.matmul(M); }
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The product of two boxes.
 Interval operator*(const Interval &I, const Interval &I2) { return I.matmul(I2); }
 
 } // namespace cora

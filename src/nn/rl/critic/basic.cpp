@@ -19,6 +19,7 @@ namespace cora {
 // Last update:   ---
 // Reviewed:      ---
 
+/// Moves the target network towards the critic by the factor tau.
 void Critic::update_target(double tau) { soft_update(target_, module_, tau); }
 
 } // namespace cora

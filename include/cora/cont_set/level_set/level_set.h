@@ -46,8 +46,16 @@
 namespace cora {
 
 /// The comparison of a constraint with 0: CORA's '<=', '<' and '=='.
-enum class CompOp { le, lt, eq };
+enum class CompOp {
+    /// The comparison f(x) <= 0.
+    le,
+    /// The comparison f(x) < 0.
+    lt,
+    /// The comparison f(x) = 0.
+    eq,
+};
 
+/// The level set {x | f_i(x) ~_i 0} of symbolic functions and their comparisons.
 class LevelSet : public detail::DimensionSet {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -57,6 +65,7 @@ class LevelSet : public detail::DimensionSet {
     std::vector<std::vector<Expr>> grad_; ///< grad_[i][j] = d f_i / d x_j
 
   public:
+    /// The class id of LevelSet.
     static constexpr ClassId kClassId = ClassId::level_set;
 
 
@@ -71,13 +80,20 @@ class LevelSet : public detail::DimensionSet {
     /// The empty set (the constraint 1 <= 0) and the whole space (0 x - 1 <= 0) of n dimensions,
     /// as CORA's levelSet.empty and levelSet.Inf.
     static LevelSet empty(int64_t n);
+
+    /// The level set of all of R^n.
     static LevelSet inf(int64_t n);
 
 
     // Basic ---------------------------------------------------------------------------------------
 
+    /// The symbolic functions f_i of the level set.
     const std::vector<Expr> &equations() const noexcept { return eq_; }
+
+    /// The comparison of each equation.
     const std::vector<CompOp> &comp_ops() const noexcept { return ops_; }
+
+    /// The number of equations.
     int64_t num_equations() const noexcept { return int64_t(eq_.size()); }
 
 
@@ -89,6 +105,8 @@ class LevelSet : public detail::DimensionSet {
     /// Whether all points (..., n) satisfy every constraint: f_i < tol for '<' and '<=' (up to
     /// within_tol), |f_i| <= tol for '=='. tol default: the repository tolerance.
     bool contains(const Tensor &points, Tol tol = std::nullopt) const;
+
+    /// Whether the level set contains the points, by the method.
     bool contains(const Tensor &points, const std::string &method, Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "contains");
         return contains(points, tol);
@@ -97,6 +115,8 @@ class LevelSet : public detail::DimensionSet {
     /// Whether the box I is in the set by the interval evaluation of f over it: the upper bound
     /// of f_i below 0, for '==' both bounds within tol of 0. True is certain, false says nothing.
     bool contains(const Interval &I, Tol tol = std::nullopt) const;
+
+    /// Whether the level set contains the box I, by the method.
     bool contains(const Interval &I, const std::string &method, Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "contains");
         return contains(I, tol);
@@ -119,6 +139,8 @@ class LevelSet : public detail::DimensionSet {
     /// Whether the set may meet S (CORA's isIntersecting_ with type "approx"): the interval
     /// evaluation of f over the box of S. False is certain, true says nothing.
     bool is_intersecting(const ContSet &S, Tol tol = std::nullopt) const;
+
+    /// Whether the level set intersects the set S, by the method.
     bool is_intersecting(const ContSet &S, const std::string &method,
                          Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "is_intersecting");

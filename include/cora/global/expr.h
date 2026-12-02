@@ -39,20 +39,36 @@ namespace cora {
 
 /// The interval [lo, hi] of every element of two tensors of one shape.
 struct Range {
-    Tensor lo, hi;
+    /// The lower bound of the range.
+    Tensor lo;
+    /// The upper bound of the range.
+    Tensor hi;
 
+    /// An empty range.
     Range() = default;
+
+    /// The range from the lower bound lo to the upper bound hi.
     Range(Tensor lo, Tensor hi) : lo(std::move(lo)), hi(std::move(hi)) {}
     /// The point range [p, p].
     explicit Range(const Tensor &p) : lo(p), hi(p) {}
 
+    /// The midpoint of the range.
     Tensor mid() const { return (lo + hi) * 0.5; }
+
+    /// The radius of the range.
     Tensor rad() const { return (hi - lo) * 0.5; }
 };
 
+/// The sum of two ranges.
 Range operator+(const Range &a, const Range &b);
+
+/// The difference of two ranges.
 Range operator-(const Range &a, const Range &b);
+
+/// The product of two ranges.
 Range operator*(const Range &a, const Range &b);
+
+/// The range scaled by a number.
 Range operator*(const Range &a, double s);
 
 /// The square of a range: one that contains 0 squares to [0, ...], not to [-..., ...].
@@ -63,35 +79,57 @@ Range square(const Range &a);
 
 /// The operation of a node of the tree (see Expr::view).
 enum class ExprOp {
+    /// A constant.
     constant,
+    /// A variable.
     var,
+    /// A sum.
     add,
+    /// A difference.
     sub,
+    /// A product.
     mul,
+    /// A quotient.
     div,
+    /// A negation.
     neg,
+    /// A power with a constant exponent.
     pow,
+    /// A power with a constant base.
     rpow,
+    /// The sine.
     sin,
+    /// The cosine.
     cos,
+    /// The tangent.
     tan,
+    /// The exponential.
     exp,
+    /// The natural logarithm.
     log,
     // the inverse functions
     asin,
+    /// The arccosine.
     acos,
+    /// The arctangent.
     atan,
     // the hyperbolic functions and their inverses
     sinh,
+    /// The hyperbolic cosine.
     cosh,
+    /// The hyperbolic tangent.
     tanh,
+    /// The inverse hyperbolic sine.
     asinh,
+    /// The inverse hyperbolic cosine.
     acosh,
+    /// The inverse hyperbolic tangent.
     atanh
 };
 
 struct ExprView;
 
+/// A symbolic expression of the state and the input, for the dynamics of a nonlinear system.
 class Expr {
   public:
     /// A constant.
@@ -159,12 +197,21 @@ class Expr {
     friend struct ExprMaker; // builds the nodes (expr.cpp)
 };
 
+
+// Views of an expression --------------------------------------------------------------------------
+
 /// One level of an expression tree.
 struct ExprView {
+    /// The operation of the node.
     ExprOp op;
+    /// The value of a constant.
     double value;
+    /// The index of a variable.
     int index;
-    Expr a, b;
+    /// The first operand.
+    Expr a;
+    /// The second operand.
+    Expr b;
 };
 /// The rows of X (n, N) as n tensors (N, 1), one per variable, as eval_tensor takes them.
 std::vector<Tensor> variable_columns(const Tensor &X);
@@ -172,13 +219,26 @@ std::vector<Tensor> variable_columns(const Tensor &X);
 /// The sum, the product and the quotient of two expressions, with constants folded; the operators
 /// call them.
 Expr plus(const Expr &a, const Expr &b);
+
+/// The elementwise product of two expressions.
 Expr times(const Expr &a, const Expr &b);
+
+/// The elementwise quotient of two expressions.
 Expr rdivide(const Expr &a, const Expr &b);
 
+/// The sum of two expressions.
 Expr operator+(const Expr &a, const Expr &b);
+
+/// The difference of two expressions.
 Expr operator-(const Expr &a, const Expr &b);
+
+/// The product of two expressions.
 Expr operator*(const Expr &a, const Expr &b);
+
+/// The quotient of two expressions.
 Expr operator/(const Expr &a, const Expr &b);
+
+/// The negated expression.
 Expr operator-(const Expr &a);
 
 /// a^n for an integer n.
@@ -187,19 +247,47 @@ Expr pow(const Expr &a, int n);
 Expr pow(const Expr &a, double p);
 /// The square root, a^(1/2).
 Expr sqrt(const Expr &a);
+
+/// The sine of an expression.
 Expr sin(const Expr &a);
+
+/// The cosine of an expression.
 Expr cos(const Expr &a);
+
+/// The tangent of an expression.
 Expr tan(const Expr &a);
+
+/// The exponential of an expression.
 Expr exp(const Expr &a);
+
+/// The natural logarithm of an expression.
 Expr log(const Expr &a);
+
+/// The arcsine of an expression.
 Expr asin(const Expr &a);
+
+/// The arccosine of an expression.
 Expr acos(const Expr &a);
+
+/// The arctangent of an expression.
 Expr atan(const Expr &a);
+
+/// The hyperbolic sine of an expression.
 Expr sinh(const Expr &a);
+
+/// The hyperbolic cosine of an expression.
 Expr cosh(const Expr &a);
+
+/// The hyperbolic tangent of an expression.
 Expr tanh(const Expr &a);
+
+/// The inverse hyperbolic sine of an expression.
 Expr asinh(const Expr &a);
+
+/// The inverse hyperbolic cosine of an expression.
 Expr acosh(const Expr &a);
+
+/// The inverse hyperbolic tangent of an expression.
 Expr atanh(const Expr &a);
 
 } // namespace cora

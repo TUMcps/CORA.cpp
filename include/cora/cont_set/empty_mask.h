@@ -29,6 +29,7 @@
 
 namespace cora {
 
+/// Which members of a batch of sets are the empty set.
 class EmptyMask {
   public:
     /// No member is empty.
@@ -46,6 +47,8 @@ class EmptyMask {
 
     /// Whether some member, or every member, is empty (a batch without members has none).
     bool any() const noexcept { return state_ != State::none; }
+
+    /// Whether every member is empty.
     bool all() const noexcept { return state_ == State::all; }
 
     /// The flags of the members of `batch`, row major: the mask broadcast to it.
@@ -54,6 +57,8 @@ class EmptyMask {
     /// The mask of a result that is empty where either operand is (a sum, a product), or where
     /// both are (a hull, a union).
     EmptyMask either(const EmptyMask &other) const;
+
+    /// The members that are empty in both masks.
     EmptyMask both(const EmptyMask &other) const;
 
     /// The masks of sets of one batch shape `batch`, stacked along a new first batch axis.
@@ -64,7 +69,11 @@ class EmptyMask {
     }
 
   private:
-    enum class State : uint8_t { none, all, mixed };
+    enum class State : uint8_t {
+        none,
+        all,
+        mixed,
+    };
     State state_ = State::none;
     Shape shape_;                // the batch shape of the flags (mixed only)
     std::vector<uint8_t> flags_; // one per member (mixed only)

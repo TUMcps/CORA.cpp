@@ -20,6 +20,7 @@ namespace cora {
 // Last update:   09-November-2026
 // Reviewed:      ---
 
+/// The dense A (formed on first use for a sparse system).
 const Tensor &LinearSys::A() const {
     if (!A_sparse_) return A_;
     // the first caller forms the dense matrix; the others wait for it

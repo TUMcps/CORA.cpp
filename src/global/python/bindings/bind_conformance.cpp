@@ -20,26 +20,25 @@
 
 /// Trajectories, the discrete-time linear system, and conformance and identification.
 void bind_conformance(py::module_ &m) {
-    py::class_<DataPoints>(m, "DataPoints", "Data points of trajectories, one per row.")
+    py::class_<DataPoints>(m, "DataPoints", docs::DataPoints)
         .def_property_readonly(
-            "x", [](const DataPoints &P) { return values(P.x); }, "the states (N, n)")
+            "x", [](const DataPoints &P) { return values(P.x); }, docs::DataPoints_x)
         .def_property_readonly(
-            "x_next", [](const DataPoints &P) { return values(P.x_next); }, "the successors (N, n)")
+            "x_next", [](const DataPoints &P) { return values(P.x_next); }, docs::DataPoints_x_next)
         // the derivatives and the inputs are absent unless asked
         .def_property_readonly(
             "dx",
             [](const DataPoints &P) {
                 return optional_values(P.dx.defined() ? std::optional<Tensor>(P.dx) : std::nullopt);
             },
-            "the derivatives (N, n), or None")
+            docs::DataPoints_dx)
         .def_property_readonly(
             "u",
             [](const DataPoints &P) {
                 return optional_values(P.u.defined() ? std::optional<Tensor>(P.u) : std::nullopt);
             },
             "the inputs (N, m), or None");
-    py::class_<Trajectory>(m, "Trajectory",
-                           "Trajectories that share the time points (CORA's trajectory, batched).")
+    py::class_<Trajectory>(m, "Trajectory", docs::Trajectory)
         .def(py::init([](const py::object &u, const py::object &x, const py::object &y,
                          std::vector<double> t, std::optional<double> time_step, std::string name) {
                  // the arrays as they come: torch keeps its device and its gradients
@@ -49,40 +48,36 @@ void bind_conformance(py::module_ &m) {
              }),
              py::arg("u") = py::none(), py::arg("x") = py::none(), py::arg("y") = py::none(),
              py::arg("t") = std::vector<double>(), py::arg("time_step") = py::none(),
-             py::arg("name") = "",
-             "u (M, K_u, m), x (M, S, K, n), y (M, S, K, p); lower ranks mean one trajectory "
-             "(and one realization); t (K) or time_step gives the times")
+             py::arg("name") = "", docs::Trajectory_Trajectory)
         // the arrays of the trajectories, as given
         .def_property_readonly(
-            "u", [](const Trajectory &T) { return optional_values(T.u()); }, "the inputs, or None")
+            "u", [](const Trajectory &T) { return optional_values(T.u()); }, docs::Trajectory_u)
         .def_property_readonly(
-            "x", [](const Trajectory &T) { return optional_values(T.x()); }, "the states, or None")
+            "x", [](const Trajectory &T) { return optional_values(T.x()); }, docs::Trajectory_x)
         .def_property_readonly(
-            "y", [](const Trajectory &T) { return optional_values(T.y()); }, "the outputs, or None")
-        .def_property_readonly("t", &Trajectory::t, "the time points")
-        .def_property_readonly("time_step", &Trajectory::time_step, "the mean time step")
-        .def_property_readonly("name", &Trajectory::name, "the name")
+            "y", [](const Trajectory &T) { return optional_values(T.y()); }, docs::Trajectory_y)
+        .def_property_readonly("t", &Trajectory::t, docs::Trajectory_t)
+        .def_property_readonly("time_step", &Trajectory::time_step, docs::Trajectory_time_step)
+        .def_property_readonly("name", &Trajectory::name, docs::Trajectory_name)
         // the counts
         .def_property_readonly("num_trajectories", &Trajectory::num_trajectories,
-                               "the number M of trajectories")
+                               docs::Trajectory_num_trajectories)
         .def_property_readonly("num_samples", &Trajectory::num_samples,
-                               "the realizations S of each trajectory")
-        .def_property_readonly("num_steps", &Trajectory::num_steps, "the time points K")
+                               docs::Trajectory_num_samples)
+        .def_property_readonly("num_steps", &Trajectory::num_steps, docs::Trajectory_num_steps)
         .def_property_readonly("constant_time_step", &Trajectory::constant_time_step,
-                               "whether every step equals time_step")
+                               docs::Trajectory_constant_time_step)
         // the operations of the trajectories
         .def(
             "initial_state", [](const Trajectory &T) { return values(T.initial_state()); },
-            "The initial states (M, n)")
+            docs::Trajectory_initial_state)
         // the points of every time point, and the locations of a hybrid run
         .def(
             "points_at",
             [](const Trajectory &T, int64_t k, bool outputs) {
                 return values(T.points_at(k, outputs));
             },
-            py::arg("k"), py::arg("outputs") = false,
-            "The states (the outputs) of the first realization at time point k, one row per "
-            "trajectory (M, n)")
+            py::arg("k"), py::arg("outputs") = false, docs::Trajectory_points_at)
         .def(
             "points",
             [](const Trajectory &T, bool outputs) {
@@ -90,17 +85,17 @@ void bind_conformance(py::module_ &m) {
                 for (const Tensor &x : T.points(outputs)) out.append(values(x));
                 return out;
             },
-            py::arg("outputs") = false, "points_at(0), ..., points_at(K - 1) as a list")
+            py::arg("outputs") = false, docs::Trajectory_points)
         // the locations of a hybrid run, and building trajectories from points
         .def_property_readonly(
             "locations", [](const Trajectory &T) { return optional_values(T.locations()); },
-            "The locations of the points (M, K) of a hybrid run, -1 after it stops; or None")
+            docs::Trajectory_locations)
         .def(
             "with_locations",
             [](const Trajectory &T, const py::object &locations) {
                 return T.with_locations(tensor_of(locations, "locations"));
             },
-            py::arg("locations"), "The same runs with the locations of their points")
+            py::arg("locations"), docs::Trajectory_with_locations)
         .def_static(
             "from_points",
             [](const std::vector<py::object> &x, std::vector<double> t,
@@ -112,43 +107,38 @@ void bind_conformance(py::module_ &m) {
                 return Trajectory::from_points(xs, std::move(t), time_step, ys);
             },
             py::arg("x"), py::arg("t") = std::vector<double>(), py::arg("time_step") = py::none(),
-            py::arg("y") = std::vector<py::object>(),
-            "Trajectories from the points of each time point (leading dimensions are flattened)")
-        .def_static("concat", &Trajectory::concat, py::arg("parts"),
-                    "All trajectories as one object, the shorter ones padded with NaN")
+            py::arg("y") = std::vector<py::object>(), docs::Trajectory_from_points)
+        .def_static("concat", &Trajectory::concat, py::arg("parts"), docs::Trajectory_concat)
         .def("uniform_time_step", &Trajectory::uniform_time_step, py::arg("time_step") = py::none(),
-             "The trajectories resampled at the multiples of time_step by linear interpolation")
+             docs::Trajectory_uniform_time_step)
         .def("data_points", &Trajectory::data_points, py::arg("derivatives") = true,
-             "The pairs of successive states with their inputs (and derivatives)");
+             docs::Trajectory_data_points);
     // the conformant sets and the cost with its gradient
-    py::class_<ConformResult>(m, "ConformResult", "What conform returns.")
-        .def_readonly("sets", &ConformResult::sets, "the conformant sets (a ReachProblem)")
+    py::class_<ConformResult>(m, "ConformResult", docs::ConformResult)
+        .def_readonly("sets", &ConformResult::sets, docs::ConformResult_sets)
         .def_property_readonly(
-            "cost", [](const ConformResult &r) { return values(r.cost); },
-            "the optimal cost; on torch with the gradient of the optimal value")
+            "cost", [](const ConformResult &r) { return values(r.cost); }, docs::ConformResult_cost)
         .def_property_readonly(
             "scaling", [](const ConformResult &r) { return values(r.scaling); },
-            "the scaling factors of the generators")
+            docs::ConformResult_scaling)
         .def_property_readonly(
             "deviations", [](const ConformResult &r) { return values(r.deviations); },
-            "y - y_nom (M, S, K, p) of the new centers")
-        .def_readonly("feasible", &ConformResult::feasible, "whether conformant sets exist")
-        .def_readonly("outliers", &ConformResult::outliers,
-                      "the test cases left outside the sets (num_outliers > 0)");
+            docs::ConformResult_deviations)
+        .def_readonly("feasible", &ConformResult::feasible, docs::ConformResult_feasible)
+        .def_readonly("outliers", &ConformResult::outliers, docs::ConformResult_outliers);
     // the result of the check
-    py::class_<ConformCheck>(m, "ConformCheck", "What isconform returns.")
+    py::class_<ConformCheck>(m, "ConformCheck", docs::ConformCheck)
         // conformance synthesis and checking
-        .def_readonly("conform", &ConformCheck::conform, "whether every measurement is inside")
+        .def_readonly("conform", &ConformCheck::conform, docs::ConformCheck_conform)
         .def_property_readonly(
             "deviations", [](const ConformCheck &c) { return values(c.deviations); },
-            "y - y_nom (M, S, K, p)")
+            docs::ConformCheck_deviations)
         .def_property_readonly(
             "inside", [](const ConformCheck &c) { return values(c.inside); },
-            "1 where a measurement is inside (M, S, K)")
+            docs::ConformCheck_inside)
         .def("__bool__", [](const ConformCheck &c) { return c.conform; }, "conform");
     // the system and its operations
-    py::class_<LinearSysDT>(m, "LinearSysDT",
-                            "The system x(k+1) = A x + B u + c + E w, y = C x + D u + k + F v.")
+    py::class_<LinearSysDT>(m, "LinearSysDT", docs::LinearSysDT)
         .def(py::init([](const py::object &A, double time_step, const py::object &B,
                          const py::object &c, const py::object &C, const py::object &D,
                          const py::object &k, const py::object &E, const py::object &F) {
@@ -161,29 +151,29 @@ void bind_conformance(py::module_ &m) {
              py::arg("A"), py::arg("time_step"), py::arg("B") = py::none(),
              py::arg("c") = py::none(), py::arg("C") = py::none(), py::arg("D") = py::none(),
              py::arg("k") = py::none(), py::arg("E") = py::none(), py::arg("F") = py::none(),
-             "A (n, n), the sampling time, and the optional B, c, C, D, k, E, F")
+             docs::LinearSysDT_LinearSysDT_2)
         // the matrices
         .def_property_readonly(
-            "A", [](const LinearSysDT &s) { return values(s.A()); }, "the system matrix")
+            "A", [](const LinearSysDT &s) { return values(s.A()); }, docs::LinearSysDT_A)
         .def_property_readonly(
-            "B", [](const LinearSysDT &s) { return optional_values(s.B()); }, "B, or None")
+            "B", [](const LinearSysDT &s) { return optional_values(s.B()); }, docs::LinearSysDT_B)
         .def_property_readonly(
-            "c", [](const LinearSysDT &s) { return optional_values(s.c()); }, "c, or None")
+            "c", [](const LinearSysDT &s) { return optional_values(s.c()); }, docs::LinearSysDT_c)
         .def_property_readonly(
-            "C", [](const LinearSysDT &s) { return optional_values(s.C()); }, "C, or None")
+            "C", [](const LinearSysDT &s) { return optional_values(s.C()); }, docs::LinearSysDT_C)
         .def_property_readonly(
-            "D", [](const LinearSysDT &s) { return optional_values(s.D()); }, "D, or None")
+            "D", [](const LinearSysDT &s) { return optional_values(s.D()); }, docs::LinearSysDT_D)
         .def_property_readonly(
-            "k", [](const LinearSysDT &s) { return optional_values(s.k()); }, "k, or None")
+            "k", [](const LinearSysDT &s) { return optional_values(s.k()); }, docs::LinearSysDT_k)
         .def_property_readonly(
-            "E", [](const LinearSysDT &s) { return optional_values(s.E()); }, "E, or None")
+            "E", [](const LinearSysDT &s) { return optional_values(s.E()); }, docs::LinearSysDT_E)
         .def_property_readonly(
-            "F", [](const LinearSysDT &s) { return optional_values(s.F()); }, "F, or None")
+            "F", [](const LinearSysDT &s) { return optional_values(s.F()); }, docs::LinearSysDT_F)
         // the sampling time and the dimensions
-        .def_property_readonly("time_step", &LinearSysDT::time_step, "the sampling time")
-        .def_property_readonly("dim", &LinearSysDT::dim, "the number of states n")
-        .def_property_readonly("input_dim", &LinearSysDT::input_dim, "the number of inputs m")
-        .def_property_readonly("output_dim", &LinearSysDT::output_dim, "the number of outputs p")
+        .def_property_readonly("time_step", &LinearSysDT::time_step, docs::LinearSysDT_time_step)
+        .def_property_readonly("dim", &LinearSysDT::dim, docs::LinearSysDT_dim)
+        .def_property_readonly("input_dim", &LinearSysDT::input_dim, docs::LinearSysDT_input_dim)
+        .def_property_readonly("output_dim", &LinearSysDT::output_dim, docs::LinearSysDT_output_dim)
         // runs, sets and the GO model
         .def(
             "simulate",
@@ -193,8 +183,7 @@ void bind_conformance(py::module_ &m) {
                                   optional_array(w, "w"), optional_array(v, "v"));
             },
             py::arg("x0"), py::arg("t_final"), py::arg("u") = py::none(), py::arg("w") = py::none(),
-            py::arg("v") = py::none(),
-            "Runs from the rows of x0 (M, n): a Trajectory with u, x and y")
+            py::arg("v") = py::none(), docs::LinearSysDT_simulate)
         // the reachable sets with the standard algorithm
         .def(
             "reach",
@@ -209,8 +198,7 @@ void bind_conformance(py::module_ &m) {
             },
             py::arg("initial_set"), py::arg("t_final"), py::arg("input_set") = py::none(),
             py::arg("disturbance_set") = py::none(), py::arg("noise_set") = py::none(),
-            py::arg("input") = py::none(), py::arg("zonotope_order") = 50,
-            "The reachable states at the multiples of the sampling time (time_point)")
+            py::arg("input") = py::none(), py::arg("zonotope_order") = 50, docs::LinearSysDT_reach)
         // the outputs of those states
         .def(
             "output_set",
@@ -220,8 +208,7 @@ void bind_conformance(py::module_ &m) {
                     R, reach_problem(std::nullopt, input_set, std::nullopt, noise_set, input, 0.0));
             },
             py::arg("R"), py::arg("input_set") = py::none(), py::arg("noise_set") = py::none(),
-            py::arg("input") = py::none(),
-            "The output sets of the reachable states R (time_point), as reach was asked")
+            py::arg("input") = py::none(), docs::LinearSysDT_output_set)
         // the GO model as a dict
         .def(
             "compute_go",
@@ -240,7 +227,7 @@ void bind_conformance(py::module_ &m) {
                 return out;
             },
             py::arg("steps"), py::arg("x0") = py::none(), py::arg("u") = py::none(),
-            "The GO matrices A, B, C, D and the nominal run x, y as a dict")
+            docs::LinearSysDT_compute_go)
         // identification, a static method
         .def_static(
             "identify",

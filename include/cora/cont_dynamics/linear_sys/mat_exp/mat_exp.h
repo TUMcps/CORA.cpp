@@ -43,17 +43,28 @@ namespace cora::mat_exp {
 /// The result of expm: the enclosure of the series, the powers of A that were multiplied
 /// (powers[k] is of order first_order + k) and the remainder box.
 struct ExpmResult {
+    /// The enclosure of the exponential of an interval matrix.
     Interval enclosure;
+    /// The powers of the matrix.
     std::vector<Interval> powers;
+    /// The first order of the powers that are stored.
     int64_t first_order;
+    /// The remainder of the series.
     Interval remainder;
 };
 
 /// The result of expm_mixed: the sum of the terms to the intermediate order, the rest of the
 /// series, the powers of both parts (orders 1.. and intermediate_order + 1..) and the remainder.
 struct ExpmMixedResult {
-    Interval enclosure, enclosure_rest;
-    std::vector<Interval> powers, powers2;
+    /// The enclosure of the exponential of an interval matrix, independent of time.
+    Interval enclosure;
+    /// The part of the enclosure from the rest of the series.
+    Interval enclosure_rest;
+    /// The powers of the matrix.
+    std::vector<Interval> powers;
+    /// The squared powers of the matrix.
+    std::vector<Interval> powers2;
+    /// The remainder of the series.
     Interval remainder;
 };
 
@@ -68,6 +79,8 @@ Interval exponential_remainder(const Interval &A, int64_t max_order);
 /// The powers [A]^i from order initial_order (default 1, A) to max_order, each the previous
 /// times A from the right as CORA's powers; powers[k] is of order initial_order + k.
 std::vector<Interval> powers(const Interval &A, int64_t max_order);
+
+/// The powers of an interval matrix up to the maximal order, from the initial order.
 std::vector<Interval> powers(const Interval &A, int64_t max_order, int64_t initial_order,
                              const Interval &initial_power);
 
@@ -113,6 +126,8 @@ std::optional<Interval> expm_different_algorithms(const Interval &A, int64_t max
 /// CORA's closed-form bound of the infinity norm of the exponential's remainder at time t
 /// (expmNormInf), and its matrix bound (expmAbsoluteBound) for square A.
 Tensor expm_norm_infinity(const Interval &A, double t);
+
+/// The bound of the absolute value of the matrix exponential of an interval matrix at time t.
 Tensor expm_absolute_bound(const Interval &A, double t);
 
 
@@ -122,10 +137,15 @@ Tensor expm_absolute_bound(const Interval &A, double t);
 /// of the series, the powers of orders 1 to the intermediate order, those of the second part and
 /// the remainder box.
 struct ZonotopeExpmMixedResult {
+    /// The enclosure of the exponential of a matrix zonotope.
     Zonotope enclosure;
+    /// The part of the enclosure from the rest of the series.
     Interval enclosure_rest;
+    /// The powers of the matrix zonotope.
     std::vector<Zonotope> powers;
+    /// The squared powers of the matrix zonotope.
     std::vector<Interval> powers2;
+    /// The remainder of the series.
     Interval remainder;
 };
 
@@ -133,9 +153,13 @@ struct ZonotopeExpmMixedResult {
 /// powers (powers[k] of order k + 1, a generator per power of the parameter) and, with an input,
 /// the zonotope of the input terms.
 struct ExpmOneParamResult {
+    /// The enclosure of the exponential of a matrix zonotope.
     Zonotope enclosure;
+    /// The remainder of the series.
     Interval remainder;
+    /// The powers of the matrix zonotope.
     std::vector<Zonotope> powers;
+    /// The part of the enclosure that holds the constant input.
     std::optional<Zonotope> constant_input;
 };
 
@@ -150,6 +174,8 @@ Zonotope matrix_power(const Zonotope &A, int64_t exponent);
 /// The powers A^i for i = initial_order (the first entry) to max_order, each the previous one
 /// times A from the right; the first is A (initial_order 1) or initial_power. A is square.
 std::vector<Zonotope> powers(const Zonotope &A, int64_t max_order);
+
+/// The powers of a matrix zonotope up to the maximal order, from the initial order.
 std::vector<Zonotope> powers(const Zonotope &A, int64_t max_order, int64_t initial_order,
                              const Zonotope &initial_power);
 
