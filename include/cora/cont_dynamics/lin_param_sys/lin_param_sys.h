@@ -38,7 +38,12 @@ namespace cora {
 
 /// Whether the matrix of a LinParamSys is one of the set for all time (CORA's 'constParam') or
 /// may change at every instant ('varParam').
-enum class ParamType { constant, varying };
+enum class ParamType {
+    /// The parameters are constant over time.
+    constant,
+    /// The parameters vary over time.
+    varying,
+};
 
 /// What one step size makes of the system and its input (CORA keeps these in the system object:
 /// mappingMatrixSet.zono and .int, F, Rinput, Rtrans and inputCorr).
@@ -54,11 +59,15 @@ struct LinParamMappings {
 /// One step of reach (CORA's Rfirst/Rnext): the set over the step, the set at its end if it is
 /// computed, and the mappings of the step size.
 struct LinParamStep {
+    /// The solution over the step.
     Zonotope time_interval;
+    /// The solution at the end of the step, if requested.
     std::optional<Zonotope> time_point;
+    /// The mappings of the system's parameter sets.
     LinParamMappings mappings;
 };
 
+/// The linear system x' = A x + B u + c with A in a matrix set.
 class LinParamSys {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -79,13 +88,22 @@ class LinParamSys {
 
     // Basic ---------------------------------------------------------------------------------------
 
+    /// The matrix set A of the system.
     const Zonotope &A() const noexcept { return A_; }
+
+    /// The input matrix B, if there is one.
     const std::optional<Tensor> &B() const noexcept { return B_; }
+
+    /// The constant offset c.
     const Tensor &c() const noexcept { return c_; }
+
+    /// Whether the parameters are constant or varying.
     ParamType type() const noexcept { return type_; }
 
     /// The number of states n, and of inputs (the columns of B, 0 without B).
     int64_t dim() const { return A_.center().size(-2); }
+
+    /// The number of inputs.
     int64_t input_dim() const { return B_ ? B_->shape()[1] : 0; }
 
 

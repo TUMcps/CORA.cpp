@@ -41,6 +41,7 @@ inline void check_dimension(ClassId id, int64_t n) {
 void check_lift(int64_t n, int64_t N, const std::vector<int64_t> &dims,
                 const char *operation = "lift");
 
+/// The base of the sets that are given by their dimension alone, the empty set and the whole space.
 class DimensionSet : public ContSet {
   protected:
     /// A set of class id in n >= 0 dimensions (Error::wrong_input_in_constructor otherwise).

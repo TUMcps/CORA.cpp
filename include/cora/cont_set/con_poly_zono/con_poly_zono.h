@@ -50,6 +50,8 @@
 
 namespace cora {
 
+/// The constrained polynomial zonotope {c + G x^E + GI y | A x^R = b}: a polynomial zonotope cut by
+/// polynomial equalities.
 class ConPolyZono : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -58,6 +60,7 @@ class ConPolyZono : public ContSet {
     PolyLevelSet cons_; ///< the polynomial constraints on its dependent factors
 
   public:
+    /// The class id of ConPolyZono.
     static constexpr ClassId kClassId = ClassId::con_poly_zono;
 
 
@@ -76,8 +79,14 @@ class ConPolyZono : public ContSet {
     /// constraint), a constrained zonotope (its rows A x = b on the identity monomials) and a box
     /// (through its zonotope, a generator per side), as CORA's conPolyZono(S).
     explicit ConPolyZono(const Zonotope &Z);
+
+    /// The constrained polynomial zonotope of a polynomial zonotope, without constraints.
     explicit ConPolyZono(const PolyZonotope &poly);
+
+    /// The constrained polynomial zonotope of a constrained zonotope.
     explicit ConPolyZono(const ConZonotope &cz);
+
+    /// The constrained polynomial zonotope of a box.
     explicit ConPolyZono(const Interval &I);
 
 
@@ -85,16 +94,32 @@ class ConPolyZono : public ContSet {
 
     /// The parts: the polynomial zonotope and the constraint.
     const PolyZonotope &poly_part() const noexcept { return poly_; }
+
+    /// The polynomial equality constraints of the set.
     const PolyLevelSet &constraints() const noexcept { return cons_; }
 
     /// CORA's fields c, G, E, GI, id, A, b and EC.
     const Tensor &c() const noexcept { return poly_.center(); }
+
+    /// The dependent generators G, one per column or row of the polynomial zonotope.
     const Tensor &generators() const noexcept { return poly_.generators(); }
+
+    /// The exponent matrix E of the dependent generators.
     const Exponents &exponents() const noexcept { return poly_.exponents(); }
+
+    /// The independent generators GI.
     const Tensor &independent_generators() const noexcept { return poly_.independent_generators(); }
+
+    /// The identifiers of the factors.
     const std::vector<int64_t> &ids() const noexcept { return poly_.ids(); }
+
+    /// The matrix A of the constraints A x^R = b.
     const Tensor &A() const noexcept { return cons_.A(); }
+
+    /// The offset b of the constraints A x^R = b.
     const Tensor &b() const noexcept { return cons_.b(); }
+
+    /// The exponent matrix R of the constraint monomials.
     const Exponents &constraint_exponents() const noexcept { return cons_.exponents(); }
 
     /// The set without its constraint (CORALean's polyZonotope, a superset).
@@ -122,6 +147,7 @@ class ConPolyZono : public ContSet {
     /// weights summing to one; the independent generators are made dependent first.
     ConPolyZono convex_hull(const ConPolyZono &S) const;
 
+    /// The empty set of dimension n, as a constrained polynomial zonotope.
     static ConPolyZono empty(int64_t n);
 
     /// The sum over the same factors (CORA's exactPlus): both sets have the identifiers of this one
@@ -157,7 +183,11 @@ class ConPolyZono : public ContSet {
     /// The Minkowski sum: with a constrained polynomial zonotope its factors and constraint join
     /// on blocks; a zonotope or a point (n) joins the independent part (CORA's plus).
     ConPolyZono plus(const ConPolyZono &S) const;
+
+    /// The sum with a zonotope, as a constrained polynomial zonotope.
     ConPolyZono plus(const Zonotope &Z) const;
+
+    /// The set shifted by the point v.
     ConPolyZono plus(const Tensor &v) const;
 
     /// At most order * n generators (CORA's reduce "girard"): compact, then the generators of the
@@ -207,12 +237,6 @@ class ConPolyZono : public ContSet {
         return std::vector<std::string>{"all"};
     }
 };
-
-/// M * cPZ maps, cPZ + S sums, a point v translates.
-ConPolyZono operator*(const Tensor &M, const ConPolyZono &S);
-ConPolyZono operator+(const ConPolyZono &S, const ConPolyZono &T);
-ConPolyZono operator+(const ConPolyZono &S, const Zonotope &Z);
-ConPolyZono operator+(const ConPolyZono &S, const Tensor &v);
 
 } // namespace cora
 

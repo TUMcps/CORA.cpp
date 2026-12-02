@@ -30,8 +30,10 @@ namespace cora {
 /// The seed every instance starts from, so a warm daemon behaves like a fresh process.
 inline constexpr unsigned long long kSeed = 0;
 
+/// A fast, deterministic source of uniform and normal random numbers.
 class Rng {
   public:
+    /// The generator with a seed.
     explicit Rng(std::uint64_t seed) : seed_(seed) {}
 
     /// Restarts the stream, so a warm daemon behaves like a fresh process.

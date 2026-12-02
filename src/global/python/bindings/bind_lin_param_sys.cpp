@@ -20,8 +20,7 @@
 
 void bind_lin_param_sys(py::module_ &m) {
     // the system, with B and c optional
-    py::class_<LinParamSys>(m, "LinParamSys",
-                            "The linear system x' = A x + B u + c, A in a matrix zonotope.")
+    py::class_<LinParamSys>(m, "LinParamSys", docs::LinParamSys)
         .def(py::init([](const Zonotope &A, const py::object &B, const py::object &c,
                          const std::string &type) {
                  const auto opt = [](const py::object &o, const char *what, bool is_matrix) {
@@ -37,18 +36,16 @@ void bind_lin_param_sys(py::module_ &m) {
                                     type == "constant" ? ParamType::constant : ParamType::varying);
              }),
              py::arg("A"), py::arg("B") = py::none(), py::arg("c") = py::none(),
-             py::arg("type") = "constant",
-             "A a matrix zonotope (n, n), B (n, m) and c (n) optional; type 'constant' or "
-             "'varying'")
+             py::arg("type") = "constant", docs::LinParamSys_LinParamSys)
         // its parts, and reach
-        .def_property_readonly("A", &LinParamSys::A, "The matrix zonotope of the system matrices")
-        .def_property_readonly("dim", &LinParamSys::dim, "The number of states n")
+        .def_property_readonly("A", &LinParamSys::A, docs::LinParamSys_A)
+        .def_property_readonly("dim", &LinParamSys::dim, docs::LinParamSys_dim)
         .def_property_readonly(
             "type",
             [](const LinParamSys &sys) {
                 return std::string(sys.type() == ParamType::constant ? "constant" : "varying");
             },
-            "'constant' or 'varying' parameters")
+            docs::LinParamSys_type)
         .def(
             "reach",
             [](const py::object &self, const py::args &args, const py::kwargs &kwargs) {
@@ -60,8 +57,7 @@ void bind_lin_param_sys(py::module_ &m) {
                         return py::cast(sys.reach(p, a));
                     });
             },
-            "reach(initial_set=X0, t_final=T, time_step=dt, taylor_terms=4, zonotope_order=50, "
-            "intermediate_terms=2, comp_time_point=True, input_set=U): the reachable sets");
+            docs::LinParamSys_reach);
 }
 
 // NOLINTEND(backend,clones)

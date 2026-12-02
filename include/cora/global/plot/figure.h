@@ -34,23 +34,58 @@
 namespace cora {
 // One Axes ----------------------------------------------------------------------------------------
 
+/// One pair of axes: the layers that plot() has drawn, written as SVG or TikZ or handed on.
 class Figure {
   public:
-    enum class Kind { polygons, polyline, points, region, surface };
+    /// What a layer draws.
+    enum class Kind {
+        /// Filled polygons.
+        polygons,
+        /// A polyline.
+        polyline,
+        /// Points.
+        points,
+        /// A region.
+        region,
+        /// A surface.
+        surface,
+    };
 
     /// One thing drawn. `zorder` stacks layers: the higher ones lie on top (regions 0, reachable
     /// sets 1, their time points 2, sets 3, lines and points 4).
     struct Layer {
+        /// What the layer draws.
         Kind kind;
-        std::vector<Outline>
-            polygons; // Polygons: the polygons; Polyline and Points: one, the points
-        std::vector<std::vector<Point3>> faces; // Surface: the faces of a polytope
-        Color edge, face;
-        bool filled = false, unify = true, dashed = false;
-        double face_alpha = 1; // the opacity of the fill; the outline is opaque
-        double line_width = 1, radius = 2, sign = 1, b = 0;
+        /// The polygons of Polygons; of Polyline and Points one, the points.
+        std::vector<Outline> polygons;
+        /// The faces of a polytope, for Surface.
+        std::vector<std::vector<Point3>> faces;
+        /// The color of the edge.
+        Color edge;
+        /// The color of the face.
+        Color face;
+        /// Whether the layer is filled.
+        bool filled = false;
+        /// Whether the polygons are united into one.
+        bool unify = true;
+        /// Whether the line is dashed.
+        bool dashed = false;
+        /// The opacity of the fill; the outline is opaque.
+        double face_alpha = 1;
+        /// The width of the line.
+        double line_width = 1;
+        /// The radius of a point.
+        double radius = 2;
+        /// The sign of the halfspace.
+        double sign = 1;
+        /// The offset b of the halfspace.
+        double b = 0;
+
+        /// The point a of the halfspace.
         Point a = {0, 0};
+        /// The label in the legend.
         std::string label = "";
+        /// The order in which the layers are drawn.
         int zorder = 3;
     };
 
@@ -111,14 +146,29 @@ class Figure {
     /// The layers, in the order they were added; take_layers hands them on and empties the figure
     /// of them (its texts and its color counter stay).
     const std::vector<Layer> &layers() const { return layers_; }
+
+    /// Hands over the layers, and leaves the figure without any.
     std::vector<Layer> take_layers();
 
     /// The limits of the axes: `xlim` and so on, else the extent of the layers with a margin; with
     /// `equal_axes` and a drawing area of pw x ph (pw > 0), widened so that one unit is as long
     /// on both axes. The third pair is that of the z axis.
     struct Limits {
-        double x0, x1, y0, y1, z0, z1;
+        /// The lower bound of the x axis.
+        double x0;
+        /// The upper bound of the x axis.
+        double x1;
+        /// The lower bound of the y axis.
+        double y0;
+        /// The upper bound of the y axis.
+        double y1;
+        /// The lower bound of the z axis.
+        double z0;
+        /// The upper bound of the z axis.
+        double z1;
     };
+
+    /// The limits of the axes, with the padding pw and ph of the plot.
     Limits limits(double pw = 0, double ph = 0) const;
 
     /// A point of space in the picture plane of the view (azimuth, elevation), and its depth:
@@ -128,12 +178,19 @@ class Figure {
     /// Removes everything.
     void clear();
 
+
+    // Output --------------------------------------------------------------------------------------
+
     /// The figure as SVG text, and written to `path`.
     std::string svg() const;
+
+    /// Writes the figure as SVG to a file.
     void save(const std::string &path) const;
 
     /// The figure as pgfplots code (see TikzOptions), and written to `path`.
     std::string tikz(const TikzOptions &options = {}) const;
+
+    /// Writes the figure as TikZ to a file.
     void save_tikz(const std::string &path, const TikzOptions &options = {}) const;
 
   private:
@@ -147,6 +204,7 @@ class Figure {
 /// Figures in `rows` x `cols` cells, drawn as one picture: SVG cells, or one pgfplots groupplot.
 class FigureGrid {
   public:
+    /// The grid of rows times cols figures.
     FigureGrid(int rows, int cols);
 
     /// With `share_x` all cells have the same x limits (the union of theirs), and the x axis is
@@ -156,17 +214,28 @@ class FigureGrid {
     /// The size of the whole drawing in pixels.
     double width = 640, height = 480;
 
+    /// The number of rows.
     int rows() const { return rows_; }
+
+    /// The number of columns.
     int cols() const { return cols_; }
 
     /// The figure in cell (row, col), 0-based.
     Figure &at(int row, int col);
+
+    /// The figure at a row and a column.
     const Figure &at(int row, int col) const;
 
     /// The grid as SVG text, written to `path`, as pgfplots code, and written to `path`.
     std::string svg() const;
+
+    /// Writes the grid as SVG to a file.
     void save(const std::string &path) const;
+
+    /// The grid as TikZ.
     std::string tikz(const TikzOptions &options = {}) const;
+
+    /// Writes the grid as TikZ to a file.
     void save_tikz(const std::string &path, const TikzOptions &options = {}) const;
 
   private:

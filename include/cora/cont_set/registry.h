@@ -46,14 +46,23 @@ namespace cora {
 
 /// The binary operations of the table.
 enum class BinaryOp : unsigned char {
+    /// The Minkowski sum of two sets.
     plus,
+    /// The intersection of two sets.
     intersect,
+    /// The union of two sets.
     unite,
+    /// The convex hull of two sets.
     convex_hull,
+    /// The Cartesian product of two sets.
     cart_prod,
+    /// Whether the first set contains the second.
     contains,
+    /// Whether two sets intersect.
     is_intersecting,
+    /// Whether two sets are equal.
     isequal,
+    /// The number of operations; not an operation.
     count,
 };
 
@@ -68,8 +77,13 @@ constexpr bool is_commutative(BinaryOp op) noexcept {
 /// One entry of the table: op is implemented for the classes (left, right); `custom` if it was
 /// registered at run time (from Python).
 struct BinaryPair {
+    /// The operation of the entry.
     BinaryOp op;
-    std::string left, right;
+    /// The class of the left operand.
+    std::string left;
+    /// The class of the right operand.
+    std::string right;
+    /// Whether a class defined outside the library registered the entry.
     bool custom = false;
 };
 
@@ -82,8 +96,14 @@ BinaryOp binary_op(const std::string &name);
 /// Implementations for classes the table does not know (a Python subclass), by class name; the
 /// table is asked first, so a registered pair never slows down a built-in one.
 using SetFunction = std::function<Set(const ContSet &S1, const ContSet &S2)>;
+
+/// A function that decides a predicate of two sets within a tolerance.
 using PredicateFunction = std::function<bool(const ContSet &S1, const ContSet &S2, Tol tol)>;
+
+/// Registers the function f for the operation op on the classes left and right.
 void register_binary(BinaryOp op, const std::string &left, const std::string &right, SetFunction f);
+
+/// Registers a predicate for the operation op on the classes left and right.
 void register_binary(BinaryOp op, const std::string &left, const std::string &right,
                      PredicateFunction f);
 
@@ -118,41 +138,63 @@ bool isequal(const ContSet &S1, const ContSet &S2, Tol tol = std::nullopt);
 
 /// CORA's eq and ne: isequal and its negation.
 bool eq(const ContSet &S1, const ContSet &S2, Tol tol = std::nullopt);
+
+/// Whether two sets differ, within the tolerance.
 bool ne(const ContSet &S1, const ContSet &S2, Tol tol = std::nullopt);
 
 // Operators of Set, as of the classes: + is plus, & intersect, | unite.
 inline Set operator+(const Set &S1, const Set &S2) { return plus(S1, S2); }
+
+/// The intersection of two sets.
 inline Set operator&(const Set &S1, const Set &S2) { return intersect(S1, S2); }
+
+/// The union of two sets.
 inline Set operator|(const Set &S1, const Set &S2) { return unite(S1, S2); }
+
+/// Whether two sets are equal.
 inline bool operator==(const ContSet &S1, const ContSet &S2) { return eq(S1, S2); }
+
+/// Whether two sets differ.
 inline bool operator!=(const ContSet &S1, const ContSet &S2) { return ne(S1, S2); }
 
 namespace detail {
 
 /// The implementations the table holds; the operands are of the classes of the entry.
 using SetFn = Set (*)(const ContSet &S1, const ContSet &S2);
+
+/// A predicate of two sets within a tolerance.
 using PredicateFn = bool (*)(const ContSet &S1, const ContSet &S2, Tol tol);
 
 /// op(S1, S2) by the table, operands swapped for a commutative op stored the other way round;
 /// Error::noops if the table has neither. The unchecked core of every binary operation.
 Set lookup(BinaryOp op, const ContSet &S1, const ContSet &S2);
+
+/// The result of the predicate of op for two sets, from the table.
 bool lookup(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol);
 
-/// Raises if the operands of a binary entry differ in dimension (cart_prod excepted), or tol is
-/// negative; `context` leads the message (an operation that calls the registry names itself).
+/// Raises if the operands of a binary entry differ in dimension (cart_prod excepted);
+/// `context` leads the message (an operation that calls the registry names itself).
 void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2, const char *context = "");
+
+/// Raises if the operands of a binary predicate differ in dimension, or tol is negative.
 void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol,
                     const char *context = "");
 
 /// lookup behind the checks: the checked entry of the operations that have no unchecked form of
 /// their own.
 Set dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2);
+
+/// The result of the predicate of op for two sets: the table, else the fallbacks.
 bool dispatch(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol);
 
 /// CORA's and_, contains_ and isIntersecting_: the table's function for the classes of the
 /// operands, with no check.
 Set intersect_impl(const ContSet &S1, const ContSet &S2);
+
+/// Whether the first set contains the second, by the table of classes.
 bool contains_impl(const ContSet &S1, const ContSet &S2, Tol tol);
+
+/// Whether two sets intersect, by the table of classes.
 bool is_intersecting_impl(const ContSet &S1, const ContSet &S2, Tol tol);
 
 } // namespace detail

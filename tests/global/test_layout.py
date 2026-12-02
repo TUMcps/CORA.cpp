@@ -19,6 +19,7 @@ Exit code:
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
 
+import importlib.util
 import sys
 import tempfile
 import unittest
@@ -658,6 +659,16 @@ class HeaderSections(unittest.TestCase):
     def test_an_unknown_section_is_refused(self):
         self.fails(HEADER.replace("// Operations", "// Arithmetic"), "is none of")
 
+    # the private members and the free operators have a section line of their own
+    def test_the_private_members_have_their_section(self):
+        self.fails(HEADER.replace(marker("Private") + "\n\n", ""), "'// Private ---'")
+
+    def test_free_operators_stand_under_their_divider(self):
+        text = HEADER.replace("};\n", "};\n\nBox operator-(const Box &B);\n")
+        self.fails(text, "stand under a divider at the margin")
+        divider = "// Operators " + "-" * 87
+        self.assertEqual(self.problems(text.replace("\nBox operator-", f"\n{divider}\n\nBox operator-")), [])
+
     # the overrides, the sort and the doc comments
     def test_the_overrides_have_their_section(self):
         self.fails(HEADER.replace(marker("Implementation of ContSet") + "\n", ""), "'Implementation of <base>'")
@@ -681,6 +692,69 @@ class HeaderSections(unittest.TestCase):
         fine = ["/// the sum", "Box plus();", "", "// a comment", "int a_; ///< x", "", "/// end", "};"]
         layout.check_function_docs(fine, "cpp", found)
         self.assertEqual(found, [])
+
+
+# the comment that an editor shows: the rules of #384, one fake header at a time
+@unittest.skipUnless(importlib.util.find_spec("clang"), "libclang is not installed")
+class Hover(unittest.TestCase):
+    """The comment an editor shows for a declaration (scripts/ci/hover_comments.py, #384), on fake headers.
+    libclang is a quality tool: the checks job has it and runs these, the build jobs do not."""
+
+    def problems(self, text):
+        import hover_comments
+        flags = hover_comments.include_flags()
+        decls = hover_comments.read_declarations(hover_comments.make_index(), PROBE, flags, text)
+        return hover_comments.check_declarations(PROBE, decls) + hover_comments.check_dividers(PROBE, text.split("\n"))
+
+    def fails(self, text, message):
+        found = self.problems(text)
+        self.assertTrue(any(message in issue for issue in found), found)
+
+    # a header whose class and public declarations have a comment passes
+    def test_a_header_with_a_comment_per_declaration_passes(self):
+        self.assertEqual(self.problems(PROBE_OK), [])
+
+    # a class and a public declaration need a comment of their own
+    def test_a_class_without_a_comment_fails(self):
+        self.fails(PROBE_OK.replace("/// A box.\n", ""), "class Box: no comment")
+
+    def test_a_public_declaration_without_a_comment_fails(self):
+        self.fails(PROBE_OK.replace("    /// The sum.\n", ""), "plus: no comment")
+
+    # a private declaration needs none, and an author block is no comment
+    def test_a_private_declaration_needs_no_comment(self):
+        self.assertEqual(self.problems(PROBE_OK.replace("    int hidden_;", "    int hidden_;\n    int other_;")), [])
+
+    def test_an_author_block_as_the_comment_fails(self):
+        block = "// Authors:       Claude Opus 5.5\n// Written:       01-December-2026\n"
+        self.fails(PROBE_OK.replace("/// A box.\n", block), "author block")
+
+    def test_an_empty_line_between_comment_and_declaration_fails(self):
+        self.fails(PROBE_OK.replace("// A box.\nclass", "// A box.\n\nclass").replace("/// A box.", "// A box."),
+                   "empty line stands between")
+
+    # dividers: attached, without an empty line below, and as they are meant
+    def test_a_divider_attached_to_a_declaration_fails(self):
+        divider = "    // Arithmetic " + "-" * 20
+        self.fails(PROBE_OK.replace("    /// The sum.", divider + "\n    /// The sum."), "holds a divider")
+
+    def test_a_divider_without_an_empty_line_below_fails(self):
+        divider = "    // Arithmetic " + "-" * 80
+        self.fails(PROBE_OK.replace("    /// The sum.", divider + "\n    /// The sum."), "no empty line below")
+
+    def test_a_divider_with_an_empty_line_and_an_own_comment_passes(self):
+        divider = "    // Arithmetic " + "-" * 80
+        self.assertEqual(self.problems(PROBE_OK.replace("    /// The sum.", divider + "\n\n    /// The sum.")), [])
+
+    # basic.cpp and operators.cpp: the comment of the function, and a module docstring without an author block
+    def test_a_function_of_basic_needs_its_own_comment(self):
+        found = check(BASIC.replace("// the element dims\n", ""), "src/cont_set/zonotope/basic.cpp")
+        self.assertTrue(any("no comment of its own" in x for x in found), found)
+        self.assertFalse(any("no comment of its own" in x for x in check(BASIC, "src/cont_set/zonotope/basic.cpp")))
+
+    def test_a_module_docstring_with_an_author_block_fails(self):
+        text = PY_MODULE.replace('"""plus - the sum\n"""', '"""plus - the sum\n\nAuthors:       Claude Sonnet 5.5\n"""')
+        self.assertTrue(any("belongs below the docstring" in x for x in check(text, "plus.py")))
 
 
 class Waivers(unittest.TestCase):
@@ -712,6 +786,12 @@ PY_MODULE = ('"""plus - the sum\n"""\n\n# Authors:       Claude Sonnet 5.5\n# Wr
              f"{PY_BEGIN}\n\nimport os\n\n\ndef plus(a, b):\n    # the sum\n    return helper(a) + b\n\n\n"
              f"{PY_AUX}\n\ndef helper(a):\n    # the helper\n    return a\n\n{PY_END}\n")
 
+PROBE = "include/cora/probe_hover.h"
+
+# a header whose class and public declarations have a comment each; the private ones need none
+PROBE_OK = ("namespace cora {\n\n/// A box.\nclass Box {\n  public:\n    /// The sum.\n"
+            "    Box plus(const Box &B) const;\n\n  private:\n    int hidden_;\n};\n\n} // namespace cora\n")
+
 HEADER_PATH = "include/cora/cont_set/box/box.h"
 HEADER_DEFS = {"Box": [("box", ("Tensor", "Tensor")), ("box", ("Tensor", "Tensor", "int"))],
                "center": [("basic", ())], "operator+": [("operators", ("Box",))], "abs": [("abs", ())],
@@ -732,7 +812,7 @@ HEADER = "\n".join([
     "    Box operator+(const Box &B) const;", "", marker("Operations"), "", "    /// The absolute value.",
     "    Box abs() const;", "", "    /// The sum of the boxes.", "    Box plus(const Box &B) const;", "",
     "  protected:", marker("Implementation of ContSet"), "", "    int64_t dim_impl() const override;", "",
-    "  private:", "    Box(Tensor c, Tensor r, int k);", "};", ""])
+    "  private:", marker("Private"), "", "    Box(Tensor c, Tensor r, int k);", "};", ""])
 
 
 # a header with a documented overload, an inline definition, a static overload and defaults

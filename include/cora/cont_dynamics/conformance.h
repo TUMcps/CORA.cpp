@@ -35,8 +35,18 @@ namespace cora {
 /// The GO model (CORA's p_GO) of K time points: A (K, n, n), B (K, K, n, m), C (K, p, n) and
 /// D (K, K, p, m) as compute_go.cpp states them, and the nominal run x (M, K + 1, n), y (M, K, p).
 struct GOModel {
-    Tensor A, B, C, D;
-    std::optional<Tensor> x = std::nullopt, y = std::nullopt;
+    /// The matrix A of the system.
+    Tensor A;
+    /// The matrix B of the system.
+    Tensor B;
+    /// The matrix C of the system.
+    Tensor C;
+    /// The matrix D of the system.
+    Tensor D;
+    /// The states of the test case, if it has them.
+    std::optional<Tensor> x = std::nullopt;
+    /// The outputs of the test case, if it has them.
+    std::optional<Tensor> y = std::nullopt;
     /// The maps (K, K, ., q) of the linearization errors l(j) to the states and the outputs of a
     /// nonlinear ARX model (CORA's F and E); none for a linear model.
     std::optional<Tensor> F = std::nullopt, E = std::nullopt;
@@ -46,8 +56,15 @@ struct GOModel {
 /// torch), the scaling factors, the deviations y - y_nom (M, S, K, p) of the new centers, whether
 /// a solution exists, and the outliers.
 struct ConformResult {
+    /// The conformant sets, as the problem that reach takes.
     ReachProblem<> sets;
-    Tensor cost, scaling, deviations;
+    /// The cost of the solution.
+    Tensor cost;
+    /// The scaling factors of the sets.
+    Tensor scaling;
+    /// The deviations y - y_nom (M, S, K, p) of the new centers.
+    Tensor deviations;
+    /// Whether a solution exists.
     bool feasible = false;
     std::vector<int64_t> outliers = {}; ///< the test cases left outside (num_outliers)
 };
@@ -55,8 +72,12 @@ struct ConformResult {
 /// What isconform returns: whether every measurement lies in its reachable output set, the
 /// deviations (M, S, K, p) and the flags (M, S, K), 1 inside (NaN measurements count as inside).
 struct ConformCheck {
+    /// Whether the system conforms.
     bool conform = false;
-    Tensor deviations, inside;
+    /// The deviations of the test cases from the reachable sets.
+    Tensor deviations;
+    /// Whether each test case lies inside the reachable sets.
+    Tensor inside;
 };
 
 } // namespace cora

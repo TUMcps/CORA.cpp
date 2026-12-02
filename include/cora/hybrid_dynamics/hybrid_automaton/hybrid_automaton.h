@@ -53,6 +53,7 @@ struct HybridReachProblem {
     /// Locations where the analysis stops: jumps into them are not followed (CORA's finalLoc).
     std::vector<int64_t> final_locations = {};
 
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("initial_set", &HybridReachProblem::initial_set),
                                field("initial_poly_set", &HybridReachProblem::initial_poly_set),
@@ -66,6 +67,7 @@ struct HybridReachProblem {
 
 /// A specification that holds in some locations (CORA's specification with a location).
 struct HybridSpecification {
+    /// The specification that the reachable sets are checked against.
     Specification spec;
     std::vector<int64_t> locations = {}; ///< where it is active, 0-based; empty: everywhere
 };
@@ -73,7 +75,9 @@ struct HybridSpecification {
 /// What reach returns (CORA's R and res): the branches in the order they were computed, and
 /// whether every specification held; reach stops at the first violation.
 struct HybridReachSet {
+    /// The visits of the locations, each with its location and the branch that started it.
     std::vector<ReachSet<Set>> branches;
+    /// Whether the specification holds on every branch.
     bool verified = true;
 };
 
@@ -83,10 +87,14 @@ struct HybridReachSet {
 /// What simulate is asked: runs from initial_state (n) or (M, n) in start_location (or one per
 /// run) from t_start to t_final under the input: constant (m), or one per step (K, m) or (M, K, m).
 struct HybridSimulationProblem {
+    /// The initial state of the simulation.
     Tensor initial_state;
     int64_t start_location = 0;                ///< 0-based (CORA's startLoc)
     std::vector<int64_t> start_locations = {}; ///< one per run instead
-    double t_start = 0, t_final = 0;
+    /// The start time of the simulation.
+    double t_start = 0;
+    /// The final time of the simulation.
+    double t_final = 0;
     std::optional<Tensor> input = std::nullopt; ///< CORA's u
     double time_step = 0.01; ///< the points of the runs and the steps of the inputs
 };
@@ -94,6 +102,7 @@ struct HybridSimulationProblem {
 
 // The Automaton -----------------------------------------------------------------------------------
 
+/// A hybrid automaton of linear locations, as CORA's hybridAutomaton.
 class HybridAutomaton {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -111,7 +120,10 @@ class HybridAutomaton {
 
     // Basic ---------------------------------------------------------------------------------------
 
+    /// The name of the automaton.
     const std::string &name() const noexcept { return name_; }
+
+    /// The locations of the automaton.
     const std::vector<Location> &locations() const noexcept { return locations_; }
 
     /// The number of states.

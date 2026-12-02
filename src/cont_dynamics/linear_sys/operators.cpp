@@ -20,6 +20,7 @@ namespace cora {
 // Last update:   30-November-2026
 // Reviewed:      ---
 
+/// Prints the matrices of the linear system.
 std::ostream &operator<<(std::ostream &out, const LinearSys &sys) { return out << sys.display(); }
 
 } // namespace cora

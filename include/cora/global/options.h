@@ -31,7 +31,9 @@ namespace cora {
 /// One member of an option struct: its name and where it is.
 template <class S, class T>
 struct Field {
+    /// The name of the field, as Python's keyword.
     const char *name;
+    /// The member of the options struct that holds the field.
     T S::*member;
 };
 

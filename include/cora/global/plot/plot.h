@@ -41,14 +41,23 @@ namespace cora {
 /// built from two pointers, so that `{.label = "S", .color = "CORA:red"}` can only mean options.
 class PlotDims {
   public:
+    /// The dimensions to plot, as a list.
     PlotDims(std::initializer_list<int64_t> dims) : dims_(dims) {}
     // NOLINTNEXTLINE(google-explicit-constructor): a vector of dimensions is passed as it is
     PlotDims(std::vector<int64_t> dims) : dims_(std::move(dims)) {}
     // NOLINTNEXTLINE(google-explicit-constructor): the plot code reads the dimensions as a vector
     operator const std::vector<int64_t> &() const { return dims_; }
+
+    /// The number of dimensions.
     size_t size() const { return dims_.size(); }
+
+    /// The dimension at an index.
     int64_t operator[](size_t i) const { return dims_[i]; }
+
+    /// The first dimension.
     auto begin() const { return dims_.begin(); }
+
+    /// The end of the dimensions.
     auto end() const { return dims_.end(); }
 
   private:
@@ -101,7 +110,12 @@ struct PlotOptions {
     /// only; `num_colors` and `cidx` shade several results from light to full blue (with the
     /// scheme "CORA:contDynamics"), as in `cora_color("CORA:reachSet", num_colors, cidx)`.
     bool time_points = false;
-    int step = 1, num_colors = 1, cidx = 1;
+    /// The step of the reachable sets that are drawn.
+    int step = 1;
+    /// The number of colors of the gradient.
+    int num_colors = 1;
+    /// The index of the first color.
+    int cidx = 1;
 };
 
 /// Chooses the colors of everything plotted afterwards, as CORA's `useCORAcolors`: "CORA:default"
@@ -150,7 +164,7 @@ void plot(Figure &fig, const std::vector<Tensor> &x, const PlotDims &dims = {0, 
 void plot(Figure &fig, const Tensor &points, const PlotDims &dims = {0, 1},
           const PlotOptions &options = {});
 
-// The trajectories of simulate, as the points per time point.
+/// The trajectories of simulate into a figure, as the points per time point.
 inline void plot(Figure &fig, const Trajectory &T, const PlotDims &dims = {0, 1},
                  const PlotOptions &options = {}) {
     plot(fig, T.points(), dims, options);
@@ -160,19 +174,29 @@ inline void plot(Figure &fig, const Trajectory &T, const PlotDims &dims = {0, 1}
 // Without Dimensions ------------------------------------------------------------------------------
 
 // Each plot on the first two dimensions: plot(fig, S, {.label = "S"}), as CORA's plot(S).
+
+/// Plots a set into a figure, in the first two dimensions.
 inline void plot(Figure &fig, const ContSet &S, const PlotOptions &options) {
     plot(fig, S, {0, 1}, options);
 }
+
+/// Plots a reachable set into a figure, in the first two dimensions.
 template <class S>
 inline void plot(Figure &fig, const ReachSet<S> &R, const PlotOptions &options) {
     plot(fig, R, {0, 1}, options);
 }
+
+/// Plots a specification into a figure.
 inline void plot(Figure &fig, const Specification &spec, const PlotOptions &options) {
     plot(fig, spec, {0, 1}, options);
 }
+
+/// Plots a list of trajectories into a figure.
 inline void plot(Figure &fig, const std::vector<Tensor> &x, const PlotOptions &options) {
     plot(fig, x, {0, 1}, options);
 }
+
+/// Plots points into a figure.
 inline void plot(Figure &fig, const Tensor &points, const PlotOptions &options) {
     plot(fig, points, {0, 1}, options);
 }
@@ -181,54 +205,83 @@ inline void plot(Figure &fig, const Tensor &points, const PlotOptions &options) 
 // The Current Figure ------------------------------------------------------------------------------
 
 // The same into the current figure().
+
+/// Plots a set into the current figure, in the dimensions dims.
 inline void plot(const ContSet &S, const PlotDims &dims = {0, 1}, const PlotOptions &options = {}) {
     plot(figure(), S, dims, options);
 }
+
+/// Plots a reachable set into the current figure, in the dimensions dims.
 template <class S>
 inline void plot(const ReachSet<S> &R, const PlotDims &dims = {0, 1},
                  const PlotOptions &options = {}) {
     plot(figure(), R, dims, options);
 }
+
+/// Plots a specification into the current figure, in the dimensions dims.
 inline void plot(const Specification &spec, const PlotDims &dims = {0, 1},
                  const PlotOptions &options = {}) {
     plot(figure(), spec, dims, options);
 }
+
+/// Plots a list of trajectories into the current figure, in the dimensions dims.
 inline void plot(const std::vector<Tensor> &x, const PlotDims &dims = {0, 1},
                  const PlotOptions &options = {}) {
     plot(figure(), x, dims, options);
 }
+
+/// Plots points into the current figure, in the dimensions dims.
 inline void plot(const Tensor &points, const PlotDims &dims = {0, 1},
                  const PlotOptions &options = {}) {
     plot(figure(), points, dims, options);
 }
+
 // The same without dimensions: the sets, the reachable sets and the trajectories.
+
+/// Plots a set into the current figure, with options.
 inline void plot(const ContSet &S, const PlotOptions &options) { plot(figure(), S, options); }
+
+/// Plots a reachable set into the current figure, with options.
 template <class S>
 inline void plot(const ReachSet<S> &R, const PlotOptions &options) {
     plot(figure(), R, options);
 }
+
+/// Plots a specification into the current figure, with options.
 inline void plot(const Specification &spec, const PlotOptions &options) {
     plot(figure(), spec, options);
 }
-// Simulations as the points per time point, and as points.
+
+/// Plots a list of trajectories into the current figure, with options.
 inline void plot(const std::vector<Tensor> &x, const PlotOptions &options) {
     plot(figure(), x, options);
 }
+
+/// Plots points into the current figure, with options.
 inline void plot(const Tensor &points, const PlotOptions &options) {
     plot(figure(), points, options);
 }
+
+/// Plots the trajectories of simulate into the current figure, in the dimensions dims.
 inline void plot(const Trajectory &T, const PlotDims &dims = {0, 1},
                  const PlotOptions &options = {}) {
     plot(figure(), T, dims, options);
 }
+
+/// Plots the trajectories of simulate into the current figure, with options.
 inline void plot(const Trajectory &T, const PlotOptions &options) {
     plot(figure(), T, {0, 1}, options);
 }
+
 // Over time, and random points, likewise.
+
+/// The dimension dim of a reachable set over time, into the current figure.
 template <class S>
 inline void plot_over_time(const ReachSet<S> &R, int64_t dim = 0, const PlotOptions &options = {}) {
     plot_over_time(figure(), R, dim, options);
 }
+
+/// Plots N random points of a set into a figure, in the dimensions dims.
 inline void plot_rand_point(const ContSet &S, const PlotDims &dims, int64_t N, Rng &rng,
                             const PlotOptions &options = {}) {
     plot_rand_point(figure(), S, dims, N, rng, options);

@@ -36,16 +36,21 @@ namespace cora::lean {
 
 /// The result of vertices: the corner matrices and a box E that encloses the rounding errors.
 struct MatrixVertices {
+    /// The vertices of the interval matrix.
     std::vector<Tensor> V;
+    /// The error of the vertices.
     Interval E;
 };
 
 class MatZonotope;
 
+/// An interval matrix of exact values, and its operations of the oracle.
 class IntervalMatrix {
   public:
+    /// The interval matrix of a box of matrices.
     explicit IntervalMatrix(Interval bounds) : bounds_(std::move(bounds)) {}
 
+    /// The box around the interval matrix.
     const Interval &interval() const noexcept { return bounds_; }
 
 
@@ -54,8 +59,14 @@ class IntervalMatrix {
     /// The entrywise largest absolute value, the lower bound matrix, the upper bound matrix and
     /// the radius matrix.
     Tensor abs() const;
+
+    /// The lower bound of the interval matrix.
     Tensor infimum() const;
+
+    /// The upper bound of the interval matrix.
     Tensor supremum() const;
+
+    /// The radius of the interval matrix.
     Tensor rad() const;
 
     /// The center, bracketed: an interval matrix of the lower and the upper end.
@@ -85,10 +96,14 @@ class IntervalMatrix {
 
     /// The exact square, the pair of r^2 [A]^2 and I + [A] r + [A]^2 r^2 / 2 (the dependent terms).
     Interval exact_square() const;
+
+    /// The dependent terms of the interval matrix for the radius r.
     std::pair<Interval, Interval> dependent_terms(double r) const;
 
     /// The power with k factors, and the product with another interval matrix.
     Interval matrix_power(int64_t exponent) const;
+
+    /// The product with an interval matrix B.
     Interval matmul(const Interval &B) const;
 
     /// The power of order k + 1 from the initial power P: P * A^k, the factors from the right.
@@ -107,6 +122,8 @@ class IntervalMatrix {
 
     /// An upper bound of the infinity norm, and of the norm of type 1, "inf" or "fro".
     double infinity_norm() const;
+
+    /// A bound of the norm of the interval matrix.
     double norm(const std::string &type, int64_t steps = 20) const;
 
   private:

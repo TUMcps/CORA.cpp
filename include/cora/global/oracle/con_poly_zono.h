@@ -43,6 +43,7 @@ namespace cora::lean {
 
 class Reply;
 
+/// A constrained polynomial zonotope of CORALean.
 class ConPolyZono {
   public:
     /// An exact set (empty error box, no slack) in the current dtype, with its identifiers.
@@ -50,11 +51,17 @@ class ConPolyZono {
 
     /// The oracle's conversions of a zonotope, a polynomial zonotope and a constrained zonotope.
     static ConPolyZono from_zonotope(const cora::Zonotope &Z);
+
+    /// The set of a polynomial zonotope of CORA.cpp.
     static ConPolyZono from_poly_zonotope(const cora::PolyZonotope &P);
+
+    /// The set of a constrained zonotope of CORA.cpp.
     static ConPolyZono from_con_zonotope(const cora::ConZonotope &cz);
 
     /// The set {0} and the empty set of n dimensions.
     static ConPolyZono origin(int64_t n);
+
+    /// The empty constrained polynomial zonotope of n dimensions.
     static ConPolyZono empty(int64_t n);
 
     /// The set as CORA.cpp's, the identifiers 1..p; throws if the error box or a slack is not 0.
@@ -63,20 +70,38 @@ class ConPolyZono {
 
     // Operations ----------------------------------------------------------------------------------
 
+    /// The image of the set under a matrix M.
     ConPolyZono linear_map(const Tensor &M) const;
+
+    /// The Minkowski sum of the constrained polynomial zonotope and another set.
     ConPolyZono plus(const ConPolyZono &S) const;
+
+    /// The sum that CORALean computes exactly, without enclosing.
     ConPolyZono exact_plus(const ConPolyZono &S) const;
+
+    /// The Cartesian product of the constrained polynomial zonotope and another one.
     ConPolyZono cart_prod(const ConPolyZono &S) const;
+
+    /// The intersection of the constrained polynomial zonotope and another one.
     ConPolyZono intersect(const ConPolyZono &S) const;
+
+    /// The linear combination of the set and another one.
     ConPolyZono linear_combination(const ConPolyZono &S) const;
+
+    /// The convex hull of the constrained polynomial zonotope and another one.
     ConPolyZono convex_hull(const ConPolyZono &S) const;
 
     /// The coordinates dims, and the permutation with state i at position dims[i].
     ConPolyZono project(const std::vector<int64_t> &dims) const;
+
+    /// The constrained polynomial zonotope lifted to N dimensions, its coordinates at the positions
+    /// dims.
     ConPolyZono lift(int64_t N, const std::vector<int64_t> &dims) const;
 
     /// CORALean's compact and reduce (girard) at the order.
     ConPolyZono compact() const;
+
+    /// The constrained polynomial zonotope reduced to at most the given order of generators.
     ConPolyZono reduce(int order) const;
 
     /// The halves of the box I along coordinate dim, intersected with the set (splitWith).
@@ -84,21 +109,41 @@ class ConPolyZono {
 
     /// The factor id as cen + rad a; its halves [-1, 0] and [0, 1]; the longest factor's halves.
     ConPolyZono get_subset(int64_t id, double cen, double rad) const;
+
+    /// The two sets that split the dependent factor id.
     std::pair<ConPolyZono, ConPolyZono> split_dep_factor(int64_t id) const;
+
+
+    // Splits --------------------------------------------------------------------------------------
+
+    /// The two sets that split the longest generator.
     std::pair<ConPolyZono, ConPolyZono> split_longest_gen() const;
 
     /// The dimension, the center, the box, the zonotope and the polynomial part.
     int64_t dim() const;
+
+    /// The center of the constrained polynomial zonotope.
     Tensor center() const;
+
+    /// The box around the constrained polynomial zonotope.
     Interval interval() const;
+
+    /// The constrained polynomial zonotope as a zonotope.
     Zonotope zonotope() const;
+
+    /// The set as a polynomial zonotope.
     PolyZonotope poly_zonotope() const;
 
     /// Structural equality at tol 0, and whether the set has no generator.
     bool isequal(const ConPolyZono &S) const;
+
+    /// Whether the set represents a single point.
     bool representsa_point() const;
 
+    /// The constrained polynomial zonotope as JSON, the wire format of the oracle.
     Json to_json() const { return json_; }
+
+    /// The element type of the values.
     const std::string &dtype() const noexcept { return dtype_; }
 
   private:

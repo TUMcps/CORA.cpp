@@ -20,8 +20,7 @@
 
 /// The discrete-time nonlinear systems x(k+1) = f(x, u), y = g(x, u).
 void bind_nonlinear_sys_dt(py::module_ &m) {
-    py::class_<NonlinearSysDT>(m, "NonlinearSysDT",
-                               "The discrete-time nonlinear system x(k+1) = f(x(k), u(k)).")
+    py::class_<NonlinearSysDT>(m, "NonlinearSysDT", docs::NonlinearSysDT)
         .def(py::init([](const py::function &f, int64_t dim, double time_step, int64_t inputs,
                          const std::optional<py::function> &g, int64_t outputs) {
                  // f (and g) run once, here, on symbolic states and inputs
@@ -35,12 +34,15 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
              }),
              py::arg("f"), py::arg("dim"), py::arg("time_step"), py::arg("inputs") = 0,
              py::arg("g") = py::none(), py::arg("outputs") = 0,
-             "f(x) (f(x, u) with inputs > 0) returns the dim components of the step map; g the "
-             "output equation of `outputs` components (default y = x)")
-        .def_property_readonly("dim", &NonlinearSysDT::dim, "The number of states n")
-        .def_property_readonly("input_dim", &NonlinearSysDT::input_dim, "The number of inputs m")
-        .def_property_readonly("output_dim", &NonlinearSysDT::output_dim, "The number of outputs")
-        .def_property_readonly("time_step", &NonlinearSysDT::time_step, "The sampling time")
+             docs::NonlinearSysDT_NonlinearSysDT_3)
+        // the sizes of the system
+        .def_property_readonly("dim", &NonlinearSysDT::dim, docs::NonlinearSysDT_dim)
+        .def_property_readonly("input_dim", &NonlinearSysDT::input_dim,
+                               docs::NonlinearSysDT_input_dim)
+        .def_property_readonly("output_dim", &NonlinearSysDT::output_dim,
+                               docs::NonlinearSysDT_output_dim)
+        .def_property_readonly("time_step", &NonlinearSysDT::time_step,
+                               docs::NonlinearSysDT_time_step)
         .def(
             "next_state",
             [](const NonlinearSysDT &sys, const py::object &x, const py::object &u) {
@@ -49,7 +51,7 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
                     point_of(x, "x"),
                     u.is_none() ? std::nullopt : std::optional<Tensor>(point_of(u, "u"))));
             },
-            py::arg("x"), py::arg("u") = py::none(), "f at the rows x (N, n) and the input u")
+            py::arg("x"), py::arg("u") = py::none(), docs::NonlinearSysDT_next_state)
         .def(
             "output",
             [](const NonlinearSysDT &sys, const py::object &x, const py::object &u) {
@@ -58,7 +60,7 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
                                                      : std::optional<Tensor>(point_of(u, "u"))));
                 // g is read the same way
             },
-            py::arg("x"), py::arg("u") = py::none(), "g at the rows x (N, n) and the input u")
+            py::arg("x"), py::arg("u") = py::none(), docs::NonlinearSysDT_output)
         .def(
             "post",
             [](const NonlinearSysDT &sys, const Zonotope &R, const std::optional<Zonotope> &U,
@@ -71,9 +73,7 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
                         step_algorithm<alg::DiscreteReach>("linearization", options, "post")));
                 // the output set takes the same options
             },
-            py::arg("R"), py::arg("U") = py::none(),
-            "The step from R with the input set U (options as keywords): (the set after it, the "
-            "error)")
+            py::arg("R"), py::arg("U") = py::none(), docs::NonlinearSysDT_post)
         .def(
             "output_set",
             [](const NonlinearSysDT &sys, const Zonotope &R, const std::optional<Zonotope> &U,
@@ -86,8 +86,7 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
                     std::get<alg::DiscreteLinearization>(step_algorithm<alg::DiscreteReach>(
                         "linearization", options, "output_set")));
             },
-            py::arg("R"), py::arg("U") = py::none(),
-            "The set of the outputs over R and U (options as keywords): (the outputs, the error)")
+            py::arg("R"), py::arg("U") = py::none(), docs::NonlinearSysDT_output_set)
         .def(
             "output_set",
             [](const NonlinearSysDT &sys, const ReachSet<> &R, const ReachProblem<> &problem,
@@ -100,8 +99,7 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
                     std::get<alg::DiscreteLinearization>(step_algorithm<alg::DiscreteReach>(
                         "linearization", options, "output_set")));
             },
-            py::arg("R"), py::arg("problem"),
-            "The output sets of the reachable sets R of problem (options as keywords)")
+            py::arg("R"), py::arg("problem"), docs::NonlinearSysDT_output_set)
         .def(
             "reach",
             [](const py::object &self, const py::args &args, const py::kwargs &kwargs) {
@@ -113,9 +111,7 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
                         return py::cast(sys.reach(p, std::get<alg::DiscreteLinearization>(a)));
                     });
             },
-            "reach(initial_set=X0, input_set=U, t_final=T, zonotope_order=50, tensor_order=2, "
-            "error_order=1, tensor_order_output=2, compute_output_set=True): the states at the "
-            "multiples of the sampling time (time_point), with their errors (error)")
+            docs::NonlinearSysDT_reach)
         // the trajectories, with the input as an array or a list of arrays
         .def(
             "simulate",
@@ -136,8 +132,7 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
             },
             py::arg("initial_state"), py::arg("t_final"), py::arg("input") = py::none(),
             py::arg("input_signal") = py::none(), py::arg("with_output") = false,
-            "simulate(initial_state (N, n), t_final, input=u or (N, m), input_signal=[u_0, ...], "
-            "with_output=False): a Trajectory with the states x (and the outputs y)");
+            docs::NonlinearSysDT_simulate);
 }
 
 // NOLINTEND(backend,clones)

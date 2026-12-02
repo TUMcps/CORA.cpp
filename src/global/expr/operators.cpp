@@ -29,6 +29,7 @@ namespace cora {
 // Last update:   24-November-2026
 // Reviewed:      ---
 
+/// The sum of two ranges.
 Range operator+(const Range &a, const Range &b) { return {a.lo + b.lo, a.hi + b.hi}; }
 
 
@@ -38,6 +39,7 @@ Range operator+(const Range &a, const Range &b) { return {a.lo + b.lo, a.hi + b.
 // Last update:   24-November-2026
 // Reviewed:      ---
 
+/// The difference of two ranges.
 Range operator-(const Range &a, const Range &b) { return {a.lo - b.hi, a.hi - b.lo}; }
 
 
@@ -47,6 +49,7 @@ Range operator-(const Range &a, const Range &b) { return {a.lo - b.hi, a.hi - b.
 // Last update:   24-November-2026
 // Reviewed:      ---
 
+/// The product of two ranges.
 Range operator*(const Range &a, const Range &b) {
     const Tensor p[4] = {a.lo.multiply(b.lo), a.lo.multiply(b.hi), a.hi.multiply(b.lo),
                          a.hi.multiply(b.hi)};
@@ -61,6 +64,7 @@ Range operator*(const Range &a, const Range &b) {
 // Last update:   24-November-2026
 // Reviewed:      ---
 
+/// The range scaled by a number.
 Range operator*(const Range &a, double s) {
     return s >= 0 ? Range(a.lo * s, a.hi * s) : Range(a.hi * s, a.lo * s);
 }
@@ -83,6 +87,7 @@ Expr operator+(const Expr &a, const Expr &b) { return plus(a, b); }
 // Last update:   24-November-2026
 // Reviewed:      ---
 
+/// The difference of two expressions.
 Expr operator-(const Expr &a, const Expr &b) {
     if (ExprMaker::is_const(b, 0)) return a;
     if (ExprMaker::is_const(a) && ExprMaker::is_const(b))
@@ -97,7 +102,7 @@ Expr operator-(const Expr &a, const Expr &b) {
 // Last update:   24-November-2026
 // Reviewed:      ---
 
-
+/// The product of two expressions.
 Expr operator*(const Expr &a, const Expr &b) { return times(a, b); }
 
 
@@ -118,6 +123,7 @@ Expr operator/(const Expr &a, const Expr &b) { return rdivide(a, b); }
 // Last update:   24-November-2026
 // Reviewed:      ---
 
+/// The negated expression.
 Expr operator-(const Expr &a) {
     if (ExprMaker::is_const(a)) return Expr(-ExprMaker::node(a).value);
     return ExprMaker::make(ExprOp::neg, a);

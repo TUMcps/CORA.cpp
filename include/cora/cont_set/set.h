@@ -23,6 +23,7 @@
 
 #include "cora/cont_set/cont_set.h"
 
+#include <concepts>
 #include <memory>
 #include <string>
 #include <type_traits>
@@ -30,6 +31,7 @@
 
 namespace cora {
 
+/// A set whose class is known only at run time: an immutable value that holds any set class.
 class Set {
   public:
     /// Holds a copy of any set (moved in where possible).
@@ -40,12 +42,22 @@ class Set {
     /// Shares a set that is owned elsewhere (a Python object keeps itself alive through `set`).
     explicit Set(std::shared_ptr<const ContSet> set) : set_(std::move(set)) {}
 
+    /// The set as the abstract class.
     const ContSet &get() const noexcept { return *set_; }
+
+    /// The set as the abstract class, implicitly.
     operator const ContSet &() const noexcept { return *set_; }
+
+    /// Calls a member of the abstract class on the set.
     const ContSet *operator->() const noexcept { return set_.get(); }
+
+    /// The set as the abstract class.
     const ContSet &operator*() const noexcept { return *set_; }
 
+    /// The class of the set, as an id.
     ClassId class_id() const noexcept { return set_->class_id(); }
+
+    /// The name of the class of the set.
     std::string class_name() const { return set_->class_name(); }
 
     /// Whether the set is of class S.
@@ -67,6 +79,57 @@ class Set {
   private:
     std::shared_ptr<const ContSet> set_;
 };
+
+
+// Operators of the classes ---------------------------------------------------------------------
+
+/// A set class: derived from ContSet, but not the abstract class itself.
+template <class S>
+concept SetClass = std::derived_from<S, ContSet> && !std::same_as<S, ContSet>;
+
+/// The sum of a set class S and an operand T (a set or a point) that its plus accepts: s.plus(t).
+template <class S, class T>
+    requires(SetClass<S> && (SetClass<T> || std::same_as<T, Tensor>) &&
+             requires(const S &s, const T &t) { s.plus(t); })
+auto operator+(const S &s, const T &t) {
+    return s.plus(t);
+}
+
+/// The set s translated by the point v from the left, as CORA's plus.
+template <class S>
+    requires(SetClass<S> && requires(const S &s, const Tensor &v) { s.plus(v); })
+auto operator+(const Tensor &v, const S &s) {
+    return s.plus(v);
+}
+
+/// The set s translated by -v, as CORA's minus with a point.
+template <class S>
+    requires(SetClass<S> && requires(const S &s, const Tensor &v) { s.plus(v); })
+auto operator-(const S &s, const Tensor &v) {
+    return s.plus(v * -1.0);
+}
+
+/// The image M * s of a set under a matrix M (a Tensor or an Interval), in the class of s.
+template <class S, class M>
+    requires(SetClass<S> && (std::same_as<M, Tensor> || std::same_as<M, Interval>) &&
+             requires(const S &s, const M &m) { s.linear_map(m); })
+auto operator*(const M &m, const S &s) {
+    return s.linear_map(m);
+}
+
+/// The set scaled by the number f from the left (ContSet::times), in its own class.
+template <class S>
+    requires SetClass<S>
+S operator*(double f, const S &s) {
+    return static_cast<const ContSet &>(s).times(f).template as<S>();
+}
+
+/// The set scaled by the number f from the right (ContSet::times), in its own class.
+template <class S>
+    requires SetClass<S>
+S operator*(const S &s, double f) {
+    return f * s;
+}
 
 } // namespace cora
 

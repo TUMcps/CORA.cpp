@@ -41,6 +41,7 @@
 #include "cora/nn/neural_network/neural_network.h"
 #include "cora/nn/train/train.h"
 #include "global/python/convert.h"
+#include "global/python/docstrings.h"
 #ifdef CORACPP_TORCH // NOLINT(backend): the losses and custom passes exist only with libtorch
 #include "cora/nn/train/custom_backward.h"
 #include "cora/nn/train/loss.h"

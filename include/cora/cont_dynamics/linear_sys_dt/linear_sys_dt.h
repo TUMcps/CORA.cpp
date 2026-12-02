@@ -50,6 +50,7 @@ class LinearARX;
 
 // The System --------------------------------------------------------------------------------------
 
+/// The discrete-time linear system x(k+1) = A x + B u + c + E w.
 class LinearSysDT {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -78,20 +79,47 @@ class LinearSysDT {
 
     // Basic ---------------------------------------------------------------------------------------
 
+    /// The state matrix A (n, n).
     const Tensor &A() const noexcept { return A_; }
+
+    /// The input matrix B (n, m), if there is one.
     const std::optional<Tensor> &B() const noexcept { return B_; }
+
+    /// The constant offset c (n), if there is one.
     const std::optional<Tensor> &c() const noexcept { return c_; }
+
+    /// The output matrix C (p, n), if there is one.
     const std::optional<Tensor> &C() const noexcept { return C_; }
+
+    /// The feedthrough matrix D (p, m), if there is one.
     const std::optional<Tensor> &D() const noexcept { return D_; }
+
+    /// The output offset k (p), if there is one.
     const std::optional<Tensor> &k() const noexcept { return k_; }
+
+    /// The disturbance matrix E (n, r), if there is one.
     const std::optional<Tensor> &E() const noexcept { return E_; }
+
+    /// The noise matrix F (p, s), if there is one.
     const std::optional<Tensor> &F() const noexcept { return F_; }
+
+    /// The sampling time of the system.
     double time_step() const noexcept { return time_step_; }
-    int64_t dim() const { return A_.shape().back(); } ///< n
-    int64_t input_dim() const;                        ///< m (0 without B and D)
-    int64_t output_dim() const;                       ///< p
-    int64_t disturbance_dim() const;                  ///< r (0 without E)
-    int64_t noise_dim() const;                        ///< s (0 without F)
+
+    /// The number n of states.
+    int64_t dim() const { return A_.shape().back(); }
+
+    /// The number m of inputs (0 without B and D).
+    int64_t input_dim() const;
+
+    /// The number p of outputs.
+    int64_t output_dim() const;
+
+    /// The number r of disturbances (0 without E).
+    int64_t disturbance_dim() const;
+
+    /// The number s of noise inputs (0 without F).
+    int64_t noise_dim() const;
 
 
     // Operations ----------------------------------------------------------------------------------

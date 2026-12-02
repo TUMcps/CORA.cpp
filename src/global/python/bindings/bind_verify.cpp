@@ -46,8 +46,7 @@ void bind_verify(py::module_ &m) {
                  return verify_options_of(NnVerifyOptions{}, kwargs);
              }),
              "The defaults, with any field given as a keyword")
-        .def("validate", &NnVerifyOptions::validate,
-             "Raises for an unknown strategy name or option value")
+        .def("validate", &NnVerifyOptions::validate, docs::validate)
         .def_property(
             "dtype", [](const NnVerifyOptions &o) { return std::string(dtype_name(o.dtype)); },
             [](NnVerifyOptions &o, const std::string &name) {
@@ -56,7 +55,7 @@ void bind_verify(py::module_ &m) {
                               "NnVerifyOptions: dtype must be 'float32' or 'float64'");
                 o.dtype = name == "float32" ? DType::float32 : DType::float64;
             },
-            "The dtype of the search: 'float32' or 'float64' (the bounds are float64)");
+            docs::dtype);
 #define CORA_VERIFY_FIELD(name, doc) options.def_readwrite(#name, &NnVerifyOptions::name, doc)
     // the attacks and their order
     CORA_VERIFY_FIELD(falsification_method, "The attack: 'pgd', 'fgsm', 'center', 'zonotack'");
@@ -212,16 +211,13 @@ void bind_verify(py::module_ &m) {
         [](const std::string &category, const py::kwargs &kwargs) {
             return verify_options_of(vnncomp_options(category), kwargs);
         },
-        py::arg("category"),
-        "The VNN-COMP preset of the benchmark (CORA's with Phase 2's bounds), with any field "
-        "given as a keyword");
+        py::arg("category"), docs::vnncomp_options);
     m.def(
         "cora_vnncomp_options",
         [](const std::string &category, const py::kwargs &kwargs) {
             return verify_options_of(cora_vnncomp_options(category), kwargs);
         },
-        py::arg("category"),
-        "CORA's getDefaultVNNCOMPoptions of the benchmark, with any field given as a keyword");
+        py::arg("category"), docs::cora_vnncomp_options);
     // the registered names of the strategies
     m.def(
         "verify_strategies",

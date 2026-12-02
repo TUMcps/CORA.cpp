@@ -41,11 +41,17 @@ namespace cora::lean {
 
 /// The flow of a location: x' = A x + B u + c, u in U (B, c and U are optional).
 struct Flow {
+    /// The matrix A of the flow.
     cora::Tensor A;
-    std::optional<cora::Tensor> B, c;
+    /// The matrix B of the flow, if it has one.
+    std::optional<cora::Tensor> B;
+    /// The offset c of the flow, if it has one.
+    std::optional<cora::Tensor> c;
+    /// The input set U of the flow, if it has one.
     std::optional<cora::Zonotope> U;
 };
 
+/// A location of a hybrid automaton: its flow, invariant and transitions.
 struct Location {
     /// The (transition, set) pairs, 0-based, whose guard may meet the set; the transitions into
     /// final_loc are skipped (`location.potInt`).
@@ -97,6 +103,7 @@ struct Location {
                                                    const std::string &box = "fm");
 };
 
+/// A transition between two locations: guard, reset and target.
 struct Transition {
     /// W Rg + w (`transition.jump`).
     static Zonotope jump(const cora::Tensor &W, const cora::Tensor &w, const cora::Zonotope &Rg);

@@ -125,12 +125,17 @@ struct Standard {
     int taylor_terms = 10;   ///< the order of the Taylor series of the curvature enlargement
     int zonotope_order = 50; ///< with an input set, the order the sets are reduced to per step
 
+    /// The name of the algorithm, "standard".
     static constexpr const char *name = "standard";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("time_step", &Standard::time_step),
                                field("taylor_terms", &Standard::taylor_terms),
                                field("zonotope_order", &Standard::zonotope_order));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const {
         validate_time_step(time_step, "Standard");
         validate_order(taylor_terms, 1, "taylor_terms", "Standard");
@@ -143,11 +148,16 @@ struct WrappingFree {
     double time_step = 0;  ///< the step size, required
     int taylor_terms = 10; ///< the order of the Taylor series of the curvature enlargement
 
+    /// The name of the algorithm, "wrapping_free".
     static constexpr const char *name = "wrapping_free";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("time_step", &WrappingFree::time_step),
                                field("taylor_terms", &WrappingFree::taylor_terms));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const {
         validate_time_step(time_step, "WrappingFree");
         validate_order(taylor_terms, 1, "taylor_terms", "WrappingFree");
@@ -161,12 +171,17 @@ struct FromStart {
     int taylor_terms = 10;   ///< the order of the Taylor series of the curvature enlargement
     int zonotope_order = 50; ///< with an input set, the order the input solution is reduced to
 
+    /// The name of the algorithm, "from_start".
     static constexpr const char *name = "from_start";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("time_step", &FromStart::time_step),
                                field("taylor_terms", &FromStart::taylor_terms),
                                field("zonotope_order", &FromStart::zonotope_order));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const {
         validate_time_step(time_step, "FromStart");
         validate_order(taylor_terms, 1, "taylor_terms", "FromStart");
@@ -183,13 +198,18 @@ struct Decomposition {
     int zonotope_order = 50; ///< with an input set, the order the input solution is reduced to
     std::vector<std::array<int64_t, 2>> partition; ///< the blocks of the state, required
 
+    /// The name of the algorithm, "decomposition".
     static constexpr const char *name = "decomposition";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("time_step", &Decomposition::time_step),
                                field("taylor_terms", &Decomposition::taylor_terms),
                                field("zonotope_order", &Decomposition::zonotope_order),
                                field("partition", &Decomposition::partition));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const {
         validate_time_step(time_step, "Decomposition");
         validate_order(taylor_terms, 1, "taylor_terms", "Decomposition");
@@ -208,7 +228,10 @@ struct Krylov {
     double krylov_error = numerics::kKrylovError; ///< the tolerance of the error bound per window
     int krylov_step = 20; ///< how much the order of a subspace grows per try
 
+    /// The name of the algorithm, "krylov".
     static constexpr const char *name = "krylov";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("time_step", &Krylov::time_step),
                                field("taylor_terms", &Krylov::taylor_terms),
@@ -216,6 +239,8 @@ struct Krylov {
                                field("krylov_error", &Krylov::krylov_error),
                                field("krylov_step", &Krylov::krylov_step));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const;
 };
 
@@ -249,7 +274,10 @@ struct LinParamStandard {
     int intermediate_terms = 2;  ///< the terms of the series kept as a matrix zonotope
     bool comp_time_point = true; ///< whether the sets at the step times are computed
 
+    /// The name of the algorithm, "standard".
     static constexpr const char *name = "standard";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("time_step", &LinParamStandard::time_step),
                                field("taylor_terms", &LinParamStandard::taylor_terms),
@@ -257,6 +285,8 @@ struct LinParamStandard {
                                field("intermediate_terms", &LinParamStandard::intermediate_terms),
                                field("comp_time_point", &LinParamStandard::comp_time_point));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const {
         validate_time_step(time_step, "LinParamStandard");
         validate_order(zonotope_order, 1, "zonotope_order", "LinParamStandard");
@@ -272,16 +302,26 @@ struct LinParamStandard {
 /// CORA's verifyAlg "reachavoid:supportFunc": the support function of the affine solution along
 /// the specification directions, with an adaptive step size; tunes itself.
 struct ReachAvoidSupportFunction {
+    /// The name of the algorithm, "reach_avoid_support_function".
     static constexpr const char *name = "reach_avoid_support_function";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() { return std::tuple<>(); }
+
+    /// Refuses invalid values of the options.
     void validate() const {}
 };
 
 /// CORA's verifyAlg "reachavoid:zonotope": adaptive zonotope reachable sets with a bound on their
 /// error, refined until the outer and inner approximations decide; tunes itself.
 struct ReachAvoidZonotope {
+    /// The name of the algorithm, "reach_avoid_zonotope".
     static constexpr const char *name = "reach_avoid_zonotope";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() { return std::tuple<>(); }
+
+    /// Refuses invalid values of the options.
     void validate() const {}
 };
 
@@ -298,7 +338,10 @@ struct ReachAvoidKrylov {
     double krylov_error = numerics::kKrylovError; ///< the tolerance of the error bound per window
     int krylov_step = 50; ///< how much the order of a subspace grows per try
 
+    /// The name of the algorithm, "reach_avoid_krylov".
     static constexpr const char *name = "reach_avoid_krylov";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         // the options of the Python keywords
         return std::make_tuple(field("time_step", &ReachAvoidKrylov::time_step),
@@ -307,6 +350,8 @@ struct ReachAvoidKrylov {
                                field("krylov_error", &ReachAvoidKrylov::krylov_error),
                                field("krylov_step", &ReachAvoidKrylov::krylov_step));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const;
 };
 
@@ -339,10 +384,15 @@ inline void ReachAvoidKrylov::validate() const {
 struct Exact {
     double time_step = 0; ///< the sampling step, required
 
+    /// The name of the algorithm, "exact".
     static constexpr const char *name = "exact";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("time_step", &Exact::time_step));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const { validate_time_step(time_step, "Exact"); }
 };
 
@@ -351,11 +401,16 @@ struct RungeKutta4 {
     double time_step = 0;   ///< the sampling step, required
     double max_step = 1e-3; ///< the largest integration step
 
+    /// The name of the algorithm, "runge_kutta4".
     static constexpr const char *name = "runge_kutta4";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("time_step", &RungeKutta4::time_step),
                                field("max_step", &RungeKutta4::max_step));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const {
         validate_time_step(time_step, "RungeKutta4");
         validate_time_step(max_step, "RungeKutta4");
@@ -390,12 +445,24 @@ inline void validate_tensor_orders(int tensor_order, int error_order, int interm
 
 /// The linear step of a linearization: closed_form (default), CORA's oneStep in CORALean's closed
 /// form; cora, CORA's oneStep with expm and A^-1; coralean, CORALean's reachFloatInput (slower).
-enum class LinearStep { cora, closed_form, coralean };
+enum class LinearStep {
+    /// CORA's own linear step.
+    cora,
+    /// The closed form of the linear step.
+    closed_form,
+    /// CORALean's linear step.
+    coralean,
+};
 
 /// The error of a Linearization step at tensor_order 2: region, CORALean's linReachFloat (checks a
 /// region once; fails if the time step is too large), or loop, CORA's guess-and-enlarge loop
 /// (CORALean's linReachLoopFloat; tensor order 3 always).
-enum class ErrorBound { region, loop };
+enum class ErrorBound {
+    /// The error bound over the region of the step.
+    region,
+    /// The error bound by the loop over the steps.
+    loop,
+};
 
 /// CORA's alg "lin": each step linearizes at the center of the set (moved half a step along the
 /// flow) and bounds the linearization error by the Lagrange remainder of the Taylor expansion of
@@ -410,7 +477,10 @@ struct Linearization {
     LinearStep linear_step = LinearStep::closed_form; ///< the linear step of the linearized system
     ErrorBound error_bound = ErrorBound::region; ///< the error of tensor_order 2: see ErrorBound
 
+    /// The name of the algorithm, "linearization".
     static constexpr const char *name = "linearization";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("time_step", &Linearization::time_step),
                                field("taylor_terms", &Linearization::taylor_terms),
@@ -421,6 +491,8 @@ struct Linearization {
                                field("linear_step", &Linearization::linear_step),
                                field("error_bound", &Linearization::error_bound));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const {
         validate_time_step(time_step, "Linearization");
         validate_order(taylor_terms, 1, "taylor_terms", "Linearization");
@@ -442,6 +514,8 @@ struct Polynomialization {
 
     // the name and the fields, for the algorithm tables of Python and the checks
     static constexpr const char *name = "polynomialization";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         // every field by its name
         return std::make_tuple(field("time_step", &Polynomialization::time_step),
@@ -451,6 +525,8 @@ struct Polynomialization {
                                field("error_order", &Polynomialization::error_order),
                                field("intermediate_order", &Polynomialization::intermediate_order));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const;
 };
 
@@ -474,6 +550,8 @@ inline void Polynomialization::validate() const {
 }
 
 
+// Adaptive linearization --------------------------------------------------------------------------
+
 /// CORA's alg "lin-adaptive" [Wetzlinger et al., NAHS 2022] as CORALean repairs it
 /// (reachAdaptiveFloat): step size, tensor order (2 or 3) and horizon are tuned from the
 /// abstraction error. The constants are CORA's: zeta_z is its redFactor.
@@ -489,6 +567,8 @@ struct LinearizationAdaptive {
 
     // the name and the fields, for the algorithm tables of Python and the checks
     static constexpr const char *name = "linearization_adaptive";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("zeta_z", &LinearizationAdaptive::zeta_z),
                                field("decr_factor", &LinearizationAdaptive::decr_factor),
@@ -543,6 +623,8 @@ struct PolynomializationAdaptive {
 
     // the name and the fields, for the algorithm tables of Python and the checks
     static constexpr const char *name = "polynomialization_adaptive";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(
             field("zeta_z", &PolynomializationAdaptive::zeta_z),
@@ -597,7 +679,10 @@ struct DaeLinearization {
     std::vector<double> max_error_x{}; ///< the largest error per state (maxError_x); empty: Inf
     std::vector<double> max_error_y{}; ///< the largest error per constraint (maxError_y)
 
+    /// The name of the algorithm, "dae_linearization".
     static constexpr const char *name = "dae_linearization";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("time_step", &DaeLinearization::time_step),
                                field("taylor_terms", &DaeLinearization::taylor_terms),
@@ -607,6 +692,8 @@ struct DaeLinearization {
                                field("max_error_x", &DaeLinearization::max_error_x),
                                field("max_error_y", &DaeLinearization::max_error_y));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const;
 };
 
@@ -636,12 +723,26 @@ inline void DaeLinearization::validate() const {
 /// How a guard intersection is enclosed (CORA's options.enclose): in the axes ("box"), in the
 /// principal axes of the generators ("pca"), or orthogonal to the flow ("flow"). Several give a
 /// zonotope bundle, the intersection of the enclosures.
-enum class Enclose { box, pca, flow };
+enum class Enclose {
+    /// Enclose the set by a box.
+    box,
+    /// Enclose the set by the box of its principal axes.
+    pca,
+    /// Enclose the set by a box along the flow.
+    flow,
+};
 
 /// How a cut by a polytope guard is boxed (CORALean's `BoxMethod`): by Fourier-Motzkin passes
 /// ("fm", looser than CORA), by checked dual solutions of CORA's programs ("cert", as tight as
 /// CORA), or by the cut of both ("both").
-enum class CutBox { fm, cert, both };
+enum class CutBox {
+    /// Cut the box by the forward-mapped set.
+    fm,
+    /// Cut the box by the certificate.
+    cert,
+    /// Cut the box by both.
+    both,
+};
 
 /// Raises if no enclosure method is named.
 inline void check_enclose(const std::vector<Enclose> &enclose, const char *name) {
@@ -662,10 +763,15 @@ inline void validate_enclose(const std::vector<Enclose> &enclose, const char *na
 struct ZonoGirard {
     std::vector<Enclose> enclose{Enclose::box}; ///< the bases of the enclosure
 
+    /// The name of the algorithm, "zono_girard".
     static constexpr const char *name = "zono_girard";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("enclose", &ZonoGirard::enclose));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const { validate_enclose(enclose, "ZonoGirard"); }
 };
 
@@ -676,12 +782,17 @@ struct NondetGuard {
     CutBox box = CutBox::fm;                    ///< how a cut is boxed
     int fm_passes = 10;                         ///< the Fourier-Motzkin passes of box fm and both
 
+    /// The name of the algorithm, "nondet_guard".
     static constexpr const char *name = "nondet_guard";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("enclose", &NondetGuard::enclose),
                                field("box", &NondetGuard::box),
                                field("fm_passes", &NondetGuard::fm_passes));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const {
         validate_enclose(enclose, "NondetGuard");
         validate_order(fm_passes, 0, "fm_passes", "NondetGuard");
@@ -696,13 +807,18 @@ struct ConZonotopeGuard {
     CutBox box = CutBox::fm; ///< how a cut is boxed
     int fm_passes = 10;      ///< the Fourier-Motzkin passes of box fm and both
 
+    /// The name of the algorithm, "con_zonotope".
     static constexpr const char *name = "con_zonotope";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("enclose", &ConZonotopeGuard::enclose),
                                field("guard_order", &ConZonotopeGuard::guard_order),
                                field("box", &ConZonotopeGuard::box),
                                field("fm_passes", &ConZonotopeGuard::fm_passes));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const {
         validate_enclose(enclose, "ConZonotopeGuard");
         validate_order(guard_order, 1, "guard_order", "ConZonotopeGuard");
@@ -731,15 +847,17 @@ struct HybridStandard {
                                                       ///< flow: coralean runs CORALean's
                                                       ///< reachFloatInput
     bool check_flow = true; ///< CORA's checkFlow: drop the sets whose flow cannot cross a guard
-    bool time_point_swap = true; ///< CORA: a lone hit of a hyperplane takes the next time point
+    bool time_point_swap = true; ///< in CORA a lone hit of a hyperplane takes the next time point
     bool check_flow_certified = true; ///< a LinearSys flow: CORALean's checkFlow (the guard normal
                                       ///< oriented by an invariant row, a set dropped only where
                                       ///< the flow is certified inward)
-    ErrorBound error_bound =
-        ErrorBound::region; ///< a NonlinearSys flow: its Linearization::error_bound
+    /// How the error of the linearization is bounded.
+    ErrorBound error_bound = ErrorBound::region;
 
     // the fields as Python sees them, and their checks
     static constexpr const char *name = "standard";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         // one entry per member, in the order of the struct
         return std::make_tuple(field("time_step", &HybridStandard::time_step),
@@ -758,6 +876,8 @@ struct HybridStandard {
                                field("check_flow_certified", &HybridStandard::check_flow_certified),
                                field("error_bound", &HybridStandard::error_bound));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const;
 };
 
@@ -796,7 +916,10 @@ struct DiscreteLinearization {
     int tensor_order_output = 2;    ///< the order of the remainder of the output equation: 2 or 3
     bool compute_output_set = true; ///< whether the output sets are computed (else the states)
 
+    /// The name of the algorithm, "linearization".
     static constexpr const char *name = "linearization";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(
             field("zonotope_order", &DiscreteLinearization::zonotope_order),
@@ -805,6 +928,8 @@ struct DiscreteLinearization {
             field("tensor_order_output", &DiscreteLinearization::tensor_order_output),
             field("compute_output_set", &DiscreteLinearization::compute_output_set));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const;
 };
 
@@ -835,10 +960,15 @@ inline void DiscreteLinearization::validate() const {
 struct DiscreteStandard {
     int zonotope_order = 50; ///< the sets are reduced to zonotope_order * n generators
 
+    /// The name of the algorithm, "standard".
     static constexpr const char *name = "standard";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("zonotope_order", &DiscreteStandard::zonotope_order));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const {
         validate_order(zonotope_order, 1, "zonotope_order", "DiscreteStandard");
     }
@@ -871,7 +1001,10 @@ struct ConformWhite {
     int num_points = 1;                  ///< "unsico": the optimal points the constraints keep
     int num_clusters = 10;               ///< "unsico": the clusters of the constraints
 
+    /// The name of the algorithm, "white".
     static constexpr const char *name = "white";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(
             field("constraints", &ConformWhite::constraints), field("cost", &ConformWhite::cost),
@@ -888,6 +1021,8 @@ struct ConformWhite {
             field("num_points", &ConformWhite::num_points),
             field("num_clusters", &ConformWhite::num_clusters));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const;
 };
 
@@ -941,8 +1076,13 @@ inline void ConformWhite::validate() const {
 /// regressors ([x; 1; u] or the templates phi), one candidate per rank of their singular value
 /// decomposition; the candidate whose simulation fits the data best.
 struct Dmd {
+    /// The name of the algorithm, "dmd".
     static constexpr const char *name = "dmd";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() { return std::make_tuple(); }
+
+    /// Refuses invalid values of the options.
     void validate() const {}
 };
 
@@ -951,10 +1091,15 @@ struct Dmd {
 struct SimulationFit {
     int max_iterations = 100; ///< the most Levenberg-Marquardt steps
 
+    /// The name of the algorithm, "opt".
     static constexpr const char *name = "opt";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("max_iterations", &SimulationFit::max_iterations));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const { validate_order(max_iterations, 1, "max_iterations", "SimulationFit"); }
 };
 
@@ -965,11 +1110,16 @@ struct Sparse {
     double threshold = 1e-2; ///< the smallest magnitude of a coefficient that is kept
     int iterations = 10;     ///< the most rounds of thresholding
 
+    /// The name of the algorithm, "sparse".
     static constexpr const char *name = "sparse";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("threshold", &Sparse::threshold),
                                field("iterations", &Sparse::iterations));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const;
 };
 
@@ -994,21 +1144,33 @@ inline void Sparse::validate() const {
 struct Nested {
     int max_iterations = 100; ///< the most Levenberg-Marquardt steps per template
 
+    /// The name of the algorithm, "nested".
     static constexpr const char *name = "nested";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("max_iterations", &Nested::max_iterations));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const { validate_order(max_iterations, 1, "max_iterations", "Nested"); }
 };
 
 /// The algorithms of each system and operation; the first is the default of Python.
 using LinearReach = std::variant<Standard, WrappingFree, FromStart, Decomposition>;
+/// The algorithms that verify a linear system.
 using LinearVerify = std::variant<ReachAvoidSupportFunction, ReachAvoidZonotope, ReachAvoidKrylov>;
+/// The algorithms that simulate a linear system.
 using LinearSimulate = std::variant<Exact>;
+/// The algorithms that compute the reachable set of a nonlinear system.
 using NonlinearReach = std::variant<Linearization, LinearizationAdaptive>;
+/// The algorithms that compute the reachable set of a nonlinear system with polynomial zonotopes.
 using PolyNonlinearReach = std::variant<Polynomialization, Linearization>;
+/// The algorithms that compute the reachable set of a linear parametric system.
 using LinParamReach = std::variant<LinParamStandard>;
+/// The algorithms that simulate a nonlinear system.
 using NonlinearSimulate = std::variant<RungeKutta4>;
+/// The algorithms that compute the reachable set of a discrete-time nonlinear system.
 using DiscreteReach = std::variant<DiscreteLinearization>;
 
 
@@ -1025,7 +1187,10 @@ struct HybridIdentify {
     int replicates = 10;     ///< the k-means replicates (CORA: 10)
     int seed = 0;            ///< the seed of k-means
 
+    /// The name of the algorithm, "clustering".
     static constexpr const char *name = "clustering";
+
+    /// The fields of the options: their names and members, for the checks and the Python keywords.
     static constexpr auto fields() {
         return std::make_tuple(field("max_locations", &HybridIdentify::max_locations),
                                field("threshold", &HybridIdentify::threshold),
@@ -1034,6 +1199,8 @@ struct HybridIdentify {
                                field("replicates", &HybridIdentify::replicates),
                                field("seed", &HybridIdentify::seed));
     }
+
+    /// Refuses invalid values of the options.
     void validate() const;
 };
 
@@ -1056,11 +1223,17 @@ inline void HybridIdentify::validate() const {
 }
 
 
+/// The algorithms that check the conformance of a system.
 using Conform = std::variant<ConformWhite>;
+/// The algorithms that compute the reachable set of a discrete-time linear system.
 using LinearDiscreteReach = std::variant<DiscreteStandard>;
+/// The algorithms that identify a linear system.
 using LinearIdentify = std::variant<Dmd, SimulationFit>;
+/// The algorithms that identify a nonlinear system.
 using NonlinearIdentify = std::variant<Dmd, SimulationFit, Sparse, Nested>;
+/// The algorithms that compute the reachable set of a differential-algebraic system.
 using DaeReach = std::variant<DaeLinearization>;
+/// The algorithms that compute the reachable set of a hybrid automaton.
 using HybridReach = std::variant<HybridStandard>;
 
 /// The name of the algorithm a variant holds.

@@ -61,15 +61,28 @@ namespace cora {
 /// What one step of N environments returns: the observations (N, n), the rewards (N), and the
 /// flags (N, bool) of an episode that ended in a terminal state, or by the time limit.
 struct StepResult {
-    torch::Tensor observation, reward, terminated, truncated;
+    /// The observation after a step.
+    torch::Tensor observation;
+    /// The reward of the step.
+    torch::Tensor reward;
+    /// Whether the episode ended in a terminal state.
+    torch::Tensor terminated;
+    /// Whether the episode was cut off.
+    torch::Tensor truncated;
 };
 
+/// What an agent acts in: batched environments on a device.
 class Environment {
   public:
+    /// Deletes an environment through a pointer to the base.
     virtual ~Environment() = default;
     /// The number of environments that run side by side.
     virtual int64_t num_envs() const { return 1; }
+
+    /// The number of observations.
     virtual int64_t observation_dim() const = 0;
+
+    /// The number of actions.
     virtual int64_t action_dim() const = 0;
     /// Starts new episodes: the observations (N, n).
     virtual torch::Tensor reset() = 0;
@@ -88,6 +101,8 @@ using CollisionFn = std::function<torch::Tensor(const torch::Tensor &x)>;
 /// dimensions), and whether the set of the states (n dimensions) collides. The sets are on the
 /// environment's device: a direction or a bound made in the function belongs there too.
 using SetRewardFn = std::function<double(const ReachSet<> &R)>;
+
+/// A function that tells whether a reachable set collides.
 using SetCollisionFn = std::function<bool(const ReachSet<> &R)>;
 
 /// CORA's options.rl.env: the initial states, the time scales, the task's length, and the
@@ -95,22 +110,43 @@ using SetCollisionFn = std::function<bool(const ReachSet<> &R)>;
 struct EnvOptions {
     /// The box of the initial states and how a state is drawn from it ('symmetric': a corner).
     std::vector<double> x0_inf, x0_sup;
-    enum class Initial { uniform, symmetric, center, inf, sup };
+
+    /// Where the initial state of an episode is drawn.
+    enum class Initial {
+        /// Uniformly from the initial set.
+        uniform,
+        /// Symmetrically around the center of the initial set.
+        symmetric,
+        /// At the center of the initial set.
+        center,
+        /// At the lower end of the initial set.
+        inf,
+        /// At the upper end of the initial set.
+        sup,
+    };
+    /// Where the initial state is drawn.
     Initial initial = Initial::uniform;
     double dt = 0.1;         ///< the control step: the action is held this long
     double time_step = 0.01; ///< the sampling of the trajectory, and the step of set-valued steps
     double max_step = 0.01;  ///< the largest integration step of the Runge-Kutta method
     int64_t max_steps = 30;  ///< control steps per episode
+    /// Whether a reachable set is checked for collisions.
     bool collision_check = true;
     /// CORA ends the episode at max_steps as terminal (no bootstrap); false: truncated.
     bool time_limit_terminal = true;
+    /// The number of environments that run in parallel.
     int64_t num_envs = 1;
+    /// The seed of the random choices.
     uint64_t seed = 1;
+    /// The device of the environments.
     std::string device = "cpu";
     /// CORA's set-valued reach: alg 'lin', tensorOrder 3, taylorTerms 4, zonotopeOrder 200.
     alg::Linearization reach = defaults();
 
+    /// The default options of the reachability algorithm of the plant.
     static alg::Linearization defaults();
+
+    /// Refuses invalid options for a state dimension n.
     void validate(int64_t n) const;
 };
 
@@ -118,16 +154,22 @@ struct EnvOptions {
 /// episode, and the reachable set of the step (the states and the action). `failed`: the
 /// reachability analysis of the step failed (CORA's reward -1e8, the end of the episode).
 struct SetStep {
+    /// The state set after the step.
     Zonotope state;
+    /// The reward of the step.
     double reward = 0.0;
+    /// Whether the episode is done.
     bool done = false;
+    /// The reachable set of the step.
     ReachSet<> reach;
+    /// Whether the reachability analysis of the step failed.
     bool failed = false;
 };
 
 
 // CORA's control environment ----------------------------------------------------------------------
 
+/// The control task of CORA: a plant with a reachability step, a reward and a collision check.
 class CtrlEnvironment : public Environment {
   public:
     /// The plant x' = f(x, u) (u: the action, of the size of the actions); the reward and the
@@ -137,10 +179,19 @@ class CtrlEnvironment : public Environment {
     /// The functions of the set-valued steps (CORA's reward and collision on a reachSet).
     void set_set_functions(SetRewardFn reward, SetCollisionFn collision);
 
+    /// The number of environments.
     int64_t num_envs() const override { return options_.num_envs; }
+
+    /// The number of observations: the states of the plant.
     int64_t observation_dim() const override { return plant_.dim(); }
+
+    /// The number of actions: the inputs of the plant.
     int64_t action_dim() const override { return plant_.input_dim(); }
+
+    /// Resets the environments and returns their observations.
     torch::Tensor reset() override;
+
+    /// Applies an action to every environment and returns the result.
     StepResult step(const torch::Tensor &action) override;
     /// The step number of the next step (CORA's stepNum), 1 after a reset.
     int64_t step_number() const { return step_number_; }
@@ -148,7 +199,11 @@ class CtrlEnvironment : public Environment {
     void set_initial(EnvOptions::Initial initial) { options_.initial = initial; }
     /// The states now (N, n).
     const torch::Tensor &state() const { return state_; }
+
+    /// The options of the environment.
     const EnvOptions &options() const { return options_; }
+
+    /// The plant of the environment.
     const NonlinearSys &plant() const { return plant_; }
 
     /// The set of the initial states: the box of x0 as a zonotope, or its center/inf/sup point.

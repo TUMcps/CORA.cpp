@@ -37,9 +37,16 @@ void set_checks_enabled(bool enabled) noexcept;
 /// Turns the checks on or off on this thread until the scope ends.
 class ChecksScope {
   public:
+    /// Turns the input checks on or off for the scope.
     explicit ChecksScope(bool enabled) noexcept;
+
+    /// Restores the checks that were set before.
     ~ChecksScope();
+
+    /// A scope cannot be copied.
     ChecksScope(const ChecksScope &) = delete;
+
+    /// A scope cannot be assigned.
     ChecksScope &operator=(const ChecksScope &) = delete;
 
   private:
@@ -58,17 +65,25 @@ inline thread_local int entry_depth = 0;
 /// a guard of their own changes which call is outermost. Empty with CORACPP_CHECKS=OFF.
 class InputChecks {
   public:
+    /// Enters a public function, with the checks of the current setting.
     InputChecks() noexcept {
         if constexpr (detail::checks_compiled)
             active_ = ++detail::entry_depth == 1 && checks_enabled();
     }
+
+    /// Leaves the public function.
     ~InputChecks() {
         if constexpr (detail::checks_compiled)
             if (!released_) --detail::entry_depth;
     }
+
+    /// The guard cannot be copied.
     InputChecks(const InputChecks &) = delete;
+
+    /// The guard cannot be assigned.
     InputChecks &operator=(const InputChecks &) = delete;
 
+    /// Whether this entry checks its inputs.
     bool on() const noexcept { return detail::checks_compiled && active_; }
 
     /// Ends this entry before its function returns: the depth is back to what it was.
@@ -90,6 +105,7 @@ class InputChecks {
 /// depth, since the entry point that calls it does so only when it checks itself.
 class Validation {
   public:
+    /// Whether the inputs are checked now.
     bool on() const noexcept { return detail::checks_compiled && checks_enabled(); }
 };
 

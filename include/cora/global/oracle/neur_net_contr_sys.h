@@ -37,6 +37,7 @@
 
 namespace cora::lean {
 
+/// The closed loop of a nonlinear plant and a neural network controller, computed by CORALean.
 class NeurNetContrSys {
   public:
     /// The plant, its first `controls` inputs driven by the network of `layers`, sampled every dt.

@@ -112,38 +112,30 @@ py::object binary(const py::object &S1, const py::object &S2) {
 
 /// The functions of the registry, and registering a pair from Python.
 void bind_registry(py::module_ &m) {
-    m.def("plus", &binary<&plus>, py::arg("S1"), py::arg("S2"),
-          "The Minkowski sum of two sets of any classes");
-    m.def("intersect", &binary<&intersect>, py::arg("S1"), py::arg("S2"),
-          "The intersection (CORA's and)");
-    m.def("unite", &binary<&unite>, py::arg("S1"), py::arg("S2"),
-          "An enclosure of the union (CORA's or)");
-    m.def("convex_hull", &binary<&convex_hull>, py::arg("S1"), py::arg("S2"),
-          "An enclosure of the convex hull");
-    m.def("cart_prod", &binary<&cart_prod>, py::arg("S1"), py::arg("S2"), "The Cartesian product");
+    m.def("plus", &binary<&plus>, py::arg("S1"), py::arg("S2"), docs::plus);
+    m.def("intersect", &binary<&intersect>, py::arg("S1"), py::arg("S2"), docs::intersect);
+    m.def("unite", &binary<&unite>, py::arg("S1"), py::arg("S2"), docs::unite);
+    m.def("convex_hull", &binary<&convex_hull>, py::arg("S1"), py::arg("S2"), docs::convex_hull);
+    m.def("cart_prod", &binary<&cart_prod>, py::arg("S1"), py::arg("S2"), docs::cart_prod);
     m.def(
         "contains",
         [](const py::object &S1, const py::object &S2, Tol tol) {
             return contains(set_of(S1), set_of(S2), tol);
         },
-        py::arg("S1"), py::arg("S2"), py::arg("tol") = py::none(),
-        "Whether S2 is a subset of S1 enlarged by tol (infinity norm); tol=None: the "
-        "repository tolerance");
+        py::arg("S1"), py::arg("S2"), py::arg("tol") = py::none(), docs::contains);
     // the intersection predicate of two sets
     m.def(
         "is_intersecting",
         [](const py::object &S1, const py::object &S2, Tol tol) {
             return is_intersecting(set_of(S1), set_of(S2), tol);
         },
-        py::arg("S1"), py::arg("S2"), py::arg("tol") = py::none(),
-        "Whether S1 and S2 intersect, up to tol (None: the repository tolerance)");
+        py::arg("S1"), py::arg("S2"), py::arg("tol") = py::none(), docs::is_intersecting);
     m.def(
         "isequal",
         [](const py::object &S1, const py::object &S2, Tol tol) {
             return isequal(set_of(S1), set_of(S2), tol);
         },
-        py::arg("S1"), py::arg("S2"), py::arg("tol") = py::none(),
-        "Whether two sets are equal, up to tol (None: the repository tolerance)");
+        py::arg("S1"), py::arg("S2"), py::arg("tol") = py::none(), docs::isequal);
     m.def(
         "binary_pairs",
         [] {
@@ -153,7 +145,7 @@ void bind_registry(py::module_ &m) {
             // the pairs as (op, left, right) tuples
             return out;
         },
-        "The pairs of classes each binary operation is implemented for: (op, left, right)");
+        docs::binary_pairs);
     m.def(
         "register_binary",
         [](const std::string &op, const py::type &left, const py::type &right,
@@ -191,9 +183,7 @@ void bind_registry(py::module_ &m) {
                                 }));
             }
         },
-        py::arg("op"), py::arg("left"), py::arg("right"), py::arg("f"),
-        "Registers f(S1, S2) for op between the classes left and right (looked up after the "
-        "built-in pairs)");
+        py::arg("op"), py::arg("left"), py::arg("right"), py::arg("f"), docs::register_binary);
 }
 
 Tensor::Norm norm_of(const py::object &type);
@@ -227,26 +217,21 @@ void bind_cont_set(py::module_ &m) {
                                         : ContSet::generate_random(rng, dimension));
         },
         py::arg("rng"), py::arg("dimension") = py::none(), py::arg("admissible") = py::none(),
-        "A random set of one of the admissible classes ('interval', 'zonotope'); the class's own "
-        "generate_random takes its options");
+        docs::generate_random);
     // the abstract set, to be subclassed in Python
-    py::class_<ContSet, PyContSet>(m, "ContSet",
-                                   "The abstract set; a Python subclass implements _dim, _center, "
-                                   "_support_function, _interval, _rand_point, _project, "
-                                   "_vertices, _vertices_3d")
+    py::class_<ContSet, PyContSet>(m, "ContSet", docs::ContSet)
         .def(py::init<>())
-        .def_property_readonly("dim", &ContSet::dim, "The dimension n")
+        .def_property_readonly("dim", &ContSet::dim, docs::ContSet_dim)
         .def_property_readonly(
-            "center", [](const ContSet &S) { return values(S.center()); }, "The center (..., n)")
-        .def_property_readonly("class_name", &ContSet::class_name,
-                               "The name of the class: 'Zonotope', 'Interval', ...")
+            "center", [](const ContSet &S) { return values(S.center()); }, docs::ContSet_center)
+        .def_property_readonly("class_name", &ContSet::class_name, docs::ContSet_class_name)
         .def(
             "support_function",
             [](const ContSet &S, const py::object &d) {
                 return values(S.support_function(point_of(d, "the direction")));
             },
-            py::arg("d"), "max of d'x over the set; d (..., n)")
-        .def("interval", &ContSet::interval, "The interval hull")
+            py::arg("d"), docs::ContSet_support_function)
+        .def("interval", &ContSet::interval, docs::ContSet_interval)
         // the samplers
         .def(
             "rand_point",
@@ -258,16 +243,14 @@ void bind_cont_set(py::module_ &m) {
                                   type + "'");
                 return values(S.rand_point(N, rng));
             },
-            py::arg("N"), py::arg("rng"), py::arg("type") = "standard",
-            "N random points as rows (..., N, n); type 'standard' (Zonotope and ConZonotope "
-            "have more)")
+            py::arg("N"), py::arg("rng"), py::arg("type") = "standard", docs::ContSet_rand_point)
         // the projection onto some dimensions
         .def(
             "project",
             [](const ContSet &S, const std::vector<int64_t> &dims) {
                 return object_of(S.project(dims));
             },
-            py::arg("dims"), "The projection onto the dimensions dims (0-based)")
+            py::arg("dims"), docs::ContSet_project)
         .def(
             "vertices",
             [](const ContSet &S) {
@@ -275,7 +258,7 @@ void bind_cont_set(py::module_ &m) {
                 for (const Outline &p : S.vertices()) polygons.append(polygon_array(p));
                 return polygons;
             },
-            "The vertices of a two-dimensional set, one (k, 2) array per batch member")
+            docs::ContSet_vertices)
         .def(
             "vertices_3d",
             [](const ContSet &S) {
@@ -285,39 +268,35 @@ void bind_cont_set(py::module_ &m) {
                     corners.append(points3_array(p));
                 return corners;
             },
-            "The vertices of a three-dimensional set, one (k, 3) array per batch member")
-        .def("is_bounded", &ContSet::is_bounded, "Whether the set is bounded")
+            docs::ContSet_vertices_3d)
+        .def("is_bounded", &ContSet::is_bounded, docs::ContSet_is_bounded)
         .def("is_full_dim", &ContSet::is_full_dim, py::arg("tol") = py::none(),
-             "Whether the set has a nonempty interior; tol=None: the repository tolerance")
+             docs::ContSet_is_full_dim)
         .def(
             "lift",
             [](const ContSet &S, int64_t N, const std::optional<std::vector<int64_t>> &proj) {
                 return object_of(S.lift(N, proj));
             },
-            py::arg("N"), py::arg("proj") = py::none(),
-            "The set in N dimensions with coordinate j at position proj[j] (0-based; default "
-            "0..dim-1)")
+            py::arg("N"), py::arg("proj") = py::none(), docs::ContSet_lift)
         .def(
             "norm",
             [](const ContSet &S, const py::object &type, const std::string &method) {
                 // the norm bound
                 return values(S.norm(norm_of(type), method));
             },
-            py::arg("type") = 2, py::arg("method") = "ub",
-            "An upper bound of the norm (1, 2, inf or 'fro') of the points; -inf for the empty "
-            "set")
+            py::arg("type") = 2, py::arg("method") = "ub", docs::ContSet_norm)
         .def(
             "enclose", [](const ContSet &S, const ContSet &S2) { return object_of(S.enclose(S2)); },
-            py::arg("S2"), "A set of the class of S that encloses S and S2")
+            py::arg("S2"), docs::ContSet_enclose)
         .def(
             "reduce", [](const ContSet &S, int order) { return object_of(S.reduce(order)); },
-            py::arg("order") = 1, "A set with at most order * dim generators that encloses S")
+            py::arg("order") = 1, docs::ContSet_reduce)
         .def(
             "linear_map",
             [](const ContSet &S, const py::object &M) {
                 return object_of(S.linear_map(tensor_of(M, "the matrix")));
             },
-            py::arg("M"), "The image under the matrix M (..., m, n)")
+            py::arg("M"), docs::ContSet_linear_map)
         .def(
             "enlarge",
             [](const ContSet &S, const py::object &factor) {
@@ -325,29 +304,27 @@ void bind_cont_set(py::module_ &m) {
                 if (is_number(factor)) return object_of(S.enlarge(py::cast<double>(factor)));
                 return object_of(S.enlarge(point_of(factor, "the factor")));
             },
-            py::arg("factor"), "The set scaled about its center by a number or per dimension")
+            py::arg("factor"), docs::ContSet_enlarge)
         .def(
             "minus",
             [](const ContSet &S, const py::object &p) {
                 return object_of(S.minus(point_of(p, "the vector")));
             },
-            py::arg("p"), "The set shifted by -p")
+            py::arg("p"), docs::ContSet_minus)
         .def(
             "times",
             [](const ContSet &S, const py::object &factor) {
                 if (is_number(factor)) return object_of(S.times(py::cast<double>(factor)));
                 return object_of(S.times(point_of(factor, "the factor")));
             },
-            py::arg("factor"), "The set scaled by a number or per dimension, diag(factor) S")
+            py::arg("factor"), docs::ContSet_times)
         .def(
             "compact",
             [](const ContSet &S, const std::optional<std::string> &method, Tol tol) {
                 // compact with an optional method
                 return object_of(S.compact(method, tol));
             },
-            py::arg("method") = py::none(), py::arg("tol") = py::none(),
-            "The set without redundancy; a variant of the class (a zonotope: 'zeros', 'all', "
-            "'aligned'); tol=None: the repository tolerance")
+            py::arg("method") = py::none(), py::arg("tol") = py::none(), docs::ContSet_compact)
         .def(
             "__neg__", [](const ContSet &S) { return object_of(S.uminus()); }, "-S")
         .def(
@@ -357,8 +334,7 @@ void bind_cont_set(py::module_ &m) {
             [](const ContSet &S, const py::object &S2, const std::optional<std::string> &method) {
                 return object_of(S.mink_diff(set_of(S2), method));
             },
-            py::arg("S2"), py::arg("method") = py::none(),
-            "The Minkowski difference {x | x + S2 in S}")
+            py::arg("S2"), py::arg("method") = py::none(), docs::ContSet_mink_diff)
         .def(
             "decompose",
             [](const ContSet &S, const std::vector<std::array<int64_t, 2>> &blocks) {
@@ -367,15 +343,13 @@ void bind_cont_set(py::module_ &m) {
                 for (const Set &part : S.decompose(blocks)) parts.append(object_of(part));
                 return parts;
             },
-            py::arg("blocks"),
-            "The projections onto blocks [first, last] of coordinates (0-based, inclusive)")
+            py::arg("blocks"), docs::ContSet_decompose)
         .def(
             "project_high_dim",
             [](const ContSet &S, int64_t N, const std::vector<int64_t> &proj) {
                 return object_of(S.project_high_dim(N, proj));
             },
-            py::arg("N"), py::arg("proj"),
-            "The set in N dimensions, coordinate j placed at proj[j]")
+            py::arg("N"), py::arg("proj"), docs::ContSet_project_high_dim)
         .def(
             "project_on_hyperplane",
             [](const ContSet &S, const py::object &c, const py::object &d) {
@@ -386,8 +360,7 @@ void bind_cont_set(py::module_ &m) {
                 // the projection onto a hyperplane
                 return object_of(S.project_on_hyperplane(normal, offset));
             },
-            py::arg("c"), py::arg("d"),
-            "The orthogonal projection onto the hyperplane {x | c'x = d}")
+            py::arg("c"), py::arg("d"), docs::ContSet_project_on_hyperplane)
         .def("__eq__",
              [](const py::object &S1, const py::object &S2) -> py::object {
                  if (!py::isinstance<ContSet>(S2)) return not_implemented();
@@ -398,8 +371,7 @@ void bind_cont_set(py::module_ &m) {
                  if (!py::isinstance<ContSet>(S2)) return not_implemented();
                  return py::cast(ne(set_of(S1), set_of(S2)));
              })
-        .def("display", &ContSet::display,
-             "The text that `print(S)` shows, as CORA displays the set")
+        .def("display", &ContSet::display, docs::ContSet_display)
         .def("__repr__", &ContSet::display)
         .def("__str__", &ContSet::display)
         .def("__add__",

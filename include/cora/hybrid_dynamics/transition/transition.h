@@ -31,6 +31,7 @@
 
 namespace cora {
 
+/// A jump of a hybrid automaton: a guard, a reset and a target location.
 class Transition {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -45,13 +46,20 @@ class Transition {
     /// The jump to the location `target` (0-based) through `guard`, mapped by `reset`; the
     /// dimension of the guard is that of the state before the jump.
     Transition(Region guard, LinearReset reset, int64_t target);
+
+    /// The transition of a guard, a reset and the target location.
     Transition(const Interval &guard, LinearReset reset, int64_t target);
 
 
     // Basic ---------------------------------------------------------------------------------------
 
+    /// The guard of the transition.
     const Region &guard() const noexcept { return guard_; }
+
+    /// The reset of the transition.
     const LinearReset &reset() const noexcept { return reset_; }
+
+    /// The index of the target location.
     int64_t target() const noexcept { return target_; }
 };
 

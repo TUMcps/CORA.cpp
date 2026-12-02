@@ -23,6 +23,7 @@ namespace cora {
 // Last update:   ---
 // Reviewed:      ---
 
+/// The number m of inputs (0 without B and D).
 int64_t LinearSysDT::input_dim() const {
     if (B_) return B_->shape()[1];
     return D_ ? D_->shape()[1] : 0;
@@ -35,6 +36,7 @@ int64_t LinearSysDT::input_dim() const {
 // Last update:   ---
 // Reviewed:      ---
 
+/// The number p of outputs.
 int64_t LinearSysDT::output_dim() const { return C_ ? C_->shape()[0] : dim(); }
 
 
@@ -44,6 +46,7 @@ int64_t LinearSysDT::output_dim() const { return C_ ? C_->shape()[0] : dim(); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The number r of disturbances (0 without E).
 int64_t LinearSysDT::disturbance_dim() const { return E_ ? E_->shape()[1] : 0; }
 
 
@@ -53,6 +56,7 @@ int64_t LinearSysDT::disturbance_dim() const { return E_ ? E_->shape()[1] : 0; }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The number s of noise inputs (0 without F).
 int64_t LinearSysDT::noise_dim() const { return F_ ? F_->shape()[1] : 0; }
 
 } // namespace cora

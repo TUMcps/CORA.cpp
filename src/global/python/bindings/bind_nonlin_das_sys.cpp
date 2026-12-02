@@ -20,8 +20,7 @@
 
 /// The differential-algebraic systems: f(x, y, u) and g(x, y, u) as symbolic expressions.
 void bind_nonlin_das_sys(py::module_ &m) {
-    py::class_<NonlinDASys>(m, "NonlinDASys",
-                            "The system x' = f(x, y, u), 0 = g(x, y, u), index 1.")
+    py::class_<NonlinDASys>(m, "NonlinDASys", docs::NonlinDASys)
         .def(py::init([](const py::function &f, const py::function &g, int64_t dim, int64_t inputs,
                          int64_t constraints) {
                  // f and g run once, here, on symbolic states, algebraic variables and inputs
@@ -36,12 +35,12 @@ void bind_nonlin_das_sys(py::module_ &m) {
              py::arg("f"), py::arg("g"), py::arg("dim"), py::arg("inputs") = 0,
              py::arg("constraints") = 1,
              // the sizes and the Newton solvers follow
-             "f(x, y, u) and g(x, y, u) return the dim and constraints components of the equations")
+             docs::NonlinDASys_NonlinDASys)
         // the sizes and the Newton solvers
-        .def_property_readonly("dim", &NonlinDASys::dim, "The number of states n")
-        .def_property_readonly("input_dim", &NonlinDASys::input_dim, "The number of inputs m")
+        .def_property_readonly("dim", &NonlinDASys::dim, docs::NonlinDASys_dim)
+        .def_property_readonly("input_dim", &NonlinDASys::input_dim, docs::NonlinDASys_input_dim)
         .def_property_readonly("constraint_dim", &NonlinDASys::constraint_dim,
-                               "The number of algebraic variables")
+                               docs::NonlinDASys_constraint_dim)
         .def(
             "consistent_initial_state",
             [](const NonlinDASys &sys, const py::object &x0, const py::object &y0,
@@ -50,7 +49,7 @@ void bind_nonlin_das_sys(py::module_ &m) {
                                                            point_of(u0, "u0")));
             },
             py::arg("x0"), py::arg("y0"), py::arg("u0") = py::list(),
-            "The algebraic variables with g(x0, y, u0) = 0 by Newton's method from y0")
+            docs::NonlinDASys_consistent_initial_state)
         .def(
             "steady_state",
             [](const NonlinDASys &sys, const py::object &x0, const py::object &y0,
@@ -62,7 +61,7 @@ void bind_nonlin_das_sys(py::module_ &m) {
             },
             py::arg("x0"), py::arg("y0"), py::arg("u0") = py::list(),
             // the steady state returns the state and the algebraic variables
-            "The state and the algebraic variables with f = 0 and g = 0 at the input u0")
+            docs::NonlinDASys_steady_state)
         // reach and simulate
         .def(
             "reach",
@@ -75,9 +74,7 @@ void bind_nonlin_das_sys(py::module_ &m) {
                         return py::cast(sys.reach(p, a));
                     });
             },
-            "reach(initial_set=X0, input_set=U, input=u (steps, m), y0_guess=y0, t_start=0, "
-            "t_final=T, time_step=dt, taylor_terms=4, zonotope_order=50, error_order=3, "
-            "max_error_x, max_error_y): the reachable sets")
+            docs::NonlinDASys_reach)
         .def(
             "simulate",
             [](const NonlinDASys &sys, const py::object &x0, const py::object &y_guess,
@@ -88,8 +85,7 @@ void bind_nonlin_das_sys(py::module_ &m) {
                                     alg::RungeKutta4{.time_step = time_step, .max_step = max_step});
             },
             py::arg("x0"), py::arg("y_guess"), py::arg("t_final"), py::arg("time_step"),
-            py::arg("u") = py::list(), py::arg("max_step") = 1e-3,
-            "A Trajectory with the states x and the algebraic variables y");
+            py::arg("u") = py::list(), py::arg("max_step") = 1e-3, docs::NonlinDASys_simulate);
 }
 
 // NOLINTEND(backend,clones)

@@ -21,20 +21,14 @@
 /// The oracle of CORALean as `cora.lean`: the same names as cora::lean; vectors are 1-D arrays.
 void bind_lean(py::module_ &top) {
     using DType = PyScope<lean::DTypeScope, std::string>;
-    py::module_ m =
-        top.def_submodule("lean", "Sound float sets computed by CORALean (needs CORACPP_ORACLE)");
+    py::module_ m = top.def_submodule("lean", docs::lean);
     bind_scope<lean::DTypeScope, std::string>(m, "_DTypeScope", "A dtype in a with block");
     m.def(
         "dtype", [](const std::string &spec) { return new DType{spec, std::nullopt}; },
-        py::arg("spec"),
-        "with cora.lean.dtype('ieee:binary32'): new lean objects in that dtype in the block; "
-        "'binary64', 'ieee:<format>', 'dyadic:<p>', 'fixedpoint:<f>', 'float', 'nearest'");
-    m.def("set_default_dtype", &lean::set_default_dtype, py::arg("spec"),
-          "The dtype of threads without a cora.lean.dtype block");
+        py::arg("spec"), docs::dtype);
+    m.def("set_default_dtype", &lean::set_default_dtype, py::arg("spec"), docs::set_default_dtype);
     m.def("current_dtype", &lean::dtype, "This thread's dtype");
-    m.def("serves", &lean::serves, py::arg("op"),
-          "Whether the running oracle serves the op, e.g. 'zonotope.enlarge' (an older one does "
-          "not)");
+    m.def("serves", &lean::serves, py::arg("op"), docs::serves);
 
     using namespace pybind11::literals;
     using LI = lean::Interval;
@@ -73,14 +67,12 @@ void bind_lean(py::module_ &top) {
     py::implicitly_convertible<py::list, LT>();
 
     // an answer of the oracle with its proof flag
-    py::class_<lean::Certified>(m, "Certified", "An answer of the oracle, a proof if `proved`")
-        .def_readonly("value", &lean::Certified::value,
-                      "The answer, as CORA's operation would give it")
-        .def_readonly("proved", &lean::Certified::proved,
-                      "True if the oracle proved the value; else it found no proof");
-    py::class_<lean::Vertices>(m, "Vertices", "The vertices V (columns) and an error box E")
-        .def_readonly("V", &lean::Vertices::V, "The vertices as columns")
-        .def_readonly("E", &lean::Vertices::E, "The box that encloses the error of the vertices");
+    py::class_<lean::Certified>(m, "Certified", docs::lean_Certified)
+        .def_readonly("value", &lean::Certified::value, docs::lean_Certified_value)
+        .def_readonly("proved", &lean::Certified::proved, docs::lean_Certified_proved);
+    py::class_<lean::Vertices>(m, "Vertices", docs::lean_Vertices)
+        .def_readonly("V", &lean::Vertices::V, docs::lean_Vertices_V)
+        .def_readonly("E", &lean::Vertices::E, docs::lean_Vertices_E);
 
     py::class_<LI>(m, "Interval", "A box of lean values and the oracle's operations on it")
         .def(py::init<LT, LT>(), "inf"_a, "sup"_a)
@@ -225,11 +217,9 @@ void bind_lean(py::module_ &top) {
         .def("vertices", &LI::vertices, "CORALean's interval.vertices, run by the oracle");
 
     using LM = lean::IntervalMatrix;
-    py::class_<lean::MatrixVertices>(m, "MatrixVertices",
-                                     "The vertex matrices V and an error box E")
-        .def_readonly("V", &lean::MatrixVertices::V,
-                      "The vertex matrices, one (rows, cols) array each")
-        .def_readonly("E", &lean::MatrixVertices::E, "The error box around the vertices");
+    py::class_<lean::MatrixVertices>(m, "MatrixVertices", docs::lean_MatrixVertices)
+        .def_readonly("V", &lean::MatrixVertices::V, docs::lean_MatrixVertices_V)
+        .def_readonly("E", &lean::MatrixVertices::E, docs::lean_MatrixVertices_E);
     py::class_<LM>(m, "IntervalMatrix",
                    "An interval matrix of lean values and the oracle's operations")
         .def(py::init<LI>(), "bounds"_a)
@@ -423,60 +413,49 @@ void bind_lean(py::module_ &top) {
             // nnLayer.evaluateZonotope per layer at the poly_method
             return lean::evaluate_network(out, Z, poly_method);
         },
-        "layers"_a, "Z"_a, "poly_method"_a = "singh",
-        "CORALean's neuralNetwork.evaluate on the zonotope (nnLayer.evaluateZonotope per layer)");
+        "layers"_a, "Z"_a, "poly_method"_a = "singh", docs::evaluate_network);
 
-    py::class_<lean::Fullspace>(m, "Fullspace", "The whole space R^n and the oracle's operations")
+    py::class_<lean::Fullspace>(m, "Fullspace", docs::lean_Fullspace)
         .def(py::init<int64_t>(), "n"_a)
-        .def(py::init<const cora::Fullspace &>(), "F"_a, "The whole space of a cora.Fullspace")
-        .def_property_readonly("dim", &lean::Fullspace::dim, "The number of dimensions n")
-        .def_static("inf", &lean::Fullspace::inf, "n"_a,
-                    "CORALean's fullspace.inf, run by the oracle")
-        .def("box", &lean::Fullspace::box, "CORALean's fullspace.box, run by the oracle")
-        .def("interval", &lean::Fullspace::interval,
-             "CORALean's fullspace.interval, run by the oracle")
+        .def(py::init<const cora::Fullspace &>(), "F"_a, docs::lean_Fullspace_Fullspace)
+        .def_property_readonly("dim", &lean::Fullspace::dim, docs::lean_Fullspace_dim)
+        .def_static("inf", &lean::Fullspace::inf, "n"_a, docs::lean_Fullspace_inf)
+        .def("box", &lean::Fullspace::box, docs::lean_Fullspace_box)
+        .def("interval", &lean::Fullspace::interval, docs::lean_Fullspace_interval)
         // the oracle's full space
         .def("intersect",
              py::overload_cast<const lean::Fullspace &>(&lean::Fullspace::intersect, py::const_),
              "F2"_a, "CORALean's fullspace.intersect, run by the oracle",
-             "CORALean's fullspace.intersect, run by the oracle")
+             docs::lean_Fullspace_intersect)
         .def("intersect", py::overload_cast<const LI &>(&lean::Fullspace::intersect, py::const_),
-             "I"_a, "CORALean's fullspace.intersect with a box, run by the oracle")
-        .def("plus", &lean::Fullspace::plus, "F2"_a, "CORALean's fullspace.plus, run by the oracle")
-        .def("convex_hull", &lean::Fullspace::convex_hull, "F2"_a,
-             "CORALean's fullspace.convex_hull, run by the oracle")
-        .def("contains", &lean::Fullspace::contains, "I"_a,
-             "CORALean's fullspace.contains, run by the oracle")
+             "I"_a, docs::lean_Fullspace_intersect)
+        .def("plus", &lean::Fullspace::plus, "F2"_a, docs::lean_Fullspace_plus)
+        .def("convex_hull", &lean::Fullspace::convex_hull, "F2"_a, docs::lean_Fullspace_convex_hull)
+        .def("contains", &lean::Fullspace::contains, "I"_a, docs::lean_Fullspace_contains)
         .def("is_intersecting", &lean::Fullspace::is_intersecting, "I"_a,
-             "CORALean's fullspace.is_intersecting, run by the oracle")
+             docs::lean_Fullspace_is_intersecting)
         .def("isequal", &lean::Fullspace::isequal, "F2"_a, "tol"_a = 0.0,
-             "CORALean's fullspace.isequal, run by the oracle")
-        .def("is_bounded", &lean::Fullspace::is_bounded,
-             "CORALean's fullspace.is_bounded, run by the oracle")
-        .def("is_full_dim", &lean::Fullspace::is_full_dim,
-             "CORALean's fullspace.is_full_dim, run by the oracle")
-        .def("center", &lean::Fullspace::center, "CORALean's fullspace.center, run by the oracle")
+             docs::lean_Fullspace_isequal)
+        .def("is_bounded", &lean::Fullspace::is_bounded, docs::lean_Fullspace_is_bounded)
+        .def("is_full_dim", &lean::Fullspace::is_full_dim, docs::lean_Fullspace_is_full_dim)
+        .def("center", &lean::Fullspace::center, docs::lean_Fullspace_center)
         // enclosures and lifts of the oracle's full space
         .def_static("enclose_points", &lean::Fullspace::enclose_points, "points"_a,
-                    "CORALean's fullspace.enclose_points, run by the oracle")
-        .def("lift", &lean::Fullspace::lift, "N"_a, "dims"_a,
-             "CORALean's fullspace.lift, run by the oracle")
-        .def("project", &lean::Fullspace::project, "dims"_a,
-             "CORALean's fullspace.project, run by the oracle")
+                    docs::lean_Fullspace_enclose_points)
+        .def("lift", &lean::Fullspace::lift, "N"_a, "dims"_a, docs::lean_Fullspace_lift)
+        .def("project", &lean::Fullspace::project, "dims"_a, docs::lean_Fullspace_project)
         .def("project_high_dim", &lean::Fullspace::project_high_dim, "N"_a, "proj"_a,
-             "CORALean's fullspace.project_high_dim, run by the oracle")
-        .def("radius", &lean::Fullspace::radius, "CORALean's fullspace.radius, run by the oracle")
-        .def("volume", &lean::Fullspace::volume, "CORALean's fullspace.volume, run by the oracle")
-        .def("complement", &lean::Fullspace::complement,
-             "CORALean's fullspace.complement, run by the oracle");
+             docs::lean_Fullspace_project_high_dim)
+        .def("radius", &lean::Fullspace::radius, docs::lean_Fullspace_radius)
+        .def("volume", &lean::Fullspace::volume, docs::lean_Fullspace_volume)
+        .def("complement", &lean::Fullspace::complement, docs::lean_Fullspace_complement);
 
-    py::class_<lean::ReachSet>(m, "ReachSet", "The reachable sets: lists of lean zonotopes")
+    py::class_<lean::ReachSet>(m, "ReachSet", docs::lean_ReachSet)
         .def_readonly("time_interval", &lean::ReachSet::time_interval,
-                      "The zonotopes that enclose the reachable set of each time interval")
-        .def_readonly("time_point", &lean::ReachSet::time_point,
-                      "The zonotopes that enclose the reachable set at each time point");
+                      docs::lean_ReachSet_time_interval)
+        .def_readonly("time_point", &lean::ReachSet::time_point, docs::lean_ReachSet_time_point);
 
-    py::class_<lean::LinearSys>(m, "LinearSys", "The linear system x' = A x, reached by CORALean")
+    py::class_<lean::LinearSys>(m, "LinearSys", docs::lean_LinearSys)
         .def(py::init([](const Array &A) { return lean::LinearSys(host_tensor(A, true)); }),
              py::arg("A"))
         // reach in the oracle
@@ -492,17 +471,14 @@ void bind_lean(py::module_ &top) {
                 refuse_leftovers(rest, field_names<alg::Standard>(), "lean reach");
                 return sys.reach(initial_set, t_final, a);
             },
-            py::arg("initial_set"), py::arg("t_final"),
-            "reach(initial_set=X0, t_final=T, time_step=dt, taylor_terms=10, zonotope_order=10)");
+            py::arg("initial_set"), py::arg("t_final"), docs::lean_LinearSys_reach);
     // the factor bounds of the constraints of NeuralNetwork.verify
     m.def(
         "fourier_motzkin_bounds",
         [tensor](const py::object &C, const py::object &d, int64_t k) {
             return lean::fourier_motzkin_bounds(tensor(C), tensor(d), k);
         },
-        "C"_a, "d"_a, "k"_a,
-        "CORALean's conZonotope.fourierMotzkinBounds: the factor box of {x in [-1, 1]^q | C x <= "
-        "d} after k passes of Koller et al., ICLR 2026, Prop. 3");
+        "C"_a, "d"_a, "k"_a, docs::fourier_motzkin_bounds);
 }
 
 // NOLINTEND(backend,clones)

@@ -19,27 +19,20 @@
 // ===========================================  MAIN  =========================================== //
 
 void bind_taylm(py::module_ &m) {
-    py::class_<Taylm>(m, "Taylm",
-                      "A Taylor model p(a) + [r1, r2] over variables a_i in [-1, 1]: an enclosure "
-                      "of the range of an expression.")
+    py::class_<Taylm>(m, "Taylm", docs::Taylm)
         // the factories, one model per coordinate
         .def_static("constant", &Taylm::constant, py::arg("c"), py::arg("vars"),
-                    py::arg("max_order") = Taylm::kDefaultMaxOrder,
-                    "The constant c in vars variables")
+                    py::arg("max_order") = Taylm::kDefaultMaxOrder, docs::Taylm_constant)
         .def_static("from_interval", &Taylm::from_interval, py::arg("I"),
-                    py::arg("max_order") = Taylm::kDefaultMaxOrder,
-                    "One model per coordinate of the box I")
+                    py::arg("max_order") = Taylm::kDefaultMaxOrder, docs::Taylm_from_interval)
         .def_static("from_zonotope", &Taylm::from_zonotope, py::arg("Z"),
-                    py::arg("max_order") = Taylm::kDefaultMaxOrder,
-                    "One model per coordinate of the zonotope Z")
+                    py::arg("max_order") = Taylm::kDefaultMaxOrder, docs::Taylm_from_zonotope)
         .def_static("from_range", &Taylm::from_range, py::arg("lo"), py::arg("hi"), py::arg("vars"),
-                    py::arg("max_order") = Taylm::kDefaultMaxOrder,
-                    "The model with no dependency that holds [lo, hi]")
+                    py::arg("max_order") = Taylm::kDefaultMaxOrder, docs::Taylm_from_range)
         // an expression on models, and the data of a model
-        .def_static("evaluate", &Taylm::evaluate, py::arg("f"), py::arg("x"),
-                    "The expression f on the models x, one per state")
-        .def_property_readonly("num_vars", &Taylm::num_vars, "The number of variables")
-        .def_property_readonly("max_order", &Taylm::max_order, "The degree of the polynomial part")
+        .def_static("evaluate", &Taylm::evaluate, py::arg("f"), py::arg("x"), docs::Taylm_evaluate)
+        .def_property_readonly("num_vars", &Taylm::num_vars, docs::Taylm_num_vars)
+        .def_property_readonly("max_order", &Taylm::max_order, docs::Taylm_max_order)
         // the range and the arithmetic
         .def(
             "bounds",
@@ -47,23 +40,23 @@ void bind_taylm(py::module_ &m) {
                 const auto b = t.bounds();
                 return std::make_pair(b[0], b[1]);
             },
-            "The bounds (lo, hi) of the model")
-        .def("interval", &Taylm::interval, "The bounds as a box of one dimension")
+            docs::Taylm_bounds)
+        .def("interval", &Taylm::interval, docs::Taylm_interval)
         .def("plus", py::overload_cast<const Taylm &>(&Taylm::plus, py::const_), py::arg("S"),
-             "The sum with a model")
+             docs::Taylm_plus)
         .def("plus", py::overload_cast<double>(&Taylm::plus, py::const_), py::arg("s"),
-             "The sum with a number")
+             docs::Taylm_plus_2)
         .def("minus", py::overload_cast<const Taylm &>(&Taylm::minus, py::const_), py::arg("S"),
-             "The difference with a model")
+             docs::Taylm_minus)
         .def("minus", py::overload_cast<double>(&Taylm::minus, py::const_), py::arg("s"),
-             "The difference with a number")
+             docs::Taylm_minus_2)
         // products, powers and the operators
         .def("times", py::overload_cast<const Taylm &>(&Taylm::times, py::const_), py::arg("S"),
-             "The product with a model")
+             docs::Taylm_times)
         .def("times", py::overload_cast<double>(&Taylm::times, py::const_), py::arg("s"),
-             "The product with a number")
-        .def("power", &Taylm::power, py::arg("n"), "The n-th power, n >= 0")
-        .def("uminus", &Taylm::uminus, "The negated model")
+             docs::Taylm_times_2)
+        .def("power", &Taylm::power, py::arg("n"), docs::Taylm_power)
+        .def("uminus", &Taylm::uminus, docs::Taylm_uminus)
         .def("__add__", [](const Taylm &a, const Taylm &b) { return a + b; })
         .def("__sub__", [](const Taylm &a, const Taylm &b) { return a - b; })
         .def("__mul__", [](const Taylm &a, const Taylm &b) { return a * b; })

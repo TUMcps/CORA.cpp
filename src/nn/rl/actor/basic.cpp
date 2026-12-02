@@ -19,6 +19,7 @@ namespace cora {
 // Last update:   ---
 // Reviewed:      ---
 
+/// The target follows the network: tau network + (1 - tau) target.
 void Actor::update_target(double tau) { soft_update(target_, module_, tau); }
 
 } // namespace cora

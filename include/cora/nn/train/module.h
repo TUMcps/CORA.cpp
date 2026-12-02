@@ -33,6 +33,7 @@
 
 namespace cora {
 
+/// A network as a torch module: parameters, devices, dtypes and state_dict.
 class NeuralNetworkModuleImpl : public torch::nn::Module {
   public:
     /// The module of a dense chain on the torch backend: its weights are copied.
@@ -48,6 +49,8 @@ class NeuralNetworkModuleImpl : public torch::nn::Module {
     NeuralNetwork structure_;
     std::vector<torch::Tensor> params_;
 };
+
+/// The module of a network, as a torch module holder.
 TORCH_MODULE(NeuralNetworkModule);
 
 } // namespace cora

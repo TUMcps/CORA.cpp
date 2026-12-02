@@ -58,6 +58,7 @@ const Tensor &Polytope::A() const {
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The inequality offset b (m).
 const Tensor &Polytope::b() const {
     // check inputs
     InputChecks checks;
@@ -73,6 +74,7 @@ const Tensor &Polytope::b() const {
 // Last update:   19-November-2026
 // Reviewed:      ---
 
+/// The equality matrix Ae.
 const Tensor &Polytope::Ae() const {
     // check inputs
     InputChecks checks;

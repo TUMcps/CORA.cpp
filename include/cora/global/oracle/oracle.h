@@ -35,9 +35,16 @@ void set_default_dtype(const std::string &spec);
 /// Makes new lean objects in the dtype `spec` on this thread until the scope ends.
 class DTypeScope {
   public:
+    /// Sets the dtype of the new oracle objects for the scope.
     explicit DTypeScope(const std::string &spec);
+
+    /// Restores the dtype that was set before.
     ~DTypeScope();
+
+    /// A scope cannot be copied.
     DTypeScope(const DTypeScope &) = delete;
+
+    /// A scope cannot be assigned.
     DTypeScope &operator=(const DTypeScope &) = delete;
 
   private:

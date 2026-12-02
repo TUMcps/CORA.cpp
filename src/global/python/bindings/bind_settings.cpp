@@ -27,18 +27,16 @@ void bind_settings(py::module_ &m) {
     m.def(
         "checks", [](bool enabled) { return new Checks{enabled, std::nullopt}; },
         py::arg("enabled"), "with cora.checks(False): turns the input checks off in the block");
-    m.def("set_checks_enabled", &set_checks_enabled, py::arg("enabled"),
-          "The process default of the input checks (CORACPP_CHECKS=0 in the environment: off)");
-    m.def("checks_enabled", &checks_enabled, "Whether this thread checks inputs");
+    m.def("set_checks_enabled", &set_checks_enabled, py::arg("enabled"), docs::set_checks_enabled);
+    m.def("checks_enabled", &checks_enabled, docs::checks_enabled);
     using Tolerance = PyScope<ToleranceScope, double>;
     bind_scope<ToleranceScope, double>(m, "_ToleranceScope", "A tolerance in a with block");
     m.def(
         "tolerance", [](double tol) { return new Tolerance{tol, std::nullopt}; }, py::arg("tol"),
         "with cora.tolerance(1e-10): the tol of every operation in the block that is given none");
     m.def("set_default_tolerance", &set_default_tolerance, py::arg("tol"),
-          "The tolerance of threads without a cora.tolerance block (None: default_tol(dtype))");
-    m.def("current_tolerance", &current_tolerance,
-          "The tolerance set by a block or set_default_tolerance on this thread, else None");
+          docs::set_default_tolerance);
+    m.def("current_tolerance", &current_tolerance, docs::current_tolerance);
     // the default tolerance of a dtype
     m.def(
         "_default_tol",
@@ -46,10 +44,7 @@ void bind_settings(py::module_ &m) {
             return default_tol(dtype == "float32" ? DType::float32 : DType::float64);
         },
         py::arg("dtype"), "The tolerance of a dtype ('float64' or 'float32') without any override");
-    m.def("set_num_threads", &set_num_threads, py::arg("n"),
-          "The width of every thread pool (OpenMP, Eigen, torch); n < 1: the default (the least of "
-          "the CPU quota, the affinity mask and the physical cores; CORACPP_NUM_THREADS and "
-          "OMP_NUM_THREADS override it)");
+    m.def("set_num_threads", &set_num_threads, py::arg("n"), docs::set_num_threads);
     m.def("num_threads", &max_threads, "The width of the thread pools");
     m.def(
         "backend",
@@ -62,10 +57,8 @@ void bind_settings(py::module_ &m) {
             // a new backend scope
             return new Backend{spec, std::nullopt};
         },
-        py::arg("spec"),
-        "with cora.backend('torch'): new arrays on 'eigen', 'torch', 'torch:cuda' in the block");
-    m.def("set_default_backend", &set_default_backend, py::arg("spec"),
-          "The backend of threads without a cora.backend block");
+        py::arg("spec"), docs::backend);
+    m.def("set_default_backend", &set_default_backend, py::arg("spec"), docs::set_default_backend);
     m.def("current_backend", [] { return backend().name(); }, "The name of this thread's backend");
     using Strict = PyScope<GradientsScope, bool>;
     bind_scope<GradientsScope, bool>(m, "_GradientsScope", "Strict gradients in a with block");
@@ -90,7 +83,7 @@ void bind_settings(py::module_ &m) {
                                     py::arg("k") = op.k, py::arg("summary") = op.summary));
             return out;
         },
-        "The Tensor operations (ops.def): name, kind, gradient tag, agreement with lean, summary");
+        docs::tensor_ops);
 }
 
 // NOLINTEND(backend,clones)

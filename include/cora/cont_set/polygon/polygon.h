@@ -45,6 +45,7 @@
 
 namespace cora {
 
+/// The polygon: a possibly non-convex region of the plane, a union of convex pieces.
 class Polygon : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -53,6 +54,7 @@ class Polygon : public ContSet {
     Tensor like_; ///< (0, 2), of the pieces' backend and dtype, which new tensors are made like
 
   public:
+    /// The class id of Polygon.
     static constexpr ClassId kClassId = ClassId::polygon;
 
 
@@ -72,6 +74,8 @@ class Polygon : public ContSet {
 
     /// The convex pieces, in their order, and their number.
     const std::vector<Polytope> &pieces() const noexcept { return pieces_; }
+
+    /// The number of convex pieces.
     int64_t num_pieces() const noexcept { return int64_t(pieces_.size()); }
 
     /// A tensor (0, 2) of the pieces' backend and dtype, which new tensors are made like.
@@ -87,6 +91,8 @@ class Polygon : public ContSet {
     /// The convex hull of the pieces (CORA's convHull_ and polytope(pgon)): the vertex polytope of
     /// the vertices of every piece, in their order.
     Polytope convex_hull() const;
+
+    /// The polygon as a polytope, if it is convex.
     Polytope polytope() const;
 
     /// The empty polygon (CORA's polygon.empty(2)): no piece; n must be 2.
@@ -116,6 +122,8 @@ class Polygon : public ContSet {
 
     /// The Minkowski sum with a polygon (every pair of pieces, all vertex sums) or a point (2).
     Polygon plus(const Polygon &S) const;
+
+    /// The polygon shifted by the point p.
     Polygon plus(const Tensor &p) const;
 
     /// Whether the polygon is also a set of the CORA type: "emptySet" (no piece has a vertex).
@@ -156,15 +164,14 @@ class Polygon : public ContSet {
     bool is_full_dim_impl(Tol tol) const override;
 
   private:
+    // Private -------------------------------------------------------------------------------------
+
     /// The pieces as they are, checked by the public constructor.
     struct Unchecked {};
 
     Polygon(Unchecked, std::vector<Polytope> pieces, Tensor like);
     friend Polygon priv_polygon(std::vector<Polytope> pieces, const Tensor &like);
 };
-
-/// M * pgon, the image under the matrix M (2, 2).
-Set operator*(const Tensor &M, const Polygon &P);
 
 } // namespace cora
 

@@ -45,6 +45,7 @@ Shape Zonotope::elem_shape() const {
 // Last update:   20-November-2026
 // Reviewed:      ---
 
+/// The shape of the batch of sets, () for one set.
 Shape Zonotope::batch_shape() const { return aux_axes(c_.shape(), 0, c_.ndim() - elem_rank_); }
 
 

@@ -40,8 +40,10 @@ class Error : public std::runtime_error {
 #undef CORA_ERROR
     };
 
+    /// An error of the identifier id with a message.
     Error(Id id, const std::string &message) : std::runtime_error(message), id_(id) {}
 
+    /// The identifier of the error.
     Id id() const noexcept { return id_; }
 
     /// CORA's identifier, e.g. "CORA:dimensionMismatch".
@@ -49,6 +51,8 @@ class Error : public std::runtime_error {
 
     /// The identifier of `id` as CORA writes it, and its C++ name ("dimension_mismatch").
     static const char *identifier(Id id) noexcept;
+
+    /// The C++ name of an identifier ("dimension_mismatch").
     static const char *name(Id id) noexcept;
 
     /// The number of identifiers.

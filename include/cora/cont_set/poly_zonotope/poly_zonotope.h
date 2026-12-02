@@ -86,6 +86,8 @@ class ConZonotope;
 class Capsule;
 class Ellipsoid;
 class ZonoBundle;
+
+/// The polynomial zonotope {c + G x^E + GI y} of a center, dependent and independent generators.
 class PolyZonotope : public ContSet {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -97,6 +99,7 @@ class PolyZonotope : public ContSet {
     std::vector<int64_t> id_; ///< the identifiers of the factors
 
   public:
+    /// The class id of PolyZonotope.
     static constexpr ClassId kClassId = ClassId::poly_zonotope;
 
 
@@ -105,9 +108,17 @@ class PolyZonotope : public ContSet {
     /// The polynomial zonotope of another set class: CORA defines them by vertices or Taylor
     /// models, Error::not_supported.
     explicit PolyZonotope(const ConZonotope &);
+
+    /// The polynomial zonotope that holds a capsule.
     explicit PolyZonotope(const Capsule &);
+
+    /// The polynomial zonotope that holds an ellipsoid.
     explicit PolyZonotope(const Ellipsoid &);
+
+    /// The polynomial zonotope that holds a polytope.
     explicit PolyZonotope(const Polytope &);
+
+    /// The polynomial zonotope that holds a zonotope bundle.
     explicit PolyZonotope(const ZonoBundle &);
 
     /// The set of the center c (n), the dependent generator rows G (h, n) with the exponents E of
@@ -133,13 +144,23 @@ class PolyZonotope : public ContSet {
 
     /// The center c (n) and the generator rows G (h, n) and GI (q, n).
     const Tensor &center() const noexcept { return c_; }
+
+    /// The dependent generators G, one per row.
     const Tensor &generators() const noexcept { return G_; }
+
+    /// The independent generators GI, one per row.
     const Tensor &independent_generators() const noexcept { return GI_; }
+
+    /// The exponent matrix E of the dependent generators.
     const Exponents &exponents() const noexcept { return E_; }
+
+    /// The identifiers of the factors.
     const std::vector<int64_t> &ids() const noexcept { return id_; }
 
     /// The number of dependent generators and of factors.
     int64_t num_dependent() const noexcept { return int64_t(E_.size()); }
+
+    /// The number of factors.
     int64_t num_factors() const noexcept { return int64_t(id_.size()); }
 
 
@@ -172,8 +193,14 @@ class PolyZonotope : public ContSet {
     /// convHull_ of one argument: linear_combination with itself, no hull in general) or the union
     /// of this set and S (CORA's convHull_ of two): the chords of each set, those with each other.
     PolyZonotope convex_hull() const;
+
+    /// The convex hull with a polynomial zonotope.
     PolyZonotope convex_hull(const PolyZonotope &S) const;
+
+    /// The convex hull with a zonotope.
     PolyZonotope convex_hull(const Zonotope &Z) const;
+
+    /// The convex hull with a box.
     PolyZonotope convex_hull(const Interval &I) const;
 
     /// The image of z_i = sum_k x_k (x' T[i][k] x) (CORA's cubMap), exact over the factors: one
@@ -211,6 +238,8 @@ class PolyZonotope : public ContSet {
     /// Whether the set may meet a polytope (CORA's isIntersecting_ with type "approx"): false is
     /// certain, true says nothing. tol (default: the repository tolerance) widens the equalities.
     bool is_intersecting(const Polytope &P, Tol tol = std::nullopt) const;
+
+    /// Whether the set intersects the polytope P, by the method.
     bool is_intersecting(const Polytope &P, const std::string &method,
                          Tol tol = std::nullopt) const {
         detail::check_predicate_method(method, "is_intersecting");
@@ -221,7 +250,11 @@ class PolyZonotope : public ContSet {
     /// aligned, the generators compared up to order (the independent ones also up to sign). A
     /// zonotope or a box is compared as a polynomial zonotope; another dimension is false.
     bool isequal(const PolyZonotope &S, Tol tol = std::nullopt) const;
+
+    /// Whether the set equals the zonotope Z.
     bool isequal(const Zonotope &Z, Tol tol = std::nullopt) const;
+
+    /// Whether the set equals the box I.
     bool isequal(const Interval &I, Tol tol = std::nullopt) const;
 
     /// The derivative of the dependent part along each factor in ids (default: all), as a
@@ -238,7 +271,11 @@ class PolyZonotope : public ContSet {
     /// linComb): the factors of the two sets side by side, one new factor t. A zonotope or a box is
     /// taken as a polynomial zonotope.
     PolyZonotope linear_combination(const PolyZonotope &S) const;
+
+    /// The linear combination of the set and a zonotope.
     PolyZonotope linear_combination(const Zonotope &Z) const;
+
+    /// The linear combination of the set and a box.
     PolyZonotope linear_combination(const Interval &I) const;
 
     /// M * pZ for a matrix M (k, n): exact, the factors stay.
@@ -275,7 +312,11 @@ class PolyZonotope : public ContSet {
 
     /// The Minkowski sum with a zonotope, a box or a point (n, 1): they join the independent part.
     PolyZonotope plus(const Zonotope &Z) const;
+
+    /// The sum with a box.
     PolyZonotope plus(const Interval &I) const;
+
+    /// The set shifted by the point v.
     PolyZonotope plus(const Tensor &v) const;
 
     /// The Minkowski sum with a polynomial zonotope of its own factors (CORA's plus): the factors
@@ -300,6 +341,8 @@ class PolyZonotope : public ContSet {
     /// the same identifier merge, their exponents add. Without old_ids all identifiers are renamed.
     PolyZonotope replace_id(const std::vector<int64_t> &old_ids,
                             const std::vector<int64_t> &new_ids) const;
+
+    /// The set with the identifiers of its factors replaced.
     PolyZonotope replace_id(const std::vector<int64_t> &new_ids) const;
 
     /// Whether the set is also of the CORA type (CORA's representsa_), judged on the compact set;
@@ -366,20 +409,6 @@ class PolyZonotope : public ContSet {
     bool is_full_dim_impl(Tol tol) const override;
     Set lift_impl(int64_t N, const std::vector<int64_t> &proj) const override;
 };
-
-/// M * PZ maps, PZ + S sums, a point v translates; PZ - v translates by -v.
-PolyZonotope operator*(const Tensor &M, const PolyZonotope &PZ);
-PolyZonotope operator*(const Interval &M, const PolyZonotope &PZ);
-PolyZonotope operator+(const PolyZonotope &PZ, const PolyZonotope &S);
-PolyZonotope operator+(const PolyZonotope &PZ, const Zonotope &Z);
-PolyZonotope operator+(const PolyZonotope &PZ, const Interval &I);
-PolyZonotope operator+(const PolyZonotope &PZ, const Tensor &v);
-PolyZonotope operator+(const Tensor &v, const PolyZonotope &PZ);
-PolyZonotope operator-(const PolyZonotope &PZ, const Tensor &v);
-
-/// The set scaled by the number s from either side (ContSet::times), in its own class.
-PolyZonotope operator*(double s, const PolyZonotope &S);
-PolyZonotope operator*(const PolyZonotope &S, double s);
 
 } // namespace cora
 

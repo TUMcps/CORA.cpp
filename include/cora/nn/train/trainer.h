@@ -47,6 +47,7 @@ namespace cora {
 /// The bookkeeping of fit that does not depend on the loader: the schedule, the step, the records.
 class FitRun {
   public:
+    /// The state of a training run of a model, a loss and an optimizer.
     FitRun(NeuralNetworkModule &model, Loss &loss, torch::optim::Optimizer &optimizer,
            const TrainOptions &options, int64_t iterations_per_epoch, bool validating,
            std::ostream *log);
@@ -56,9 +57,13 @@ class FitRun {
     void step(const torch::Tensor &x, const torch::Tensor &t);
     /// Whether the validation loss of this iteration is wanted, and records it.
     bool validation_due() const;
+
+    /// Records the loss of a validation.
     void record_validation(double loss);
     /// Ends the epoch (the learning rate's decay); true if training stopped early.
     bool end_epoch();
+
+    /// Whether the training stopped early.
     bool stopped() const { return history_.stopped_early; }
     /// The records, cut to the iterations done.
     TrainHistory finish();

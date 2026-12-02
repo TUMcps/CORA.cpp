@@ -33,6 +33,7 @@
 
 namespace cora {
 
+/// What a predicate answers for a batch of sets: one flag per member.
 class Mask {
   public:
     /// The flags of the members: 0 or 1, of the batch shape.

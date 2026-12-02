@@ -138,6 +138,11 @@ jobs:
       - run: python3 -m pip install --quiet -r scripts/requirements-quality.txt
       - name: configure (the compile database, with the Python bindings)
         run: cmake --preset python -DCORACPP_NATIVE=OFF
+      - name: hover comments
+        # the comment above every class and public declaration, and the Python docstrings written from them (#384)
+        run: |
+          python3 scripts/ci/hover_comments.py --build build/python
+          python3 scripts/gen_docstrings.py --check --build build/python
       - name: clang-tidy
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}

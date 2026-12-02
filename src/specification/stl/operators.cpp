@@ -26,6 +26,7 @@ namespace cora {
 // Last update:   ---
 // Reviewed:      ---
 
+/// Prints an expression.
 std::ostream &operator<<(std::ostream &os, const StlExpr &e) { return os << e.to_string(); }
 
 
@@ -35,6 +36,7 @@ std::ostream &operator<<(std::ostream &os, const StlExpr &e) { return os << e.to
 // Last update:   ---
 // Reviewed:      ---
 
+/// Prints a formula.
 std::ostream &operator<<(std::ostream &os, const Stl &phi) { return os << phi.to_string(); }
 
 
@@ -44,6 +46,8 @@ std::ostream &operator<<(std::ostream &os, const Stl &phi) { return os << phi.to
 // Last update:   ---
 // Reviewed:      ---
 
+/// Operators
+/// ---------------------------------------------------------------------------------------
 StlExpr operator+(const StlExpr &a, const StlExpr &b) { return a.plus(b); }
 
 
@@ -53,6 +57,7 @@ StlExpr operator+(const StlExpr &a, const StlExpr &b) { return a.plus(b); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The difference of two expressions.
 StlExpr operator-(const StlExpr &a, const StlExpr &b) { return a.minus(b); }
 
 
@@ -62,6 +67,7 @@ StlExpr operator-(const StlExpr &a, const StlExpr &b) { return a.minus(b); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The product of two expressions.
 StlExpr operator*(const StlExpr &a, const StlExpr &b) { return a.times(b); }
 
 
@@ -71,6 +77,7 @@ StlExpr operator*(const StlExpr &a, const StlExpr &b) { return a.times(b); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The formula that the first expression is less than the second.
 Stl operator<(const StlExpr &a, const StlExpr &b) { return a.lt(b); }
 
 
@@ -80,6 +87,7 @@ Stl operator<(const StlExpr &a, const StlExpr &b) { return a.lt(b); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The formula that the first expression is less than or equal to the second.
 Stl operator<=(const StlExpr &a, const StlExpr &b) { return a.le(b); }
 
 
@@ -89,6 +97,7 @@ Stl operator<=(const StlExpr &a, const StlExpr &b) { return a.le(b); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The formula that the first expression is greater than the second.
 Stl operator>(const StlExpr &a, const StlExpr &b) { return a.gt(b); }
 
 
@@ -98,6 +107,7 @@ Stl operator>(const StlExpr &a, const StlExpr &b) { return a.gt(b); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The formula that the first expression is greater than or equal to the second.
 Stl operator>=(const StlExpr &a, const StlExpr &b) { return a.ge(b); }
 
 
@@ -107,6 +117,7 @@ Stl operator>=(const StlExpr &a, const StlExpr &b) { return a.ge(b); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The conjunction of two formulas.
 Stl operator&(const Stl &a, const Stl &b) { return a.and_(b); }
 
 
@@ -116,6 +127,7 @@ Stl operator&(const Stl &a, const Stl &b) { return a.and_(b); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The disjunction of two formulas.
 Stl operator|(const Stl &a, const Stl &b) { return a.or_(b); }
 
 
@@ -125,6 +137,7 @@ Stl operator|(const Stl &a, const Stl &b) { return a.or_(b); }
 // Last update:   ---
 // Reviewed:      ---
 
+/// The negation of a formula.
 Stl operator~(const Stl &a) { return a.not_(); }
 
 } // namespace cora

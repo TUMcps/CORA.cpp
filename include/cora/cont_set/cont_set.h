@@ -61,6 +61,7 @@ class Set;
 /// A point of the plane, and an outline: a closed loop of points in counter-clockwise order (what
 /// vertices() gives for plotting; the set class of polygons is cora::Polygon).
 using Point = std::array<double, 2>;
+/// A polygon outline: the vertices of one polygon in order.
 using Outline = std::vector<Point>;
 
 /// A point of space; the vertices of a three-dimensional set are listed as such.
@@ -72,21 +73,36 @@ using Point3 = std::array<double, 3>;
 /// The set classes of CORA, in CORA's order of precedence (the lowest first); the binary
 /// registry is indexed by them. Not every class is implemented yet.
 enum class ClassId : unsigned char {
+    /// The empty set.
     empty_set,
+    /// The whole space.
     fullspace,
+    /// A polygon (CORA's polygon).
     polygon,
+    /// A level set.
     level_set,
+    /// A constrained polynomial zonotope.
     con_poly_zono,
+    /// A spectrahedral shadow.
     spectra_shadow,
+    /// An ellipsoid.
     ellipsoid,
+    /// A capsule.
     capsule,
+    /// A polynomial zonotope.
     poly_zonotope,
+    /// A polytope.
     polytope,
+    /// A constrained zonotope.
     con_zonotope,
+    /// A zonotope bundle.
     zono_bundle,
+    /// A zonotope.
     zonotope,
+    /// A box.
     interval,
     custom, ///< a class defined outside the library (a Python subclass of ContSet)
+    /// The number of classes; not a class.
     count,
 };
 
@@ -108,10 +124,13 @@ constexpr int precedence(ClassId id) noexcept {
 
 // The Abstract Set --------------------------------------------------------------------------------
 
+/// The abstract set: what every set class offers, in the style of CORA's contSet.
 class ContSet {
   public:
+    /// Deletes a set through a pointer to the abstract class.
     virtual ~ContSet() = default;
 
+    /// The class of the set, as an id.
     ClassId class_id() const noexcept { return id_; }
 
     /// The name of the class: "Zonotope", ..., or the name a custom class gives itself.
@@ -170,11 +189,15 @@ class ContSet {
     /// The set scaled about its center by factor, a number or a vector (..., n): the center
     /// is subtracted, the set scaled coordinate by coordinate and the center added back.
     Set enlarge(const Tensor &factor) const;
+
+    /// The set scaled about its center by one number for every coordinate.
     Set enlarge(double factor) const;
 
     /// The set shifted by -p for a point p (..., n), and for the static form -S + p (CORA's
     /// minus with a vector); the Minkowski difference is mink_diff.
     Set minus(const Tensor &p) const;
+
+    /// The set -S + p for a point p, as CORA's minus(p, S).
     static Set minus(const Tensor &p, const ContSet &S);
 
     /// -S, in the class of S (CORA's uminus: -1 * S).
@@ -186,6 +209,8 @@ class ContSet {
     /// The set scaled coordinate by coordinate, diag(factor) * S (CORA's times, S .* factor):
     /// factor is a number or a vector (..., n).
     Set times(const Tensor &factor) const;
+
+    /// The set scaled coordinate by coordinate by one number.
     Set times(double factor) const;
 
     /// The set without redundancy (CORA's compact): method names a variant of the class, tol
@@ -290,6 +315,7 @@ class ContSet {
     ClassId id_;
 };
 
+/// Prints the description of the set, as CORA displays it.
 inline std::ostream &operator<<(std::ostream &out, const ContSet &S) { return out << S.display(); }
 
 namespace detail {
@@ -322,8 +348,11 @@ inline void check_predicate_method(const std::string &method, const char *operat
 /// The lift of a set that cannot grow is a permutation: the state of position j of the lifted set
 /// is state source[j]; lift_plan raises what refuses the call, checks on or off.
 struct LiftPlan {
+    /// The source coordinate of each coordinate of the lifted set.
     std::vector<int64_t> source;
 };
+
+/// The plan of the lift of a set of dimension n to N, for the coordinates dims.
 LiftPlan lift_plan(int64_t n, int64_t N, const std::vector<int64_t> &dims);
 
 } // namespace detail

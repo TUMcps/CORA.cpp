@@ -44,9 +44,17 @@ namespace cora {
 /// successors x_next (N, n), the derivatives dx (N, n, by finite differences; empty unless asked)
 /// and the inputs u (N, m; empty without inputs).
 struct DataPoints {
-    Tensor x, x_next, dx, u;
+    /// The states.
+    Tensor x;
+    /// The next states.
+    Tensor x_next;
+    /// The derivatives of the states.
+    Tensor dx;
+    /// The inputs.
+    Tensor u;
 };
 
+/// Measured or simulated trajectories: times, states, inputs and outputs, batched.
 class Trajectory {
   private:
     // Data ----------------------------------------------------------------------------------------
@@ -76,18 +84,33 @@ class Trajectory {
 
     // Basic ---------------------------------------------------------------------------------------
 
+    /// The inputs (M, S, m), if there are any.
     const std::optional<Tensor> &u() const noexcept { return u_; }
+
+    /// The states (M, S, n), if there are any.
     const std::optional<Tensor> &x() const noexcept { return x_; }
+
+    /// The outputs (M, S, p), if there are any.
     const std::optional<Tensor> &y() const noexcept { return y_; }
+
+    /// The times of the samples.
     const std::vector<double> &t() const noexcept { return t_; }
     /// The mean time step (CORA's dt).
     double time_step() const noexcept { return time_step_; }
+
+    /// The name of the trajectory.
     const std::string &name() const noexcept { return name_; }
     /// Whether every time step equals time_step (CORA's constant_dt).
     bool constant_time_step() const noexcept { return constant_; }
-    int64_t num_trajectories() const noexcept { return M_; } ///< M
-    int64_t num_samples() const noexcept { return S_; }      ///< S (CORA's n_s)
-    int64_t num_steps() const noexcept { return K_; }        ///< K (CORA's n_k)
+
+    /// The number M of trajectories.
+    int64_t num_trajectories() const noexcept { return M_; }
+
+    /// The number S of samples (CORA's n_s).
+    int64_t num_samples() const noexcept { return S_; }
+
+    /// The number K of steps (CORA's n_k).
+    int64_t num_steps() const noexcept { return K_; }
 
     /// The location of every point (M, K; -1 after a run stops) of a hybrid automaton's runs, if
     /// they were simulated (CORA's loc).

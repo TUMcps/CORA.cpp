@@ -34,13 +34,19 @@ Tensor host_borrow(const void *data, DType dtype, const Shape &shape,
 
 /// The memory of a host tensor: row-major entries, and what keeps them alive.
 struct HostView {
+    /// The first element of the host memory.
     const void *data;
+    /// The element type.
     DType dtype;
+    /// The shape of the tensor.
     Shape shape;
+    /// Keeps the memory alive while the view is in use.
     std::shared_ptr<const void> keep;
     /// Whether nobody else holds the memory, so a receiver may write to it.
     bool unique;
 };
+
+/// The view of the host memory of a tensor, without a copy.
 HostView host_view(const Tensor &t);
 
 } // namespace cora

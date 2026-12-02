@@ -852,6 +852,10 @@ def check_function_blocks(path, lines, issues):
         issues += [f"{name}: {x}" for x in problems]
         if lines[begin + 4:begin + 5] != [""]:
             issues.append(f"line {begin + 5}: an empty line follows the author block of {name}")
+        # its own comment stands between the author block and the code, so that hover shows it (#384)
+        if not lines[begin + 5:begin + 6] or not lines[begin + 5].startswith("//"):
+            issues.append(f"line {begin + 6}: {name} has no comment of its own between its author block and its code: "
+                          "write one short sentence of what it does (an editor shows it on hover)")
         # the code under the banner: one definition, small
         body = [i for i in range(begin + 5, stop) if code[i][0].strip()]
         defs = [i for i in body if not lines[i].startswith((" ", "\t", "}", "#", "namespace")) and "(" in code[i][0]]
