@@ -241,6 +241,10 @@ class InputChecks(unittest.TestCase):
         self.assertEqual(check(self.with_body(self.GOOD + "    if (checks.on()) aux_check_late(x);\n")), [])
 
 
+# the comment above a step of a main function
+STEP = "    // the steps\n"
+
+
 # the statement limit and the numbered steps of a main function
 class MainSteps(unittest.TestCase):
     # a main function of a fake file under src/
@@ -253,9 +257,10 @@ class MainSteps(unittest.TestCase):
 
     def issues(self, body, **kw):
         # the issues of the function with the given body; owed= replaces the owed list
-        owed = kw.get("owed", {})
-        # the owed list is replaced for the check, then restored
+        owed, comments = kw.get("owed", {}), kw.get("comments", {})
+        # the owed lists are replaced for the check, then restored
         old, layout.owed_main_functions = layout.owed_main_functions, lambda: owed
+        old_comments, layout.owed_step_comments = layout.owed_step_comments, lambda: comments
         try:
             issues = []
             head = kw.get("head", "Zonotope Zonotope::plus(const Zonotope &Z) const {")
@@ -263,30 +268,31 @@ class MainSteps(unittest.TestCase):
             return issues
         finally:
             layout.owed_main_functions = old
+            layout.owed_step_comments = old_comments
 
     def test_ten_statements_pass_and_eleven_fail(self):
-        self.assertEqual(self.issues("    a();\n" * 10), [])
-        self.assertTrue(any("at most 10" in i for i in self.issues("    a();\n" * 11)))
+        self.assertEqual(self.issues(STEP + "    a();\n" * 10), [])
+        self.assertTrue(any("at most 10" in i for i in self.issues(STEP + "    a();\n" * 11)))
 
     # a loop counts its header once and every statement of its body
     def test_a_loop_counts_its_body(self):
-        body = "    for (int i = 0; i < n; ++i) {\n" + "        a();\n" * 10 + "    }\n"
+        body = STEP + "    for (int i = 0; i < n; ++i) {\n" + "        a();\n" * 10 + "    }\n"
         self.assertTrue(any("11 statements" in i for i in self.issues(body)))
 
     def test_the_input_check_block_is_not_counted(self):
         guard = "    // check inputs\n    InputChecks checks;\n    if (checks.on()) aux_check_inputs(x);\n\n"
-        self.assertEqual(self.issues(guard + "    a();\n" * 10), [])
+        self.assertEqual(self.issues(guard + STEP + "    a();\n" * 10), [])
 
     def test_a_waiver_with_a_reason_excuses_a_function(self):
-        body = "    a();\n" * 11
+        body = STEP + "    a();\n" * 11
         head = "// NOLINT(length): a tight loop\nZonotope Zonotope::plus(const Zonotope &Z) const {"
         self.assertEqual(self.issues(body, head=head), [])
 
     def test_an_owed_function_may_not_grow_and_leaves_when_small(self):
         owed = {(self.PATH, "Zonotope::plus"): 12}
-        self.assertEqual(self.issues("    a();\n" * 12, owed=owed), [])
-        self.assertTrue(any("may not grow" in i for i in self.issues("    a();\n" * 13, owed=owed)))
-        self.assertTrue(any("remove it from" in i for i in self.issues("    a();\n" * 10, owed=owed)))
+        self.assertEqual(self.issues(STEP + "    a();\n" * 12, owed=owed), [])
+        self.assertTrue(any("may not grow" in i for i in self.issues(STEP + "    a();\n" * 13, owed=owed)))
+        self.assertTrue(any("remove it from" in i for i in self.issues(STEP + "    a();\n" * 10, owed=owed)))
 
     # the files outside the rule
     def test_private_and_basic_files_are_out_of_scope(self):
@@ -307,10 +313,20 @@ class MainSteps(unittest.TestCase):
         found = [x.strip() for x in fixed if x.startswith("    // ")]
         self.assertEqual(found, ["// 1. a", "// 2. b", "// 3.a c", "// 3.b d"])
 
-    def test_a_numbered_function_has_a_comment_above_every_step(self):
+    def test_every_step_has_a_comment_above_it(self):
         good = "    // 1. a\n    a();\n\n    // 2. b\n    b();\n"
         self.assertEqual(self.issues(good), [])
         self.assertTrue(any("comment above" in i for i in self.issues(good + "\n    c();\n")))
+        # unnumbered steps too, and a one-statement body
+        self.assertEqual(self.issues("    // the sum\n    return a();\n"), [])
+        self.assertTrue(any("comment above" in i for i in self.issues("    return a();\n")))
+        self.assertTrue(any("comment above" in i for i in self.issues("    // a\n    a();\n\n    return b();\n")))
+
+    def test_an_owed_function_may_not_lose_comments_and_leaves_when_done(self):
+        comments = {(self.PATH, "Zonotope::plus"): 1}
+        self.assertEqual(self.issues("    a();\n\n    // b\n    b();\n", comments=comments), [])
+        self.assertTrue(any("may not grow" in i for i in self.issues("    a();\n\n    b();\n", comments=comments)))
+        self.assertTrue(any("remove it from" in i for i in self.issues("    // a\n    a();\n", comments=comments)))
 
 
 # the comment rules
@@ -357,6 +373,9 @@ class References(unittest.TestCase):
     def setUp(self):
         # the fake file with a block of one entry of two lines
         self.WITH = CPP_TEST.replace("//           W - another\n", "//           W - another\n" + self.ENTRY, 1)
+        # under src/ its main is a main function: a comment above the step
+        self.WITH = self.WITH.replace("int main() {\n    helper();",
+                                      "int main() {\n    // run the helper\n    helper();")
 
     def fails(self, text, message, name="test_plus.cpp"):
         found = check(text, name)

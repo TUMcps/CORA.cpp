@@ -110,11 +110,13 @@ As in CORA's `@class` folders, a file of a class (every folder of `src/`, `src/g
   most 10 statements, counted as `layout.small_statements` does (semicolons, a `for` header once, a loop
   or branch one more; the input-check block does not count). Its steps stand in named `aux_<what>`
   helpers of the `AUXILIARY` section (`priv_<what>` when files share one), each helper a real step
-  that returns what it computes. Where a function has steps, a comment `// 1. what it does` stands
-  above each (`// 2.a`, `// 2.b` for the parts of a step) and empty lines separate them;
-  `python3 scripts/ci/main_steps.py --fix PATH` renumbers them. `// NOLINT(length): <reason>` waives a
+  that returns what it computes. Every step has a comment above it that says what it does, a
+  one-statement body too; empty lines separate the steps. Numbered steps (`// 1. what it does`,
+  `// 2.a`, `// 2.b` for the parts of a step) are optional; `python3 scripts/ci/main_steps.py --fix PATH`
+  renumbers them. `// NOLINT(length): <reason>` waives a
   function that is clearer in one piece. `scripts/ci/main_steps_owed.txt` lists the functions that
-  are over the limit today (#404); it may only shrink (`main_steps.py` lists them by size).
+  are over the limit today (#404) and `scripts/ci/main_comments_owed.txt` the ones with steps without
+  a comment; both may only shrink (`main_steps.py` lists the first by size, `--write-owed` rewrites both).
 - Not covered, each for its reason (`CLASS_EXEMPT` in the convention check, the one list): the backends
   (`src/global/backend`: one backend per file), the oracle (`src/global/oracle`: one request or reply
   per file), the plot files (`src/global/plot`) and the bindings (below).

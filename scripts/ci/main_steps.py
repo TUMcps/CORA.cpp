@@ -2,8 +2,9 @@
 
 A main function (the operation under MAIN in src/<group>/<class>/<op>.cpp) has at most
 layout.MAIN_MAX_STATEMENTS statements, its input-check block left out; its steps stand in aux_
-helpers. This script lists the offenders by size, rewrites the owed list that layout.py reads, and
-renumbers the `// 1.`, `// 2.a` step comments of a function whose numbers got out of order.
+helpers, each with a comment above it. This script lists the offenders by size, rewrites the two
+owed lists that layout.py reads, and renumbers the `// 1.`, `// 2.a` step comments of a function
+whose numbers got out of order.
 
 Syntax:
           python3 scripts/ci/main_steps.py [--top N]
@@ -15,14 +16,14 @@ Inputs:
           PATH - the files whose step comments are renumbered
 
 Outputs:
-          the offenders by size, the owed list (it only shrinks), the renumbered files
+          the offenders by size, the owed lists (they only shrink), the renumbered files
 
 See also: scripts/ci/layout.py, CONTRIBUTING.md
 """
 
 # Authors:       Claude Opus 5.5
 # Written:       01-December-2026
-# Last update:   ---
+# Last update:   02-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -59,6 +60,39 @@ def offenders():
             sizes[name] = max(sizes.get(name, 0), layout.step_count(lines, body))
         found += [(n, path, name) for name, n in sizes.items() if n > layout.MAIN_MAX_STATEMENTS]
     return sorted(found, key=lambda x: (-x[0], x[1], x[2]))
+
+
+def uncommented():
+    """[(steps, path, name)] of the main functions with steps without a comment, overloads together."""
+    found = []
+    for full in sorted(glob.glob(os.path.join(ROOT, "src/**/*.cpp"), recursive=True)):
+        path = os.path.relpath(full, ROOT)
+        if not layout.is_steps_file(path):
+            continue
+        lines, missing = read(path), {}
+        for name, _, _, body in layout.main_functions(lines):
+            missing[name] = missing.get(name, 0) + len(layout.uncommented_steps(lines, body))
+        found += [(n, path, name) for name, n in missing.items() if n]
+    return found
+
+
+def write_comments_owed():
+    """Rewrites main_comments_owed.txt; 1 when a function lacks comments and is not owed."""
+    # the first writing makes the list; later ones only shrink it
+    first, old = not os.path.exists(layout.COMMENTS_OWED), layout.owed_step_comments()
+    found = uncommented()
+    for _, path, name in found:
+        if not first and (path, name) not in old:
+            print(f"{path}::{name} has steps without a comment and is not owed: comment them")
+            return 1
+    with open(layout.COMMENTS_OWED, "w", encoding="utf-8") as f:
+        f.write("# The main functions with steps without a comment above them: path::name count.\n# The list may "
+                "only shrink: a function leaves it once every step has a comment; none is added. Reason for all: "
+                "not commented yet (#404).\n")
+        for n, path, name in found:
+            f.write(f"{path}::{name} {min(n, old.get((path, name), n))}\n")
+    print(len(found), "owe step comments")
+    return 0
 
 
 def renumber(lines):
@@ -120,7 +154,7 @@ def main():
             for n, path, name in found:
                 f.write(f"{path}::{name} {min(n, old.get((path, name), n))}\n")
         print(len(found), "owed")
-        return 0
+        return write_comments_owed()
     # the list of the largest
     print(len(found), "main functions over", layout.MAIN_MAX_STATEMENTS, "statements")
     for n, path, name in found[:args.top]:

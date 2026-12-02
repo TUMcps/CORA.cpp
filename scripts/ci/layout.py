@@ -928,8 +928,7 @@ STEP = re.compile(r"^(\s*)// (\d+)(?:\.([a-z])|\.) ")
 
 def step_issues(lines, body):
     """The problems of the numbered step comments of one function: the numbers run 1, 2, ..., the
-    letters of a step run a, b, ... and, where a function has steps, a comment stands above each group
-    of statements (a group is closed by an empty line)."""
+    letters of a step run a, b, ... inside a step."""
     issues, number, letter = [], 0, None
     # the numbers: 1, 2, ... and the letters a, b, ... of a step
     for i in body:
@@ -937,6 +936,7 @@ def step_issues(lines, body):
         if not m or len(m.group(1)) != 4:
             continue
         n, sub = int(m.group(2)), m.group(3)
+        # a new number, the next letter of this step, or the first letter of the next one
         if sub is None:
             ok, expect = n == number + 1, f"{number + 1}."
             number, letter = n, None
@@ -951,16 +951,20 @@ def step_issues(lines, body):
         if not ok:
             issues.append(f"line {i + 1}: the step numbers run 1, 2, ... with the letters a, b, ... inside a step; "
                           f"expected {expect}: run scripts/ci/main_steps.py --fix")
-    # a function with steps: a comment above each group of statements
-    if number:
-        for k, i in enumerate(body):
-            line = lines[i]
-            first = k == 0 or not lines[body[k - 1]].strip()
-            if first and line.startswith("    ") and line[4:5] not in (" ", "}", "") and not line.lstrip().startswith(
-                    ("//", "}", "else", "case ")):
-                issues.append(f"line {i + 1}: a step has a comment above it ('// n. what it does'), the steps are "
-                              "separated by empty lines")
     return issues
+
+
+def uncommented_steps(lines, body):
+    """The first lines of the steps of a main function without a comment above them: a step is a group
+    of statements closed by an empty line, and a one-statement body is a step too."""
+    found = []
+    for k, i in enumerate(body):
+        line = lines[i]
+        first = k == 0 or not lines[body[k - 1]].strip()
+        if first and line.startswith("    ") and line[4:5] not in (" ", "}", "") and not line.lstrip().startswith(
+                ("//", "}", "else", "case ")):
+            found.append(i)
+    return found
 
 
 def owed_main_functions():
@@ -975,6 +979,38 @@ def owed_main_functions():
     return owed
 
 
+def owed_step_comments():
+    """{(path, name): steps} of main_comments_owed.txt: the main functions with steps without a comment
+    today, and how many."""
+    owed = {}
+    if os.path.exists(COMMENTS_OWED):
+        for line in open(COMMENTS_OWED, encoding="utf-8"):
+            if line.strip() and not line.startswith("#"):
+                key, count = line.rsplit(None, 1)
+                path, name = key.split("::", 1)
+                owed[(path, name)] = int(count)
+    return owed
+
+
+def check_step_comments(path, functions, lines, issues):
+    """Every step of a main function has a comment above it. An owed function (overloads counted
+    together) may not lose more comments and leaves the list once all its steps have one."""
+    owed, missing = owed_step_comments(), {}
+    for name, _, _, body in functions:
+        missing.setdefault(name, []).extend(uncommented_steps(lines, body))
+    for name, at in missing.items():
+        known = owed.get((path, name))
+        if known is None:
+            issues += [f"line {i + 1}: a step of a main function has a comment above it (what it does); the steps "
+                       "are separated by empty lines" for i in at]
+        elif len(at) > known:
+            issues.append(f"line {at[0] + 1}: {name} has {len(at)} steps without a comment, it was {known} on "
+                          "scripts/ci/main_comments_owed.txt: it may not grow")
+        elif not at:
+            issues.append(f"{name} has a comment above every step now: remove it from "
+                          "scripts/ci/main_comments_owed.txt")
+
+
 def check_main_steps(path, lines, issues):
     """A main function has at most MAIN_MAX_STATEMENTS statements (input checks left out): the steps
     go into aux_ helpers. An owed function may not grow and leaves the list once within the limit;
@@ -987,6 +1023,7 @@ def check_main_steps(path, lines, issues):
     largest = {}
     for name, _, _, body in functions:
         largest[name] = max(largest.get(name, 0), step_count(lines, body))
+    check_step_comments(path, functions, lines, issues)
     for name, first, sig, body in functions:
         issues += step_issues(lines, body)
         if any(i in skip for i in range(first - 1, sig + 1)):
@@ -1100,6 +1137,7 @@ MAX_DOC_LINES = 3  # lines of a docstring ahead of a function
 MAIN_MAX_STATEMENTS = 10  # a main function: its steps are in aux_ helpers
 
 STEPS_OWED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "main_steps_owed.txt")
+COMMENTS_OWED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "main_comments_owed.txt")
 
 BASIC_MAX_STATEMENTS = 5  # a function of basic.cpp and operators.cpp: a few statements
 
