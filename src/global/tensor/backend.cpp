@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   23-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -104,32 +104,55 @@ std::shared_ptr<const Tensor::Backend> aux_make_backend(const std::string &spec)
     CORA_FAIL(Error::wrong_value, "no backend '" + name + "' in this build; use eigen, " + others);
 }
 
+// The backend that CORACPP_BACKEND names, else eigen.
+const Tensor::Backend &aux_chosen_backend() {
+    const char *env = std::getenv("CORACPP_BACKEND");
+    const std::string name = env && *env ? env : "eigen";
+    return backend(name);
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
+// Backends ----------------------------------------------------------------------------------------
+
 // The backend of a spec, made once and kept for the program: a scope then holds a plain pointer.
 const Tensor::Backend &backend(const std::string &spec) {
+    // 1. one lock for all specs
     static std::mutex mutex;
+    // 2. the backends made so far
     static std::map<std::string, std::shared_ptr<const Tensor::Backend>> made;
+    // 3. made once at a time
     std::lock_guard<std::mutex> lock(mutex);
+    // 4. the backend of the spec, if made
     auto it = made.find(spec);
+    // 5. else made now
     if (it == made.end()) it = made.emplace(spec, aux_make_backend(spec)).first;
+    // 6. result
     return *it->second;
 }
 
 // This thread's backend: a scope's, else the process default ($CORACPP_BACKEND, else eigen).
+
+
+// Default -----------------------------------------------------------------------------------------
+
 const Tensor::Backend &backend() {
+    // 1. the backend of the scope, if any
     if (priv_scoped) return *priv_scoped;
+    // 2. the default, if chosen
     const Tensor::Backend *current = priv_default().load(std::memory_order_acquire);
+    // 3. result
     if (current) return *current;
-    const char *env = std::getenv("CORACPP_BACKEND");
-    const std::string name = env && *env ? env : "eigen";
-    const Tensor::Backend &chosen = backend(name);
-    // the first thread to get here sets the default; another may have chosen the same meanwhile
+    // 4. the first call chooses it: by the environment, else eigen
+    const Tensor::Backend &chosen = aux_chosen_backend();
+    // 5. the first thread to get here sets the default; another may have chosen the same meanwhile
     const Tensor::Backend *expected = nullptr;
+    // 6. keep ours if the default is still unset
     priv_default().compare_exchange_strong(expected, &chosen, std::memory_order_acq_rel);
+    // 7. the default, whoever set it
     return *priv_default().load(std::memory_order_acquire);
 }
 

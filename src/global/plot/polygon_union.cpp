@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   03-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's polyshape union, written out for the plots.
@@ -30,7 +30,9 @@
 #include "global/vec.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <optional>
 #include <unordered_map>
 
 namespace cora {
@@ -130,8 +132,9 @@ std::vector<Outline> aux_triangles(const Outline &p, double eps) {
 }
 
 // The convex polygons of the input, counter-clockwise; none if one cannot be cut into convex parts.
-bool aux_convex_polygons(const std::vector<Outline> &polygons, double eps,
-                         std::vector<Convex> &out) {
+std::optional<std::vector<Convex>> aux_convex_polygons(const std::vector<Outline> &polygons,
+                                                       double eps) {
+    std::vector<Convex> out;
     for (const Outline &given : polygons) {
         const Outline p = aux_ccw(given, eps);
         if (p.size() < 3 || std::abs(area(p)) <= eps * eps) continue;
@@ -140,11 +143,11 @@ bool aux_convex_polygons(const std::vector<Outline> &polygons, double eps,
             continue;
         }
         const std::vector<Outline> parts = aux_triangles(p, eps);
-        if (parts.empty()) return false;
+        if (parts.empty()) return std::nullopt;
         for (const Outline &t : parts)
             if (area(t) > eps * eps) out.emplace_back(t);
     }
-    return true;
+    return out;
 }
 
 
@@ -299,6 +302,72 @@ bool aux_chain(const std::vector<Piece> &pieces, double eps, std::vector<Outline
     return true;
 }
 
+
+// Steps -------------------------------------------------------------------------------------------
+
+// The bounds x0, x1, y0, y1 of all points.
+std::array<double, 4> aux_bounds(const std::vector<Outline> &polygons) {
+    double x0 = 1e300, x1 = -1e300, y0 = 1e300, y1 = -1e300;
+    for (const Outline &p : polygons)
+        for (const Point &v : p) {
+            x0 = std::min(x0, v[0]);
+            x1 = std::max(x1, v[0]);
+            y0 = std::min(y0, v[1]);
+            y1 = std::max(y1, v[1]);
+        }
+    return {x0, x1, y0, y1};
+}
+
+// Corners that the picture cannot show are dropped first: fewer edges to test.
+std::vector<Outline> aux_thinned(const std::vector<Outline> &given, double resolution,
+                                 const std::array<double, 4> &bounds) {
+    std::vector<Outline> polygons;
+    polygons.reserve(given.size());
+    for (const Outline &p : given)
+        polygons.push_back(thin_polygon(
+            p, {resolution * (bounds[1] - bounds[0]), resolution * (bounds[3] - bounds[2])}));
+    return polygons;
+}
+
+// The polygons with an area, as they are drawn, without repeated neighbors.
+std::vector<Outline> aux_visible(const std::vector<Outline> &polygons, double eps) {
+    std::vector<Outline> same;
+    for (const Outline &p : polygons)
+        if (const Outline q = aux_ccw(p, eps); q.size() >= 3) same.push_back(q);
+    return same;
+}
+
+/// The boundary of the union: what is left of the edges, chained into loops; none if they do not
+/// close.
+std::optional<std::vector<Outline>> aux_boundary_loops(const std::vector<Convex> &polys,
+                                                       double eps) {
+    const std::vector<std::vector<std::size_t>> near = aux_neighbors(polys, eps);
+    std::vector<Piece> pieces;
+    for (std::size_t i = 0; i < polys.size(); ++i)
+        aux_boundary_pieces(polys, near[i], i, eps, pieces);
+    std::vector<Outline> loops;
+    if (!aux_chain(pieces, eps, loops)) return std::nullopt;
+    return loops;
+}
+
+// The corners of the convex polygons.
+std::vector<Outline> aux_corners(const std::vector<Convex> &polys) {
+    std::vector<Outline> same;
+    same.reserve(polys.size());
+    for (const Convex &c : polys) same.push_back(c.corners);
+    return same;
+}
+
+// The loops without the corners the picture cannot show; a loop of fewer than three corners goes.
+std::vector<Outline> aux_thin_loops(const std::vector<Outline> &loops, double eps) {
+    std::vector<Outline> out;
+    for (const Outline &loop : loops) {
+        Outline thin = thin_polygon(loop, {eps, eps});
+        if (thin.size() >= 3) out.push_back(std::move(thin));
+    }
+    return out;
+}
+
 } // namespace
 
 
@@ -307,47 +376,23 @@ bool aux_chain(const std::vector<Piece> &pieces, double eps, std::vector<Outline
 // Union -------------------------------------------------------------------------------------------
 
 std::vector<Outline> union_polygons(const std::vector<Outline> &given, double resolution) {
-    double x0 = 1e300, x1 = -1e300, y0 = 1e300, y1 = -1e300;
-    for (const Outline &p : given)
-        for (const Point &v : p) {
-            x0 = std::min(x0, v[0]);
-            x1 = std::max(x1, v[0]);
-            y0 = std::min(y0, v[1]);
-            y1 = std::max(y1, v[1]);
-        }
-    const double eps = numerics::kUnionExtent * std::max({x1 - x0, y1 - y0, numerics::kTiny});
-    // Corners that the picture cannot show are dropped first: fewer edges to test.
-    std::vector<Outline> polygons;
-    polygons.reserve(given.size());
-    for (const Outline &p : given)
-        polygons.push_back(thin_polygon(p, {resolution * (x1 - x0), resolution * (y1 - y0)}));
-    // The polygons with an area, convex and counter-clockwise; their neighbors.
-    std::vector<Convex> polys;
-    const bool simple = aux_convex_polygons(polygons, eps, polys);
-    if (!simple || polys.size() < 2) {
-        std::vector<Outline> same;
-        for (const Outline &p : polygons)
-            if (const Outline q = aux_ccw(p, eps); q.size() >= 3) same.push_back(q);
-        return same;
-    }
-    const std::vector<std::vector<std::size_t>> near = aux_neighbors(polys, eps);
-    // The boundary is what is left of the edges, chained into loops; else the input polygons.
-    std::vector<Piece> pieces;
-    for (std::size_t i = 0; i < polys.size(); ++i)
-        aux_boundary_pieces(polys, near[i], i, eps, pieces);
-    std::vector<Outline> loops;
-    if (!aux_chain(pieces, eps, loops)) {
-        std::vector<Outline> same;
-        same.reserve(polys.size());
-        for (const Convex &c : polys) same.push_back(c.corners);
-        return same;
-    }
-    std::vector<Outline> out;
-    for (const Outline &loop : loops) {
-        Outline thin = thin_polygon(loop, {eps, eps});
-        if (thin.size() >= 3) out.push_back(std::move(thin));
-    }
-    return out;
+    // 1. the extent of the picture
+    const std::array<double, 4> box = aux_bounds(given);
+    // 2. the distance below which points are one
+    const double eps =
+        numerics::kUnionExtent * std::max({box[1] - box[0], box[3] - box[2], numerics::kTiny});
+    // 3. fewer corners, fewer edges to test
+    const std::vector<Outline> polygons = aux_thinned(given, resolution, box);
+    // 4. the polygons with an area, convex and counter-clockwise
+    const std::optional<std::vector<Convex>> polys = aux_convex_polygons(polygons, eps);
+    // 5. nothing to unite: the polygons as they are
+    if (!polys || polys->size() < 2) return aux_visible(polygons, eps);
+    // 6. the boundary of the union, chained into loops
+    const std::optional<std::vector<Outline>> loops = aux_boundary_loops(*polys, eps);
+    // 7. the loops do not close: the input polygons
+    if (!loops) return aux_corners(*polys);
+    // 8. the loops that the picture can show
+    return aux_thin_loops(*loops, eps);
 }
 
 } // namespace cora

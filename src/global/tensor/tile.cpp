@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -32,6 +32,7 @@
 
 #include "cora/global/tensor/tolerance.h"
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <cstdlib>
@@ -44,22 +45,43 @@
 namespace cora {
 
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+// Raises if there is not one repetition per axis, or too many axes for the lifted shape.
+void aux_check_reps(const std::vector<int64_t> &reps, int64_t ndim) {
+    if (static_cast<int64_t>(reps.size()) != ndim)
+        CORA_FAIL(Error::wrong_value, "CoraTensor::tile: give one repetition per axis");
+    if (ndim * 2 > Shape::kMaxRank)
+        CORA_FAIL(Error::not_supported, "CoraTensor::tile: too many axes");
+}
+
+// The shapes (1, s0, 1, s1, ...), (r0, s0, r1, s1, ...) and (r0 s0, r1 s1, ...).
+std::array<Shape, 3> aux_tile_shapes(const Shape &shape, const std::vector<int64_t> &reps) {
+    Shape lifted, wide, out;
+    for (int d = 0; d < shape.size(); ++d) {
+        lifted.push_back(1);
+        lifted.push_back(shape[d]);
+        wide.push_back(reps[d]);
+        wide.push_back(shape[d]);
+        out.push_back(reps[d] * shape[d]);
+    }
+    return {lifted, wide, out};
+}
+
+} // namespace
+
+
 // ===========================================  MAIN  =========================================== //
 
 // x of shape (s0, s1, ...) as (1, s0, 1, s1, ...), broadcast to (r0, s0, r1, s1, ...).
 Tensor Tensor::tile(const std::vector<int64_t> &reps) const {
-    if (static_cast<int64_t>(reps.size()) != ndim())
-        CORA_FAIL(Error::wrong_value, "CoraTensor::tile: give one repetition per axis");
-    if (ndim() * 2 > Shape::kMaxRank)
-        CORA_FAIL(Error::not_supported, "CoraTensor::tile: too many axes");
-    Shape lifted, wide, out;
-    for (int d = 0; d < ndim(); ++d) {
-        lifted.push_back(1);
-        lifted.push_back(shape()[d]);
-        wide.push_back(reps[d]);
-        wide.push_back(shape()[d]);
-        out.push_back(reps[d] * shape()[d]);
-    }
+    // 1. one repetition per axis
+    aux_check_reps(reps, ndim());
+    // 2. the shapes before, during and after the repetition
+    const auto [lifted, wide, out] = aux_tile_shapes(shape(), reps);
+    // 3. repeat along the broadcast axes
     return reshape(lifted).broadcast_to(wide).reshape(out);
 }
 
