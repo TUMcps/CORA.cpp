@@ -124,6 +124,7 @@ void aux_check_inputs(const Tensor &c_, const Tensor &G, const Tensor &GI_, cons
 
 // Constructors ------------------------------------------------------------------------------------
 
+// NOLINTNEXTLINE(performance-unnecessary-value-param): by value as the other constructors
 PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Exponents E, std::vector<int64_t> id)
     : ContSet(kClassId), c_(std::move(c)), GI_(std::move(GI)), id_(std::move(id)) {
     // check inputs

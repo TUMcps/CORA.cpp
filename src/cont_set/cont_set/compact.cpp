@@ -45,7 +45,7 @@ namespace {
 /// Raises if the inputs of ContSet::compact are wrong.
 void aux_check_inputs(const std::optional<std::vector<std::string>> &compact_methods_impl,
                       const Tol &tol, const std::optional<std::string> &method) {
-    if (const auto methods = compact_methods_impl) {
+    if (const auto &methods = compact_methods_impl) {
         check_tol(tol, "compact"); // the check of tol
         const bool known =
             !method || std::find(methods->begin(), methods->end(), *method) != methods->end();

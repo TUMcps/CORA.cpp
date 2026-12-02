@@ -154,7 +154,7 @@ Terms aux_terms(const PolyZonotope &self, const std::vector<int64_t> &id_,
 }
 
 /// Equal exponents merge, the constants join the center.
-PolyZonotope aux_merge_and_fold(const PolyZonotope &self, Terms t, std::vector<int64_t> id) {
+PolyZonotope aux_merge_and_fold(const PolyZonotope &self, const Terms &t, std::vector<int64_t> id) {
     MergedColumns merged = priv_merge_columns(Tensor::concat(t.parts, -2), t.E);
     const PolyZonotope folded = priv_fold_constants(
         PolyZonotope(self.center(), std::move(merged.G), self.independent_generators(),
@@ -205,7 +205,7 @@ PolyZonotope PolyZonotope::subs(const PolyZonotope &inner,
     Terms terms = aux_terms(*this, id_, idu, f, inner, powers);
 
     // 5. equal exponents merge, the constants join the center
-    return aux_merge_and_fold(*this, std::move(terms), f.id);
+    return aux_merge_and_fold(*this, terms, f.id);
 }
 
 } // namespace cora
