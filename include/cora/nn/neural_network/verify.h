@@ -370,7 +370,7 @@ class NnProblem {
     /// The memory budget of the verification.
     int64_t memory_budget = 0;
     int64_t batch_memory_budget = 0; ///< the boxes of one batch (options, else memory_budget)
-    int64_t checks = 0;              ///< confirm calls
+    int64_t confirm_calls = 0;       ///< confirm calls
     /// The deadline of the step that runs (verify sets it): objective_gradient and the bounding's
     /// passes check it once per layer (check_deadline).
     double deadline = std::numeric_limits<double>::infinity();

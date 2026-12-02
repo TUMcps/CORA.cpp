@@ -66,7 +66,6 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem) {
     // Checks of the problem -----------------------------------------------------------------------
 
     // one system, one initial set and one input set of the right dimensions
-    const int64_t n = self.dim();
     if (!(self.A().shape().size() == 2))
         CORA_FAIL(Error::not_supported, std::string("verify: takes a single system, not a batch"));
     if (!(problem.initial_set.has_value() && problem.input_set.has_value()))

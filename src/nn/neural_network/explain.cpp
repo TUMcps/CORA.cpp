@@ -331,7 +331,7 @@ void aux_check_late(const NeuralNetwork &self, const std::vector<double> &steps,
 }
 
 /// Raises if the inputs of NeuralNetwork::explain are wrong.
-void aux_check_late(const NeuralNetwork &self, const ExplainOptions &o, const NeuralNetwork &nn) {
+void aux_check_late(const ExplainOptions &o, const NeuralNetwork &nn) {
     // the reduction takes ReLU, sigmoid and tanh (CORA's nested checks are off in (&self) call)
     if (!(o.method == "standard" ||
           std::all_of(nn.activations().begin(), nn.activations().end(), [](Activation a) {
@@ -390,7 +390,7 @@ CORA_FROM_NUMBERS Explanation NeuralNetwork::explain(const Tensor &x, int64_t la
 
     // 2. the logit differences to the label as the output of a classifier, in normal form
     const NeuralNetwork nn = aux_set_network(*this, label);
-    if (checks.on()) aux_check_late(*this, options, nn);
+    if (checks.on()) aux_check_late(options, nn);
 
     // 3. the order of the features
     Explanation out;

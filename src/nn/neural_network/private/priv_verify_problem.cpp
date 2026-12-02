@@ -421,7 +421,7 @@ Tensor NnProblem::objective_gradient(const Tensor &x, const Tensor &cases, Tenso
 }
 
 std::optional<std::vector<double>> NnProblem::confirm(const Tensor &x) {
-    ++checks;
+    ++confirm_calls;
     // the float32 point as float64 values
     std::vector<double> point = x.data();
     for (double &v : point) v = double(float(v));

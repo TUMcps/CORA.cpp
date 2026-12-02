@@ -74,7 +74,7 @@ std::string aux_chunks(NnProblem &problem, const std::vector<std::vector<int64_t
         const std::unique_ptr<Bounding> bounding = priv_make_bounding(o.bounding_method, o);
         if (!bounding->prepare(sub)) return "unknown";
         const std::string status = bounding->branch_and_bound(sub, deadline, stats, found);
-        problem.checks += sub.checks;
+        problem.confirm_calls += sub.confirm_calls;
         stats["case_chunks"] += 1;
         if (status != "unsat") return status;
     }
@@ -126,7 +126,7 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
         result.status = "sat";
         result.x = found.x;
         result.y = found.y;
-        result.stats["checks"] = double(problem.checks);
+        result.stats["checks"] = double(problem.confirm_calls);
         return result;
     };
     const auto run_attack = [&](double until, int64_t rounds) {
@@ -172,7 +172,7 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
         if (status == "sat") return sat(found);
         if (status == "unsat") {
             result.status = "unsat";
-            result.stats["checks"] = double(problem.checks);
+            result.stats["checks"] = double(problem.confirm_calls);
             return result;
         }
     }
@@ -208,7 +208,7 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
         if (status == "sat") return sat(found);
         if (status == "unsat") {
             result.status = "unsat";
-            result.stats["checks"] = double(problem.checks);
+            result.stats["checks"] = double(problem.confirm_calls);
             return result;
         }
     }
@@ -216,7 +216,7 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
     const AttackResult found = run_attack(deadline, -1);
     if (!found.x.empty()) return sat(found);
     result.status = "unknown";
-    result.stats["checks"] = double(problem.checks);
+    result.stats["checks"] = double(problem.confirm_calls);
     return result;
 }
 
