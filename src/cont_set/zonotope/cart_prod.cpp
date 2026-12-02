@@ -16,7 +16,7 @@
 
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -107,6 +107,7 @@ Zonotope Zonotope::cart_prod(const Zonotope &Z2) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(elem_rank_, Z2, c_);
 
+    // 1. product: block-diagonal generators
     return aux_blocks(*this, Z2);
 }
 
@@ -115,6 +116,7 @@ Zonotope Zonotope::cart_prod(const Interval &I) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(elem_rank_, I, c_);
 
+    // 1. product with the zonotope of the box
     return aux_blocks(*this, I.zonotope());
 }
 
@@ -123,8 +125,9 @@ Zonotope Zonotope::cart_prod(const Tensor &p) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(elem_rank_, p);
 
+    // 1. dimension of the point
     const int64_t n2 = p.size(-1);
-    // the point has no generators: its entries of every generator are zero
+    // 2. product: the point has no generators, its entries of every generator are zero
     return {Tensor::concat({c_, p}, -1), Tensor::concat({G_, aux_zeros(G_, G_.size(-2), n2)}, -1)};
 }
 
@@ -133,8 +136,9 @@ Zonotope Zonotope::cart_prod(const Tensor &p, const Zonotope &Z) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(Z, p);
 
+    // 1. dimension of the point
     const int64_t n1 = p.size(-1);
-    // the point has no generators: its entries of every generator are zero
+    // 2. product: the point has no generators, its entries of every generator are zero
     return {Tensor::concat({p, Z.center()}, -1),
             Tensor::concat({aux_zeros(Z.generators(), Z.nr_generators(), n1), Z.generators()}, -1)};
 }

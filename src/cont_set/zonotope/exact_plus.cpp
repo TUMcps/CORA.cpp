@@ -17,7 +17,7 @@
 
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -59,10 +59,15 @@ Zonotope Zonotope::exact_plus(const Zonotope &Z2, std::optional<int64_t> k) cons
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, Z2, elem_rank_, k);
 
+    // 1. generators of the second set
     const Tensor &G2 = Z2.generators();
+    // 2. numbers of generators
     const int64_t m = G_.size(-2), m2 = G2.size(-2);
+    // 3. how many generators are added in pairs
     const int64_t shared = std::min({m, m2, k.value_or(std::min(m, m2))});
+    // 4. the added pairs
     const Tensor paired = G_.slice(-2, 0, shared) + G2.slice(-2, 0, shared);
+    // 5. zonotope: the pairs, then the rest of both
     return {c_ + Z2.center(),
             Tensor::concat({paired, G_.slice(-2, shared, m), G2.slice(-2, shared, m2)}, -2)};
 }

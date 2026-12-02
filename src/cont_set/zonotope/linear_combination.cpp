@@ -15,7 +15,7 @@
 
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -55,8 +55,9 @@ Zonotope Zonotope::linear_combination(const Zonotope &Z2) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(elem_rank_, Z2, c_, G_);
 
-    // the shared part of matching generators, how far apart they are, the distance of the centers
+    // 1. shared part of matching generators, their difference, the distance of the centers
     auto [c, G] = Tensor::zonotope_linear_combination(c_, G_, Z2.center(), Z2.generators());
+    // 2. zonotope
     return {std::move(c), std::move(G)};
 }
 

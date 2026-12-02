@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -60,14 +60,16 @@ std::vector<int64_t> Zonotope::filter_out(const std::vector<Zonotope> &Zs) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(Zs);
 
+    // 1. indices of the cells that stay
     std::vector<int64_t> kept;
-    // a cell stays unless another one contains it
+    // 2. a cell stays unless another one contains it
     for (std::size_t i = 0; i < Zs.size(); ++i) {
         bool covered = false;
         for (std::size_t j = 0; j < Zs.size() && !covered; ++j)
             covered = j != i && Zs[j].contains(Zs[i]);
         if (!covered) kept.push_back(int64_t(i));
     }
+    // 3. indices
     return kept;
 }
 

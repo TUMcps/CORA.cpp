@@ -18,7 +18,7 @@
 
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -99,8 +99,9 @@ bool Zonotope::is_intersecting(const Zonotope &S, const std::string &method, Tol
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, c_, S, method);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-
+    // 2. exact: the sets overlap; approx: the boxes overlap
     return method == "exact" ? aux_overlap_exact(*this, S, tol)
                              : aux_boxes_overlap(*this, S.interval(), tol);
 }
@@ -110,9 +111,11 @@ bool Zonotope::is_intersecting(const Interval &I, const std::string &method, Tol
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I, tol_arg, c_, method);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-
+    // 2. the empty box intersects nothing
     if (I.is_empty()) return false;
+    // 3. exact: the sets overlap; approx: the boxes overlap
     return method == "exact" ? aux_overlap_exact(*this, I.zonotope(), tol)
                              : aux_boxes_overlap(*this, I, tol);
 }
@@ -122,8 +125,9 @@ Mask Zonotope::is_intersecting(const Tensor &p, const std::string &method, Tol t
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol_arg, c_, method, p);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-
+    // 2. a point intersects if the zonotope contains it
     return contains(p, "exact", tol);
 }
 

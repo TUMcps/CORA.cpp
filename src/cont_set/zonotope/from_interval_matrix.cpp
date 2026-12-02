@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   17-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger, Tobias Ladner
@@ -44,6 +44,29 @@ void aux_check_inputs(const Interval &A) {
                                             " has no matrix zonotope");
 }
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// The one-hot generator matrices of an n x m matrix, row-major (n m, n, m): generator j n + i has
+/// a one at (i, j).
+std::vector<double> aux_unit_matrices(int64_t n, int64_t m) {
+    const int64_t h = n * m;
+    std::vector<double> ones(std::size_t(h * h), 0.0);
+    for (int64_t j = 0; j < m; ++j)
+        for (int64_t i = 0; i < n; ++i) ones[std::size_t(((j * n + i) * n + i) * m + j)] = 1.0;
+    return ones;
+}
+
+/// The radius r (..., n, m) with a generator axis of length one in front of its matrix, to
+/// broadcast over the generators.
+Tensor aux_with_generator_axis(const Tensor &r) {
+    Shape shape;
+    for (int64_t d = 0; d + 2 < r.ndim(); ++d) shape.push_back(r.shape()[std::size_t(d)]);
+    shape.push_back(1);
+    shape.push_back(r.shape()[std::size_t(r.ndim() - 2)]);
+    shape.push_back(r.shape()[std::size_t(r.ndim() - 1)]);
+    return r.reshape(shape);
+}
+
 } // namespace
 
 
@@ -54,21 +77,16 @@ Zonotope Zonotope::from_interval_matrix(const Interval &A) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A);
 
-    // the radius is the larger distance from the center to a bound, as the center absorbs rounding
+    // 1. center
     const Tensor C = A.center();
+    // 2. radius: the larger distance from the center to a bound, as the center absorbs rounding
     const Tensor r = (A.inf() - C).abs().maximum((A.sup() - C).abs());
+    // 3. matrix size, and number of generators
     const int64_t n = A.inf().size(-2), m = A.inf().size(-1), h = n * m;
-    // the one-hot generator matrices: generator j n + i has a one at (i, j)
-    std::vector<double> ones(std::size_t(h * h), 0.0);
-    for (int64_t j = 0; j < m; ++j)
-        for (int64_t i = 0; i < n; ++i) ones[std::size_t(((j * n + i) * n + i) * m + j)] = 1.0;
-    // the radius gets a generator axis of length one to broadcast over
-    Shape shape;
-    for (int64_t d = 0; d + 2 < r.ndim(); ++d) shape.push_back(r.shape()[std::size_t(d)]);
-    shape.push_back(1);
-    shape.push_back(n);
-    shape.push_back(m);
-    return matrix(C, Tensor::like(r, ones, {h, n, m}).multiply(r.reshape(shape)));
+    // 4. the one-hot generator matrices
+    const std::vector<double> ones = aux_unit_matrices(n, m);
+    // 5. zonotope: each entry of the radius on its generator
+    return matrix(C, Tensor::like(r, ones, {h, n, m}).multiply(aux_with_generator_axis(r)));
 }
 
 } // namespace cora

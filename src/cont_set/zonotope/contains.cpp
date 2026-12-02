@@ -32,7 +32,7 @@
 
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Adrian Kulmburg, Ivan Brkan
@@ -236,17 +236,18 @@ Mask Zonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
     InputChecks checks;
     if (checks.on()) aux_check_points(*this, p, method, tol_arg);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-
-    // matrices in a matrix zonotope: one set, matrices of its shape, CORA's types
+    // 2. matrices in a matrix zonotope: one set, matrices of its shape, CORA's types
     if (elem_rank_ == 2) return aux_contains_matrices(*this, p, method, tol);
-
-    // points of a vector zonotope: rows (..., n), tested as CORA's columns (n, N)
-
+    // 3. points of a vector zonotope: rows (..., n), the batch shape of the flags
     Shape batch = p.shape();
+    // 4. the point rows without their entries
     batch.pop_back();
+    // 5. flags: the points tested as CORA's columns (n, N)
     const std::vector<double> flags =
         aux_contains_matrix(*this, p.reshape({p.numel() / dim(), dim()}).matrix_transpose(), tol);
+    // 6. mask
     return Mask(Tensor::like(c_, flags, batch));
 }
 
@@ -255,8 +256,9 @@ bool Zonotope::contains(const Zonotope &S, const std::string &method, Tol tol_ar
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, c_, S, method);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-
+    // 2. containment
     return aux_contains_zonotope(*this, S, method, tol);
 }
 
@@ -265,9 +267,9 @@ bool Zonotope::contains(const Interval &I, const std::string &method, Tol tol_ar
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, c_, I, method);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-
-    // a box is the zonotope of its axes
+    // 2. a box is the zonotope of its axes
     return aux_contains_zonotope(*this, I.zonotope(), method, tol);
 }
 

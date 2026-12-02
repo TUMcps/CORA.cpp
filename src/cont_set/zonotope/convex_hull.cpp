@@ -13,7 +13,7 @@
 
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -65,6 +65,7 @@ Zonotope Zonotope::convex_hull(const Zonotope &Z2) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, Z2);
 
+    // 1. enclosing zonotope
     return enclose(Z2);
 }
 
@@ -73,7 +74,7 @@ Zonotope Zonotope::convex_hull(const Interval &I) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, elem_rank_, I);
 
-    // a box is the zonotope of its axis generators
+    // 1. a box is the zonotope of its axis generators
     return enclose(I.zonotope());
 }
 
@@ -82,7 +83,7 @@ Zonotope Zonotope::convex_hull(const Tensor &p) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, p);
 
-    // a point is the zonotope without generators
+    // 1. a point is the zonotope without generators
     return enclose(priv_zonotope_of_point(p));
 }
 

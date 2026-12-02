@@ -19,7 +19,7 @@
 
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -81,11 +81,11 @@ Zonotope Zonotope::linear_map(const Tensor &M) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, elem_rank_, c_, M);
 
-    if (elem_rank_ == 2) {
-        // M X for every matrix X: the plain products, the batch dims of M broadcast
-        return {M.matmul(c_), M.expand_dims(-3).matmul(G_), 2};
-    }
+    // 1. matrix zonotope: M X for every matrix X, the plain products, the batch dims of M broadcast
+    if (elem_rank_ == 2) return {M.matmul(c_), M.expand_dims(-3).matmul(G_), 2};
+    // 2. center and generators mapped
     auto [c, G] = Tensor::zonotope_linear_map(M, c_, G_);
+    // 3. zonotope
     return {std::move(c), std::move(G)};
 }
 
@@ -94,9 +94,11 @@ Zonotope Zonotope::matmul_right(const Tensor &M) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(M, c_, elem_rank_);
 
+    // 1. matrix zonotope: X M for every matrix X
     if (elem_rank_ == 2) return {c_.matmul(M), G_.matmul(M.expand_dims(-3)), 2};
-    // x @ M = M' x for every point x
+    // 2. x M = M' x for every point x
     auto [c, G] = Tensor::zonotope_linear_map(M.matrix_transpose(), c_, G_);
+    // 3. zonotope
     return {std::move(c), std::move(G)};
 }
 
@@ -105,8 +107,9 @@ Zonotope Zonotope::linear_map(const Interval &I) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, elem_rank_, I);
 
-    // The center matrix maps Z; the radius adds one axis-aligned generator per dimension.
+    // 1. the center matrix maps Z; the radius adds one axis-aligned generator per dimension
     auto [c, G] = Tensor::zonotope_interval_map(I.inf(), I.sup(), c_, G_);
+    // 2. zonotope
     return {std::move(c), std::move(G)};
 }
 

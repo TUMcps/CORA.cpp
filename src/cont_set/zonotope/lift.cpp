@@ -18,7 +18,7 @@
 
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -52,11 +52,11 @@ void aux_check_inputs(int64_t elem_rank) {
 Zonotope Zonotope::lift(int64_t N, const std::vector<int64_t> &dims) const {
     // check inputs
     InputChecks checks;
-
-    const detail::LiftPlan plan = detail::lift_plan(dim(), N, dims);
-
     if (checks.on()) aux_check_inputs(elem_rank_);
 
+    // 1. where the lifted dimensions come from (fails checks on or off)
+    const detail::LiftPlan plan = detail::lift_plan(dim(), N, dims);
+    // 2. zonotope: the old dimensions placed, the new ones zero
     return {c_.take(plan.source, -1), G_.take(plan.source, -1)};
 }
 

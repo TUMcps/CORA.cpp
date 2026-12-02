@@ -26,7 +26,7 @@
 
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -110,6 +110,31 @@ Zonotope aux_in_frame(const Tensor &points, const Tensor &U) {
                     (U.multiply(((top - bottom) * 0.5).matrix_transpose())).matrix_transpose());
 }
 
+/// The principal axes of the covariance of the cloud of columns (n, N): the left singular vectors.
+Tensor aux_principal_axes(const Tensor &columns) {
+    const int64_t N = columns.shape()[1];
+    const Tensor sample = columns - columns.mean(-1, true);
+    const Tensor covariance =
+        sample.matmul(sample.matrix_transpose()) / double(std::max<int64_t>(N - 1, 1));
+    return covariance.svd()[0];
+}
+
+/// Of the compressions of the cloud of columns at 100 ratios, the one with the least trace of G'G.
+Zonotope aux_least_trace(const Tensor &columns) {
+    std::optional<Zonotope> best;
+    double least = std::numeric_limits<double>::infinity();
+    for (int i = 1; i <= 100; ++i) {
+        const Zonotope Z = aux_cloud_to_zonotope(columns, i / 100.0);
+        const Tensor &G = Z.generators().matrix_transpose();
+        const double trace = G.matrix_transpose().matmul(G).trace().detach().item();
+        if (trace < least) {
+            least = trace;
+            best = Z;
+        }
+    }
+    return *best;
+}
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::enclose_points are wrong.
@@ -143,6 +168,7 @@ Zonotope Zonotope::enclose_points(const Tensor &points, const Tensor &U) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(points, U);
 
+    // 1. the box of the points in the frame U
     return aux_in_frame(points.matrix_transpose(), U);
 }
 
@@ -151,29 +177,12 @@ Zonotope Zonotope::enclose_points(const Tensor &points, const std::string &metho
     InputChecks checks;
     if (checks.on()) aux_check_inputs(points, method);
 
-    // the algorithms run on CORA's columns (n, N)
+    // 1. the algorithms run on CORA's columns (n, N)
     const Tensor columns = points.matrix_transpose();
-    if (method == "stursberg") {
-        // the principal axes of the covariance of the cloud
-        const int64_t N = columns.shape()[1];
-        const Tensor sample = columns - columns.mean(-1, true);
-        const Tensor covariance =
-            sample.matmul(sample.matrix_transpose()) / double(std::max<int64_t>(N - 1, 1));
-        return aux_in_frame(columns, covariance.svd()[0]);
-    }
-    // "maiga": of the compressions at 100 ratios, the one with the least trace of G'G
-    std::optional<Zonotope> best;
-    double least = std::numeric_limits<double>::infinity();
-    for (int i = 1; i <= 100; ++i) {
-        const Zonotope Z = aux_cloud_to_zonotope(columns, i / 100.0);
-        const Tensor &G = Z.generators().matrix_transpose();
-        const double trace = G.matrix_transpose().matmul(G).trace().detach().item();
-        if (trace < least) {
-            least = trace;
-            best = Z;
-        }
-    }
-    return *best;
+    // 2. stursberg: the box in the frame of the principal axes of the cloud
+    if (method == "stursberg") return aux_in_frame(columns, aux_principal_axes(columns));
+    // 3. maiga: the compression of the cloud of least trace
+    return aux_least_trace(columns);
 }
 
 } // namespace cora

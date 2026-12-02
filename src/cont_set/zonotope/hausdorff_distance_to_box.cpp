@@ -25,7 +25,7 @@
 
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -116,7 +116,8 @@ Tensor aux_wopt(const Tensor &G) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::hausdorff_distance_to_box are wrong.
-void aux_check_inputs(const std::string &method) {
+void aux_check_inputs(const std::optional<std::string> &chosen, int64_t n) {
+    const std::string method = chosen.value_or(n <= 3 ? "exact" : "naive");
     if (!(method == "exact" || method == "naive" || method == "ell" || method == "wgreedy" ||
           method == "wopt"))
         CORA_FAIL(Error::wrong_value,
@@ -137,17 +138,19 @@ void aux_check_inputs(const std::string &method) {
 Tensor Zonotope::hausdorff_distance_to_box(const std::optional<std::string> &chosen) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(chosen, dim());
 
+    // 1. method: given, or the exact one in low dimension
     const std::string method = chosen.value_or(dim() <= 3 ? "exact" : "naive");
-
-    if (checks.on()) aux_check_inputs(method);
-
-    // each method on the generators as columns, (..., 1, 1) as (...); naive: the box's ball radius
-    const auto value = [](const Tensor &t) { return t.squeeze(-1).squeeze(-1); };
-    if (method == "exact") return value(aux_exact(G_.matrix_transpose()));
+    // 2. exact: on the generators as columns, (..., 1, 1) as (...)
+    if (method == "exact") return aux_exact(G_.matrix_transpose()).squeeze(-1).squeeze(-1);
+    // 3. naive: the box's ball radius
     if (method == "naive") return interval().half_width().vector_norm(Tensor::Norm::two, -1);
-    if (method == "wgreedy") return value(aux_wgreedy(G_.matrix_transpose()));
-    if (method == "wopt") return value(aux_wopt(G_.matrix_transpose()));
+    // 4. wgreedy: on the generators as columns
+    if (method == "wgreedy") return aux_wgreedy(G_.matrix_transpose()).squeeze(-1).squeeze(-1);
+    // 5. wopt: on the generators as columns
+    if (method == "wopt") return aux_wopt(G_.matrix_transpose()).squeeze(-1).squeeze(-1);
+    // 6. no other method is known
     CORA_FAIL(Error::report_to_dev, "hausdorff_distance_to_box: a method without a branch");
 }
 

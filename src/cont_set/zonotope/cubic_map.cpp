@@ -18,7 +18,7 @@
 
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -190,8 +190,9 @@ Zonotope Zonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, T, ind);
 
+    // 1. center and generators as one matrix
     const Tensor full = aux_full(*this);
-    // output i of the map for the matrices of row i
+    // 2. output i of the map for the matrices of row i
     return aux_from_rows(T, ind, [&](const std::vector<Tensor> &Ti, const std::vector<int64_t> &k) {
         return aux_single_row(full, Ti, k);
     });
@@ -204,7 +205,9 @@ Zonotope Zonotope::cubic_map(const Zonotope &Z2, const Zonotope &Z3,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, T, ind, Z2, Z3);
 
+    // 1. center and generators of each zonotope as one matrix
     const std::array<Tensor, 3> fulls{aux_full(*this), aux_full(Z2), aux_full(Z3)};
+    // 2. output i of the map for the matrices of row i
     return aux_from_rows(T, ind, [&](const std::vector<Tensor> &Ti, const std::vector<int64_t> &k) {
         return aux_mixed_row(fulls, Ti, k);
     });

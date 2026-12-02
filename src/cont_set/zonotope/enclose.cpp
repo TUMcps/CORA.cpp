@@ -16,7 +16,7 @@
 
 // Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -65,18 +65,24 @@ Zonotope Zonotope::enclose(const Zonotope &Z2) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, Z2, elem_rank_);
 
+    // 1. generators of the second set
     const Tensor &G2 = Z2.generators();
-    const int64_t m = G_.size(-2), m2 = G2.size(-2);
-
-    // the one with more generators is cut where the other ends
-    const bool second_shorter = m2 <= m;
+    // 2. whether the second set has the fewer generators
+    const bool second_shorter = G2.size(-2) <= G_.size(-2);
+    // 3. the set with more generators is cut where the other ends
     const Tensor &longer = second_shorter ? G_ : G2, &shorter = second_shorter ? G2 : G_;
-    const int64_t common = second_shorter ? m2 : m, total = second_shorter ? m : m2;
+    // 4. number of generators in common, and in total
+    const int64_t common = shorter.size(-2), total = longer.size(-2);
+    // 5. half the distance of the centers
     const Tensor half_distance =
         (second_shorter ? (c_ - Z2.center()) / 2.0 : (Z2.center() - c_) / 2.0).expand_dims(-2);
+    // 6. the common generators of the longer set
     const Tensor cut = longer.slice(-2, 0, common);
+    // 7. generators: sums and differences of the common ones, and the distance
     std::vector<Tensor> parts{(cut + shorter) / 2.0, half_distance, (cut - shorter) / 2.0};
+    // 8. the remaining generators of the longer set
     if (total > common) parts.push_back(longer.slice(-2, common, total));
+    // 9. zonotope: center in the middle
     return {(c_ + Z2.center()) / 2.0, Tensor::concat(parts, -2)};
 }
 
@@ -85,11 +91,14 @@ Zonotope Zonotope::enclose(const Tensor &M, const Zonotope &Zplus) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, M, Zplus);
 
+    // 1. hull of the set and its image plus Zplus
     return enclose(linear_map(M) + Zplus);
 }
 
 Set Zonotope::enclose_impl(const ContSet &S2) const {
+    // 1. other classes are not handled
     if (S2.class_id() != ClassId::zonotope) priv_noops("enclose", *this, &S2);
+    // 2. enclose the zonotope
     return enclose(static_cast<const Zonotope &>(S2));
 }
 

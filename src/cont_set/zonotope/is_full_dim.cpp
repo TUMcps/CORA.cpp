@@ -17,7 +17,7 @@
 
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
@@ -61,8 +61,9 @@ bool Zonotope::is_full_dim(Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol_arg, G_);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, G_.dtype());
-
+    // 2. full-dimensional: the generators span the space
     return nr_generators() > 0 && G_.matrix_rank(tol) == dim();
 }
 
@@ -71,13 +72,17 @@ std::pair<bool, Tensor> Zonotope::is_full_dim_subspace(Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol_arg, G_);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, G_.dtype());
-
+    // 2. dimension
     const int64_t n = dim();
+    // 3. no generators: a point
     if (nr_generators() == 0) return {n == 0, G_.zeros_like({n, 0})};
+    // 4. rank of the generators
     const int64_t rank = G_.matrix_rank(tol);
+    // 5. full rank: the whole space
     if (rank == n) return {true, G_.eye_like(n)};
-    // the basis (n, r): the left singular vectors of CORA's columns
+    // 6. the basis (n, r): the left singular vectors of CORA's columns
     return {false, G_.matrix_transpose().svd()[0].slice(-1, 0, rank)};
 }
 

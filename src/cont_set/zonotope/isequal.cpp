@@ -17,7 +17,7 @@
 
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -104,8 +104,9 @@ bool Zonotope::isequal(const Zonotope &S, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol_arg, c_, S);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-
+    // 2. equal: the same dimension, and the same center and generators
     return S.dim() == dim() && aux_isequal(*this, S, tol);
 }
 
@@ -114,9 +115,9 @@ bool Zonotope::isequal(const Interval &I, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol_arg, c_, I);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-
-    // a box is the zonotope of its axes; the empty box is no zonotope
+    // 2. a box is the zonotope of its axes; the empty box is no zonotope
     return I.dim() == dim() && !I.is_empty() && aux_isequal(*this, I.zonotope(), tol);
 }
 
@@ -125,8 +126,9 @@ bool Zonotope::isequal(const Tensor &p, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol_arg, c_, p);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-
+    // 2. a point is the zonotope without generators
     return p.shape()[0] == dim() && aux_isequal(*this, priv_zonotope_of_point(p), tol);
 }
 

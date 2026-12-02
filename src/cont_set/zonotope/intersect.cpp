@@ -23,7 +23,7 @@
 
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Amr Alanwar
@@ -116,6 +116,7 @@ Zonotope Zonotope::intersect(const Zonotope &Z2, const std::string &method) cons
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, Z2, method);
 
+    // 1. intersection by the method
     return aux_intersect(*this, Z2, method);
 }
 
@@ -124,7 +125,7 @@ Zonotope Zonotope::intersect(const Interval &I, const std::string &method) const
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I, method);
 
-    // the box as a zonotope is intersected with this one by the method
+    // 1. the box as a zonotope is intersected with this one by the method
     return aux_intersect(*this, I.zonotope(), method);
 }
 

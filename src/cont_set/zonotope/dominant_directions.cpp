@@ -18,7 +18,7 @@
 
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -67,10 +67,50 @@ Tensor aux_volumes(const Tensor &P, const Tensor &G) {
                          volume);
 }
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// The indices of the longest generators of G (n, m), longest first (priv_lengthFilter): at most
+/// `length` of them.
+Tensor aux_longest_generators(const Tensor &G, int length) {
+    const int64_t count = G.shape().back();
+    const int64_t keep = std::min<int64_t>(length, count);
+    const Tensor lengths = G.vector_norm(Tensor::Norm::two, -2).reshape({count});
+    return lengths.topk(keep).second;
+}
+
+/// The n-subsets of the generators `longest` (priv_generatorVolumeFilter), as rows (number, n) of
+/// indices into G.
+Tensor aux_subsets(const Tensor &longest, int64_t n) {
+    const std::vector<int64_t> subsets =
+        Combinations(longest.size(0), n).next(std::numeric_limits<int64_t>::max());
+    const int64_t number = int64_t(subsets.size()) / n;
+    return longest.take(subsets, 0).reshape({number, n});
+}
+
+/// The indices of the `length` subsets of largest |det| among the candidates (number, n, n); at
+/// most as many as there are generators.
+Tensor aux_largest_volumes(const Tensor &candidates, int length, int64_t count) {
+    const int64_t number = candidates.shape()[0];
+    const int64_t shortlist = std::min<int64_t>({length, count, number});
+    const Tensor volume = priv_abs_det(candidates).reshape({number});
+    return volume.topk(shortlist).second;
+}
+
+/// The subset of the shortlist `best` of least volume (priv_volumeFilter): a tie goes to the first;
+/// the indices of the n generators.
+Tensor aux_least_volume(const Tensor &members, const Tensor &candidates, const Tensor &best,
+                        const Tensor &G) {
+    const Tensor scores = aux_volumes(candidates.take(best, 0), G).reshape({best.size(0)});
+    return members.take(best, 0).take(scores.argmin(0, true), 0).reshape({members.shape()[1]});
+}
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::dominant_directions are wrong.
-void aux_check_inputs(int filter_length1, int filter_length2, const Tensor &G) {
+void aux_check_inputs(std::optional<int> length1, std::optional<int> length2, const Tensor &G) {
+    const int64_t n = G.shape().back();
+    const int filter_length1 = length1.value_or(int(n) + 5);
+    const int filter_length2 = length2.value_or(int(n) + 3);
     if (!(filter_length1 >= 1 && filter_length2 >= 1))
         CORA_FAIL(Error::wrong_value,
                   "dominant_directions: the filter lengths must be at least 1, got " +
@@ -79,10 +119,7 @@ void aux_check_inputs(int filter_length1, int filter_length2, const Tensor &G) {
         CORA_FAIL(Error::not_supported,
                   std::string("dominant_directions: the choice of generators is made per zonotope; "
                               "it supports a single zonotope, not a batch"));
-}
-
-/// Raises if the inputs of Zonotope::dominant_directions are wrong.
-void aux_check_late(int64_t count, int64_t n) {
+    const int64_t count = aux_nonzero_generators(G.matrix_transpose()).shape().back();
     if (!(count >= n))
         CORA_FAIL(Error::degenerate_set, "dominant_directions: " + std::to_string(count) +
                                              " nonzero generators span "
@@ -98,39 +135,27 @@ void aux_check_late(int64_t count, int64_t n) {
 Tensor Zonotope::dominant_directions(std::optional<int> length1, std::optional<int> length2) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(length1, length2, G_);
 
-    const int64_t n = dim();
-    const int filter_length1 = length1.value_or(int(n) + 5);
-    const int filter_length2 = length2.value_or(int(n) + 3);
-
-    if (checks.on()) aux_check_inputs(filter_length1, filter_length2, G_);
-
-    // the choice is made on detached values; the result takes its columns from G, with gradients
-    const Tensor G = aux_nonzero_generators(G_.matrix_transpose()); // CORA's columns
-
+    // 1. how many of the longest generators are kept
+    const int filter_length1 = length1.value_or(int(dim()) + 5);
+    // 2. how many of the subsets of largest volume are kept
+    const int filter_length2 = length2.value_or(int(dim()) + 3);
+    // 3. the nonzero generators, CORA's columns (the result takes them, with gradients)
+    const Tensor G = aux_nonzero_generators(G_.matrix_transpose());
+    // 4. the choice is made on detached values
     const Tensor Gd = G.detach();
-    const int64_t count = G.shape().back();
-
-    if (checks.on()) aux_check_late(count, n);
-
-    // the longest generators, longest first (priv_lengthFilter)
-    const int64_t keep = std::min<int64_t>(filter_length1, count);
-    const Tensor lengths = Gd.vector_norm(Tensor::Norm::two, -2).reshape({count});
-    const Tensor longest = lengths.topk(keep).second;
-
-    // the n-subsets of largest |det| (priv_generatorVolumeFilter), as indices into G
-    const std::vector<int64_t> subsets =
-        Combinations(keep, n).next(std::numeric_limits<int64_t>::max());
-    const int64_t number = int64_t(subsets.size()) / n;
-    const Tensor members = longest.take(subsets, 0).reshape({number, n});
+    // 5. the longest generators
+    const Tensor longest = aux_longest_generators(Gd, filter_length1);
+    // 6. subsets of n of them
+    const Tensor members = aux_subsets(longest, dim());
+    // 7. the generators of each subset as a matrix
     const Tensor candidates = priv_column_subsets(Gd, members);
-    const int64_t shortlist = std::min<int64_t>({filter_length2, count, number});
-    const Tensor volume = priv_abs_det(candidates).reshape({number});
-    const Tensor best = volume.topk(shortlist).second;
-
-    // the one of least volume (priv_volumeFilter): a tie goes to the first
-    const Tensor scores = aux_volumes(candidates.take(best, 0), Gd).reshape({shortlist});
-    const Tensor chosen = members.take(best, 0).take(scores.argmin(0, true), 0).reshape({n});
+    // 8. the subsets of largest volume
+    const Tensor best = aux_largest_volumes(candidates, filter_length2, Gd.shape().back());
+    // 9. the one of least volume
+    const Tensor chosen = aux_least_volume(members, candidates, best, Gd);
+    // 10. directions: its generators
     return G.take(chosen, -1);
 }
 

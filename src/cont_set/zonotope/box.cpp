@@ -13,7 +13,7 @@
 
 // Authors:       Tobias Ladner, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -47,10 +47,9 @@ Zonotope Zonotope::box() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(elem_rank_);
 
-    // the radius, summed over the generators, as one axis generator per dimension
+    // 1. one axis generator per dimension: the radius, summed over the generators
     return {c_, G_.abs_sum_rows().diag()};
 }
-
 
 } // namespace cora
 
