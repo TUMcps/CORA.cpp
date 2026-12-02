@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       24-November-2026
-// Last update:   30-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Laura Luetzow
@@ -146,10 +146,11 @@ class NonlinearSysDT {
                                    const IdentifyBasis &basis = {},
                                    std::optional<double> time_step = std::nullopt);
 
-  private:
-    // Private -------------------------------------------------------------------------------------
 
-    /// The checks of the sets of an operation: one zonotope of the states, one of the inputs.
+    // Checks --------------------------------------------------------------------------------------
+
+    /// The checks of the sets of the operation `op`: R one zonotope of the states, U one of the
+    /// inputs.
     void validate_sets(const char *op, const Zonotope &R, const std::optional<Zonotope> &U) const;
 };
 

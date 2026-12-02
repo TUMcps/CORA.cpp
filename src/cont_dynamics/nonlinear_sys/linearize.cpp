@@ -37,7 +37,9 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSys::linearize are wrong.
-void aux_check_inputs(double time_step) {
+void aux_check_inputs(const NonlinearSys &self, const Zonotope &R, const std::optional<Zonotope> &U,
+                      double time_step) {
+    self.validate_sets("linearize", R, U);
     if (!(time_step > 0 && time_step < 1e300))
         CORA_FAIL(Error::wrong_value, "linearize: time_step must be positive and finite, got " +
                                           std::to_string(time_step));
@@ -52,10 +54,7 @@ Linearized NonlinearSys::linearize(const Zonotope &R, const std::optional<Zonoto
                                    double time_step) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) validate_sets("linearize", R, U);
-
-    if (checks.on()) aux_check_inputs(time_step);
-
+    if (checks.on()) aux_check_inputs(*this, R, U, time_step);
     // 1. the affine system around the center
     return linearize_impl(R.center(), U, time_step);
 }

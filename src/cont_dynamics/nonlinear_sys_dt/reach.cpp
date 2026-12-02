@@ -72,16 +72,23 @@ void aux_check_inputs(const NonlinearSysDT &self, const Zonotope &R, const char 
                                                  std::to_string(self.input_dim()) + " inputs");
 }
 
+/// Raises if the inputs of NonlinearSysDT::post are wrong.
+void aux_check_inputs(const NonlinearSysDT &self, const Zonotope &R,
+                      const std::optional<Zonotope> &U, const alg::DiscreteLinearization &alg) {
+    self.validate_sets("post", R, U);
+    alg.validate();
+}
+
 /// Raises if the inputs of NonlinearSysDT::reach are wrong.
-void aux_check_inputs(const ReachProblem<> &problem) {
+void aux_check_inputs(const NonlinearSysDT &self, const ReachProblem<> &problem,
+                      const alg::DiscreteLinearization &alg) {
     // the fields the system uses, and the start set
     reject_unused("reach", problem, Uses::nothing);
     if (!(problem.initial_set.has_value()))
         CORA_FAIL(Error::wrong_value, std::string("reach: the initial set is required"));
-}
-
-/// Raises if the inputs of NonlinearSysDT::reach are wrong.
-void aux_check_late(const ReachProblem<> &problem) {
+    // the sets against the system and the options, then the horizon
+    self.validate_sets("reach", *problem.initial_set, problem.input_set);
+    alg.validate();
     if (!(problem.t_final > 0 && problem.t_final < 1e300))
         CORA_FAIL(Error::wrong_value, "reach: t_final must be positive and finite, got " +
                                           std::to_string(problem.t_final));
@@ -104,11 +111,7 @@ std::pair<Zonotope, Zonotope> NonlinearSysDT::post(const Zonotope &R,
                                                    const alg::DiscreteLinearization &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) {
-        validate_sets("post", R, U);
-        alg.validate();
-    }
-
+    if (checks.on()) aux_check_inputs(*this, R, U, alg);
     // 1. the set after one linearized step
     return priv_lin_reach(*this, R, U, alg);
 }
@@ -117,14 +120,7 @@ ReachSet<> NonlinearSysDT::reach(const ReachProblem<> &problem,
                                  const alg::DiscreteLinearization &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(problem);
-
-    if (checks.on()) {
-        validate_sets("reach", *problem.initial_set, problem.input_set);
-        alg.validate();
-    }
-    if (checks.on()) aux_check_late(problem);
-
+    if (checks.on()) aux_check_inputs(*this, problem, alg);
     // 1. the number of steps: the times 0, dt, ..., as MATLAB's colon
     const int steps =
         static_cast<int>(std::floor(problem.t_final / time_step_ + numerics::kStepCount));

@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   30-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -259,6 +259,29 @@ class NonlinearSys {
                                  const alg::NonlinearIdentify &alg = alg::Dmd{},
                                  const IdentifyBasis &basis = {});
 
+
+    // Checks --------------------------------------------------------------------------------------
+
+    /// The checks of the sets of the operation `op`: R one zonotope of the states, U one of the
+    /// inputs, as for reach, linearize, init_reach and post.
+    void validate_sets(const char *op, const Zonotope &R, const std::optional<Zonotope> &U) const;
+
+    /// The checks of the input set U of the operation `op`: only for a system with inputs, one
+    /// zonotope of them.
+    void validate_inputs(const char *op, const std::optional<Zonotope> &U) const;
+
+    /// The checks of the sets of the operation `op` on polynomial zonotopes: R of the dimension of
+    /// the system, and the input set U.
+    void validate_poly_sets(const char *op, const PolyZonotope &R,
+                            const std::optional<Zonotope> &U) const;
+
+    /// The checks of a step of the operation `op` on polynomial zonotopes for either algorithm:
+    /// the set R, the input set U, the algorithm alg and the error of the step (post only).
+    template <class Alg>
+    void validate_poly_step(const char *op, const PolyZonotope &R,
+                            const std::optional<Tensor> &error, const std::optional<Zonotope> &U,
+                            const Alg &alg) const;
+
   private:
     // Private -------------------------------------------------------------------------------------
 
@@ -275,21 +298,6 @@ class NonlinearSys {
     /// The variables of the expressions: the entries of x, then those of u.
     std::vector<Tensor> variables(const Tensor &x, const std::optional<Tensor> &u) const;
     std::vector<Range> variables(const Range &x, const std::optional<Range> &u) const;
-
-    /// The checks of a reach problem's sets, for reach, linearize, init_reach and post.
-    void validate_sets(const char *op, const Zonotope &R, const std::optional<Zonotope> &U) const;
-
-    /// The checks of the input set U: only for a system with inputs, one zonotope of them.
-    void validate_inputs(const char *op, const std::optional<Zonotope> &U) const;
-
-    /// The checks of a polynomial zonotope R (one set of the dimension) and the input set U.
-    /// The checks of a step on polynomial zonotopes for either algorithm (the error: post only).
-    template <class Alg>
-    void validate_poly_step(const char *op, const PolyZonotope &R,
-                            const std::optional<Tensor> &error, const std::optional<Zonotope> &U,
-                            const Alg &alg) const;
-    void validate_poly_sets(const char *op, const PolyZonotope &R,
-                            const std::optional<Zonotope> &U) const;
 
     /// The checks of a point x (n) and an input u (m) of the derivatives.
     void validate_vectors(const char *op, const Tensor &x, const std::optional<Tensor> &u) const;
