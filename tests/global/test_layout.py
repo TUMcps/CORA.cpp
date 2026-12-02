@@ -558,10 +558,10 @@ class HeaderSections(unittest.TestCase):
 
 
 # the comment that an editor shows: the rules of #384, one fake header at a time
-# libclang is a quality tool (scripts/requirements-quality.txt): the checks job has it, the build jobs do not
 @unittest.skipUnless(importlib.util.find_spec("clang"), "libclang is not installed")
 class Hover(unittest.TestCase):
-    """The comment an editor shows for a declaration (scripts/ci/hover_comments.py, #384), on fake headers."""
+    """The comment an editor shows for a declaration (scripts/ci/hover_comments.py, #384), on fake headers.
+    libclang is a quality tool: the checks job has it and runs these, the build jobs do not."""
 
     def problems(self, text):
         import hover_comments
