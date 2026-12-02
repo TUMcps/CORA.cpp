@@ -9,7 +9,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -28,6 +28,22 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+/// The `count` symbolic variables from the index `first`.
+std::vector<Expr> aux_variables(int64_t first, int64_t count) {
+    std::vector<Expr> variables;
+    for (int64_t i = 0; i < count; ++i) variables.push_back(Expr::var(int(first + i)));
+    return variables;
+}
+/// The Jacobian of (f, g) over the d variables, row-major.
+std::vector<Expr> aux_jacobian(const std::vector<Expr> &f, const std::vector<Expr> &g, int64_t d) {
+    std::vector<Expr> jacobian;
+    for (const std::vector<Expr> *rows : {&f, &g})
+        for (const Expr &row : *rows)
+            for (int64_t j = 0; j < d; ++j) jacobian.push_back(row.diff(int(j)));
+    return jacobian;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinDASys::NonlinDASys are wrong.
@@ -38,16 +54,6 @@ void aux_check_inputs(int64_t n, int64_t m, int64_t p) {
                   "inputs, got n = " +
                       std::to_string(n) + ", m = " + std::to_string(m) +
                       ", p = " + std::to_string(p));
-}
-
-/// Raises if the inputs of NonlinDASys::NonlinDASys are wrong.
-void aux_check_late(const std::vector<Expr> &f_, int64_t n, const std::vector<Expr> &g_,
-                    int64_t p) {
-    if (!(static_cast<int64_t>(f_.size()) == n && static_cast<int64_t>(g_.size()) == p))
-        CORA_FAIL(Error::wrong_input_in_constructor,
-                  "NonlinDASys: f returned " + std::to_string(f_.size()) + " components for " +
-                      std::to_string(n) + " states and g " + std::to_string(g_.size()) + " for " +
-                      std::to_string(p) + " constraints");
 }
 
 } // namespace
@@ -62,21 +68,24 @@ NonlinDASys::NonlinDASys(const DaeDynamics &f, const DaeDynamics &g, int64_t n, 
     InputChecks checks;
     if (checks.on()) aux_check_inputs(n, m, p);
 
-    // the symbolic states, algebraic variables and inputs, and f and g on them
-    std::vector<Expr> x, y, u;
-    for (int64_t i = 0; i < n; ++i) x.push_back(Expr::var(int(i)));
-    for (int64_t i = 0; i < p; ++i) y.push_back(Expr::var(int(n + i)));
-    for (int64_t i = 0; i < m; ++i) u.push_back(Expr::var(int(n + p + i)));
+    // 1. the symbolic states
+    const std::vector<Expr> x = aux_variables(0, n);
+    // 2. the symbolic algebraic variables
+    const std::vector<Expr> y = aux_variables(n, p);
+    // 3. the symbolic inputs
+    const std::vector<Expr> u = aux_variables(n + p, m);
+    // 4. f on them
     f_ = f(x, y, u);
+    // 5. g on them
     g_ = g(x, y, u);
-
-    if (checks.on()) aux_check_late(f_, n, g_, p);
-
-    // the Jacobian of (f, g) over z, row-major
-    const int64_t d = n + p + m;
-    for (const std::vector<Expr> *rows : {&f_, &g_})
-        for (const Expr &row : *rows)
-            for (int64_t j = 0; j < d; ++j) jacobian_.push_back(row.diff(int(j)));
+    // 6. f and g give a component per state and per constraint
+    if (!(static_cast<int64_t>(f_.size()) == n && static_cast<int64_t>(g_.size()) == p))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "NonlinDASys: f returned " + std::to_string(f_.size()) + " components for " +
+                      std::to_string(n) + " states and g " + std::to_string(g_.size()) + " for " +
+                      std::to_string(p) + " constraints");
+    // 7. the Jacobian of (f, g) over z, row-major
+    jacobian_ = aux_jacobian(f_, g_, n + p + m);
 }
 
 } // namespace cora

@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -149,23 +149,30 @@ class NonlinDASys {
     Trajectory simulate(const Tensor &x0, const Tensor &y_guess, const Tensor &u, double t_final,
                         const alg::NonlinearSimulate &alg) const;
 
-  private:
-    /// The variables of the expressions: the entries of x, then y, then u.
-    std::vector<Tensor> variables(const Tensor &x, const Tensor &y, const Tensor &u) const;
-    std::vector<Range> variables(const Range &x, const Range &y, const Range &u) const;
+
+    // The columns of CORA -------------------------------------------------------------------------
 
     /// The algebraic variables with g(x, y, u) = 0 by Newton's method from y, unchecked; the last
     /// step is added if add_last (consistentInitialState), else not (priv_linearize's helper).
     Tensor newton_algebraic(const Tensor &x, const Tensor &y, const Tensor &u, bool add_last) const;
 
-    /// f, g and the Jacobians on CORA's columns: x (n, N), y (p, N) and u (m, N) or (m, 1).
+    /// f on CORA's columns: x (n, N), y (p, N) and u (m, N) or (m, 1), giving (n, N), unchecked.
     Tensor dynamics_columns(const Tensor &x, const Tensor &y, const Tensor &u) const;
+
+    /// g on CORA's columns, as dynamics_columns, giving (p, N), unchecked.
     Tensor constraints_columns(const Tensor &x, const Tensor &y, const Tensor &u) const;
+
+    /// The Jacobians of f and of g on CORA's columns, as dynamics_columns, unchecked.
     std::pair<Jacobians, Jacobians> jacobian_columns(const Tensor &x, const Tensor &y,
                                                      const Tensor &u) const;
 
     /// The check of a state x (n) and a guess y (p) of the operation `op`.
     void validate_state(const char *op, const Tensor &x, const Tensor &y) const;
+
+  private:
+    /// The variables of the expressions: the entries of x, then y, then u.
+    std::vector<Tensor> variables(const Tensor &x, const Tensor &y, const Tensor &u) const;
+    std::vector<Range> variables(const Range &x, const Range &y, const Range &u) const;
 
     struct Second; // the second derivatives, derived once on first use (nonlin_das_sys.cpp)
 

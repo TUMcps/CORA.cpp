@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -166,6 +166,19 @@ void aux_check_inputs(const NonlinDASys &self, const ReachProblem<> &problem,
                                                  std::to_string(p) + ", 1)");
 }
 
+/// Raises if the inputs of NonlinDASys::init_reach and reach are wrong.
+void aux_check_inputs(const NonlinDASys &sys, const ReachProblem<> &problem,
+                      const DaeDecomposition *decomposition, const alg::DaeReach &alg) {
+    aux_validate_problem(sys, problem, decomposition);
+    std::visit([](const auto &a) { a.validate(); }, alg);
+}
+/// The reach set with the start set and the step size, before any step.
+ReachSet<> aux_start(const Zonotope &initial_set, double time_step) {
+    ReachSet<> R;
+    R.time_step = time_step;
+    R.time_point.push_back(initial_set);
+    return R;
+}
 } // namespace
 
 
@@ -178,17 +191,20 @@ DaeStep NonlinDASys::init_reach(const ReachProblem<> &problem, const alg::DaeRea
                                 const DaeDecomposition *decomposition) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) {
-        aux_validate_problem(*this, problem, decomposition);
-        std::visit([](const auto &a) { a.validate(); }, alg);
-    }
+    if (checks.on()) aux_check_inputs(*this, problem, decomposition, alg);
 
+    // 1. the options of the algorithm
     const alg::DaeLinearization &options = std::get<alg::DaeLinearization>(alg);
+    // 2. the initial set
     const Zonotope &R0 = *problem.initial_set;
+    // 3. the constant input of the first step
     const Tensor u_trans = aux_u_trans(problem, R0.center(), m_, 0);
+    // 4. the input at the center of the input set
     const Tensor u_star = problem.input_set ? problem.input_set->center() + u_trans : u_trans;
+    // 5. the algebraic variables consistent with the center
     const Tensor y0 =
         consistent_initial_state(R0.center(), *problem.y0_guess, u_star).expand_dims(-1);
+    // 6. the step from the start with the errors 0
     return priv_dae_lin_reach(*this, R0, y0, R0.center().expand_dims(-1).zeros_like(),
                               y0.zeros_like(), problem.input_set, u_trans, decomposition, options);
 }
@@ -200,13 +216,17 @@ DaeStep NonlinDASys::post(const DaeStep &step, const ReachProblem<> &problem, co
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, problem, decomposition, alg, step, n_, p_);
 
-    // the step from the end of the one before, then both sets are reduced
+    // 1. the options of the algorithm
     const alg::DaeLinearization &options = std::get<alg::DaeLinearization>(alg);
+    // 2. the step from the end of the one before
     DaeStep next = priv_dae_lin_reach(
         *this, step.time_point, step.algebraic.center().expand_dims(-1), step.error_x, step.error_y,
         problem.input_set, u_trans, decomposition, options);
+    // 3. the set at the end of the step, reduced
     next.time_point = next.time_point.reduce(options.zonotope_order);
+    // 4. the set over the step, reduced
     next.time_interval = next.time_interval.reduce(options.zonotope_order);
+    // 5. the step
     return next;
 }
 
@@ -218,20 +238,17 @@ ReachSet<> NonlinDASys::reach(const ReachProblem<> &problem, const alg::DaeReach
                               const DaeDecomposition *decomposition) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, problem, decomposition, alg);
 
-    // the problem and the options
-    if (checks.on()) {
-        aux_validate_problem(*this, problem, decomposition);
-        std::visit([](const auto &a) { a.validate(); }, alg);
-    }
-
+    // 1. the step size
     const double time_step = std::get<alg::DaeLinearization>(alg).time_step;
+    // 2. the number of steps
     const int steps = priv_num_steps(problem.t_final - problem.t_start, time_step);
-    // the start set, then the sets of each step
-    ReachSet<> R;
-    R.time_step = time_step;
-    R.time_point.push_back(*problem.initial_set);
+    // 3. the start set
+    ReachSet<> R = aux_start(*problem.initial_set, time_step);
+    // 4. the first step
     DaeStep step = init_reach(problem, alg, decomposition);
+    // 5. the sets of each step, then the step after it
     for (int k = 1; k <= steps; ++k) {
         R.time_interval.push_back(step.time_interval);
         R.time_point.push_back(step.time_point);
@@ -240,6 +257,7 @@ ReachSet<> NonlinDASys::reach(const ReachProblem<> &problem, const alg::DaeReach
             step = post(step, problem, aux_u_trans(problem, step.time_point.center(), m_, k), alg,
                         decomposition);
     }
+    // 6. the reachable sets
     return R;
 }
 

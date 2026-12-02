@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of NonlinDASys, split from nonlin_das_sys.cpp
@@ -45,7 +45,9 @@ constexpr int kMaxNewton = 100;
 
 Tensor NonlinDASys::newton_algebraic(const Tensor &x, const Tensor &y, const Tensor &u,
                                      bool add_last) const {
+    // 1. the algebraic variables, from the guess
     Tensor out = y;
+    // 2. the Newton steps
     for (int i = 0; i < kMaxNewton; ++i) {
         // the step solves F delta_y = -g; the loop ends at the first step below the threshold
         const Tensor delta_y =
@@ -55,6 +57,7 @@ Tensor NonlinDASys::newton_algebraic(const Tensor &x, const Tensor &y, const Ten
         if (!converged || add_last) out = out + delta_y;
         if (converged) return out;
     }
+    // 3. no convergence
     CORA_FAIL(Error::not_converged, "Newton's method for the algebraic variables did not converge "
                                     "in " +
                                         std::to_string(kMaxNewton) + " steps");

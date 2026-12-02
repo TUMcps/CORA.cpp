@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of NonlinDASys, split from nonlin_das_sys.cpp
@@ -54,10 +54,14 @@ std::pair<Jacobians, Jacobians> NonlinDASys::jacobian_columns(const Tensor &x, c
     InputChecks checks;
     if (checks.on()) aux_check_inputs(x, y, u, n_, p_, m_);
 
+    // 1. the number of variables
     const int64_t d = n_ + p_ + m_;
+    // 2. the Jacobian of f then g
     // the rows of f and of g, then the blocks of each
     const Tensor J = Expr::eval_matrix(jacobian_, 0, n_ + p_, d, variables(x, y, u), x);
+    // 3. the rows of f and the rows of g
     const Tensor Jf = J.slice(-2, 0, n_), Jg = J.slice(-2, n_, n_ + p_);
+    // 4. the blocks by x, u and y of f and of g
     return {
         Jacobians{Jf.slice(-1, 0, n_), m_ == 0 ? x.zeros_like({n_, 0}) : Jf.slice(-1, n_ + p_, d),
                   Jf.slice(-1, n_, n_ + p_)},
