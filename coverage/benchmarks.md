@@ -11,72 +11,72 @@ column of its own and is left out of the bit-exact numerator and denominator, as
 rows (constructors and accessors, `is_plumbing`; no operation to compare).
 A header counts a row only if the .cpp file that implements it executed a line.
 
-Over the 86 instances, 2343 of 2428 rows (96.5%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance; constructors and accessors are left out, see `coverage/README.md`).
+Over the 85 instances, 2439 of 2528 rows (96.5%) that they execute and that can be bit-exact are bit-exact against CORALean's `nearest` oracle (the rows summed per instance; constructors and accessors are left out, see `coverage/README.md`).
 
 ## Per instance
 
 | instance | rows | oracle | property | ported | untested | todo | out of scope | CORALean out of scope | plumbing | bit-exact |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ACC-safe-distance | 65 | 47 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 41/42 |
-| Airplane-continuous | 65 | 47 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 41/42 |
-| Attitude_Control-avoid | 71 | 49 | 2 | 18 | 2 | 0 | 0 | 17 | 11 | 42/43 |
-| BRKDC01 | 22 | 9 | 2 | 10 | 1 | 0 | 0 | 7 | 5 | 9/10 |
+| ACC-safe-distance | 67 | 49 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 43/44 |
+| Airplane-continuous | 67 | 49 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 43/44 |
+| Attitude_Control-avoid | 73 | 51 | 2 | 18 | 2 | 0 | 0 | 17 | 11 | 44/45 |
+| BRKDC01 | 23 | 10 | 2 | 10 | 1 | 0 | 0 | 7 | 5 | 10/11 |
 | BRKNC01 | 69 | 45 | 4 | 19 | 1 | 0 | 0 | 12 | 12 | 43/45 |
-| BRKNP01 | 54 | 32 | 5 | 16 | 1 | 0 | 0 | 10 | 11 | 30/33 |
-| CBC01 | 14 | 5 | 1 | 7 | 1 | 0 | 0 | 5 | 6 | 3/3 |
-| CBC02 | 14 | 5 | 1 | 7 | 1 | 0 | 0 | 5 | 6 | 3/3 |
-| CBC03 | 14 | 5 | 1 | 7 | 1 | 0 | 0 | 5 | 6 | 3/3 |
-| CBF01 | 14 | 5 | 1 | 7 | 1 | 0 | 0 | 5 | 6 | 3/3 |
-| CBF02 | 14 | 5 | 1 | 7 | 1 | 0 | 0 | 5 | 6 | 3/3 |
-| CBF03 | 14 | 5 | 1 | 7 | 1 | 0 | 0 | 5 | 6 | 3/3 |
-| CVDP23 | 89 | 68 | 2 | 17 | 2 | 0 | 0 | 13 | 13 | 63/63 |
-| CartPole-reach | 65 | 47 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 41/42 |
-| CartPole-reach-report | 71 | 53 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 47/48 |
+| BRKNP01 | 56 | 34 | 5 | 16 | 1 | 0 | 0 | 10 | 11 | 32/35 |
+| CBC01 | 13 | 5 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 3/3 |
+| CBC02 | 13 | 5 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 3/3 |
+| CBC03 | 13 | 5 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 3/3 |
+| CBF01 | 13 | 5 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 3/3 |
+| CBF02 | 13 | 5 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 3/3 |
+| CBF03 | 13 | 5 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 3/3 |
+| CVDP23 | 92 | 71 | 2 | 17 | 2 | 0 | 0 | 13 | 13 | 66/66 |
+| CartPole-reach | 70 | 52 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 46/47 |
+| CartPole-reach-report | 77 | 59 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 53/54 |
 | DTN01 | 48 | 31 | 2 | 14 | 1 | 0 | 0 | 8 | 10 | 30/30 |
 | DTN02 | 48 | 31 | 2 | 14 | 1 | 0 | 0 | 8 | 10 | 30/30 |
 | DTN03 | 47 | 30 | 2 | 14 | 1 | 0 | 0 | 8 | 10 | 29/29 |
 | DTN04 | 48 | 31 | 2 | 14 | 1 | 0 | 0 | 8 | 10 | 30/30 |
 | DTN05 | 48 | 31 | 2 | 14 | 1 | 0 | 0 | 8 | 10 | 30/30 |
 | DTN06 | 48 | 31 | 2 | 14 | 1 | 0 | 0 | 8 | 10 | 30/30 |
-| Docking-constraint | 57 | 42 | 2 | 13 | 0 | 0 | 0 | 11 | 8 | 38/38 |
-| Docking-constraint-polygon | not measured: over 3600 s under coverage | | | | | | | | | |
-| Double_Pendulum-less-robust | 63 | 45 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 39/40 |
-| Double_Pendulum-less-robust-script | 57 | 39 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 33/34 |
-| Double_Pendulum-more-robust | 65 | 47 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 41/42 |
+| Docking-constraint | 62 | 47 | 2 | 13 | 0 | 0 | 0 | 11 | 8 | 43/43 |
+| Docking-constraint-polygon | not measured: failed or over 1800 s | | | | | | | | | |
+| Double_Pendulum-less-robust | 66 | 48 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 42/43 |
+| Double_Pendulum-less-robust-script | 60 | 42 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 36/37 |
+| Double_Pendulum-more-robust | 67 | 49 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 43/44 |
 | GRBX01 | 69 | 45 | 4 | 19 | 1 | 0 | 0 | 12 | 12 | 43/45 |
 | GRBX02 | 69 | 45 | 4 | 19 | 1 | 0 | 0 | 12 | 12 | 43/45 |
-| HEAT01 | 14 | 5 | 1 | 7 | 1 | 0 | 0 | 5 | 6 | 3/3 |
-| HEAT02 | 14 | 5 | 1 | 7 | 1 | 0 | 0 | 5 | 6 | 3/3 |
+| HEAT01 | 13 | 5 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 3/3 |
+| HEAT02 | 13 | 5 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 3/3 |
 | HEAT03 | 29 | 17 | 2 | 9 | 1 | 0 | 0 | 6 | 5 | 17/18 |
-| HEAT04 | 29 | 17 | 2 | 9 | 1 | 0 | 0 | 6 | 5 | 17/18 |
-| ISSC01_ISS02 | 14 | 5 | 1 | 7 | 1 | 0 | 0 | 5 | 6 | 3/3 |
-| ISSC01_ISU02 | 14 | 5 | 1 | 7 | 1 | 0 | 0 | 5 | 6 | 3/3 |
-| ISSF01_ISS01 | 14 | 5 | 1 | 7 | 1 | 0 | 0 | 5 | 6 | 3/3 |
-| ISSF01_ISU01 | 14 | 5 | 1 | 7 | 1 | 0 | 0 | 5 | 6 | 3/3 |
-| LALO20_W001 | 31 | 19 | 2 | 10 | 0 | 0 | 0 | 7 | 6 | 18/18 |
-| LALO20_W005 | 31 | 19 | 2 | 10 | 0 | 0 | 0 | 7 | 6 | 18/18 |
-| LALO20_W01 | 35 | 24 | 2 | 8 | 1 | 0 | 0 | 7 | 6 | 21/22 |
-| LOVO25 | 108 | 65 | 4 | 27 | 12 | 0 | 0 | 15 | 16 | 60/77 |
-| LOVO25-script | 119 | 74 | 5 | 27 | 13 | 0 | 0 | 16 | 16 | 69/87 |
-| NAV-robust | 68 | 46 | 2 | 18 | 2 | 0 | 0 | 17 | 11 | 39/40 |
-| NAV-standard | 74 | 52 | 2 | 18 | 2 | 0 | 0 | 17 | 11 | 45/46 |
-| PLAA01_BND42 | 43 | 27 | 5 | 11 | 0 | 0 | 0 | 8 | 6 | 26/29 |
-| PLAA01_BND50 | 43 | 27 | 5 | 11 | 0 | 0 | 0 | 8 | 6 | 26/29 |
+| HEAT04 | not measured: failed or over 3600 s | | | | | | | | | |
+| ISSC01_ISS02 | 13 | 5 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 3/3 |
+| ISSC01_ISU02 | 13 | 5 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 3/3 |
+| ISSF01_ISS01 | 13 | 5 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 3/3 |
+| ISSF01_ISU01 | 13 | 5 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 3/3 |
+| LALO20_W001 | 32 | 19 | 2 | 10 | 1 | 0 | 0 | 8 | 6 | 18/18 |
+| LALO20_W005 | 32 | 19 | 2 | 10 | 1 | 0 | 0 | 8 | 6 | 18/18 |
+| LALO20_W01 | 38 | 26 | 2 | 8 | 2 | 0 | 0 | 8 | 6 | 23/24 |
+| LOVO25 | 111 | 67 | 4 | 27 | 13 | 0 | 0 | 16 | 16 | 62/79 |
+| LOVO25-script | 120 | 74 | 5 | 27 | 14 | 0 | 0 | 17 | 16 | 69/87 |
+| NAV-robust | 74 | 52 | 2 | 18 | 2 | 0 | 0 | 17 | 11 | 45/46 |
+| NAV-standard | 80 | 58 | 2 | 18 | 2 | 0 | 0 | 17 | 11 | 51/52 |
+| PLAA01_BND42 | 46 | 29 | 5 | 11 | 1 | 0 | 0 | 9 | 6 | 28/31 |
+| PLAA01_BND50 | 46 | 29 | 5 | 11 | 1 | 0 | 0 | 9 | 6 | 28/31 |
 | PLAD01_BND30 | 30 | 17 | 2 | 10 | 1 | 0 | 0 | 7 | 5 | 17/18 |
 | PLAD01_BND42 | 30 | 17 | 2 | 10 | 1 | 0 | 0 | 7 | 5 | 17/18 |
-| PLAN01 | not measured: failed or over 900 s | | | | | | | | | |
-| QUAD-reach | 71 | 53 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 47/48 |
+| PLAN01 | 59 | 40 | 7 | 11 | 1 | 0 | 0 | 9 | 6 | 39/44 |
+| QUAD-reach | 77 | 59 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 53/54 |
 | RAND01 | 22 | 13 | 1 | 8 | 0 | 0 | 0 | 4 | 7 | 11/11 |
 | RAND02 | 22 | 13 | 1 | 8 | 0 | 0 | 0 | 4 | 7 | 11/11 |
 | RND01 | 22 | 13 | 1 | 8 | 0 | 0 | 0 | 4 | 7 | 11/11 |
-| RND02 | 22 | 11 | 2 | 8 | 1 | 0 | 0 | 6 | 7 | 9/9 |
+| RND02 | 13 | 5 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 3/3 |
 | RND03 | 22 | 13 | 1 | 8 | 0 | 0 | 0 | 4 | 7 | 11/11 |
-| RND04 | 22 | 11 | 2 | 8 | 1 | 0 | 0 | 6 | 7 | 9/9 |
-| RND05 | 22 | 11 | 2 | 8 | 1 | 0 | 0 | 6 | 7 | 9/9 |
-| RND06 | 22 | 11 | 2 | 8 | 1 | 0 | 0 | 6 | 7 | 9/9 |
-| ROBE25_1 | 31 | 19 | 2 | 10 | 0 | 0 | 0 | 7 | 6 | 18/18 |
-| ROBE25_2 | 31 | 19 | 2 | 10 | 0 | 0 | 0 | 7 | 6 | 18/18 |
-| ROBE25_3 | 31 | 19 | 2 | 10 | 0 | 0 | 0 | 7 | 6 | 18/18 |
+| RND04 | 13 | 5 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 3/3 |
+| RND05 | 13 | 5 | 1 | 7 | 0 | 0 | 0 | 4 | 6 | 3/3 |
+| RND06 | not measured: failed or over 3600 s | | | | | | | | | |
+| ROBE25_1 | 32 | 19 | 2 | 10 | 1 | 0 | 0 | 8 | 6 | 18/18 |
+| ROBE25_2 | 32 | 19 | 2 | 10 | 1 | 0 | 0 | 8 | 6 | 18/18 |
+| ROBE25_3 | 32 | 19 | 2 | 10 | 1 | 0 | 0 | 8 | 6 | 18/18 |
 | SPRE22 | 74 | 53 | 2 | 17 | 2 | 0 | 0 | 13 | 12 | 49/49 |
 | SRA01 | 60 | 41 | 2 | 15 | 2 | 0 | 0 | 10 | 11 | 39/39 |
 | SRA02 | 68 | 47 | 2 | 17 | 2 | 0 | 0 | 12 | 12 | 44/44 |
@@ -89,22 +89,22 @@ Over the 86 instances, 2343 of 2428 rows (96.5%) that they execute and that can 
 | SRNA01 | 52 | 34 | 2 | 14 | 2 | 0 | 0 | 9 | 11 | 32/32 |
 | SRU01 | 60 | 41 | 2 | 15 | 2 | 0 | 0 | 10 | 11 | 39/39 |
 | SRU02 | 81 | 56 | 4 | 19 | 2 | 0 | 0 | 13 | 13 | 53/55 |
-| Single_Pendulum-reach | 65 | 47 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 41/42 |
-| TORA-reach-sigmoid | 83 | 62 | 2 | 18 | 1 | 0 | 0 | 15 | 11 | 56/57 |
-| TORA-reach-tanh | 65 | 47 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 41/42 |
-| TORA-remain | 83 | 62 | 2 | 18 | 1 | 0 | 0 | 15 | 11 | 56/57 |
-| TRAF22 | 39 | 26 | 2 | 11 | 0 | 0 | 0 | 9 | 5 | 25/25 |
-| TSPS25 | 49 | 29 | 6 | 14 | 0 | 0 | 0 | 8 | 6 | 29/35 |
-| Unicycle-reach | 57 | 39 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 33/34 |
-| Unicycle-reach-disturbance | 57 | 39 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 33/34 |
-| VCAS-middle-19.5 | 34 | 25 | 2 | 7 | 0 | 0 | 0 | 6 | 6 | 22/22 |
-| VCAS-middle-22.5 | 34 | 25 | 2 | 7 | 0 | 0 | 0 | 6 | 6 | 22/22 |
-| VCAS-middle-25.5 | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 10/10 |
-| VCAS-middle-28.5 | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 10/10 |
-| VCAS-worst-19.5 | 34 | 25 | 2 | 7 | 0 | 0 | 0 | 6 | 6 | 22/22 |
-| VCAS-worst-22.5 | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 10/10 |
-| VCAS-worst-25.5 | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 10/10 |
-| VCAS-worst-28.5 | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 10/10 |
+| Single_Pendulum-reach | 67 | 49 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 43/44 |
+| TORA-reach-sigmoid | 87 | 66 | 2 | 18 | 1 | 0 | 0 | 15 | 11 | 60/61 |
+| TORA-reach-tanh | 67 | 49 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 43/44 |
+| TORA-remain | 87 | 66 | 2 | 18 | 1 | 0 | 0 | 15 | 11 | 60/61 |
+| TRAF22 | 40 | 26 | 2 | 11 | 1 | 0 | 0 | 10 | 5 | 25/25 |
+| TSPS25 | 50 | 29 | 6 | 14 | 1 | 0 | 0 | 9 | 6 | 29/35 |
+| Unicycle-reach | 60 | 42 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 36/37 |
+| Unicycle-reach-disturbance | 60 | 42 | 2 | 15 | 1 | 0 | 0 | 13 | 10 | 36/37 |
+| VCAS-middle-19.5 | 35 | 27 | 1 | 7 | 0 | 0 | 0 | 5 | 6 | 24/24 |
+| VCAS-middle-22.5 | 35 | 27 | 1 | 7 | 0 | 0 | 0 | 5 | 6 | 24/24 |
+| VCAS-middle-25.5 | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 13/13 |
+| VCAS-middle-28.5 | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 13/13 |
+| VCAS-worst-19.5 | 35 | 27 | 1 | 7 | 0 | 0 | 0 | 5 | 6 | 24/24 |
+| VCAS-worst-22.5 | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 13/13 |
+| VCAS-worst-25.5 | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 13/13 |
+| VCAS-worst-28.5 | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 13/13 |
 
 ## Rows that are not bit-exact, by the number of instances they touch
 
@@ -112,21 +112,21 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 
 | row | status | CORALean | instances | which |
 |---|---|---|---|---|
-| `others/intervalMatrix/interval` | property | out-of-scope | 65 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, BRKDC01, BRKNC01, BRKNP01, CVDP23, CartPole-reach, CartPole-reach-report, DTN01, DTN02, DTN03, DTN04, DTN05, DTN06, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, GRBX01, GRBX02, HEAT03, HEAT04, LALO20_W001, LALO20_W005, LALO20_W01, LOVO25, LOVO25-script, NAV-robust, NAV-standard, PLAA01_BND42, PLAA01_BND50, PLAD01_BND30, PLAD01_BND42, QUAD-reach, RND02, RND04, RND05, RND06, ROBE25_1, ROBE25_2, ROBE25_3, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRNA01, SRU01, SRU02, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, TRAF22, TSPS25, Unicycle-reach, Unicycle-reach-disturbance, VCAS-middle-19.5, VCAS-middle-22.5, VCAS-worst-19.5 |
+| `others/intervalMatrix/interval` | property | out-of-scope | 58 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, BRKDC01, BRKNC01, BRKNP01, CVDP23, CartPole-reach, CartPole-reach-report, DTN01, DTN02, DTN03, DTN04, DTN05, DTN06, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, GRBX01, GRBX02, HEAT03, LALO20_W001, LALO20_W005, LALO20_W01, LOVO25, LOVO25-script, NAV-robust, NAV-standard, PLAA01_BND42, PLAA01_BND50, PLAD01_BND30, PLAD01_BND42, PLAN01, QUAD-reach, ROBE25_1, ROBE25_2, ROBE25_3, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRNA01, SRU01, SRU02, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, TRAF22, TSPS25, Unicycle-reach, Unicycle-reach-disturbance |
 | `contDynamics/contDynamics/derivatives` | ported | out-of-scope | 30 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CVDP23, CartPole-reach, CartPole-reach-report, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, LALO20_W001, LALO20_W005, LALO20_W01, LOVO25, LOVO25-script, NAV-robust, NAV-standard, QUAD-reach, ROBE25_1, ROBE25_2, ROBE25_3, SPRE22, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, TRAF22, TSPS25, Unicycle-reach, Unicycle-reach-disturbance |
-| `contSet/contSet/project` | ported | out-of-scope | 20 | BRKDC01, BRKNC01, GRBX01, GRBX02, PLAA01_BND42, PLAA01_BND50, PLAD01_BND30, PLAD01_BND42, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRU01, SRU02, TRAF22 |
+| `contSet/contSet/project` | ported | out-of-scope | 21 | BRKDC01, BRKNC01, GRBX01, GRBX02, PLAA01_BND42, PLAA01_BND50, PLAD01_BND30, PLAD01_BND42, PLAN01, SPRE22, SRA01, SRA02, SRA03, SRA04, SRA05, SRA06, SRA07, SRA08, SRU01, SRU02, TRAF22 |
 | `contDynamics/nonlinearSys/simulate` | ported | - | 19 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, LOVO25, NAV-robust, NAV-standard, QUAD-reach, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
 | `contDynamics/contDynamics/simulateRandom` | ported | out-of-scope | 18 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, NAV-robust, NAV-standard, QUAD-reach, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
 | `contDynamics/neurNetContrSys/simulate` | ported | float | 18 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, NAV-robust, NAV-standard, QUAD-reach, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
 | `contSet/zonotope/randPoint_` | ported | out-of-scope | 18 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Docking-constraint, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, NAV-robust, NAV-standard, QUAD-reach, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
 | `contDynamics/neurNetContrSys/verify` | ported | float | 17 | ACC-safe-distance, Airplane-continuous, Attitude_Control-avoid, CartPole-reach, CartPole-reach-report, Double_Pendulum-less-robust, Double_Pendulum-less-robust-script, Double_Pendulum-more-robust, NAV-robust, NAV-standard, QUAD-reach, Single_Pendulum-reach, TORA-reach-sigmoid, TORA-reach-tanh, TORA-remain, Unicycle-reach, Unicycle-reach-disturbance |
-| `contSet/contSet/compact` | ported | out-of-scope | 15 | BRKNP01, CVDP23, LALO20_W001, LALO20_W005, LOVO25, LOVO25-script, PLAA01_BND42, PLAA01_BND50, ROBE25_1, ROBE25_2, ROBE25_3, TORA-reach-sigmoid, TORA-remain, TRAF22, TSPS25 |
-| `contSet/contSet/representsa` | ported | out-of-scope | 9 | BRKNP01, CVDP23, LOVO25, LOVO25-script, PLAA01_BND42, PLAA01_BND50, TORA-reach-sigmoid, TORA-remain, TSPS25 |
+| `contSet/contSet/compact` | ported | out-of-scope | 16 | BRKNP01, CVDP23, LALO20_W001, LALO20_W005, LOVO25, LOVO25-script, PLAA01_BND42, PLAA01_BND50, PLAN01, ROBE25_1, ROBE25_2, ROBE25_3, TORA-reach-sigmoid, TORA-remain, TRAF22, TSPS25 |
+| `contSet/contSet/representsa` | ported | out-of-scope | 10 | BRKNP01, CVDP23, LOVO25, LOVO25-script, PLAA01_BND42, PLAA01_BND50, PLAN01, TORA-reach-sigmoid, TORA-remain, TSPS25 |
 | `contSet/conZonotope/supportFunc_` | property | float | 6 | BRKNC01, GRBX01, GRBX02, SRA07, SRA08, SRU02 |
 | `contSet/zonoBundle/supportFunc_` | property | float | 6 | BRKNC01, GRBX01, GRBX02, SRA07, SRA08, SRU02 |
-| `contDynamics/linearSys/reach` | ported | float | 5 | BRKDC01, HEAT03, HEAT04, PLAD01_BND30, PLAD01_BND42 |
-| `contDynamics/linParamSys/initReach` | property | float | 3 | BRKNP01, PLAA01_BND42, PLAA01_BND50 |
-| `contDynamics/linParamSys/post` | property | float | 3 | BRKNP01, PLAA01_BND42, PLAA01_BND50 |
+| `contDynamics/linParamSys/initReach` | property | float | 4 | BRKNP01, PLAA01_BND42, PLAA01_BND50, PLAN01 |
+| `contDynamics/linParamSys/post` | property | float | 4 | BRKNP01, PLAA01_BND42, PLAA01_BND50, PLAN01 |
+| `contDynamics/linearSys/reach` | ported | float | 4 | BRKDC01, HEAT03, PLAD01_BND30, PLAD01_BND42 |
 | `others/matZonotope/expmOneParam` | property | bound | 3 | BRKNP01, PLAA01_BND42, PLAA01_BND50 |
 | `contSet/levelSet/Inf` | ported | float | 2 | LOVO25, LOVO25-script |
 | `contSet/levelSet/and_` | property | float | 2 | LOVO25, LOVO25-script |
@@ -135,6 +135,7 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `contSet/levelSet/isIntersecting_` | ported | float | 2 | LOVO25, LOVO25-script |
 | `contSet/levelSet/tightenDomain` | property | proved | 2 | LOVO25, LOVO25-script |
 | `hybridDynamics/location/guardIntersect_levelSet` | untested | bound | 2 | LOVO25, LOVO25-script |
+| `others/matZonotope/contains` | property | bound | 2 | PLAN01, TSPS25 |
 | `specification/syntaxTree/backpropagation` | untested | float | 2 | LOVO25, LOVO25-script |
 | `specification/syntaxTree/cos` | untested | float | 2 | LOVO25, LOVO25-script |
 | `specification/syntaxTree/exp` | untested | float | 2 | LOVO25, LOVO25-script |
@@ -153,79 +154,210 @@ The to-do list for CORALean batches: `CORALean` is what CORALean has for the row
 | `contDynamics/nonlinDASys/steadyState` | ported | float | 1 | TSPS25 |
 | `contSet/conZonotope/interval` | property | bound | 1 | LOVO25-script |
 | `contSet/contSet/vertices` | ported | out-of-scope | 1 | TRAF22 |
-| `others/matZonotope/contains` | property | bound | 1 | TSPS25 |
+| `others/intervalMatrix/expmInd` | property | bound | 1 | PLAN01 |
+| `others/matZonotope/expmIndMixed` | property | - | 1 | PLAN01 |
 
 ## Files with no CORA counterpart
 
 - `include/cora/cont_set/dimension_set.h`: 2 instances
-- `include/cora/cont_set/empty_mask.h`: 35 instances
-- `include/cora/cont_set/set.h`: 68 instances
-- `include/cora/global/tensor/tolerance.h`: 49 instances
+- `include/cora/cont_set/empty_mask.h`: 80 instances
+- `include/cora/cont_set/mask.h`: 16 instances
+- `include/cora/cont_set/set.h`: 77 instances
+- `include/cora/global/tensor/tolerance.h`: 53 instances
 - `include/cora/hybrid_dynamics/region.h`: 25 instances
+- `src/cont_dynamics/linear_sys/basic.cpp`: 49 instances
 - `src/cont_dynamics/linear_sys/input_solution.cpp`: 22 instances
+- `src/cont_dynamics/linear_sys/mat_exp/private/priv_expm_series.cpp`: 1 instance
 - `src/cont_dynamics/linear_sys/private/priv_block.cpp`: 6 instances
-- `src/cont_dynamics/linear_sys/private/priv_canonical_input.cpp`: 20 instances
+- `src/cont_dynamics/linear_sys/private/priv_canonical_input.cpp`: 19 instances
 - `src/cont_dynamics/linear_sys/private/priv_closed_form_step.h`: 15 instances
-- `src/cont_dynamics/linear_sys/private/priv_float_scalars.h`: 52 instances
-- `src/cont_dynamics/linear_sys/private/priv_inverse.cpp`: 15 instances
-- `src/cont_dynamics/linear_sys/private/priv_krylov_lyapunov.cpp`: 5 instances
-- `src/cont_dynamics/linear_sys/private/priv_krylov_rounding.h`: 10 instances
-- `src/cont_dynamics/linear_sys/private/priv_krylov_windows.cpp`: 6 instances
-- `src/cont_dynamics/linear_sys/private/priv_lyapunov_solve.cpp`: 5 instances
+- `src/cont_dynamics/linear_sys/private/priv_float_scalars.h`: 77 instances
+- `src/cont_dynamics/linear_sys/private/priv_inverse.cpp`: 10 instances
+- `src/cont_dynamics/linear_sys/private/priv_krylov_lyapunov.cpp`: 4 instances
+- `src/cont_dynamics/linear_sys/private/priv_krylov_rounding.h`: 8 instances
+- `src/cont_dynamics/linear_sys/private/priv_krylov_windows.cpp`: 4 instances
+- `src/cont_dynamics/linear_sys/private/priv_lyapunov_solve.cpp`: 4 instances
 - `src/cont_dynamics/linear_sys/private/priv_steps.cpp`: 6 instances
 - `src/cont_dynamics/linear_sys/private/priv_steps.h`: 1 instance
-- `src/cont_dynamics/linear_sys/private/priv_verify_correction.cpp`: 4 instances
-- `src/cont_dynamics/linear_sys/private/priv_verify_correction.h`: 4 instances
-- `src/cont_dynamics/linear_sys/private/priv_verify_exp_ball.cpp`: 4 instances
-- `src/cont_dynamics/linear_sys/private/priv_verify_exp_ball.h`: 4 instances
-- `src/cont_dynamics/linear_sys/private/priv_verify_ra_krylov.cpp`: 4 instances
+- `src/cont_dynamics/linear_sys/private/priv_verify_correction.cpp`: 19 instances
+- `src/cont_dynamics/linear_sys/private/priv_verify_correction.h`: 19 instances
+- `src/cont_dynamics/linear_sys/private/priv_verify_energy.cpp`: 12 instances
+- `src/cont_dynamics/linear_sys/private/priv_verify_energy.h`: 10 instances
+- `src/cont_dynamics/linear_sys/private/priv_verify_exp_ball.cpp`: 20 instances
+- `src/cont_dynamics/linear_sys/private/priv_verify_exp_ball.h`: 20 instances
+- `src/cont_dynamics/linear_sys/private/priv_verify_krylov.cpp`: 3 instances
+- `src/cont_dynamics/linear_sys/private/priv_verify_krylov.h`: 3 instances
+- `src/cont_dynamics/linear_sys/private/priv_verify_ra_krylov.cpp`: 3 instances
 - `src/cont_dynamics/linear_sys/private/priv_verify_zonotope_pass.cpp`: 4 instances
 - `src/cont_dynamics/linear_sys/private/priv_verify_zonotope_pass.h`: 4 instances
-- `src/cont_dynamics/linear_sys/validate.cpp`: 5 instances
-- `src/cont_dynamics/nonlinear_sys/private/priv.h`: 1 instance
-- `src/cont_dynamics/nonlinear_sys/private/priv_adaptive.h`: 17 instances
+- `src/cont_dynamics/linear_sys/validate.cpp`: 4 instances
+- `src/cont_dynamics/nonlin_das_sys/constraints_columns.cpp`: 1 instance
+- `src/cont_dynamics/nonlin_das_sys/dynamics_columns.cpp`: 1 instance
+- `src/cont_dynamics/nonlin_das_sys/hessian_enclosure.cpp`: 1 instance
+- `src/cont_dynamics/nonlin_das_sys/jacobian_columns.cpp`: 1 instance
+- `src/cont_dynamics/nonlin_das_sys/newton_algebraic.cpp`: 1 instance
+- `src/cont_dynamics/nonlin_das_sys/validate_state.cpp`: 1 instance
+- `src/cont_dynamics/nonlin_das_sys/variables.cpp`: 1 instance
+- `src/cont_dynamics/nonlinear_sys/dynamics.cpp`: 4 instances
+- `src/cont_dynamics/nonlinear_sys/dynamics_columns.cpp`: 22 instances
+- `src/cont_dynamics/nonlinear_sys/enclosure.cpp`: 24 instances
+- `src/cont_dynamics/nonlinear_sys/hessian.cpp`: 5 instances
+- `src/cont_dynamics/nonlinear_sys/hessian_enclosure.cpp`: 25 instances
+- `src/cont_dynamics/nonlinear_sys/jacobian.cpp`: 25 instances
+- `src/cont_dynamics/nonlinear_sys/jacobian_columns.cpp`: 29 instances
+- `src/cont_dynamics/nonlinear_sys/private/priv.h`: 5 instances
+- `src/cont_dynamics/nonlinear_sys/private/priv_adaptive.h`: 6 instances
 - `src/cont_dynamics/nonlinear_sys/private/priv_poly_adaptive.h`: 1 instance
+- `src/cont_dynamics/nonlinear_sys/third_order_enclosure.cpp`: 6 instances
+- `src/cont_dynamics/nonlinear_sys/variables.cpp`: 29 instances
+- `src/cont_dynamics/trajectory/from_points.cpp`: 19 instances
+- `src/cont_dynamics/trajectory/points_at.cpp`: 19 instances
 - `src/cont_set/con_zonotope/cut.cpp`: 10 instances
+- `src/cont_set/con_zonotope/factor_polytope_of.cpp`: 16 instances
+- `src/cont_set/con_zonotope/factor_programs.cpp`: 10 instances
 - `src/cont_set/con_zonotope/interval_cert.cpp`: 2 instances
 - `src/cont_set/con_zonotope/interval_tight.cpp`: 9 instances
-- `src/cont_set/con_zonotope/private/priv_blocks.cpp`: 37 instances
+- `src/cont_set/con_zonotope/private/priv_blocks.cpp`: 7 instances
+- `src/cont_set/con_zonotope/private/priv_finite.cpp`: 2 instances
 - `src/cont_set/con_zonotope/private/priv_linear_programs.cpp`: 10 instances
-- `src/cont_set/cont_set/empty_mask.cpp`: 14 instances
+- `src/cont_set/con_zonotope/private/priv_refusal.cpp`: 2 instances
+- `src/cont_set/cont_set/empty_mask.cpp`: 25 instances
 - `src/cont_set/cont_set/private/priv_matrix_set.cpp`: 1 instance
 - `src/cont_set/cont_set/private/priv_rand_point.cpp`: 18 instances
+- `src/cont_set/interval/basic.cpp`: 33 instances
+- `src/cont_set/interval/from_matrix.cpp`: 1 instance
+- `src/cont_set/interval/operators.cpp`: 33 instances
 - `src/cont_set/interval/private/priv_empty.cpp`: 3 instances
-- `src/cont_set/interval/private/priv_times.cpp`: 3 instances
+- `src/cont_set/interval/private/priv_join.cpp`: 1 instance
+- `src/cont_set/interval/private/priv_matmul.cpp`: 1 instance
+- `src/cont_set/interval/private/priv_present.cpp`: 16 instances
+- `src/cont_set/interval/private/priv_times.cpp`: 4 instances
+- `src/cont_set/level_set/fun_han.cpp`: 2 instances
+- `src/cont_set/level_set/gradient.cpp`: 2 instances
 - `src/cont_set/poly_zonotope/compact_gens.cpp`: 1 instance
-- `src/cont_set/polytope/linear_programs.cpp`: 10 instances
+- `src/cont_set/poly_zonotope/conversions.cpp`: 18 instances
+- `src/cont_set/polytope/basic.cpp`: 42 instances
+- `src/cont_set/polytope/linear_programs.cpp`: 11 instances
+- `src/cont_set/polytope/pad_left.cpp`: 6 instances
+- `src/cont_set/polytope/pad_right.cpp`: 6 instances
 - `src/cont_set/polytope/private/priv_host.cpp`: 41 instances
+- `src/cont_set/polytope/rescale_cols.cpp`: 2 instances
+- `src/cont_set/polytope/scale_cols.cpp`: 2 instances
+- `src/cont_set/polytope/select_cols.cpp`: 7 instances
+- `src/cont_set/polytope/select_rows.cpp`: 7 instances
+- `src/cont_set/polytope/stack_rows.cpp`: 7 instances
+- `src/cont_set/taylm/embedded.cpp`: 2 instances
 - `src/cont_set/taylm/evaluate.cpp`: 2 instances
+- `src/cont_set/taylm/from_interval.cpp`: 2 instances
+- `src/cont_set/taylm/from_zonotope.cpp`: 2 instances
+- `src/cont_set/taylm/from_zonotope_and_box.cpp`: 2 instances
+- `src/cont_set/taylm/priv_check_order.cpp`: 2 instances
+- `src/cont_set/taylm/private/priv_unit.cpp`: 2 instances
 - `src/cont_set/zono_bundle/private/priv_linear_programs.cpp`: 3 instances
-- `src/cont_set/zono_bundle/private/priv_check_members.cpp`: 6 instances
-- `src/cont_set/zonotope/private/priv_host_zonotope.cpp`: 1 instance
-- `src/cont_set/zonotope/private/priv_select_generators.cpp`: 15 instances
-- `src/cont_set/zonotope/private/priv_stacking.cpp`: 3 instances
+- `src/cont_set/zono_bundle/private/priv_members_refusal.cpp`: 6 instances
+- `src/cont_set/zonotope/basic.cpp`: 80 instances
+- `src/cont_set/zonotope/operators.cpp`: 11 instances
+- `src/cont_set/zonotope/private/priv_host_zonotope.cpp`: 2 instances
+- `src/cont_set/zonotope/private/priv_select_generators.cpp`: 16 instances
+- `src/cont_set/zonotope/private/priv_stacking.cpp`: 4 instances
 - `src/cont_set/zonotope/private/priv_zonotope_norm.cpp`: 1 instance
 - `src/cont_set/zonotope/private/priv_zonotope_of_point.cpp`: 6 instances
-- `src/global/backend/eigen.cpp`: 86 instances
-- `src/global/backend/host_tensor.cpp`: 86 instances
+- `src/global/backend/eigen.cpp`: 85 instances
+- `src/global/backend/host_tensor.cpp`: 85 instances
 - `src/global/error.cpp`: 4 instances
-- `src/global/exact_time.h`: 4 instances
-- `src/global/expr.cpp`: 30 instances
-- `src/global/rng.cpp`: 26 instances
-- `src/global/scalar_interval.h`: 1 instance
-- `src/global/settings.cpp`: 86 instances
-- `src/global/sparse_matrix.cpp`: 7 instances
-- `src/global/tensor/derived.cpp`: 85 instances
-- `src/global/tensor/fused.cpp`: 69 instances
-- `src/global/tensor/ops.cpp`: 74 instances
-- `src/global/tensor/tensor.cpp`: 86 instances
-- `src/global/tensor/tolerance.cpp`: 55 instances
+- `src/global/exact_time.h`: 22 instances
+- `src/global/expr/basic.cpp`: 30 instances
+- `src/global/expr/cos.cpp`: 17 instances
+- `src/global/expr/diff.cpp`: 30 instances
+- `src/global/expr/enclose.cpp`: 30 instances
+- `src/global/expr/enclose_nonzero.cpp`: 30 instances
+- `src/global/expr/eval.cpp`: 2 instances
+- `src/global/expr/eval_matrix.cpp`: 30 instances
+- `src/global/expr/eval_tensor.cpp`: 30 instances
+- `src/global/expr/expr.cpp`: 30 instances
+- `src/global/expr/operators.cpp`: 30 instances
+- `src/global/expr/plus.cpp`: 30 instances
+- `src/global/expr/pow.cpp`: 16 instances
+- `src/global/expr/private/priv_apply.cpp`: 30 instances
+- `src/global/expr/private/priv_bounds.cpp`: 3 instances
+- `src/global/expr/private/priv_constant.cpp`: 30 instances
+- `src/global/expr/private/priv_div.cpp`: 6 instances
+- `src/global/expr/private/priv_has_peak.cpp`: 17 instances
+- `src/global/expr/private/priv_mask.cpp`: 25 instances
+- `src/global/expr/private/priv_pow.cpp`: 14 instances
+- `src/global/expr/private/priv_power.cpp`: 16 instances
+- `src/global/expr/private/priv_rpow.cpp`: 1 instance
+- `src/global/expr/private/priv_tan.cpp`: 3 instances
+- `src/global/expr/private/priv_trig.cpp`: 17 instances
+- `src/global/expr/rdivide.cpp`: 11 instances
+- `src/global/expr/sin.cpp`: 17 instances
+- `src/global/expr/tan.cpp`: 3 instances
+- `src/global/expr/times.cpp`: 30 instances
+- `src/global/expr/variable_columns.cpp`: 30 instances
+- `src/global/lazy_rank.h`: 6 instances
+- `src/global/rng/private/priv_mix.cpp`: 26 instances
+- `src/global/rng/uniform.cpp`: 26 instances
+- `src/global/scalar_interval.h`: 2 instances
+- `src/global/settings.cpp`: 85 instances
+- `src/global/sparse_matrix/augment_column.cpp`: 1 instance
+- `src/global/sparse_matrix/matvec_down.cpp`: 4 instances
+- `src/global/sparse_matrix/quad_bound_up.cpp`: 4 instances
+- `src/global/sparse_matrix/sparse_matrix.cpp`: 5 instances
+- `src/global/sparse_matrix/transpose.cpp`: 4 instances
+- `src/global/tensor/all.cpp`: 48 instances
+- `src/global/tensor/any.cpp`: 22 instances
+- `src/global/tensor/backend.cpp`: 85 instances
+- `src/global/tensor/basic.cpp`: 85 instances
+- `src/global/tensor/binary.cpp`: 72 instances
+- `src/global/tensor/derived_matrix_norm.cpp`: 1 instance
+- `src/global/tensor/derived_vector_norm.cpp`: 16 instances
+- `src/global/tensor/detail_axis_of.cpp`: 85 instances
+- `src/global/tensor/detail_check_pair.cpp`: 85 instances
+- `src/global/tensor/diag.cpp`: 62 instances
+- `src/global/tensor/diagonal.cpp`: 12 instances
+- `src/global/tensor/eye_like.cpp`: 46 instances
+- `src/global/tensor/fused.cpp`: 65 instances
+- `src/global/tensor/item.cpp`: 74 instances
+- `src/global/tensor/matmul.cpp`: 83 instances
+- `src/global/tensor/matrix_norm.cpp`: 1 instance
+- `src/global/tensor/matrix_rank.cpp`: 1 instance
+- `src/global/tensor/matrix_transpose.cpp`: 84 instances
+- `src/global/tensor/max.cpp`: 44 instances
+- `src/global/tensor/min.cpp`: 24 instances
+- `src/global/tensor/nonzero.cpp`: 53 instances
+- `src/global/tensor/operators.cpp`: 7 instances
+- `src/global/tensor/ops.cpp`: 59 instances
+- `src/global/tensor/pinv.cpp`: 1 instance
+- `src/global/tensor/private/priv_batch_with.cpp`: 12 instances
+- `src/global/tensor/private/priv_default.cpp`: 85 instances
+- `src/global/tensor/private/priv_fix_columns.cpp`: 5 instances
+- `src/global/tensor/private/priv_flip_signs.cpp`: 5 instances
+- `src/global/tensor/private/priv_require_matrix.cpp`: 84 instances
+- `src/global/tensor/private/priv_text.cpp`: 7 instances
+- `src/global/tensor/reduce.cpp`: 78 instances
+- `src/global/tensor/scalar_op.cpp`: 64 instances
+- `src/global/tensor/sigmoid.cpp`: 3 instances
+- `src/global/tensor/slice.cpp`: 60 instances
+- `src/global/tensor/solve.cpp`: 1 instance
+- `src/global/tensor/squeeze.cpp`: 80 instances
+- `src/global/tensor/sum.cpp`: 33 instances
+- `src/global/tensor/svd.cpp`: 5 instances
+- `src/global/tensor/take.cpp`: 41 instances
+- `src/global/tensor/take_along_axis.cpp`: 49 instances
+- `src/global/tensor/tensor.cpp`: 85 instances
+- `src/global/tensor/tensor_print.cpp`: 7 instances
+- `src/global/tensor/tolerance.cpp`: 56 instances
+- `src/global/tensor/unary.cpp`: 51 instances
+- `src/global/tensor/vector_norm.cpp`: 16 instances
 - `src/global/threads.cpp`: 42 instances
-- `src/global/within_tol.cpp`: 20 instances
+- `src/global/within_tol.cpp`: 21 instances
+- `src/hybrid_dynamics/location/b.cpp`: 7 instances
+- `src/hybrid_dynamics/location/basic.cpp`: 11 instances
 - `src/hybrid_dynamics/location/private/priv.h`: 24 instances
 - `src/hybrid_dynamics/location/private/priv_box_cut.cpp`: 9 instances
-- `src/hybrid_dynamics/location/private/priv_defect.cpp`: 20 instances
+- `src/hybrid_dynamics/location/private/priv_defect.cpp`: 22 instances
 - `src/hybrid_dynamics/location/private/priv_sets.cpp`: 25 instances
+- `src/nn/neural_network/basic.cpp`: 26 instances
 - `src/nn/neural_network/neural_network.cpp`: 26 instances
 
 ## What keeps the rows of each family from `oracle`
@@ -253,25 +385,25 @@ A private step (`private/priv_*.m`) is no row of the inventory; its file is tagg
 - `contDynamics/@contDynamics/private/priv_abstrerr_lin.m`: 6 instances
 - `contDynamics/@contDynamics/private/priv_abstrerr_poly.m`: 1 instance
 - `contDynamics/@contDynamics/private/priv_precompStatError.m`: 1 instance
-- `contDynamics/@linParamSys/private/priv_inputSolution.m`: 3 instances
-- `contDynamics/@linParamSys/private/priv_inputTie.m`: 3 instances
-- `contDynamics/@linParamSys/private/priv_mappingMatrix.m`: 3 instances
-- `contDynamics/@linParamSys/private/priv_tie.m`: 3 instances
-- `contDynamics/@linearSys/private/priv_expmRemainder.m`: 30 instances
-- `contDynamics/@linearSys/private/priv_exponential_Krylov_projected_linSysInput.m`: 2 instances
-- `contDynamics/@linearSys/private/priv_initReach_Krylov.m`: 2 instances
-- `contDynamics/@linearSys/private/priv_inputSolution_Krylov.m`: 2 instances
-- `contDynamics/@linearSys/private/priv_krylov_R_uTrans.m`: 2 instances
+- `contDynamics/@linParamSys/private/priv_inputSolution.m`: 4 instances
+- `contDynamics/@linParamSys/private/priv_inputTie.m`: 4 instances
+- `contDynamics/@linParamSys/private/priv_mappingMatrix.m`: 4 instances
+- `contDynamics/@linParamSys/private/priv_tie.m`: 4 instances
+- `contDynamics/@linearSys/private/priv_expmRemainder.m`: 28 instances
+- `contDynamics/@linearSys/private/priv_exponential_Krylov_projected_linSysInput.m`: 1 instance
+- `contDynamics/@linearSys/private/priv_initReach_Krylov.m`: 1 instance
+- `contDynamics/@linearSys/private/priv_inputSolution_Krylov.m`: 1 instance
+- `contDynamics/@linearSys/private/priv_krylov_R_uTrans.m`: 1 instance
 - `contDynamics/@linearSys/private/priv_reach_adaptive.m`: 4 instances
-- `contDynamics/@linearSys/private/priv_reach_decomp.m`: 5 instances
-- `contDynamics/@linearSys/private/priv_reach_fromStart.m`: 5 instances
-- `contDynamics/@linearSys/private/priv_reach_krylov.m`: 5 instances
-- `contDynamics/@linearSys/private/priv_reach_standard.m`: 25 instances
-- `contDynamics/@linearSys/private/priv_reach_wrappingfree.m`: 5 instances
-- `contDynamics/@linearSys/private/priv_subspace_Krylov_individual_Jawecki.m`: 6 instances
-- `contDynamics/@linearSys/private/priv_subspace_Krylov_jaweckiBound.m`: 2 instances
-- `contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m`: 20 instances
-- `contDynamics/@linearSys/private/priv_verifyRA_zonotope.m`: 20 instances
+- `contDynamics/@linearSys/private/priv_reach_decomp.m`: 4 instances
+- `contDynamics/@linearSys/private/priv_reach_fromStart.m`: 4 instances
+- `contDynamics/@linearSys/private/priv_reach_krylov.m`: 4 instances
+- `contDynamics/@linearSys/private/priv_reach_standard.m`: 24 instances
+- `contDynamics/@linearSys/private/priv_reach_wrappingfree.m`: 4 instances
+- `contDynamics/@linearSys/private/priv_subspace_Krylov_individual_Jawecki.m`: 4 instances
+- `contDynamics/@linearSys/private/priv_subspace_Krylov_jaweckiBound.m`: 1 instance
+- `contDynamics/@linearSys/private/priv_verifyRA_supportFunc.m`: 19 instances
+- `contDynamics/@linearSys/private/priv_verifyRA_zonotope.m`: 19 instances
 - `contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt.m`: 1 instance
 - `contDynamics/@nonlinDASys/private/priv_linError_mixed_noInt_comp.m`: 1 instance
 - `contDynamics/@nonlinDASys/private/priv_linearize.m`: 1 instance
@@ -296,29 +428,29 @@ A private step (`private/priv_*.m`) is no row of the inventory; its file is tagg
 - `contSet/@zonotope/private/priv_reduceAdaptive.m`: 6 instances
 - `contSet/@zonotope/private/priv_reduceGirard.m`: 50 instances
 - `contSet/@zonotope/private/priv_reducePCA.m`: 3 instances
-- `contSet/@zonotope/private/priv_zonotopeContainment_pointContainment.m`: 1 instance
+- `contSet/@zonotope/private/priv_zonotopeContainment_pointContainment.m`: 2 instances
 
 ## Per instance, the rows that are not bit-exact
 
-<details><summary>ACC-safe-distance: 41/42</summary>
+<details><summary>ACC-safe-distance: 43/44</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>Airplane-continuous: 41/42</summary>
+<details><summary>Airplane-continuous: 43/44</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>Attitude_Control-avoid: 42/43</summary>
+<details><summary>Attitude_Control-avoid: 44/45</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (untested), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>BRKDC01: 9/10</summary>
+<details><summary>BRKDC01: 10/11</summary>
 
 `contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/reach` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/project` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
@@ -330,7 +462,7 @@ A private step (`private/priv_*.m`) is no row of the inventory; its file is tagg
 
 </details>
 
-<details><summary>BRKNP01: 30/33</summary>
+<details><summary>BRKNP01: 32/35</summary>
 
 `contDynamics/linParamSys/initReach` (property), `contDynamics/linParamSys/linParamSys` (ported), `contDynamics/linParamSys/post` (property), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/representsa` (ported), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (untested), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/location` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/expmOneParam` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
@@ -338,53 +470,53 @@ A private step (`private/priv_*.m`) is no row of the inventory; its file is tagg
 
 <details><summary>CBC01: 3/3</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
 <details><summary>CBC02: 3/3</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
 <details><summary>CBC03: 3/3</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
 <details><summary>CBF01: 3/3</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
 <details><summary>CBF02: 3/3</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
 <details><summary>CBF03: 3/3</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>CVDP23: 63/63</summary>
+<details><summary>CVDP23: 66/66</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/contSet/representsa` (ported), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (untested), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/location` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>CartPole-reach: 41/42</summary>
+<details><summary>CartPole-reach: 46/47</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>CartPole-reach-report: 47/48</summary>
+<details><summary>CartPole-reach-report: 53/54</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
@@ -426,25 +558,25 @@ A private step (`private/priv_*.m`) is no row of the inventory; its file is tagg
 
 </details>
 
-<details><summary>Docking-constraint: 38/38</summary>
+<details><summary>Docking-constraint: 43/43</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>Double_Pendulum-less-robust: 39/40</summary>
+<details><summary>Double_Pendulum-less-robust: 42/43</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>Double_Pendulum-less-robust-script: 33/34</summary>
+<details><summary>Double_Pendulum-less-robust-script: 36/37</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>Double_Pendulum-more-robust: 41/42</summary>
+<details><summary>Double_Pendulum-more-robust: 43/44</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
@@ -464,13 +596,13 @@ A private step (`private/priv_*.m`) is no row of the inventory; its file is tagg
 
 <details><summary>HEAT01: 3/3</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
 <details><summary>HEAT02: 3/3</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -480,87 +612,81 @@ A private step (`private/priv_*.m`) is no row of the inventory; its file is tagg
 
 </details>
 
-<details><summary>HEAT04: 17/18</summary>
-
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contDynamics/linearSys/reach` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
-
-</details>
-
 <details><summary>ISSC01_ISS02: 3/3</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
 <details><summary>ISSC01_ISU02: 3/3</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
 <details><summary>ISSF01_ISS01: 3/3</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
 <details><summary>ISSF01_ISU01: 3/3</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
 <details><summary>LALO20_W001: 18/18</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
 <details><summary>LALO20_W005: 18/18</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>LALO20_W01: 21/22</summary>
+<details><summary>LALO20_W01: 23/24</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/initReach_adaptive` (untested), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/initReach_adaptive` (untested), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>LOVO25: 60/77</summary>
+<details><summary>LOVO25: 62/79</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/representsa` (ported), `contSet/interval/interval` (ported), `contSet/levelSet/Inf` (ported), `contSet/levelSet/and_` (property), `contSet/levelSet/contains_` (ported), `contSet/levelSet/dim` (ported), `contSet/levelSet/empty` (ported), `contSet/levelSet/isIntersecting_` (ported), `contSet/levelSet/levelSet` (ported), `contSet/levelSet/tightenDomain` (property), `contSet/polytope/dim` (ported), `contSet/taylm/dim` (ported), `contSet/taylm/taylm` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/guardIntersect_levelSet` (untested), `hybridDynamics/location/location` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported), `specification/syntaxTree/backpropagation` (untested), `specification/syntaxTree/cos` (untested), `specification/syntaxTree/exp` (untested), `specification/syntaxTree/minus` (untested), `specification/syntaxTree/plus` (untested), `specification/syntaxTree/power` (untested), `specification/syntaxTree/sin` (untested), `specification/syntaxTree/sqrt` (untested), `specification/syntaxTree/syntaxTree` (untested), `specification/syntaxTree/tan` (untested), `specification/syntaxTree/times` (untested)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/representsa` (ported), `contSet/interval/interval` (ported), `contSet/levelSet/Inf` (ported), `contSet/levelSet/and_` (property), `contSet/levelSet/contains_` (ported), `contSet/levelSet/dim` (ported), `contSet/levelSet/empty` (ported), `contSet/levelSet/isIntersecting_` (ported), `contSet/levelSet/levelSet` (ported), `contSet/levelSet/tightenDomain` (property), `contSet/polytope/dim` (ported), `contSet/taylm/dim` (ported), `contSet/taylm/taylm` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/guardIntersect_levelSet` (untested), `hybridDynamics/location/location` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported), `specification/syntaxTree/backpropagation` (untested), `specification/syntaxTree/cos` (untested), `specification/syntaxTree/exp` (untested), `specification/syntaxTree/minus` (untested), `specification/syntaxTree/plus` (untested), `specification/syntaxTree/power` (untested), `specification/syntaxTree/sin` (untested), `specification/syntaxTree/sqrt` (untested), `specification/syntaxTree/syntaxTree` (untested), `specification/syntaxTree/tan` (untested), `specification/syntaxTree/times` (untested)
 
 </details>
 
 <details><summary>LOVO25-script: 69/87</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/conZonotope/interval` (property), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/representsa` (ported), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/levelSet/Inf` (ported), `contSet/levelSet/and_` (property), `contSet/levelSet/contains_` (ported), `contSet/levelSet/dim` (ported), `contSet/levelSet/empty` (ported), `contSet/levelSet/isIntersecting_` (ported), `contSet/levelSet/levelSet` (ported), `contSet/levelSet/tightenDomain` (property), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (untested), `contSet/taylm/dim` (ported), `contSet/taylm/taylm` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/guardIntersect_levelSet` (untested), `hybridDynamics/location/location` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported), `specification/syntaxTree/backpropagation` (untested), `specification/syntaxTree/cos` (untested), `specification/syntaxTree/exp` (untested), `specification/syntaxTree/minus` (untested), `specification/syntaxTree/plus` (untested), `specification/syntaxTree/power` (untested), `specification/syntaxTree/sin` (untested), `specification/syntaxTree/sqrt` (untested), `specification/syntaxTree/syntaxTree` (untested), `specification/syntaxTree/tan` (untested), `specification/syntaxTree/times` (untested)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/conZonotope/interval` (property), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/representsa` (ported), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/levelSet/Inf` (ported), `contSet/levelSet/and_` (property), `contSet/levelSet/contains_` (ported), `contSet/levelSet/dim` (ported), `contSet/levelSet/empty` (ported), `contSet/levelSet/isIntersecting_` (ported), `contSet/levelSet/levelSet` (ported), `contSet/levelSet/tightenDomain` (property), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (untested), `contSet/taylm/dim` (ported), `contSet/taylm/taylm` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `hybridDynamics/hybridAutomaton/hybridAutomaton` (ported), `hybridDynamics/linearReset/linearReset` (ported), `hybridDynamics/location/guardIntersect_levelSet` (untested), `hybridDynamics/location/location` (ported), `hybridDynamics/transition/transition` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported), `specification/syntaxTree/backpropagation` (untested), `specification/syntaxTree/cos` (untested), `specification/syntaxTree/exp` (untested), `specification/syntaxTree/minus` (untested), `specification/syntaxTree/plus` (untested), `specification/syntaxTree/power` (untested), `specification/syntaxTree/sin` (untested), `specification/syntaxTree/sqrt` (untested), `specification/syntaxTree/syntaxTree` (untested), `specification/syntaxTree/tan` (untested), `specification/syntaxTree/times` (untested)
 
 </details>
 
-<details><summary>NAV-robust: 39/40</summary>
+<details><summary>NAV-robust: 45/46</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (untested), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>NAV-standard: 45/46</summary>
+<details><summary>NAV-standard: 51/52</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/conZonotope/conZonotope` (ported), `contSet/conZonotope/generators` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/contSet/representsa_emptyObject` (ported), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/polytope/isemptyobject` (untested), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>PLAA01_BND42: 26/29</summary>
+<details><summary>PLAA01_BND42: 28/31</summary>
 
-`contDynamics/linParamSys/initReach` (property), `contDynamics/linParamSys/linParamSys` (ported), `contDynamics/linParamSys/post` (property), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/project` (ported), `contSet/contSet/representsa` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/expmOneParam` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linParamSys/initReach` (property), `contDynamics/linParamSys/linParamSys` (ported), `contDynamics/linParamSys/post` (property), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/project` (ported), `contSet/contSet/representsa` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/expmOneParam` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>PLAA01_BND50: 26/29</summary>
+<details><summary>PLAA01_BND50: 28/31</summary>
 
-`contDynamics/linParamSys/initReach` (property), `contDynamics/linParamSys/linParamSys` (ported), `contDynamics/linParamSys/post` (property), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/project` (ported), `contSet/contSet/representsa` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/expmOneParam` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linParamSys/initReach` (property), `contDynamics/linParamSys/linParamSys` (ported), `contDynamics/linParamSys/post` (property), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/project` (ported), `contSet/contSet/representsa` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/expmOneParam` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -576,7 +702,13 @@ A private step (`private/priv_*.m`) is no row of the inventory; its file is tagg
 
 </details>
 
-<details><summary>QUAD-reach: 47/48</summary>
+<details><summary>PLAN01: 39/44</summary>
+
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linParamSys/initReach` (property), `contDynamics/linParamSys/linParamSys` (ported), `contDynamics/linParamSys/post` (property), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/project` (ported), `contSet/contSet/representsa` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/expmInd` (property), `others/intervalMatrix/interval` (property), `others/matZonotope/contains` (property), `others/matZonotope/expmIndMixed` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+
+</details>
+
+<details><summary>QUAD-reach: 53/54</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
@@ -600,9 +732,9 @@ A private step (`private/priv_*.m`) is no row of the inventory; its file is tagg
 
 </details>
 
-<details><summary>RND02: 9/9</summary>
+<details><summary>RND02: 3/3</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -612,39 +744,33 @@ A private step (`private/priv_*.m`) is no row of the inventory; its file is tagg
 
 </details>
 
-<details><summary>RND04: 9/9</summary>
+<details><summary>RND04: 3/3</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
-
-</details>
-
-<details><summary>RND05: 9/9</summary>
-
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>RND06: 9/9</summary>
+<details><summary>RND05: 3/3</summary>
 
-`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/linearSys/linearSys` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
 <details><summary>ROBE25_1: 18/18</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
 <details><summary>ROBE25_2: 18/18</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
 <details><summary>ROBE25_3: 18/18</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
@@ -720,25 +846,25 @@ A private step (`private/priv_*.m`) is no row of the inventory; its file is tagg
 
 </details>
 
-<details><summary>Single_Pendulum-reach: 41/42</summary>
+<details><summary>Single_Pendulum-reach: 43/44</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>TORA-reach-sigmoid: 56/57</summary>
+<details><summary>TORA-reach-sigmoid: 60/61</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/linearSys/linearSys` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/contSet/representsa` (ported), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>TORA-reach-tanh: 41/42</summary>
+<details><summary>TORA-reach-tanh: 43/44</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>TORA-remain: 56/57</summary>
+<details><summary>TORA-remain: 60/61</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/linearSys/linearSys` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/contSet/representsa` (ported), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
@@ -746,71 +872,71 @@ A private step (`private/priv_*.m`) is no row of the inventory; its file is tagg
 
 <details><summary>TRAF22: 25/25</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/project` (ported), `contSet/contSet/vertices` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/project` (ported), `contSet/contSet/vertices` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
 <details><summary>TSPS25: 29/35</summary>
 
-`contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contDynamics/nonlinDASys/consistentInitialState` (ported), `contDynamics/nonlinDASys/initReach` (property), `contDynamics/nonlinDASys/linReach` (property), `contDynamics/nonlinDASys/nonlinDASys` (ported), `contDynamics/nonlinDASys/post` (property), `contDynamics/nonlinDASys/steadyState` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/representsa` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/contains` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contDynamics/contDynamics/contDynamics` (untested), `contDynamics/contDynamics/derivatives` (ported), `contDynamics/linearSys/linearSys` (ported), `contDynamics/nonlinDASys/consistentInitialState` (ported), `contDynamics/nonlinDASys/initReach` (property), `contDynamics/nonlinDASys/linReach` (property), `contDynamics/nonlinDASys/nonlinDASys` (ported), `contDynamics/nonlinDASys/post` (property), `contDynamics/nonlinDASys/steadyState` (ported), `contSet/contSet/compact` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/representsa` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/contains` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>Unicycle-reach: 33/34</summary>
+<details><summary>Unicycle-reach: 36/37</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>Unicycle-reach-disturbance: 33/34</summary>
+<details><summary>Unicycle-reach-disturbance: 36/37</summary>
 
 `contDynamics/contDynamics/derivatives` (ported), `contDynamics/contDynamics/simulateRandom` (ported), `contDynamics/neurNetContrSys/neurNetContrSys` (ported), `contDynamics/neurNetContrSys/simulate` (ported), `contDynamics/neurNetContrSys/verify` (ported), `contDynamics/nonlinearSys/simulate` (ported), `contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/contSet/reorder` (untested), `contSet/interval/interval` (ported), `contSet/polytope/dim` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/randPoint_` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>VCAS-middle-19.5: 22/22</summary>
+<details><summary>VCAS-middle-19.5: 24/24</summary>
 
-`contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
-
-</details>
-
-<details><summary>VCAS-middle-22.5: 22/22</summary>
-
-`contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>VCAS-middle-25.5: 10/10</summary>
+<details><summary>VCAS-middle-22.5: 24/24</summary>
+
+`contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+
+</details>
+
+<details><summary>VCAS-middle-25.5: 13/13</summary>
 
 none
 
 </details>
 
-<details><summary>VCAS-middle-28.5: 10/10</summary>
+<details><summary>VCAS-middle-28.5: 13/13</summary>
 
 none
 
 </details>
 
-<details><summary>VCAS-worst-19.5: 22/22</summary>
+<details><summary>VCAS-worst-19.5: 24/24</summary>
 
-`contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/intervalMatrix/interval` (property), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
+`contSet/contSet/contSet` (ported), `contSet/contSet/dim` (ported), `contSet/interval/interval` (ported), `contSet/zonotope/dim` (ported), `contSet/zonotope/generators` (ported), `contSet/zonotope/zonotope` (ported), `others/matZonotope/matZonotope` (property), `others/matZonotope/numgens` (ported)
 
 </details>
 
-<details><summary>VCAS-worst-22.5: 10/10</summary>
+<details><summary>VCAS-worst-22.5: 13/13</summary>
 
 none
 
 </details>
 
-<details><summary>VCAS-worst-25.5: 10/10</summary>
+<details><summary>VCAS-worst-25.5: 13/13</summary>
 
 none
 
 </details>
 
-<details><summary>VCAS-worst-28.5: 10/10</summary>
+<details><summary>VCAS-worst-28.5: 13/13</summary>
 
 none
 

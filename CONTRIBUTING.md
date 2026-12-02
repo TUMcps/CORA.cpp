@@ -322,7 +322,9 @@ it, and `ctest` (`coverage`, the first test) fails when it is stale.
 - `scripts/coverage/vnncomp.py` does the same for VNN-COMP: one instance per benchmark (the first of its
   `instances.csv`) runs through `scripts/vnncomp/run_instance.py` on a coverage build of the Python package
   (`--coverage`, `-O0`, CPU), into `coverage/vnncomp.json`; `status_figure.py` shows it as the VNN-COMP row of
-  the paper's figure. Measure with `--sets DIR --build DIR [--only NAME]`; CI runs `--files`.
+  the paper's figure. Both json files store, per instance and file, the executed line numbers; panel (b) of
+  the figure counts, per category, the union of these lines (a line once) and certifies those of a file all
+  of whose rows are `oracle`. Measure with `--sets DIR --build DIR [--only NAME]`; CI runs `--files`.
 - `scripts/paper/arch_table.py` writes `paper/generated/arch-comp-table.tex`, the paper's table of the ARCH-COMP26
   times: CORA.cpp's verdicts and times from the tables of `examples/benchmarks/README.md`, the other tools' times
   from `examples/benchmarks/data/arch26_tool_times.csv` (with the report table of each), the system dimensions from
