@@ -68,6 +68,7 @@ std::vector<double> aux_generators(int64_t n, int64_t m, const std::string &dist
     return G;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::generate_random are wrong.

@@ -117,6 +117,7 @@ std::pair<Tensor, Tensor> aux_band(Activation a, const Tensor &m, const Tensor &
     return {Tensor::where(exists, lo.minimum(c + c * 0.5), lo), hi};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of priv_monotone_line are wrong.

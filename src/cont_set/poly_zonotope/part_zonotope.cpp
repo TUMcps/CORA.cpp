@@ -40,7 +40,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The steps ---------------------------------------------------------------------------------------
 
 using Pattern = std::vector<int>;
@@ -114,6 +113,7 @@ Blocks aux_blocks(const Exponents &E_, const std::vector<Pattern> &pattern,
     b.E.insert(b.E.end(), second_block.begin(), second_block.end());
     return b;
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

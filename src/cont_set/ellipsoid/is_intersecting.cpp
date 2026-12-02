@@ -45,7 +45,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Ellipsoid::is_intersecting are wrong.
@@ -57,6 +56,7 @@ void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q
                                                  "), one per row, got the shape " +
                                                  (p.defined() ? shape_text(p.shape()) : "()"));
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

@@ -54,6 +54,7 @@ double aux_farthest(const HostH &H, const Rows &points) {
     return value;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::hausdorff_distance are wrong.

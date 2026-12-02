@@ -62,6 +62,7 @@ std::pair<Tensor, Tensor> aux_by_length(const Tensor &A, const Tensor &b) {
     return aux_scale(A, b, Tensor::where(nonzero, length, length.ones_like()));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::normalize_constraints are wrong.

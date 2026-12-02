@@ -107,6 +107,7 @@ bool aux_isequal(const ConZonotope &cz, const ConZonotope &S, double tol) {
     return aux_equal(cz, S, tol);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::isequal are wrong.

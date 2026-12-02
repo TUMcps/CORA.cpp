@@ -44,6 +44,7 @@ Tensor aux_sqrtm(const Tensor &Q) {
     return vectors.multiply(roots.matrix_transpose()).matmul(vectors.matrix_transpose());
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::zonotope are wrong.

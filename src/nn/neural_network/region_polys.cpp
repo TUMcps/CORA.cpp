@@ -64,6 +64,7 @@ PrivApprox aux_fit(Activation a, double l, double u, int order) {
     return priv_approx_poly(a, l, u, order, PolyMethod::regression);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NeuralNetwork::find_region_polys are wrong.
@@ -77,6 +78,7 @@ void aux_check_inputs(double tol, int order, double l_max, double u_max, double 
                   "outer polynomials, got tol = " +
                       std::to_string(tol) + ", order = " + std::to_string(order));
 }
+
 
 // The regions -------------------------------------------------------------------------------------
 

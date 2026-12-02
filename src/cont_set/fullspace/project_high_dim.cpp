@@ -33,7 +33,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the dimensions of project_high_dim are wrong, or the whole space cannot grow.

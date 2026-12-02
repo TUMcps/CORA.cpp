@@ -51,6 +51,7 @@ void aux_same_dim(int64_t n, int64_t m) {
     if (checks.on()) aux_check_inputs(n, m);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConPolyZono::plus are wrong.

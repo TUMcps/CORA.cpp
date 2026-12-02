@@ -41,6 +41,7 @@ Tensor aux_pad_generators(const Tensor &G, int64_t m, int axis) {
     return Tensor::concat({G, G.zeros_like(shape)}, axis);
 }
 
+
 // Steps -------------------------------------------------------------------------------------------
 
 /// The most generators of a member.
@@ -49,6 +50,7 @@ int64_t aux_most_generators(const std::vector<Zonotope> &Zs) {
     for (const Zonotope &Z : Zs) m = std::max(m, Z.nr_generators());
     return m;
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

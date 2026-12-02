@@ -63,6 +63,7 @@ std::pair<Tensor, Tensor> aux_enlarge(const Interval &I, const Tensor &factor) {
     return {Tensor::where(grows, -all, lower), Tensor::where(grows, all, upper)};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::enlarge are wrong.

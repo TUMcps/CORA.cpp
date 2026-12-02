@@ -48,7 +48,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Steps -------------------------------------------------------------------------------------------
 
 /// The indices of the nonzero generators, the rows of G.
@@ -59,6 +58,7 @@ std::vector<int64_t> aux_nonzero_rows(const Tensor &G) {
         if (size[j] > 0) keep.push_back(int64_t(j));
     return keep;
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

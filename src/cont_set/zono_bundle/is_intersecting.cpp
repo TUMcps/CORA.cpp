@@ -59,6 +59,7 @@ void aux_check_inputs(const ZonoBundle &bundle, const Tensor &other, const std::
     priv_check_batch(other, "is_intersecting");
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ZonoBundle::is_intersecting are wrong.

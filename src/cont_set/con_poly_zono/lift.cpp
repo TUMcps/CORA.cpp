@@ -46,6 +46,7 @@ ConPolyZono aux_take(const ConPolyZono &S, const std::vector<int64_t> &idx) {
             S.constraints()};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConPolyZono::lift are wrong.

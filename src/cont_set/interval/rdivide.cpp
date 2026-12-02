@@ -57,6 +57,7 @@ bool aux_fits(const Tensor &n, const Interval &I) {
     return n.numel() == 1 || priv_fits_elements(n, I);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::rdivide are wrong.

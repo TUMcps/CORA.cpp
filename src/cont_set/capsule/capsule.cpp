@@ -86,6 +86,7 @@ void aux_check_inputs(const Tensor &c, const Tensor &g, const Tensor &r) {
         return wrong_value("the radius must be nonnegative");
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Capsule::Capsule are wrong.

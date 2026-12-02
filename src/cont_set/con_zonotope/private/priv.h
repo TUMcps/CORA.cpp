@@ -145,6 +145,7 @@ bool priv_is_empty(const HostConZonotope &H);
 /// The least and the largest value of every factor over the nonempty polytope (2 m programs).
 std::pair<std::vector<double>, std::vector<double>> priv_factor_ranges(const HostConZonotope &H);
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises Error::dimension_mismatch unless the polytope P has the dimension of Z, and

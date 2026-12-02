@@ -46,6 +46,7 @@ Tensor aux_rotate_rows(const Tensor &M, const Tensor &R, const std::vector<int64
     return Tensor::concat({M, turned}, -1).take(source, -1);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::rotate are wrong.

@@ -59,6 +59,7 @@ PolyZonotope aux_image(const LinearReset &reset, const PolyZonotope &X,
     return Y;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearReset::evaluate are wrong.

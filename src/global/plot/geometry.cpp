@@ -139,6 +139,7 @@ std::vector<Point3> aux_merge(const std::vector<Point3> &p, const std::vector<Tr
     return aux_planar_hull(pts, p[first.a], first.n, e1, eps);
 }
 
+
 // The steps of the hull ---------------------------------------------------------------------------
 
 using Faces = std::vector<std::vector<Point3>>;

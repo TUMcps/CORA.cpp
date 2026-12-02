@@ -46,6 +46,7 @@ std::vector<double> aux_uniform(Rng &rng, int64_t count, double low, double high
     return values;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::generate_random are wrong.

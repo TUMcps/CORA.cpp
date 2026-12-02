@@ -49,6 +49,7 @@ Tensor aux_under(const Tensor &hi, const Tensor &x, double tol) {
     return (x - tol).less(hi).maximum(within_tol(hi, x, tol));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::contains are wrong.

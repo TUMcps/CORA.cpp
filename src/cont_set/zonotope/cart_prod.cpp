@@ -61,6 +61,7 @@ Zonotope aux_blocks(const Zonotope &Z1, const Zonotope &Z2) {
     return {Tensor::concat({Z1.center(), Z2.center()}, -1), Tensor::concat({top, bottom}, -2)};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::cart_prod are wrong.

@@ -50,6 +50,7 @@ std::string aux_message(const Tensor &v) {
            shape_text(v.shape());
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::minus are wrong.

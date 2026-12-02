@@ -86,6 +86,7 @@ LinProgResult aux_solve(LinProg lp, const std::vector<double> &f) {
     return linprog(lp);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearPrograms::LinearPrograms are wrong.

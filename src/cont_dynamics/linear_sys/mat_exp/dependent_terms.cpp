@@ -58,6 +58,7 @@ std::pair<Tensor, Tensor> aux_quadratic_range(const Tensor &a, const Tensor &b, 
             qa.maximum(qb)};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of dependent_terms are wrong.

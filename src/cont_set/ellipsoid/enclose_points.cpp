@@ -92,6 +92,7 @@ Ellipsoid aux_full_rank(const Tensor &c, const Tensor &centered, const Tensor &T
     return {c.squeeze(-1), G.matmul(G.matrix_transpose())};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Ellipsoid::enclose_points are wrong.

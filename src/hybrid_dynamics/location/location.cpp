@@ -63,6 +63,7 @@ void aux_validate(const Location &loc) {
     if (checks.on()) aux_check_inputs(loc);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Location::Location are wrong.

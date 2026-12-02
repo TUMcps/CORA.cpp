@@ -43,6 +43,7 @@ namespace {
               "solver, which is not available");
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Ellipsoid::enclose are wrong.

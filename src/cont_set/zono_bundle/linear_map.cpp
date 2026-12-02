@@ -45,6 +45,7 @@ ZonoBundle aux_mapped(const std::vector<Zonotope> &members, const Tensor &M) {
     return ZonoBundle(std::move(mapped));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ZonoBundle::linear_map are wrong.

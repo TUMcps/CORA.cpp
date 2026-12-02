@@ -83,6 +83,7 @@ Tensor aux_points_inside(const Capsule &C, const Tensor &p, double tol) {
     return (1.0 - priv_empty_mask(C)).multiply(inside);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Capsule::contains are wrong.

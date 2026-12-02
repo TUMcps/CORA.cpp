@@ -106,6 +106,7 @@ std::vector<Point3> aux_corners(const Point3 &c, const std::vector<Point3> &g) {
     return unique;
 }
 
+
 // Steps -------------------------------------------------------------------------------------------
 
 /// The nonzero generators of one member as points, G row-major (3, m).

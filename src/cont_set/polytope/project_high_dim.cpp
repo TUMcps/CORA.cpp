@@ -47,6 +47,7 @@ Tensor aux_zero_rows(const Tensor &like, int64_t N, const std::vector<int64_t> &
     return identity_block(like, N).take(missing, -2);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::project_high_dim are wrong.

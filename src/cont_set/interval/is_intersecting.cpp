@@ -51,6 +51,7 @@ Tensor aux_below(const Tensor &a, const Tensor &b, double tol) {
     return a.less_equal(b).maximum(within_tol(a, b, tol));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::is_intersecting are wrong.

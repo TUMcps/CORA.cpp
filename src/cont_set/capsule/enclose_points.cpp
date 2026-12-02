@@ -35,7 +35,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Capsule::enclose_points are wrong.
@@ -44,6 +43,7 @@ void aux_check_inputs(const Tensor &rows) {
         CORA_FAIL(Error::wrong_value,
                   std::string("enclose_points: the points must be a matrix (..., N, n) of rows"));
 }
+
 
 // Steps -------------------------------------------------------------------------------------------
 

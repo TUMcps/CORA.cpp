@@ -62,6 +62,7 @@ std::vector<Polytope> aux_safe_to_unsafe(const std::vector<Set> &sets) {
     return F;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if a specification is timed or neither safe nor unsafe, the sets are mixed, or none is

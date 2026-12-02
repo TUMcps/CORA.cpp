@@ -95,6 +95,7 @@ std::vector<int64_t> aux_embedding(const std::vector<int64_t> &shape,
     return index;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if there is no branch, the input size is below 1, or the output shapes are not one per

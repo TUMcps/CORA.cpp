@@ -69,6 +69,7 @@ TimePowers aux_time_powers(double t_min, double t_max, int order) {
     return t;
 }
 
+
 // The steps ---------------------------------------------------------------------------------------
 
 /// The sets of the expansion: the start point, the centered set, the origin, the input as a point.
@@ -150,6 +151,7 @@ TrajectoryError aux_tilde(const Series &s, const Interval &E, const Tensor &n) {
     const Interval d_tilde = (s.u_tilde.linear_map(n_col.matrix_transpose()) * -1.0).interval();
     return {s.E_err, c_tilde, d_tilde};
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

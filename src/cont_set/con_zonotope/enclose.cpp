@@ -87,6 +87,7 @@ ConZonotope aux_enclosure(const ConZonotope &cz, const ConZonotope &cz2) {
     return {Z.center(), Z.generators(), F};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::enclose are wrong.

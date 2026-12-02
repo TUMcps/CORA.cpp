@@ -161,6 +161,7 @@ std::string aux_read_line(Process &oracle) {
     return line;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of set_default_dtype are wrong.

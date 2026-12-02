@@ -51,6 +51,7 @@ Tensor aux_products(const Tensor &A, const Tensor &B, int64_t n, int64_t k, int6
     return priv_matmul_nested(Bt, At).reshape({a * b, n * m});
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::matrix_map are wrong.

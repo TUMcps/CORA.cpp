@@ -37,6 +37,7 @@ StlInterval aux_clamped(double lb, double ub, bool lc, bool rc) {
     return {lb, ub, lc, rc};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of StlInterval::minus are wrong.

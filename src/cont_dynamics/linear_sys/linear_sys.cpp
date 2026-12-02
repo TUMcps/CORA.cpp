@@ -60,6 +60,7 @@ bool aux_square(const Tensor &A) {
     return s.size() >= 2 && s[s.size() - 1] == s[s.size() - 2];
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::LinearSys are wrong.

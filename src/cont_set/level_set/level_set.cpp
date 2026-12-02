@@ -69,6 +69,7 @@ std::string aux_check_inputs(const std::vector<Expr> &eq, int64_t n, std::size_t
     return "";
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LevelSet::LevelSet are wrong.

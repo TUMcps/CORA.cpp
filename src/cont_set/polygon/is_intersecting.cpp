@@ -55,6 +55,7 @@ bool aux_separated(const Piece &p, const Piece &q) {
     return false;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polygon::is_intersecting are wrong.

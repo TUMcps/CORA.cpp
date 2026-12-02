@@ -150,6 +150,7 @@ std::optional<PolyZonotope> aux_point_inside(const LevelSet &ls, const PolyZonot
     return std::nullopt;
 }
 
+
 // The expansion -----------------------------------------------------------------------------------
 
 /// The second-order expansion of f about the center of a box: the state to solve for, the Lagrange
@@ -256,6 +257,7 @@ PolyZonotope aux_solved_set(const Expansion &X, const Interval &I) {
                         Tensor::like(I.inf(), G, {int64_t(h), int64_t(n)}),
                         Tensor::like(I.inf(), GI, {1, int64_t(n)}), std::move(t.E), std::move(ids));
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

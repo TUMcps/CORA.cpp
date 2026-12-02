@@ -51,6 +51,7 @@ bool aux_is_point(const Tensor &v, const Zonotope &Z) {
     return true;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::plus are wrong.

@@ -49,6 +49,7 @@ std::string aux_point_message(const Tensor &p) {
     return "cart_prod: the point must be a vector (..., m), got " + shape_text(p.shape());
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::cart_prod are wrong.

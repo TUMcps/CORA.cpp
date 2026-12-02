@@ -49,6 +49,7 @@ PolyZonotope aux_tidy(const PolyZonotope &S) {
         {S.center(), S.generators(), S.independent_generators(), S.exponents(), S.ids()});
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::polynomial_map are wrong.

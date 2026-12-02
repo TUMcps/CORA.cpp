@@ -79,6 +79,7 @@ void aux_check_inputs(const Tensor &c, const Tensor &c2, const char *operation) 
                                                          "batch")));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::isequal are wrong.

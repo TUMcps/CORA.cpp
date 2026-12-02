@@ -42,7 +42,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Ellipsoid::unite are wrong.
@@ -52,6 +51,7 @@ void aux_check_inputs(const Ellipsoid &self, const Tensor &p) {
                                                  std::to_string(self.dim()) + "), got the shape " +
                                                  (p.defined() ? shape_text(p.shape()) : "()"));
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

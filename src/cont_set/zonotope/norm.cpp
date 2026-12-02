@@ -36,7 +36,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Steps -------------------------------------------------------------------------------------------
 
 /// The p-norm of the largest magnitudes of the coordinates of the box: the sum for 1, the 2-norm

@@ -134,6 +134,7 @@ Abstract aux_abstract(const NeuralNetwork &nn, const Zonotope &X, double rate,
     return {R.net, rate, R.output};
 }
 
+
 // The steps of explain ----------------------------------------------------------------------------
 
 /// What the freeing of the features reads: the network on sets and the arguments of explain.
@@ -257,6 +258,7 @@ void aux_free_one_by_one(const Freeing &f, Explanation &out) {
         if (double(i + 2) * total / double(i + 1) > f.o.timeout) break;
     }
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

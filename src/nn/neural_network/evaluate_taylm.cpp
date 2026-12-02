@@ -98,6 +98,7 @@ Taylm aux_neuron(Activation activation, const Taylm &x, int order, const NnOptio
     return r;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NeuralNetwork::evaluate_taylm are wrong.

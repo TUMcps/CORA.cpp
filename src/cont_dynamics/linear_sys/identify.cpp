@@ -71,6 +71,7 @@ Discretized aux_discretize(const Tensor &theta, double dt) {
     return d;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::identify are wrong.

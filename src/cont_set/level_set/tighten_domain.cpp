@@ -294,6 +294,7 @@ class Contractor {
     std::unordered_map<const void *, Iv> forward_;
 };
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LevelSet::tighten_domain are wrong.

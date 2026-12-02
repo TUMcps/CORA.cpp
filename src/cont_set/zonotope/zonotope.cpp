@@ -42,6 +42,7 @@ bool aux_fits(const Shape &c, const Shape &G, int64_t elem_rank) {
     return true;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::Zonotope are wrong.

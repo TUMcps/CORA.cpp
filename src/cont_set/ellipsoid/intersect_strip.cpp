@@ -161,6 +161,7 @@ void aux_check_inputs(const Ellipsoid &E, const Tensor &C, const Tensor &y, doub
         CORA_FAIL(Error::wrong_value, std::string("intersect_strip: sigma_sq_prev must be finite"));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Ellipsoid::intersect_strip are wrong.

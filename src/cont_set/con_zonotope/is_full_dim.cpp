@@ -61,6 +61,7 @@ std::optional<Tensor> aux_free_generators(const ConZonotope &cz) {
     return G.matmul(null_space(select_columns(cz.A(), free)));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::is_full_dim_subspace are wrong.

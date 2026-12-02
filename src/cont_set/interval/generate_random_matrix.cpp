@@ -55,6 +55,7 @@ int64_t aux_random_size(Rng &rng) {
     return std::min<int64_t>(10, int64_t(u) + 1);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::generate_random_matrix are wrong.

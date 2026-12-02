@@ -50,6 +50,7 @@ Ellipsoid aux_point(const Ellipsoid &like, const Tensor &p) {
     return {p, like.Q().zeros_like({n, n})};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Ellipsoid::intersect are wrong.

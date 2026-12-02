@@ -146,6 +146,7 @@ bool aux_equal_rows(const Polytope &P, const Polytope &S, double tol) {
     return aux_rows_covered(rows_P, rows_S, tol) && aux_rows_covered(rows_S, rows_P, tol);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::isequal are wrong.

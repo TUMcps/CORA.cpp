@@ -43,6 +43,7 @@ std::string aux_column_message(const Tensor &x, int64_t n, const std::string &wh
            shape_text(x.shape());
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSys::validate_point are wrong.

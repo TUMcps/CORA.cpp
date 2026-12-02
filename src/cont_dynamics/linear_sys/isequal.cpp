@@ -50,6 +50,7 @@ bool aux_same(const std::optional<Tensor> &a, const std::optional<Tensor> &b, do
     return a.has_value() == b.has_value() && (!a || aux_same(*a, *b, tol));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::isequal are wrong.

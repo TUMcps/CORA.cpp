@@ -138,6 +138,7 @@ bool aux_contains_points(const ConZonotope &cz, const Tensor &P, double tol) {
         .all();
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::contains are wrong.

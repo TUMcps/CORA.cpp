@@ -52,6 +52,7 @@ const char *const kTypes[] = {
 /// Whether the 0/1 mask holds everywhere.
 bool aux_all(const Tensor &mask) { return mask.numel() == 0 || mask.min().item() != 0; }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the type is unknown to CORA, the tolerance is negative, the set is a batch, or the
@@ -74,6 +75,7 @@ void aux_check_inputs(const std::string &type, const Tol &tol, const Tensor &c, 
         CORA_FAIL(Error::not_supported,
                   "representsa: the comparison of a zonotope with '" + type + "' is not supported");
 }
+
 
 // Steps -------------------------------------------------------------------------------------------
 

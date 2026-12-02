@@ -74,6 +74,7 @@ double aux_hull_volume(const Tensor &like, const Rows &points, int64_t k) {
     return volume;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::volume are wrong.

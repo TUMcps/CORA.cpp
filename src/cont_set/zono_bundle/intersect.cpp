@@ -42,6 +42,7 @@ ZonoBundle aux_appended(const ZonoBundle &bundle, const std::vector<Zonotope> &m
     return ZonoBundle(std::move(members));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ZonoBundle::intersect are wrong.

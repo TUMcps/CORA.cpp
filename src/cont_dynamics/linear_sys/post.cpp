@@ -44,6 +44,7 @@ Zonotope aux_box_sum(const Zonotope &a, const Zonotope &b, const Zonotope &c, co
     return (a.interval() + b.interval() + c.interval() - shift).zonotope();
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::post are wrong.

@@ -128,6 +128,7 @@ bool aux_isequal(const PolyZonotope &P, const PolyZonotope &S, double tol) {
     return true;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::isequal are wrong.

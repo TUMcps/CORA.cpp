@@ -50,6 +50,7 @@ void aux_check_inputs(const Polytope &P) {
                   std::string("distance: it supports a single polytope, not a batch"));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::distance are wrong.

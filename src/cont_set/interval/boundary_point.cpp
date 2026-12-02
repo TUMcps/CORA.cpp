@@ -53,6 +53,7 @@ Tensor aux_step_to_bound(const Interval &I, const Tensor &dir, const Tensor &sta
     return Tensor::where(moves_up.add(moves_down), distance.divide(safe), inf);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::boundary_point are wrong.

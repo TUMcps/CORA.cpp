@@ -211,6 +211,7 @@ std::optional<ConZonotope::CertWeights> aux_dual(const Host &H, const LinProgRes
     return w;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Cut::certificate are wrong.

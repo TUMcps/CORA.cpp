@@ -73,6 +73,7 @@ Tensor aux_matrix(const NeuralNetwork::Layer &layer) {
     return layer.plan ? layer.dense() : layer.W;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NeuralNetwork::input_neuron_order are wrong.

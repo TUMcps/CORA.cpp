@@ -77,6 +77,7 @@ bool aux_box_holds(CompOp op, double lo, double hi, double tol) {
     CORA_FAIL(Error::report_to_dev, "contains: an unknown comparison");
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LevelSet::contains are wrong.

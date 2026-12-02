@@ -46,7 +46,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The steps ---------------------------------------------------------------------------------------
 
 /// The coefficients C and D of the outputs of every time point: the recursion of the model on the
@@ -101,6 +100,7 @@ void aux_window(GOModel &G, const Tensor &A_bar, int64_t K, int64_t p, int64_t q
     G.A = Tensor::stack(A, 0);
     G.B = Tensor::stack(B, 0);
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

@@ -40,7 +40,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::matmul are wrong.
@@ -50,6 +49,7 @@ void aux_check_inputs(const Interval &self, const Tensor &M) {
                                                  std::to_string(self.dim(2)) +
                                                  " rows, got the shape " + shape_text(M.shape()));
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

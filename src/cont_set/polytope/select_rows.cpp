@@ -48,6 +48,7 @@ std::pair<Tensor, Tensor> aux_rows(const Tensor &M, const Tensor &o,
     return {M.take(positions, -2), o.take(positions, -1)};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::select_rows are wrong.

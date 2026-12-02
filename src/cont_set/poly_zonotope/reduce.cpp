@@ -39,7 +39,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The steps ---------------------------------------------------------------------------------------
 
 /// The squared lengths of the dependent and independent generators, an even dependent generator at
@@ -108,6 +107,7 @@ PolyZonotope aux_box_shortest(const PolyZonotope &S, int order) {
                         Tensor::concat({priv_rows(GI, sp.kept_ind), box.generators()}, -2),
                         aux_exponents_of(S.exponents(), sp.kept_dep), S.ids());
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

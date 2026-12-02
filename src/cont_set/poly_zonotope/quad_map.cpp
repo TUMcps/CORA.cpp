@@ -72,6 +72,7 @@ Exponents aux_exponents(const Exponents &Eext) {
     return out;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::quad_map are wrong.

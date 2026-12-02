@@ -23,7 +23,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if there is no layer, an activation is missing, or the layers do not fit: a source that

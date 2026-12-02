@@ -40,6 +40,7 @@ void aux_split(const Stl &phi, StlKind kind, std::vector<Stl> &list) {
     aux_split(phi.rhs(), kind, list);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Stl::get_clauses are wrong.

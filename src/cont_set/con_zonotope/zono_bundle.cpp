@@ -59,6 +59,7 @@ Zonotope aux_slab(const Tensor &like, const std::vector<double> &a, double lower
         .linear_map(B);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::zono_bundle are wrong.

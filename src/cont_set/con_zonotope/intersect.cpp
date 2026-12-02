@@ -113,6 +113,7 @@ ConZonotope aux_intersection(const ConZonotope &cz, const Polytope &P) {
     return out;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::intersect are wrong.

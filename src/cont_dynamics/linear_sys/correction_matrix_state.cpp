@@ -45,6 +45,7 @@ Tensor aux_remainder(const Tensor &Aabs, double time_step, const Tensor &series)
     return ((Aabs * time_step).expm() - series).abs();
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::correction_matrix_state are wrong.

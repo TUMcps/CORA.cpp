@@ -42,6 +42,7 @@ Zonotope aux_strip(const Tensor &V, const Tensor &B) {
     return box.zonotope().linear_map(B);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::zono_bundle are wrong.

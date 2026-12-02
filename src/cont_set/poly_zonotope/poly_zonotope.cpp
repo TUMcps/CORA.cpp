@@ -80,6 +80,7 @@ Tensor aux_nonzero_rows(const Tensor &GI) {
     return int64_t(keep.size()) == q ? GI : priv_rows(GI, keep);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::PolyZonotope are wrong.

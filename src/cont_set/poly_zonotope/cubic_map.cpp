@@ -60,6 +60,7 @@ Tensor aux_output(const Tensor &Zext, const std::vector<Tensor> &Ti,
     return priv_matmul_nested(Zext, forms).reshape({1, N * N * N});
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::cubic_map are wrong.

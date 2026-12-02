@@ -82,6 +82,7 @@ Interval aux_horner(const Interval &A, const Tensor &a, int64_t N) {
     return horner.plus(aux_remainder(A, a, N));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of expm_taylor_horner_scaling are wrong.

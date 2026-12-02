@@ -69,6 +69,7 @@ bool aux_overlap_exact(const Zonotope &Z, const Zonotope &S, double tol) {
     return scaling <= 1 || within_tol(scaling, 1, default_tol(Z.center().dtype()));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::is_intersecting are wrong.

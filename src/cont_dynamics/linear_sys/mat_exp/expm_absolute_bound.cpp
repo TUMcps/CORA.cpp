@@ -50,6 +50,7 @@ bool aux_spectral_radius_below_one(const Tensor &B, const Tensor &I) {
     return x.min().item() > 0 && y.less(x).min().item() > 0;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of expm_absolute_bound are wrong.

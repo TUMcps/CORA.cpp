@@ -51,6 +51,7 @@ Tensor aux_pair_products(const Tensor &G) {
     return Gi.matmul(Gj) + Gj.matmul(Gi);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of dependent_terms are wrong.

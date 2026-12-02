@@ -304,6 +304,7 @@ void aux_check_inputs(const Polytope &P, const ContSet &S, const std::string &me
                        std::to_string(S.dim())));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::is_intersecting are wrong.

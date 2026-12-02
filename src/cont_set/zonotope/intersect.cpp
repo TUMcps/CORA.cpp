@@ -87,6 +87,7 @@ Zonotope aux_intersect(const Zonotope &Z1, const Zonotope &Z2, const std::string
                                     "boxes needs the class ConZonotope, which does not exist yet");
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::intersect are wrong.

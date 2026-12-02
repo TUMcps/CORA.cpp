@@ -51,6 +51,7 @@ std::pair<std::vector<double>, std::vector<double>> aux_fractions(int64_t splits
     return {smaller, larger};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the number of splits is not positive, the box is empty or a matrix, or the pieces are

@@ -45,6 +45,7 @@ Tensor aux_same(const Tensor &a, const Tensor &b, double tol) {
     return Tensor::where(infinite, a.equal(b), within_tol(a, b, tol));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::isequal are wrong.

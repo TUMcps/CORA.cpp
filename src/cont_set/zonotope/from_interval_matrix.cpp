@@ -32,7 +32,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::from_interval_matrix are wrong.
@@ -43,6 +42,7 @@ void aux_check_inputs(const Interval &A) {
                                             shape_text(A.inf().shape()) +
                                             " has no matrix zonotope");
 }
+
 
 // Steps -------------------------------------------------------------------------------------------
 

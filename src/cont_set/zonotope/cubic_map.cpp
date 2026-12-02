@@ -161,6 +161,7 @@ Zonotope aux_from_rows(const std::vector<std::vector<Tensor>> &T,
             all.slice(-1, 1, all.shape().back()).matrix_transpose()};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::cubic_map are wrong.

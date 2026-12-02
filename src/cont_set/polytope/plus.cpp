@@ -79,6 +79,7 @@ Polytope aux_single_sum(const Polytope &P, const Polytope &S) {
     return aux_halfspace_sum(P, S);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::plus are wrong.

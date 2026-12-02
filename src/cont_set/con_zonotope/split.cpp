@@ -53,6 +53,7 @@ std::pair<ConZonotope, ConZonotope> aux_split_dim(const ConZonotope &cz, const I
     return {cz.intersect(lower), cz.intersect(upper)};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::split are wrong.

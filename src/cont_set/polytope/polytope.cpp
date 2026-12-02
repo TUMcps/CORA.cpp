@@ -121,6 +121,7 @@ bool aux_infeasible_offset(const Tensor &b, const Tensor &be) {
     return false;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::equalities are wrong.

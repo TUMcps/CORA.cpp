@@ -46,6 +46,7 @@ bool aux_covered(const std::vector<Piece> &A, const std::vector<Piece> &B) {
     return true;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polygon::isequal are wrong.

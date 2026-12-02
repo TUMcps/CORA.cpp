@@ -70,6 +70,7 @@ struct Candidate {
     std::size_t layer, neuron;
 };
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NeuralNetwork::refine are wrong.

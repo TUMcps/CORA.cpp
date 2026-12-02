@@ -74,6 +74,7 @@ void aux_weight_fields(std::vector<Operand> &fields, const std::optional<VerifyW
     fields.push_back({"a", weight->a});
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::LinearSys are wrong.

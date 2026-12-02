@@ -44,6 +44,7 @@ Tensor aux_radius(const Zonotope &Z) { return Z.generators().abs().sum(-2).expan
 /// The value of r (n, 1) at the coordinate where `at` (1, 1) points.
 double aux_entry(const Tensor &r, const Tensor &at) { return r.take_along_axis(at, -2).item(); }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::error_solution_adaptive are wrong.

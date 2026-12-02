@@ -80,6 +80,7 @@ std::pair<Zonotope, Zonotope> aux_cut(const Tensor &c, const Tensor &G, const Te
             Zonotope(shifted - g2, Tensor::concat({g2.expand_dims(-2), G}, -2))};
 }
 
+
 // Steps -------------------------------------------------------------------------------------------
 
 /// The part of aux_dir perpendicular to orig_dir, as CORA computes it: aux_dir minus its part along
@@ -100,6 +101,7 @@ Zonotope aux_reduced(const Zonotope &self, int64_t N, int max_order) {
                       std::to_string(reduced.nr_generators()) + ") of the reduced zonotope");
     return reduced;
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

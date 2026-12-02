@@ -37,7 +37,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Capsule::rand_point are wrong.
@@ -50,6 +49,7 @@ void aux_check_inputs(int64_t N, const std::string &type) {
         CORA_FAIL(Error::no_specific_alg,
                   "rand_point: unknown type '" + type + "'; use \"standard\" or \"extreme\"");
 }
+
 
 // Steps -------------------------------------------------------------------------------------------
 

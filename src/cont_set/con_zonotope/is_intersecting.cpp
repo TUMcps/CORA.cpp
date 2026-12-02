@@ -72,6 +72,7 @@ void aux_check_inputs(const ConZonotope &cz, const ConZonotope &S, const std::st
     priv_check_pair("is_intersecting", cz, S, true);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::is_intersecting are wrong.

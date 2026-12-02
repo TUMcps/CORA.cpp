@@ -143,6 +143,7 @@ bool aux_iterate(const std::vector<double> &M, int64_t p, int64_t m, std::vector
     return true;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::rescale are wrong.

@@ -134,6 +134,7 @@ mat_exp::ExpmOneParamResult aux_expm(const Zonotope &A, double r, int64_t N, con
             std::move(constant_input)};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of expm_one_param are wrong.

@@ -77,6 +77,7 @@ std::vector<double> aux_radius(const std::vector<double> &g, const std::vector<i
     return out;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConPolyZono::reduce are wrong.

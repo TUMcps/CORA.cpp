@@ -251,6 +251,7 @@ Rows2 aux_unbounded(Rng &rng, const Options &o) {
     return r;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::generate_random are wrong.

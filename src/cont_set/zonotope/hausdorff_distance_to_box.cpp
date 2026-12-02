@@ -116,6 +116,7 @@ Tensor aux_wopt(const Tensor &G) {
     return summand.square().sum(-2, true).sqrt() * 2.0;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::hausdorff_distance_to_box are wrong.

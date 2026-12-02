@@ -92,6 +92,7 @@ void aux_check_inputs(const Tensor &q, const Tensor &Q, double tol) {
         return fail("The shape matrix needs to be positive semidefinite/symmetric.");
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the center or the shape matrix is no tensor, the tolerance is negative, or the matrix

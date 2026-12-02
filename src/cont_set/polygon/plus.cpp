@@ -46,6 +46,7 @@ std::vector<Polytope> aux_shifted(const std::vector<Polytope> &pieces, const Ten
     return out;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polygon::plus are wrong.

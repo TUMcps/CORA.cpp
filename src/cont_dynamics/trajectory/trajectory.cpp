@@ -62,6 +62,7 @@ double aux_initial_spread(const Tensor &x) {
     return (first - first.slice(1, 0, 1)).abs().max().item();
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if none of u, x and y is given.

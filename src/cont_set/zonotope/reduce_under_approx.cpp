@@ -158,6 +158,7 @@ void aux_check_kept(int64_t kept, int64_t least, double order, const char *what)
                                           " leaves no generator" + what);
 }
 
+
 // Steps -------------------------------------------------------------------------------------------
 
 /// The reduction of Raghuraman: the longest generators stay, the others are merged by a pattern
@@ -181,6 +182,7 @@ Zonotope aux_kochdumper(const Zonotope &Z, double order) {
     return Zonotope(Z.center(),
                     (kept == 0 ? merged : Tensor::concat({big, merged}, -1)).matrix_transpose());
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

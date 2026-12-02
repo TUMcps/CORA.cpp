@@ -82,6 +82,7 @@ CORA_FROM_NUMBERS PolyZonotope aux_assemble(const PolyZonotope &base, const Colu
             std::move(E), base.ids()};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the identifier is not a factor of the set.

@@ -87,6 +87,7 @@ CORA_FROM_NUMBERS Layer aux_round_conv(const std::vector<std::vector<double>> &r
                          spec);
 }
 
+
 // The max pooling rounds --------------------------------------------------------------------------
 
 /// The geometry of a max pooling: the windows of the stride over the input (channels, height,
@@ -185,6 +186,7 @@ CORA_FROM_NUMBERS void aux_pool_round(NeuralNetwork::Block &block, const Pooling
     round.items = pairs + left;
     round.first = false;
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

@@ -50,6 +50,7 @@ mat_exp::ExpmResult aux_dependent_series(const Interval &A, double r, int64_t ma
     return priv_expm_series(A, H, 2, square, 3, max_order);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of expm are wrong.

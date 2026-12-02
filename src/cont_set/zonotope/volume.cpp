@@ -94,6 +94,7 @@ Tensor aux_zero_volumes(const Tensor &c) {
     return c.expand_dims(-1).zeros_like(shape);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::volume are wrong.

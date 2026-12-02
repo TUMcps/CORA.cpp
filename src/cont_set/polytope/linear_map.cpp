@@ -96,6 +96,7 @@ Polytope aux_decomposed(const Polytope &P, const Tensor &M, int64_t r) {
     return {rotated.A.matmul(UrT), rotated.b, Ae, be};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::linear_map are wrong.

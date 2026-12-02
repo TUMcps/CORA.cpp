@@ -55,6 +55,7 @@ std::vector<int64_t> aux_linear_positions(const std::array<int64_t, 3> &m, int s
     return positions;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::cubic_map are wrong.

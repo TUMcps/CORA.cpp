@@ -42,6 +42,7 @@ bool aux_members_equal(const ZonoBundle &bundle, const ZonoBundle &S, double tol
     return true;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ZonoBundle::isequal are wrong.

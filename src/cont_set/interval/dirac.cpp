@@ -42,6 +42,7 @@ Tensor aux_where(const Tensor &mask, double value) {
     return Tensor::where(mask, mask.full_like(mask.shape(), value), mask.zeros_like());
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::dirac are wrong.

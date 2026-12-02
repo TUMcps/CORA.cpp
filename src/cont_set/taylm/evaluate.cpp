@@ -141,6 +141,7 @@ Taylm aux_eval(const Expr &e, const std::vector<Taylm> &x, Memo &memo) {
     return out;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Taylm::evaluate are wrong.

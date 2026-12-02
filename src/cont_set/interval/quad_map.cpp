@@ -37,6 +37,7 @@ namespace {
 /// Whether the box is a bounded vector, the only one that has a zonotope.
 bool aux_has_zonotope(const Interval &I) { return I.is_bounded().all() && I.elem_rank() == 1; }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::quad_map are wrong.

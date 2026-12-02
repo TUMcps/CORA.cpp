@@ -76,6 +76,7 @@ std::optional<Tensor> aux_join(const std::vector<Trajectory> &parts,
     return Tensor::concat(padded, 0);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if there is no part, or the parts differ in sampling time.

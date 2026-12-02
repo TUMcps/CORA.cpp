@@ -64,6 +64,7 @@ ConZonotope aux_around_box(const Tensor &lo, const Tensor &hi, const Tensor &A_a
             ((b_all + sigma) * 0.5 - A_all.matmul(c)).squeeze(-1)};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::con_zonotope are wrong.

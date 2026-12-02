@@ -68,6 +68,7 @@ void aux_single(const Tensor &center, const char *what) {
     if (checks.on()) aux_check_inputs(center, what);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConPolyZono::ConPolyZono are wrong.

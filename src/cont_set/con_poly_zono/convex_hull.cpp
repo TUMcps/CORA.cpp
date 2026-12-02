@@ -57,6 +57,7 @@ Exponents aux_exponents(const Exponents &E, int64_t p, int64_t a) {
     return out;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConPolyZono::convex_hull are wrong.

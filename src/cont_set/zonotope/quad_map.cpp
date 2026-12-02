@@ -80,6 +80,7 @@ Zonotope aux_outputs(const Tensor &like, int64_t width, const std::vector<Tensor
     return Zonotope(c.squeeze(-1), G.matrix_transpose()).compact("zeros", 0.0);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::quad_map are wrong.

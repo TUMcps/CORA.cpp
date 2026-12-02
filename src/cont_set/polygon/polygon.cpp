@@ -75,6 +75,7 @@ bool aux_inside(const Piece &region, const std::vector<Piece> &pieces) {
     return true;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polygon::Polygon are wrong.

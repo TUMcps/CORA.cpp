@@ -41,6 +41,7 @@ Tensor aux_offsets(const Tensor &M, const Tensor &o, const Tensor &mid) {
     return o - M.matmul(mid.expand_dims(-1)).squeeze(-1);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::rescale_cols are wrong.

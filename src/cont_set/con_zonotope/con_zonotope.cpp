@@ -59,6 +59,7 @@ void aux_check_polytope(const Tensor &c, const Tensor &G, const Polytope &F) {
     priv_check_data(c, G, F.Ae(), F.be());
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::from_matrix are wrong.

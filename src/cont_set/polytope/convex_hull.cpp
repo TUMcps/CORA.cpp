@@ -111,6 +111,7 @@ void aux_check_inputs(const Polytope &P, int64_t n2) {
                                              std::to_string(n2));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::convex_hull are wrong.

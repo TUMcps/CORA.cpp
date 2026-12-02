@@ -240,6 +240,7 @@ std::vector<double> aux_values(const Specification &spec, const Tensor &points,
     return out;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of robustness are wrong.

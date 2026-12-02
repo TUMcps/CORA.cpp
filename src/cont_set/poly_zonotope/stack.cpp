@@ -61,6 +61,7 @@ PolyZonotope aux_stack2(const PolyZonotope &A, const PolyZonotope &B) {
     return a.exact_plus(b);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::stack are wrong.

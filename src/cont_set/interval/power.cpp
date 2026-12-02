@@ -117,6 +117,7 @@ Bounds aux_hull_power(const std::vector<Tensor> &bases, const std::vector<Tensor
     return {lo, hi};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::power are wrong.

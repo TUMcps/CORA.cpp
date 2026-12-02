@@ -68,6 +68,7 @@ Poly aux_multiply(const Poly &a, const Poly &b) {
             std::move(E)};
 }
 
+
 // The steps ---------------------------------------------------------------------------------------
 
 /// The factors that stay, the factors of inner that are new, and the union of both.
@@ -161,6 +162,7 @@ PolyZonotope aux_merge_and_fold(const PolyZonotope &self, Terms t, std::vector<i
     return {folded.center(),    folded.generators(), self.independent_generators(),
             folded.exponents(), std::move(id),       detail::Verbatim{}};
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

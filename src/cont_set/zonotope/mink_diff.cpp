@@ -235,6 +235,7 @@ Zonotope aux_subtrahend_of_box(const Interval &I) {
     return I.zonotope();
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::mink_diff are wrong.

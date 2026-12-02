@@ -55,6 +55,7 @@ Solution aux_input_sum(const LinearSys &sys, TaylorLinSys &taylor, const std::op
     return s;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::init_reach are wrong.

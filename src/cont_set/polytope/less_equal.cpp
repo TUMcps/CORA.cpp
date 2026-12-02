@@ -58,6 +58,7 @@ bool aux_contains_vertices(const ContSet &S, const Polytope &P, double tol) {
     }
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::less_equal are wrong.

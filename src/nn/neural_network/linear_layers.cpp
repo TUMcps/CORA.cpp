@@ -56,6 +56,7 @@ Tensor aux_expand(const Tensor &p, int64_t groups, int64_t per) {
     return column.reshape({groups * per});
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Layer::elementwise_affine are wrong.

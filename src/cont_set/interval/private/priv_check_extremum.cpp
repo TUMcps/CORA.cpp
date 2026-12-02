@@ -2,12 +2,14 @@
 //
 // Syntax:
 //           priv_check_extremum(I, Y, "min");
+//           priv_check_extremum(I, Y_tensor, operation);
 //
 // Inputs:
 //           I - interval
 //           Y - the other operand: a set of the dimension of I, or an array that is a number or a
 //               point of the shape of I
 //           operation - "min" or "max", for the message
+//           Y_tensor - a tensor
 //
 // See also: Interval::min, Interval::max
 

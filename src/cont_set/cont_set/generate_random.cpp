@@ -50,6 +50,7 @@ int64_t aux_uniform_index(Rng &rng, int64_t count) {
     return std::min<int64_t>(count - 1, static_cast<int64_t>(u * static_cast<double>(count)));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ContSet::generate_random are wrong.

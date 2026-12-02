@@ -86,6 +86,7 @@ CORA_FROM_NUMBERS Tensor aux_jordan(Rng &rng, int64_t n, double real_low, double
     return Tensor::block_diag(blocks);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::generate_random are wrong.

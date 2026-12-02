@@ -81,6 +81,7 @@ double aux_dot(std::size_t m, const std::function<double(std::size_t)> &a,
     return sum;
 }
 
+
 // The steps ---------------------------------------------------------------------------------------
 
 /// Entry (i, l) of G = GI' (n x q) of CORALean, from the generators stored as rows.
@@ -144,6 +145,7 @@ bool aux_ball_cert(const std::vector<double> &gi, std::size_t n, std::size_t q, 
         if (!((R.B + R.B) * R.row_sum[j] <= 1.0)) return false;
     return true;
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

@@ -161,6 +161,7 @@ void aux_fold(NeuralNetwork::LinearPlan &p, const std::vector<std::vector<int64_
             p.col2im[i * std::size_t(p.fold) + t] = entries[i][t];
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Layer::conv2d are wrong.
@@ -254,6 +255,7 @@ void aux_check_windows(const std::vector<int64_t> &index, int64_t m, int64_t inp
             CORA_FAIL(Error::wrong_input_in_constructor,
                       std::string("Layer::gather_windows: an index is out of range"));
 }
+
 
 // The steps of the plans -------------------------------------------------------------------------
 

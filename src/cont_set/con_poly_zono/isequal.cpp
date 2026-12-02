@@ -45,6 +45,7 @@ bool aux_close(const Tensor &a, const Tensor &b, double tol) {
     return true;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConPolyZono::isequal are wrong.

@@ -35,7 +35,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Steps -------------------------------------------------------------------------------------------
 
 /// The signs of the 2^h corners, as rows (2^h, h): row k has +1 where bit h - 1 - j of k is set,
@@ -59,6 +58,7 @@ Tensor aux_signed_sums(const Tensor &S, const Tensor &Gt, int64_t entries) {
         sum = sum + S.slice(-1, j, j + 1).multiply(Gt.slice(-2, j, j + 1));
     return sum;
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

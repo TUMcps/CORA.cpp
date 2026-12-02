@@ -60,6 +60,7 @@ bool aux_row_may_hold(CompOp op, double lo, double hi, double tol) {
     CORA_FAIL(Error::report_to_dev, "is_intersecting: an unknown comparison");
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LevelSet::is_intersecting are wrong.

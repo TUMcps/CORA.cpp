@@ -61,6 +61,7 @@ std::string aux_problem(int64_t N, const std::vector<int64_t> &dims, int64_t n) 
     return "";
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::project_high_dim are wrong.

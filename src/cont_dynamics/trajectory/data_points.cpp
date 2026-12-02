@@ -54,6 +54,7 @@ std::vector<double> aux_differences(const std::vector<double> &t) {
     return D;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Trajectory::data_points are wrong.

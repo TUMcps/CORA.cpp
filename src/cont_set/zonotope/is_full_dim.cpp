@@ -44,6 +44,7 @@ void aux_check_inputs(const Tensor &G, const char *operation) {
                                                          "single zonotope, not a batch")));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::is_full_dim are wrong.

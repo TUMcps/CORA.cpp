@@ -39,6 +39,7 @@ bool aux_ordered(const Tensor &inf, const Tensor &sup) {
     return true;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::Interval are wrong.

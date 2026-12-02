@@ -1,7 +1,8 @@
 // priv_check_strip - why the strips, the gain or the observer of intersect_strip are refused
 //
 // Syntax:
-//           priv_check_strip(n, C, phi, y);   priv_check_gain(n, C, lambda);
+//           priv_check_strip(n, C, phi, y);
+//           priv_check_gain(n, C, lambda);
 //           priv_check_observer(n, aux);
 //
 // Inputs:

@@ -52,6 +52,7 @@ ConZonotope aux_sum(const ConZonotope &cz, const ConZonotope &S) {
     return priv_minkowski_sum(cz, S);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::plus are wrong.

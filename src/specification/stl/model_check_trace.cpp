@@ -126,6 +126,7 @@ Bools aux_recursive(const Stl &phi, const StlTrace &tr) {
     return res;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Stl::model_check_trace are wrong.

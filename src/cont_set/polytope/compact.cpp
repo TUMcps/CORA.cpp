@@ -78,6 +78,7 @@ bool aux_apply(const std::string &method, HostH &H, double tol) {
     CORA_FAIL(Error::wrong_value, "compact: unknown method '" + method + "'");
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the method is unknown, the tolerance is negative, or "V" asks for vertices the

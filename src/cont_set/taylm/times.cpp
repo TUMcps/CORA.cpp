@@ -61,6 +61,7 @@ Bounds aux_monomial_range(const Taylm::Monomial &m) {
     return {0.0, 1.0};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Taylm::times are wrong.

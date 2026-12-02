@@ -58,6 +58,7 @@ void aux_check_inputs(const ZonoBundle &bundle, int64_t n, const Tensor &like) {
     priv_check_operand(bundle, n, like, "plus");
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ZonoBundle::plus are wrong.

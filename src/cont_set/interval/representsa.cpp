@@ -64,6 +64,7 @@ bool aux_count_is(const Tensor &mask, Tensor::Binary op, double s) {
     return aux_all(aux_count(mask).scalar_op(op, s));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::representsa are wrong.

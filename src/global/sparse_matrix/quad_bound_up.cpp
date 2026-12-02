@@ -37,6 +37,7 @@ namespace {
 /// CORALean's `absolute`: `maximum a (-a)`, so that |0| is -0.
 double aux_absolute(double a) { return a <= -a ? -a : a; }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of SparseMatrix::quad_bound_up are wrong.

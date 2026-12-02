@@ -63,6 +63,7 @@ std::pair<Vec, Vec> aux_rows(const Polytope::Constraints &H) {
     return {a, r};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::cut are wrong.

@@ -73,6 +73,7 @@ Zonotope aux_of_vectors(const Tensor &C, const Tensor &G, const Tensor &c, const
     return {C.matmul(column).squeeze(-1), Tensor::concat(rows_of_g, -2)};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the factors are no matrix zonotope times a matrix or vector zonotope, or their inner

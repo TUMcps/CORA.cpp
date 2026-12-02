@@ -42,7 +42,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the initial states are no rows of the dimension, or a signal has no matrix to enter
@@ -68,6 +67,7 @@ void aux_check_length(int64_t length, int64_t K, int64_t steps, bool has_D) {
                                                  " time points (" + std::to_string(steps) +
                                                  " without D)");
 }
+
 
 // The steps ---------------------------------------------------------------------------------------
 

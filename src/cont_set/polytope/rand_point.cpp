@@ -138,6 +138,7 @@ Tensor aux_matrix(const Tensor &like, int64_t n, const Rows &points) {
     return priv_points_tensor(like, n, points);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the number of points is not positive, the type is unknown or not ported, or the

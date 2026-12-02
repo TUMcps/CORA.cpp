@@ -110,6 +110,7 @@ bool aux_same(const Vec &a, const Vec &b) {
     return a.empty() || std::memcmp(a.data(), b.data(), a.size() * sizeof(double)) == 0;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::interval_tight are wrong.

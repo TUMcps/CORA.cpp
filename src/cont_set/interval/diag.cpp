@@ -63,6 +63,7 @@ Tensor aux_diagonal_column(const Tensor &A, int64_t k) {
     return A.diagonal();
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::diag are wrong.

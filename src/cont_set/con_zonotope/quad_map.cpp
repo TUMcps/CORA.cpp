@@ -72,6 +72,7 @@ ConZonotope aux_outputs(const std::vector<QuadRow> &rows, const Polytope &F) {
             Tensor::concat(generators, -2).matrix_transpose(), F};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::quad_map are wrong.

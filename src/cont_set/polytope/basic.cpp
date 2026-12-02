@@ -24,6 +24,7 @@ std::string aux_no_halfspaces() {
     return "The halfspace representation is not available. Call the function 'constraints'.";
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::A are wrong.

@@ -135,6 +135,7 @@ PolyZonotope aux_finish(const PolyZonotope &set, State &s) {
     return priv_merged_set(set.center(), s.G, set.independent_generators(), s.E, set.ids());
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::get_subset are wrong.

@@ -55,6 +55,7 @@ ZonoBundle aux_map(const ZonoBundle &bundle, F f) {
     return ZonoBundle(std::move(members));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ZonoBundle::cart_prod are wrong.

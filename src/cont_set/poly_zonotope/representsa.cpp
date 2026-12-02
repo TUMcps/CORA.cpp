@@ -68,6 +68,7 @@ bool aux_is_zonotope(const PolyZonotope &P) {
     return std::all_of(per_factor.begin(), per_factor.end(), [](int k) { return k <= 1; });
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the type is unknown to CORA, the tolerance is negative, or the set is a batch.

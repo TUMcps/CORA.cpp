@@ -45,6 +45,7 @@ ZonoBundle aux_reduced(const std::vector<Zonotope> &members, int order) {
     return ZonoBundle(std::move(reduced));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ZonoBundle::reduce are wrong.

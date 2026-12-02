@@ -58,6 +58,7 @@ std::vector<double> aux_weights(const std::vector<double> &t, const std::vector<
     return W;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Trajectory::uniform_time_step are wrong.

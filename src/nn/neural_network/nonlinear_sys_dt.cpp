@@ -65,6 +65,7 @@ Tensor aux_forward(const NeuralNetwork &net, const Tensor &x, const Tensor &u,
     return h;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NetworkSystemDT::NetworkSystemDT are wrong.

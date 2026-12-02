@@ -62,6 +62,7 @@ void aux_check_count(const ZonoBundle &bundle, const ZonoBundle &S) {
                   std::to_string(S.parallel_sets()));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ZonoBundle::enclose are wrong.

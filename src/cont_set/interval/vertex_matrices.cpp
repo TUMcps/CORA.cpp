@@ -46,6 +46,7 @@ Tensor aux_corners(const Interval &v, int64_t n) {
     return Tensor::where(upper, hi, lo);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::vertex_matrices are wrong.

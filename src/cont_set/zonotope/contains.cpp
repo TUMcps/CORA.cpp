@@ -186,6 +186,7 @@ Mask aux_contains_matrices(const Zonotope &Z, const Tensor &M, const std::string
     return M.ndim() == 2 ? Mask(flags.tensor().reshape(Shape{})) : flags;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::contains are wrong.

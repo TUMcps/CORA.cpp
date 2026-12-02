@@ -64,6 +64,7 @@ Exponents aux_with_row(const Exponents &E, int value, std::size_t count) {
     return out;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::enclose are wrong.

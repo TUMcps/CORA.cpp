@@ -645,6 +645,7 @@ PolyZonotope aux_evaluate(const std::vector<NeuralNetwork::Layer> &layers,
                           Tensor::concat({Tensor::concat({x.GI, zeros_GI}, 1), r.GI}, 0), E, ids);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NeuralNetwork::evaluate are wrong.

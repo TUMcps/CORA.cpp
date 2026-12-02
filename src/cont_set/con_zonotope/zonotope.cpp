@@ -95,6 +95,7 @@ Zonotope aux_null_space(const ConZonotope &cz) {
                     (G.matmul(T.multiply(radius))).matrix_transpose());
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::zonotope are wrong.

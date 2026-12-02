@@ -178,6 +178,7 @@ std::pair<bool, Tensor> aux_vertex_span(const Tensor &vertices, double tol) {
     return {false, centered.svd()[0].slice(-1, 0, rank)};
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::is_full_dim_subspace are wrong.

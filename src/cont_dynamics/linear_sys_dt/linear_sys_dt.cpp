@@ -52,6 +52,7 @@ std::optional<Tensor> aux_vector(std::optional<Tensor> v) {
     return v->reshape(Shape{v->shape()[0]});
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSysDT::LinearSysDT are wrong.

@@ -37,6 +37,7 @@ Tensor aux_padded(const Tensor &M, int64_t k) {
     return Tensor::concat({M, zeros_block(M, M.shape()[M.ndim() - 2], k)}, -1);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::pad_left are wrong.

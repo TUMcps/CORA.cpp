@@ -566,6 +566,7 @@ std::string aux_noops(BinaryOp op, const ContSet &S1, const ContSet &S2) {
            "register_binary adds one";
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of dispatch are wrong.

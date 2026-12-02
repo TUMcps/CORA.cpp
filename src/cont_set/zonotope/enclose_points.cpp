@@ -136,6 +136,7 @@ Zonotope aux_least_trace(const Tensor &columns) {
     return *best;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::enclose_points are wrong.

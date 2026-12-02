@@ -56,6 +56,7 @@ Interval aux_box_or_empty(const Interval &I, const Tensor &lower, const Tensor &
     return priv_empty(I);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::mink_diff are wrong.

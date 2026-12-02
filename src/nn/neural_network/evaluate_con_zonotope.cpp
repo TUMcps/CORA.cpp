@@ -297,6 +297,7 @@ ConZonotope aux_con_zonotope(Star S, const Tensor &like) {
                        Tensor::like(like, b, {int64_t(p)}));
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NeuralNetwork::evaluate_con_zonotope are wrong.

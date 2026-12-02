@@ -2,6 +2,7 @@
 //
 // Syntax:
 //           priv_check_box(Z, I, "plus");
+//           priv_check_box(Z, I, "plus", vector_zonotope);
 //
 // Inputs:
 //           Z - zonotope

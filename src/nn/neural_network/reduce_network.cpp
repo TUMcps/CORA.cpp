@@ -293,6 +293,7 @@ Chain aux_compression_chain(const Tensor &like, int64_t n) {
     return c;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the set is no single zonotope of the network's input dimension, or min_searches is
@@ -344,6 +345,7 @@ void aux_check_compression(const Zonotope &X, const ReduceOptions &options,
     if (!rate.empty() && *std::min_element(rate.begin(), rate.end()) == 1.0) return;
     aux_check_positive(aux_box(X));
 }
+
 
 // The steps ---------------------------------------------------------------------------------------
 

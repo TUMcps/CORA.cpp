@@ -40,7 +40,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Steps -------------------------------------------------------------------------------------------
 
 /// CORA's gramSchmidt of [g, the unit vectors but the one of the largest |g_i|]: orthonormal
@@ -103,6 +102,7 @@ Polytope aux_outer_polytope(const Capsule &C, const Tensor &B) {
                 C.r().expand_dims(-1).expand_dims(-1).multiply(length))
                    .squeeze(-1)};
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

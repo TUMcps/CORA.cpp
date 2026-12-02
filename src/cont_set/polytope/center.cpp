@@ -130,6 +130,7 @@ Tensor aux_center_chebyshev(const Polytope &P) {
     return aux_column(P, *c);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::center are wrong.

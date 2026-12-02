@@ -75,6 +75,7 @@ bool aux_is_center(const HostZonotope &Z, const std::vector<double> &s) {
     return at_center;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Zonotope::boundary_point are wrong.

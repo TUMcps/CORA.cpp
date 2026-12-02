@@ -167,6 +167,7 @@ bool aux_is_origin(const Polytope &P, double tol) {
     return P.interval().norm(Tensor::Norm::two).item() <= tol;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::representsa are wrong.

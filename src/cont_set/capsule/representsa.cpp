@@ -39,7 +39,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Capsule::representsa are wrong.
@@ -55,6 +54,7 @@ void aux_check_inputs(const std::string &type, const Tol &tol_arg, const Tensor 
         CORA_FAIL(Error::not_supported,
                   "representsa: the comparison of a capsule with '" + type + "' is not supported");
 }
+
 
 // Steps -------------------------------------------------------------------------------------------
 

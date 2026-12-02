@@ -68,6 +68,7 @@ double aux_norm(const std::vector<double> &v) {
     return std::sqrt(sum);
 }
 
+
 // The generators ----------------------------------------------------------------------------------
 
 /// The generators as they are stored: entry i of generator j is at j n + i (the generator rows).
@@ -167,6 +168,7 @@ Zonotope aux_reduced(const Tensor &c, const Gens &gens, const std::vector<char> 
     }
     return {c, Tensor::like(c, out, {q + n, n})};
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 
