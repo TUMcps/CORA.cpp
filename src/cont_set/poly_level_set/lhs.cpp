@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
@@ -56,7 +56,7 @@ PolyZonotope PolyLevelSet::lhs(const std::vector<int64_t> &ids) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(ids, p_);
 
-    // the center -b as 0 - b, so that a zero row stays +0
+    // 1. the center -b as 0 - b, so that a zero row stays +0
     return {b_.zeros_like() - b_, A_.matrix_transpose(), A_.zeros_like({0, num_rows()}), R_, ids,
             detail::Verbatim{}};
 }

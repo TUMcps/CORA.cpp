@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -59,16 +59,21 @@ Polygon Polygon::from(const ContSet &S) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(S);
 
+    // 1. a polygon already
     if (S.class_id() == kClassId) return static_cast<const Polygon &>(S);
+    // 2. the outlines
     const std::vector<Outline> outlines = S.vertices();
 
     if (checks.on()) aux_check_late(outlines);
 
-    // the outline as a boundary
+    // 3. the outline as a boundary
     const Tensor like = S.interval().inf().zeros_like({0, 2});
+    // 4. the pieces
     std::vector<Piece> pieces;
+    // 5. each outline
     if (!outlines.empty())
         pieces = priv_convex_split(Piece(outlines.front().begin(), outlines.front().end()));
+    // 6. the polygon
     return priv_polygon_of(pieces, like);
 }
 

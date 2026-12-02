@@ -31,7 +31,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   24-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Zhuoling Li
@@ -329,22 +329,28 @@ std::optional<Interval> LevelSet::tighten_domain(const Interval &I, const std::s
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, type, ops_, I);
 
-    // the box as host intervals
+    // 1. the box as host intervals
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
+    // 2. the box
     std::vector<Iv> box;
+    // 3. room
     box.reserve(lo.size());
+    // 4. as intervals
     for (std::size_t i = 0; i < lo.size(); ++i) box.push_back({lo[i], hi[i]});
-    // each constraint cuts the box the previous ones left
+    // 5. each constraint cuts the box the previous ones left
     for (const Expr &f : eq_) {
         Contractor c(f, box);
         if (!c.run()) return std::nullopt;
         box = c.box();
     }
+    // 6. the new bounds
     std::vector<double> new_lo, new_hi;
+    // 7. each coordinate
     for (const Iv &b : box) {
         new_lo.push_back(b.lo);
         new_hi.push_back(b.hi);
     }
+    // 8. the tighter box
     return Interval(Tensor::like(I.inf(), new_lo, {dim()}), Tensor::like(I.inf(), new_hi, {dim()}));
 }
 

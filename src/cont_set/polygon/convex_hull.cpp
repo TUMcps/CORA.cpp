@@ -17,7 +17,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -37,10 +37,15 @@ Polytope Polygon::convex_hull() const {
     // check inputs
     InputChecks checks;
 
+    // 1. no piece
     if (pieces_.empty()) return Polytope(like_);
+    // 2. the vertices
     std::vector<Tensor> parts;
+    // 3. room
     parts.reserve(pieces_.size());
+    // 4. of every piece
     for (const Polytope &P : pieces_) parts.push_back(P.V());
+    // 5. the hull
     return Polytope(Tensor::concat(parts, 0));
 }
 

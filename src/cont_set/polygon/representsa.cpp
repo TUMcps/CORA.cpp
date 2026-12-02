@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Tobias Ladner
@@ -37,12 +37,15 @@ bool Polygon::representsa(const std::string &type, Tol) const {
     // check inputs
     InputChecks checks;
 
+    // 1. a polygon
     if (type == "polygon") return true;
+    // 2. empty
     if (type == "emptySet") {
         for (const Polytope &P : pieces_)
             if (P.V().size(0) > 0) return false;
         return true;
     }
+    // 3. not supported
     CORA_FAIL(Error::not_supported,
               "representsa: a polygon answers 'emptySet' and 'polygon' only, got '" + type + "'");
 }

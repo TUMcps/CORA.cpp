@@ -29,7 +29,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -82,14 +82,21 @@ bool LevelSet::is_intersecting(const ContSet &S, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, S);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, S.interval().inf().dtype());
 
+    // 2. the box of the set
     const Interval I = S.interval();
+    // 3. empty: no
     if (I.is_empty()) return false;
+    // 4. the constraints over the box
     const Interval F = fun_han(I);
+    // 5. their bounds
     const std::vector<double> lo = F.inf().data(), hi = F.sup().data();
+    // 6. every constraint
     for (std::size_t i = 0; i < eq_.size(); ++i)
         if (!aux_row_may_hold(ops_[i], lo[i], hi[i], tol)) return false;
+    // 7. meets
     return true;
 }
 

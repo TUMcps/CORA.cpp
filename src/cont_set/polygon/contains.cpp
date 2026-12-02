@@ -19,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -56,14 +56,17 @@ bool Polygon::contains(const Tensor &p, Tol tol) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(p, tol);
 
+    // 1. the pieces
     const std::vector<Piece> hosts = priv_hosts(*this);
+    // 2. the points
     const std::vector<double> x = p.data();
-    // every point in some piece
+    // 3. every point in some piece
     for (std::size_t r = 0; 2 * r < x.size(); ++r) {
         bool held = false;
         for (const Piece &v : hosts) held = held || priv_piece_holds(v, {x[2 * r], x[2 * r + 1]});
         if (!held) return false;
     }
+    // 4. contained
     return true;
 }
 

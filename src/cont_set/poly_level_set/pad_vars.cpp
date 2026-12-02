@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
@@ -54,9 +54,11 @@ PolyLevelSet PolyLevelSet::pad_vars(int64_t r) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(r);
 
-    // the new factors read by no monomial
+    // 1. the new factors read by no monomial
     Exponents R = R_;
+    // 2. padded monomials
     for (std::vector<int> &col : R) col.resize(std::size_t(p_ + r), 0);
+    // 3. the system
     return {A_, b_, std::move(R), p_ + r};
 }
 

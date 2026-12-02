@@ -31,7 +31,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -107,14 +107,19 @@ bool LevelSet::contains(const Tensor &points, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, points);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, points.dtype());
+    // 2. the values of the constraints
 
-    // the values per point (rows) and constraint (columns), row-major
+    // 3. the values per point (rows) and constraint (columns), row-major
     const std::vector<double> v = fun_han(points).data();
+    // 4. number of points
     const std::size_t m = eq_.size(), count = m == 0 ? 0 : v.size() / m;
+    // 5. every constraint at every point
     for (std::size_t i = 0; i < m; ++i)
         for (std::size_t j = 0; j < count; ++j)
             if (!aux_point_holds(ops_[i], v[j * m + i], tol)) return false;
+    // 6. contained
     return true;
 }
 
@@ -123,14 +128,19 @@ bool LevelSet::contains(const Interval &I, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, I);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, I.inf().dtype());
 
+    // 2. empty: contained
     if (I.is_empty()) return true;
-    // the values of the constraints over the box, per row
+    // 3. the values of the constraints over the box, per row
     const Interval F = fun_han(I);
+    // 4. the bounds of the constraints
     const std::vector<double> lo = F.inf().data(), hi = F.sup().data();
+    // 5. every constraint
     for (std::size_t i = 0; i < eq_.size(); ++i)
         if (!aux_box_holds(ops_[i], lo[i], hi[i], tol)) return false;
+    // 6. contained
     return true;
 }
 

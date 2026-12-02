@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -31,7 +31,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::string Polygon::display_impl() const {
+    // 1. the header
     std::string text = "polygon\n- dimension: 2\n- pieces: " + std::to_string(num_pieces()) + "\n";
+    // 2. one per piece
     for (std::size_t i = 0; i < pieces_.size(); ++i) {
         // the vertices of the piece, one per line
         text += "- piece " + std::to_string(i + 1) + ":\n";
@@ -39,6 +41,7 @@ std::string Polygon::display_impl() const {
         for (std::size_t l = 0; 2 * l < v.size(); ++l)
             text += "    " + std::to_string(v[2 * l]) + "  " + std::to_string(v[2 * l + 1]) + "\n";
     }
+    // 3. the text
     return text;
 }
 

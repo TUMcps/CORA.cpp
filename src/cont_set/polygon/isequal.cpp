@@ -19,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -66,7 +66,9 @@ bool Polygon::isequal(const Polygon &S, Tol tol) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol);
 
+    // 1. the pieces of both
     const std::vector<Piece> A = priv_hosts(*this), B = priv_hosts(S);
+    // 2. each covers the other
     return aux_covered(A, B) && aux_covered(B, A);
 }
 

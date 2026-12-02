@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of LevelSet, split from level_set.cpp
@@ -53,6 +53,7 @@ const Expr &LevelSet::gradient(int64_t i, int64_t j) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, i, j);
 
+    // 1. the entry
     return grad_[std::size_t(i)][std::size_t(j)];
 }
 

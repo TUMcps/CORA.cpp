@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -89,7 +89,7 @@ LevelSet::LevelSet(std::vector<Expr> eq, int64_t n, std::vector<CompOp> ops)
     InputChecks checks;
     if (checks.on()) aux_check_inputs(eq_, n, ops_);
 
-    // d f_i / d x_j for every pair
+    // 1. d f_i / d x_j for every pair
     for (const Expr &f : eq_) {
         std::vector<Expr> row;
         row.reserve(std::size_t(n));

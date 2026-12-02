@@ -19,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -137,9 +137,11 @@ Polygon::Polygon(const std::vector<Polytope> &pieces) : ContSet(kClassId) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(pieces);
 
-    // the pieces in vertex form
+    // 1. the pieces in vertex form
     pieces_.reserve(pieces.size());
+    // 2. each in vertex form
     for (const Polytope &P : pieces) pieces_.push_back(aux_vertex_piece(P));
+    // 3. the backend
     like_ =
         pieces_.empty() ? Polytope::empty(2).A().zeros_like({0, 2}) : aux_like(pieces_.front().V());
 }
@@ -149,16 +151,21 @@ Polygon::Polygon(const Tensor &V) : ContSet(kClassId) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(V);
 
+    // 1. the vertices
     const std::vector<double> data = V.data();
 
     if (checks.on()) aux_check_late(data);
 
+    // 2. the backend
     like_ = aux_like(V);
+    // 3. the convex parts
     std::vector<std::vector<Piece>> split;
+    // 4. of every region
     for (const Piece &region : aux_regions(data)) split.push_back(priv_convex_split(region));
 
     if (checks.on()) aux_check_late(data, split);
 
+    // 5. the pieces
     for (const std::vector<Piece> &pieces : split)
         for (const Piece &piece : pieces) pieces_.push_back(priv_piece(piece, like_));
 }

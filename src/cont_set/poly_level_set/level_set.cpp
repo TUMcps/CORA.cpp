@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
@@ -35,10 +35,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 LevelSet PolyLevelSet::level_set() const {
-    // row i: sum_k A(i, k) prod_j x_j^R[k][j] - b_i
+    // 1. row i: sum_k A(i, k) prod_j x_j^R[k][j] - b_i
     const std::vector<double> a = A_.data(), b = b_.data();
+    // 2. numbers of rows and monomials
     const int64_t m = num_rows(), q = num_monomials();
+    // 3. the rows
     std::vector<Expr> rows;
+    // 4. one per row
     for (int64_t i = 0; i < m; ++i) {
         Expr f(-b[std::size_t(i)]);
         for (int64_t k = 0; k < q; ++k) {
@@ -50,6 +53,7 @@ LevelSet PolyLevelSet::level_set() const {
         }
         rows.push_back(f);
     }
+    // 5. the level set
     return {rows, p_, std::vector<CompOp>(std::size_t(m), CompOp::eq)};
 }
 

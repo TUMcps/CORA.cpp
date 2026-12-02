@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -36,8 +36,11 @@ double Polygon::volume() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the area
     double area = 0;
+    // 2. of the disjoint parts
     for (const Piece &part : priv_disjoint(priv_hosts(*this))) area += priv_area(part);
+    // 3. the volume
     return area;
 }
 

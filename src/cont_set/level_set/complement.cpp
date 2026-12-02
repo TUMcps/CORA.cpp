@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -52,7 +52,7 @@ LevelSet LevelSet::complement() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, ops_);
 
-    // the sign of f flips and the strictness swaps
+    // 1. the sign of f flips and the strictness swaps
     return {-eq_.front(), dim(), ops_.front() == CompOp::le ? CompOp::lt : CompOp::le};
 }
 
