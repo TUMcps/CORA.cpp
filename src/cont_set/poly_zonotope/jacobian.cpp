@@ -63,6 +63,15 @@ PolyZonotope aux_derivative(const PolyZonotope &S, int64_t k) {
             detail::Verbatim{}};
 }
 
+/// The derivatives by the factors with the identifiers chosen.
+std::vector<PolyZonotope> aux_derivatives(const PolyZonotope &S,
+                                          const std::vector<int64_t> &chosen) {
+    std::vector<PolyZonotope> out;
+    out.reserve(chosen.size());
+    for (const int64_t id : chosen) out.push_back(aux_derivative(S, priv_find_id(S.ids(), id)));
+    return out;
+}
+
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -88,12 +97,8 @@ PolyZonotope::jacobian(const std::optional<std::vector<int64_t>> &ids) const {
 
     // 1. the identifiers to differentiate by
     const std::vector<int64_t> chosen = ids ? *ids : id_;
-    // 2. the derivatives
-    std::vector<PolyZonotope> out;
-    // 3. one per identifier
-    for (const int64_t id : chosen) out.push_back(aux_derivative(*this, priv_find_id(id_, id)));
-    // 4. all of them
-    return out;
+    // 2. one derivative per identifier
+    return aux_derivatives(*this, chosen);
 }
 
 } // namespace cora

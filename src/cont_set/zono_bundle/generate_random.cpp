@@ -80,6 +80,15 @@ CORA_FROM_NUMBERS Zonotope aux_member(Rng &rng, int64_t n, const std::vector<dou
     return Z + (v - center) * s[0];
 }
 
+/// The k members: each a random zonotope through the point p.
+CORA_FROM_NUMBERS std::vector<Zonotope> aux_members(Rng &rng, int64_t n, int64_t k,
+                                                    const std::vector<double> &p) {
+    std::vector<Zonotope> members;
+    members.reserve(std::size_t(k));
+    for (int64_t i = 0; i < k; ++i) members.push_back(aux_member(rng, n, p));
+    return members;
+}
+
 } // namespace
 
 
@@ -97,11 +106,9 @@ CORA_FROM_NUMBERS ZonoBundle ZonoBundle::generate_random(Rng &rng, std::optional
     const int64_t k = aux_count(rng, nr_zonotopes);
     // 3. the point that all members contain
     const std::vector<double> p = aux_common_point(rng, n);
-    // 4. the members
-    std::vector<Zonotope> members;
-    // 5. each member is a random zonotope through the point
-    for (int64_t i = 0; i < k; ++i) members.push_back(aux_member(rng, n, p));
-    // 6. the bundle
+    // 4. each member is a random zonotope through the point
+    std::vector<Zonotope> members = aux_members(rng, n, k, p);
+    // 5. the bundle
     return ZonoBundle(std::move(members));
 }
 

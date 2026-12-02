@@ -67,6 +67,7 @@ Tensor aux_output(const Tensor &Zext, const std::vector<Tensor> &Ti,
 Tensor aux_outputs(const Tensor &Zext, const std::vector<std::vector<Tensor>> &T,
                    const std::vector<std::vector<int64_t>> &ind) {
     std::vector<int64_t> all;
+    all.reserve(std::size_t(Zext.shape()[1]));
     for (int64_t k = 0; k < Zext.shape()[1]; ++k) all.push_back(k);
     std::vector<Tensor> outputs;
     outputs.reserve(T.size());

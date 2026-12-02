@@ -50,6 +50,15 @@ Expr aux_row(const std::vector<double> &a, double b_i, int64_t i, int64_t q, int
     return f;
 }
 
+/// The rows of all m level-set expressions.
+std::vector<Expr> aux_rows(const std::vector<double> &a, const std::vector<double> &b, int64_t m,
+                           int64_t q, int64_t p, const Exponents &R) {
+    std::vector<Expr> rows;
+    rows.reserve(std::size_t(m));
+    for (int64_t i = 0; i < m; ++i) rows.push_back(aux_row(a, b[std::size_t(i)], i, q, p, R));
+    return rows;
+}
+
 } // namespace
 
 
@@ -60,11 +69,9 @@ LevelSet PolyLevelSet::level_set() const {
     const std::vector<double> a = A_.data(), b = b_.data();
     // 2. numbers of rows and monomials
     const int64_t m = num_rows(), q = num_monomials();
-    // 3. the rows
-    std::vector<Expr> rows;
-    // 4. one expression per row
-    for (int64_t i = 0; i < m; ++i) rows.push_back(aux_row(a, b[std::size_t(i)], i, q, p_, R_));
-    // 5. the level set
+    // 3. one expression per row
+    const std::vector<Expr> rows = aux_rows(a, b, m, q, p_, R_);
+    // 4. the level set
     return {rows, p_, std::vector<CompOp>(std::size_t(m), CompOp::eq)};
 }
 

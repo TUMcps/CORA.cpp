@@ -111,6 +111,7 @@ void aux_check_inputs(const Tensor &V) {
 std::vector<std::vector<Piece>> aux_convex_regions(const std::vector<double> &data) {
     const std::vector<Piece> regions = aux_regions(data);
     std::vector<std::vector<Piece>> split;
+    split.reserve(regions.size());
     for (const Piece &region : regions) split.push_back(priv_convex_split(region));
     for (std::size_t i = 0; i < split.size(); ++i)
         for (std::size_t j = 0; j < regions.size(); ++j)

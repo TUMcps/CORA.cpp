@@ -52,6 +52,14 @@ Outline aux_outline(const std::vector<double> &qs, const double *g, std::size_t 
     return outline;
 }
 
+/// The outlines of all members, centers qs and generators Gs (2 x 2 each).
+std::vector<Outline> aux_outlines(const std::vector<double> &qs, const std::vector<double> &Gs) {
+    std::vector<Outline> out;
+    out.reserve(qs.size() / 2);
+    for (std::size_t b = 0; b < qs.size() / 2; ++b) out.push_back(aux_outline(qs, &Gs[4 * b], b));
+    return out;
+}
+
 } // namespace
 
 
@@ -64,12 +72,8 @@ std::vector<Outline> Ellipsoid::vertices_impl() const {
     const Tensor G = priv_generator_columns(Q_).matmul(Q_.svd()[0].matrix_transpose());
     // 3. centers and generators
     const std::vector<double> qs = q_.data(), Gs = G.data();
-    // 4. the outlines
-    std::vector<Outline> out;
-    // 5. one outline per member
-    for (std::size_t b = 0; b < qs.size() / 2; ++b) out.push_back(aux_outline(qs, &Gs[4 * b], b));
-    // 6. the outlines
-    return out;
+    // 4. one outline per member
+    return aux_outlines(qs, Gs);
 }
 
 } // namespace cora

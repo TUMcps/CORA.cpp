@@ -50,6 +50,17 @@ std::vector<Point3> aux_solid(const std::vector<double> &qs, const double *g, st
     return points;
 }
 
+/// The solids of all members, centers qs and generators Gs (3 x 3 each).
+std::vector<std::vector<Point3>> aux_solids(const std::vector<double> &qs,
+                                            const std::vector<double> &Gs,
+                                            const std::vector<Point3> &sphere) {
+    std::vector<std::vector<Point3>> out;
+    out.reserve(qs.size() / 3);
+    for (std::size_t b = 0; b < qs.size() / 3; ++b)
+        out.push_back(aux_solid(qs, &Gs[9 * b], b, sphere));
+    return out;
+}
+
 } // namespace
 
 
@@ -64,13 +75,8 @@ std::vector<std::vector<Point3>> Ellipsoid::vertices_3d_impl() const {
     const std::vector<double> qs = q_.data(), Gs = G.data();
     // 4. the sphere
     const std::vector<Point3> sphere = unit_sphere_points(200);
-    // 5. the solids
-    std::vector<std::vector<Point3>> out;
-    // 6. one solid per member
-    for (std::size_t b = 0; b < qs.size() / 3; ++b)
-        out.push_back(aux_solid(qs, &Gs[9 * b], b, sphere));
-    // 7. the solids
-    return out;
+    // 5. one solid per member
+    return aux_solids(qs, Gs, sphere);
 }
 
 } // namespace cora

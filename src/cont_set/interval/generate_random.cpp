@@ -50,7 +50,7 @@ std::vector<double> aux_uniform(Rng &rng, int64_t count, double low, double high
 std::optional<int64_t> aux_given_dimension(const std::optional<int64_t> &dimension,
                                            const std::optional<Tensor> &center,
                                            const std::optional<Tensor> &max_radius) {
-    if (dimension) return *dimension;
+    if (dimension) return dimension;
     if (center) return center->size(-1);
     if (max_radius && max_radius->numel() > 1) return max_radius->size(-1);
     return std::nullopt;

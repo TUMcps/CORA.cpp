@@ -59,7 +59,7 @@ int64_t aux_random_size(Rng &rng) {
 std::optional<std::array<int64_t, 2>>
 aux_given_size(const std::optional<std::array<int64_t, 2>> &dimension,
                const std::optional<Tensor> &center, const std::optional<Tensor> &max_radius) {
-    if (dimension) return *dimension;
+    if (dimension) return dimension;
     if (center) return std::array<int64_t, 2>{center->size(-2), center->size(-1)};
     if (max_radius) return std::array<int64_t, 2>{max_radius->size(-2), max_radius->size(-1)};
     return std::nullopt;

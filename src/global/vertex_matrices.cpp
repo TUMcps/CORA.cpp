@@ -67,6 +67,17 @@ Tensor aux_member_matrices(const Tensor &flat, const std::vector<double> &values
     return rows_kept.reshape({int64_t(keep.size()), cols, rows}).matrix_transpose();
 }
 
+/// The vertex matrices of every member.
+std::vector<Tensor> aux_matrices(const Tensor &flat, const std::vector<double> &values,
+                                 int64_t members, int64_t K, int64_t n, int64_t rows,
+                                 int64_t cols) {
+    std::vector<Tensor> out;
+    out.reserve(std::size_t(members));
+    for (int64_t b = 0; b < members; ++b)
+        out.push_back(aux_member_matrices(flat, values, b, K, n, rows, cols));
+    return out;
+}
+
 } // namespace
 
 
@@ -81,13 +92,8 @@ std::vector<Tensor> vertex_matrices(const Tensor &corners, int64_t rows, int64_t
     const Tensor flat = corners.reshape({members, K, n});
     // 4. the same on the host
     const std::vector<double> values = flat.data();
-    // 5. the vertex matrices of each member
-    std::vector<Tensor> out;
-    // 6. each member without repeated corners
-    for (int64_t b = 0; b < members; ++b)
-        out.push_back(aux_member_matrices(flat, values, b, K, n, rows, cols));
-    // 7. result
-    return out;
+    // 5. the vertex matrices of each member, without repeated corners
+    return aux_matrices(flat, values, members, K, n, rows, cols);
 }
 
 } // namespace cora
