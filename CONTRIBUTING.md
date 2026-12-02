@@ -106,7 +106,8 @@ As in CORA's `@class` folders, a file of a class (every folder of `src/`, `src/g
   `InputChecks` guard (the files of a class named by a CORA operation keep it). It still needs a
   test: `TESTS_OWED` in `tests/global/test_coding_conventions.py` lists the files that have none today
   (issue #385); the list may only shrink, and a new file without a test fails the check.
-- A main function (the operation under `MAIN` in `src/`, outside `private/` and the bindings) has at
+- A main function (the operation under `MAIN` in `src/`, outside `private/`, the bindings, the oracle's
+  translation `src/global/oracle` and the tensor backends `src/global/backend`) has at
   most 10 statements, counted as `layout.small_statements` does (semicolons, a `for` header once, a loop
   or branch one more; the input-check block does not count). Its steps stand in named `aux_<what>`
   helpers of the `AUXILIARY` section (`priv_<what>` when files share one), each helper a real step

@@ -860,10 +860,12 @@ def small_statements(code):
 
 
 def is_steps_file(path):
-    """Whether the main functions of the file have the statement limit: a file of src/ outside private/,
-    the bindings, the basic.cpp and operators.cpp files (which have a stricter limit of their own)."""
+    """Whether the main functions of the file have the statement limit and the numbered steps: a file of
+    src/ outside private/, the bindings, the oracle's translation and the tensor backends, and not
+    basic.cpp or operators.cpp (which have a stricter limit of their own)."""
     return (path.startswith("src/") and path.endswith(".cpp") and "/private/" not in path
-            and "/python/" not in path and not is_per_function_file(path))
+            and "/python/" not in path and not path.startswith(("src/global/oracle/", "src/global/backend/"))
+            and not is_per_function_file(path))
 
 
 def main_functions(lines):
