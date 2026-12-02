@@ -9,10 +9,15 @@
 // templates per output. The outputs of the trajectories are used, their states if there are none.
 //
 // Syntax:
-//           sys = NonlinearARX::identify(T, alg::Dmd{}, 2, {.kind = "quad"});
+//           sys = NonlinearARX::identify(T);
+//           sys = NonlinearARX::identify(trajectories, alg::Dmd{});
+//           sys = NonlinearARX::identify(trajectories, alg::Dmd{}, 2);
+//           sys = NonlinearARX::identify(trajectories, alg::Dmd{}, 2, {.kind = "quad"});
+//           sys = NonlinearARX::identify(trajectories, alg::Dmd{}, 2, {.kind = "quad"}, time_step);
 //
 // Inputs:
 //           trajectories - inputs u and outputs y (or states x), alg, order - p, basis, time_step
+//           time_step - a number; optional
 //
 // Outputs:
 //           sys - the model of order p

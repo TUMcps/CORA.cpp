@@ -1,7 +1,8 @@
 // isequal - whether specifications are equal, as CORA's isequal
 //
 // Syntax:
-//           res = spec1.isequal(spec2, tol);   res = isequal(specs1, specs2, tol);
+//           res = spec1.isequal(spec2, tol);
+//           res = isequal(specs1, specs2, tol);
 //
 // Inputs:
 //           tol - tolerance of the times and the sets

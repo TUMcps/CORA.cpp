@@ -6,7 +6,8 @@
 // not a batch.
 //
 // Syntax:
-//           std::vector<Outline> V = cz.vertices();   auto V3 = cz.vertices_3d();
+//           std::vector<Outline> V = cz.vertices();
+//           auto V3 = cz.vertices_3d();
 //
 // Inputs:
 //           -

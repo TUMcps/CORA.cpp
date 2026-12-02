@@ -1,12 +1,20 @@
 // contains - whether the empty set contains a set, as CORA's emptySet.contains_
 //
 // Syntax:
-//           bool b = E.contains(S);   bool b = E.contains(S, tol);   bool b = E.contains(p);
+//           bool b = E.contains(S);
+//           bool b = E.contains(S, tol);
+//           bool b = E.contains(S, method);
+//           bool b = E.contains(S, method, tol);
+//           bool b = E.contains(p);
+//           bool b = E.contains(p, tol);
+//           bool b = E.contains(p, method);
+//           bool b = E.contains(p, method, tol);
 //
 // Inputs:
 //           S - a set of the dimension of E
 //           p - points (..., n), one per row
 //           tol - nonnegative; CORA passes it on to the emptiness test; default: the repository one
+//           method - a string
 //
 // Outputs:
 //           b - true if S is empty, and for points if there are none (no columns)

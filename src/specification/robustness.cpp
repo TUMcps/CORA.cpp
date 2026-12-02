@@ -9,12 +9,16 @@
 // Error::not_supported. Values of a trajectory count only inside the window of the specification.
 //
 // Syntax:
-//           values = robustness(spec, points);   val = robustness(spec, points, times);
+//           values = robustness(spec, points);
+//           val = robustness(spec, points, times);
+//           values = robustness(specs, points);
+//           val = robustness(specs, points, times);
 //
 // Inputs:
 //           spec - a specification (or a list: the least value)
 //           points - (N, n), one point per row
 //           times - one time per point
+//           specs - a list of Specification
 //
 // Outputs:
 //           values - one value per point

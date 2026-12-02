@@ -7,7 +7,9 @@
 // Error::not_supported.
 //
 // Syntax:
-//           Ellipsoid R = E.intersect(p);   Ellipsoid R = E.intersect(S, method);
+//           Ellipsoid R = E.intersect(p);
+//           Ellipsoid R = E.intersect(S);
+//           Ellipsoid R = E.intersect(S, method);
 //
 // Inputs:
 //           p - a point (n)

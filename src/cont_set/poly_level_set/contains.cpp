@@ -1,6 +1,7 @@
 // contains - the contains of PolyLevelSet
 //
 // Syntax:
+//           res = P.contains(x);
 //           res = P.contains(x, tol);
 //
 // Inputs:

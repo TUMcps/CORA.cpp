@@ -1,6 +1,8 @@
 // sort - the sort of Tensor
 //
 // Syntax:
+//           res = T.sort();
+//           res = T.sort(axis);
 //           res = T.sort(axis, descending);
 //
 // Inputs:

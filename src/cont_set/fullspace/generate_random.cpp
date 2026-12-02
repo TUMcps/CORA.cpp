@@ -1,7 +1,8 @@
 // generate_random - a random whole space, as CORA's fullspace.generateRandom
 //
 // Syntax:
-//           F = Fullspace::generate_random(rng);   F = Fullspace::generate_random(rng, 3);
+//           F = Fullspace::generate_random(rng);
+//           F = Fullspace::generate_random(rng, 3);
 //
 // Inputs:
 //           rng - random numbers (its seed makes the result repeatable)

@@ -1,6 +1,8 @@
 // topk - the topk of Tensor
 //
 // Syntax:
+//           res = T.topk(k);
+//           res = T.topk(k, axis);
 //           res = T.topk(k, axis, largest);
 //
 // Inputs:

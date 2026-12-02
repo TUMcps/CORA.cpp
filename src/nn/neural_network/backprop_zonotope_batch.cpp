@@ -13,16 +13,22 @@
 // the gradient of its loss there (docs/cora-differences.md).
 //
 // Syntax:
-//           backprop_zonotope_batch() - the member of NeuralNetwork, e.g.
-//           ZonotopeBatch g = nn.backprop_zonotope_batch(c, G, grad_c, grad_gen);
+//           g = nn.backprop_zonotope_batch(c, G, grad_c, grad_gen);
+//           g = nn.backprop_zonotope_batch(c, G, grad_c, grad_gen, grad_dr);
+//           g = nn.backprop_zonotope_batch(c, G, grad_c, grad_gen, grad_dr, options);
+//           g = nn.backprop_zonotope_batch(c, G, grad_c, grad_gen, grad_dr, options, exact);
+//           g = nn.backprop_zonotope_batch(c, G, grad_c, grad_gen, grad_dr, options, exact,
+//             weights);
 //
 // Inputs:
+//           nn - the network
 //           c, G - the input sets (B, n), (B, q, n)
 //           grad_c - the gradient at the output's centers (B, m)
 //           grad_gen - the gradient at the output's generators (B, q + errors, m)
 //           grad_dr - the gradient at the interval center's radius (B, m), if any
 //           options - ZonotopeBatchOptions of the forward pass
 //           exact - through the lines' bounds too
+//           weights - a WeightGradients
 //
 // Outputs:
 //           g - the gradients at the input: c (B, n) and G (B, q, n)

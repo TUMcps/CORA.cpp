@@ -8,11 +8,14 @@
 // fmincon starts at zero (docs/cora-differences.md).
 //
 // Syntax:
-//           sys = LinearARX::identify(T, alg::Dmd{}, 2);
+//           sys = LinearARX::identify(trajectories, alg::Dmd{});
+//           sys = LinearARX::identify(trajectories, alg::Dmd{}, 2);
+//           sys = LinearARX::identify(trajectories, alg::Dmd{}, 2, time_step);
 //
 // Inputs:
 //           trajectories - inputs u and outputs y (or states x), alg - the algorithm
 //           order - p, time_step - default: the mean step of the data
+//           time_step - a number; optional
 //
 // Outputs:
 //           sys - the model of order p

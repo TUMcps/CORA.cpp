@@ -1,7 +1,8 @@
 // rand_point - random points of a zonotope, as CORA's zonotope.randPoint
 //
 // Syntax:
-//           P = Z.rand_point(N, rng);   P = Z.rand_point(N, rng, "extreme");
+//           P = Z.rand_point(N, rng);
+//           P = Z.rand_point(N, rng, "extreme");
 //
 // Inputs:
 //           N - number of points

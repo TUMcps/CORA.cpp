@@ -7,7 +7,15 @@
 // a batch.
 //
 // Syntax:
-//           mask = Z.contains(p);   res = Z.contains(S, "approx", tol);
+//           mask = Z.contains(p);
+//           mask = Z.contains(p, method);
+//           mask = Z.contains(p, method, tol);
+//           res = Z.contains(S);
+//           res = Z.contains(S, "approx");
+//           res = Z.contains(S, "approx", tol);
+//           res = Z.contains(I);
+//           res = Z.contains(I, method);
+//           res = Z.contains(I, method, tol);
 //
 // Inputs:
 //           p, S, I - points (..., n), one per row, a zonotope or a box of the dimension of Z

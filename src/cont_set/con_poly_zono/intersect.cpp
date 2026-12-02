@@ -6,7 +6,8 @@
 // pin the two points together (CORALean's intersectionDep; -G2 as 0 - G2, so a zero stays +0).
 //
 // Syntax:
-//           S = cPZ.intersect(cPZ2);   T = cPZ.dependent();
+//           S = cPZ.intersect(cPZ2);
+//           T = cPZ.dependent();
 //
 // Inputs:
 //           cPZ2 - a constrained polynomial zonotope of the same dimension

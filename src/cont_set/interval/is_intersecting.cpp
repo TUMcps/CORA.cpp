@@ -5,13 +5,20 @@
 // columns)).
 //
 // Syntax:
-//           bool b = I.is_intersecting(I2);   bool b = I.is_intersecting(I2, tol);
+//           bool b = I.is_intersecting(I2);
+//           bool b = I.is_intersecting(I2, tol);
+//           bool b = I.is_intersecting(I2, method);
+//           bool b = I.is_intersecting(I2, method, tol);
+//           bool b = I.is_intersecting(p);
 //           bool b = I.is_intersecting(p, tol);
+//           bool b = I.is_intersecting(p, method);
+//           bool b = I.is_intersecting(p, method, tol);
 //
 // Inputs:
 //           I2 - interval of the dimension of I
 //           p - a point (..., n)
 //           tol - how far apart the bounds may be (as within_tol); default: the repository one
+//           method - a string
 //
 // Outputs:
 //           b - true if in every coordinate the bounds overlap up to tol

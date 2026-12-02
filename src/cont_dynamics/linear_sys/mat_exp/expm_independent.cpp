@@ -6,10 +6,12 @@
 // Syntax:
 //           mat_exp::ExpmResult R = mat_exp::expm_independent(A, max_order);
 //           R = mat_exp::expm_independent(A, max_order, initial_order, initial_power);
+//           mat_exp::ExpmResult R = mat_exp::expm_independent(A_zonotope, max_order);
 //
 // Inputs:
 //           max_order - the order of the series
 //           initial_order, initial_power - continue from [A]^initial_order, as given
+//           A_zonotope - a zonotope
 //
 // Outputs:
 //           R - enclosure: the sum of [A]^i / i! from the initial order to max_order, plus a box

@@ -3,7 +3,8 @@
 // The constraints stay (the factors are the same).
 //
 // Syntax:
-//           cZres = cz.linear_map(M);   cZres = M * cz;
+//           cZres = cz.linear_map(M);
+//           cZres = M * cz;
 //
 // Inputs:
 //           M - a matrix (..., m, n) with the dimension n of cz as its columns

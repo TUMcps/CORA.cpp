@@ -1,6 +1,7 @@
 // triu - the triu of Tensor
 //
 // Syntax:
+//           res = T.triu();
 //           res = T.triu(k);
 //
 // Inputs:

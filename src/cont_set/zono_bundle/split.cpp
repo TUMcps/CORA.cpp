@@ -5,7 +5,8 @@
 // with "bundle") are not ported. Not a batch.
 //
 // Syntax:
-//           auto [left, right] = bundle.split(N);   auto pieces = bundle.split();
+//           auto [left, right] = bundle.split(N);
+//           auto pieces = bundle.split();
 //
 // Inputs:
 //           N - the coordinate (0-based)

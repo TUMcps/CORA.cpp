@@ -15,7 +15,9 @@
 //
 // Syntax:
 //           Layer L = NeuralNetwork::Layer::conv2d(kernel, bias, {C, H, W}, spec);
-//           Tensor y = L.rows(x) + L.b;   Tensor g = L.rows_t(y);   Tensor r = L.abs_rows(dr);
+//           Tensor y = L.rows(x) + L.b;
+//           Tensor g = L.rows_t(y);
+//           Tensor r = L.abs_rows(dr);
 //
 // Inputs:
 //           kernel - (out, in / groups, kh, kw)

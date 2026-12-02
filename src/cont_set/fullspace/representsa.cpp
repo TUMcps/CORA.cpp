@@ -6,7 +6,8 @@
 // returned: use the conversions.
 //
 // Syntax:
-//           bool res = F.representsa(type);   bool res = F.representsa(type, tol);
+//           bool res = F.representsa(type);
+//           bool res = F.representsa(type, tol);
 //
 // Inputs:
 //           type - CORA's name of a set type ("origin", "point", "emptySet", "capsule", ...)

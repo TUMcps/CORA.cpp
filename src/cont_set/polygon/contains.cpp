@@ -6,6 +6,7 @@
 //
 // Syntax:
 //           bool b = pgon.contains(p);
+//           bool b = pgon.contains(p, tol);
 //
 // Inputs:
 //           p - points (..., 2)

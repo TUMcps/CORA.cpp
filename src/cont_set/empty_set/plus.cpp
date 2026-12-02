@@ -1,7 +1,8 @@
 // plus - the Minkowski sum of the empty set with a set, as CORA's emptySet.plus
 //
 // Syntax:
-//           EmptySet R = E.plus(S);   EmptySet R = E.plus(v);
+//           EmptySet R = E.plus(S);
+//           EmptySet R = E.plus(v);
 //
 // Inputs:
 //           S - a set of the dimension of E

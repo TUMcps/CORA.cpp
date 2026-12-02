@@ -9,6 +9,12 @@
 //
 // Syntax:
 //           std::vector<GuardIntersection> G = priv_guard_intersect(loc, hits, R, U, method);
+//           std::vector<GuardIntersection> G = priv_guard_intersect(loc, hits, R, U, method,
+//             check_flow);
+//           std::vector<GuardIntersection> G = priv_guard_intersect(loc, hits, R, U, method,
+//             check_flow, dense);
+//           std::vector<GuardIntersection> G = priv_guard_intersect(loc, hits, R, U, method,
+//             check_flow, dense, certified);
 //           std::vector<GuardGroup> groups = priv_guard_groups(hits);
 //
 // Inputs:
@@ -17,6 +23,9 @@
 //           R - the reachable sets of the location
 //           U - the input set in the state space (B U + c)
 //           method - alg::ZonoGirard, alg::NondetGuard or alg::ConZonotopeGuard
+//           check_flow - a flag
+//           dense - a flag
+//           certified - a flag
 //
 // Outputs:
 //           G - per crossing the transition, the first and the last set index, and the set

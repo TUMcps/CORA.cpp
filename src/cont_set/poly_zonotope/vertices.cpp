@@ -4,7 +4,8 @@
 // plot over-approximate through zonotope().
 //
 // Syntax:
-//           V = pZ.vertices();   V = pZ.vertices_3d();
+//           V = pZ.vertices();
+//           V = pZ.vertices_3d();
 //
 // Inputs:
 //           -

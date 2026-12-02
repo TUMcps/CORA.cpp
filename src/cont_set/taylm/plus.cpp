@@ -4,7 +4,9 @@
 // have the same variables. uminus negates both parts (the remainder swaps its bounds).
 //
 // Syntax:
-//           T = A.plus(B);  T = A.minus(s);  T = A.uminus();
+//           T = A.plus(B);
+//           T = A.minus(s);
+//           T = A.uminus();
 //
 // Inputs:
 //           B - a model of the variables of A, or a number s

@@ -2,6 +2,7 @@
 //
 // Syntax:
 //           I = StlInterval::empty();
+//           I = StlInterval::empty(n);
 //
 // Inputs:
 //           n - the dimension, 1

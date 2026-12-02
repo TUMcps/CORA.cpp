@@ -8,11 +8,15 @@
 // (docs/cora-differences.md).
 //
 // Syntax:
+//           res = ls.is_intersecting(S);
 //           res = ls.is_intersecting(S, tol);
+//           res = ls.is_intersecting(S, method);
+//           res = ls.is_intersecting(S, method, tol);
 //
 // Inputs:
 //           S - a set of the dimension of ls
 //           tol - the tolerance
+//           method - a string
 //
 // Outputs:
 //           res - false if the set and the level set are disjoint

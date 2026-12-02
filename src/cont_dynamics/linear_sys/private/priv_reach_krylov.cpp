@@ -14,6 +14,7 @@
 //
 // Syntax:
 //           ReachSet R = priv_reach_krylov(sys, R0, U, alg, t_final);
+//           ReachSet R = priv_reach_krylov(sys, R0, U, alg, t_final, on_time_interval);
 //
 // Inputs:
 //           sys - the system
@@ -21,6 +22,7 @@
 //           U - the input set (in the input space of B) or none
 //           alg - the options
 //           t_final - the final time
+//           on_time_interval - a callback
 //
 // Outputs:
 //           R - the output sets of each step

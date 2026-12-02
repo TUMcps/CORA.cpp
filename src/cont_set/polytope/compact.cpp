@@ -10,7 +10,9 @@
 // batch.
 //
 // Syntax:
-//           Pres = P.compact();   Pres = P.compact("all", tol);   Pres = P.compact("V");
+//           Pres = P.compact();
+//           Pres = P.compact("all", tol);
+//           Pres = P.compact("V");
 //
 // Inputs:
 //           method - "all" (default), "A", "Ae", "aligned", "zeros", "AtoAe" or "V"

@@ -7,7 +7,7 @@
 // outputs read the last block: C_k, D_kj, E_kj; for k < p, C_k selects y(k).
 //
 // Syntax:
-//           G = sys.compute_go(K, y0, u);
+//           G = sys.compute_go(steps, y0, u);
 //
 // Inputs:
 //           steps - K, y0 - the first p outputs (p, q), u - the inputs (K, m)

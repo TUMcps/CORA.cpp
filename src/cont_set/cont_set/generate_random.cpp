@@ -4,6 +4,7 @@
 //
 // Syntax:
 //           Set S = ContSet::generate_random(rng);
+//           Set S = ContSet::generate_random(rng, 3);
 //           Set S = ContSet::generate_random(rng, 3, {"interval"});
 //
 // Inputs:

@@ -4,7 +4,8 @@
 // input space), started at a random point of the ball; the attack records no gradient.
 //
 // Syntax:
-//           auto loss = priv_madry_loss(MadryOptions{});   LossValue v = (*loss)(net, x, t);
+//           auto loss = priv_madry_loss(MadryOptions{});
+//           LossValue v = (*loss)(net, x, t);
 //
 // See also: cora/nn/train/loss.h, priv_loss_common.h
 //

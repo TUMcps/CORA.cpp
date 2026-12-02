@@ -8,7 +8,8 @@
 // fewer than two flat coordinates).
 //
 // Syntax:
-//           bool res = I.representsa(type);   bool res = I.representsa(type, tol);
+//           bool res = I.representsa(type);
+//           bool res = I.representsa(type, tol);
 //
 // Inputs:
 //           type - CORA's name of a set type ("origin", "point", "emptySet", "zonotope", ...)

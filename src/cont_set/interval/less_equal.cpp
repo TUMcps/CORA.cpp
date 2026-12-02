@@ -3,7 +3,8 @@
 // For a batch, true if all members do.
 //
 // Syntax:
-//           bool b = I.less_equal(I2);   bool b = I <= I2;
+//           bool b = I.less_equal(I2);
+//           bool b = I <= I2;
 //
 // Inputs:
 //           I2 - interval of the dimension of I

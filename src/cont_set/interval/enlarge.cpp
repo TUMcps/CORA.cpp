@@ -5,7 +5,8 @@
 // is refused (Error::not_supported).
 //
 // Syntax:
-//           Interval R = I.enlarge(factor);   Interval R = I.enlarge(f);
+//           Interval R = I.enlarge(factor);
+//           Interval R = I.enlarge(f);
 //
 // Inputs:
 //           factor - a number, or a column (..., n, 1) of one factor per dimension; nonnegative

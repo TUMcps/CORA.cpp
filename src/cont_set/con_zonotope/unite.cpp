@@ -8,11 +8,29 @@
 // Not a batch.
 //
 // Syntax:
-//           cZu = cz.unite(S);   cZu = cz.unite({S2, S3}, "linprog");   cZu = cz.unite(p);
+//           cZu = cz.unite({S2, S3});
+//           cZu = cz.unite({S2, S3}, "linprog");
+//           cZu = cz.unite({S2, S3}, "linprog", order);
+//           cZu = cz.unite(S);
+//           cZu = cz.unite(S, method);
+//           cZu = cz.unite(S, method, order);
+//           cZu = cz.unite(Z);
+//           cZu = cz.unite(Z, method);
+//           cZu = cz.unite(Z, method, order);
+//           cZu = cz.unite(I);
+//           cZu = cz.unite(I, method);
+//           cZu = cz.unite(I, method, order);
+//           cZu = cz.unite(p);
+//           cZu = cz.unite(p, method);
+//           cZu = cz.unite(p, method, order);
 //
 // Inputs:
 //           S - a constrained zonotope, a zonotope, a box, a point (n), or a list of them
 //           method - "linprog" (default)
+//           order - an integer; optional
+//           Z - a zonotope
+//           I - a box (an interval)
+//           p - a tensor
 //
 // Outputs:
 //           cZu - a set without constraints that contains the union

@@ -3,7 +3,8 @@
 // Error::out_of_domain if a quotient is NaN (0/0 or Inf/Inf).
 //
 // Syntax:
-//           Interval R = I.divide(d);   Interval R = I / d;
+//           Interval R = I.divide(d);
+//           Interval R = I / d;
 //
 // Inputs:
 //           d - the denominator, a number

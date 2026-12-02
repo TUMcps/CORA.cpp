@@ -4,12 +4,16 @@
 // the rows N become the trajectories, in row-major order, each with the one realization.
 //
 // Syntax:
+//           T = Trajectory::from_points(x);
+//           T = Trajectory::from_points(x, t);
+//           T = Trajectory::from_points(x, t, time_step);
 //           T = Trajectory::from_points(x, t, time_step, y);
 //
 // Inputs:
 //           x - the points per time point (K of them, equal shapes)
 //           t - the time points (or empty), time_step - the sampling time if t is empty
 //           y - the outputs likewise (or empty)
+//           time_step - a number; optional
 //
 // Outputs:
 //           T - the trajectories: x (M, 1, K, n) and y (M, 1, K, p)

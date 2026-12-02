@@ -7,7 +7,8 @@
 // vertices. Not a batch, except for "avg" of the vertices of a single set.
 //
 // Syntax:
-//           Tensor c = P.center();   Tensor c = P.center("avg");
+//           Tensor c = P.center();
+//           Tensor c = P.center("avg");
 //
 // Inputs:
 //           P - polytope;  method - "chebyshev" (default) or "avg"

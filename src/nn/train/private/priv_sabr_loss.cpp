@@ -5,7 +5,8 @@
 // the box stays within a radius of the ball. Only the robust loss is minimized.
 //
 // Syntax:
-//           auto loss = priv_sabr_loss(SabrOptions{});   LossValue v = (*loss)(net, x, t);
+//           auto loss = priv_sabr_loss(SabrOptions{});
+//           LossValue v = (*loss)(net, x, t);
 //
 // See also: cora/nn/train/loss.h, priv_loss_common.h
 //

@@ -4,7 +4,8 @@
 // mink_diff. The offsets become b - A v and be - Ae v, the vertices V - v.
 //
 // Syntax:
-//           Pres = P.minus(v);   Pres = P - v;
+//           Pres = P.minus(v);
+//           Pres = P - v;
 //
 // Inputs:
 //           v - a vector (..., n)

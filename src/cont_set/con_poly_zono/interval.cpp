@@ -5,7 +5,8 @@
 // by linear programs, which is tighter. support_function is the zonotope's, an upper bound.
 //
 // Syntax:
-//           I = cPZ.interval();   s = cPZ.support_function(d);
+//           I = cPZ.interval();
+//           s = cPZ.support_function(d);
 //
 // Inputs:
 //           d - directions (..., n)

@@ -8,7 +8,8 @@
 // to its `ConZonotope.intervalTight`; it is never tighter than CORA's exact ranges.
 //
 // Syntax:
-//           Interval I = cz.interval_tight(passes);   Interval I = cut.interval_tight(passes);
+//           Interval I = cz.interval_tight(passes);
+//           Interval I = cut.interval_tight(passes);
 //
 // Inputs:
 //           passes - the number of contraction passes (0: the box of the zonotope)

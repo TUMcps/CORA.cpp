@@ -5,7 +5,9 @@
 // equalities I x = p. A batch needs the halfspaces (or the vertices of both) of one shape.
 //
 // Syntax:
-//           Pres = P.cart_prod(P2);   Pres = P.cart_prod(I);   Pres = P.cart_prod(p);
+//           Pres = P.cart_prod(P2);
+//           Pres = P.cart_prod(I);
+//           Pres = P.cart_prod(p);
 //           Pres = Polytope::cart_prod(p, P);
 //
 // Inputs:

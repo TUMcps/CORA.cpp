@@ -5,7 +5,10 @@
 // the empty set is EmptySet::linear_map(A).
 //
 // Syntax:
-//           Interval C = A.matmul(B);   C = A.matmul(M);   C = A * B;   C = A * M;
+//           Interval C = A.matmul(B);
+//           C = A.matmul(M);
+//           C = A * B;
+//           C = A * M;
 //
 // Inputs:
 //           B - interval matrix, its rows the columns of A

@@ -9,7 +9,8 @@
 // recursion are those of LinearSysDT::conform.
 //
 // Syntax:
-//           r = sys.conform(suite, problem);   r = sys.conform(suite, problem, alg);
+//           r = sys.conform(suite, problem);
+//           r = sys.conform(suite, problem, alg);
 //
 // Inputs:
 //           suite - the test cases (u, outputs y; the first p outputs give the window)

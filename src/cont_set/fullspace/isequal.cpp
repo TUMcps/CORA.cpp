@@ -4,7 +4,8 @@
 // (CORA says it is).
 //
 // Syntax:
-//           bool b = F.isequal(S);   bool b = F.isequal(S, tol);
+//           bool b = F.isequal(S);
+//           bool b = F.isequal(S, tol);
 //
 // Inputs:
 //           S - a set (a point p: the interval [p, p])

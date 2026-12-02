@@ -8,12 +8,28 @@
 // CORA's second and third outputs (the certificate and the scaling) are not returned.
 //
 // Syntax:
-//           mask = C.contains(p);   res = C.contains(S, tol);
+//           mask = C.contains(p);
+//           mask = C.contains(p, tol);
+//           mask = C.contains(p, method);
+//           mask = C.contains(p, method, tol);
+//           res = C.contains(S);
+//           res = C.contains(S, tol);
+//           res = C.contains(S, method);
+//           res = C.contains(S, method, tol);
+//           res = C.contains(Z);
+//           res = C.contains(Z, tol);
+//           res = C.contains(Z, method);
+//           res = C.contains(Z, method, tol);
+//           res = C.contains(I);
+//           res = C.contains(I, tol);
+//           res = C.contains(I, method);
+//           res = C.contains(I, method, tol);
 //
 // Inputs:
 //           p - points (..., N, n), or one point (n)
 //           S, Z, I - a capsule, a zonotope or a box of the dimension of C
 //           tol - how far a point may lie outside; default: the repository tolerance
+//           method - a string
 //
 // Outputs:
 //           mask - per point, whether it is within r of the axis

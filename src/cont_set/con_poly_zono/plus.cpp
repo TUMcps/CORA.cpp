@@ -5,7 +5,9 @@
 // 1..p as CORA sets them. A zonotope or a point joins the independent part (CORA's plus).
 //
 // Syntax:
-//           S = cPZ.plus(S2);   S = cPZ + Z;   S = cPZ + v;
+//           S = cPZ.plus(S2);
+//           S = cPZ + Z;
+//           S = cPZ + v;
 //
 // Inputs:
 //           S2 - a set of the same dimension, or a point v (n)

@@ -5,7 +5,8 @@
 // A class with its own product (a box) overrides it.
 //
 // Syntax:
-//           R = S.times(factor);   R = S.times(2.0);
+//           R = S.times(factor);
+//           R = S.times(2.0);
 //
 // Inputs:
 //           S - a set of dimension n

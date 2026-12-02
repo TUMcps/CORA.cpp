@@ -2,10 +2,13 @@
 //
 // Syntax:
 //           res = T.take(idx, axis);
+//           res = T.take(idx_int64_t, axis);
+//           res = T.take(idx_initializer_list<int64_t>, axis);
 //
 // Inputs:
 //           idx - a Tensor
 //           axis - a int
+//           idx_int64_t - a list of int64_t
 //
 // Outputs:
 //           res - a Tensor

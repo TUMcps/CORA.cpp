@@ -2,9 +2,12 @@
 //
 // Syntax:
 //           Set R = S.compact();
+//           Set R = S.compact(method);
+//           Set R = S.compact(method, tol);
 //
 // Inputs:
-//           -
+//           method - a string; optional
+//           tol - a tolerance; optional
 //
 // Outputs:
 //           R - the set itself; method and tol are ignored, as CORA returns before reading them

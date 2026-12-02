@@ -2,9 +2,13 @@
 //
 // Syntax:
 //           Zres = Z.plus(Z2);
+//           Zres = Z.plus(I);
+//           Zres = Z.plus(v);
 //
 // Inputs:
 //           Z2 - zonotope of the same dimension
+//           I - a box (an interval)
+//           v - a tensor
 //
 // Outputs:
 //           Zres - Z + Z2: center c + c2, the generators of both

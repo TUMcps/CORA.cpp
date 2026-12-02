@@ -9,7 +9,8 @@
 // a line or polynomial (product, group sort; floor and the like above order 1) is not supported.
 //
 // Syntax:
-//           std::vector<Taylm> y = nn.evaluate_taylm(x);   nn.evaluate_taylm(x, options);
+//           std::vector<Taylm> y = nn.evaluate_taylm(x);
+//           nn.evaluate_taylm(x, options);
 //
 // Inputs:
 //           x - one model per input of the network, all over the same variables

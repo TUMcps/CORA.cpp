@@ -6,7 +6,9 @@
 // of the states, the outputs come at every time point.
 //
 // Syntax:
-//           Y = sys.output_set(R, problem, k);   Y = sys.output_set(reach_set, problem);
+//           Y = sys.output_set(reach_set, problem);
+//           Y = sys.output_set(R, problem);
+//           Y = sys.output_set(R, problem, k);
 //
 // Inputs:
 //           R - the states (n), or the reachable sets of the states

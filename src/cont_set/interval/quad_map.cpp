@@ -3,7 +3,8 @@
 // x1 is in I and x2 in I2; the boxes are bounded vectors. One coordinate per matrix.
 //
 // Syntax:
-//           Ires = I.quad_map(Q);   Ires = I.quad_map(I2, Q);
+//           Ires = I.quad_map(Q);
+//           Ires = I.quad_map(I2, Q);
 //
 // Inputs:
 //           Q - the matrices of the outputs, Q[i] (n, n): output i is x' Q[i] x (or x1' Q[i] x2)

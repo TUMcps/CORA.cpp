@@ -1,7 +1,8 @@
 // plus - the Minkowski sum of two intervals, as CORA's interval.plus
 //
 // Syntax:
-//           Ires = I.plus(I2);   Ires = I + I2;
+//           Ires = I.plus(I2);
+//           Ires = I + I2;
 //
 // Inputs:
 //           I2 - interval of the shape of I

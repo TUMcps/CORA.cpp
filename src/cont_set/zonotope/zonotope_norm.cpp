@@ -4,7 +4,8 @@
 // valid minimizer and a warning says so. Not a batch.
 //
 // Syntax:
-//           s = Z.zonotope_norm(p);   [s, beta] = Z.zonotope_norm_minimizer(p);
+//           s = Z.zonotope_norm(p);
+//           [s, beta] = Z.zonotope_norm_minimizer(p);
 //
 // Inputs:
 //           p - a point (n)

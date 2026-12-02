@@ -3,7 +3,8 @@
 // CORA's reduce of an interval returns it unchanged for every method and order.
 //
 // Syntax:
-//           Interval R = I.reduce();   Interval R = I.reduce(order);
+//           Interval R = I.reduce();
+//           Interval R = I.reduce(order);
 //
 // Inputs:
 //           order - the zonotope order to reduce to (at least 1); a box has nothing to reduce

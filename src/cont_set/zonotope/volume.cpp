@@ -4,7 +4,9 @@
 // blocks; "alamo": 2^n sqrt(det(G G')), a lower bound; "reduce" is an order reduction by 'pca'.
 //
 // Syntax:
-//           v = Z.volume();   v = Z.volume(method);   v = Z.volume("reduce", order);
+//           v = Z.volume();
+//           v = Z.volume(method);
+//           v = Z.volume("reduce", order);
 //
 // Inputs:
 //           method - "exact" (default) or "alamo"; "reduce" is not supported

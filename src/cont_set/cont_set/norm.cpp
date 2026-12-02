@@ -4,7 +4,9 @@
 // class without it.
 //
 // Syntax:
-//           val = S.norm();   val = S.norm(type, method);
+//           val = S.norm();
+//           val = S.norm(type);
+//           val = S.norm(type, method);
 //
 // Inputs:
 //           S - set

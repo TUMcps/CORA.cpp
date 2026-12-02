@@ -6,7 +6,8 @@
 // not supported; a tracked input trajectory is the input set of the problem.
 //
 // Syntax:
-//           R = sys.reach(problem, alg);   R = sys.reach({.initial_set = X0, .t_final = 1}, alg);
+//           R = sys.reach(problem, alg);
+//           R = sys.reach({.initial_set = X0, .t_final = 1}, alg);
 //
 // Inputs:
 //           problem - initial_set (one zonotope), input_set (of the m inputs, optional), t_final

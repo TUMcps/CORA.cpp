@@ -4,7 +4,8 @@
 // (G-G2)/2, then come (c-c2)/2 and the extra generators of the other one.
 //
 // Syntax:
-//           Zres = Z.enclose(Z2);   Zres = Z.enclose(M, Zplus);
+//           Zres = Z.enclose(Z2);
+//           Zres = Z.enclose(M, Zplus);
 //
 // Inputs:
 //           Z2 - zonotope of the same dimension; the second form takes M * Z + Zplus for Z2

@@ -10,9 +10,13 @@
 //
 // Syntax:
 //           S = pZ.linear_combination(S2);
+//           S = pZ.linear_combination(Z);
+//           S = pZ.linear_combination(I);
 //
 // Inputs:
 //           S2 - polynomial zonotope, zonotope or box of the dimension of pZ
+//           Z - a zonotope
+//           I - a box (an interval)
 //
 // Outputs:
 //           S - the combination, with p1 + p2 + 1 factors

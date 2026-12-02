@@ -4,7 +4,8 @@
 // Error::noops for a class without it.
 //
 // Syntax:
-//           R = S.lift(N);   R = S.lift(N, proj);
+//           R = S.lift(N);
+//           R = S.lift(N, proj);
 //
 // Inputs:
 //           S - set of dimension n

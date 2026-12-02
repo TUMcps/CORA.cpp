@@ -3,7 +3,8 @@
 // Another dimension gives false, as CORA (no error).
 //
 // Syntax:
-//           bool b = E.isequal(S);   bool b = E.isequal(S, tol);
+//           bool b = E.isequal(S);
+//           bool b = E.isequal(S, tol);
 //
 // Inputs:
 //           S - a set

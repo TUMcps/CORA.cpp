@@ -3,7 +3,8 @@
 // The comparison is within_tol.
 //
 // Syntax:
-//           bool b = I.is_full_dim();   bool b = I.is_full_dim(tol);
+//           bool b = I.is_full_dim();
+//           bool b = I.is_full_dim(tol);
 //
 // Inputs:
 //           tol - how close to zero a radius may be; default: the repository tolerance

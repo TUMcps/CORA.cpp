@@ -3,7 +3,10 @@
 // False for boxes of different shape; for a batch, true if every member is equal.
 //
 // Syntax:
-//           bool b = I.isequal(I2);   bool b = I.isequal(I2, tol);   bool b = I.isequal(p, tol);
+//           bool b = I.isequal(I2);
+//           bool b = I.isequal(I2, tol);
+//           bool b = I.isequal(p);
+//           bool b = I.isequal(p, tol);
 //
 // Inputs:
 //           I2 - interval

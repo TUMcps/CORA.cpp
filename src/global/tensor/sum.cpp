@@ -1,10 +1,13 @@
 // sum - the sum of Tensor
 //
 // Syntax:
+//           res = T.sum(axis);
+//           res = T.sum(axis, keepdims);
 //           res = T.sum();
 //
 // Inputs:
-//           -
+//           axis - an integer
+//           keepdims - a flag
 //
 // Outputs:
 //           res - a Tensor

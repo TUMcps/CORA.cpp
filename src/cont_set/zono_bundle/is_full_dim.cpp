@@ -4,7 +4,8 @@
 // constrained zonotope (CORA decides it on the polytope of the bundle; there is no Polytope yet).
 //
 // Syntax:
-//           res = bundle.is_full_dim();   res = bundle.is_full_dim(tol);
+//           res = bundle.is_full_dim();
+//           res = bundle.is_full_dim(tol);
 //
 // Inputs:
 //           tol - the rank tolerance; default: the repository tolerance (docs/architecture.md)

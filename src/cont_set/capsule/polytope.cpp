@@ -6,7 +6,8 @@
 // offsets are the support values a'c + |a'g| + r |a|, as CORALean's boundDotUp.
 //
 // Syntax:
-//           P = C.polytope();   P = C.polytope(method);
+//           P = C.polytope();
+//           P = C.polytope(method);
 //
 // Inputs:
 //           method - "exact" (default), "outer" or "inner"

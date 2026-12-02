@@ -8,7 +8,15 @@
 // outputs (the certificate and the scaling) are not returned.
 //
 // Syntax:
-//           res = cz.contains(p);   res = cz.contains(S, "exact", tol);
+//           res = cz.contains(p);
+//           res = cz.contains(p, method);
+//           res = cz.contains(p, method, tol);
+//           res = cz.contains(S);
+//           res = cz.contains(S, "exact");
+//           res = cz.contains(S, "exact", tol);
+//           res = cz.contains(I);
+//           res = cz.contains(I, method);
+//           res = cz.contains(I, method, tol);
 //
 // Inputs:
 //           p, S, I - points (..., n), one per row, a zonotope or a box of the dimension of cz

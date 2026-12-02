@@ -4,7 +4,9 @@
 // union; so does this.
 //
 // Syntax:
-//           Pres = P.unite(S);   Pres = P.unite(I);   Pres = P.unite(p);
+//           Pres = P.unite(S);
+//           Pres = P.unite(I);
+//           Pres = P.unite(p);
 //
 // Inputs:
 //           S, I - a polytope or a box of the dimension of P

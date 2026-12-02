@@ -6,9 +6,11 @@
 //
 // Syntax:
 //           auto [sq, H] = mat_exp::dependent_terms(A, r);
+//           auto [sq, H] = mat_exp::dependent_terms(A_zonotope, r);
 //
 // Inputs:
 //           r - the step;  A is square
+//           A_zonotope - a zonotope
 //
 // Outputs:
 //           sq - r^2 M^2 for every matrix M of A, as a matrix zonotope

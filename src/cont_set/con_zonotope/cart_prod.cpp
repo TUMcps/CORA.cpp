@@ -4,10 +4,17 @@
 // operand the point p is (n1); one batch shape.
 //
 // Syntax:
-//           cZres = cz.cart_prod(S);   cZres = ConZonotope::cart_prod(p, cz);
+//           cZres = cz.cart_prod(S);
+//           cZres = cz.cart_prod(Z);
+//           cZres = cz.cart_prod(I);
+//           cZres = cz.cart_prod(p);
+//           cZres = ConZonotope::cart_prod(p, cz);
 //
 // Inputs:
 //           S - a constrained zonotope, a zonotope, a box or a point (n2), of any dimension
+//           Z - a zonotope
+//           I - a box (an interval)
+//           p - a tensor
 //
 // Outputs:
 //           cZres - exact, of dimension n + n2, in the order of the operands

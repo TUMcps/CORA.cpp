@@ -4,7 +4,8 @@
 // factors. The empty set has the value -Inf. A set with constraints is not a batch.
 //
 // Syntax:
-//           rho = cz.support_function(d);   I = cz.support_function_range(d);
+//           rho = cz.support_function(d);
+//           I = cz.support_function_range(d);
 //
 // Inputs:
 //           d - direction (..., n)

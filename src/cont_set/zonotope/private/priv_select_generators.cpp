@@ -2,10 +2,12 @@
 //
 // Syntax:
 //           Tensor Gs = priv_select_generators(G, columns);
+//           Tensor Gs = priv_select_generators(G, columns, axis);
 //
 // Inputs:
 //           G - generators (..., n, m)
 //           columns - indices in [0, m), a host list
+//           axis - an integer
 //
 // Outputs:
 //           Gs - (..., n, k): those columns, also none (k = 0)

@@ -3,7 +3,8 @@
 // A class with its own formula (a box) overrides it.
 //
 // Syntax:
-//           R = S.enlarge(factor);   R = S.enlarge(2.0);
+//           R = S.enlarge(factor);
+//           R = S.enlarge(2.0);
 //
 // Inputs:
 //           S - set of dimension n

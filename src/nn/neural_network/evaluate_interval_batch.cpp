@@ -7,8 +7,8 @@
 // what the interval-bound training of CORA (gowal, sabr) back-propagates by hand.
 //
 // Syntax:
-//           evaluate_interval_batch() - the member of NeuralNetwork, e.g.
-//           auto [yl, yu] = nn.evaluate_interval_batch(l, u);
+//           evaluate_interval_batch() - the member of NeuralNetwork, e.g. auto [yl,
+//             yu] = nn.evaluate_interval_batch(l, u);
 //
 // Inputs:
 //           l, u - the boxes' bounds (B, in)

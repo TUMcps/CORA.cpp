@@ -11,7 +11,12 @@
 // certificate and scaling outputs are not returned. Not a batch.
 //
 // Syntax:
-//           res = P.contains(p);   res = P.contains(S, "exact", tol);
+//           res = P.contains(p);
+//           res = P.contains(p, method);
+//           res = P.contains(p, method, tol);
+//           res = P.contains(S);
+//           res = P.contains(S, "exact");
+//           res = P.contains(S, "exact", tol);
 //
 // Inputs:
 //           p - points (..., n), one per row

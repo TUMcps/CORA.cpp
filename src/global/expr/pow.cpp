@@ -2,10 +2,12 @@
 //
 // Syntax:
 //           res = pow(a, n);
+//           res = pow(a, p);
 //
 // Inputs:
 //           a - an Expr
 //           n - a int
+//           p - a number
 //
 // Outputs:
 //           res - an Expr

@@ -1,6 +1,8 @@
 // argsort - the argsort of Tensor
 //
 // Syntax:
+//           res = T.argsort();
+//           res = T.argsort(axis);
 //           res = T.argsort(axis, descending);
 //
 // Inputs:

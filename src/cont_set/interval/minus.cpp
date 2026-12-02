@@ -1,8 +1,12 @@
 // minus - the difference of a box and a box or a point, as CORA's interval.minus
 //
 // Syntax:
-//           Interval R = I.minus(I2);   Interval R = I.minus(v);
-//           Interval R = Interval::minus(v, I);   I - I2;   I - v;   v - I;
+//           Interval R = I.minus(I2);
+//           Interval R = I.minus(v);
+//           Interval R = Interval::minus(v, I);
+//           I - I2;
+//           I - v;
+//           v - I;
 //
 // Inputs:
 //           I2 - interval of the shape of I

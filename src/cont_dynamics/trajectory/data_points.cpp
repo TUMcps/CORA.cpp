@@ -6,7 +6,8 @@
 // differences are one matrix of weights on the time axis, so they run on the device of the data.
 //
 // Syntax:
-//           P = T.data_points();   P = T.data_points(false);
+//           P = T.data_points();
+//           P = T.data_points(false);
 //
 // Inputs:
 //           T - trajectories with states x of one realization each

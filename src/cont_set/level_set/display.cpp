@@ -4,7 +4,8 @@
 // Expr has no text form, so the constraints themselves are not printed.
 //
 // Syntax:
-//           std::string text = ls.display();   std::cout << ls;
+//           std::string text = ls.display();
+//           std::cout << ls;
 //
 // Inputs:
 //           -

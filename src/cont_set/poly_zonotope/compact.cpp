@@ -5,7 +5,9 @@
 // the generators of exponent 0 to the center.
 //
 // Syntax:
-//           S = pZ.compact();   S = pZ.compact("all", tol);
+//           S = pZ.compact();
+//           S = pZ.compact("all");
+//           S = pZ.compact("all", tol);
 //
 // Inputs:
 //           -

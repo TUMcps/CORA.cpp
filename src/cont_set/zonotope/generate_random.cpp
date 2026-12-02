@@ -4,6 +4,9 @@
 //
 // Syntax:
 //           Zonotope Z = Zonotope::generate_random(rng);
+//           Zonotope Z = Zonotope::generate_random(rng, dimension);
+//           Zonotope Z = Zonotope::generate_random(rng, dimension, center);
+//           Zonotope Z = Zonotope::generate_random(rng, dimension, center, nr_generators);
 //           Z = Zonotope::generate_random(rng, dimension, center, nr_generators, distribution);
 //
 // Inputs:

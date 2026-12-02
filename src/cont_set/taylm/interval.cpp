@@ -5,7 +5,8 @@
 // monomials, so a - a^2 is bounded by [-2, 1], as CORA does.
 //
 // Syntax:
-//           [lo, hi] = T.bounds();  I = T.interval();
+//           [lo, hi] = T.bounds();
+//           I = T.interval();
 //
 // Inputs:
 //           -

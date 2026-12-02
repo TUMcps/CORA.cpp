@@ -7,7 +7,8 @@
 // of both on their own factors.
 //
 // Syntax:
-//           cZres = cz.quad_map(Q);   cZres = cz.quad_map(cz2, Q);
+//           cZres = cz.quad_map(Q);
+//           cZres = cz.quad_map(cz2, Q);
 //
 // Inputs:
 //           Q - the matrices of the outputs, Q[i] (n, n): output i is x' Q[i] x (or x1' Q[i] x2)

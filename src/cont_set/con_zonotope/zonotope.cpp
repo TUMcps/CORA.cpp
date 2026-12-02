@@ -7,7 +7,8 @@
 // set is Error::empty_set (CORA.cpp has no empty zonotope). Not a batch.
 //
 // Syntax:
-//           Zonotope Z = cz.zonotope();   Zonotope Z = cz.zonotope("reduce");
+//           Zonotope Z = cz.zonotope();
+//           Zonotope Z = cz.zonotope("reduce");
 //
 // Inputs:
 //           method - "nullSpace" (default) or "reduce"

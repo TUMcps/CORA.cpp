@@ -1,7 +1,8 @@
 // display - the text that describes a zonotope, as CORA's zonotope.display
 //
 // Syntax:
-//           std::string text = Z.display();   std::cout << Z;
+//           std::string text = Z.display();
+//           std::cout << Z;
 //
 // Inputs:
 //           Z - zonotope

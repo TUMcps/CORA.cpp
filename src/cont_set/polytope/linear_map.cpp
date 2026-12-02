@@ -10,7 +10,8 @@
 // invertible square matrices.
 //
 // Syntax:
-//           Pres = P.linear_map(M);   Pres = M * P;
+//           Pres = P.linear_map(M);
+//           Pres = M * P;
 //
 // Inputs:
 //           M - a matrix (..., m, n)

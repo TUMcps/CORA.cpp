@@ -6,7 +6,8 @@
 // Not a batch.
 //
 // Syntax:
-//           bool res = Z.representsa(type);   bool res = Z.representsa(type, tol);
+//           bool res = Z.representsa(type);
+//           bool res = Z.representsa(type, tol);
 //
 // Inputs:
 //           type - CORA's name of a set type ("origin", "point", "interval", "zonotope", ...)

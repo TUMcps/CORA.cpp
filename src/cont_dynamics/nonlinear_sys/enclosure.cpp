@@ -1,6 +1,7 @@
 // enclosure - the enclosure of NonlinearSys
 //
 // Syntax:
+//           res = N.enclosure(x);
 //           res = N.enclosure(x, u);
 //
 // Inputs:

@@ -7,7 +7,9 @@
 // new ones.
 //
 // Syntax:
-//           cZres = cz.enclose(cz2);   cZres = cz.enclose(M, S);   cZres = cz.enclose(M, t);
+//           cZres = cz.enclose(cz2);
+//           cZres = cz.enclose(M, S);
+//           cZres = cz.enclose(M, t);
 //
 // Inputs:
 //           cz2 - the second set, a linear image of cz: its constraints are those of cz

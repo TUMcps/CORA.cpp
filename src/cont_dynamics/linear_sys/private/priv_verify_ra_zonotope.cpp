@@ -12,11 +12,17 @@
 // of the last run, computation_time.
 //
 // Syntax:
+//           res = priv_verify_ra_zonotope(sys, R0, U, t_final, specs);
+//           res = priv_verify_ra_zonotope(sys, R0, U, t_final, specs, trace);
 //           res = priv_verify_ra_zonotope(sys, params, specs);
 //
 // Inputs:
 //           sys - linear system;  params - R0, U, t_final
 //           specs - safe and unsafe sets
+//           R0 - a zonotope
+//           U - a zonotope
+//           t_final - a number
+//           trace - a VerifyZonotopeTrace
 //
 // Outputs:
 //           res - verified, and the run's statistics

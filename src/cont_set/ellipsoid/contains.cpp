@@ -10,7 +10,18 @@
 // ellipsoid as the contained set unless it is a point or empty. Not a batch.
 //
 // Syntax:
-//           Mask m = E.contains(p);   bool res = E.contains(Z, method, tol);   E.contains(I);
+//           Mask m = E.contains(p);
+//           Mask m = E.contains(Z, method);
+//           bool res = E.contains(Z, method, tol);
+//           E.contains(I);
+//           Mask m = E.contains(I, method);
+//           Mask m = E.contains(I, method, tol);
+//           Mask m = E.contains(S_interval);
+//           Mask m = E.contains(S_interval, method);
+//           Mask m = E.contains(S_interval, method, tol);
+//           Mask m = E.contains(S_ellipsoid);
+//           Mask m = E.contains(S_ellipsoid, method);
+//           Mask m = E.contains(S_ellipsoid, method, tol);
 //
 // Inputs:
 //           p - points (..., n), one per row; the mask has one flag per point
@@ -18,6 +29,8 @@
 //           S - an ellipsoid
 //           method - "exact" (default; the points ignore it)
 //           tol - allowed excess of the ellipsoid norm over 1; default: the repository tolerance
+//           S_interval - a box (an interval)
+//           S_ellipsoid - an ellipsoid
 //
 // Outputs:
 //           res - for points, the ellipsoid norm of p - q is at most 1 + tol

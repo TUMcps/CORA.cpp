@@ -7,7 +7,8 @@
 // its dependent generators alone is false (docs/cora-differences.md).
 //
 // Syntax:
-//           res = pZ.is_full_dim();   res = pZ.is_full_dim(tol);
+//           res = pZ.is_full_dim();
+//           res = pZ.is_full_dim(tol);
 //
 // Inputs:
 //           tol - checked and unused (the certificate has none); default: the repository tolerance

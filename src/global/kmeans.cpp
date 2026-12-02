@@ -7,7 +7,16 @@
 // only the labels and the draws are on the host.
 //
 // Syntax:
+//           KMeans c = kmeans(points, k);
 //           KMeans c = kmeans(points, k, options);
+//
+// Inputs:
+//           points - the points (N, d), one per row
+//           k - the number of clusters
+//           options - KMeansOptions: replicates, iterations, seed and distance
+//
+// Outputs:
+//           c - the labels (N), the centers (k, d) and the sum of the distances
 //
 // See also: global/kmeans.h
 //

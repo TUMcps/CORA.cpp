@@ -5,7 +5,8 @@
 // (docs/cora-differences.md). The empty capsule stays empty.
 //
 // Syntax:
-//           Cres = C.linear_map(M);   Cres = M * C;
+//           Cres = C.linear_map(M);
+//           Cres = M * C;
 //
 // Inputs:
 //           M - matrix (..., m, n)

@@ -1,7 +1,8 @@
 // generate_random - a random empty set, as CORA's emptySet.generateRandom
 //
 // Syntax:
-//           E = EmptySet::generate_random(rng);   E = EmptySet::generate_random(rng, 3);
+//           E = EmptySet::generate_random(rng);
+//           E = EmptySet::generate_random(rng, 3);
 //
 // Inputs:
 //           rng - random numbers (its seed makes the result repeatable)

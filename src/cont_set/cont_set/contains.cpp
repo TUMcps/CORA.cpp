@@ -1,7 +1,8 @@
 // contains - whether a set contains another one, as CORA's contSet.contains
 //
 // Syntax:
-//           res = contains(S1, S2);   res = contains(S1, S2, tol);
+//           res = contains(S1, S2);
+//           res = contains(S1, S2, tol);
 //
 // Inputs:
 //           S1, S2 - sets of one dimension

@@ -12,7 +12,8 @@
 // bounds a factor only if it has no other entry. An infeasible set is the empty set. Single set.
 //
 // Syntax:
-//           ConZonotope Y = nn.evaluate_con_zonotope(X);   nn.evaluate_con_zonotope(X, options);
+//           ConZonotope Y = nn.evaluate_con_zonotope(X);
+//           nn.evaluate_con_zonotope(X, options);
 //
 // Inputs:
 //           X - the input set

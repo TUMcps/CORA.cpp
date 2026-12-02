@@ -6,11 +6,15 @@
 // pairs.
 //
 // Syntax:
-//           Zres = Z.intersect(Z2);   Zres = Z.intersect(Z2, "averaging");
+//           Zres = Z.intersect(Z2);
+//           Zres = Z.intersect(Z2, "averaging");
+//           Zres = Z.intersect(I);
+//           Zres = Z.intersect(I, method);
 //
 // Inputs:
 //           Z2 - zonotope of the same dimension
 //           method - "conZonotope" (CORA's default) or "averaging"
+//           I - a box (an interval)
 //
 // Outputs:
 //           Zres - the intersection (two boxes), the averaging zonotope, or the ConZonotope result

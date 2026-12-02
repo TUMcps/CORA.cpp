@@ -6,6 +6,7 @@
 // center and the independent generators. The factors that no generator uses any more go.
 //
 // Syntax:
+//           S = pZ.reduce();
 //           S = pZ.reduce(order);
 //
 // Inputs:

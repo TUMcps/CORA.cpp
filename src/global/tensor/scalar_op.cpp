@@ -1,6 +1,7 @@
 // scalar_op - the scalar_op of Tensor
 //
 // Syntax:
+//           res = T.scalar_op(op, s);
 //           res = T.scalar_op(op, s, scalar_first);
 //
 // Inputs:

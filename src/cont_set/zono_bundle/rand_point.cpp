@@ -4,7 +4,8 @@
 // takes support points of random directions. Not a batch.
 //
 // Syntax:
-//           P = bundle.rand_point(N, rng);   P = bundle.rand_point(N, rng, "extreme");
+//           P = bundle.rand_point(N, rng);
+//           P = bundle.rand_point(N, rng, "extreme");
 //
 // Inputs:
 //           N - number of points

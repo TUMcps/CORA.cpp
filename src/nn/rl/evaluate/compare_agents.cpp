@@ -4,6 +4,7 @@
 // analysis failed (then its reward holds CORA's -1e8: report it apart).
 //
 // Syntax:
+//           Comparison c = compare_agents(agents, env, perturbation);
 //           Comparison c = compare_agents(agents, env, perturbation, initial);
 //
 // Inputs:

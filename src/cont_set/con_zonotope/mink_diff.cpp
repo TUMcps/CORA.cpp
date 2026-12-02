@@ -8,7 +8,8 @@
 // the set. Not a batch.
 //
 // Syntax:
-//           cZres = cz.mink_diff(S);   cZres = cz.mink_diff(S, method);
+//           cZres = cz.mink_diff(S);
+//           cZres = cz.mink_diff(S, method);
 //           cZres = cz.mink_diff(p);
 //
 // Inputs:

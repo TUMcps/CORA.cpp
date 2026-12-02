@@ -4,7 +4,9 @@
 // without compact_.
 //
 // Syntax:
-//           R = S.compact();   R = S.compact("all", tol);
+//           R = S.compact();
+//           R = S.compact("all");
+//           R = S.compact("all", tol);
 //
 // Inputs:
 //           S - a set

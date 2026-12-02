@@ -6,6 +6,8 @@
 // training stops early once the returns stall.
 //
 // Syntax:
+//           RlHistory h = agent.train(env);
+//           RlHistory h = agent.train(env, options);
 //           RlHistory h = agent.train(env, options, log);
 //
 // Inputs:

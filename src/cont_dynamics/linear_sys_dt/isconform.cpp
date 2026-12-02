@@ -9,7 +9,8 @@
 // of E W, and the first output by a point of F V, which needs the measured states.
 //
 // Syntax:
-//           c = sys.isconform(suite, problem);   c = sys.isconform(suite, problem, tol);
+//           c = sys.isconform(suite, problem);
+//           c = sys.isconform(suite, problem, tol);
 //
 // Inputs:
 //           suite - the test cases, problem - R0, U, W, V, t_final, tol - containment tolerance

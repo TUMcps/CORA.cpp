@@ -234,7 +234,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 sys.path.insert(0, str(ROOT / "scripts" / "ci"))
 
+import generate_syntax_forms  # noqa: E402
 import layout  # noqa: E402
+import syntax_forms  # noqa: E402
 
 
 # shell, CMake and .def files
@@ -311,6 +313,77 @@ class PythonLoadTimeHelpers(unittest.TestCase):
         text = PY_MODULE.replace("import os\n\n\ndef plus", f"import os\n\n\n{helper}\ndef plus")
         text = text.replace(f"{PY_AUX}\n\n{helper}", "")
         self.assertEqual(check(text, "plus.py"), [])
+
+
+class SyntaxForms(unittest.TestCase):
+    """The Syntax block lists one form per overload and per trailing optional argument dropped in turn."""
+
+    def check(self, syntax, header=None, path="src/cont_set/zonotope/plus.cpp"):
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root, "src/cont_set/zonotope")
+            folder.mkdir(parents=True)
+            (folder / "zonotope.h").write_text(header or SYNTAX_HEADER)
+            lines = SYNTAX_CPP.replace("SYNTAX", syntax).split("\n")
+            return syntax_forms.check_file(path, lines, root)
+
+    def test_the_declared_forms_are_counted(self):
+        # plus(Z2) is one form, plus(I, tol = 0) two, the static plus(p, Z) one
+        rows = ["Zres = Z.plus(Z2);", "Zres = Z.plus(I);", "Zres = Z.plus(I, tol);", "Zres = Zonotope::plus(p, Z);"]
+        self.assertEqual(self.check("\n//           ".join(rows)), [])
+
+    def test_a_missing_form_is_reported(self):
+        # two of the four forms
+        found = self.check("Zres = Z.plus(Z2);\n//           Zres = Z.plus(I, tol);")
+        self.assertTrue(any("lists 2 call forms" in m and "have 4" in m for m in found), found)
+
+    def test_forms_on_one_line_are_reported(self):
+        # all four forms, two of them on one line
+        found = self.check("Zres = Z.plus(Z2);   Zres = Z.plus(I);\n//           Zres = Z.plus(I, tol);\n"
+                           "//           Zres = Zonotope::plus(p, Z);")
+        self.assertTrue(any("several call forms on one line" in m for m in found), found)
+
+    def test_a_form_can_continue_on_a_deeper_line(self):
+        block = ["Zres = Z.plus(I,", "           tol);", "Zres = Z.plus(Z2);"]
+        self.assertEqual(syntax_forms.listed_forms(block), ["Zres = Z.plus(I, tol)", "Zres = Z.plus(Z2)"])
+
+    def test_what_cannot_be_counted_is_skipped(self):
+        with tempfile.TemporaryDirectory() as root:
+            Path(root, "src/cont_set/zonotope").mkdir(parents=True)
+            header = SYNTAX_HEADER + "template <class T> void tmpl(T x);\n"
+            Path(root, "src/cont_set/zonotope/zonotope.h").write_text(header)
+            # a file name and why it is not counted
+            for path, reason in (("src/cont_set/zonotope/basic.cpp", "several operations"),
+                                 ("src/cont_set/zonotope/zonotope.cpp", "constructors"),
+                                 ("src/cont_set/zonotope/tmpl.cpp", "template"),
+                                 ("src/cont_set/zonotope/nothing.cpp", "no declaration"),
+                                 ("tests/cont_set/zonotope/plus.cpp", "not a library")):
+                found, why = syntax_forms.declared(path, SYNTAX_CPP.split("\n"), root)
+                self.assertEqual(found, [], path)
+                self.assertIn(reason, why)
+
+    def test_the_header_is_read_past_comments_bodies_and_defaults(self):
+        # a comment, an inline body and a default argument `= {}` do not disturb the reading
+        decls = syntax_forms.parse_header(SYNTAX_HEADER)
+        forms = {(d.name, len(d.forms)) for d in decls}
+        self.assertEqual({d.name for d in decls}, {"plus", "other"})
+        self.assertEqual(sum(len(d.forms) for d in decls if d.name == "plus"), 4)
+        self.assertIn(("other", 3), forms)
+
+    def test_the_generator_adds_the_missing_forms_and_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root, "src/cont_set/zonotope")
+            folder.mkdir(parents=True)
+            (folder / "zonotope.h").write_text(SYNTAX_HEADER)
+            # a block with two of the four forms, on one line
+            lines = SYNTAX_CPP.replace("SYNTAX", "Zres = Z.plus(Z2);   Zres = Z.plus(I, tol);").split("\n")
+            path = "src/cont_set/zonotope/plus.cpp"
+            new, added, _ = generate_syntax_forms.rewrite(path, lines, root)
+            self.assertEqual(added, 2)
+            self.assertEqual(syntax_forms.check_file(path, new, root), [])
+            self.assertIn("//           Zres = Z.plus(I);", new)
+            self.assertIn("//           Zres = Zonotope::plus(p, Z);", new)
+            again, _, _ = generate_syntax_forms.rewrite(path, new, root)
+            self.assertEqual(again, new)
 
 
 class OtherFiles(unittest.TestCase):
@@ -523,6 +596,20 @@ HEADER = "\n".join([
     "    Box abs() const;", "", "    /// The sum of the boxes.", "    Box plus(const Box &B) const;", "",
     "  protected:", marker("Implementation of ContSet"), "", "    int64_t dim_impl() const override;", "",
     "  private:", "    Box(Tensor c, Tensor r, int k);", "};", ""])
+
+
+# a header with a documented overload, an inline definition, a static overload and defaults
+SYNTAX_HEADER = ("#pragma once\nclass Zonotope {\npublic:\n"
+          "    /// plus a zonotope (a comment with plus(Z, W) in it)\n"
+          "    Zonotope plus(const Zonotope &Z2) const;\n"
+          # an inline body and a default, a static overload, and a default `= {}` with braces
+          "    Zonotope plus(const Interval &I, Tol tol = std::nullopt) const { return {}; }\n"
+          "    static Zonotope plus(const Tensor &p, const Zonotope &Z);\n"
+          "    std::vector<int> other(const std::vector<int> &v = {}, int k = 1) const;\n};\n")
+
+SYNTAX_CPP = ("// plus - the sum\n//\n// Syntax:\n//           SYNTAX\n//\n// Inputs:\n"
+              "//           Z2, I, p - sets\n//           tol - tolerance\n\n"
+              '#include "cora/cont_set/zonotope/zonotope.h"\n')
 
 
 # a section line of a C++ function and of a Python one

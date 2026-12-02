@@ -6,7 +6,8 @@
 // batch.
 //
 // Syntax:
-//           res = cz.is_full_dim();   res = cz.is_full_dim(tol);
+//           res = cz.is_full_dim();
+//           res = cz.is_full_dim(tol);
 //           [res, subspace] = cz.is_full_dim_subspace(tol);
 //
 // Inputs:

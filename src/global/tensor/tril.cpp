@@ -1,6 +1,7 @@
 // tril - the tril of Tensor
 //
 // Syntax:
+//           res = T.tril();
 //           res = T.tril(k);
 //
 // Inputs:

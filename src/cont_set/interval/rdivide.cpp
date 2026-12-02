@@ -6,7 +6,8 @@
 // Error::out_of_domain where D = [0, 0] or a quotient is NaN.
 //
 // Syntax:
-//           Interval R = I.rdivide(d);   Interval R = Interval::rdivide(n, D);
+//           Interval R = I.rdivide(d);
+//           Interval R = Interval::rdivide(n, D);
 //           Interval R = I.rdivide(D);
 //
 // Inputs:

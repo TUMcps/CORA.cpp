@@ -1,7 +1,8 @@
 // display - the text that describes a set, as CORA's contSet.display
 //
 // Syntax:
-//           text = S.display();   std::cout << S;
+//           text = S.display();
+//           std::cout << S;
 //
 // Inputs:
 //           S - set

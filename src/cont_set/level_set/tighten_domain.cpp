@@ -14,6 +14,7 @@
 //
 // Syntax:
 //           std::optional<Interval> J = ls.tighten_domain(I);
+//           std::optional<Interval> J = ls.tighten_domain(I, type);
 //
 // Inputs:
 //           I - the box (n, 1)

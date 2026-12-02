@@ -7,11 +7,18 @@
 // dimensional. Where CORA returns the empty set, CORA.cpp raises empty_set.
 //
 // Syntax:
-//           Zres = Z.mink_diff(S);   Zres = Z.mink_diff(S, "outer");
+//           Zres = Z.mink_diff(S);
+//           Zres = Z.mink_diff(S, "outer");
+//           Zres = Z.mink_diff(subtrahend_interval);
+//           Zres = Z.mink_diff(subtrahend_interval, method);
+//           Zres = Z.mink_diff(p);
+//           Zres = Z.mink_diff(p, method);
 //
 // Inputs:
 //           S - the subtrahend: a zonotope, a box (with a warning) or a point
 //           method - "approx" (default), "inner", "exact", "outer" or "outer:coarse"
+//           subtrahend_interval - a box (an interval)
+//           p - a tensor
 //
 // Outputs:
 //           Zres - the center c - c2 and the generators of Z scaled; not a batch

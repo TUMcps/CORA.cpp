@@ -2,10 +2,12 @@
 //
 // Syntax:
 //           res = N.variables(x, u);
+//           res = N.variables(x_range, u);
 //
 // Inputs:
 //           x - a Tensor
 //           u - a std::optional<Tensor>
+//           x_range - a range
 //
 // Outputs:
 //           res - a std::vector<Tensor>

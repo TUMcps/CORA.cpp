@@ -13,12 +13,26 @@
 // does not depend on the others.
 //
 // Syntax:
+//           v = sys.verify(X0, U, t_final, options, specs, points, rng);
+//           v = sys.verify(X0, U, t_final, options, specs, points, rng, split);
+//           v = sys.verify(X0_zonotope, U, t_final, options, specs, points, rng);
+//           v = sys.verify(X0_zonotope, U, t_final, options, specs, points, rng, split);
+//           v = sys.verify(X0, U, t_final, options, spec, points, rng);
 //           v = sys.verify(X0, U, t_final, options, spec, points, rng, {.depth = 10});
+//           v = sys.verify(X0_zonotope, U, t_final, options, spec, points, rng);
+//           v = sys.verify(X0_zonotope, U, t_final, options, spec, points, rng, split);
 //
 // Inputs:
 //           X0 - the initial set (Zonotope or PolyZonotope), U - the external input set (optional)
 //           spec - a timed specification or a list of them, points - the number of random runs
 //           split - the depth of the splitting and the number of threads
+//           U - a zonotope; optional
+//           t_final - a number
+//           options - a ClosedLoopOptions
+//           specs - a TimedSpecifications
+//           points - an integer
+//           rng - a random generator
+//           X0_zonotope - a zonotope
 //
 // Outputs:
 //           v - the verdict, the start of a violating run, the number of runs and of pieces

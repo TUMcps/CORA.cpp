@@ -1,7 +1,8 @@
 // linear_map - the linear map M * Z, as CORA's zonotope.mtimes
 //
 // Syntax:
-//           Zres = Z.linear_map(M);   Zres = Z.linear_map(I);
+//           Zres = Z.linear_map(M);
+//           Zres = Z.linear_map(I);
 //
 // Inputs:
 //           M - matrix (..., n, n)

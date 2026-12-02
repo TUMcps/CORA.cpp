@@ -12,7 +12,9 @@
 // drops at sup <= 0, which loses a run tangential to the guard).
 //
 // Syntax:
+//           std::vector<Set> P = priv_check_flow(loc, guard, R, U);
 //           std::vector<Set> P = priv_check_flow(loc, guard, R, U, certified);
+//           std::vector<Set> P = priv_check_flow(loc, guard, R, U_state);
 //
 // Inputs:
 //           loc - the location
@@ -20,6 +22,7 @@
 //           R - the sets that meet it
 //           U - the input set in the state space (B U + c), or that of f
 //           certified - a linear flow: orientation by an invariant row, strict drop
+//           U_state - a zonotope
 //
 // Outputs:
 //           P - the sets of R that the flow may carry through the guard, in their order

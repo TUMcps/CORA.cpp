@@ -7,7 +7,8 @@
 // normal, which is the distance only for a unit normal). Not a batch.
 //
 // Syntax:
-//           d = P.distance(S);   Tensor d = P.distance(points);
+//           d = P.distance(S);
+//           Tensor d = P.distance(points);
 //
 // Inputs:
 //           S - a polytope of the dimension of P

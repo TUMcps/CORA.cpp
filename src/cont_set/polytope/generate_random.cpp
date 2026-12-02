@@ -9,7 +9,11 @@
 // point (CORA's other rows may exclude it; here they are offset from it).
 //
 // Syntax:
-//           P = Polytope::generate_random(rng);   P = Polytope::generate_random(rng, 3, 8);
+//           P = Polytope::generate_random(rng);
+//           P = Polytope::generate_random(rng, 3);
+//           P = Polytope::generate_random(rng, 3, 8);
+//           P = Polytope::generate_random(rng, 3, 8, is_degenerate);
+//           P = Polytope::generate_random(rng, 3, 8, is_degenerate, is_bounded);
 //
 // Inputs:
 //           rng - the random numbers

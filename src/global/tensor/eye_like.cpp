@@ -2,6 +2,7 @@
 //
 // Syntax:
 //           res = T.eye_like(n);
+//           res = T.eye_like();
 //
 // Inputs:
 //           n - a int64_t

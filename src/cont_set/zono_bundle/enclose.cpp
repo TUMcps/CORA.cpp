@@ -4,11 +4,16 @@
 // zonotope S, and M Z_i + the zonotope of the box around S for a bundle S (CORA's plus).
 //
 // Syntax:
-//           ZonoBundle R = bundle.enclose(S);   ZonoBundle R = bundle.enclose(M, S);
+//           ZonoBundle R = bundle.enclose(S);
+//           ZonoBundle R = bundle.enclose(Z);
+//           ZonoBundle R = bundle.enclose(M, S);
+//           ZonoBundle R = bundle.enclose(M, Zplus);
 //
 // Inputs:
 //           S - a bundle with as many members (any number with a map) or a zonotope
 //           M - a matrix (..., n, n): the second set is M bundle + S
+//           Z - a zonotope
+//           Zplus - a zonotope
 //
 // Outputs:
 //           R - a bundle that encloses the convex hull of the union

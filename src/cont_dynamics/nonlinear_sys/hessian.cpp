@@ -1,6 +1,7 @@
 // hessian - the hessian of NonlinearSys
 //
 // Syntax:
+//           res = N.hessian(x);
 //           res = N.hessian(x, u);
 //
 // Inputs:

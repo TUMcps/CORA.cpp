@@ -6,7 +6,8 @@
 // contains the set over dom) or its infimum ("inner": one that the set contains over dom).
 //
 // Syntax:
-//           Pres = P.reduce_over_domain(dom);   Pres = P.reduce_over_domain(dom, "inner");
+//           Pres = P.reduce_over_domain(dom);
+//           Pres = P.reduce_over_domain(dom, "inner");
 //
 // Inputs:
 //           dom - a box (n, 1)

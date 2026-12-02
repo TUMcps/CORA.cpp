@@ -5,7 +5,8 @@
 // "wgreedy" and "wopt": bounds from the generators; "ell" is not supported.
 //
 // Syntax:
-//           dH = Z.hausdorff_distance_to_box();   dH = Z.hausdorff_distance_to_box("wopt");
+//           dH = Z.hausdorff_distance_to_box();
+//           dH = Z.hausdorff_distance_to_box("wopt");
 //
 // Inputs:
 //           method - "exact" (CORA's default for dim <= 3), "naive", "wgreedy" or "wopt"

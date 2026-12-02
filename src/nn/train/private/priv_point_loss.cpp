@@ -4,7 +4,8 @@
 // takes this path for every method when the noise is 0, so the robust losses fall back on it.
 //
 // Syntax:
-//           auto loss = priv_point_loss(PointOptions{});   LossValue v = (*loss)(net, x, t);
+//           auto loss = priv_point_loss(PointOptions{});
+//           LossValue v = (*loss)(net, x, t);
 //
 // See also: cora/nn/train/loss.h, priv_loss_common.h
 //

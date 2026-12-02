@@ -5,8 +5,11 @@
 // variables the programs read 0 <= b and 0 = be and are decided up to the simplex tolerance.
 //
 // Syntax:
-//           auto lp = P.linear_programs(lb, ub);   bool empty = lp.is_empty();
-//           auto r = lp.range(f);   auto best = lp.maximum(f);   auto [lo, hi] = lp.bounds();
+//           auto lp = P.linear_programs(lb, ub);
+//           bool empty = lp.is_empty();
+//           auto r = lp.range(f);
+//           auto best = lp.maximum(f);
+//           auto [lo, hi] = lp.bounds();
 //           auto x = lp.chebyshev_center();
 //
 // Inputs:

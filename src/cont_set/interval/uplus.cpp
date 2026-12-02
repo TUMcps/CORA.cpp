@@ -1,7 +1,8 @@
 // uplus - the unary plus of a box, as CORA's interval.uplus
 //
 // Syntax:
-//           Interval R = I.uplus();   Interval R = +I;
+//           Interval R = I.uplus();
+//           Interval R = +I;
 //
 // Inputs:
 //           -

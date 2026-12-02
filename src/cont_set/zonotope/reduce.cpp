@@ -6,6 +6,7 @@
 // member.
 //
 // Syntax:
+//           Zred = Z.reduce();
 //           Zred = Z.reduce(order);
 //
 // Inputs:

@@ -8,11 +8,18 @@
 // is that zonotope. A different dimension is false. CORA's own tol is 1e-12. Not a batch.
 //
 // Syntax:
-//           bool res = cz.isequal(S);   bool res = cz.isequal(S, tol);
+//           bool res = cz.isequal(S);
+//           bool res = cz.isequal(S, tol);
+//           bool res = cz.isequal(Z);
+//           bool res = cz.isequal(Z, tol);
+//           bool res = cz.isequal(I);
+//           bool res = cz.isequal(I, tol);
 //
 // Inputs:
 //           S - a constrained zonotope, a zonotope or a box
 //           tol - what counts as equal (as within_tol); default: the repository tolerance
+//           Z - a zonotope
+//           I - a box (an interval)
 //
 // Outputs:
 //           res - true if both sets are equal: the same center, generators and constraints

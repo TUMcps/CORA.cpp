@@ -1,6 +1,7 @@
 // isequal - the isequal of ConPolyZono
 //
 // Syntax:
+//           res = C.isequal(S);
 //           res = C.isequal(S, tol_arg);
 //
 // Inputs:

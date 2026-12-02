@@ -4,7 +4,10 @@
 // zonotope frees to [-1, 1]; (N+1)(N+2)(N+3)/6 - 1 of them for N generators.
 //
 // Syntax:
-//           Zres = Z.cubic_map(T);   Zres = Z.cubic_map(T, ind);   Zres = Z.cubic_map(Z2, Z3, T);
+//           Zres = Z.cubic_map(T);
+//           Zres = Z.cubic_map(T, ind);
+//           Zres = Z.cubic_map(Z2, Z3, T);
+//           Zres = Z.cubic_map(Z2, Z3, T, ind);
 //
 // Inputs:
 //           T - cubic map: T[i][k] is an (n, n) matrix, output i is z_i = sum_k x_k (x' T[i][k] x)

@@ -3,7 +3,8 @@
 // An empty operand returns the other; nothing rounds.
 //
 // Syntax:
-//           Interval P = I.cart_prod(I2);   Interval P = I.cart_prod(p);
+//           Interval P = I.cart_prod(I2);
+//           Interval P = I.cart_prod(p);
 //           Interval P = Interval::cart_prod(p, I);
 //
 // Inputs:

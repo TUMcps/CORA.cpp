@@ -8,7 +8,8 @@
 // R^n stays R^n. A point v gives P - v. Not a batch.
 //
 // Syntax:
-//           Pres = P.mink_diff(S);   Pres = P.mink_diff(S, "exact:vertices");
+//           Pres = P.mink_diff(S);
+//           Pres = P.mink_diff(S, "exact:vertices");
 //
 // Inputs:
 //           S - a set with a support function, or a point (n)

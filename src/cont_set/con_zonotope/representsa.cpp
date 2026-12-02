@@ -10,7 +10,8 @@
 // converted set (CORA's second output) is not returned. Not a batch.
 //
 // Syntax:
-//           bool res = cz.representsa(type);   bool res = cz.representsa(type, tol);
+//           bool res = cz.representsa(type);
+//           bool res = cz.representsa(type, tol);
 //
 // Inputs:
 //           type - CORA's name of a set type ("origin", "point", "interval", "zonotope", ...)

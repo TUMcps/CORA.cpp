@@ -7,6 +7,7 @@
 //
 // Syntax:
 //           c = sys.isconform(suite, problem);
+//           c = sys.isconform(suite, problem, tol);
 //
 // Inputs:
 //           suite - the test cases (u, outputs y)

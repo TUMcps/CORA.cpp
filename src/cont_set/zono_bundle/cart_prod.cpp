@@ -3,11 +3,18 @@
 // Exact: for a bundle every pair of members, this bundle's the outer index; else member by member.
 //
 // Syntax:
-//           ZonoBundle R = bundle.cart_prod(S);   ZonoBundle R = ZonoBundle::cart_prod(p, bundle);
+//           ZonoBundle R = bundle.cart_prod(S);
+//           ZonoBundle R = bundle.cart_prod(Z);
+//           ZonoBundle R = bundle.cart_prod(I);
+//           ZonoBundle R = bundle.cart_prod(p);
+//           ZonoBundle R = ZonoBundle::cart_prod(p, bundle);
 //
 // Inputs:
 //           S - a bundle, a zonotope, a nonempty box or a point (n2); the point is first in the
 //             static form
+//           Z - a zonotope
+//           I - a box (an interval)
+//           p - a tensor
 //
 // Outputs:
 //           R - the bundle of the products (Zonotope::cart_prod)

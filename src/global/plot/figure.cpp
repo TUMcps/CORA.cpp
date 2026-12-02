@@ -1,7 +1,8 @@
 // figure - the layers of one pair of axes and the limits they give
 //
 // Syntax:
-//           figure().add_polygons(...);   Figure::Limits l = figure().limits();
+//           figure().add_polygons(...);
+//           Figure::Limits l = figure().limits();
 //
 // Inputs:
 //           layers - in the order they are drawn: regions first, then sets, lines, points

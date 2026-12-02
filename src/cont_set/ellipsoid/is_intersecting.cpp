@@ -5,12 +5,20 @@
 // ellipsoids, a solver: Error::not_supported (CORA: noExactAlg).
 //
 // Syntax:
-//           mask = E.is_intersecting(p);   res = E.is_intersecting(S, tol);
+//           mask = E.is_intersecting(p);
+//           mask = E.is_intersecting(p, tol);
+//           mask = E.is_intersecting(p, method);
+//           mask = E.is_intersecting(p, method, tol);
+//           res = E.is_intersecting(S);
+//           res = E.is_intersecting(S, tol);
+//           res = E.is_intersecting(S, method);
+//           res = E.is_intersecting(S, method, tol);
 //
 // Inputs:
 //           p - points (..., n), one per row
 //           S - ellipsoid
 //           tol - default: the repository tolerance (docs/architecture.md)
+//           method - a string
 //
 // Outputs:
 //           res - whether they meet

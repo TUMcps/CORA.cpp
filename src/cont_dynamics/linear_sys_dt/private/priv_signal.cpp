@@ -6,7 +6,8 @@
 // time, as CORA's simulate does.
 //
 // Syntax:
-//           Tensor u = priv_signal(u, M, K, m, "u");   int64_t steps = priv_steps(sys, T, "op");
+//           Tensor u = priv_signal(u, M, K, m, "u");
+//           int64_t steps = priv_steps(sys, T, "op");
 //
 // Inputs:
 //           a - the signal, M - the runs, length - the time points, dim - its components

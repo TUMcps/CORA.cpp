@@ -7,7 +7,8 @@
 // program per axis and step, as CORA does. Not a batch.
 //
 // Syntax:
-//           bool res = P.is_full_dim();   auto [res, X] = P.is_full_dim_subspace(tol);
+//           bool res = P.is_full_dim();
+//           auto [res, X] = P.is_full_dim_subspace(tol);
 //
 // Inputs:
 //           tol - the rank tolerance and that of flat opposite rows (default: repository's)

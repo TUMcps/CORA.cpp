@@ -11,6 +11,7 @@
 //
 // Syntax:
 //           std::optional<Set> S = priv_guard_intersect_zono_girard(R, guard, B);
+//           std::optional<Set> S = priv_guard_intersect_zono_girard(R, guard, B, dense);
 //
 // Inputs:
 //           R - the sets that cross the guard

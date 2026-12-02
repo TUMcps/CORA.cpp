@@ -7,8 +7,10 @@
 // yet; it only makes the result smaller.
 //
 // Syntax:
-//           cZres = cz.cubic_map(T);   cZres = cz.cubic_map(T, ind);
+//           cZres = cz.cubic_map(T);
+//           cZres = cz.cubic_map(T, ind);
 //           cZres = cz.cubic_map(cz2, cz3, T);
+//           cZres = cz.cubic_map(cz2, cz3, T, ind);
 //
 // Inputs:
 //           T - cubic map: T[i][k] is an (n, n) matrix, output i is z_i = sum_k x_k (x' T[i][k] x)

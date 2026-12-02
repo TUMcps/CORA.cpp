@@ -8,7 +8,8 @@
 // without generators, here it is a PolyZonotope with none.
 //
 // Syntax:
-//           S = pZ.get_subset(ids, val);   S = pZ.get_subset(ids, I);
+//           S = pZ.get_subset(ids, val);
+//           S = pZ.get_subset(ids, I);
 //
 // Inputs:
 //           ids - identifiers of the set

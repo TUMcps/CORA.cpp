@@ -1,6 +1,7 @@
 // matrix_rank - the matrix_rank of Tensor
 //
 // Syntax:
+//           res = T.matrix_rank();
 //           res = T.matrix_rank(tol);
 //
 // Inputs:

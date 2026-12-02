@@ -5,7 +5,8 @@
 // M E + Eplus, its code takes M Eplus (docs/cora-differences.md); the code's form is kept.
 //
 // Syntax:
-//           Ellipsoid R = E.enclose(E2);   Ellipsoid R = E.enclose(M, Eplus);
+//           Ellipsoid R = E.enclose(E2);
+//           Ellipsoid R = E.enclose(M, Eplus);
 //
 // Inputs:
 //           E2 - an ellipsoid of the dimension of E, or M (n, m) and Eplus of dimension m

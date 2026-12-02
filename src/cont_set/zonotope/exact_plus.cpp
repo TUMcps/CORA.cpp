@@ -4,7 +4,8 @@
 // generators.
 //
 // Syntax:
-//           Zres = Z.exact_plus(Z2);   Zres = Z.exact_plus(Z2, k);
+//           Zres = Z.exact_plus(Z2);
+//           Zres = Z.exact_plus(Z2, k);
 //
 // Inputs:
 //           Z2 - zonotope of the same dimension
