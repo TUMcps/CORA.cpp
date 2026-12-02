@@ -35,6 +35,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyLevelSet PolyLevelSet::pad_vars(int64_t r) const {
+    detail::Entry entry;
+    CORA_CHECK(r >= 0, Error::wrong_value, [&] {
+        return "pad_vars: the number of new factors must be nonnegative, got " + std::to_string(r);
+    });
     // the new factors read by no monomial
     Exponents R = R_;
     for (std::vector<int> &col : R) col.resize(std::size_t(p_ + r), 0);

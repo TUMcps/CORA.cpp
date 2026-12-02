@@ -35,6 +35,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyLevelSet PolyLevelSet::copies(int64_t a) const {
+    detail::Entry entry;
+    CORA_CHECK(a >= 0, Error::wrong_value, [&] {
+        return "copies: the number of copies must be nonnegative, got " + std::to_string(a);
+    });
     // copy j: its rows, its monomials and its block of factors
     PolyLevelSet out = none(b_, 0);
     for (int64_t j = 0; j < a; ++j) out = out.cart_prod(*this);

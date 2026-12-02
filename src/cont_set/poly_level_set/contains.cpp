@@ -38,6 +38,10 @@ namespace cora {
 
 bool PolyLevelSet::contains(const Tensor &x, Tol tol) const {
     detail::Entry entry;
+    CORA_CHECK(is_vector(x, p_), Error::dimension_mismatch, [&] {
+        return "contains: the points must be (..., " + std::to_string(p_) + "), got the shape " +
+               shape_text(x.shape());
+    });
     // the box [-1, 1]^p, then the rows
     const double t = resolve_tol(entry, tol, x.dtype(), "contains");
     if (x.numel() > 0 && x.abs().max().item() > 1.0 + t) return false;

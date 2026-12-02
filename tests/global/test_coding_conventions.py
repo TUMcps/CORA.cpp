@@ -731,17 +731,6 @@ TESTS_OWED = (
     # src/cont_set/level_set
     "src/cont_set/level_set/fun_han.cpp",
     "src/cont_set/level_set/gradient.cpp",
-    # src/cont_set/poly_level_set
-    "src/cont_set/poly_level_set/and_rows.cpp",
-    "src/cont_set/poly_level_set/cart_prod.cpp",
-    "src/cont_set/poly_level_set/compact.cpp",
-    "src/cont_set/poly_level_set/contains.cpp",
-    "src/cont_set/poly_level_set/copies.cpp",
-    "src/cont_set/poly_level_set/get_subset.cpp",
-    "src/cont_set/poly_level_set/level_set.cpp",
-    "src/cont_set/poly_level_set/lhs.cpp",
-    "src/cont_set/poly_level_set/pad_vars.cpp",
-    "src/cont_set/poly_level_set/reindex_vars.cpp",
     # src/cont_set/taylm
     "src/cont_set/taylm/embedded.cpp",
     "src/cont_set/taylm/from_interval.cpp",
@@ -790,7 +779,8 @@ def check_tests_exist(issues_by_file):
         if not found:
             issues.append(f"no test: expected {pattern}")
             continue
-        text = "\n".join("\n".join(read_lines(f)) for f in found)
+        # comments do not count: a real call is required
+        text = code_only("\n".join("\n".join(read_lines(f)) for f in found))
         if not takes_no_input(path) and not re.search(r"\braises\(", text):
             issues.append(f"its tests ({pattern}) call it with no invalid input: "
                           "test::raises(f, Error::<identifier>)")
