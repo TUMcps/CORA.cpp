@@ -28,6 +28,20 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// Where the box is the whole space (per batch member, kept as an axis): its center is the origin.
+Tensor aux_whole_space(const Tensor &inf, const Tensor &sup) {
+    const double kInf = std::numeric_limits<double>::infinity();
+    const Tensor all_below = inf.equal(inf.full_like(inf.shape(), -kInf)).all(-1, true);
+    const Tensor all_above = sup.equal(sup.full_like(sup.shape(), kInf)).all(-1, true);
+    return all_below.multiply(all_above);
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -45,18 +59,11 @@ Tensor Interval::center() const {
     const Tensor finite_or_nan = Tensor::where(c.isinf(), nan, c);
     // 5. a matrix as it is
     if (elem_rank_ != 1) return finite_or_nan;
-    // 6. the whole space of a box has the origin as its center (per batch member)
-    const double kInf = std::numeric_limits<double>::infinity();
-    // 7. everything below
-    const Tensor all_below = inf_.equal(inf_.full_like(inf_.shape(), -kInf)).all(-1, true);
-    // 8. everything above
-    const Tensor all_above = sup_.equal(sup_.full_like(sup_.shape(), kInf)).all(-1, true);
-    // 9. the center
-    return Tensor::where(all_below.multiply(all_above), c.zeros_like(), finite_or_nan);
+    // 6. the whole space of a box has the origin as its center
+    return Tensor::where(aux_whole_space(inf_, sup_), c.zeros_like(), finite_or_nan);
 }
 
 Tensor Interval::center_impl() const { return center(); }
-
 
 } // namespace cora
 

@@ -92,6 +92,31 @@ Ellipsoid aux_full_rank(const Tensor &c, const Tensor &centered, const Tensor &T
     return {c.squeeze(-1), G.matmul(G.matrix_transpose())};
 }
 
+/// The rotation T of the centered cloud (n, p) and its rank. The cloud is padded, so T is a full
+/// rotation even for fewer points than dimensions.
+std::pair<Tensor, int64_t> aux_rotation(const Tensor &centered) {
+    const int64_t n = centered.shape()[0], count = centered.shape()[1];
+    const Tensor padded =
+        count < n ? Tensor::concat({centered, centered.zeros_like({n, n - count})}, 1) : centered;
+    return {padded.svd()[0], padded.matrix_rank()};
+}
+
+/// The ellipsoid of a cloud that does not span the space: the reduced ellipsoid of the cloud in the
+/// rotation T, back in the original space with no extent in the directions without spread.
+Ellipsoid aux_rank_deficient(const Tensor &c, const Tensor &centered, const Tensor &T, int64_t rank,
+                             const std::string &method) {
+    const int64_t n = centered.shape()[0];
+    const auto [Q_reduced, q_reduced] =
+        aux_reduced(T.matrix_transpose().matmul(centered).slice(0, 0, rank), method);
+    const int64_t missing = n - rank;
+    const Tensor Q_full =
+        missing > 0 ? Tensor::block_diag({Q_reduced, centered.zeros_like({missing, missing})})
+                    : Q_reduced;
+    const Tensor q_full =
+        missing > 0 ? Tensor::concat({q_reduced, centered.zeros_like({missing, 1})}, 0) : q_reduced;
+    return {(T.matmul(q_full) + c).squeeze(-1), priv_congruence(T, Q_full)};
+}
+
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -117,37 +142,20 @@ Ellipsoid Ellipsoid::enclose_points(const Tensor &points_rows, const std::string
 
     // 1. the points as CORA's columns (n, p)
     const Tensor points = points_rows.matrix_transpose();
-    // 2. sizes
-    const int64_t n = points.shape()[0], count = points.shape()[1];
+    // 2. the dimension
+    const int64_t n = points.shape()[0];
     // 3. the mean
     const Tensor c = points.mean(1, true);
     // 4. centered
     const Tensor centered = points - c;
-    // 5. the padded cloud has a full rotation T, even for fewer points than dimensions
-    const Tensor padded =
-        count < n ? Tensor::concat({centered, centered.zeros_like({n, n - count})}, 1) : centered;
-    // 6. the rotation
-    const Tensor T = padded.svd()[0];
-    // 7. the rank
-    const int64_t rank = padded.matrix_rank();
-    // 8. a cloud of one point is that point
+    // 5. its rotation and rank
+    const auto [T, rank] = aux_rotation(centered);
+    // 6. a cloud of one point is that point
     if (rank == 0) return {c.squeeze(-1), points.zeros_like({n, n})};
-    // 9. a cloud that spans the space: CORALean's order
+    // 7. a cloud that spans the space: CORALean's order
     if (rank == n && n >= 2 && method == "cov") return aux_full_rank(c, centered, T);
-    // 10. the reduced ellipsoid
-    const auto [Q_reduced, q_reduced] =
-        aux_reduced(T.matrix_transpose().matmul(centered).slice(0, 0, rank), method);
-    // 11. missing directions
-    const int64_t missing = n - rank;
-    // 12. back in the original space: the directions without spread get no extent
-    const Tensor Q_full =
-        missing > 0 ? Tensor::block_diag({Q_reduced, points.zeros_like({missing, missing})})
-                    : Q_reduced;
-    // 13. the full center
-    const Tensor q_full =
-        missing > 0 ? Tensor::concat({q_reduced, points.zeros_like({missing, 1})}, 0) : q_reduced;
-    // 14. the ellipsoid
-    return {(T.matmul(q_full) + c).squeeze(-1), priv_congruence(T, Q_full)};
+    // 8. otherwise the cloud has fewer directions of spread
+    return aux_rank_deficient(c, centered, T, rank, method);
 }
 
 } // namespace cora

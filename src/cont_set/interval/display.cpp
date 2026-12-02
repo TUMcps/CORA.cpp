@@ -28,6 +28,21 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The bounds of a box as the lines [inf, sup] per coordinate.
+std::string aux_bound_lines(const Tensor &inf, const Tensor &sup) {
+    const std::vector<double> lo = inf.data(), hi = sup.data();
+    std::string text = "- bounds:\n";
+    for (std::size_t i = 0; i < lo.size(); ++i)
+        text += "    [" + format_number(lo[i]) + ", " + format_number(hi[i]) + "]\n";
+    return text;
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -40,22 +55,15 @@ std::string Interval::display_impl() const {
                std::to_string(shape[1]) + "\n- infimum:\n" + format_matrix(inf_, "    ") +
                "- supremum:\n" + format_matrix(sup_, "    ");
     // 3. the header
-    std::string text = "interval\n- dimension: " + std::to_string(dim()) + "\n";
+    const std::string text = "interval\n- dimension: " + std::to_string(dim()) + "\n";
     // 4. empty
     if (is_empty()) return text + "- bounds:\n"; // no bounds to list
-    // 5. a box lists its bounds as [inf, sup] per dimension, a batch both bound tensors
+    // 5. a batch lists both bound tensors
     if (shape.size() != 1)
         return text + "- infimum:\n" + format_matrix(inf_, "    ") + "- supremum:\n" +
                format_matrix(sup_, "    ");
-    // 6. bounds
-    const std::vector<double> lo = inf_.data(), hi = sup_.data();
-    // 7. title
-    text += "- bounds:\n";
-    // 8. one per dimension
-    for (std::size_t i = 0; i < lo.size(); ++i)
-        text += "    [" + format_number(lo[i]) + ", " + format_number(hi[i]) + "]\n";
-    // 9. the text
-    return text;
+    // 6. a box lists its bounds as [inf, sup] per dimension
+    return text + aux_bound_lines(inf_, sup_);
 }
 
 } // namespace cora

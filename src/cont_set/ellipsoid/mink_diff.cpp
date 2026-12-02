@@ -53,6 +53,17 @@ void aux_check_inputs(const Ellipsoid &self, const Tensor &v) {
                                                  (v.defined() ? shape_text(v.shape()) : "()"));
 }
 
+/// The difference of two ellipsoids of equal shape (the point of S1 at the center difference);
+/// another shape needs directions of the equal-area partition of the sphere.
+Ellipsoid aux_equal_shapes(const Ellipsoid &S1, const Ellipsoid &S2) {
+    const double tol = std::min(S1.tol(), S2.tol());
+    if (within_tol(S1.Q(), S2.Q(), tol).min().item() != 0.0)
+        return {S1.q() - S2.q(), S1.Q().zeros_like(), S1.tol()};
+    CORA_FAIL(Error::not_supported,
+              "mink_diff: the difference of two ellipsoids needs directions of the equal-area "
+              "partition of the sphere (eq_point_set)");
+}
+
 } // namespace
 
 
@@ -74,25 +85,19 @@ Ellipsoid Ellipsoid::mink_diff(const Ellipsoid &S2) const {
     InputChecks checks;
     if (checks.on()) priv_check_pair(*this, S2, "mink_diff");
 
-    // 1. tolerance
-    const double tol = std::min(tol_, S2.tol_);
-    // 2. ranks
+    // 1. ranks
     const int64_t rank1 = static_cast<int64_t>(priv_rank(Q_, tol_).item()),
                   rank2 = static_cast<int64_t>(priv_rank(S2.Q_, S2.tol_).item());
-    // 3. points: the difference of the centers, or nothing fits a proper S2 into a point
+    // 2. points: the difference of the centers, or nothing fits a proper S2 into a point
     if (rank1 == 0 && rank2 == 0) return {q_ - S2.q_, Q_.zeros_like(), tol_};
-    // 4. a point minus
+    // 3. a point minus
     if (rank1 == 0) return Ellipsoid::empty(dim());
-    // 5. minus a point
+    // 4. minus a point
     if (rank2 == 0) return {q_ - S2.q_, Q_, tol_};
-    // 6. not bigger: empty
+    // 5. not bigger: empty
     if (!is_bigger(S2)) return Ellipsoid::empty(dim());
-    // 7. equal shapes
-    if (within_tol(Q_, S2.Q_, tol).min().item() != 0.0) return {q_ - S2.q_, Q_.zeros_like(), tol_};
-    // 8. not supported
-    CORA_FAIL(Error::not_supported,
-              "mink_diff: the difference of two ellipsoids needs directions of the equal-area "
-              "partition of the sphere (eq_point_set)");
+    // 6. equal shapes
+    return aux_equal_shapes(*this, S2);
 }
 
 Set Ellipsoid::mink_diff_impl(const ContSet &S2, const std::optional<std::string> &type) const {

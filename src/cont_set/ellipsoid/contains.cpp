@@ -117,6 +117,31 @@ bool aux_contains_zonotope(const Ellipsoid &E, const Tensor &c, const Tensor &G,
     return aux_inside(E, all, norms, order, 0, all.zeros_like({E.dim(), 1}), total, tol);
 }
 
+/// One flag per point of p (..., n), 1 if the ellipsoid E contains it up to tol; an empty
+/// ellipsoid contains none, and no points violate nothing.
+Tensor aux_point_flags(const Ellipsoid &E, const Tensor &p, double tol) {
+    Shape batch = p.shape();
+    batch.pop_back();
+    const int64_t n = E.dim(), N = n == 0 ? 0 : p.numel() / n;
+    std::vector<double> flags(std::size_t(std::max<int64_t>(N, 0)), 0.0);
+    if (N > 0 && !priv_is_empty(E)) {
+        // a point ellipsoid holds the points within tol of it, entry by entry
+        if (priv_is_point(E)) {
+            const std::vector<double> x = p.data(), c = E.q().data();
+            for (int64_t k = 0; k < N; ++k) {
+                double far = 0.0;
+                for (int64_t i = 0; i < n; ++i) far = std::max(far, std::abs(x[k * n + i] - c[i]));
+                flags[k] = far <= tol ? 1.0 : 0.0;
+            }
+        } else {
+            // else the ellipsoid norm of each point at most 1 + tol
+            const std::vector<double> norms = aux_norms(E, p.reshape({N, n}).matrix_transpose());
+            for (int64_t k = 0; k < N; ++k) flags[k] = norms[k] <= 1.0 + tol ? 1.0 : 0.0;
+        }
+    }
+    return Tensor::like(E.Q(), flags, batch);
+}
+
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -200,33 +225,10 @@ Mask Ellipsoid::contains(const Tensor &p, const std::string &method, Tol tol_arg
     // 1. tolerance
     const double tol = resolve_tol(tol_arg, Q_.dtype());
 
-    // 2. one flag per point; an empty ellipsoid contains none, and no points violate nothing
-    Shape batch = p.shape();
-    // 3. the batch shape
-    batch.pop_back();
-    // 4. number of points
-    const int64_t n = dim(), N = n == 0 ? 0 : p.numel() / n;
-    // 5. a flag per point
-    std::vector<double> flags(std::size_t(std::max<int64_t>(N, 0)), 0.0);
-    // 6. test the points
-    if (N > 0 && !priv_is_empty(*this)) {
-        // a point ellipsoid holds the points within tol of it, entry by entry
-        if (priv_is_point(*this)) {
-            const std::vector<double> x = p.data(), c = q_.data();
-            for (int64_t k = 0; k < N; ++k) {
-                double far = 0.0;
-                for (int64_t i = 0; i < n; ++i) far = std::max(far, std::abs(x[k * n + i] - c[i]));
-                flags[k] = far <= tol ? 1.0 : 0.0;
-            }
-        } else {
-            // else the ellipsoid norm of each point at most 1 + tol
-            const std::vector<double> norms =
-                aux_norms(*this, p.reshape({N, n}).matrix_transpose());
-            for (int64_t k = 0; k < N; ++k) flags[k] = norms[k] <= 1.0 + tol ? 1.0 : 0.0;
-        }
-    }
-    // 7. the mask
-    return Mask(Tensor::like(Q_, flags, batch));
+    // 2. one flag per point
+    const Tensor flags = aux_point_flags(*this, p, tol);
+    // 3. the mask
+    return Mask(flags);
 }
 
 bool Ellipsoid::contains(const Zonotope &S, const std::string &method, Tol tol_arg) const {

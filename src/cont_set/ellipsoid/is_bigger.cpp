@@ -49,6 +49,19 @@ bool aux_loewner(const Tensor &Q1, const Tensor &Q2, double tol) {
     return ratio < 1.0 + tol || within_tol(ratio, 1.0 + tol, tol);
 }
 
+/// Whether E1 is bigger than E2 when both are degenerate: compared in the subspace that both span,
+/// seen in the basis U of Q1 + Q2.
+bool aux_bigger_in_subspace(const Ellipsoid &E1, const Ellipsoid &E2) {
+    const Tensor sum = (E1.Q() + E2.Q()) * 0.5;
+    const int64_t r = sum.matrix_rank();
+    if (r == E1.dim()) return false;
+    if (r == 0) return true;
+    const Tensor U = sum.svd()[0];
+    const Tensor origin = E1.Q().zeros_like({r});
+    return Ellipsoid(origin, aux_subspace_shape(U, E1.Q(), r), E1.tol())
+        .is_bigger(Ellipsoid(origin, aux_subspace_shape(U, E2.Q(), r), E2.tol()));
+}
+
 } // namespace
 
 
@@ -65,21 +78,8 @@ bool Ellipsoid::is_bigger(const Ellipsoid &E2) const {
     if (is_full_dim()) return aux_loewner(Q_, E2.Q(), tol);
     // 3. the other is full dimension
     if (E2.is_full_dim()) return false;
-    // 4. both degenerate: compare in the subspace that both span, seen in the basis U of Q1 + Q2
-    const Tensor sum = (Q_ + E2.Q()) * 0.5;
-    // 5. the rank
-    const int64_t r = sum.matrix_rank();
-    // 6. full rank
-    if (r == dim()) return false;
-    // 7. a point
-    if (r == 0) return true;
-    // 8. the basis
-    const Tensor U = sum.svd()[0];
-    // 9. the origin
-    const Tensor origin = Q_.zeros_like({r});
-    // 10. compare in the subspace
-    return Ellipsoid(origin, aux_subspace_shape(U, Q_, r), tol_)
-        .is_bigger(Ellipsoid(origin, aux_subspace_shape(U, E2.Q(), r), E2.tol()));
+    // 4. both degenerate: compare in the subspace that both span
+    return aux_bigger_in_subspace(*this, E2);
 }
 
 } // namespace cora

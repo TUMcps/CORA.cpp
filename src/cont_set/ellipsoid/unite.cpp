@@ -60,17 +60,13 @@ void aux_check_inputs(const Ellipsoid &self, const std::string &method, const El
     if (!(method == "outer" || method == "inner"))
         CORA_FAIL(Error::wrong_value,
                   "unite: the method must be 'outer' or 'inner', got '" + method + "'");
+    if (!(self.Q().ndim() == 2 && S.Q().ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("unite: it supports single ellipsoids, not a batch"));
     if (!(S.dim() == self.dim()))
         CORA_FAIL(Error::dimension_mismatch, "unite: the ellipsoids differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
-}
-
-/// Raises if the inputs of Ellipsoid::unite are wrong.
-void aux_check_late(const Tensor &Q, const Ellipsoid &S) {
-    if (!(Q.ndim() == 2 && S.Q().ndim() == 2))
-        CORA_FAIL(Error::not_supported,
-                  std::string("unite: it supports single ellipsoids, not a batch"));
 }
 
 } // namespace
@@ -87,8 +83,6 @@ Ellipsoid Ellipsoid::unite(const Ellipsoid &S, const std::string &method) const 
     if (priv_is_empty(S)) return *this;
     // 2. inner or empty
     if (method == "inner" || priv_is_empty(*this)) return method == "inner" ? *this : S;
-
-    if (checks.on()) aux_check_late(Q_, S);
 
     // 3. a point inside the other ellipsoid adds nothing
     if (priv_is_point(S) && contains(S.q_).all()) return *this;

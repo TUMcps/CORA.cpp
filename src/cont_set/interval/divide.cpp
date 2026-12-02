@@ -33,13 +33,15 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// Checks ------------------------------------------------------------------------------------------
 
-/// Raises if the inputs of Interval::divide are wrong.
-void aux_check_inputs(const Tensor &q1, const Tensor &q2) {
+/// The quotients of the bounds by d. A NaN quotient fails, checks or not, as the algorithm cannot
+/// go on.
+std::pair<Tensor, Tensor> aux_quotients(const Tensor &inf, const Tensor &sup, double d) {
+    const Tensor q1 = inf / d, q2 = sup / d;
     if (!(q1.isnan().maximum(q2.isnan()).max().item() == 0))
         CORA_FAIL(Error::out_of_domain,
                   std::string("divide: a quotient is NaN (validDomain inf ~= 0 && sup ~= 0)"));
+    return {q1, q2};
 }
 
 } // namespace
@@ -57,10 +59,7 @@ Interval Interval::divide(double d) const {
     if (d == 0)
         return with(inf_.full_like(inf_.shape(), -kInf), sup_.full_like(sup_.shape(), kInf));
     // 3. the quotients at the ends
-    const Tensor q1 = inf_ / d, q2 = sup_ / d;
-
-    if (checks.on()) aux_check_inputs(q1, q2);
-
+    const auto [q1, q2] = aux_quotients(inf_, sup_, d);
     // 4. ordered
     return with(q1.minimum(q2), q1.maximum(q2));
 }

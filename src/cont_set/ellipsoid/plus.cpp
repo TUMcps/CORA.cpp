@@ -70,21 +70,53 @@ void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const std::stri
                                                  std::to_string(S.dim()));
 }
 
-/// Raises if one of the ellipsoids is a batch.
-void aux_check_single(const Tensor &Q, const Tensor &Q2) {
-    if (!(Q.ndim() == 2 && Q2.ndim() == 2))
+/// Raises if the inputs of Ellipsoid::plus are wrong: a batch of ellipsoids.
+void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const std::string &method,
+                      bool single) {
+    aux_check_inputs(self, S, method);
+    if (!(single))
         CORA_FAIL(Error::not_supported,
                   std::string("plus: it supports single ellipsoids, not a batch"));
 }
 
-/// Raises if the enclosure by Halder's weight is not available: another method, or degenerate sets.
-void aux_check_halder(const Ellipsoid &self, const Ellipsoid &S, const std::string &method) {
+/// The weight beta of Halder's enclosure: the fixed point of the eigenvalues l of Q1^-1 Q2. It
+/// needs the method 'outer:halder' and full-dimensional ellipsoids; an algorithm that cannot go on
+/// fails, checks or not.
+double aux_halder_weight(const Ellipsoid &self, const Ellipsoid &S, const std::string &method,
+                         double tol) {
     if (!(method == "outer:halder"))
         CORA_FAIL(Error::not_supported,
                   "plus: the method '" + method + "' needs an SDP solver; use 'outer:halder'");
     if (!(self.is_full_dim() && S.is_full_dim()))
         CORA_FAIL(Error::not_supported,
                   std::string("plus: the enclosure of two degenerate ellipsoids is not supported"));
+    // the eigenvalues l of Q1^-1 Q2, from the simultaneous diagonalization
+    const std::vector<double> l = priv_simdiag(self.Q(), S.Q(), tol).second.diagonal().data();
+    // the fixed point of the weight
+    double beta = 0.5, next = beta;
+    for (int step = 0;; ++step) {
+        double numerator = 0.0, denominator = 0.0;
+        for (const double li : l) {
+            numerator += 1.0 / (1.0 + beta * li);
+            denominator += li / (1.0 + beta * li);
+        }
+        next = std::sqrt(numerator / denominator);
+        if (within_tol(beta, next, tol)) break;
+        if (step >= numerics::kFixedPointSteps)
+            CORA_FAIL(Error::not_supported,
+                      std::string("plus: the fixed point of Halder did not converge"));
+        beta = next;
+    }
+    if (!(next > 0.0 && !within_tol(next, 0.0, tol)))
+        CORA_FAIL(Error::special_error, std::string("plus: the weight of Halder is almost zero"));
+    return next;
+}
+
+/// The enclosure of the sum of two ellipsoids by Halder's weight.
+Ellipsoid aux_enclosure(const Ellipsoid &self, const Ellipsoid &S, const std::string &method) {
+    const double tol = std::min(self.tol(), S.tol());
+    const double beta = aux_halder_weight(self, S, method, tol);
+    return {self.q() + S.q(), self.Q() * (1.0 + 1.0 / beta) + S.Q() * (1.0 + beta), tol};
 }
 
 } // namespace
@@ -108,56 +140,18 @@ Ellipsoid Ellipsoid::plus(const Tensor &v) const {
 Ellipsoid Ellipsoid::plus(const Ellipsoid &S, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S, method);
+    if (checks.on()) aux_check_inputs(*this, S, method, Q_.ndim() == 2 && S.Q().ndim() == 2);
 
     // 1. the sum with an empty set is empty
     if (priv_is_empty(*this) || priv_is_empty(S)) return Ellipsoid::empty(dim());
-
-    // the sum of single ellipsoids
-    if (checks.on()) aux_check_single(Q_, S.Q());
-
     // 2. points add exactly: the sum with a point is a shift, with the origin the ellipsoid itself
     if (priv_is_point(S)) return {q_ + S.q_, Q_, tol_};
     // 3. a point
     if (priv_is_point(*this)) return {q_ + S.q_, S.Q_, S.tol_};
-
     // 4. in one dimension the sum of the intervals is the sum of the radii
-    if (dim() == 1) {
-        const Tensor radius = Q_.sqrt() + S.Q_.sqrt();
-        return {q_ + S.q_, radius.square(), std::min(tol_, S.tol_)};
-    }
-
-    // the enclosure by Halder's weight: the method and full dimensions
-    if (checks.on()) aux_check_halder(*this, S, method);
-
-    // 5. tolerance
-    const double tol = std::min(tol_, S.tol_);
-
-    // 6. the eigenvalues l of Q1^-1 Q2, from the simultaneous diagonalization
-    const std::vector<double> l = priv_simdiag(Q_, S.Q_, tol).second.diagonal().data();
-
-    // 7. the fixed point of the weight beta; an algorithm that cannot go on fails, checks or not
-    double beta = 0.5, next = beta;
-    // 8. the fixed point
-    for (int step = 0;; ++step) {
-        double numerator = 0.0, denominator = 0.0;
-        for (const double li : l) {
-            numerator += 1.0 / (1.0 + beta * li);
-            denominator += li / (1.0 + beta * li);
-        }
-        next = std::sqrt(numerator / denominator);
-        if (within_tol(beta, next, tol)) break;
-        if (step >= numerics::kFixedPointSteps)
-            CORA_FAIL(Error::not_supported,
-                      std::string("plus: the fixed point of Halder did not converge"));
-        beta = next;
-    }
-    // 9. the weight must be positive
-    if (!(next > 0.0 && !within_tol(next, 0.0, tol)))
-        CORA_FAIL(Error::special_error, std::string("plus: the weight of Halder is almost zero"));
-
-    // 10. the sum
-    return {q_ + S.q_, Q_ * (1.0 + 1.0 / next) + S.Q_ * (1.0 + next), tol};
+    if (dim() == 1) return {q_ + S.q_, (Q_.sqrt() + S.Q_.sqrt()).square(), std::min(tol_, S.tol_)};
+    // 5. otherwise the enclosure of the sum
+    return aux_enclosure(*this, S, method);
 }
 
 Set Ellipsoid::translate_impl(const Tensor &v) const { return plus(v); }

@@ -63,18 +63,14 @@ void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q
 /// Raises if the inputs of Ellipsoid::is_intersecting are wrong.
 void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const Tol &tol_arg,
                       const Tensor &Q) {
+    if (!(Q.ndim() == 2 && S.Q().ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("is_intersecting: it supports single ellipsoids, not a batch"));
     if (!(S.dim() == self.dim()))
         CORA_FAIL(Error::dimension_mismatch,
                   "is_intersecting: the ellipsoids differ in dimension, " +
                       std::to_string(self.dim()) + " and " + std::to_string(S.dim()));
     check_tol(tol_arg, Q.dtype(), "is_intersecting");
-}
-
-/// Raises if the inputs of Ellipsoid::is_intersecting are wrong.
-void aux_check_late(const Tensor &Q, const Ellipsoid &S) {
-    if (!(Q.ndim() == 2 && S.Q().ndim() == 2))
-        CORA_FAIL(Error::not_supported,
-                  std::string("is_intersecting: it supports single ellipsoids, not a batch"));
 }
 
 } // namespace
@@ -103,8 +99,6 @@ bool Ellipsoid::is_intersecting(const Ellipsoid &S, Tol tol_arg) const {
     const double tol = resolve_tol(tol_arg, Q_.dtype());
     // 2. empty: no
     if (priv_is_empty(*this) || priv_is_empty(S)) return false;
-
-    if (checks.on()) aux_check_late(Q_, S);
 
     // 3. a point meets the other ellipsoid if the other contains it
     const auto is_point = [&](const Ellipsoid &E) {

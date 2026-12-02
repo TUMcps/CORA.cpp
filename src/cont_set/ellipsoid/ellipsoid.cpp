@@ -115,12 +115,9 @@ void aux_check_inputs(const std::string &method, const Interval &I) {
         CORA_FAIL(Error::not_supported,
                   std::string("Ellipsoid: the method 'inner' needs an SDP solver"));
     if (!(!I.is_empty())) CORA_FAIL(Error::empty_set, std::string("Ellipsoid: the box is empty"));
-}
-
-/// Raises if the inputs of Ellipsoid::Ellipsoid are wrong.
-void aux_check_late(const Tensor &widened) {
     // a flat edge leaves fewer than n generators: the box needs the minimum volume ellipsoid
-    if (!(widened.min().item() > 0.0 || widened.max().item() == 0.0))
+    const Tensor rad = I.half_width();
+    if (!(rad.min().item() > 0.0 || rad.max().item() == 0.0))
         CORA_FAIL(
             Error::not_supported,
             std::string(
@@ -137,8 +134,9 @@ void aux_check_inputs(const std::string &method, const Zonotope &Z) {
                   std::string("Ellipsoid: a zonotope converts one at a time, not as a batch"));
 }
 
-/// Raises if the inputs of Ellipsoid::Ellipsoid are wrong.
-void aux_check_late(const Tensor &G, int64_t n) {
+/// Fails unless the zonotope has n independent generators, the one that converts without an SDP;
+/// an algorithm that cannot go on fails, checks or not.
+void aux_require_independent(const Tensor &G, int64_t n) {
     if (!(G.size(-2) == n && G.matrix_rank() == n))
         CORA_FAIL(
             Error::not_supported,
@@ -183,8 +181,6 @@ Ellipsoid::Ellipsoid(const Interval &I, const std::string &method)
         rad.less(rad.full_like(rad.shape(), numerics::kBoxRadiusMin)),
         Tensor::where(positive, rad.full_like(rad.shape(), numerics::kBoxRadiusMin), rad), rad);
 
-    if (checks.on()) aux_check_late(widened);
-
     // 4. dimension
     const double n = static_cast<double>(I.dim());
     // 5. the ellipsoid
@@ -206,12 +202,11 @@ Ellipsoid::Ellipsoid(const Zonotope &Z, const std::string &method)
         *this = Ellipsoid(c, c.zeros_like({n, n}));
         return;
     }
-
-    if (checks.on()) aux_check_late(G, n);
-
-    // 4. the ellipsoid through the corners is n times larger than the inscribed one
+    // 4. only independent generators convert without an SDP
+    aux_require_independent(G, n);
+    // 5. the ellipsoid through the corners is n times larger than the inscribed one
     const double factor = method.rfind("outer", 0) == 0 ? static_cast<double>(n) : 1.0;
-    // 5. the ellipsoid
+    // 6. the ellipsoid
     *this = Ellipsoid(c, G.matrix_transpose().matmul(G) * factor);
 }
 

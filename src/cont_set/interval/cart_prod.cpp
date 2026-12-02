@@ -53,12 +53,14 @@ std::string aux_point_message(const Tensor &p) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::cart_prod are wrong.
-void aux_check_inputs(int dim, const Tensor &inf, const Interval &I2) {
-    if (!(dim != 0))
+void aux_check_inputs(const Interval &self, const Interval &I2) {
+    // an empty operand is neutral
+    if (self.is_empty() || I2.is_empty()) return;
+    if (!(aux_join_dim(self, I2) != 0))
         CORA_FAIL(Error::dimension_mismatch,
                   "cart_prod: the intervals must both be boxes or both rows of one batch shape, "
                   "got the bounds " +
-                      shape_text(inf.shape()) + " and " + shape_text(I2.inf().shape()));
+                      shape_text(self.inf().shape()) + " and " + shape_text(I2.inf().shape()));
 }
 
 /// Raises if the inputs of Interval::cart_prod are wrong.
@@ -74,18 +76,14 @@ void aux_check_inputs(const Tensor &p) {
 Interval Interval::cart_prod(const Interval &I2) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, I2);
 
     // 1. an empty operand is neutral
     if (is_empty()) return I2;
     // 2. nothing to join
     if (I2.is_empty()) return *this;
-    // 3. the join dimension
-    const int dim = aux_join_dim(*this, I2);
-
-    if (checks.on()) aux_check_inputs(dim, inf_, I2);
-
-    // 4. the joined box
-    return priv_join({*this, I2}, dim);
+    // 3. the joined box, along the join dimension
+    return priv_join({*this, I2}, aux_join_dim(*this, I2));
 }
 
 Interval Interval::cart_prod(const Tensor &p) const {

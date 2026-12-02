@@ -50,7 +50,8 @@ Tensor aux_corners(const Interval &v, int64_t n) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::vertex_matrices are wrong.
-void aux_check_inputs(int64_t n) {
+void aux_check_inputs(const Interval &self) {
+    const int64_t n = self.dim(1) * self.dim(2);
     if (!(n <= kMaxCornerCoordinates))
         CORA_FAIL(Error::not_supported,
                   "vertex_matrices: " + std::to_string(n) + " entries give 2^" + std::to_string(n) +
@@ -66,11 +67,10 @@ void aux_check_inputs(int64_t n) {
 std::vector<Tensor> Interval::vertex_matrices() const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this);
 
     // 1. the size
     const int64_t rows = dim(1), cols = dim(2), n = rows * cols;
-
-    if (checks.on()) aux_check_inputs(n);
 
     // 2. the matrices
     return cora::vertex_matrices(aux_corners(priv_vec(*this), n), rows, cols);

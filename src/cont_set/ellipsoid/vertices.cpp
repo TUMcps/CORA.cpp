@@ -34,6 +34,26 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The number of points of an outline.
+constexpr int kPoints = 256;
+
+/// The outline of the ellipsoid number b: the points c + G (cos t, sin t) with the center qs and
+/// the generators g (2 x 2).
+Outline aux_outline(const std::vector<double> &qs, const double *g, std::size_t b) {
+    Outline outline;
+    for (int k = 0; k < kPoints; ++k) {
+        const double t = 2.0 * std::numbers::pi * k / kPoints, c = std::cos(t), s = std::sin(t);
+        outline.push_back({qs[2 * b] + g[0] * c + g[1] * s, qs[2 * b + 1] + g[2] * c + g[3] * s});
+    }
+    return outline;
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -44,22 +64,11 @@ std::vector<Outline> Ellipsoid::vertices_impl() const {
     const Tensor G = priv_generator_columns(Q_).matmul(Q_.svd()[0].matrix_transpose());
     // 3. centers and generators
     const std::vector<double> qs = q_.data(), Gs = G.data();
-    // 4. number of points
-    constexpr int kPoints = 256;
-    // 5. the outlines
+    // 4. the outlines
     std::vector<Outline> out;
-    // 6. one per member
-    for (std::size_t b = 0; b < qs.size() / 2; ++b) {
-        const double *g = &Gs[4 * b];
-        Outline outline;
-        for (int k = 0; k < kPoints; ++k) {
-            const double t = 2.0 * std::numbers::pi * k / kPoints, c = std::cos(t), s = std::sin(t);
-            outline.push_back(
-                {qs[2 * b] + g[0] * c + g[1] * s, qs[2 * b + 1] + g[2] * c + g[3] * s});
-        }
-        out.push_back(outline);
-    }
-    // 7. the outlines
+    // 5. one outline per member
+    for (std::size_t b = 0; b < qs.size() / 2; ++b) out.push_back(aux_outline(qs, &Gs[4 * b], b));
+    // 6. the outlines
     return out;
 }
 

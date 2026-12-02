@@ -67,11 +67,13 @@ Tensor aux_diagonal_column(const Tensor &A, int64_t k) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::diag are wrong.
-void aux_check_inputs(bool vector, int64_t k, int64_t cols, int64_t rows, const Tensor &inf) {
+void aux_check_inputs(const Interval &self, int64_t k) {
+    const int64_t rows = self.dim(1), cols = self.dim(2);
+    const bool vector = rows == 1 || cols == 1;
     if (!(vector || (k < cols && -k < rows)))
         CORA_FAIL(Error::not_supported, "diag: the " + std::to_string(k) +
                                             "-th diagonal of the bounds " +
-                                            shape_text(inf.shape()) + " is empty");
+                                            shape_text(self.inf().shape()) + " is empty");
 }
 
 } // namespace
@@ -82,6 +84,7 @@ void aux_check_inputs(bool vector, int64_t k, int64_t cols, int64_t rows, const 
 Interval Interval::diag(int64_t k) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, k);
 
     // 1. the bound matrices
     const Tensor lo = inf_matrix(), hi = sup_matrix();
@@ -89,8 +92,6 @@ Interval Interval::diag(int64_t k) const {
     const int64_t rows = lo.size(-2), cols = lo.size(-1);
     // 3. vector or matrix
     const bool vector = rows == 1 || cols == 1;
-
-    if (checks.on()) aux_check_inputs(vector, k, cols, rows, inf_);
 
     // 4. a vector gives the matrix, a matrix the box of its diagonal
     if (vector) return {aux_diagonal_matrix(lo, k), aux_diagonal_matrix(hi, k), 2, empty_};

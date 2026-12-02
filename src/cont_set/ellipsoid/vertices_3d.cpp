@@ -31,6 +31,27 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The solid of the ellipsoid number b: the unit sphere mapped by its generators g (3 x 3) and
+/// center.
+std::vector<Point3> aux_solid(const std::vector<double> &qs, const double *g, std::size_t b,
+                              const std::vector<Point3> &sphere) {
+    std::vector<Point3> points;
+    for (const Point3 &u : sphere) {
+        Point3 p = {qs[3 * b], qs[3 * b + 1], qs[3 * b + 2]};
+        for (int i = 0; i < 3; ++i)
+            for (int j = 0; j < 3; ++j)
+                p[static_cast<std::size_t>(i)] += g[3 * i + j] * u[static_cast<std::size_t>(j)];
+        points.push_back(p);
+    }
+    return points;
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -45,19 +66,9 @@ std::vector<std::vector<Point3>> Ellipsoid::vertices_3d_impl() const {
     const std::vector<Point3> sphere = unit_sphere_points(200);
     // 5. the solids
     std::vector<std::vector<Point3>> out;
-    // 6. one per member
-    for (std::size_t b = 0; b < qs.size() / 3; ++b) {
-        const double *g = &Gs[9 * b];
-        std::vector<Point3> points;
-        for (const Point3 &u : sphere) {
-            Point3 p = {qs[3 * b], qs[3 * b + 1], qs[3 * b + 2]};
-            for (int i = 0; i < 3; ++i)
-                for (int j = 0; j < 3; ++j)
-                    p[static_cast<std::size_t>(i)] += g[3 * i + j] * u[static_cast<std::size_t>(j)];
-            points.push_back(p);
-        }
-        out.push_back(points);
-    }
+    // 6. one solid per member
+    for (std::size_t b = 0; b < qs.size() / 3; ++b)
+        out.push_back(aux_solid(qs, &Gs[9 * b], b, sphere));
     // 7. the solids
     return out;
 }
