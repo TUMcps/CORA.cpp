@@ -955,15 +955,17 @@ def step_issues(lines, body):
 
 
 def uncommented_steps(lines, body):
-    """The first lines of the steps of a main function without a comment above them: a step is a group
-    of statements closed by an empty line, and a one-statement body is a step too."""
+    """The first lines of the steps of a main function without a numbered comment above them: every
+    statement at the function's indent is a step (`return` too) and has `// n. what it does` (or
+    `// n.a`) above it; the input checks are not steps."""
+    if not body:
+        return []
     found = []
-    for k, i in enumerate(body):
-        line = lines[i]
-        first = k == 0 or not lines[body[k - 1]].strip()
-        if first and line.startswith("    ") and line[4:5] not in (" ", "}", "") and not line.lstrip().startswith(
-                ("//", "}", "else", "case ")):
-            found.append(i)
+    for start, _, code in units(lines, body[0], body[-1] + 1, 4):
+        if not code or code.startswith(("InputChecks checks", "if (checks.on())")):
+            continue
+        if not STEP.match(lines[start]):
+            found.append(start)
     return found
 
 
@@ -980,8 +982,8 @@ def owed_main_functions():
 
 
 def owed_step_comments():
-    """{(path, name): steps} of main_comments_owed.txt: the main functions with steps without a comment
-    today, and how many."""
+    """{(path, name): steps} of main_comments_owed.txt: the main functions with steps without a numbered
+    comment today, and how many."""
     owed = {}
     if os.path.exists(COMMENTS_OWED):
         for line in open(COMMENTS_OWED, encoding="utf-8"):
@@ -993,16 +995,17 @@ def owed_step_comments():
 
 
 def check_step_comments(path, functions, lines, issues):
-    """Every step of a main function has a comment above it. An owed function (overloads counted
-    together) may not lose more comments and leaves the list once all its steps have one."""
+    """Every step of a main function (one statement) has a numbered comment above it. An owed function
+    (overloads counted together) may not lose more comments and leaves the list once all its steps have one."""
     owed, missing = owed_step_comments(), {}
     for name, _, _, body in functions:
         missing.setdefault(name, []).extend(uncommented_steps(lines, body))
     for name, at in missing.items():
         known = owed.get((path, name))
         if known is None:
-            issues += [f"line {i + 1}: a step of a main function has a comment above it (what it does); the steps "
-                       "are separated by empty lines" for i in at]
+            issues += [f"line {i + 1}: every statement of a main function is a step with a numbered comment above "
+                       "it ('// n. what it does'); keep the algorithm visible, helpers only for real sub-steps"
+                       for i in at]
         elif len(at) > known:
             issues.append(f"line {at[0] + 1}: {name} has {len(at)} steps without a comment, it was {known} on "
                           "scripts/ci/main_comments_owed.txt: it may not grow")
@@ -1069,6 +1072,46 @@ def units(lines, first, stop, indent):
     return [(a, b, c or "") for a, b, c in found]
 
 
+def late_checks(lines):
+    """The lines of the input checks that do not follow their guard: every `if (checks.on())` line whose
+    previous code line is not `InputChecks checks;`."""
+    found = []
+    for i, line in enumerate(lines):
+        if not line.lstrip().startswith("if (checks.on())"):
+            continue
+        j = i - 1
+        while j >= 0 and not lines[j].strip():
+            j -= 1
+        if j < 0 or not GUARD_LINE.match(lines[j]):
+            found.append(i)
+    return found
+
+
+def owed_late_checks():
+    """{path: count} of late_checks_owed.txt: the files with late input checks today, and how many."""
+    owed = {}
+    if os.path.exists(LATE_OWED):
+        for line in open(LATE_OWED, encoding="utf-8"):
+            if line.strip() and not line.startswith("#"):
+                path, count = line.rsplit(None, 1)
+                owed[path] = int(count)
+    return owed
+
+
+def check_late_checks(path, lines, issues):
+    """The input checks are one call right under the guard; a check that needs a derived value computes
+    it itself. An owed file may not get more late checks and leaves the list once it has none."""
+    found, known = late_checks(lines), owed_late_checks().get(path)
+    if known is None:
+        issues += [f"line {i + 1}: a late input check: check all inputs in the one call under the guard "
+                   "(compute what the check needs there)" for i in found]
+    elif len(found) > known:
+        issues.append(f"{len(found)} late input checks, it was {known} on scripts/ci/late_checks_owed.txt: "
+                      "it may not grow")
+    elif not found:
+        issues.append("no late input checks now: remove the file from scripts/ci/late_checks_owed.txt")
+
+
 def check_input_checks(lines, issues):
     """A function with input checks has no inline checks: `// check inputs`, then `InputChecks checks;`, then
     one `if (checks.on()) aux_check_...(...);` (or a `validate_<what>` call, or `a.validate()`) or an empty
@@ -1105,6 +1148,7 @@ def check_file(path, lines):
     issues = []
     if lang == "cpp" and not path.startswith("tests/"):  # a test builds guards of its own
         check_input_checks(lines, issues)
+        check_late_checks(path, lines, issues)
     if lang == "cpp":
         check_main_steps(path, lines, issues)
     check_docstring(path, lines, style_of(path), issues)
@@ -1138,6 +1182,7 @@ MAIN_MAX_STATEMENTS = 10  # a main function: its steps are in aux_ helpers
 
 STEPS_OWED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "main_steps_owed.txt")
 COMMENTS_OWED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "main_comments_owed.txt")
+LATE_OWED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "late_checks_owed.txt")
 
 BASIC_MAX_STATEMENTS = 5  # a function of basic.cpp and operators.cpp: a few statements
 

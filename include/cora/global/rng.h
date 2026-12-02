@@ -8,6 +8,7 @@
 //
 // Syntax:
 //           Rng rng(seed);   rng.uniform(out, n, lo, hi);   rng.normal(out, n, scale);
+//           x = rng.uniform(n, lo, hi);   x = rng.uniform(lo, hi);   x = rng.normal(n, scale);
 //
 // See also: contSet/zonotope/generate_random.cpp
 
@@ -22,6 +23,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 
 namespace cora {
 
@@ -40,6 +42,23 @@ class Rng {
 
     /// Fills out[0..n) with scale * N(0, 1).
     void normal(double *out, std::size_t n, double scale);
+
+    /// n draws of U[lo, hi), as one call of the filling form.
+    std::vector<double> uniform(std::size_t n, double lo, double hi) {
+        std::vector<double> out(n);
+        uniform(out.data(), n, lo, hi);
+        return out;
+    }
+
+    /// One draw of U[lo, hi), as one call of the filling form.
+    double uniform(double lo, double hi) { return uniform(std::size_t{1}, lo, hi)[0]; }
+
+    /// n draws of scale * N(0, 1), as one call of the filling form.
+    std::vector<double> normal(std::size_t n, double scale) {
+        std::vector<double> out(n);
+        normal(out.data(), n, scale);
+        return out;
+    }
 
   private:
     std::uint64_t seed_;

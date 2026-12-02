@@ -2,8 +2,8 @@
 
 A main function (the operation under MAIN in src/<group>/<class>/<op>.cpp) has at most
 layout.MAIN_MAX_STATEMENTS statements, its input-check block left out; its steps stand in aux_
-helpers, each with a comment above it. This script lists the offenders by size, rewrites the two
-owed lists that layout.py reads, and renumbers the `// 1.`, `// 2.a` step comments of a function
+helpers, each with a comment above it. This script lists the offenders by size, rewrites the
+three owed lists that layout.py reads, and renumbers the `// 1.`, `// 2.a` step comments of a function
 whose numbers got out of order.
 
 Syntax:
@@ -95,6 +95,27 @@ def write_comments_owed():
     return 0
 
 
+def write_late_owed():
+    """Rewrites late_checks_owed.txt; 1 when a file has late input checks and is not owed."""
+    first, old, found = not os.path.exists(layout.LATE_OWED), layout.owed_late_checks(), []
+    for full in sorted(glob.glob(os.path.join(ROOT, "src/**/*.cpp"), recursive=True)) + sorted(
+            glob.glob(os.path.join(ROOT, "include/**/*.h"), recursive=True)):
+        path = os.path.relpath(full, ROOT)
+        n = len(layout.late_checks(read(path)))
+        if n and not first and path not in old:
+            print(f"{path} has late input checks and is not owed: move them under the guard")
+            return 1
+        if n:
+            found.append((path, min(n, old.get(path, n))))
+    with open(layout.LATE_OWED, "w", encoding="utf-8") as f:
+        f.write("# The files with input checks after the first call under the guard: path count.\n# The list may "
+                "only shrink: a file leaves it once all its checks are in the one call; none is added. Reason for "
+                "all: not moved yet (#394).\n")
+        f.writelines(f"{path} {n}\n" for path, n in found)
+    print(len(found), "owe late checks")
+    return 0
+
+
 def renumber(lines):
     """The lines with the step comments of every function numbered 1, 2, ... and 2.a, 2.b, ...: a
     comment keeps its letter when the line before it was a letter of the same step in the source."""
@@ -154,7 +175,7 @@ def main():
             for n, path, name in found:
                 f.write(f"{path}::{name} {min(n, old.get((path, name), n))}\n")
         print(len(found), "owed")
-        return write_comments_owed()
+        return write_comments_owed() or write_late_owed()
     # the list of the largest
     print(len(found), "main functions over", layout.MAIN_MAX_STATEMENTS, "statements")
     for n, path, name in found[:args.top]:

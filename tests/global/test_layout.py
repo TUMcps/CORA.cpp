@@ -220,10 +220,13 @@ class InputChecks(unittest.TestCase):
 
     def test_the_guard_and_its_call_pass(self):
         self.assertEqual(check(self.with_body(self.GOOD)), [])
-        # every check needs an intermediate result: an empty line follows the guard
+
+    def test_no_late_checks(self):
+        # all inputs are checked in the one call under the guard, also what needs an intermediate result
         late = ("    // check inputs\n    InputChecks checks;\n\n    helper();\n"
                 "    if (checks.on()) aux_check_late(x);\n")
-        self.assertEqual(check(self.with_body(late)), [])
+        self.fails(late, "a late input check")
+        self.fails(self.GOOD + "    if (checks.on()) aux_check_late(x);\n", "a late input check")
 
     def test_the_comment_stands_above_the_guard(self):
         self.fails(self.GOOD.replace("    // check inputs\n", ""), "stands under the line")
@@ -238,11 +241,15 @@ class InputChecks(unittest.TestCase):
 
     def test_checks_on_stands_in_a_call_only(self):
         self.fails(self.GOOD + "    if (checks.on()) { helper(); }\n", "stands in the call")
-        self.assertEqual(check(self.with_body(self.GOOD + "    if (checks.on()) aux_check_late(x);\n")), [])
+
+
+def steps(k):
+    """A body of k steps, each with its numbered comment."""
+    return "".join(f"    // {i}. step {i}\n    a();\n" for i in range(1, k + 1))
 
 
 # the comment above a step of a main function
-STEP = "    // the steps\n"
+STEP = "    // 1. the steps\n"
 
 
 # the statement limit and the numbered steps of a main function
@@ -271,8 +278,8 @@ class MainSteps(unittest.TestCase):
             layout.owed_step_comments = old_comments
 
     def test_ten_statements_pass_and_eleven_fail(self):
-        self.assertEqual(self.issues(STEP + "    a();\n" * 10), [])
-        self.assertTrue(any("at most 10" in i for i in self.issues(STEP + "    a();\n" * 11)))
+        self.assertEqual(self.issues(steps(10)), [])
+        self.assertTrue(any("at most 10" in i for i in self.issues(steps(11))))
 
     # a loop counts its header once and every statement of its body
     def test_a_loop_counts_its_body(self):
@@ -281,18 +288,18 @@ class MainSteps(unittest.TestCase):
 
     def test_the_input_check_block_is_not_counted(self):
         guard = "    // check inputs\n    InputChecks checks;\n    if (checks.on()) aux_check_inputs(x);\n\n"
-        self.assertEqual(self.issues(guard + STEP + "    a();\n" * 10), [])
+        self.assertEqual(self.issues(guard + steps(10)), [])
 
     def test_a_waiver_with_a_reason_excuses_a_function(self):
-        body = STEP + "    a();\n" * 11
+        body = steps(11)
         head = "// NOLINT(length): a tight loop\nZonotope Zonotope::plus(const Zonotope &Z) const {"
         self.assertEqual(self.issues(body, head=head), [])
 
     def test_an_owed_function_may_not_grow_and_leaves_when_small(self):
         owed = {(self.PATH, "Zonotope::plus"): 12}
-        self.assertEqual(self.issues(STEP + "    a();\n" * 12, owed=owed), [])
-        self.assertTrue(any("may not grow" in i for i in self.issues(STEP + "    a();\n" * 13, owed=owed)))
-        self.assertTrue(any("remove it from" in i for i in self.issues(STEP + "    a();\n" * 10, owed=owed)))
+        self.assertEqual(self.issues(steps(12), owed=owed), [])
+        self.assertTrue(any("may not grow" in i for i in self.issues(steps(13), owed=owed)))
+        self.assertTrue(any("remove it from" in i for i in self.issues(steps(10), owed=owed)))
 
     # the files outside the rule
     def test_private_and_basic_files_are_out_of_scope(self):
@@ -313,20 +320,23 @@ class MainSteps(unittest.TestCase):
         found = [x.strip() for x in fixed if x.startswith("    // ")]
         self.assertEqual(found, ["// 1. a", "// 2. b", "// 3.a c", "// 3.b d"])
 
-    def test_every_step_has_a_comment_above_it(self):
+    def test_every_statement_is_a_step_with_a_numbered_comment(self):
         good = "    // 1. a\n    a();\n\n    // 2. b\n    b();\n"
         self.assertEqual(self.issues(good), [])
-        self.assertTrue(any("comment above" in i for i in self.issues(good + "\n    c();\n")))
-        # unnumbered steps too, and a one-statement body
-        self.assertEqual(self.issues("    // the sum\n    return a();\n"), [])
-        self.assertTrue(any("comment above" in i for i in self.issues("    return a();\n")))
-        self.assertTrue(any("comment above" in i for i in self.issues("    // a\n    a();\n\n    return b();\n")))
+        self.assertEqual(self.issues("    // 1. the sum\n    return a();\n"), [])
+        # a statement without a comment, a one-statement body, an unnumbered comment, two statements in one step
+        for body in (good + "\n    c();\n", "    return a();\n", "    // the sum\n    return a();\n",
+                     "    // 1. a and b\n    a();\n    b();\n"):
+            self.assertTrue(any("numbered comment" in i for i in self.issues(body)), body)
+        # the input checks are not steps
+        guard = "    // check inputs\n    InputChecks checks;\n    if (checks.on()) aux_check_inputs(x);\n\n"
+        self.assertEqual(self.issues(guard + "    // 1. a\n    return a();\n"), [])
 
     def test_an_owed_function_may_not_lose_comments_and_leaves_when_done(self):
         comments = {(self.PATH, "Zonotope::plus"): 1}
-        self.assertEqual(self.issues("    a();\n\n    // b\n    b();\n", comments=comments), [])
+        self.assertEqual(self.issues("    a();\n\n    // 1. b\n    b();\n", comments=comments), [])
         self.assertTrue(any("may not grow" in i for i in self.issues("    a();\n\n    b();\n", comments=comments)))
-        self.assertTrue(any("remove it from" in i for i in self.issues("    // a\n    a();\n", comments=comments)))
+        self.assertTrue(any("remove it from" in i for i in self.issues("    // 1. a\n    a();\n", comments=comments)))
 
 
 # the comment rules
@@ -375,7 +385,7 @@ class References(unittest.TestCase):
         self.WITH = CPP_TEST.replace("//           W - another\n", "//           W - another\n" + self.ENTRY, 1)
         # under src/ its main is a main function: a comment above the step
         self.WITH = self.WITH.replace("int main() {\n    helper();",
-                                      "int main() {\n    // run the helper\n    helper();")
+                                      "int main() {\n    // 1. run the helper\n    helper();\n    // 2. done")
 
     def fails(self, text, message, name="test_plus.cpp"):
         found = check(text, name)
