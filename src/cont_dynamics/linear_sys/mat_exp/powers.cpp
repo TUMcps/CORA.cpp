@@ -36,6 +36,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of powers are wrong.
+void aux_check_inputs(int64_t initial_order, int64_t max_order, const Interval &A,
+                      const Interval &initial_power) {
+    if (!(initial_order >= 1))
+        CORA_FAIL(Error::wrong_value, "powers: the initial order must be at least 1, got " +
+                                          std::to_string(initial_order));
+    if (!(max_order <= initial_order || (A.inf().size(-2) == A.inf().size(-1) &&
+                                         initial_power.inf().size(-1) == A.inf().size(-2))))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "powers: A must be square and the initial power must have " +
+                      std::to_string(A.inf().size(-2)) + " columns, got " +
+                      shape_text(A.inf().shape()) + " and " +
+                      shape_text(initial_power.inf().shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -44,18 +66,10 @@ std::vector<Interval> mat_exp::powers(const Interval &A, int64_t m) { return pow
 
 std::vector<Interval> mat_exp::powers(const Interval &A, int64_t max_order, int64_t initial_order,
                                       const Interval &initial_power) {
-    detail::Entry entry;
-    CORA_CHECK(initial_order >= 1, Error::wrong_value, [&] {
-        return "powers: the initial order must be at least 1, got " + std::to_string(initial_order);
-    });
-    CORA_CHECK(max_order <= initial_order || (A.inf().size(-2) == A.inf().size(-1) &&
-                                              initial_power.inf().size(-1) == A.inf().size(-2)),
-               Error::dimension_mismatch, [&] {
-                   return "powers: A must be square and the initial power must have " +
-                          std::to_string(A.inf().size(-2)) + " columns, got " +
-                          shape_text(A.inf().shape()) + " and " +
-                          shape_text(initial_power.inf().shape());
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(initial_order, max_order, A, initial_power);
+
     std::vector<Interval> pow{initial_power};
     for (int64_t order = initial_order + 1; order <= max_order; ++order)
         pow.push_back(pow.back().matmul(A));

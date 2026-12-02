@@ -30,19 +30,37 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the tolerance is negative, or a predicate is to be compared.
+void aux_check_inputs(const Tol &tol, SpecType type, SpecType other) {
+    check_tol(tol, "isequal");
+    if (!(type != SpecType::custom && other != SpecType::custom))
+        CORA_FAIL(Error::not_supported,
+                  std::string("isequal: custom predicates cannot be compared"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool Specification::isequal(const Specification &other, Tol tol) const {
-    detail::Entry entry;
-    resolve_tol(entry, tol, "isequal"); // refuses a negative tolerance
-    CORA_CHECK(type_ != SpecType::custom && other.type_ != SpecType::custom, Error::not_supported,
-               [] { return std::string("isequal: custom predicates cannot be compared"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol, type_, other.type());
+
     // two logic specifications are the same when their formulas are, and the window and locations
     if (type_ == SpecType::logic && other.type_ == SpecType::logic)
         return formula_->isequal(*other.formula_) && time_ == other.time_ &&
                locations_ == other.locations_;
-    entry.release(); // the sets check their operands
+
+    // the sets check their operands
+    checks.hand_over();
+
     if (type_ != other.type_ || time_.has_value() != other.time_.has_value()) return false;
     if (time_ && !(within_tol(time_->first, other.time_->first, tol) &&
                    within_tol(time_->second, other.time_->second, tol)))
@@ -53,8 +71,11 @@ bool Specification::isequal(const Specification &other, Tol tol) const {
 
 bool isequal(const std::vector<Specification> &specs1, const std::vector<Specification> &specs2,
              Tol tol) {
-    detail::Entry entry;
-    entry.release(); // each pair checks its own operands
+    // check inputs
+    InputChecks checks;
+
+    checks.hand_over(); // each pair checks its own operands
+
     if (specs1.size() != specs2.size()) return false;
     // every specification of the first list has a match of its own in the second
     std::vector<bool> matched(specs2.size(), false);

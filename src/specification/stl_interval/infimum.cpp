@@ -31,7 +31,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 StlEndpoint StlInterval::infimum() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     if (empty_) return {std::nan(""), true};
     return {lower_, lc_};
 }

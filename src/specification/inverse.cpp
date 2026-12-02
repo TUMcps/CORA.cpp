@@ -62,30 +62,48 @@ std::vector<Polytope> aux_safe_to_unsafe(const std::vector<Set> &sets) {
     return F;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if a specification is timed or neither safe nor unsafe, the sets are mixed, or none is
+/// given.
+void aux_check_inputs(const std::vector<Specification> &specs) {
+    bool safe = false, unsafe = false;
+    for (const Specification &spec : specs) {
+        if (!(!spec.time()))
+            CORA_FAIL(
+                Error::not_supported,
+                std::string("inverse: the inverse of a timed specification is not supported"));
+        if (!(spec.type() == SpecType::safe_set || spec.type() == SpecType::unsafe_set))
+            CORA_FAIL(Error::not_supported,
+                      std::string("inverse: only safe sets and unsafe sets are supported"));
+        (spec.type() == SpecType::safe_set ? safe : unsafe) = true;
+    }
+    if (!(!safe || !unsafe))
+        CORA_FAIL(Error::not_supported,
+                  std::string("inverse: mixed safe sets and unsafe sets are not supported"));
+    if (!(safe || unsafe))
+        CORA_FAIL(Error::not_supported, std::string("inverse: give at least one specification"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Specification> inverse(const std::vector<Specification> &specs) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
+    if (checks.on()) aux_check_inputs(specs);
+
+    // the safe sets and the unsafe sets
     std::vector<Set> safe, unsafe;
-    for (const Specification &spec : specs) {
-        CORA_CHECK(!spec.time(), Error::not_supported, [] {
-            return std::string("inverse: the inverse of a timed specification is not supported");
-        });
-        CORA_CHECK(spec.type() == SpecType::safe_set || spec.type() == SpecType::unsafe_set,
-                   Error::not_supported, [] {
-                       return std::string("inverse: only safe sets and unsafe sets are supported");
-                   });
+    for (const Specification &spec : specs)
         (spec.type() == SpecType::safe_set ? safe : unsafe).push_back(spec.set());
-    }
-    CORA_CHECK(safe.empty() || unsafe.empty(), Error::not_supported, [] {
-        return std::string("inverse: mixed safe sets and unsafe sets are not supported");
-    });
-    CORA_CHECK(!safe.empty() || !unsafe.empty(), Error::not_supported,
-               [] { return std::string("inverse: give at least one specification"); });
-    entry.release(); // the polytope operations check their operands
+
+    checks.hand_over(); // the polytope operations check their operands
+
     if (!safe.empty()) {
         // all the safe sets hold on their intersection: one unsafe set
         Polytope P = priv_polytope_of(safe[0]);

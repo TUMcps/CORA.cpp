@@ -61,6 +61,17 @@ Bounds aux_monomial_range(const Taylm::Monomial &m) {
     return {0.0, 1.0};
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Taylm::times are wrong.
+void aux_check_inputs(int64_t vars, const Taylm &S) {
+    if (!(vars == S.num_vars()))
+        CORA_FAIL(Error::dimension_mismatch, "times: the models have " + std::to_string(vars) +
+                                                 " and " + std::to_string(S.num_vars()) +
+                                                 " variables");
+}
+
 } // namespace
 
 
@@ -69,11 +80,10 @@ Bounds aux_monomial_range(const Taylm::Monomial &m) {
 // Products ----------------------------------------------------------------------------------------
 
 Taylm Taylm::times(const Taylm &S) const {
-    detail::Entry entry;
-    CORA_CHECK(vars_ == S.vars_, Error::dimension_mismatch, [&] {
-        return "times: the models have " + std::to_string(vars_) + " and " +
-               std::to_string(S.vars_) + " variables";
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(vars_, S);
+
     Taylm out(vars_, max_order_);
     // the cross terms of the remainders with the bounds of the other polynomial part
     const auto [p_lo, p_hi] = polynomial_bounds();
@@ -100,7 +110,9 @@ Taylm Taylm::times(const Taylm &S) const {
 }
 
 Taylm Taylm::times(double s) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     Taylm out = *this;
     for (auto &term : out.terms_) term.second *= s;
     // s [lo, hi] is [s lo, s hi] or its swap
@@ -114,7 +126,9 @@ Taylm Taylm::times(double s) const {
 // The bound of the polynomial part ----------------------------------------------------------------
 
 std::array<double, 2> Taylm::polynomial_bounds() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     Bounds sum = {0.0, 0.0};
     for (const auto &[m, c] : terms_) {
         sum = sum + detail::times_zero_inf(aux_monomial_range(m), {c, c});

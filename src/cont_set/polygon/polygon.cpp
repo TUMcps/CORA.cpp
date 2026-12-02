@@ -75,27 +75,68 @@ bool aux_inside(const Piece &region, const std::vector<Piece> &pieces) {
     return true;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polygon::Polygon are wrong.
+void aux_check_inputs(const std::vector<Polytope> &pieces) {
+    for (const Polytope &P : pieces) {
+        if (!(P.dim() == 2))
+            CORA_FAIL(Error::dimension_mismatch,
+                      "polygon: every piece must be two-dimensional, got one of dimension " +
+                          std::to_string(P.dim()));
+        if (!((P.is_v_rep() ? P.V() : P.A()).ndim() == 2))
+            CORA_FAIL(Error::not_supported,
+                      std::string("polygon: a piece must be a single polytope, not a batch"));
+        if (!(P.is_bounded()))
+            CORA_FAIL(Error::wrong_input_in_constructor,
+                      std::string("polygon: every piece must be bounded"));
+    }
+}
+
+/// Raises if the inputs of Polygon::Polygon are wrong.
+void aux_check_inputs(const Tensor &V) {
+    if (!(V.defined() && V.ndim() == 2 && V.size(-1) == 2))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "polygon: the boundary must be a matrix (p, 2), one vertex per row");
+}
+
+/// Raises if the inputs of Polygon::Polygon are wrong.
+void aux_check_late(const std::vector<double> &data) {
+    for (const double x : data)
+        if (!(std::isfinite(x) || std::isnan(x)))
+            CORA_FAIL(
+                Error::wrong_input_in_constructor,
+                std::string("polygon: the boundary must be finite (NaN rows separate regions)"));
+}
+
+/// Raises if the inputs of Polygon::Polygon are wrong.
+void aux_check_late(const std::vector<double> &data, const std::vector<std::vector<Piece>> &split) {
+    // a region inside another is a hole in CORA, which is not ported
+    const std::vector<Piece> regions = aux_regions(data);
+    for (std::size_t i = 0; i < split.size(); ++i)
+        for (std::size_t j = 0; j < regions.size(); ++j)
+            if (!(i == j || !aux_inside(regions[j], split[i])))
+                CORA_FAIL(
+                    Error::not_supported,
+                    std::string("polygon: a region inside another (a hole) is not supported"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
+// Constructors ------------------------------------------------------------------------------------
+
 Polygon::Polygon(Unchecked, std::vector<Polytope> pieces, Tensor like)
     : ContSet(kClassId), pieces_(std::move(pieces)), like_(std::move(like)) {}
 
 Polygon::Polygon(const std::vector<Polytope> &pieces) : ContSet(kClassId) {
-    detail::Entry entry;
-    for (const Polytope &P : pieces) {
-        CORA_CHECK(P.dim() == 2, Error::dimension_mismatch, [&] {
-            return "polygon: every piece must be two-dimensional, got one of dimension " +
-                   std::to_string(P.dim());
-        });
-        CORA_CHECK((P.is_v_rep() ? P.V() : P.A()).ndim() == 2, Error::not_supported, [] {
-            return std::string("polygon: a piece must be a single polytope, not a batch");
-        });
-        CORA_CHECK(P.is_bounded(), Error::wrong_input_in_constructor,
-                   [] { return std::string("polygon: every piece must be bounded"); });
-    }
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(pieces);
+
     // the pieces in vertex form
     pieces_.reserve(pieces.size());
     for (const Polytope &P : pieces) pieces_.push_back(aux_vertex_piece(P));
@@ -104,24 +145,20 @@ Polygon::Polygon(const std::vector<Polytope> &pieces) : ContSet(kClassId) {
 }
 
 Polygon::Polygon(const Tensor &V) : ContSet(kClassId) {
-    detail::Entry entry;
-    CORA_CHECK(V.defined() && V.ndim() == 2 && V.size(-1) == 2, Error::wrong_input_in_constructor,
-               [&] { return "polygon: the boundary must be a matrix (p, 2), one vertex per row"; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(V);
+
     const std::vector<double> data = V.data();
-    for (const double x : data)
-        CORA_CHECK(std::isfinite(x) || std::isnan(x), Error::wrong_input_in_constructor, [] {
-            return std::string("polygon: the boundary must be finite (NaN rows separate regions)");
-        });
+
+    if (checks.on()) aux_check_late(data);
+
     like_ = aux_like(V);
     std::vector<std::vector<Piece>> split;
     for (const Piece &region : aux_regions(data)) split.push_back(priv_convex_split(region));
-    // a region inside another is a hole in CORA, which is not ported
-    const std::vector<Piece> regions = aux_regions(data);
-    for (std::size_t i = 0; i < split.size(); ++i)
-        for (std::size_t j = 0; j < regions.size(); ++j)
-            CORA_CHECK(i == j || !aux_inside(regions[j], split[i]), Error::not_supported, [] {
-                return std::string("polygon: a region inside another (a hole) is not supported");
-            });
+
+    if (checks.on()) aux_check_late(data, split);
+
     for (const std::vector<Piece> &pieces : split)
         for (const Piece &piece : pieces) pieces_.push_back(priv_piece(piece, like_));
 }

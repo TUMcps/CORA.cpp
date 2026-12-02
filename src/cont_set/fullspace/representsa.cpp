@@ -35,17 +35,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Fullspace::representsa are wrong.
+void aux_check_inputs(const std::string &type, int64_t n, const Tol &tol) {
+    if (!(priv_is_set_type(type)))
+        CORA_FAIL(Error::wrong_value,
+                  "representsa: '" + type + "' is not a type of set that CORA knows");
+    if (!(n == 0 || !priv_type_in(type, {"levelSet", "polygon"})))
+        CORA_FAIL(Error::not_supported, "representsa: the comparison of the whole space to '" +
+                                            type + "' is not supported");
+    check_tol(tol, "representsa");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool Fullspace::representsa(const std::string &type, Tol tol) const {
-    detail::Entry entry;
-    CORA_CHECK(priv_is_set_type(type), Error::wrong_value,
-               [&] { return "representsa: '" + type + "' is not a type of set that CORA knows"; });
-    CORA_CHECK(n_ == 0 || !priv_type_in(type, {"levelSet", "polygon"}), Error::not_supported, [&] {
-        return "representsa: the comparison of the whole space to '" + type + "' is not supported";
-    });
-    static_cast<void>(resolve_tol(entry, tol, "representsa"));
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(type, n_, tol);
+
     if (n_ == 0) return !priv_type_in(type, {"origin", "point", "parallelotope"});
     return priv_type_in(type, {"interval", "convexSet", "fullspace"});
 }

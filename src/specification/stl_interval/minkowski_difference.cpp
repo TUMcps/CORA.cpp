@@ -29,15 +29,30 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of StlInterval::minkowski_difference are wrong.
+void aux_check_inputs(const std::string &type) {
+    if (!(type == "exact" || type == "inner"))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("minkowski_difference: type is 'exact' or 'inner'"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 // Unbounded minus unbounded stays unbounded, where CORA gets NaN (docs/cora-differences.md).
 StlInterval StlInterval::minkowski_difference(const StlInterval &sub,
                                               const std::string &type) const {
-    detail::Entry entry;
-    CORA_CHECK(type == "exact" || type == "inner", Error::wrong_value,
-               [] { return std::string("minkowski_difference: type is 'exact' or 'inner'"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(type);
+
     if (sub.empty_) return {0, std::numeric_limits<double>::infinity(), true, false};
     if (empty_) return {};
     if (!std::isinf(upper_) && std::isinf(sub.upper_)) return {}; // finite - inf: nothing is left

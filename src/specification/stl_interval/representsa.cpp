@@ -31,17 +31,37 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of StlInterval::representsa are wrong.
+void aux_check_inputs(const Tol &tol) { check_tol(tol, "representsa"); }
+
+/// Raises if the inputs of StlInterval::representsa are wrong.
+void aux_check_late(const std::string &type) {
+    if (!(type == "point" || type == "origin"))
+        CORA_FAIL(Error::not_supported, "representsa: the type '" + type + "' is not supported");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 // CORA forwards the other types to the closed Interval; those are Error::not_supported here.
 bool StlInterval::representsa(const std::string &type, Tol tol) const {
-    detail::Entry entry;
-    const double tl = resolve_tol(entry, tol, "representsa");
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol);
+
+    const double tl = resolve_tol(tol);
     if (type == "emptySet") return empty_;
     if (type == "stlInterval") return true;
-    CORA_CHECK(type == "point" || type == "origin", Error::not_supported,
-               [&] { return "representsa: the type '" + type + "' is not supported"; });
+
+    if (checks.on()) aux_check_late(type);
+
     if (empty_) return false;
     if (!(lc_ && rc_)) return false; // a half-open interval is not a closed set
     if (type == "origin") return within_tol(lower_, 0.0, tl) && within_tol(upper_, 0.0, tl);

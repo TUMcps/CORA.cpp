@@ -65,27 +65,24 @@ namespace cora {
 namespace {
 // Checks ------------------------------------------------------------------------------------------
 
-/// Why the union is refused, if it is: the method or the order (tedrake fails in CORA), a batch,
+/// Raises if the union is refused: the method or the order (tedrake fails in CORA), a batch,
 /// or another batch shape or dimension.
-detail::Refusal aux_refusal(const ConZonotope &cz, const std::vector<ConZonotope> &others,
-                            const std::string &method, std::optional<int> order) {
+void aux_check_inputs(const ConZonotope &cz, const std::vector<ConZonotope> &others,
+                      const std::string &method, std::optional<int> order) {
     if (method != "linprog" && method != "tedrake")
-        return std::pair{Error::wrong_value,
-                         "unite: the method must be 'linprog' or 'tedrake', got '" + method + "'"};
+        CORA_FAIL(Error::wrong_value,
+                  "unite: the method must be 'linprog' or 'tedrake', got '" + method + "'");
     if (method == "tedrake")
-        return std::pair{Error::not_supported,
-                         std::string("unite: the method 'tedrake' fails in CORA and is not "
-                                     "supported")};
+        CORA_FAIL(Error::not_supported,
+                  std::string("unite: the method 'tedrake' fails in CORA and is not "
+                              "supported"));
     if (order)
-        return std::pair{Error::not_supported,
-                         std::string("unite: reducing the order needs the reduction methods "
-                                     "'methC' and 'pca', which are not supported")};
+        CORA_FAIL(Error::not_supported,
+                  std::string("unite: reducing the order needs the reduction methods "
+                              "'methC' and 'pca', which are not supported"));
     if (cz.c().ndim() != 1)
-        return std::pair{Error::not_supported,
-                         std::string("unite: it supports single sets, not a batch")};
-    for (const ConZonotope &S : others)
-        if (const detail::Refusal r = priv_pair_refusal("unite", cz, S, true)) return r;
-    return std::nullopt;
+        CORA_FAIL(Error::not_supported, std::string("unite: it supports single sets, not a batch"));
+    for (const ConZonotope &S : others) priv_check_pair("unite", cz, S, true);
 }
 
 
@@ -134,45 +131,52 @@ ConZonotope aux_unite(const ConZonotope &cz, const std::vector<ConZonotope> &oth
 
 ConZonotope ConZonotope::unite(const std::vector<ConZonotope> &others, const std::string &method,
                                std::optional<int> order) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, others, method, order);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, others, method, order);
+
     return aux_unite(*this, others);
 }
 
 ConZonotope ConZonotope::unite(const ConZonotope &S, const std::string &method,
                                std::optional<int> order) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, {S}, method, order);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, {S}, method, order);
+
     return aux_unite(*this, {S});
 }
 
 // a zonotope is a set without constraints
 ConZonotope ConZonotope::unite(const Zonotope &Z, const std::string &method,
                                std::optional<int> order) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, {ConZonotope(Z)}, method, order);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, {ConZonotope(Z)}, method, order);
+
     return aux_unite(*this, {ConZonotope(Z)});
 }
 
 // and so is a box
 ConZonotope ConZonotope::unite(const Interval &I, const std::string &method,
                                std::optional<int> order) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, {ConZonotope(I)}, method, order);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, {ConZonotope(I)}, method, order);
+
     return aux_unite(*this, {ConZonotope(I)});
 }
 
 // a point is a set without generators
 ConZonotope ConZonotope::unite(const Tensor &p, const std::string &method,
                                std::optional<int> order) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const ConZonotope S(p, zeros_block(p.expand_dims(-1), 0, p.size(-1)));
-    const detail::Refusal refusal = aux_refusal(*this, {S}, method, order);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+
+    if (checks.on()) aux_check_inputs(*this, {S}, method, order);
+
     return aux_unite(*this, {S});
 }
 

@@ -36,6 +36,18 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ContSet::lift are wrong.
+void aux_check_inputs(const ContSet &self, int64_t N, const std::vector<int64_t> &positions) {
+    detail::check_project_high_dim(self.dim(), N, positions, "lift");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -44,24 +56,18 @@ namespace detail {
 
 LiftPlan lift_plan(int64_t n, int64_t N, const std::vector<int64_t> &dims) {
     LiftPlan plan;
-    plan.refusal = project_high_dim_refusal(n, N, dims, "lift");
-    if (plan.refusal) return plan;
-    if (int64_t(dims.size()) != N) {
-        plan.refusal = std::pair{Error::not_defined,
-                                 std::string("lift: the new dimensions cannot be unbounded, as the "
-                                             "set is always bounded; dims must be a permutation of "
-                                             "all N states")};
-        return plan;
-    }
+    check_project_high_dim(n, N, dims, "lift");
+    if (int64_t(dims.size()) != N)
+        CORA_FAIL(Error::not_defined,
+                  std::string("lift: the new dimensions cannot be unbounded, as the "
+                              "set is always bounded; dims must be a permutation of "
+                              "all N states"));
     // the state at position j of the result is the state i with dims[i] = j
     plan.source.assign(std::size_t(N), -1);
     for (int64_t i = 0; i < N; ++i) {
-        if (plan.source[dims[i]] >= 0) {
-            const std::string position = std::to_string(dims[i]);
-            plan.refusal =
-                std::pair{Error::wrong_value, "lift: the position " + position + " is used twice"};
-            return plan;
-        }
+        if (plan.source[dims[i]] >= 0)
+            CORA_FAIL(Error::wrong_value,
+                      "lift: the position " + std::to_string(dims[i]) + " is used twice");
         plan.source[dims[i]] = i;
     }
     return plan;
@@ -71,15 +77,19 @@ LiftPlan lift_plan(int64_t n, int64_t N, const std::vector<int64_t> &dims) {
 
 
 Set ContSet::lift(int64_t N, const std::optional<std::vector<int64_t>> &proj) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     std::vector<int64_t> positions(dim());
     if (proj)
         positions = *proj;
     else
         std::iota(positions.begin(), positions.end(), int64_t{0});
-    const detail::Refusal r = detail::project_high_dim_refusal(dim(), N, positions, "lift");
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
-    entry.release();
+
+    if (checks.on()) aux_check_inputs(*this, N, positions);
+
+    checks.hand_over();
+
     return lift_impl(N, positions);
 }
 

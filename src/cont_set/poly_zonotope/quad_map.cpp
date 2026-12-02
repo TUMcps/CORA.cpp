@@ -72,21 +72,30 @@ Exponents aux_exponents(const Exponents &Eext) {
     return out;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::quad_map are wrong.
+void aux_check_inputs(const PolyZonotope &self, const std::vector<Tensor> &Q) {
+    if (!(!Q.empty()))
+        CORA_FAIL(Error::wrong_value, std::string("quad_map: Q needs at least one matrix"));
+    for (const Tensor &Qi : Q)
+        if (!(Qi.ndim() == 2 && Qi.shape()[0] == self.dim() && Qi.shape()[1] == self.dim()))
+            CORA_FAIL(Error::dimension_mismatch,
+                      "quad_map: every matrix must be (" + std::to_string(self.dim()) + ", " +
+                          std::to_string(self.dim()) + "), got " + shape_text(Qi.shape()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::quad_map(const std::vector<Tensor> &Q) const {
-    detail::Entry entry;
-    CORA_CHECK(!Q.empty(), Error::wrong_value,
-               [] { return std::string("quad_map: Q needs at least one matrix"); });
-    for (const Tensor &Qi : Q)
-        CORA_CHECK(Qi.ndim() == 2 && Qi.shape()[0] == dim() && Qi.shape()[1] == dim(),
-                   Error::dimension_mismatch, [&] {
-                       return "quad_map: every matrix must be (" + std::to_string(dim()) + ", " +
-                              std::to_string(dim()) + "), got " + shape_text(Qi.shape());
-                   });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, Q);
+
     const auto m = int64_t(Q.size());
     const bool independent = GI_.shape()[0] > 0;
     // no dependent part: the quadratic map of the zonotope (c, GI)

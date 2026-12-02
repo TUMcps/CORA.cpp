@@ -33,7 +33,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polygon Polygon::linear_combination(const Polygon &S) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     std::vector<Polytope> pieces;
     for (const Polytope &P : pieces_)
         for (const Polytope &Q : S.pieces_) pieces.emplace_back(Tensor::concat({P.V(), Q.V()}, 0));

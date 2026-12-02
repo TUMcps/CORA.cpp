@@ -32,32 +32,57 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Trajectory::points_at are wrong: the array asked for, and the time
+/// point against its length.
+void aux_check_inputs(const std::optional<Tensor> &a, int64_t k, bool outputs) {
+    if (!(a.has_value()))
+        CORA_FAIL(Error::empty_property, std::string("trajectory: points_at needs the ") +
+                                             (outputs ? "outputs y" : "states x") +
+                                             " of the trajectories");
+    if (!(k >= 0 && k < a->shape()[2]))
+        CORA_FAIL(Error::wrong_value, "trajectory: the time point " + std::to_string(k) +
+                                          " is not in 0.." + std::to_string(a->shape()[2] - 1));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor Trajectory::points_at(int64_t k, bool outputs) const {
-    detail::Entry entry;
-    // the array asked for, and the time point against its length
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(outputs ? y_ : x_, k, outputs);
+
+    // 1. the array asked for
     const std::optional<Tensor> &a = outputs ? y_ : x_;
-    CORA_CHECK(a.has_value(), Error::empty_property, [&] {
-        return std::string("trajectory: points_at needs the ") +
-               (outputs ? "outputs y" : "states x") + " of the trajectories";
-    });
-    CORA_CHECK(k >= 0 && k < a->shape()[2], Error::wrong_value, [&] {
-        return "trajectory: the time point " + std::to_string(k) + " is not in 0.." +
-               std::to_string(a->shape()[2] - 1);
-    });
-    // the time point first: slicing the long axis first copies the whole run for every point
+
+    // 2. the time point first: slicing the long axis first copies the whole run for every point
     return a->slice(2, k, k + 1).slice(1, 0, 1).reshape(Shape{M_, a->shape()[3]});
 }
 
 std::vector<Tensor> Trajectory::points(bool outputs) const {
-    detail::Entry entry;
-    // the points of every time point
-    std::vector<Tensor> all;
+    // check inputs
+    InputChecks checks;
+
+    // 1.a the number of time points
     const int64_t K = num_steps();
+
+    // 1.b the points, none yet
+    std::vector<Tensor> all;
+
+    // 1.c room for the points of each time point
     all.reserve(std::size_t(K));
+
+    // 2. the points of every time point
     for (int64_t k = 0; k < K; ++k) all.push_back(points_at(k, outputs));
+
+    // 3. the points
     return all;
 }
 

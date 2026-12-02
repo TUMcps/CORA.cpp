@@ -56,7 +56,9 @@ torch::Tensor aux_zeros_like_scalar(const torch::Tensor &like) {
 
 RlLoss critic_loss(const NeuralNetwork &critic, const Batch &batch, const torch::Tensor &target,
                    const Noise &noise, const CriticMethod &method) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const torch::Tensor input = torch::cat({batch.state, batch.action}, 1);
     const double B = double(batch.state.size(0));
     const auto *set = std::get_if<SetCritic>(&method);

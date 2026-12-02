@@ -31,7 +31,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::cosh() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const Tensor left = sup_.less_equal(sup_.zeros_like()),
                  right = inf_.greater_equal(inf_.zeros_like());
     const Tensor at_inf = inf_.cosh(), at_sup = sup_.cosh();

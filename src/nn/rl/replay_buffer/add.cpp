@@ -38,7 +38,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 void ReplayBuffer::add(const ReplayTransition &t) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const int64_t N = t.state.size(0);
     if (!(t.action.size(0) == N && t.next_state.size(0) == N && t.reward.numel() == N &&
           t.terminated.numel() == N))

@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -29,19 +29,36 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::split_longest_gen are wrong.
+void aux_check_inputs(const Tensor &G) {
+    if (!(G.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("split_longest_gen: a generator per zonotope: it supports a single "
+                              "zonotope, not a batch"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 std::pair<Zonotope, Zonotope> Zonotope::split_longest_gen() const {
-    detail::Entry entry;
-    CORA_CHECK(G_.ndim() == 2, Error::not_supported, [] {
-        return std::string("split_longest_gen: a generator per zonotope: it supports a single "
-                           "zonotope, not a batch");
-    });
-    if (nr_generators() == 0) return {*this, *this};
-    const Tensor length = G_.detach().square().sum(-1); // the choice carries no gradient
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(G_);
 
+    // 1. no generators: nothing to split
+    if (nr_generators() == 0) return {*this, *this};
+    // 2. squared length of each generator: the choice carries no gradient
+    const Tensor length = G_.detach().square().sum(-1);
+    // 3. split along the longest generator
     const auto [lower, upper] = priv_split_generator(*this, int64_t(length.argmax(0).item()));
+    // 4. halves, the upper first
     return {upper, lower};
 }
 

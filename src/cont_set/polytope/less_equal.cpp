@@ -58,22 +58,37 @@ bool aux_contains_vertices(const ContSet &S, const Polytope &P, double tol) {
     }
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::less_equal are wrong.
+void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &like,
+                      const ContSet &S) {
+    check_tol(tol_arg, like.dtype(), "less_equal");
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "less_equal: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
+    if (!(like.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("less_equal: it supports a single polytope, not a batch"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool Polytope::less_equal(const ContSet &S, Tol tol_arg) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const Tensor &like = is_h_rep() ? A_ : V_;
-    const double tol = resolve_tol(entry, tol_arg, like.dtype(), "less_equal");
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "less_equal: the sets differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(S.dim());
-    });
-    CORA_CHECK(like.ndim() == 2, Error::not_supported, [] {
-        return std::string("less_equal: it supports a single polytope, not a batch");
-    });
+
+    if (checks.on()) aux_check_inputs(*this, tol_arg, like, S);
+
+    const double tol = resolve_tol(tol_arg, like.dtype());
+
     // the whole space holds every set, the empty set only the empty set
     if (S.class_id() == ClassId::fullspace) return true;
     if (S.class_id() == ClassId::empty_set) return priv_polytope_is_empty(*this);

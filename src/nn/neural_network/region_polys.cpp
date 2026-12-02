@@ -64,6 +64,85 @@ PrivApprox aux_fit(Activation a, double l, double u, int order) {
     return priv_approx_poly(a, l, u, order, PolyMethod::regression);
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NeuralNetwork::find_region_polys are wrong.
+void aux_check_inputs(double tol, int order, double l_max, double u_max, double d_start,
+                      double d_end, const std::vector<double> &p_start,
+                      const std::vector<double> &p_end) {
+    if (!(tol > 0 && order >= 1 && l_max < u_max && d_start >= 0 && d_end >= 0 &&
+          !p_start.empty() && !p_end.empty()))
+        CORA_FAIL(Error::wrong_value,
+                  "find_region_polys: tol > 0, order >= 1, l_max < u_max, radii >= 0 and "
+                  "outer polynomials, got tol = " +
+                      std::to_string(tol) + ", order = " + std::to_string(order));
+}
+
+
+// The regions -------------------------------------------------------------------------------------
+
+/// The region from l upward: the upper end is halved until the fit of the order is within tol, then
+/// a lower order on the region, down to a constant, while it stays within tol (CORA's).
+RegionPoly aux_region_from_below(Activation activation, double tol, int order, double l, double u) {
+    double u_i = u, d = kInfinity;
+    std::vector<double> p{0.0, 0.0};
+    while (d > tol) {
+        if (std::isfinite(d)) {
+            u_i = l + (u_i - l) * 0.5;
+            if (u_i - l < tol)
+                CORA_FAIL(Error::not_converged, "find_region_polys: no polynomial at [" +
+                                                    std::to_string(l) + ", " + std::to_string(u) +
+                                                    "], reached " + std::to_string(u_i));
+        }
+        const PrivApprox fit = aux_fit(activation, l, u_i, order);
+        p = fit.coeffs;
+        d = fit.d;
+    }
+    // a lower order while it stays within tol
+    for (int o = order - 1; o >= 0; --o) {
+        const PrivApprox lower = aux_fit(activation, l, u_i, o);
+        if (lower.d >= tol) break;
+        p = lower.coeffs;
+        d = lower.d;
+    }
+    return {l, u_i, p, d};
+}
+
+/// The region up to u: the lower end is halved the same way.
+RegionPoly aux_region_from_above(Activation activation, double tol, int order, double l, double u) {
+    double l_i = l, d = kInfinity;
+    std::vector<double> p{0.0, 0.0};
+    while (d > tol) {
+        if (std::isfinite(d)) {
+            l_i = u - (u - l_i) / 2;
+            if (u - l_i < tol)
+                CORA_FAIL(Error::not_converged, "find_region_polys: no polynomial at [" +
+                                                    std::to_string(l) + ", " + std::to_string(u) +
+                                                    "], reached " + std::to_string(l_i));
+        }
+        // the polynomial, then its error again (CORA calls computeApproxError on it)
+        const PrivApprox fit =
+            priv_approx_error(activation, aux_fit(activation, l_i, u, order).coeffs, l_i, u);
+        p = fit.coeffs;
+        d = fit.d;
+    }
+    return {l_i, u, p, d};
+}
+
+/// The regions between l_max and u_max, alternately from below and from above.
+void aux_fill_regions(std::vector<RegionPoly> &regions, Activation activation, double tol,
+                      int order, double l_max, double u_max) {
+    double l = l_max, u = u_max;
+    while (l < u) {
+        regions.push_back(aux_region_from_below(activation, tol, order, l, u));
+        l = regions.back().u;
+        if (l == u) break;
+        regions.push_back(aux_region_from_above(activation, tol, order, l, u));
+        u = regions.back().l;
+    }
+}
+
 } // namespace
 
 
@@ -72,7 +151,9 @@ PrivApprox aux_fit(Activation a, double l, double u, int order) {
 // The merge buckets -------------------------------------------------------------------------------
 
 CORA_FROM_NUMBERS std::vector<double> NeuralNetwork::merge_buckets(Activation activation) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // the activation at the two infinities (NaN, as sqrt(-inf) is for MATLAB's complex inf, too)
     const Tensor limits = Tensor::from_data({-kInfinity, kInfinity}, {2});
     std::vector<double> buckets;
@@ -88,66 +169,20 @@ std::vector<RegionPoly>
 NeuralNetwork::find_region_polys(Activation activation, double tol, int order, double l_max,
                                  double u_max, const std::vector<double> &p_start, double d_start,
                                  const std::vector<double> &p_end, double d_end) {
-    detail::Entry entry;
-    CORA_CHECK(tol > 0 && order >= 1 && l_max < u_max && d_start >= 0 && d_end >= 0 &&
-                   !p_start.empty() && !p_end.empty(),
-               Error::wrong_value, [&] {
-                   return "find_region_polys: tol > 0, order >= 1, l_max < u_max, radii >= 0 and "
-                          "outer polynomials, got tol = " +
-                          std::to_string(tol) + ", order = " + std::to_string(order);
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol, order, l_max, u_max, d_start, d_end, p_start, p_end);
+
+    // 1. the start and end polynomials are expected to be within tol
     if (d_start > tol) warn("CORA:nn", "findRegionPolys: dStart > tol.");
     if (d_end > tol) warn("CORA:nn", "findRegionPolys: dEnd > tol.");
+
+    // 2. the outer regions, and those between them from both sides
     std::vector<RegionPoly> regions{{-kInfinity, l_max, p_start, d_start}};
-    double l = l_max, u = u_max;
-    while (l < u) {
-        // from below: the upper end is halved until the fit of the order is within tol
-        double u_i = u, d = kInfinity;
-        std::vector<double> p{0.0, 0.0};
-        while (d > tol) {
-            if (std::isfinite(d)) {
-                u_i = l + (u_i - l) * 0.5;
-                if (u_i - l < tol)
-                    CORA_FAIL(Error::not_converged,
-                              "find_region_polys: no polynomial at [" + std::to_string(l) + ", " +
-                                  std::to_string(u) + "], reached " + std::to_string(u_i));
-            }
-            const PrivApprox fit = aux_fit(activation, l, u_i, order);
-            p = fit.coeffs;
-            d = fit.d;
-        }
-        // a lower order on the region, down to a constant, while it stays within tol (CORA's)
-        for (int o = order - 1; o >= 0; --o) {
-            const PrivApprox lower = aux_fit(activation, l, u_i, o);
-            if (lower.d >= tol) break;
-            p = lower.coeffs;
-            d = lower.d;
-        }
-        regions.push_back({l, u_i, p, d});
-        l = u_i;
-        if (l == u) break;
-        // from above: the lower end is halved the same way
-        double l_i = l;
-        d = kInfinity;
-        p = {0.0, 0.0};
-        while (d > tol) {
-            if (std::isfinite(d)) {
-                l_i = u - (u - l_i) / 2;
-                if (u - l_i < tol)
-                    CORA_FAIL(Error::not_converged,
-                              "find_region_polys: no polynomial at [" + std::to_string(l) + ", " +
-                                  std::to_string(u) + "], reached " + std::to_string(l_i));
-            }
-            // the polynomial, then its error again (CORA calls computeApproxError on it)
-            const PrivApprox fit =
-                priv_approx_error(activation, aux_fit(activation, l_i, u, order).coeffs, l_i, u);
-            p = fit.coeffs;
-            d = fit.d;
-        }
-        regions.push_back({l_i, u, p, d});
-        u = l_i;
-    }
+    aux_fill_regions(regions, activation, tol, order, l_max, u_max);
     regions.push_back({u_max, kInfinity, p_end, d_end});
+
+    // 3. the regions in order
     std::sort(regions.begin(), regions.end(),
               [](const RegionPoly &a, const RegionPoly &b) { return a.l < b.l; });
     return regions;

@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -31,20 +31,36 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::split_first_gen are wrong.
+void aux_check_inputs(const Tensor &G) {
+    if (!(G.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("split_first_gen: a generator per zonotope: it supports a single "
+                              "zonotope, not a batch"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 std::pair<Zonotope, Zonotope> Zonotope::split_first_gen() const {
-    detail::Entry entry;
-    CORA_CHECK(G_.ndim() == 2, Error::not_supported, [] {
-        return std::string("split_first_gen: a generator per zonotope: it supports a single "
-                           "zonotope, not a batch");
-    });
-    if (nr_generators() == 0) return {*this, *this};
-    // the choice is made on detached values and carries no gradient
-    const Tensor values = G_.detach();
-    const Tensor score = values.matmul(values.matrix_transpose()).abs().sum(-1);
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(G_);
 
+    // 1. no generators: nothing to split
+    if (nr_generators() == 0) return {*this, *this};
+    // 2. the choice is made on detached values and carries no gradient
+    const Tensor values = G_.detach();
+    // 3. score of each generator: its alignment with the others
+    const Tensor score = values.matmul(values.matrix_transpose()).abs().sum(-1);
+    // 4. halves: split along the best generator
     return priv_split_generator(*this, int64_t(score.argmax(0).item()));
 }
 

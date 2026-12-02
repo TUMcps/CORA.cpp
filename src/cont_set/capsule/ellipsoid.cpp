@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Matthias Althoff
@@ -35,29 +35,47 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Capsule::ellipsoid are wrong.
+void aux_check_inputs(const std::string &method, const Capsule &self, const Tensor &cc) {
+    if (!(method == "exact" || method == "outer" || method == "inner"))
+        CORA_FAIL(Error::wrong_value,
+                  "ellipsoid: the method must be 'exact', 'outer' or 'inner', got '" + method +
+                      "'");
+    if (!(cc.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("ellipsoid: it supports a single capsule, not a batch"));
+    if (self.is_empty()) return;
+    // CORA ignores the method for a capsule without generator, which is a ball
+    const bool ball = priv_all(
+        self.generator().expand_dims(-1).equal(self.generator().expand_dims(-1).zeros_like()));
+    if (!ball) {
+        if (!(method != "exact"))
+            CORA_FAIL(
+                Error::no_exact_alg,
+                std::string("ellipsoid: a capsule with a generator is no ellipsoid, use 'outer'"));
+        CORA_FAIL(Error::not_supported, "ellipsoid: the method '" + method +
+                                            "' needs the union of two ellipsoids (an SDP)");
+    }
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Ellipsoid Capsule::ellipsoid(const std::string &method) const {
-    detail::Entry entry;
-    CORA_CHECK(method == "exact" || method == "outer" || method == "inner", Error::wrong_value,
-               [&] {
-                   return "ellipsoid: the method must be 'exact', 'outer' or 'inner', got '" +
-                          method + "'";
-               });
-    CORA_CHECK(cc().ndim() == 2, Error::not_supported,
-               [] { return std::string("ellipsoid: it supports a single capsule, not a batch"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method, *this, cc());
+
+    // 1. the empty capsule is the empty ellipsoid
     if (is_empty()) return Ellipsoid::empty(dim());
-    // CORA ignores the method for a capsule without generator, which is a ball
-    const bool ball = priv_all(gc().equal(gc().zeros_like()));
-    if (!ball) {
-        CORA_CHECK(method != "exact", Error::no_exact_alg, [] {
-            return std::string(
-                "ellipsoid: a capsule with a generator is no ellipsoid, use 'outer'");
-        });
-        CORA_FAIL(Error::not_supported, "ellipsoid: the method '" + method +
-                                            "' needs the union of two ellipsoids (an SDP)");
-    }
+    // 2. a ball around the center
     return {c_, rc().square().multiply(c_.eye_like(dim()))};
 }
 

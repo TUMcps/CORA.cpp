@@ -45,21 +45,20 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
-// ===========================================  MAIN  =========================================== //
+namespace {
+// The steps ---------------------------------------------------------------------------------------
 
-GOModel LinearSysDT::compute_go(int64_t steps, const std::optional<Tensor> &x0,
-                                const std::optional<Tensor> &u) const {
-    detail::Entry entry;
-    CORA_CHECK(steps >= 1, Error::wrong_value,
-               [] { return std::string("compute_go: needs at least one time point"); });
-    CORA_CHECK(!x0 || (x0->ndim() == 2 && x0->shape()[1] == dim()), Error::dimension_mismatch,
-               [] { return std::string("compute_go: x0 must be rows (M, n)"); });
-    const int64_t n = dim(), m = input_dim(), p = output_dim(), K = steps;
-    const Tensor C = C_ ? *C_ : A_.eye_like(n);
-    // the powers A^0 .. A^K
-    std::vector<Tensor> power{A_.eye_like(n)};
-    for (int64_t i = 0; i < K; ++i) power.push_back(A_.matmul(power.back()));
+/// The powers A^0 .. A^K.
+std::vector<Tensor> aux_powers(const Tensor &A, int64_t K) {
+    std::vector<Tensor> power{A.eye_like(A.shape()[0])};
+    for (int64_t i = 0; i < K; ++i) power.push_back(A.matmul(power.back()));
+    return power;
+}
+
+/// The model of the states and outputs: A^(k+1) and C A^k at every time point k.
+GOModel aux_state_model(const std::vector<Tensor> &power, const Tensor &C, int64_t K) {
     GOModel G;
     std::vector<Tensor> As, Cs;
     for (int64_t k = 0; k < K; ++k) {
@@ -68,38 +67,91 @@ GOModel LinearSysDT::compute_go(int64_t steps, const std::optional<Tensor> &x0,
     }
     G.A = Tensor::stack(As, 0);
     G.C = Tensor::stack(Cs, 0);
-    if (m > 0) {
-        // A^i B and C A^i B for i = 0..K-1, then the blocks by k - j
-        const Tensor B = B_ ? *B_ : A_.zeros_like(Shape{n, m});
-        const Tensor D = D_ ? *D_ : A_.zeros_like(Shape{p, m});
-        std::vector<Tensor> AB, CAB;
-        for (int64_t i = 0; i < K; ++i) {
-            AB.push_back(power[std::size_t(i)].matmul(B));
-            CAB.push_back(C.matmul(AB.back()));
-        }
-        const Tensor zero_n = A_.zeros_like(Shape{n, m}), zero_p = A_.zeros_like(Shape{p, m});
-        std::vector<Tensor> Bs, Ds;
-        for (int64_t k = 0; k < K; ++k)
-            for (int64_t j = 0; j < K; ++j) {
-                Bs.push_back(j <= k ? AB[std::size_t(k - j)] : zero_n);
-                Ds.push_back(j == k ? D : (j < k ? CAB[std::size_t(k - 1 - j)] : zero_p));
-            }
-        G.B = Tensor::stack(Bs, 0).reshape(Shape{K, K, n, m});
-        G.D = Tensor::stack(Ds, 0).reshape(Shape{K, K, p, m});
+    return G;
+}
+
+/// The blocks of the inputs, if the system has any: A^i B and C A^i B for i = 0..K-1, then the
+/// blocks by k - j.
+void aux_input_blocks(GOModel &G, const Tensor &A, const std::vector<Tensor> &power,
+                      const Tensor &C, const std::optional<Tensor> &B_,
+                      const std::optional<Tensor> &D_, int64_t K, int64_t m) {
+    if (m <= 0) return;
+    const int64_t n = A.shape()[0], p = C.shape()[0];
+    const Tensor B = B_ ? *B_ : A.zeros_like(Shape{n, m});
+    const Tensor D = D_ ? *D_ : A.zeros_like(Shape{p, m});
+    std::vector<Tensor> AB, CAB;
+    for (int64_t i = 0; i < K; ++i) {
+        AB.push_back(power[std::size_t(i)].matmul(B));
+        CAB.push_back(C.matmul(AB.back()));
     }
-    if (!x0) return G;
-    // the nominal run: the states at K + 1 time points, the outputs at K
-    const int64_t M = x0->shape()[0];
-    CORA_CHECK(
-        !u || (u->ndim() == 3 && u->shape()[0] == M && u->shape()[1] >= K && u->shape()[2] == m),
-        Error::dimension_mismatch,
-        [] { return std::string("compute_go: u must be (M, K_u, m) with K_u >= K"); });
-    // the input of the last state, which no output reads, repeats the one before
-    std::optional<Tensor> input;
-    if (u) input = Tensor::concat({u->slice(1, 0, K), u->slice(1, K - 1, K)}, 1);
-    const Trajectory run = simulate(*x0, double(K) * time_step_, input);
+    // the block (k, j): A^(k-j) B below the diagonal, D on it, C A^(k-1-j) B above
+    const Tensor zero_n = A.zeros_like(Shape{n, m}), zero_p = A.zeros_like(Shape{p, m});
+    std::vector<Tensor> Bs, Ds;
+    for (int64_t k = 0; k < K; ++k)
+        for (int64_t j = 0; j < K; ++j) {
+            Bs.push_back(j <= k ? AB[std::size_t(k - j)] : zero_n);
+            Ds.push_back(j == k ? D : (j < k ? CAB[std::size_t(k - 1 - j)] : zero_p));
+        }
+    G.B = Tensor::stack(Bs, 0).reshape(Shape{K, K, n, m});
+    G.D = Tensor::stack(Ds, 0).reshape(Shape{K, K, p, m});
+}
+
+/// The input of the last state, which no output reads, repeats the one before.
+std::optional<Tensor> aux_last_input(const std::optional<Tensor> &u, int64_t K) {
+    if (!u) return std::nullopt;
+    return Tensor::concat({u->slice(1, 0, K), u->slice(1, K - 1, K)}, 1);
+}
+
+/// The nominal run: the states at K + 1 time points, the outputs at K.
+void aux_set_nominal(GOModel &G, const Trajectory &run, int64_t K) {
     G.x = run.x()->squeeze(1);
     G.y = run.y()->squeeze(1).slice(1, 0, K);
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSysDT::compute_go are wrong.
+void aux_check_inputs(const LinearSysDT &self, int64_t steps, const std::optional<Tensor> &x0) {
+    if (!(steps >= 1))
+        CORA_FAIL(Error::wrong_value, std::string("compute_go: needs at least one time point"));
+    if (!(!x0 || (x0->ndim() == 2 && x0->shape()[1] == self.dim())))
+        CORA_FAIL(Error::dimension_mismatch, std::string("compute_go: x0 must be rows (M, n)"));
+}
+
+/// Raises if the inputs of LinearSysDT::compute_go are wrong.
+void aux_check_late(const std::optional<Tensor> &x0, const std::optional<Tensor> &u, int64_t K,
+                    int64_t m) {
+    // the nominal run: the states at K + 1 time points, the outputs at K
+    const int64_t M = x0->shape()[0];
+    if (!(!u || (u->ndim() == 3 && u->shape()[0] == M && u->shape()[1] >= K && u->shape()[2] == m)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("compute_go: u must be (M, K_u, m) with K_u >= K"));
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+GOModel LinearSysDT::compute_go(int64_t steps, const std::optional<Tensor> &x0,
+                                const std::optional<Tensor> &u) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, steps, x0);
+
+    // 1. the powers A^0 .. A^K, and the model of the states and outputs
+    const Tensor C = C_ ? *C_ : A_.eye_like(dim());
+    const std::vector<Tensor> power = aux_powers(A_, steps);
+    GOModel G = aux_state_model(power, C, steps);
+
+    // 2. the blocks of the inputs, if the system has any
+    aux_input_blocks(G, A_, power, C, B_, D_, steps, input_dim());
+
+    // 3. the nominal run of the initial states, if given
+    if (!x0) return G;
+    if (checks.on()) aux_check_late(x0, u, steps, input_dim());
+    aux_set_nominal(G, simulate(*x0, double(steps) * time_step_, aux_last_input(u, steps)), steps);
     return G;
 }
 

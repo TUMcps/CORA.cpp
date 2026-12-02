@@ -27,16 +27,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ZonoBundle::empty are wrong.
+void aux_check_inputs(int64_t n) {
+    if (!(n >= 1))
+        CORA_FAIL(
+            Error::wrong_value,
+            "empty: the dimension must be at least 1 (two disjoint points need a coordinate), "
+            "got " +
+                std::to_string(n));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS ZonoBundle ZonoBundle::empty(int64_t n) {
-    detail::Entry entry;
-    CORA_CHECK(n >= 1, Error::wrong_value, [&] {
-        return "empty: the dimension must be at least 1 (two disjoint points need a coordinate), "
-               "got " +
-               std::to_string(n);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(n);
+
     std::vector<double> axis(std::size_t(n), 0.0);
     axis[0] = 1.0;
     const Tensor no_generators = Tensor::zeros({n, 0});

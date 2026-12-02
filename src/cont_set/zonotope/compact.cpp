@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -49,6 +49,17 @@ Tensor aux_nonzero_filter(const Tensor &G, double tol) {
     Tensor keep = entries.any(-1).multiply(norm.greater(norm.full_like(norm.shape(), tol)));
     while (keep.ndim() > 1) keep = keep.any(0);
     return priv_select_generators(G, keep.nonzero());
+}
+
+/// The zonotope without its zero generators; a matrix zonotope as the vectors of its entries.
+Zonotope aux_compact_zeros(const Zonotope &Z, double tol) {
+    if (Z.elem_rank() == 1) return {Z.center(), aux_nonzero_filter(Z.generators(), tol)};
+    Shape flat = Z.batch_shape(), shape = Z.generators().shape();
+    flat.push_back(Z.nr_generators());
+    flat.push_back(Z.dim());
+    const Tensor kept = aux_nonzero_filter(Z.generators().reshape(flat), tol);
+    shape[flat.size() - 2] = kept.size(-2);
+    return Zonotope::matrix(Z.center(), kept.reshape(shape));
 }
 
 
@@ -92,43 +103,52 @@ Tensor aux_delete_aligned(const Tensor &G_rows, double tol) {
     return priv_select_generators(G, keep.nonzero(), -1);
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::compact are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const Tensor &G,
+                      const std::optional<std::string> &method_arg) {
+    const std::string method = method_arg.value_or("zeros");
+    check_tol(tol_arg, c.dtype(), "compact");
+    if (!(method == "zeros" || method == "all" || method == "aligned"))
+        CORA_FAIL(Error::wrong_value,
+                  "compact: the method must be 'zeros', 'all' or 'aligned', got '" + method + "'");
+    if (method == "all" && G.ndim() != 2)
+        CORA_FAIL(Error::not_supported, "compact: method 'all' merges generators member by "
+                                        "member; it supports a single zonotope, not a batch");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::compact(const std::optional<std::string> &method_arg, Tol tol_arg) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, c_, G_, method_arg);
+
+    // 1. method
     const std::string method = method_arg.value_or("zeros");
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "compact");
-    CORA_CHECK(
-        method == "zeros" || method == "all" || method == "aligned", Error::wrong_value, [&] {
-            return "compact: the method must be 'zeros', 'all' or 'aligned', got '" + method + "'";
-        });
+    // 2. tolerance
+    const double tol = resolve_tol(tol_arg, c_.dtype());
+    // 3. aligned generators are kept as they are
     if (method == "aligned") return *this;
-    if (method == "zeros") {
-        if (elem_rank_ == 1) return {c_, aux_nonzero_filter(G_, tol)};
-        // a matrix zonotope as the vectors of its entries
-        Shape flat = batch_shape(), shape = G_.shape();
-        flat.push_back(nr_generators());
-        flat.push_back(dim());
-        const Tensor kept = aux_nonzero_filter(G_.reshape(flat), tol);
-        shape[flat.size() - 2] = kept.size(-2);
-        return {c_, kept.reshape(shape), elem_rank_};
-    }
-    if (G_.ndim() != 2)
-        CORA_FAIL(Error::not_supported, "compact: method 'all' merges generators member by "
-                                        "member; it supports a single zonotope, not a batch");
-    // layout: the merge works on CORA's columns
+    // 4. zeros: drop the zero generators
+    if (method == "zeros") return aux_compact_zeros(*this, tol);
+    // 5. all: merge parallel generators, on CORA's columns
     return {c_, aux_delete_aligned(G_, tol).matrix_transpose()};
 }
 
 std::optional<std::vector<std::string>> Zonotope::compact_methods_impl() const {
+    // 1. the methods of compact
     return std::vector<std::string>{"zeros", "all", "aligned"};
 }
 
 /// The generic entry has checked the method and tol; the default method is "zeros".
 Set Zonotope::compact_impl(const std::optional<std::string> &method, Tol tol) const {
+    // 1. compact
     return compact(method, tol);
 }
 

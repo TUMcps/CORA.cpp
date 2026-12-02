@@ -40,7 +40,9 @@ namespace cora {
 void Agent::observe(const torch::Tensor &state, const torch::Tensor &action,
                     const torch::Tensor &reward, const torch::Tensor &next_state,
                     const torch::Tensor &terminated) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     ReplayTransition t{state.to(tensor_options_), action.to(tensor_options_),
                        reward.to(tensor_options_), next_state.to(tensor_options_),
                        terminated.to(tensor_options_)};

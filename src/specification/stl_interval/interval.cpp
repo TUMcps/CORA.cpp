@@ -30,7 +30,9 @@ namespace cora {
 
 // The empty interval gives the empty Interval, as CORALean's [1, 0].
 CORA_FROM_NUMBERS Interval StlInterval::interval() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     if (empty_) return Interval::empty(1);
     return {Tensor::from_data({lower_}, {1}), Tensor::from_data({upper_}, {1})};
 }

@@ -157,7 +157,9 @@ void aux_save_network(OutputArchive &archive, const std::string &key, NeuralNetw
 // ===========================================  MAIN  =========================================== //
 
 void Agent::save(const std::string &path, bool with_buffer) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     OutputArchive archive;
     aux_put(archive, "format", std::string(kFormat));
     aux_put(archive, "version", kVersion);

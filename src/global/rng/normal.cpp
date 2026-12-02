@@ -2,6 +2,7 @@
 //
 // Syntax:
 //           R.normal(out, n, scale);
+//           res = R.normal(n, scale);
 //
 // Inputs:
 //           out - a double

@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -35,10 +35,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Capsule::support_function_impl(const Tensor &d) const {
+    // 1. direction as a column, and as a row
     const Tensor column = d.expand_dims(-1), dt = column.matrix_transpose();
-    // the points of the axis and of the ball add, in the order of CORA, on CORA's columns
+    // 2. the points of the axis and of the ball add, in the order of CORA, on CORA's columns
     const Tensor val =
         dt.matmul(cc()).add(dt.matmul(gc()).abs()).add(rc().multiply(priv_norm(column)));
+    // 3. the empty capsule has the support -infinity
     return Tensor::where(priv_empty_mask(*this),
                          val.full_like(val.shape(), -std::numeric_limits<double>::infinity()), val)
         .squeeze(-1)

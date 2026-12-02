@@ -29,7 +29,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::atan() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return with(inf_.atan(), sup_.atan());
 }
 

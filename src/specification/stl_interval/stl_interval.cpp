@@ -21,15 +21,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of StlInterval::StlInterval are wrong.
+void aux_check_inputs(double lb, double ub) {
+    if (!(!std::isnan(lb) && !std::isnan(ub)))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("StlInterval: the bounds must not be NaN"));
+    if (!(lb >= 0))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("StlInterval: the lower bound must be non-negative"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 StlInterval::StlInterval(double lb, double ub, bool lc, bool rc) {
-    detail::Entry entry;
-    CORA_CHECK(!std::isnan(lb) && !std::isnan(ub), Error::wrong_input_in_constructor,
-               [] { return std::string("StlInterval: the bounds must not be NaN"); });
-    CORA_CHECK(lb >= 0, Error::wrong_input_in_constructor,
-               [] { return std::string("StlInterval: the lower bound must be non-negative"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(lb, ub);
+
     // an infinite bound is open; an infinite lower bound leaves no time (CORALean: finite lb)
     if (std::isinf(lb) || lb > ub || (lb == ub && !(lc && rc))) return; // the empty interval
     lower_ = lb;

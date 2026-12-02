@@ -69,33 +69,70 @@ std::vector<Tensor> aux_with_input(const Tensor &A, const Tensor &B, const Tenso
     return trajectory;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::simulate are wrong.
+void aux_check_inputs(const LinearSys &self, const SimulationProblem &problem) {
+    // the other discrete-time fields have no meaning for a flow
+    if (!(!problem.input_signal && !problem.with_output))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("simulate: input_signal and with_output are for discrete-time systems"));
+    // the start points as rows of the system's dimension
+    const Tensor &points = problem.initial_state;
+    if (!(points.defined() && points.shape().size() >= 2 && points.shape().back() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "simulate: the initial states must be rows (..., N, " +
+                      std::to_string(self.dim()) + "), got the shape " +
+                      (points.defined() ? shape_text(points.shape()) : std::string("(none)")));
+}
+
+/// Raises if the inputs of LinearSys::simulate are wrong.
+void aux_check_late(const SimulationProblem &problem) {
+    if (!(problem.t_final > 0 && problem.t_final < 1e300))
+        CORA_FAIL(Error::wrong_value, "simulate: t_final must be positive and finite, got " +
+                                          std::to_string(problem.t_final));
+}
+
+/// Raises if the inputs of LinearSys::simulate are wrong.
+void aux_check_late(const std::optional<Tensor> &B, const Tensor &u, const Tensor &x0) {
+    if (!(B.has_value()))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("simulate: an input needs B; use LinearSys(A, B)"));
+    const int64_t m = B->shape().back();
+    if (!(u.defined() && ((u.shape().size() == 1 && u.shape()[0] == m) ||
+                          (u.shape().size() == 2 && u.shape()[1] == m &&
+                           (u.shape()[0] == x0.shape().back() || u.shape()[0] == 1)))))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "simulate: the input must be (N, m) or (m) with m = " + std::to_string(m) +
+                      " and N = " + std::to_string(x0.shape().back()) + ", got " +
+                      (u.defined() ? shape_text(u.shape()) : std::string("(none)")));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
+// The simulation ----------------------------------------------------------------------------------
+
 std::vector<Tensor> LinearSys::simulate_points(const SimulationProblem &problem,
                                                const alg::LinearSimulate &alg) const {
-    detail::Validation entry;
-    // the other discrete-time fields have no meaning for a flow
-    CORA_CHECK(!problem.input_signal && !problem.with_output, Error::not_supported, [] {
-        return std::string("simulate: input_signal and with_output are for discrete-time systems");
-    });
+    // check inputs
+    Validation checks;
+    if (checks.on()) aux_check_inputs(*this, problem);
+
     // the start points, the horizon and the algorithm
     const Tensor &points = problem.initial_state;
-    CORA_CHECK(points.defined() && points.shape().size() >= 2 && points.shape().back() == dim(),
-               Error::dimension_mismatch, [&] {
-                   return "simulate: the initial states must be rows (..., N, " +
-                          std::to_string(dim()) + "), got the shape " +
-                          (points.defined() ? shape_text(points.shape()) : std::string("(none)"));
-               });
+
     // the recursion runs on the columns (..., n, N) of CORA, and gives rows back
     const Tensor x0 = points.matrix_transpose();
-    CORA_CHECK(problem.t_final > 0 && problem.t_final < 1e300, Error::wrong_value, [&] {
-        return "simulate: t_final must be positive and finite, got " +
-               std::to_string(problem.t_final);
-    });
-    if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);
+
+    if (checks.on()) aux_check_late(problem);
+
+    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
+
     const double time_step = std::get<alg::Exact>(alg).time_step;
     const int steps = priv_num_steps(problem.t_final, time_step);
     const auto rows = [](std::vector<Tensor> columns) {
@@ -106,17 +143,9 @@ std::vector<Tensor> LinearSys::simulate_points(const SimulationProblem &problem,
 
     // a constant input: B, and one row per trajectory or one vector for all
     const Tensor &u = *problem.input;
-    CORA_CHECK(B_.has_value(), Error::wrong_value,
-               [] { return std::string("simulate: an input needs B; use LinearSys(A, B)"); });
-    const int64_t m = B_->shape().back();
-    CORA_CHECK(u.defined() && ((u.shape().size() == 1 && u.shape()[0] == m) ||
-                               (u.shape().size() == 2 && u.shape()[1] == m &&
-                                (u.shape()[0] == x0.shape().back() || u.shape()[0] == 1))),
-               Error::dimension_mismatch, [&] {
-                   return "simulate: the input must be (N, m) or (m) with m = " +
-                          std::to_string(m) + " and N = " + std::to_string(x0.shape().back()) +
-                          ", got " + (u.defined() ? shape_text(u.shape()) : std::string("(none)"));
-               });
+
+    if (checks.on()) aux_check_late(B_, u, x0);
+
     // one column per trajectory, or one for all
     const Tensor u_columns = u.shape().size() == 1 ? u.expand_dims(-1) : u.matrix_transpose();
     return rows(aux_with_input(A(), *B_, x0, u_columns, time_step, steps));
@@ -124,10 +153,13 @@ std::vector<Tensor> LinearSys::simulate_points(const SimulationProblem &problem,
 
 Trajectory LinearSys::simulate(const SimulationProblem &problem,
                                const alg::LinearSimulate &alg) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
 
-    // the points per time point, as the trajectories
+    // 1. the points per time point
     const std::vector<Tensor> points = simulate_points(problem, alg);
+
+    // 2. the points as the trajectories
     return Trajectory::from_points(points, {}, std::get<alg::Exact>(alg).time_step);
 }
 

@@ -74,16 +74,29 @@ double aux_hull_volume(const Tensor &like, const Rows &points, int64_t k) {
     return volume;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::volume are wrong.
+void aux_check_inputs(const Tensor &like) {
+    if (!(like.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("volume: it supports a single polytope, not a batch"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 double Polytope::volume() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const Tensor &like = is_h_rep() ? A_ : V_;
-    CORA_CHECK(like.ndim() == 2, Error::not_supported,
-               [] { return std::string("volume: it supports a single polytope, not a batch"); });
+
+    if (checks.on()) aux_check_inputs(like);
+
     if (priv_is_fullspace(*this) || !priv_polytope_is_bounded(*this))
         return std::numeric_limits<double>::infinity();
     if (priv_polytope_is_empty(*this) || !is_full_dim()) return 0.0;

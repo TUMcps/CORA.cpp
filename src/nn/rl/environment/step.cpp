@@ -55,7 +55,9 @@ torch::Tensor aux_stack(const std::vector<Tensor> &trajectory) {
 // ===========================================  MAIN  =========================================== //
 
 StepResult CtrlEnvironment::step(const torch::Tensor &action) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     if (!(state_.defined()))
         CORA_FAIL(Error::wrong_value, std::string("CtrlEnvironment::step: call reset first"));
     if (!(action.dim() == 2 && action.size(0) == options_.num_envs &&

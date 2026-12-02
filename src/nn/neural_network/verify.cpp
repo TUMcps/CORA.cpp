@@ -74,7 +74,7 @@ std::string aux_chunks(NnProblem &problem, const std::vector<std::vector<int64_t
         const std::unique_ptr<Bounding> bounding = priv_make_bounding(o.bounding_method, o);
         if (!bounding->prepare(sub)) return "unknown";
         const std::string status = bounding->branch_and_bound(sub, deadline, stats, found);
-        problem.checks += sub.checks;
+        problem.confirm_calls += sub.confirm_calls;
         stats["case_chunks"] += 1;
         if (status != "unsat") return status;
     }
@@ -126,7 +126,7 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
         result.status = "sat";
         result.x = found.x;
         result.y = found.y;
-        result.stats["checks"] = double(problem.checks);
+        result.stats["checks"] = double(problem.confirm_calls);
         return result;
     };
     const auto run_attack = [&](double until, int64_t rounds) {
@@ -172,7 +172,7 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
         if (status == "sat") return sat(found);
         if (status == "unsat") {
             result.status = "unsat";
-            result.stats["checks"] = double(problem.checks);
+            result.stats["checks"] = double(problem.confirm_calls);
             return result;
         }
     }
@@ -208,7 +208,7 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
         if (status == "sat") return sat(found);
         if (status == "unsat") {
             result.status = "unsat";
-            result.stats["checks"] = double(problem.checks);
+            result.stats["checks"] = double(problem.confirm_calls);
             return result;
         }
     }
@@ -216,8 +216,48 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
     const AttackResult found = run_attack(deadline, -1);
     if (!found.x.empty()) return sat(found);
     result.status = "unknown";
-    result.stats["checks"] = double(problem.checks);
+    result.stats["checks"] = double(problem.confirm_calls);
     return result;
+}
+
+/// The input checks of verify: the activations the verifier knows, the shapes of the property and
+/// the timeout; n_in and n_out are the input and output dimensions of the network.
+void aux_check_inputs(const std::vector<Activation> &activations, const NnProperty &property,
+                      double timeout, int64_t n_in, int64_t n_out) {
+    // the activations of this port's layers beyond VNN-COMP's: sets and points only
+    for (const Activation a : activations)
+        if (!(a != Activation::softplus && a != Activation::root &&
+              a != Activation::inv_sqrt_root && a != Activation::group_sort))
+            CORA_FAIL(Error::not_supported,
+                      std::string("verify: softplus, root, inv_sqrt_root and group_sort "
+                                  "layers are not in the verifier's activations"));
+
+    // the boxes have the input dimension, the polytopes the output dimension
+    if (!(property.lo.ndim() == 2 && property.lo.shape() == property.hi.shape() &&
+          property.lo.shape()[1] == n_in && property.lo.shape()[0] > 0))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "verify: the boxes must be (C, " + std::to_string(n_in) + "), got " +
+                      shape_text(property.lo.shape()) + " and " + shape_text(property.hi.shape()));
+
+    if (!(property.A.ndim() == 3 && property.A.shape()[2] == n_out && property.b.ndim() == 2 &&
+          property.b.shape()[0] == property.A.shape()[0] &&
+          property.b.shape()[1] == property.A.shape()[1] &&
+          int64_t(property.poly_case.size()) == property.A.shape()[0]))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "verify: the polytopes must be A (P, K, " + std::to_string(n_out) +
+                      ") and b (P, K) with a case each, got " + shape_text(property.A.shape()) +
+                      " and " + shape_text(property.b.shape()));
+
+    // every polytope belongs to a case, and the timeout is a duration
+    const int64_t C = property.lo.shape()[0];
+
+    for (const int64_t k : property.poly_case)
+        if (!(k >= 0 && k < C))
+            CORA_FAIL(Error::wrong_value, "verify: a polytope of the case " + std::to_string(k) +
+                                              " of " + std::to_string(C) + " cases");
+
+    if (!(timeout >= 0 && !std::isnan(timeout)))
+        CORA_FAIL(Error::wrong_value, std::string("verify: the timeout must not be negative"));
 }
 
 } // namespace
@@ -230,42 +270,13 @@ NnVerifyResult aux_verify(NnProblem &problem, double start, double timeout) {
 NnVerifyResult NeuralNetwork::verify(const NnProperty &property, double timeout,
                                      const NnVerifyOptions &options,
                                      const ConfirmFn &confirm) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const double start = now_seconds();
-    // the activations of this port's layers beyond VNN-COMP's: sets and points only
-    for (const Activation a : activations_)
-        CORA_CHECK(a != Activation::softplus && a != Activation::root &&
-                       a != Activation::inv_sqrt_root && a != Activation::group_sort,
-                   Error::not_supported, [] {
-                       return std::string("verify: softplus, root, inv_sqrt_root and group_sort "
-                                          "layers are not in the verifier's activations");
-                   });
-    // the boxes have the input dimension, the polytopes the output dimension
-    CORA_CHECK(property.lo.ndim() == 2 && property.lo.shape() == property.hi.shape() &&
-                   property.lo.shape()[1] == input_dim() && property.lo.shape()[0] > 0,
-               Error::dimension_mismatch, [&] {
-                   return "verify: the boxes must be (C, " + std::to_string(input_dim()) +
-                          "), got " + shape_text(property.lo.shape()) + " and " +
-                          shape_text(property.hi.shape());
-               });
-    CORA_CHECK(property.A.ndim() == 3 && property.A.shape()[2] == output_dim() &&
-                   property.b.ndim() == 2 && property.b.shape()[0] == property.A.shape()[0] &&
-                   property.b.shape()[1] == property.A.shape()[1] &&
-                   int64_t(property.poly_case.size()) == property.A.shape()[0],
-               Error::dimension_mismatch, [&] {
-                   return "verify: the polytopes must be A (P, K, " + std::to_string(output_dim()) +
-                          ") and b (P, K) with a case each, got " + shape_text(property.A.shape()) +
-                          " and " + shape_text(property.b.shape());
-               });
-    // every polytope belongs to a case, and the timeout is a duration
-    const int64_t C = property.lo.shape()[0];
-    for (const int64_t k : property.poly_case)
-        CORA_CHECK(k >= 0 && k < C, Error::wrong_value, [&] {
-            return "verify: a polytope of the case " + std::to_string(k) + " of " +
-                   std::to_string(C) + " cases";
-        });
-    CORA_CHECK(timeout >= 0 && !std::isnan(timeout), Error::wrong_value,
-               [] { return std::string("verify: the timeout must not be negative"); });
+
+    if (checks.on()) aux_check_inputs(activations_, property, timeout, input_dim(), output_dim());
+
     options.validate();
     NnProblem problem(*this, property, options, confirm);
     return aux_verify(problem, start, timeout);

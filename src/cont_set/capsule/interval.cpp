@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -32,14 +32,16 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Capsule::interval_impl() const {
+    // 1. an empty member gives the empty box
     if (empty_.any()) {
         if (cc().ndim() != 2)
             CORA_FAIL(Error::not_supported,
                       "interval: the box of a batch with an empty capsule is not supported");
         return Interval::empty(dim());
     }
-    // CORA reads the range of each coordinate from the support function: c_i +- (|g_i| + r)
+    // 2. CORA reads the range of each coordinate from the support function: c_i +- (|g_i| + r)
     const Tensor reach = gc().abs().add(rc());
+    // 3. box
     return {cc().subtract(reach).squeeze(-1), cc().add(reach).squeeze(-1)};
 }
 

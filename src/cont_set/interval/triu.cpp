@@ -26,13 +26,27 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::triu are wrong.
+void aux_check_inputs(int64_t K) {
+    if (!(K >= 0))
+        CORA_FAIL(Error::wrong_value, "triu: K must be nonnegative, got " + std::to_string(K));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::triu(int64_t K) const {
-    detail::Entry entry;
-    CORA_CHECK(K >= 0, Error::wrong_value,
-               [&] { return "triu: K must be nonnegative, got " + std::to_string(K); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(K);
+
     return from_matrix(inf_matrix().triu(K), sup_matrix().triu(K));
 }
 

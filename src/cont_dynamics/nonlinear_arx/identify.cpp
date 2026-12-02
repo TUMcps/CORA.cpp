@@ -48,21 +48,36 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinearARX::identify are wrong.
+void aux_check_inputs(int64_t order, const std::optional<double> &time_step) {
+    if (!(order >= 1))
+        CORA_FAIL(Error::wrong_value, std::string("identify: the order p must be >= 1"));
+    if (!(!time_step || (*time_step > 0 && std::isfinite(*time_step))))
+        CORA_FAIL(Error::wrong_value, std::string("identify: time_step must be positive"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 NonlinearARX NonlinearARX::identify(const Trajectory &trajectories,
                                     const alg::NonlinearIdentify &alg, int64_t order,
                                     const IdentifyBasis &basis, std::optional<double> time_step) {
-    detail::Entry entry;
-    if (entry.check()) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) {
         std::visit([](const auto &a) { a.validate(); }, alg);
         basis.validate();
     }
-    CORA_CHECK(order >= 1, Error::wrong_value,
-               [] { return std::string("identify: the order p must be >= 1"); });
-    CORA_CHECK(!time_step || (*time_step > 0 && std::isfinite(*time_step)), Error::wrong_value,
-               [] { return std::string("identify: time_step must be positive"); });
+
+    if (checks.on()) aux_check_inputs(order, time_step);
+
     const Trajectory T = trajectories.uniform_time_step(time_step);
     const PrivData data = priv_data(T, true);
     const int64_t p = order, q = data.x.shape()[2], m = data.u ? data.u->shape()[2] : 0;

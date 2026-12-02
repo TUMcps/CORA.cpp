@@ -61,6 +61,16 @@ torch::Tensor aux_beta(const AttackActor &attack, c10::IntArrayRef shape, const 
     return (a / (a + b)).to(like.device());
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of attack_observation are wrong.
+void aux_check_inputs(const torch::Tensor &observation, const NeuralNetwork &actor) {
+    if (!(observation.dim() == 2 && observation.size(1) == actor.input_dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("attack_observation: the observations are (N, n) of the actor's n"));
+}
+
 } // namespace
 
 
@@ -69,12 +79,10 @@ torch::Tensor aux_beta(const AttackActor &attack, c10::IntArrayRef shape, const 
 torch::Tensor attack_observation(const AttackActor &attack, const Noise &noise,
                                  const torch::Tensor &observation, const NeuralNetwork &actor,
                                  const NeuralNetwork &critic, torch::Generator &generator) {
-    detail::Entry entry;
-    CORA_CHECK(observation.dim() == 2 && observation.size(1) == actor.input_dim(),
-               Error::dimension_mismatch, [] {
-                   return std::string(
-                       "attack_observation: the observations are (N, n) of the actor's n");
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(observation, actor);
+
     torch::NoGradGuard no_grad;
     const int64_t N = observation.size(0), n = observation.size(1);
     const torch::Tensor G0 = noise_generators(noise, n, 1, observation.options()).squeeze(0);

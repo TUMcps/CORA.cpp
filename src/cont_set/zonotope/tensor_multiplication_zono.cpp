@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -26,24 +26,38 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::tensor_multiplication_zono are wrong.
+void aux_check_inputs(const Zonotope &self, const Tensor &M_center,
+                      const Zonotope::TensorLists &list, const std::vector<Tensor> &M_generators) {
+    priv_check_tensor_multiplication(self, M_center, list, "tensor_multiplication_zono");
+    for (const Tensor &M : M_generators) {
+        priv_check_tensor_multiplication(self, M, list, "tensor_multiplication_zono: a generator");
+    }
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::tensor_multiplication_zono(const Tensor &M_center,
                                               const std::vector<Tensor> &M_generators,
                                               const TensorLists &list) const {
-    detail::Entry entry;
-    const Refusal refusal = priv_tensor_multiplication_refusal(*this, M_center, list);
-    CORA_CHECK(!refusal, refusal->first,
-               [&] { return "tensor_multiplication_zono: " + refusal->second; });
-    for (const Tensor &M : M_generators) {
-        const Refusal generator = priv_tensor_multiplication_refusal(*this, M, list);
-        CORA_CHECK(!generator, generator->first,
-                   [&] { return "tensor_multiplication_zono: a generator: " + generator->second; });
-    }
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, M_center, list, M_generators);
+
+    // 1. product with the center matrix
     Zonotope result = priv_tensor_multiplication(*this, M_center, list);
+    // 2. plus the product with each generator matrix
     for (const Tensor &M : M_generators)
         result = result.plus(priv_tensor_multiplication(*this, M, list));
+    // 3. zonotope
     return result;
 }
 

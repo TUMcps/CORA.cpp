@@ -31,15 +31,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::atan2 are wrong.
+void aux_check_inputs(const Interval &I2, const Tensor &inf) {
+    if (!(I2.inf().shape() == inf.shape()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "atan2: the intervals must have one shape, got the bounds " +
+                      shape_text(inf.shape()) + " and " + shape_text(I2.inf().shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::atan2(const Interval &I2) const {
-    detail::Entry entry;
-    CORA_CHECK(I2.inf().shape() == inf_.shape(), Error::dimension_mismatch, [&] {
-        return "atan2: the intervals must have one shape, got the bounds " +
-               shape_text(inf_.shape()) + " and " + shape_text(I2.inf().shape());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(I2, inf_);
+
     const Tensor r1 = inf_.atan2(I2.inf()), r2 = inf_.atan2(I2.sup());
     const Tensor r3 = sup_.atan2(I2.inf()), r4 = sup_.atan2(I2.sup());
     // the corner hull is an enclosure only where the box misses the branch cut

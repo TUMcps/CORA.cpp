@@ -23,13 +23,20 @@ namespace cora {
 
 namespace {
 
+/// Raises if the inputs of aux_checked_time_step are wrong.
+void aux_check_inputs(double time_step) {
+    if (!(time_step > 0 && time_step < 1e300))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "NonlinearSysDT: the sampling time must be positive and finite, got " +
+                      std::to_string(time_step));
+}
+
 /// The sampling time of a system: a positive finite number (CORA's inputArgsCheck of dt).
 double aux_checked_time_step(double time_step) {
-    detail::Entry entry;
-    CORA_CHECK(time_step > 0 && time_step < 1e300, Error::wrong_input_in_constructor, [&] {
-        return "NonlinearSysDT: the sampling time must be positive and finite, got " +
-               std::to_string(time_step);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(time_step);
+
     return time_step;
 }
 

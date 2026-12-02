@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       20-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: batching, MATLAB CORA has no batch of sets
@@ -28,27 +28,44 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Capsule::stack are wrong.
+void aux_check_inputs(const std::vector<Capsule> &Cs) {
+    if (!(!Cs.empty()))
+        CORA_FAIL(Error::wrong_value, std::string("stack: give at least one capsule"));
+    for (const Capsule &C : Cs)
+        if (!(C.c().shape() == Cs[0].c().shape()))
+            CORA_FAIL(Error::dimension_mismatch,
+                      "stack: the capsules must have one shape, got the centers " +
+                          shape_text(Cs[0].c().shape()) + " and " + shape_text(C.c().shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Capsule Capsule::stack(const std::vector<Capsule> &Cs) {
-    detail::Entry entry;
-    CORA_CHECK(!Cs.empty(), Error::wrong_value,
-               [] { return std::string("stack: give at least one capsule"); });
-    for (const Capsule &C : Cs)
-        CORA_CHECK(C.c().shape() == Cs[0].c().shape(), Error::dimension_mismatch, [&] {
-            return "stack: the capsules must have one shape, got the centers " +
-                   shape_text(Cs[0].c().shape()) + " and " + shape_text(C.c().shape());
-        });
-    // the parts and the masks of the members, stacked along a new first axis
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(Cs);
+
+    // 1. centers, generators and radii of the members
     std::vector<Tensor> cs, gs, rs;
+    // 2. empty masks of the members
     std::vector<EmptyMask> masks;
+    // 3. collect the parts of each member
     for (const Capsule &C : Cs) {
         cs.push_back(C.c_.expand_dims(-1));
         gs.push_back(C.g_.expand_dims(-1));
         rs.push_back(C.rc());
         masks.push_back(C.empty_mask());
     }
+    // 4. stacked along a new first axis
     return {Unchecked{}, Tensor::stack(cs), Tensor::stack(gs), Tensor::stack(rs),
             EmptyMask::stack(masks, Cs[0].r_.shape())};
 }

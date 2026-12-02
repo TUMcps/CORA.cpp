@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -34,47 +34,83 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Capsule::rand_point are wrong.
+void aux_check_inputs(int64_t N, const std::string &type) {
+    // the count and the type are checked here, the sampling is rand_point_impl
+    if (!(N >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "rand_point: the number of points must be nonnegative, got " + std::to_string(N));
+    if (!(type == "standard" || type == "extreme"))
+        CORA_FAIL(Error::no_specific_alg,
+                  "rand_point: unknown type '" + type + "'; use \"standard\" or \"extreme\"");
+}
+
+
+// Steps -------------------------------------------------------------------------------------------
+
+/// Random numbers in the shape (..., rows, N), uniform in [low, 1), drawn on the host and moved to
+/// the tensor's backend.
+Tensor aux_draw(const Capsule &C, Rng &rng, int64_t N, int64_t rows, double low) {
+    Shape shape = C.c().expand_dims(-1).shape();
+    shape[shape.size() - 2] = rows;
+    shape.back() = N;
+    std::vector<double> values(static_cast<std::size_t>(shape.numel()));
+    rng.uniform(values.data(), values.size(), low, 1.0);
+    return Tensor::like(C.c().expand_dims(-1), values, shape);
+}
+
+/// A random direction in the unit cube, normalized: N columns (..., n, N).
+Tensor aux_random_direction(const Capsule &C, Rng &rng, int64_t N) {
+    const Tensor d = aux_draw(C, rng, N, C.dim(), -1.0);
+    return d.divide(priv_norm(d));
+}
+
+/// N points inside the capsule, the rows (..., N, n): a point of the axis plus a vector of the ball
+/// along the direction.
+Tensor aux_standard_points(const Capsule &C, Rng &rng, int64_t N, const Tensor &direction) {
+    const Tensor axis = C.generator().expand_dims(-1).multiply(aux_draw(C, rng, N, 1, -1.0)),
+                 ball = C.r().expand_dims(-1).expand_dims(-1).multiply(aux_draw(C, rng, N, 1, 0.0));
+    return C.c().expand_dims(-1).add(axis).add(direction.multiply(ball)).matrix_transpose();
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor Capsule::rand_point(int64_t N, Rng &rng, const std::string &type) const {
-    detail::Entry entry;
-    // the count and the type are checked here, the sampling is rand_point_impl
-    CORA_CHECK(N >= 0, Error::wrong_value, [&] {
-        return "rand_point: the number of points must be nonnegative, got " + std::to_string(N);
-    });
-    CORA_CHECK(type == "standard" || type == "extreme", Error::no_specific_alg, [&] {
-        return "rand_point: unknown type '" + type + "'; use \"standard\" or \"extreme\"";
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(N, type);
+
+    // 1. random points
     return rand_point_impl(N, rng, type);
 }
 
 Tensor Capsule::rand_point_impl(int64_t N, Rng &rng) const {
+    // 1. standard points
     return rand_point_impl(N, rng, "standard");
 }
 
 Tensor Capsule::rand_point_impl(int64_t N, Rng &rng, const std::string &type) const {
+    // 1. the empty capsule has no points
     if (is_empty()) CORA_FAIL(Error::empty_set, "rand_point: the capsule is empty");
-    // random numbers in the shape (..., k, N), drawn on the host and moved to the tensor's backend
-    const auto draw = [&](int64_t rows, double low) {
-        Shape shape = cc().shape();
-        shape[shape.size() - 2] = rows;
-        shape.back() = N;
-        std::vector<double> values(static_cast<std::size_t>(shape.numel()));
-        rng.uniform(values.data(), values.size(), low, 1.0);
-        return Tensor::like(cc(), values, shape);
-    };
-    // a random direction in the unit cube, normalized
-    const Tensor d = draw(dim(), -1.0);
-    const Tensor direction = d.divide(priv_norm(d));
-    if (type == "standard") {
-        const Tensor axis = gc().multiply(draw(1, -1.0)), ball = rc().multiply(draw(1, 0.0));
-        return cc().add(axis).add(direction.multiply(ball)).matrix_transpose();
-    }
-    if (type == "extreme") {
-        const Tensor along = gc().matrix_transpose().matmul(direction).sign();
-        return cc().add(gc().multiply(along)).add(direction.multiply(rc())).matrix_transpose();
-    }
+    // 2. a random direction
+    const Tensor direction = aux_random_direction(*this, rng, N);
+    // 3. standard: points inside the capsule
+    if (type == "standard") return aux_standard_points(*this, rng, N, direction);
+    // 4. extreme: points on the boundary, at the end of the axis the direction points to
+    if (type == "extreme")
+        return cc()
+            .add(gc().multiply(gc().matrix_transpose().matmul(direction).sign()))
+            .add(direction.multiply(rc()))
+            .matrix_transpose();
+    // 5. other types are not known
     CORA_FAIL(Error::no_specific_alg, "rand_point: unknown type '" + type + "'");
 }
 

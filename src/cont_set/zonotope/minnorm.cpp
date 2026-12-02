@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -36,27 +36,47 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::minnorm are wrong.
+void aux_check_inputs(const Tensor &c) {
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("minnorm: facets of one zonotope at a time; it supports a single "
+                              "zonotope, not a batch"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 std::pair<Tensor, Tensor> Zonotope::minnorm() const {
-    detail::Entry entry;
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported, [] {
-        return std::string("minnorm: facets of one zonotope at a time; it supports a single "
-                           "zonotope, not a batch");
-    });
-    // CORA's polytope(Z - c), on CORA's columns: no zero generators; a flat one has a facet at c
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(c_);
+
+    // 1. CORA's polytope(Z - c), on CORA's columns: no zero generators
     const Zonotope compacted = compact();
+    // 2. generators and center as columns
     const Tensor G = compacted.generators().matrix_transpose(), c = c_.expand_dims(-1);
+    // 3. a flat zonotope has a facet at c
     if (G.shape().back() == 0 || G.matrix_rank(resolve_tol({}, G.dtype())) < dim())
         return {c.zeros_like({}), c_};
+    // 4. normals of the facets
     const Tensor C = priv_zonotope_facet_normals(compacted);
-    // the offset of each facet of Z - c: sum |C G|, and the nearest one (the first on a tie)
+    // 5. the offset of each facet of Z - c: sum |C G|
     const Tensor offsets = C.matmul(G).abs_sum();
+    // 6. the nearest facet (the first on a tie)
     const Tensor nearest = offsets.argmin(0);
+    // 7. its offset
     const Tensor b = offsets.take(nearest, 0);
+    // 8. distance
     const Tensor value = b.square().sqrt().squeeze(-1).squeeze(-1);
-    // the nearest point of the boundary, as a vector (n)
+    // 9. distance, and the nearest point of the boundary, as a vector (n)
     return {value, (C.take(nearest, 0).matrix_transpose().multiply(b) + c).squeeze(-1)};
 }
 

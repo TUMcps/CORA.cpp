@@ -380,7 +380,7 @@ def fill_main_tables(readme, summary):
 
 # Measuring ---------------------------------------------------------------------------------------
 
-# gcov, not a trace at `detail::Entry`: the private steps (`priv_*`) carry tags and never pass an entry.
+# gcov, not a trace at `detail::InputChecks`: the private steps (`priv_*`) carry tags and never pass an entry.
 
 def instances(build):
     """The names of the `benchmark` tests of the build, in ctest's order."""

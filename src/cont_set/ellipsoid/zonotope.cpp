@@ -39,25 +39,43 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Ellipsoid::zonotope are wrong.
+void aux_check_inputs(const Ellipsoid &self, const std::string &method,
+                      const std::optional<int64_t> &number_of_generators, const Tensor &Q) {
+    if (!(method == "outer:box" || method == "outer:norm" || method == "outer:norm_bnd" ||
+          method == "inner:box" || method == "inner:norm" || method == "inner:norm_bnd"))
+        CORA_FAIL(Error::wrong_value, "zonotope: unknown method '" + method + "'");
+    if (!(!number_of_generators || *number_of_generators >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("zonotope: the number of generators must be positive"));
+    if (!(!priv_is_empty(self)))
+        CORA_FAIL(
+            Error::empty_set,
+            std::string("zonotope: the ellipsoid is empty and CORA.cpp has no empty zonotope"));
+    if (!(method == "outer:box" || method == "inner:box"))
+        CORA_FAIL(Error::not_supported, "zonotope: the method '" + method +
+                                            "' needs the equal-area partition of the sphere");
+    if (!(Q.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("zonotope: it supports a single ellipsoid, not a batch"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Ellipsoid::zonotope(const std::string &method,
                              std::optional<int64_t> number_of_generators) const {
-    detail::Entry entry;
-    CORA_CHECK(method == "outer:box" || method == "outer:norm" || method == "outer:norm_bnd" ||
-                   method == "inner:box" || method == "inner:norm" || method == "inner:norm_bnd",
-               Error::wrong_value, [&] { return "zonotope: unknown method '" + method + "'"; });
-    CORA_CHECK(!number_of_generators || *number_of_generators >= 1, Error::wrong_value,
-               [] { return std::string("zonotope: the number of generators must be positive"); });
-    CORA_CHECK(!priv_is_empty(*this), Error::empty_set, [] {
-        return std::string("zonotope: the ellipsoid is empty and CORA.cpp has no empty zonotope");
-    });
-    CORA_CHECK(method == "outer:box" || method == "inner:box", Error::not_supported, [&] {
-        return "zonotope: the method '" + method + "' needs the equal-area partition of the sphere";
-    });
-    CORA_CHECK(Q_.ndim() == 2, Error::not_supported,
-               [] { return std::string("zonotope: it supports a single ellipsoid, not a batch"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, method, number_of_generators, Q_);
+
     const Tensor G = priv_range_factor(*this);
     const int64_t rank = G.shape().back(), n = dim();
     if (rank == 0) return Zonotope(q_, G.matrix_transpose());

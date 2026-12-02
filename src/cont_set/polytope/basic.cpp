@@ -24,6 +24,14 @@ std::string aux_no_halfspaces() {
     return "The halfspace representation is not available. Call the function 'constraints'.";
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::A are wrong.
+void aux_check_inputs(const Polytope &self) {
+    if (!(self.is_h_rep())) CORA_FAIL(Error::special_error, (aux_no_halfspaces)());
+}
+
 } // namespace
 
 
@@ -37,8 +45,10 @@ std::string aux_no_halfspaces() {
 
 // the halfspace form exists only if it is held; the vertices of the vertex form likewise
 const Tensor &Polytope::A() const {
-    detail::Entry entry;
-    CORA_CHECK(is_h_rep(), Error::special_error, aux_no_halfspaces);
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this);
+
     return A_;
 }
 
@@ -51,8 +61,10 @@ const Tensor &Polytope::A() const {
 
 /// The inequality offset b (m).
 const Tensor &Polytope::b() const {
-    detail::Entry entry;
-    CORA_CHECK(is_h_rep(), Error::special_error, aux_no_halfspaces);
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this);
+
     return b_;
 }
 
@@ -65,8 +77,10 @@ const Tensor &Polytope::b() const {
 
 /// The equality matrix Ae.
 const Tensor &Polytope::Ae() const {
-    detail::Entry entry;
-    CORA_CHECK(is_h_rep(), Error::special_error, aux_no_halfspaces);
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this);
+
     return Ae_;
 }
 
@@ -79,8 +93,10 @@ const Tensor &Polytope::Ae() const {
 
 // the offset of the equalities, and then the vertices
 const Tensor &Polytope::be() const {
-    detail::Entry entry;
-    CORA_CHECK(is_h_rep(), Error::special_error, aux_no_halfspaces);
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this);
+
     return be_;
 }
 

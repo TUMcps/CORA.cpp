@@ -207,6 +207,139 @@ class Imports(unittest.TestCase):
         self.assertEqual(check(PY_MODULE.replace("import os", "import cora"), "tests/python/plus.py"), [])
 
 
+# the guard and the call of the input checks
+class InputChecks(unittest.TestCase):
+    GOOD = ("    // check inputs\n    InputChecks checks;\n    if (checks.on()) aux_check_inputs(x);\n\n"
+            "    helper();\n")
+
+    def with_body(self, body):
+        return CPP_TEST.replace("    helper();\n", body, 1)
+
+    def fails(self, body, message):
+        found = check(self.with_body(body))
+        self.assertTrue(any(message in issue for issue in found), found)
+
+    def test_the_guard_and_its_call_pass(self):
+        self.assertEqual(check(self.with_body(self.GOOD)), [])
+
+    def test_no_late_checks(self):
+        # all inputs are checked in the one call under the guard, also what needs an intermediate result
+        late = ("    // check inputs\n    InputChecks checks;\n\n    helper();\n"
+                "    if (checks.on()) aux_check_late(x);\n")
+        self.fails(late, "a late input check")
+        self.fails(self.GOOD + "    if (checks.on()) aux_check_late(x);\n", "a late input check")
+
+    def test_the_comment_stands_above_the_guard(self):
+        self.fails(self.GOOD.replace("    // check inputs\n", ""), "stands under the line")
+
+    def test_the_guard_is_followed_by_the_call(self):
+        bad = self.GOOD.replace("    if (checks.on()) aux_check_inputs(x);\n\n", "    helper();\n")
+        self.fails(bad, "is followed by")
+
+    def test_no_markers(self):
+        self.fails(self.GOOD.replace("InputChecks checks;", "InputChecks checks; // ---"), "no markers")
+        self.fails(self.GOOD + "    // end of input checks ---\n", "no markers")
+
+    def test_checks_on_stands_in_a_call_only(self):
+        self.fails(self.GOOD + "    if (checks.on()) { helper(); }\n", "stands in the call")
+
+
+def steps(k):
+    """A body of k steps, each with its numbered comment."""
+    return "".join(f"    // {i}. step {i}\n    a();\n" for i in range(1, k + 1))
+
+
+# the comment above a step of a main function
+STEP = "    // 1. the steps\n"
+
+
+# the statement limit and the numbered steps of a main function
+class MainSteps(unittest.TestCase):
+    # a main function of a fake file under src/
+    PATH = "src/cont_set/zonotope/plus.cpp"
+
+    @staticmethod
+    def file(body, head="Zonotope Zonotope::plus(const Zonotope &Z) const {"):
+        return (f"// plus - the sum\n\n{BEGIN}\n\nnamespace cora {{\n\n{AUX}\n\n{MAIN}\n\n{head}\n{body}}}\n\n"
+                f"}} // namespace cora\n\n{END}\n")
+
+    def issues(self, body, **kw):
+        # the issues of the function with the given body; owed= replaces the owed list
+        owed, comments = kw.get("owed", {}), kw.get("comments", {})
+        # the owed lists are replaced for the check, then restored
+        old, layout.owed_main_functions = layout.owed_main_functions, lambda: owed
+        old_comments, layout.owed_step_comments = layout.owed_step_comments, lambda: comments
+        try:
+            issues = []
+            head = kw.get("head", "Zonotope Zonotope::plus(const Zonotope &Z) const {")
+            layout.check_main_steps(self.PATH, self.file(body, head).split("\n"), issues)
+            return issues
+        finally:
+            layout.owed_main_functions = old
+            layout.owed_step_comments = old_comments
+
+    def test_ten_statements_pass_and_eleven_fail(self):
+        self.assertEqual(self.issues(steps(10)), [])
+        self.assertTrue(any("at most 10" in i for i in self.issues(steps(11))))
+
+    # a loop counts its header once and every statement of its body
+    def test_a_loop_counts_its_body(self):
+        body = STEP + "    for (int i = 0; i < n; ++i) {\n" + "        a();\n" * 10 + "    }\n"
+        self.assertTrue(any("11 statements" in i for i in self.issues(body)))
+
+    def test_the_input_check_block_is_not_counted(self):
+        guard = "    // check inputs\n    InputChecks checks;\n    if (checks.on()) aux_check_inputs(x);\n\n"
+        self.assertEqual(self.issues(guard + steps(10)), [])
+
+    def test_a_waiver_with_a_reason_excuses_a_function(self):
+        body = steps(11)
+        head = "// NOLINT(length): a tight loop\nZonotope Zonotope::plus(const Zonotope &Z) const {"
+        self.assertEqual(self.issues(body, head=head), [])
+
+    def test_an_owed_function_may_not_grow_and_leaves_when_small(self):
+        owed = {(self.PATH, "Zonotope::plus"): 12}
+        self.assertEqual(self.issues(steps(12), owed=owed), [])
+        self.assertTrue(any("may not grow" in i for i in self.issues(steps(13), owed=owed)))
+        self.assertTrue(any("remove it from" in i for i in self.issues(steps(10), owed=owed)))
+
+    # the files outside the rule
+    def test_private_and_basic_files_are_out_of_scope(self):
+        for path in ("src/cont_set/zonotope/private/priv_x.cpp", "src/cont_set/zonotope/basic.cpp", "tests/x.cpp"):
+            issues = []
+            layout.check_main_steps(path, self.file("    a();\n" * 30).split("\n"), issues)
+            self.assertEqual(issues, [])
+
+    def test_the_step_numbers_run_in_order(self):
+        good = "    // 1. a\n    a();\n\n    // 2.a b\n    b();\n    // 2.b c\n    c();\n\n    // 3. d\n    d();\n"
+        self.assertEqual(self.issues(good), [])
+        self.assertTrue(any("step numbers" in i for i in self.issues(good.replace("// 3.", "// 4."))))
+        self.assertTrue(any("step numbers" in i for i in self.issues(good.replace("2.b", "2.c"))))
+
+    def test_fix_renumbers_the_steps(self):
+        body = "    // 1. a\n    a();\n\n    // 3. b\n    b();\n\n    // 3.a c\n    c();\n    // 3.b d\n    d();\n"
+        fixed = main_steps.renumber(self.file(body).split("\n"))
+        found = [x.strip() for x in fixed if x.startswith("    // ")]
+        self.assertEqual(found, ["// 1. a", "// 2. b", "// 3.a c", "// 3.b d"])
+
+    def test_every_statement_is_a_step_with_a_numbered_comment(self):
+        good = "    // 1. a\n    a();\n\n    // 2. b\n    b();\n"
+        self.assertEqual(self.issues(good), [])
+        self.assertEqual(self.issues("    // 1. the sum\n    return a();\n"), [])
+        # a statement without a comment, a one-statement body, an unnumbered comment, two statements in one step
+        for body in (good + "\n    c();\n", "    return a();\n", "    // the sum\n    return a();\n",
+                     "    // 1. a and b\n    a();\n    b();\n"):
+            self.assertTrue(any("numbered comment" in i for i in self.issues(body)), body)
+        # the input checks are not steps
+        guard = "    // check inputs\n    InputChecks checks;\n    if (checks.on()) aux_check_inputs(x);\n\n"
+        self.assertEqual(self.issues(guard + "    // 1. a\n    return a();\n"), [])
+
+    def test_an_owed_function_may_not_lose_comments_and_leaves_when_done(self):
+        comments = {(self.PATH, "Zonotope::plus"): 1}
+        self.assertEqual(self.issues("    a();\n\n    // 1. b\n    b();\n", comments=comments), [])
+        self.assertTrue(any("may not grow" in i for i in self.issues("    a();\n\n    b();\n", comments=comments)))
+        self.assertTrue(any("remove it from" in i for i in self.issues("    // 1. a\n    a();\n", comments=comments)))
+
+
 # the comment rules
 class Comments(unittest.TestCase):
     def fails(self, text, message, name="test_plus.cpp"):
@@ -237,6 +370,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "ci"))
 
 import generate_syntax_forms  # noqa: E402
 import layout  # noqa: E402
+import main_steps  # noqa: E402
 import syntax_forms  # noqa: E402
 
 
@@ -252,6 +386,9 @@ class References(unittest.TestCase):
     def setUp(self):
         # the fake file with a block of one entry of two lines
         self.WITH = CPP_TEST.replace("//           W - another\n", "//           W - another\n" + self.ENTRY, 1)
+        # under src/ its main is a main function: a comment above the step
+        self.WITH = self.WITH.replace("int main() {\n    helper();",
+                                      "int main() {\n    // 1. run the helper\n    helper();\n    // 2. done")
 
     def fails(self, text, message, name="test_plus.cpp"):
         found = check(text, name)

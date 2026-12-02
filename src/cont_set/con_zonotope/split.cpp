@@ -36,14 +36,13 @@ namespace cora {
 
 namespace {
 
-/// Why the split is refused, if it is: a batch, or an empty set.
-detail::Refusal aux_refusal(const ConZonotope &cz) {
+/// Raises if the split is refused: a batch, or an empty set.
+void aux_check_inputs(const ConZonotope &cz) {
     if (cz.c().ndim() != 1)
-        return std::pair{Error::not_supported,
-                         std::string("split: it supports a single set, not a batch")};
+        CORA_FAIL(Error::not_supported,
+                  std::string("split: it supports a single set, not a batch"));
     if (priv_is_empty(priv_host_con_zonotope(cz)))
-        return std::pair{Error::empty_set, std::string("split: the set is empty")};
-    return std::nullopt;
+        CORA_FAIL(Error::empty_set, std::string("split: the set is empty"));
 }
 
 /// The set intersected with the two halves of the box I at the middle of coordinate d
@@ -54,23 +53,33 @@ std::pair<ConZonotope, ConZonotope> aux_split_dim(const ConZonotope &cz, const I
     return {cz.intersect(lower), cz.intersect(upper)};
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::split are wrong.
+void aux_check_inputs(const ConZonotope &self, int64_t N) {
+    priv_check_coordinate(N, self.dim(), "split");
+    aux_check_inputs(self);
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 std::pair<ConZonotope, ConZonotope> ConZonotope::split(int64_t N) const {
-    detail::Entry entry;
-    detail::Refusal refusal = priv_coordinate_refusal(N, dim(), "split");
-    if (!refusal) refusal = aux_refusal(*this);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, N);
+
     return aux_split_dim(*this, interval(), N);
 }
 
 std::vector<std::pair<ConZonotope, ConZonotope>> ConZonotope::split() const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this);
+
     const Interval I = interval();
     std::vector<std::pair<ConZonotope, ConZonotope>> pieces;
     pieces.reserve(std::size_t(dim()));

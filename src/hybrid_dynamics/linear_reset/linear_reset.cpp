@@ -28,27 +28,40 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearReset::LinearReset are wrong.
+void aux_check_inputs(const Tensor &A_, const std::optional<Tensor> &B_,
+                      const std::optional<Tensor> &c_) {
+    // A a matrix, B and c with its rows
+    if (!(A_.defined() && A_.ndim() == 2))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "LinearReset: A must be a matrix (n+, n), got the shape " +
+                      shape_text(A_.shape()));
+    const int64_t rows = A_.shape()[0];
+    if (!(!B_ || (B_->ndim() == 2 && B_->shape()[0] == rows)))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "LinearReset: B must be a matrix (n+, m) with the " + std::to_string(rows) +
+                      " rows of A, got the shape " + shape_text(B_->shape()));
+    if (!(!c_ || c_->shape() == std::vector<int64_t>({rows})))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "LinearReset: c must be a vector (n+) with the " + std::to_string(rows) +
+                      " rows of A, got the shape " + shape_text(c_->shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 LinearReset::LinearReset(Tensor A, std::optional<Tensor> B, std::optional<Tensor> c)
     : A_(std::move(A)), B_(std::move(B)), c_(std::move(c)) {
-    detail::Entry entry;
-    // A a matrix, B and c with its rows
-    CORA_CHECK(A_.defined() && A_.ndim() == 2, Error::wrong_input_in_constructor, [&] {
-        return "LinearReset: A must be a matrix (n+, n), got the shape " + shape_text(A_.shape());
-    });
-    const int64_t rows = A_.shape()[0];
-    CORA_CHECK(
-        !B_ || (B_->ndim() == 2 && B_->shape()[0] == rows), Error::wrong_input_in_constructor, [&] {
-            return "LinearReset: B must be a matrix (n+, m) with the " + std::to_string(rows) +
-                   " rows of A, got the shape " + shape_text(B_->shape());
-        });
-    CORA_CHECK(!c_ || c_->shape() == std::vector<int64_t>({rows}),
-               Error::wrong_input_in_constructor, [&] {
-                   return "LinearReset: c must be a vector (n+) with the " + std::to_string(rows) +
-                          " rows of A, got the shape " + shape_text(c_->shape());
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(A_, B_, c_);
 }
 
 } // namespace cora

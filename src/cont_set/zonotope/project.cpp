@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -31,8 +31,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set Zonotope::project_impl(const std::vector<int64_t> &dims) const {
+    // 1. the rows of the identity that are kept
     const Tensor P = select_dims(c_, dims, dim());
+    // 2. center and generators mapped
     auto [c, G] = Tensor::zonotope_linear_map(P, c_, G_);
+    // 3. zonotope
     return Zonotope(std::move(c), std::move(G));
 }
 

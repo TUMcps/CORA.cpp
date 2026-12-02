@@ -37,7 +37,9 @@ namespace cora {
 TrainResult train(const NeuralNetwork &nn, const Tensor &x, const Tensor &t, const Tensor &val_x,
                   const Tensor &val_t, const MethodOptions &method, const TrainOptions &options,
                   std::ostream *log) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     options.validate();
     validate(method);
     return priv_train(nn, x, t, val_x, val_t, method, options, log);

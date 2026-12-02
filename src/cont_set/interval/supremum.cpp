@@ -30,7 +30,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Interval::supremum() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return sup_;
 }
 

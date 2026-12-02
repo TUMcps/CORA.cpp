@@ -39,22 +39,55 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Ellipsoid::unite are wrong.
+void aux_check_inputs(const Ellipsoid &self, const Tensor &p) {
+    if (!(p.defined() && p.ndim() == 1 && is_vector(p, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch, "unite: the point must be a vector (" +
+                                                 std::to_string(self.dim()) + "), got the shape " +
+                                                 (p.defined() ? shape_text(p.shape()) : "()"));
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Ellipsoid::unite are wrong.
+void aux_check_inputs(const Ellipsoid &self, const std::string &method, const Ellipsoid &S) {
+    if (!(method == "outer" || method == "inner"))
+        CORA_FAIL(Error::wrong_value,
+                  "unite: the method must be 'outer' or 'inner', got '" + method + "'");
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "unite: the ellipsoids differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
+}
+
+/// Raises if the inputs of Ellipsoid::unite are wrong.
+void aux_check_late(const Tensor &Q, const Ellipsoid &S) {
+    if (!(Q.ndim() == 2 && S.Q().ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("unite: it supports single ellipsoids, not a batch"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Ellipsoid Ellipsoid::unite(const Ellipsoid &S, const std::string &method) const {
-    detail::Entry entry;
-    CORA_CHECK(method == "outer" || method == "inner", Error::wrong_value, [&] {
-        return "unite: the method must be 'outer' or 'inner', got '" + method + "'";
-    });
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "unite: the ellipsoids differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(S.dim());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, method, S);
+
     if (priv_is_empty(S)) return *this;
     if (method == "inner" || priv_is_empty(*this)) return method == "inner" ? *this : S;
-    CORA_CHECK(Q_.ndim() == 2 && S.Q_.ndim() == 2, Error::not_supported,
-               [] { return std::string("unite: it supports single ellipsoids, not a batch"); });
+
+    if (checks.on()) aux_check_late(Q_, S);
+
     // a point inside the other ellipsoid adds nothing
     if (priv_is_point(S) && contains(S.q_).all()) return *this;
     if (priv_is_point(*this) && S.contains(q_).all()) return S;
@@ -63,11 +96,10 @@ Ellipsoid Ellipsoid::unite(const Ellipsoid &S, const std::string &method) const 
 }
 
 Ellipsoid Ellipsoid::unite(const Tensor &p, const std::string &method) const {
-    detail::Entry entry;
-    CORA_CHECK(p.defined() && p.ndim() == 1 && is_vector(p, dim()), Error::dimension_mismatch, [&] {
-        return "unite: the point must be a vector (" + std::to_string(dim()) + "), got the shape " +
-               (p.defined() ? shape_text(p.shape()) : "()");
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, p);
+
     return unite(Ellipsoid(p, Q_.zeros_like({dim(), dim()}), tol_), method);
 }
 

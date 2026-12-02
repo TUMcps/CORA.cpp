@@ -32,13 +32,27 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::restore_id are wrong.
+void aux_check_inputs(const std::vector<int64_t> &ids) {
+    if (!(std::set<int64_t>(ids.begin(), ids.end()).size() == ids.size()))
+        CORA_FAIL(Error::wrong_value, std::string("restore_id: ids must not contain duplicates"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::restore_id(const std::vector<int64_t> &ids) const {
-    detail::Entry entry;
-    CORA_CHECK(std::set<int64_t>(ids.begin(), ids.end()).size() == ids.size(), Error::wrong_value,
-               [] { return std::string("restore_id: ids must not contain duplicates"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(ids);
+
     std::vector<int64_t> id = id_;
     for (const int64_t v : ids)
         if (priv_find_id(id_, v) < 0) id.push_back(v);

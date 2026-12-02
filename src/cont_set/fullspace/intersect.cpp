@@ -26,15 +26,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Fullspace::intersect are wrong.
+void aux_check_inputs(const Set &S, int64_t n) {
+    if (!(S->dim() == n))
+        CORA_FAIL(Error::dimension_mismatch, "intersect: the sets differ in dimension, " +
+                                                 std::to_string(n) + " and " +
+                                                 std::to_string(S->dim()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Set Fullspace::intersect(const Set &S) const {
-    detail::Entry entry;
-    CORA_CHECK(S->dim() == n_, Error::dimension_mismatch, [&] {
-        return "intersect: the sets differ in dimension, " + std::to_string(n_) + " and " +
-               std::to_string(S->dim());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(S, n_);
+
     return S;
 }
 

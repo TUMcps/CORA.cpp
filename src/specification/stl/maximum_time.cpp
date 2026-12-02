@@ -52,7 +52,9 @@ double aux_latest(const Stl &phi, double time) {
 // ===========================================  MAIN  =========================================== //
 
 double Stl::maximum_time() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return aux_latest(*this, 0.0);
 }
 

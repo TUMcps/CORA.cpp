@@ -33,7 +33,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::linear_map(const Tensor &M) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return {poly_.linear_map(M), cons_};
 }
 

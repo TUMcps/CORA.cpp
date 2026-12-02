@@ -570,7 +570,7 @@ class Plan:
             parts = [p for p in definitions(lines, 0, len(lines)) if p.name.startswith("priv_")]
             if all(p.lines[0].startswith("template") for p in parts):
                 continue  # a template is defined in its header
-            if "CORA_CHECK" in chunk:  # private code never checks: the file stands beside the operations
+            if "checks.on()" in chunk:  # private code never checks: the file stands beside the operations
                 self.emit(f"{self.folder}/{files[k]}.cpp", self.checked_source(files[k], chunk, others, parts[0]))
             else:
                 self.emit(f"{self.folder}/private/{files[k]}.cpp", self.private_source(files[k], chunk, others))

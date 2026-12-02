@@ -33,7 +33,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::box() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const int64_t n = dim();
     if (priv_is_fullspace(*this)) return inf(n);
     const Interval I = interval_impl();

@@ -29,15 +29,30 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ContSet::rand_point are wrong.
+void aux_check_inputs(int64_t N) {
+    if (!(N >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "rand_point: the number of points must be nonnegative, got " + std::to_string(N));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor ContSet::rand_point(int64_t N, Rng &rng) const {
-    detail::Entry entry;
-    CORA_CHECK(N >= 0, Error::wrong_value, [&] {
-        return "rand_point: the number of points must be nonnegative, got " + std::to_string(N);
-    });
-    entry.release();
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(N);
+
+    checks.hand_over();
+
     return rand_point_impl(N, rng);
 }
 

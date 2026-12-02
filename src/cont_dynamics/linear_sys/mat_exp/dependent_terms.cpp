@@ -58,17 +58,27 @@ std::pair<Tensor, Tensor> aux_quadratic_range(const Tensor &a, const Tensor &b, 
             qa.maximum(qb)};
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of dependent_terms are wrong.
+void aux_check_inputs(const Interval &A) {
+    if (!(A.inf().size(-2) == A.inf().size(-1)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "dependent_terms: the matrix must be square, got the shape " +
+                      shape_text(A.inf().shape()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 std::pair<Interval, Interval> mat_exp::dependent_terms(const Interval &A, double r) {
-    detail::Entry entry;
-    CORA_CHECK(A.inf().size(-2) == A.inf().size(-1), Error::dimension_mismatch, [&] {
-        return "dependent_terms: the matrix must be square, got the shape " +
-               shape_text(A.inf().shape());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(A);
+
     const Tensor &lo = A.inf(), &hi = A.sup();
     const Tensor scalar_r = lo.full_like({1, 1}, r);
     const Tensor half_r_squared = lo.full_like({1, 1}, 0.5 * (r * r));

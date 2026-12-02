@@ -50,15 +50,14 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// Refusals and points -----------------------------------------------------------------------------
+// Checks and points -------------------------------------------------------------------------------
 
-/// Why the method is refused, if it is.
-detail::Refusal aux_method_refusal(const std::string &method) {
+/// Raises if the method is refused.
+void aux_check_method(const std::string &method) {
     if (method == "exact" || method == "exact:venum" || method == "exact:polymax" ||
         method == "approx")
-        return std::nullopt;
-    return std::pair{Error::no_specific_alg,
-                     "contains: no algorithm '" + method + "' for this set"};
+        return;
+    CORA_FAIL(Error::no_specific_alg, "contains: no algorithm '" + method + "' for this set");
 }
 
 /// Whether every entry of a 0/1 mask is 1 (true for none).
@@ -145,6 +144,32 @@ bool aux_is_empty(const ContSet &S) {
     return false;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::contains are wrong.
+void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &A, const Tensor &V,
+                      const std::string &method, const Tensor &p) {
+    check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype(), "contains");
+    aux_check_method(method);
+    if (!(p.defined() && is_vector(p, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch, "contains: the points must be (..., " +
+                                                 std::to_string(self.dim()) +
+                                                 "), one per row, got the shape " +
+                                                 (p.defined() ? shape_text(p.shape()) : "()"));
+}
+
+/// Raises if the inputs of Polytope::contains are wrong.
+void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &like,
+                      const std::string &method, const ContSet &S) {
+    check_tol(tol_arg, like.dtype(), "contains");
+    aux_check_method(method);
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "contains: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
+}
+
 } // namespace
 
 
@@ -153,14 +178,12 @@ bool aux_is_empty(const ContSet &S) {
 // Points ------------------------------------------------------------------------------------------
 
 bool Polytope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, (is_h_rep() ? A_ : V_).dtype(), "contains");
-    const detail::Refusal refusal = aux_method_refusal(method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
-    CORA_CHECK(p.defined() && is_vector(p, dim()), Error::dimension_mismatch, [&] {
-        return "contains: the points must be (..., " + std::to_string(dim()) +
-               "), one per row, got the shape " + (p.defined() ? shape_text(p.shape()) : "()");
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, A_, V_, method, p);
+
+    const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
+
     if (priv_is_fullspace(*this)) return true;
     if (is_h_rep() && A_.ndim() != 2)
         CORA_FAIL(Error::not_supported, "contains: a single polytope is supported, not a batch");
@@ -172,15 +195,15 @@ bool Polytope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
 // Sets --------------------------------------------------------------------------------------------
 
 bool Polytope::contains(const ContSet &S, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const Tensor &like = is_h_rep() ? A_ : V_;
-    const double tol = resolve_tol(entry, tol_arg, like.dtype(), "contains");
-    const detail::Refusal refusal = aux_method_refusal(method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "contains: the sets differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(S.dim());
-    });
+
+    if (checks.on()) aux_check_inputs(*this, tol_arg, like, method, S);
+
+    const double tol = resolve_tol(tol_arg, like.dtype());
+
     if (like.ndim() != 2)
         CORA_FAIL(Error::not_supported, "contains: a single polytope is supported, not a batch");
     // R^n holds every set, and only R^n holds R^n

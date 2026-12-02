@@ -32,18 +32,33 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinDASys::linearize are wrong.
+void aux_check_inputs(double time_step, const std::optional<Zonotope> &U, int64_t m) {
+    if (!(time_step > 0 && time_step < 1e300))
+        CORA_FAIL(Error::wrong_value, "linearize: time_step must be positive and finite, got " +
+                                          std::to_string(time_step));
+    if (!(!U || m > 0))
+        CORA_FAIL(Error::not_supported,
+                  std::string("linearize: the system has no inputs; leave U empty"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 DaeLinearized NonlinDASys::linearize(const Tensor &x0, const Tensor &y0,
                                      const std::optional<Zonotope> &U, const Tensor &u_trans,
                                      double time_step) const {
-    detail::Entry entry;
-    CORA_CHECK(time_step > 0 && time_step < 1e300, Error::wrong_value, [&] {
-        return "linearize: time_step must be positive and finite, got " + std::to_string(time_step);
-    });
-    CORA_CHECK(!U || m_ > 0, Error::not_supported,
-               [] { return std::string("linearize: the system has no inputs; leave U empty"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(time_step, U, m_);
+
     // the expansion point: the input's center, the state half a step on, y consistent with it
     const Tensor u_center = U ? U->center() : x0.zeros_like({m_});
     const Tensor u_star = u_center + u_trans;

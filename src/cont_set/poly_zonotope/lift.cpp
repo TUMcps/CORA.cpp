@@ -36,10 +36,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::lift(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const detail::LiftPlan plan = detail::lift_plan(dim(), N, dims);
-    // lift_impl comes here after the generic checks, which do not see the permutation: always fail
-    if (plan.refusal) CORA_FAIL(plan.refusal->first, plan.refusal->second);
+    // lift_plan fails checks on or off: the generic checks do not see the permutation
     return {c_.take(plan.source, -1), G_.take(plan.source, -1), GI_.take(plan.source, -1), E_, id_,
             detail::Verbatim{}};
 }

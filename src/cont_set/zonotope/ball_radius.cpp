@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -32,9 +32,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::ball_radius() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
+    // 1. the generators' total length bounds the radius
     const Tensor lengths = G_.vector_norm(Tensor::Norm::two, -1).sum(-1);
+    // 2. so does the diagonal of the box
     const Tensor box = interval().half_width().vector_norm(Tensor::Norm::two, -1);
+    // 3. radius: the smaller bound
     return lengths.minimum(box);
 }
 

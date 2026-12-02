@@ -34,18 +34,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Ellipsoid::ellipsoid_norm are wrong.
+void aux_check_inputs(const Ellipsoid &self, const Tensor &p) {
+    if (!(!priv_is_empty(self)))
+        CORA_FAIL(Error::empty_set, std::string("ellipsoid_norm: the ellipsoid is empty"));
+    if (!(p.defined() && is_vector(p, self.dim())))
+        CORA_FAIL(Error::wrong_value, "ellipsoid_norm: p must be a vector (..., " +
+                                          std::to_string(self.dim()) + "), got the shape " +
+                                          (p.defined() ? shape_text(p.shape()) : "()"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 // the rows are the columns of the kernel (CORA's layout), the result its 1 x 1 matrices
 Tensor Ellipsoid::ellipsoid_norm(const Tensor &p) const {
-    detail::Entry entry;
-    CORA_CHECK(!priv_is_empty(*this), Error::empty_set,
-               [] { return std::string("ellipsoid_norm: the ellipsoid is empty"); });
-    CORA_CHECK(p.defined() && is_vector(p, dim()), Error::wrong_value, [&] {
-        return "ellipsoid_norm: p must be a vector (..., " + std::to_string(dim()) +
-               "), got the shape " + (p.defined() ? shape_text(p.shape()) : "()");
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, p);
+
     return priv_ellipsoid_norm(*this, p.expand_dims(-1)).squeeze(-1).squeeze(-1);
 }
 

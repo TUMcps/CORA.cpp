@@ -45,17 +45,28 @@ ZonoBundle aux_mapped(const std::vector<Zonotope> &members, const Tensor &M) {
     return ZonoBundle(std::move(mapped));
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ZonoBundle::linear_map are wrong.
+void aux_check_inputs(const ZonoBundle &self, const Tensor &M) {
+    if (!(M.ndim() >= 2 && M.shape().back() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "linear_map: the matrix needs " + std::to_string(self.dim()) +
+                      " columns (the dimension of the set), got the shape " +
+                      shape_text(M.shape()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ZonoBundle::linear_map(const Tensor &M) const {
-    detail::Entry entry;
-    CORA_CHECK(M.ndim() >= 2 && M.shape().back() == dim(), Error::dimension_mismatch, [&] {
-        return "linear_map: the matrix needs " + std::to_string(dim()) +
-               " columns (the dimension of the set), got the shape " + shape_text(M.shape());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, M);
+
     return aux_mapped(Z_, M);
 }
 

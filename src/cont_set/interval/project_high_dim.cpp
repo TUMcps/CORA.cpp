@@ -30,13 +30,26 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::project_high_dim are wrong.
+void aux_check_inputs(const Interval &self, int64_t N, const std::vector<int64_t> &proj) {
+    detail::check_project_high_dim(self.dim(), N, proj);
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::project_high_dim(int64_t N, const std::vector<int64_t> &proj) const {
-    detail::Entry entry;
-    const detail::Refusal r = detail::project_high_dim_refusal(dim(), N, proj);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, N, proj);
+
     return project_high_dim_impl(N, proj).as<Interval>();
 }
 

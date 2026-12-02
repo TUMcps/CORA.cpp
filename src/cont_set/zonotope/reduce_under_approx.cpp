@@ -39,7 +39,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -151,55 +151,82 @@ bool aux_unsupported(const std::string &method) {
     return false;
 }
 
+/// Raises if the order leaves fewer than `least` generators (`what` names the use).
+void aux_check_kept(int64_t kept, int64_t least, double order, const char *what) {
+    if (!(kept >= least))
+        CORA_FAIL(Error::wrong_value, "reduce_under_approx: the order " + format_number(order) +
+                                          " leaves no generator" + what);
+}
+
+
+// Steps -------------------------------------------------------------------------------------------
+
+/// The reduction of Raghuraman: the longest generators stay, the others are merged by a pattern
+/// into them.
+Zonotope aux_raghuraman(const Zonotope &Z, double order) {
+    const int64_t kept = int64_t(std::floor(order * double(Z.dim())));
+    aux_check_kept(kept, 1, order, "");
+    const auto [big, small] = aux_by_length(Z.generators().matrix_transpose(), kept);
+    return Zonotope(Z.center(),
+                    (Z.generators().matrix_transpose().matmul(aux_raghuraman_pattern(big, small)))
+                        .matrix_transpose());
+}
+
+/// The reduction of Kochdumper: the shortest generators, signed by their first coordinate, become
+/// one.
+Zonotope aux_kochdumper(const Zonotope &Z, double order) {
+    const int64_t kept = int64_t(std::floor(order * double(Z.dim()) - 1));
+    aux_check_kept(kept, 0, order, " for the sum");
+    const auto [big, small] = aux_by_length(Z.generators().matrix_transpose(), kept);
+    const Tensor merged = small.multiply(small.slice(-2, 0, 1).sign()).sum(-1, true);
+    return Zonotope(Z.center(),
+                    (kept == 0 ? merged : Tensor::concat({big, merged}, -1)).matrix_transpose());
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the method is unknown or unsupported, the order is not positive, or the set is a
+/// batch.
+void aux_check_inputs(const std::string &method, double order, const Tensor &c) {
+    // a method of CORA, then one this port has; an order; a single zonotope
+    if (!(method == "yang" || method == "raghuraman" || method == "kochdumper" || method == "sum" ||
+          aux_unsupported(method)))
+        CORA_FAIL(Error::wrong_value,
+                  "reduce_under_approx: '" + method + "' is not a method of CORA");
+    if (aux_unsupported(method))
+        CORA_FAIL(Error::not_supported,
+                  "reduce_under_approx: the method '" + method + "' is not supported");
+    if (!(!std::isnan(order) && order > 0))
+        CORA_FAIL(Error::wrong_value,
+                  "reduce_under_approx: the order must be positive, got " + format_number(order));
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("reduce_under_approx: it supports a single zonotope, not a batch"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::reduce_under_approx(const std::string &method, double order) const {
-    detail::Entry entry;
-    // a method of CORA, then one this port has; an order; a single zonotope
-    CORA_CHECK(method == "yang" || method == "raghuraman" || method == "kochdumper" ||
-                   method == "sum" || aux_unsupported(method),
-               Error::wrong_value,
-               [&] { return "reduce_under_approx: '" + method + "' is not a method of CORA"; });
-    CORA_CHECK(!aux_unsupported(method), Error::not_supported,
-               [&] { return "reduce_under_approx: the method '" + method + "' is not supported"; });
-    CORA_CHECK(!std::isnan(order) && order > 0, Error::wrong_value, [&] {
-        return "reduce_under_approx: the order must be positive, got " + format_number(order);
-    });
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported, [] {
-        return std::string("reduce_under_approx: it supports a single zonotope, not a batch");
-    });
-    // CORA reduces only when order * n generators would be fewer than there are
-    const Zonotope Z = compact("zeros", machine_eps(c_.dtype()));
-    const int64_t n = Z.dim(), m = Z.nr_generators();
-    if (!(double(n) * order < double(m))) return Z;
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method, order, c_);
 
+    // 1. CORA reduces only when order * n generators would be fewer than there are
+    const Zonotope Z = compact("zeros", machine_eps(c_.dtype()));
+    // 2. few generators: nothing to reduce
+    if (!(double(Z.dim()) * order < double(Z.nr_generators()))) return Z;
+    // 3. yang
     if (method == "yang")
         return Zonotope(Z.center(),
                         (aux_yang(Z.generators().matrix_transpose(), order)).matrix_transpose());
-    if (method == "raghuraman") {
-        const int64_t kept = int64_t(std::floor(order * double(n)));
-        CORA_CHECK(kept >= 1, Error::wrong_value, [&] {
-            return "reduce_under_approx: the order " + format_number(order) +
-                   " leaves no generator";
-        });
-        const auto [big, small] = aux_by_length(Z.generators().matrix_transpose(), kept);
-        return Zonotope(Z.center(), (Z.generators().matrix_transpose().matmul(
-                                         aux_raghuraman_pattern(big, small)))
-                                        .matrix_transpose());
-    }
-    // kochdumper: the shortest generators, signed by their first coordinate, become one
-    const int64_t kept = int64_t(std::floor(order * double(n) - 1));
-    CORA_CHECK(kept >= 0, Error::wrong_value, [&] {
-        return "reduce_under_approx: the order " + format_number(order) +
-               " leaves no generator for the sum";
-    });
-    const auto [big, small] = aux_by_length(Z.generators().matrix_transpose(), kept);
-    const Tensor merged = small.multiply(small.slice(-2, 0, 1).sign()).sum(-1, true);
-    return Zonotope(Z.center(),
-                    (kept == 0 ? merged : Tensor::concat({big, merged}, -1)).matrix_transpose());
+    // 4. raghuraman
+    if (method == "raghuraman") return aux_raghuraman(Z, order);
+    // 5. kochdumper
+    return aux_kochdumper(Z, order);
 }
 
 } // namespace cora

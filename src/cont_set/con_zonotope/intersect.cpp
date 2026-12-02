@@ -51,12 +51,12 @@ namespace cora {
 namespace {
 // Two constrained zonotopes -----------------------------------------------------------------------
 
-/// Why the intersection is refused, if it is: the sets must have the same dimension.
-detail::Refusal aux_refusal(const ConZonotope &cz, const ConZonotope &S) {
-    if (S.dim() == cz.dim()) return std::nullopt;
-    return std::pair{Error::dimension_mismatch, "intersect: the sets differ in dimension, " +
-                                                    std::to_string(cz.dim()) + " and " +
-                                                    std::to_string(S.dim())};
+/// Raises if the intersection is refused: the sets must have the same dimension.
+void aux_check_inputs(const ConZonotope &cz, const ConZonotope &S) {
+    if (S.dim() == cz.dim()) return;
+    CORA_FAIL(Error::dimension_mismatch, "intersect: the sets differ in dimension, " +
+                                             std::to_string(cz.dim()) + " and " +
+                                             std::to_string(S.dim()));
 }
 
 /// The intersection of two sets: the agreement rows of the images c + G x, without zeros.
@@ -113,44 +113,56 @@ ConZonotope aux_intersection(const ConZonotope &cz, const Polytope &P) {
     return out;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::intersect are wrong.
+void aux_check_inputs(const ConZonotope &self, const Polytope &P, const Tensor &c) {
+    priv_check_polytope(self, P, c, "intersect", "with a polytope, a single set, not a batch");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope ConZonotope::intersect(const ConZonotope &S) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, S);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S);
+
     return aux_intersection(*this, S);
 }
 
 // a zonotope and a box enter as constrained zonotopes without constraints
 ConZonotope ConZonotope::intersect(const Zonotope &Z) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const ConZonotope S(Z);
-    const detail::Refusal refusal = aux_refusal(*this, S);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+
+    if (checks.on()) aux_check_inputs(*this, S);
+
     return aux_intersection(*this, S);
 }
 
 ConZonotope ConZonotope::intersect(const Interval &I) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const ConZonotope S(I);
-    const detail::Refusal refusal = aux_refusal(*this, S);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+
+    if (checks.on()) aux_check_inputs(*this, S);
+
     return aux_intersection(*this, S);
 }
 
 // a polytope: one set of its dimension
 ConZonotope ConZonotope::intersect(const Polytope &P) const {
-    detail::Entry entry;
-    CORA_CHECK(P.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "intersect: the sets differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(P.dim());
-    });
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported,
-               [] { return std::string("intersect: with a polytope, a single set, not a batch"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, P, c_);
+
     return aux_intersection(*this, P);
 }
 

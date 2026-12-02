@@ -34,17 +34,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::particular_solution_constant are wrong.
+void aux_check_inputs(const LinearSys &self) {
+    if (!(self.A().ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("particular_solution_constant: it supports a single system, not a "
+                              "batch of matrices A"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ConstantSolution LinearSys::particular_solution_constant(const Zonotope &U, double time_step,
                                                          int taylor_terms) const {
-    detail::Entry entry;
-    if (entry.check()) validate_step("particular_solution_constant", U, time_step, taylor_terms);
-    CORA_CHECK(A().ndim() == 2, Error::not_supported, [] {
-        return std::string("particular_solution_constant: it supports a single system, not a "
-                           "batch of matrices A");
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) validate_step("particular_solution_constant", U, time_step, taylor_terms);
+
+    if (checks.on()) aux_check_inputs(*this);
+
     TaylorLinSys taylor(A());
     BlockConstant P =
         priv_particular_constant(*this, taylor, priv_one_block(dim()), U, time_step, taylor_terms);

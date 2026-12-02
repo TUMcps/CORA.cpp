@@ -43,20 +43,33 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NeuralNetwork::evaluate_zonotope_batch are wrong.
+void aux_check_inputs(const NeuralNetwork &self, const Tensor &c, const Tensor &G) {
+    if (!(c.ndim() == 2 && G.ndim() == 3 && c.shape()[1] == self.input_dim() &&
+          G.shape()[0] == c.shape()[0] && G.shape()[2] == self.input_dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "evaluate_zonotope_batch: the centers are (B, " +
+                      std::to_string(self.input_dim()) + ") and the generators (B, q, " +
+                      std::to_string(self.input_dim()) + "), got " + shape_text(c.shape()) +
+                      " and " + shape_text(G.shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ZonotopeBatch NeuralNetwork::evaluate_zonotope_batch(const Tensor &c, const Tensor &G,
                                                      const ZonotopeBatchOptions &options) const {
-    detail::Entry entry;
-    CORA_CHECK(c.ndim() == 2 && G.ndim() == 3 && c.shape()[1] == input_dim() &&
-                   G.shape()[0] == c.shape()[0] && G.shape()[2] == input_dim(),
-               Error::dimension_mismatch, [&] {
-                   return "evaluate_zonotope_batch: the centers are (B, " +
-                          std::to_string(input_dim()) + ") and the generators (B, q, " +
-                          std::to_string(input_dim()) + "), got " + shape_text(c.shape()) +
-                          " and " + shape_text(G.shape());
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, c, G);
+
     const ZonoNet zono = priv_batch_net(*this, G.shape()[1], options);
     const ZonoPropagation out = zono.forward(c, Tensor(), G, Tensor(), nullptr, false);
     return {out.c, out.G, out.dr};

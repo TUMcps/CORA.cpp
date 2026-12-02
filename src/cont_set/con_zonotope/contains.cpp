@@ -58,52 +58,56 @@ namespace cora {
 namespace {
 // Checks ------------------------------------------------------------------------------------------
 
-/// Why the method is refused, if it is: an unknown one, or one that is not ported.
-detail::Refusal aux_method_refusal(const std::string &method) {
+/// Raises if the method is refused: an unknown one, or one that is not ported.
+void aux_check_method(const std::string &method, const char *operation) {
     const bool exact = method == "exact" || method == "exact:venum";
     const bool known = exact || method == "exact:polymax" || method == "approx" ||
                        method == "approx:st" || method == "sampling" ||
                        method == "sampling:primal" || method == "sampling:dual";
     if (!known)
-        return std::pair{Error::no_specific_alg, "no algorithm '" + method + "' for this set"};
+        CORA_FAIL(Error::no_specific_alg,
+                  std::string(operation) + ": no algorithm '" + method + "' for this set");
     if (!exact)
-        return std::pair{Error::not_supported,
-                         "the method '" + method + "' is not ported; use 'exact'"};
-    return std::nullopt;
+        CORA_FAIL(Error::not_supported, std::string(operation) + ": the method '" + method +
+                                            "' is not ported; use 'exact'");
 }
 
-/// Why the call is refused, if it is: a batch (a program per set), points of another dimension, or
+/// Raises if the call is refused: a batch (a program per set), points of another dimension, or
 /// a method.
-detail::Refusal aux_points_refusal(const ConZonotope &cz, const Tensor &p,
-                                   const std::string &method) {
+void aux_check_points(const ConZonotope &cz, const Tensor &p, const std::string &method,
+                      const char *operation) {
     if (!is_vector(p, cz.dim()))
-        return std::pair{Error::dimension_mismatch,
-                         "the points must be (..., " + std::to_string(cz.dim()) +
-                             "), one per row, got the shape " + shape_text(p.shape())};
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string(operation) + ": " +
+                      ("the points must be (..., " + std::to_string(cz.dim()) +
+                       "), one per row, got the shape " + shape_text(p.shape())));
     if (cz.c().ndim() != 1)
-        return std::pair{Error::not_supported,
-                         std::string("a linear program per set: it supports a single set, "
-                                     "not a batch")};
-    return aux_method_refusal(method);
+        CORA_FAIL(Error::not_supported,
+                  std::string(operation) + ": " +
+                      (std::string("a linear program per set: it supports a single set, "
+                                   "not a batch")));
+    aux_check_method(method, operation);
 }
 
 /// The same for a zonotope: also, one with more generators than the corners can be tested for.
-detail::Refusal aux_zonotope_refusal(const ConZonotope &cz, const Zonotope &Z,
-                                     const std::string &method) {
+void aux_check_zonotope(const ConZonotope &cz, const Zonotope &Z, const std::string &method,
+                        const char *operation) {
     if (Z.dim() != cz.dim())
-        return std::pair{Error::dimension_mismatch, "the sets differ in dimension, " +
-                                                        std::to_string(cz.dim()) + " and " +
-                                                        std::to_string(Z.dim())};
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string(operation) + ": " +
+                      ("the sets differ in dimension, " + std::to_string(cz.dim()) + " and " +
+                       std::to_string(Z.dim())));
     if (cz.c().ndim() != 1 || Z.center().ndim() != 1)
-        return std::pair{Error::not_supported,
-                         std::string("a linear program per set: it supports a single set, "
-                                     "not a batch")};
-    if (const detail::Refusal refusal = aux_method_refusal(method)) return refusal;
+        CORA_FAIL(Error::not_supported,
+                  std::string(operation) + ": " +
+                      (std::string("a linear program per set: it supports a single set, "
+                                   "not a batch")));
+    aux_check_method(method, operation);
     if (Z.compact().nr_generators() > Zonotope::kMaxCornerGenerators)
-        return std::pair{Error::not_supported,
-                         std::string("a set of more than 12 generators has too many corners to "
-                                     "test one by one")};
-    return std::nullopt;
+        CORA_FAIL(Error::not_supported,
+                  std::string(operation) + ": " +
+                      (std::string("a set of more than 12 generators has too many corners to "
+                                   "test one by one")));
 }
 
 
@@ -134,41 +138,71 @@ bool aux_contains_points(const ConZonotope &cz, const Tensor &P, double tol) {
         .all();
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::contains are wrong.
+void aux_check_inputs(const ConZonotope &self, const Tol &tol_arg, const Tensor &c, const Tensor &p,
+                      const std::string &method) {
+    check_tol(tol_arg, c.dtype(), "contains");
+    aux_check_points(self, p, method, "contains");
+}
+
+/// Raises if the inputs of ConZonotope::contains are wrong.
+void aux_check_inputs(const ConZonotope &self, const Tol &tol_arg, const Tensor &c,
+                      const Zonotope &S, const std::string &method) {
+    check_tol(tol_arg, c.dtype(), "contains");
+    aux_check_zonotope(self, S, method, "contains");
+}
+
+/// Raises if the inputs of ConZonotope::contains are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const Interval &I) {
+    check_tol(tol_arg, c.dtype(), "contains");
+    if (!(I.elem_rank() == 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "contains: the interval must be a box with column bounds, got the shape " +
+                      shape_text(I.inf().shape()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool ConZonotope::contains(const Tensor &p, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "contains");
-    const detail::Refusal refusal = aux_points_refusal(*this, p, method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "contains: " + refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, c_, p, method);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
+
     // the test runs on CORA's columns (n, N)
     const int64_t n = dim();
     return aux_contains_points(*this, p.reshape({p.numel() / n, n}).matrix_transpose(), tol);
 }
 
 bool ConZonotope::contains(const Zonotope &S, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "contains");
-    const detail::Refusal refusal = aux_zonotope_refusal(*this, S, method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "contains: " + refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, c_, S, method);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
+
     // a convex set holds a zonotope exactly if it holds its corners
     return aux_contains_points(*this, S.compact().corners().matrix_transpose(), tol);
 }
 
 bool ConZonotope::contains(const Interval &I, const std::string &method, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "contains");
-    CORA_CHECK(I.elem_rank() == 1, Error::dimension_mismatch, [&] {
-        return "contains: the interval must be a box with column bounds, got the shape " +
-               shape_text(I.inf().shape());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, c_, I);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
     // a box is the zonotope of its axes
     const Zonotope Z = I.zonotope();
-    const detail::Refusal refusal = aux_zonotope_refusal(*this, Z, method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "contains: " + refusal->second; });
+
+    if (checks.on()) aux_check_zonotope(*this, Z, method, "contains");
+
     return aux_contains_points(*this, Z.compact().corners().matrix_transpose(), tol);
 }
 

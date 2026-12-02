@@ -31,7 +31,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 StlEndpoint StlInterval::supremum() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     if (empty_) return {std::nan(""), true};
     return {upper_, rc_};
 }

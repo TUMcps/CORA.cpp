@@ -146,6 +146,34 @@ bool aux_equal_rows(const Polytope &P, const Polytope &S, double tol) {
     return aux_rows_covered(rows_P, rows_S, tol) && aux_rows_covered(rows_S, rows_P, tol);
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::isequal are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &like, const Polytope &S) {
+    check_tol(tol_arg, like.dtype(), "isequal");
+    if (!(like.ndim() == 2 && (S.is_h_rep() ? S.A() : S.V()).ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("isequal: it supports single polytopes, not a batch"));
+}
+
+/// Raises if the inputs of Polytope::isequal are wrong.
+void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &like,
+                      const Tensor &p) {
+    check_tol(tol_arg, like.dtype(), "isequal");
+    if (!(p.defined() && is_vector(p, self.dim()) && p.ndim() == 1 && like.ndim() == 2))
+        CORA_FAIL(Error::dimension_mismatch, "isequal: a point must be a vector (" +
+                                                 std::to_string(self.dim()) +
+                                                 ") and the polytope single");
+}
+
+/// Raises if the polytope is a batch.
+void aux_check_single(const Tensor &like) {
+    if (!(like.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("isequal: it supports a single polytope, not a batch"));
+}
+
 } // namespace
 
 
@@ -154,11 +182,15 @@ bool aux_equal_rows(const Polytope &P, const Polytope &S, double tol) {
 // Polytopes ---------------------------------------------------------------------------------------
 
 bool Polytope::isequal(const Polytope &S, Tol tol_arg) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const Tensor &like = is_h_rep() ? A_ : V_;
-    const double tol = resolve_tol(entry, tol_arg, like.dtype(), "isequal");
-    CORA_CHECK(like.ndim() == 2 && (S.is_h_rep() ? S.A() : S.V()).ndim() == 2, Error::not_supported,
-               [] { return std::string("isequal: it supports single polytopes, not a batch"); });
+
+    if (checks.on()) aux_check_inputs(tol_arg, like, S);
+
+    const double tol = resolve_tol(tol_arg, like.dtype());
+
     if (S.dim() != dim()) return false;
     // R^n is equal to R^n only
     if (priv_is_fullspace(*this)) return priv_is_fullspace(S);
@@ -178,14 +210,15 @@ bool Polytope::isequal(const Polytope &S, Tol tol_arg) const {
 // Points and other sets ---------------------------------------------------------------------------
 
 bool Polytope::isequal(const Tensor &p, Tol tol_arg) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const Tensor &like = is_h_rep() ? A_ : V_;
-    const double tol = resolve_tol(entry, tol_arg, like.dtype(), "isequal");
-    CORA_CHECK(p.defined() && is_vector(p, dim()) && p.ndim() == 1 && like.ndim() == 2,
-               Error::dimension_mismatch, [&] {
-                   return "isequal: a point must be a vector (" + std::to_string(dim()) +
-                          ") and the polytope single";
-               });
+
+    if (checks.on()) aux_check_inputs(*this, tol_arg, like, p);
+
+    const double tol = resolve_tol(tol_arg, like.dtype());
+
     // the set is that point: one vertex, equal up to tol
     if (!representsa("point", tol)) return false;
     const Rows vertices = priv_polytope_vertices(*this);
@@ -198,9 +231,15 @@ bool Polytope::isequal(const Tensor &p, Tol tol_arg) const {
 }
 
 bool Polytope::isequal(const ContSet &S, Tol tol_arg) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const Tensor &like = is_h_rep() ? A_ : V_;
-    const double tol = resolve_tol(entry, tol_arg, like.dtype(), "isequal");
+    if (checks.on()) check_tol(tol_arg, like.dtype(), "isequal");
+
+    const double tol = resolve_tol(tol_arg, like.dtype());
+
+    // the sets of the same dimension
     if (S.dim() != dim()) return false;
     switch (S.class_id()) {
     case ClassId::polytope:
@@ -213,9 +252,10 @@ bool Polytope::isequal(const ContSet &S, Tol tol_arg) const {
     default:
         break;
     }
+
     // a set of lower precedence decides itself
-    CORA_CHECK(like.ndim() == 2, Error::not_supported,
-               [] { return std::string("isequal: it supports a single polytope, not a batch"); });
+    if (checks.on()) aux_check_single(like);
+
     if (precedence(S.class_id()) < precedence(class_id())) return cora::isequal(S, *this, tol);
     return contains(S, "exact", tol) && less_equal(S, tol);
 }

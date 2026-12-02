@@ -34,8 +34,10 @@ namespace cora {
 
 std::pair<Tensor, Tensor> NonlinDASys::steady_state(const Tensor &x0, const Tensor &y0,
                                                     const Tensor &u0) const {
-    detail::Entry entry;
-    if (entry.check()) validate_state("steady_state", x0, y0);
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) validate_state("steady_state", x0, y0);
+
     // the iteration runs on CORA's columns
     Tensor x = x0.expand_dims(-1), y = y0.expand_dims(-1);
     const Tensor u = u0.expand_dims(-1);

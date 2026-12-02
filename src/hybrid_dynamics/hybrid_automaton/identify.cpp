@@ -43,17 +43,33 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of HybridAutomaton::identify are wrong.
+void aux_check_inputs(const Trajectory &trajectories) {
+    if (!(trajectories.x().has_value()))
+        CORA_FAIL(Error::wrong_value, std::string("identify: the trajectories need the states x"));
+    if (!(trajectories.num_steps() >= 3))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("identify: the trajectories need three time points"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 HybridAutomaton HybridAutomaton::identify(const Trajectory &trajectories,
                                           const alg::HybridIdentify &alg) {
-    detail::Entry entry;
-    if (entry.check()) alg.validate();
-    CORA_CHECK(trajectories.x().has_value(), Error::wrong_value,
-               [] { return std::string("identify: the trajectories need the states x"); });
-    CORA_CHECK(trajectories.num_steps() >= 3, Error::wrong_value,
-               [] { return std::string("identify: the trajectories need three time points"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) alg.validate();
+
+    if (checks.on()) aux_check_inputs(trajectories);
+
     // the data, the clusters of the local models, then the automaton of the clusters
     const HybridData data = priv_hybrid_data(trajectories, alg.jump_factor);
     const HybridClusters clusters = priv_hybrid_clusters(data, alg);

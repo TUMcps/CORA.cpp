@@ -32,15 +32,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::enclose_points are wrong.
+void aux_check_inputs(const Tensor &points) {
+    if (!(points.defined() && points.ndim() == 2))
+        CORA_FAIL(
+            Error::wrong_value,
+            "enclose_points: the points must be a matrix (N, n), one per row, got the shape " +
+                (points.defined() ? shape_text(points.shape())
+                                  : std::string("of an empty tensor")));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::enclose_points(const Tensor &points) {
-    detail::Entry entry;
-    CORA_CHECK(points.defined() && points.ndim() == 2, Error::wrong_value, [&] {
-        return "enclose_points: the points must be a matrix (N, n), one per row, got the shape " +
-               (points.defined() ? shape_text(points.shape()) : std::string("of an empty tensor"));
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(points);
+
     const Rows cloud = priv_host_points(points);
     if (cloud.size() <= 1) return Polytope(points);
     return Polytope(points.take(priv_extreme_points(cloud), -2));

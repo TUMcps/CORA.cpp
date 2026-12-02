@@ -45,14 +45,34 @@ Tensor aux_same(const Tensor &a, const Tensor &b, double tol) {
     return Tensor::where(infinite, a.equal(b), within_tol(a, b, tol));
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::isequal are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &inf) {
+    check_tol(tol_arg, inf.dtype(), "isequal");
+}
+
+/// Raises if the inputs of Interval::isequal are wrong.
+void aux_check_inputs(const Tensor &p, int elem_rank) {
+    if (!(p.ndim() >= elem_rank))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "isequal: the point must be a vector or a matrix, got the shape " +
+                      shape_text(p.shape()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Mask Interval::isequal(const Interval &I2, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, inf_.dtype(), "isequal");
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, inf_);
+
+    const double tol = resolve_tol(tol_arg, inf_.dtype());
+
     // CORA answers false for a different dimension, it does not raise
     if (inf_.shape() != I2.inf().shape() || elem_rank_ != I2.elem_rank_) return Mask(false, inf_);
     const Tensor mine = priv_present(*this), other = priv_present(I2);
@@ -64,11 +84,10 @@ Mask Interval::isequal(const Interval &I2, Tol tol_arg) const {
 }
 
 Mask Interval::isequal(const Tensor &p, Tol tol) const {
-    detail::Entry entry;
-    CORA_CHECK(p.ndim() >= elem_rank_, Error::dimension_mismatch, [&] {
-        return "isequal: the point must be a vector or a matrix, got the shape " +
-               shape_text(p.shape());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(p, elem_rank_);
+
     return isequal(Interval(p, p, elem_rank_, {}), tol);
 }
 

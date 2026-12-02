@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -25,13 +25,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::transpose are wrong.
+void aux_check_inputs(int64_t elem_rank) {
+    if (!(elem_rank == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("transpose: a matrix zonotope (Zonotope::matrix)"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::transpose() const {
-    detail::Entry entry;
-    CORA_CHECK(elem_rank_ == 2, Error::not_supported,
-               [] { return std::string("transpose: a matrix zonotope (Zonotope::matrix)"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(elem_rank_);
+
+    // 1. transposed center and generators
     return matrix(c_.matrix_transpose(), G_.matrix_transpose());
 }
 

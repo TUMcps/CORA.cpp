@@ -34,20 +34,33 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ZonoBundle::generate_random are wrong.
+void aux_check_inputs(const std::optional<int64_t> &dimension,
+                      const std::optional<int64_t> &nr_zonotopes) {
+    if (!(!dimension || *dimension >= 1))
+        CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be at least 1, got " +
+                                          std::to_string(*dimension));
+    if (!(!nr_zonotopes || *nr_zonotopes >= 1))
+        CORA_FAIL(Error::wrong_value, "generate_random: nr_zonotopes must be at least 1, got " +
+                                          std::to_string(*nr_zonotopes));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS ZonoBundle ZonoBundle::generate_random(Rng &rng, std::optional<int64_t> dimension,
                                                          std::optional<int64_t> nr_zonotopes) {
-    detail::Entry entry;
-    CORA_CHECK(!dimension || *dimension >= 1, Error::wrong_value, [&] {
-        return "generate_random: the dimension must be at least 1, got " +
-               std::to_string(*dimension);
-    });
-    CORA_CHECK(!nr_zonotopes || *nr_zonotopes >= 1, Error::wrong_value, [&] {
-        return "generate_random: nr_zonotopes must be at least 1, got " +
-               std::to_string(*nr_zonotopes);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(dimension, nr_zonotopes);
+
     const int64_t n = dimension ? *dimension : priv_random_dimension(rng);
     // CORA: 1 + randi(4) zonotopes
     double draw = 0.0;

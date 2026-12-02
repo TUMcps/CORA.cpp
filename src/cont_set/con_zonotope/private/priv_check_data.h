@@ -1,6 +1,6 @@
-// priv_refusal - a helper of the functions of ConZonotope that several files share
+// priv_check_data - a helper of the functions of ConZonotope that several files share
 //
-// See also: priv_refusal.cpp
+// See also: priv_check_data.cpp
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -16,7 +16,7 @@
 namespace cora {
 
 /// Why the data are no constrained zonotope, if they are none.
-detail::Refusal priv_refusal(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b);
+void priv_check_data(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b);
 
 } // namespace cora
 

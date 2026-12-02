@@ -1,7 +1,7 @@
 // validate_step - the checks that every step operation of linear_sys shares
 //
 // Syntax:
-//           if (entry.check()) validate_step("one_step", X, time_step, taylor_terms);
+//           if (checks.on()) validate_step("one_step", X, time_step, taylor_terms);
 //
 // Inputs:
 //           op - name of the operation, for the message
@@ -27,21 +27,36 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::validate_step are wrong.
+void aux_check_inputs(const LinearSys &self, const Zonotope &X, const char *op, double time_step,
+                      int taylor_terms) {
+    // the set lives in the state space, the step has a size and the series has terms
+    if (!(X.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, std::string(op) +
+                                                 ": the set must have the dimension " +
+                                                 std::to_string(self.dim()) +
+                                                 " of the states, got " + std::to_string(X.dim()));
+    if (!(time_step > 0 && taylor_terms >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  std::string(op) + ": needs time_step > 0 and taylor_terms >= 1, got " +
+                      std::to_string(time_step) + " and " + std::to_string(taylor_terms));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 void LinearSys::validate_step(const char *op, const Zonotope &X, double time_step,
                               int taylor_terms) const {
-    detail::Validation entry;
-    // the set lives in the state space, the step has a size and the series has terms
-    CORA_CHECK(X.dim() == dim(), Error::dimension_mismatch, [&] {
-        return std::string(op) + ": the set must have the dimension " + std::to_string(dim()) +
-               " of the states, got " + std::to_string(X.dim());
-    });
-    CORA_CHECK(time_step > 0 && taylor_terms >= 1, Error::wrong_value, [&] {
-        return std::string(op) + ": needs time_step > 0 and taylor_terms >= 1, got " +
-               std::to_string(time_step) + " and " + std::to_string(taylor_terms);
-    });
+    // check inputs
+    Validation checks;
+    if (checks.on()) aux_check_inputs(*this, X, op, time_step, taylor_terms);
 }
 
 } // namespace cora

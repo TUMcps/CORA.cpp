@@ -29,7 +29,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool ZonoBundle::is_bounded() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return true;
 }
 

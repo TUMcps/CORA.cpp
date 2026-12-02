@@ -50,27 +50,44 @@ bool aux_spectral_radius_below_one(const Tensor &B, const Tensor &I) {
     return x.min().item() > 0 && y.less(x).min().item() > 0;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of expm_absolute_bound are wrong.
+void aux_check_inputs(const Interval &A, double t) {
+    if (!(A.inf().size(-2) == A.inf().size(-1)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "expm_absolute_bound: the matrix must be square, got the shape " +
+                      shape_text(A.inf().shape()));
+    if (!(t >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "expm_absolute_bound: the time must be nonnegative, got " + std::to_string(t));
+}
+
+/// Raises if the inputs of expm_absolute_bound are wrong.
+void aux_check_late(const Tensor &B2, const Tensor &I) {
+    if (!(aux_spectral_radius_below_one(B2, I)))
+        CORA_FAIL(Error::wrong_value,
+                  "expm_absolute_bound: the spectral radius of (|C| + S) t / 2 must be below 1");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor mat_exp::expm_absolute_bound(const Interval &A, double t) {
-    detail::Entry entry;
-    CORA_CHECK(A.inf().size(-2) == A.inf().size(-1), Error::dimension_mismatch, [&] {
-        return "expm_absolute_bound: the matrix must be square, got the shape " +
-               shape_text(A.inf().shape());
-    });
-    CORA_CHECK(t >= 0, Error::wrong_value, [&] {
-        return "expm_absolute_bound: the time must be nonnegative, got " + std::to_string(t);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(A, t);
+
     const Tensor C = A.center(), S = A.half_width(), I = C.eye_like(A.inf().size(-2));
     const Tensor abs_C = C.abs();
     const double j = 2.0;
     const Tensor B1 = abs_C * t / j, B2 = (abs_C + S) * t / j, C21 = S * t / j;
-    CORA_CHECK(aux_spectral_radius_below_one(B2, I), Error::wrong_value, [&] {
-        return "expm_absolute_bound: the spectral radius of (|C| + S) t / 2 must be below 1";
-    });
+
+    if (checks.on()) aux_check_late(B2, I);
+
     // x -> B1 x, y -> C21 x + B2 y, z -> y + z: the sums of the x and y sequences
     const Tensor Y = (I - B1).solve(abs_C * t);
     return (I - B2).solve(C21.matmul(Y) + S * t);

@@ -35,29 +35,47 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// Every time point as (M, 1, 1, n), joined along the time axis.
+Tensor aux_stack(const std::vector<Tensor> &points) {
+    const int64_t n = points[0].shape().back();
+    const int64_t M = points[0].numel() / n;
+    std::vector<Tensor> steps;
+    steps.reserve(points.size());
+    for (const Tensor &p : points) steps.push_back(p.reshape(Shape{M, 1, 1, n}));
+    return Tensor::concat(steps, 2);
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Trajectory::from_points are wrong.
+void aux_check_inputs(const std::vector<Tensor> &x, const std::vector<Tensor> &y) {
+    if (!(!x.empty() && x[0].ndim() >= 2))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("trajectory: from_points needs points (..., N, n) per time"));
+    if (!(y.empty() || y.size() == x.size()))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("trajectory: from_points needs as many outputs as points"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Trajectory Trajectory::from_points(const std::vector<Tensor> &x, std::vector<double> t,
                                    std::optional<double> time_step, const std::vector<Tensor> &y) {
-    detail::Entry entry;
-    CORA_CHECK(!x.empty() && x[0].ndim() >= 2, Error::wrong_input_in_constructor, [] {
-        return std::string("trajectory: from_points needs points (..., N, n) per time");
-    });
-    CORA_CHECK(y.empty() || y.size() == x.size(), Error::wrong_input_in_constructor, [] {
-        return std::string("trajectory: from_points needs as many outputs as points");
-    });
-    // every time point as (M, 1, 1, n), joined along the time axis
-    const auto stack = [](const std::vector<Tensor> &points) {
-        const int64_t n = points[0].shape().back();
-        const int64_t M = points[0].numel() / n;
-        std::vector<Tensor> steps;
-        steps.reserve(points.size());
-        for (const Tensor &p : points) steps.push_back(p.reshape(Shape{M, 1, 1, n}));
-        return Tensor::concat(steps, 2);
-    };
-    return Trajectory(std::nullopt, stack(x),
-                      y.empty() ? std::nullopt : std::optional<Tensor>(stack(y)), std::move(t),
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(x, y);
+
+    // 1. the states and the outputs, every time point as (M, 1, 1, n) along the time axis
+    return Trajectory(std::nullopt, aux_stack(x),
+                      y.empty() ? std::nullopt : std::optional<Tensor>(aux_stack(y)), std::move(t),
                       time_step);
 }
 

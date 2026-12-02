@@ -48,6 +48,18 @@ std::pair<Tensor, Tensor> aux_rows(const Tensor &M, const Tensor &o,
     return {M.take(positions, -2), o.take(positions, -1)};
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::select_rows are wrong.
+void aux_check_inputs(const std::vector<int64_t> &rows, int64_t m,
+                      const std::vector<int64_t> &eq_rows, int64_t me) {
+    if (!(aux_in_range(rows, m) && aux_in_range(eq_rows, me)))
+        CORA_FAIL(Error::wrong_value, "select_rows: the positions must be in [0, " +
+                                          std::to_string(m) + ") and [0, " + std::to_string(me) +
+                                          ")");
+}
+
 } // namespace
 
 
@@ -55,13 +67,14 @@ std::pair<Tensor, Tensor> aux_rows(const Tensor &M, const Tensor &o,
 
 Polytope Polytope::select_rows(const std::vector<int64_t> &rows,
                                const std::vector<int64_t> &eq_rows) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const Constraints C = constraints();
     const int64_t m = C.b.size(-1), me = C.be.size(-1);
-    CORA_CHECK(aux_in_range(rows, m) && aux_in_range(eq_rows, me), Error::wrong_value, [&] {
-        return "select_rows: the positions must be in [0, " + std::to_string(m) + ") and [0, " +
-               std::to_string(me) + ")";
-    });
+
+    if (checks.on()) aux_check_inputs(rows, m, eq_rows, me);
+
     auto [A, b] = aux_rows(C.A, C.b, rows);
     auto [Ae, be] = aux_rows(C.Ae, C.be, eq_rows);
     // a dropped row may be the one that makes the set empty

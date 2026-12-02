@@ -160,21 +160,20 @@ ConZonotope aux_many(const std::vector<ConZonotope> &sets) {
     return {c.squeeze(-1), Tensor::concat(Gs, -1).matrix_transpose(), F.stack_rows(sum)};
 }
 
-/// Why the hull is refused, if it is: the sets must have one dimension, and the method must be one.
+/// Raises if the hull is refused: the sets must have one dimension, and the method must be one.
 
 
-// Refusals and dispatch ---------------------------------------------------------------------------
+// Checks and dispatch -----------------------------------------------------------------------------
 
-detail::Refusal aux_refusal(const ConZonotope &cz, int64_t other_dim, const std::string &method) {
+void aux_check_inputs(const ConZonotope &cz, int64_t other_dim, const std::string &method) {
     if (other_dim != cz.dim())
-        return std::pair{Error::dimension_mismatch, "convex_hull: the sets differ in dimension, " +
-                                                        std::to_string(cz.dim()) + " and " +
-                                                        std::to_string(other_dim)};
-    if (method == "exact" || method == "exact:Raghuraman" || method == "exact:Kochdumper")
-        return std::nullopt;
-    return std::pair{Error::wrong_value,
-                     "convex_hull: the method '" + method +
-                         "' is unknown; use 'exact', 'exact:Raghuraman' or 'exact:Kochdumper'"};
+        CORA_FAIL(Error::dimension_mismatch, "convex_hull: the sets differ in dimension, " +
+                                                 std::to_string(cz.dim()) + " and " +
+                                                 std::to_string(other_dim));
+    if (method == "exact" || method == "exact:Raghuraman" || method == "exact:Kochdumper") return;
+    CORA_FAIL(Error::wrong_value,
+              "convex_hull: the method '" + method +
+                  "' is unknown; use 'exact', 'exact:Raghuraman' or 'exact:Kochdumper'");
 }
 
 /// The hull of two sets by the method.
@@ -183,51 +182,71 @@ ConZonotope aux_hull(const ConZonotope &cz1, const ConZonotope &cz2, const std::
     return aux_raghuraman(cz1, cz2);
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::convex_hull are wrong.
+void aux_check_inputs(const ConZonotope &self, const Tensor &p, const std::string &method) {
+    // the hull of the set and a point
+    if (!(is_vector(p, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch, ([&] {
+                      // a point is a set without generators
+                      return "convex_hull: the point must be a vector (" +
+                             std::to_string(self.dim()) + "), got the shape " +
+                             shape_text(p.shape());
+                  })());
+    aux_check_inputs(self, self.dim(), method);
+}
+
+/// Raises if the inputs of ConZonotope::convex_hull are wrong.
+void aux_check_inputs(const ConZonotope &self, const std::vector<ConZonotope> &others) {
+    for (const ConZonotope &S : others) {
+        aux_check_inputs(self, S.dim(), "exact");
+    }
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope ConZonotope::convex_hull(const ConZonotope &S, const std::string &method) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, S.dim(), method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S.dim(), method);
+
     return aux_hull(*this, S, method);
 }
 
 ConZonotope ConZonotope::convex_hull(const Zonotope &Z, const std::string &method) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, Z.dim(), method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, Z.dim(), method);
+
     return aux_hull(*this, ConZonotope(Z), method);
 }
 
 ConZonotope ConZonotope::convex_hull(const Interval &I, const std::string &method) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, I.dim(), method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, I.dim(), method);
+
     return aux_hull(*this, ConZonotope(I), method);
 }
 
 ConZonotope ConZonotope::convex_hull(const Tensor &p, const std::string &method) const {
-    detail::Entry entry;
-    // the hull of the set and a point
-    CORA_CHECK(is_vector(p, dim()), Error::dimension_mismatch, [&] {
-        // a point is a set without generators
-        return "convex_hull: the point must be a vector (" + std::to_string(dim()) +
-               "), got the shape " + shape_text(p.shape());
-    });
-    const detail::Refusal refusal = aux_refusal(*this, dim(), method);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, p, method);
+
     return aux_hull(*this, ConZonotope(p, zeros_block(p.expand_dims(-1), 0, dim())), method);
 }
 
 ConZonotope ConZonotope::convex_hull(const std::vector<ConZonotope> &others) const {
-    detail::Entry entry;
-    for (const ConZonotope &S : others) {
-        const detail::Refusal refusal = aux_refusal(*this, S.dim(), "exact");
-        CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
-    }
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, others);
+
     std::vector<ConZonotope> sets{*this};
     sets.insert(sets.end(), others.begin(), others.end());
     return aux_many(sets);

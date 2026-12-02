@@ -30,7 +30,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::uplus() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return *this;
 }
 

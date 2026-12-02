@@ -33,35 +33,63 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ZonoBundle::unite are wrong.
+void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S) {
+    // the union is taken on the constrained zonotopes and converted back
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "unite: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
+}
+
+/// Raises if the inputs of ZonoBundle::unite are wrong.
+void aux_check_inputs(const ZonoBundle &self, const Zonotope &Z) {
+    if (!(Z.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "unite: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(Z.dim()));
+}
+
+/// Raises if the inputs of ZonoBundle::unite are wrong.
+void aux_check_inputs(const ZonoBundle &self, const Interval &I) {
+    if (!(I.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "unite: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(I.dim()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ZonoBundle::unite(const ZonoBundle &S) const {
-    detail::Entry entry;
-    // the union is taken on the constrained zonotopes and converted back
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "unite: the sets differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(S.dim());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S);
+
     return con_zonotope().unite(S.con_zonotope()).zono_bundle();
 }
 
 ZonoBundle ZonoBundle::unite(const Zonotope &Z) const {
-    detail::Entry entry;
-    CORA_CHECK(Z.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "unite: the sets differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(Z.dim());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, Z);
+
     // a zonotope is its constrained zonotope without constraints
     return con_zonotope().unite(Z).zono_bundle();
 }
 
 ZonoBundle ZonoBundle::unite(const Interval &I) const {
-    detail::Entry entry;
-    CORA_CHECK(I.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "unite: the sets differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(I.dim());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, I);
+
     // the box is a zonotope as well
     return con_zonotope().unite(I).zono_bundle();
 }

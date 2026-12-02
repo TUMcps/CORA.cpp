@@ -74,7 +74,9 @@ double aux_attacked_return(const Agent &agent, CtrlEnvironment &env, const Attac
 
 BenchmarkResult benchmark(const Agent &agent, CtrlEnvironment &env, double perturbation,
                           EnvOptions::Initial initial) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     if (!(perturbation >= 0))
         CORA_FAIL(Error::out_of_domain, std::string("benchmark: the perturbation is not negative"));
     const int64_t n = env.observation_dim();

@@ -31,16 +31,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyLevelSet::reindex_vars are wrong.
+void aux_check_inputs(const std::vector<int64_t> &f, int64_t p) {
+    for (const int64_t k : f)
+        if (!(k >= 0 && k < p))
+            CORA_FAIL(Error::wrong_value, "reindex_vars: the factor " + std::to_string(k) +
+                                              " is not in [0, " + std::to_string(p) + ")");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 PolyLevelSet PolyLevelSet::reindex_vars(const std::vector<int64_t> &f) const {
-    detail::Entry entry;
-    for (const int64_t k : f)
-        CORA_CHECK(k >= 0 && k < p_, Error::wrong_value, [&] {
-            return "reindex_vars: the factor " + std::to_string(k) + " is not in [0, " +
-                   std::to_string(p_) + ")";
-        });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(f, p_);
+
     // factor k of the new system reads the old factor f[k]
     Exponents R;
     for (const std::vector<int> &col : R_) {

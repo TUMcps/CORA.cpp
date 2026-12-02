@@ -117,23 +117,39 @@ ReachSet<> aux_reach_krylov(const LinearSys &sys, const ReachProblem<> &problem,
     return R;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::reach are wrong.
+void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
+                      const alg::LinearReach &alg) {
+    self.validate(problem);
+    std::visit([](const auto &a) { a.validate(); }, alg);
+    if (const auto *a = std::get_if<alg::Decomposition>(&alg))
+        if (!(a->partition.back()[1] == self.dim() - 1))
+            CORA_FAIL(Error::wrong_value, "reach: the partition must end at the last state " +
+                                              std::to_string(self.dim() - 1) + ", got " +
+                                              std::to_string(a->partition.back()[1]));
+}
+
+/// Raises if the inputs of LinearSys::reach are wrong.
+void aux_check_inputs(const ReachProblem<> &problem,
+                      const std::shared_ptr<const SparseMatrix> &A_sparse, const Tensor &A) {
+    if (!(problem.initial_set->center().ndim() == 1 && (A_sparse || A.ndim() == 2)))
+        CORA_FAIL(Error::not_supported,
+                  std::string("reach: alg::Krylov takes a single system and initial set"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::LinearReach &alg) const {
-    detail::Entry entry;
-    if (entry.check()) {
-        validate(problem);
-        std::visit([](const auto &a) { a.validate(); }, alg);
-        if (const auto *a = std::get_if<alg::Decomposition>(&alg))
-            CORA_CHECK(a->partition.back()[1] == dim() - 1, Error::wrong_value, [&] {
-                return "reach: the partition must end at the last state " +
-                       std::to_string(dim() - 1) + ", got " +
-                       std::to_string(a->partition.back()[1]);
-            });
-    }
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, problem, alg);
+
     ReachSet<> R = aux_reach(*this, problem, alg);
     R.time_step = std::visit([](const auto &a) { return a.time_step; }, alg);
     return R;
@@ -143,31 +159,33 @@ ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::LinearReac
 // Krylov ------------------------------------------------------------------------------------------
 
 ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::Krylov &alg) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // the problem and the options; then the steps, keeping every set
-    if (entry.check()) {
+    if (checks.on()) {
         validate(problem);
         alg.validate();
     }
-    CORA_CHECK(problem.initial_set->center().ndim() == 1 && (A_sparse_ || A_.ndim() == 2),
-               Error::not_supported, [] {
-                   return std::string("reach: alg::Krylov takes a single system and initial set");
-               });
+
+    if (checks.on()) aux_check_inputs(problem, A_sparse_, A_);
+
     return aux_reach_krylov(*this, problem, alg, nullptr);
 }
 
 ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::Krylov &alg,
                             const std::function<void(const Zonotope &)> &on_time_interval) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // the problem and the options; then the steps, handing each set to on_time_interval
-    if (entry.check()) {
+    if (checks.on()) {
         validate(problem);
         alg.validate();
     }
-    CORA_CHECK(problem.initial_set->center().ndim() == 1 && (A_sparse_ || A_.ndim() == 2),
-               Error::not_supported, [] {
-                   return std::string("reach: alg::Krylov takes a single system and initial set");
-               });
+
+    if (checks.on()) aux_check_inputs(problem, A_sparse_, A_);
+
     return aux_reach_krylov(*this, problem, alg, on_time_interval);
 }
 

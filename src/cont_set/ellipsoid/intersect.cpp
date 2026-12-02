@@ -50,35 +50,50 @@ Ellipsoid aux_point(const Ellipsoid &like, const Tensor &p) {
     return {p, like.Q().zeros_like({n, n})};
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Ellipsoid::intersect are wrong.
+void aux_check_inputs(const Ellipsoid &self, const Tensor &p) {
+    if (!(p.defined() && is_vector(p, self.dim()) && p.ndim() == 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "intersect: the point must be a vector (" + std::to_string(self.dim()) + ")");
+    priv_check_unbatched(self, "intersect");
+}
+
+/// Raises if the inputs of Ellipsoid::intersect are wrong.
+void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const std::string &method) {
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "intersect: the ellipsoids differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
+    if (!(method == "outer" || method == "inner"))
+        CORA_FAIL(Error::wrong_value,
+                  "intersect: the method must be 'outer' or 'inner', got '" + method + "'");
+    priv_check_unbatched(self, "intersect");
+    priv_check_unbatched(S, "intersect");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Ellipsoid Ellipsoid::intersect(const Tensor &p) const {
-    detail::Entry entry;
-    CORA_CHECK(p.defined() && is_vector(p, dim()) && p.ndim() == 1, Error::dimension_mismatch, [&] {
-        return "intersect: the point must be a vector (" + std::to_string(dim()) + ")";
-    });
-    const detail::Refusal refusal = priv_unbatched_refusal(*this, "intersect");
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, p);
+
     // the machine epsilon is CORA's tolerance of this test
     if (contains(p, "exact", machine_eps(Q_.dtype())).all()) return aux_point(*this, p);
     return empty(dim());
 }
 
 Ellipsoid Ellipsoid::intersect(const Ellipsoid &S, const std::string &method) const {
-    detail::Entry entry;
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "intersect: the ellipsoids differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(S.dim());
-    });
-    CORA_CHECK(method == "outer" || method == "inner", Error::wrong_value, [&] {
-        return "intersect: the method must be 'outer' or 'inner', got '" + method + "'";
-    });
-    detail::Refusal refusal = priv_unbatched_refusal(*this, "intersect");
-    if (!refusal) refusal = priv_unbatched_refusal(S, "intersect");
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S, method);
+
     if (priv_is_empty(*this) || priv_is_empty(S)) return empty(dim());
     const double eps = machine_eps(Q_.dtype());
     // a point intersects an ellipsoid in itself or in nothing

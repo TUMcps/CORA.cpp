@@ -32,7 +32,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::interval_matrix() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // a box is the matrix of one column
     const Tensor c = elem_rank_ == 1 ? center().expand_dims(-1) : center(),
                  r = elem_rank_ == 1 ? half_width().expand_dims(-1) : half_width();

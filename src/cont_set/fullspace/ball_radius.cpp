@@ -33,7 +33,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 double Fullspace::ball_radius() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return n_ == 0 ? std::numeric_limits<double>::quiet_NaN()
                    : std::numeric_limits<double>::infinity();
 }

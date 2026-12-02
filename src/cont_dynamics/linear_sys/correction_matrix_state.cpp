@@ -45,20 +45,29 @@ Tensor aux_remainder(const Tensor &Aabs, double time_step, const Tensor &series)
     return ((Aabs * time_step).expm() - series).abs();
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::correction_matrix_state are wrong.
+void aux_check_inputs(double time_step, int taylor_terms) {
+    if (!(time_step > 0))
+        CORA_FAIL(Error::wrong_value, "correction matrix: time_step must be positive, got " +
+                                          std::to_string(time_step));
+    if (!(taylor_terms >= 1))
+        CORA_FAIL(Error::wrong_value, "correction matrix: taylor_terms must be at least 1, got " +
+                                          std::to_string(taylor_terms));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Interval LinearSys::correction_matrix_state(double time_step, int taylor_terms) const {
-    detail::Entry entry;
-    CORA_CHECK(time_step > 0, Error::wrong_value, [&] {
-        return "correction matrix: time_step must be positive, got " + std::to_string(time_step);
-    });
-    CORA_CHECK(taylor_terms >= 1, Error::wrong_value, [&] {
-        return "correction matrix: taylor_terms must be at least 1, got " +
-               std::to_string(taylor_terms);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(time_step, taylor_terms);
+
     // CORALean's taylorMatricesFloat (or the entrywise matrices when asked for)
     if (const auto c = priv_taylor_corrections(A(), time_step, taylor_terms)) return c->F;
     const Tensor Aabs = A().abs();

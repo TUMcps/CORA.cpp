@@ -31,7 +31,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::ctranspose() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return transpose();
 }
 

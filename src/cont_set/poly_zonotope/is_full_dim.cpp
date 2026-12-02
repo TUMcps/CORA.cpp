@@ -81,20 +81,17 @@ double aux_dot(std::size_t m, const std::function<double(std::size_t)> &a,
     return sum;
 }
 
-} // namespace
 
+// The steps ---------------------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
+/// Entry (i, l) of G = GI' (n x q) of CORALean, from the generators stored as rows.
+double aux_entry(const std::vector<double> &gi, std::size_t n, std::size_t i, std::size_t l) {
+    return gi[l * n + i];
+}
 
-bool PolyZonotope::is_full_dim(Tol tol_arg) const {
-    detail::Entry entry;
-    static_cast<void>(resolve_tol(entry, tol_arg, c_.dtype(), "is_full_dim"));
-    const std::size_t n = std::size_t(dim()), q = std::size_t(GI_.shape()[0]);
-    if (q == 0 || n == 0) return n == 0;
-    // G = GI' (n x q) of CORALean, as rows of the host
-    const std::vector<double> gi = GI_.data();
-    const auto G = [&](std::size_t i, std::size_t l) { return gi[l * n + i]; };
-    // the candidate right inverse H = G' (G G')^-1 (q x n)
+/// The candidate right inverse H = G' (G G')^-1 (q x n).
+Matrix aux_right_inverse(const std::vector<double> &gi, std::size_t n, std::size_t q) {
+    const auto G = [&](std::size_t i, std::size_t l) { return aux_entry(gi, n, i, l); };
     Matrix gram(n, std::vector<double>(n));
     for (std::size_t i = 0; i < n; ++i)
         for (std::size_t j = 0; j < n; ++j)
@@ -107,16 +104,33 @@ bool PolyZonotope::is_full_dim(Tol tol_arg) const {
             H[j][i] = aux_dot(
                 n, [&](std::size_t l) { return G(l, j); },
                 [&](std::size_t l) { return inverse[l][i]; });
-    // the radius of the box: a quarter of 1 over the largest absolute row sum of H
-    std::vector<double> row_sum(q, 0.0);
+    return H;
+}
+
+/// The absolute row sums of H and the radius B of the box: a quarter of 1 over the largest one.
+struct Radius {
+    std::vector<double> row_sum;
+    double B = 0.0;
+};
+
+/// The radius of the box around the right inverse.
+Radius aux_radius(const Matrix &H, std::size_t n) {
+    Radius r;
+    r.row_sum.assign(H.size(), 0.0);
     double largest = 0.0;
-    for (std::size_t j = 0; j < q; ++j) {
-        for (std::size_t i = 0; i < n; ++i) row_sum[j] += std::abs(H[j][i]);
-        largest = j == 0 ? row_sum[j] : std::max(largest, row_sum[j]);
+    for (std::size_t j = 0; j < H.size(); ++j) {
+        for (std::size_t i = 0; i < n; ++i) r.row_sum[j] += std::abs(H[j][i]);
+        largest = j == 0 ? r.row_sum[j] : std::max(largest, r.row_sum[j]);
     }
-    const double B = 1.0 / ((largest + largest) + (largest + largest));
-    // ballCert: 0 < B, the residual of G H at most 1/2, and 2 B |H_j| at most 1 for every row
-    if (!(0.0 < B)) return false;
+    r.B = 1.0 / ((largest + largest) + (largest + largest));
+    return r;
+}
+
+/// ballCert: 0 < B, the residual of G H at most 1/2, and 2 B |H_j| at most 1 for every row.
+bool aux_ball_cert(const std::vector<double> &gi, std::size_t n, std::size_t q, const Matrix &H,
+                   const Radius &R) {
+    const auto G = [&](std::size_t i, std::size_t l) { return aux_entry(gi, n, i, l); };
+    if (!(0.0 < R.B)) return false;
     double residual = 0.0;
     for (std::size_t i = 0; i < n; ++i) {
         double row = 0.0;
@@ -128,8 +142,39 @@ bool PolyZonotope::is_full_dim(Tol tol_arg) const {
     }
     if (!(residual <= 0.5)) return false;
     for (std::size_t j = 0; j < q; ++j)
-        if (!((B + B) * row_sum[j] <= 1.0)) return false;
+        if (!((R.B + R.B) * R.row_sum[j] <= 1.0)) return false;
     return true;
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::is_full_dim are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &c) {
+    check_tol(tol_arg, c.dtype(), "is_full_dim");
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+bool PolyZonotope::is_full_dim(Tol tol_arg) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, c_);
+
+    // 1. a set without generators is full-dimensional only in dimension 0
+    const std::size_t n = std::size_t(dim()), q = std::size_t(GI_.shape()[0]);
+    if (q == 0 || n == 0) return n == 0;
+
+    // 2. the candidate right inverse H of G = GI' and the radius of the box around it
+    const std::vector<double> gi = GI_.data();
+    const Matrix H = aux_right_inverse(gi, n, q);
+    const Radius R = aux_radius(H, n);
+
+    // 3. the certificate of CORALean's ballCert
+    return aux_ball_cert(gi, n, q, H, R);
 }
 
 bool PolyZonotope::is_full_dim_impl(Tol tol) const { return is_full_dim(tol); }

@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -34,10 +34,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::tensor_multiplication(const Tensor &M, const TensorLists &list) const {
-    detail::Entry entry;
-    const Refusal refusal = priv_tensor_multiplication_refusal(*this, M, list);
-    CORA_CHECK(!refusal, refusal->first,
-               [&] { return "tensor_multiplication: " + refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) priv_check_tensor_multiplication(*this, M, list, "tensor_multiplication");
+
+    // 1. product
     return priv_tensor_multiplication(*this, M, list);
 }
 

@@ -29,16 +29,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ContSet::vertices are wrong.
+void aux_check_inputs(const ContSet &self) {
+    if (!(self.dim() == 2 && !priv_is_matrix_set(self)))
+        CORA_FAIL(Error::not_supported,
+                  "vertices: needs a two-dimensional set of vectors, (&self) one has " +
+                      std::to_string(self.dim()) +
+                      " dimensions; project it first, e.g. S.project({0, 1})");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Outline> ContSet::vertices() const {
-    detail::Entry entry;
-    CORA_CHECK(dim() == 2 && !priv_is_matrix_set(*this), Error::not_supported, [&] {
-        return "vertices: needs a two-dimensional set of vectors, this one has " +
-               std::to_string(dim()) + " dimensions; project it first, e.g. S.project({0, 1})";
-    });
-    entry.release();
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this);
+
+    checks.hand_over();
+
     return vertices_impl();
 }
 

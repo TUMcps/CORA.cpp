@@ -33,7 +33,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Polytope> Polygon::split_into_convex_sets() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return pieces_;
 }
 

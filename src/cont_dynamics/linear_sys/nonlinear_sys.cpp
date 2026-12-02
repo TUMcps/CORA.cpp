@@ -29,23 +29,38 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::nonlinear_sys are wrong.
+void aux_check_inputs(const Tensor &A, const std::optional<Tensor> &B,
+                      const std::optional<Tensor> &C) {
+    if (!(A.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("nonlinear_sys: it supports a single system, not a batch of "
+                              "matrices A"));
+    if (!(!B))
+        CORA_FAIL(Error::not_supported,
+                  std::string("nonlinear_sys: a system with inputs does not convert; NonlinearSys "
+                              "has no inputs"));
+    if (!(!C || priv_is_identity(*C)))
+        CORA_FAIL(Error::not_supported,
+                  std::string("nonlinear_sys: an output matrix C other than the identity does not "
+                              "convert; NonlinearSys has no output map"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 NonlinearSys LinearSys::nonlinear_sys() const {
-    detail::Entry entry;
-    CORA_CHECK(A_.ndim() == 2, Error::not_supported, [] {
-        return std::string("nonlinear_sys: it supports a single system, not a batch of "
-                           "matrices A");
-    });
-    CORA_CHECK(!B_, Error::not_supported, [] {
-        return std::string("nonlinear_sys: a system with inputs does not convert; NonlinearSys "
-                           "has no inputs");
-    });
-    CORA_CHECK(!C_ || priv_is_identity(*C_), Error::not_supported, [] {
-        return std::string("nonlinear_sys: an output matrix C other than the identity does not "
-                           "convert; NonlinearSys has no output map");
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(A_, B_, C_);
+
     const int64_t n = dim();
     const std::vector<double> a = A_.data();
     // f_i(x) = sum_j A_ij x_j on the symbolic states

@@ -191,7 +191,9 @@ void aux_load_state(InputArchive &archive, const std::string &key, NeuralNetwork
 // ===========================================  MAIN  =========================================== //
 
 std::unique_ptr<Agent> Agent::load(const std::string &path, const std::string &device) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // the device: the one asked for, else the saved one (read from the file mapped to the CPU)
     InputArchive archive;
     try {

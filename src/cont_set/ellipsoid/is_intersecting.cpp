@@ -42,31 +42,67 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Ellipsoid::is_intersecting are wrong.
+void aux_check_inputs(const Ellipsoid &self, const Tol &tol_arg, const Tensor &Q, const Tensor &p) {
+    check_tol(tol_arg, Q.dtype(), "is_intersecting");
+    if (!(p.defined() && is_vector(p, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch, "is_intersecting: the points must be (..., " +
+                                                 std::to_string(self.dim()) +
+                                                 "), one per row, got the shape " +
+                                                 (p.defined() ? shape_text(p.shape()) : "()"));
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Ellipsoid::is_intersecting are wrong.
+void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const Tol &tol_arg,
+                      const Tensor &Q) {
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "is_intersecting: the ellipsoids differ in dimension, " +
+                      std::to_string(self.dim()) + " and " + std::to_string(S.dim()));
+    check_tol(tol_arg, Q.dtype(), "is_intersecting");
+}
+
+/// Raises if the inputs of Ellipsoid::is_intersecting are wrong.
+void aux_check_late(const Tensor &Q, const Ellipsoid &S) {
+    if (!(Q.ndim() == 2 && S.Q().ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("is_intersecting: it supports single ellipsoids, not a batch"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Mask Ellipsoid::is_intersecting(const Tensor &p, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, Q_.dtype(), "is_intersecting");
-    CORA_CHECK(p.defined() && is_vector(p, dim()), Error::dimension_mismatch, [&] {
-        return "is_intersecting: the points must be (..., " + std::to_string(dim()) +
-               "), one per row, got the shape " + (p.defined() ? shape_text(p.shape()) : "()");
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, Q_, p);
+
+    const double tol = resolve_tol(tol_arg, Q_.dtype());
+
     // a point meets the ellipsoid if it lies in it
     return contains(p, "exact", tol);
 }
 
 bool Ellipsoid::is_intersecting(const Ellipsoid &S, Tol tol_arg) const {
-    detail::Entry entry;
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "is_intersecting: the ellipsoids differ in dimension, " + std::to_string(dim()) +
-               " and " + std::to_string(S.dim());
-    });
-    const double tol = resolve_tol(entry, tol_arg, Q_.dtype(), "is_intersecting");
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S, tol_arg, Q_);
+
+    const double tol = resolve_tol(tol_arg, Q_.dtype());
     if (priv_is_empty(*this) || priv_is_empty(S)) return false;
-    CORA_CHECK(Q_.ndim() == 2 && S.Q_.ndim() == 2, Error::not_supported, [] {
-        return std::string("is_intersecting: it supports single ellipsoids, not a batch");
-    });
+
+    if (checks.on()) aux_check_late(Q_, S);
+
     // a point meets the other ellipsoid if the other contains it
     const auto is_point = [&](const Ellipsoid &E) {
         return within_tol(E.Q_, E.Q_.zeros_like(), tol).min().item() != 0.0;

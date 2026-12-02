@@ -34,7 +34,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Ellipsoid::ball_radius() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const Shape batch(std::vector<int64_t>(q_.shape().begin(), q_.shape().end() - 1));
     if (priv_is_empty(*this)) return q_.zeros_like(batch);
     // the eigenvalues ascend, (..., n, 1): the last is the largest

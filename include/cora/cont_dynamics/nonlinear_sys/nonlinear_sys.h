@@ -53,6 +53,14 @@ using Dynamics = std::function<std::vector<Expr>(const std::vector<Expr> &x)>;
 using InputDynamics =
     std::function<std::vector<Expr>(const std::vector<Expr> &x, const std::vector<Expr> &u)>;
 
+/// Raises if the kind of basis functions is none of the four (unless the templates are the user's).
+inline void check_basis_kind(const std::string &kind, bool has_phi) {
+    if (!(has_phi || kind == "quad" || kind == "cubic" || kind == "trig" || kind == "all"))
+        CORA_FAIL(Error::wrong_value,
+                  "identify: basis.kind must be 'quad', 'cubic', 'trig' or 'all', got '" + kind +
+                      "'");
+}
+
 /// The template functions phi(x, u) of identify (CORA's basis, phi, inpAff): the factors x, cos x,
 /// sin x ("trig", "all"; and u unless input_affine), their products of two (and of three for
 /// "cubic", "all"), then 1 and, if input_affine, u; or phi, the user's own.
@@ -63,13 +71,9 @@ struct IdentifyBasis {
 
     /// Refuses invalid values of the options.
     void validate() const {
-        detail::Validation entry;
-        CORA_CHECK(phi || kind == "quad" || kind == "cubic" || kind == "trig" || kind == "all",
-                   Error::wrong_value, [&] {
-                       return "identify: basis.kind must be 'quad', 'cubic', 'trig' or 'all', "
-                              "got '" +
-                              kind + "'";
-                   });
+        // check inputs
+        Validation checks;
+        if (checks.on()) check_basis_kind(kind, phi.has_value());
     }
 };
 

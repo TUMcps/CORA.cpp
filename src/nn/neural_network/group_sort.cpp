@@ -69,25 +69,35 @@ Tensor aux_rows(const Tensor &groups, int64_t n) {
     return groups.reshape(shape).slice(-1, 0, n);
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of priv_group_sort are wrong.
+void aux_check_inputs(int64_t group) {
+    if (!(group >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "group_sort: the group size must be at least 1, got " + std::to_string(group));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor priv_group_sort(const Tensor &x, int64_t group) {
-    detail::Entry entry;
-    CORA_CHECK(group >= 1, Error::wrong_value, [&] {
-        return "group_sort: the group size must be at least 1, got " + std::to_string(group);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(group);
+
     return aux_rows(aux_groups(x, group, std::numeric_limits<double>::infinity()).sort(-1),
                     x.shape().back());
 }
 
 Tensor priv_group_sort_t(const Tensor &x, const Tensor &grad, int64_t group) {
-    detail::Entry entry;
-    CORA_CHECK(group >= 1, Error::wrong_value, [&] {
-        return "group_sort: the group size must be at least 1, got " + std::to_string(group);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(group);
+
     // the order of each group; the gradient of position j returns to the input it came from
     const Tensor order = aux_groups(x, group, std::numeric_limits<double>::infinity()).argsort(-1);
     const Tensor back = aux_groups(grad, group, 0.0).take_along_axis(order.argsort(-1), -1);

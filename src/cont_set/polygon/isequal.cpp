@@ -46,15 +46,26 @@ bool aux_covered(const std::vector<Piece> &A, const std::vector<Piece> &B) {
     return true;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polygon::isequal are wrong.
+void aux_check_inputs(const Tol &tol) {
+    if (!(!tol || *tol == 0))
+        CORA_FAIL(Error::not_supported,
+                  std::string("isequal: only tol = 0 is supported, as in CORALean"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool Polygon::isequal(const Polygon &S, Tol tol) const {
-    detail::Entry entry;
-    CORA_CHECK(!tol || *tol == 0, Error::not_supported,
-               [] { return std::string("isequal: only tol = 0 is supported, as in CORALean"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol);
+
     const std::vector<Piece> A = priv_hosts(*this), B = priv_hosts(S);
     return aux_covered(A, B) && aux_covered(B, A);
 }

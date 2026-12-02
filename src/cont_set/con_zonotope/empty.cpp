@@ -28,14 +28,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::empty are wrong.
+void aux_check_inputs(int64_t n) {
+    if (!(n >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "empty: the dimension must be nonnegative, got " + std::to_string(n));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS ConZonotope ConZonotope::empty(int64_t n) {
-    detail::Entry entry;
-    CORA_CHECK(n >= 0, Error::wrong_value, [&] {
-        return "empty: the dimension must be nonnegative, got " + std::to_string(n);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(n);
+
     // the factor polytope {x in R^0 | 0 = 1}
     return {Tensor::zeros({n}), Tensor::zeros({0, n}),
             Polytope::equalities(Tensor::ones({1, 0}), Tensor::ones({1}))};

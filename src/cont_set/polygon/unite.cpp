@@ -32,7 +32,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polygon Polygon::unite(const Polygon &S) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     std::vector<Polytope> pieces = pieces_;
     pieces.insert(pieces.end(), S.pieces_.begin(), S.pieces_.end());
     return priv_polygon(std::move(pieces), like_);

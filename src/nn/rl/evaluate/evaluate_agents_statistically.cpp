@@ -88,7 +88,9 @@ Statistics evaluate_agents_statistically(const std::vector<std::vector<const Age
                                          CtrlEnvironment &env,
                                          const std::vector<double> &perturbation,
                                          EnvOptions::Initial initial) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     if (!(!agents.empty() && agents.size() == histories.size()))
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("evaluate_agents_statistically: one history per agent"));

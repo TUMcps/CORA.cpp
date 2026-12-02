@@ -28,13 +28,27 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Stl::release are wrong.
+void aux_check_inputs(const StlInterval &time) {
+    if (!(!time.is_empty_object()))
+        CORA_FAIL(Error::wrong_value, std::string("release: the time window must not be empty"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Stl Stl::release(const Stl &other, const StlInterval &time) const {
-    detail::Entry entry;
-    CORA_CHECK(!time.is_empty_object(), Error::wrong_value,
-               [] { return std::string("release: the time window must not be empty"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(time);
+
     return priv_temporal(StlKind::release, *this, &other, time);
 }
 

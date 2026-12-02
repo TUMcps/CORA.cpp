@@ -130,6 +130,16 @@ Tensor aux_center_chebyshev(const Polytope &P) {
     return aux_column(P, *c);
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::center are wrong.
+void aux_check_inputs(const std::string &method) {
+    if (!(method == "chebyshev" || method == "avg"))
+        CORA_FAIL(Error::wrong_value,
+                  "center: the method must be 'chebyshev' or 'avg', got '" + method + "'");
+}
+
 } // namespace
 
 
@@ -140,10 +150,10 @@ Tensor aux_center_chebyshev(const Polytope &P) {
 Tensor Polytope::center_impl() const { return center("chebyshev"); }
 
 Tensor Polytope::center(const std::string &method) const {
-    detail::Entry entry;
-    CORA_CHECK(method == "chebyshev" || method == "avg", Error::wrong_value, [&] {
-        return "center: the method must be 'chebyshev' or 'avg', got '" + method + "'";
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method);
+
     const Tensor &like = is_h_rep() ? A_ : V_;
     const int64_t n = dim();
     // R^n has the origin as its center, a set without vertices none

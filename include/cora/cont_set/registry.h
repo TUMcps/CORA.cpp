@@ -172,12 +172,13 @@ Set lookup(BinaryOp op, const ContSet &S1, const ContSet &S2);
 /// The result of the predicate of op for two sets, from the table.
 bool lookup(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol);
 
-/// The refusal of the operands of a binary entry: they must share a dimension (cart_prod
-/// excepted), and tol must be nonnegative. The entry raises it with CORA_CHECK.
-Refusal refusal(BinaryOp op, const ContSet &S1, const ContSet &S2);
+/// Raises if the operands of a binary entry differ in dimension (cart_prod excepted);
+/// `context` leads the message (an operation that calls the registry names itself).
+void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2, const char *context = "");
 
-/// The reason the table refuses op for two sets, if it does.
-Refusal refusal(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol);
+/// Raises if the operands of a binary predicate differ in dimension, or tol is negative.
+void check_operands(BinaryOp op, const ContSet &S1, const ContSet &S2, Tol tol,
+                    const char *context = "");
 
 /// lookup behind the checks: the checked entry of the operations that have no unchecked form of
 /// their own.

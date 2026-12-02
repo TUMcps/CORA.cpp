@@ -35,7 +35,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polygon Polygon::intersect(const Polygon &S) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     std::vector<Piece> parts;
     for (const Piece &p : priv_hosts(*this))
         for (const Piece &q : priv_hosts(S)) {

@@ -32,8 +32,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set ContSet::uplus() const {
-    detail::Entry entry;
-    entry.release();
+    // check inputs
+    InputChecks checks;
+
+    checks.hand_over();
+
     return uplus_impl();
 }
 

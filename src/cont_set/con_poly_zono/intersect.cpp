@@ -33,11 +33,27 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConPolyZono::intersect are wrong.
+void aux_check_inputs(const ConPolyZono &self, const ConPolyZono &S) {
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("intersect: the sets differ in dimension"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::dependent() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const int64_t p = int64_t(ids().size()), q = independent_generators().shape()[0];
     const PolyZonotope P(c(), Tensor::concat({generators(), independent_generators()}, 0),
                          c().zeros_like({0, dim()}),
@@ -47,9 +63,10 @@ ConPolyZono ConPolyZono::dependent() const {
 }
 
 ConPolyZono ConPolyZono::intersect(const ConPolyZono &S) const {
-    detail::Entry entry;
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch,
-               [] { return std::string("intersect: the sets differ in dimension"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S);
+
     const ConPolyZono a = dependent(), b = S.dependent();
     const int64_t p1 = int64_t(a.ids().size()), p2 = int64_t(b.ids().size());
     const int64_t h2 = b.generators().shape()[0];

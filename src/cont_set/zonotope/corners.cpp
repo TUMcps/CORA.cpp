@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: containment tests need only the corners, which MATLAB takes from vertices
@@ -28,22 +28,42 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::corners are wrong.
+void aux_check_inputs(const Zonotope &Z) {
+    const int64_t m = Z.nr_generators();
+    if (!(m <= 30))
+        CORA_FAIL(Error::not_supported, "corners: " + std::to_string(m) + " generators give 2^" +
+                                            std::to_string(m) +
+                                            " corners, at most 30 generators are supported");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::corners() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this);
+
+    // 1. number of generators
     const int64_t m = nr_generators();
-    CORA_CHECK(m <= 30, Error::not_supported, [&] {
-        return "corners: " + std::to_string(m) + " generators give 2^" + std::to_string(m) +
-               " corners, at most 30 generators are supported";
-    });
-    // sign j of corner k is bit j of k; the corners as rows s' G + c' (..., 2^m, n)
+    // 2. number of corners
     const int64_t count = int64_t{1} << m;
+    // 3. sign j of corner k is bit j of k
     std::vector<double> signs(std::size_t(m * count));
+    // 4. fill the signs
     for (int64_t k = 0; k < count; ++k)
         for (int64_t j = 0; j < m; ++j) signs[k * m + j] = ((k >> j) & 1) ? 1.0 : -1.0;
+    // 5. offsets of the corners from the center
     const Tensor rows = Tensor::like(c_, signs, {count, m}).matmul(G_);
+    // 6. the corners as rows s' G + c' (..., 2^m, n)
     return c_.expand_dims(-2) + rows;
 }
 

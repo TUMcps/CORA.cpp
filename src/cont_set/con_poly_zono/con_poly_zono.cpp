@@ -54,11 +54,29 @@ namespace cora {
 
 namespace {
 
+/// Raises if the inputs of aux_single are wrong.
+void aux_check_inputs(const Tensor &center, const char *what) {
+    if (!(center.ndim() == 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string(what) + ": a ConPolyZono is a single set, not a batch");
+}
+
 /// A single set of the class `what` (its center (n)): a batch is refused.
 void aux_single(const Tensor &center, const char *what) {
-    detail::Entry entry;
-    CORA_CHECK(center.ndim() == 1, Error::dimension_mismatch,
-               [&] { return std::string(what) + ": a ConPolyZono is a single set, not a batch"; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(center, what);
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConPolyZono::ConPolyZono are wrong.
+void aux_check_inputs(const PolyLevelSet &cons_, const PolyZonotope &poly_) {
+    if (!(cons_.num_vars() == poly_.num_factors()))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "ConPolyZono: the constraint is on " + std::to_string(cons_.num_vars()) +
+                      " factors, the set has " + std::to_string(poly_.num_factors()));
 }
 
 } // namespace
@@ -74,11 +92,9 @@ ConPolyZono::ConPolyZono(Tensor c, Tensor G, Exponents E, Tensor A, Tensor b, Ex
 
 ConPolyZono::ConPolyZono(PolyZonotope poly, PolyLevelSet cons)
     : ContSet(kClassId), poly_(std::move(poly)), cons_(std::move(cons)) {
-    detail::Entry entry;
-    CORA_CHECK(cons_.num_vars() == poly_.num_factors(), Error::wrong_input_in_constructor, [&] {
-        return "ConPolyZono: the constraint is on " + std::to_string(cons_.num_vars()) +
-               " factors, the set has " + std::to_string(poly_.num_factors());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(cons_, poly_);
 }
 
 // a zonotope: its generators dependent, the identity exponents, no constraint

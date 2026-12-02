@@ -29,16 +29,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ContSet::linear_map are wrong.
+void aux_check_inputs(const ContSet &self, const Tensor &M) {
+    if (!(M.ndim() >= 2 && M.size(-1) == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "linear_map: the matrix needs " + std::to_string(self.dim()) +
+                      " columns, the dimension of the set, got the shape " + shape_text(M.shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Set ContSet::linear_map(const Tensor &M) const {
-    detail::Entry entry;
-    CORA_CHECK(M.ndim() >= 2 && M.size(-1) == dim(), Error::dimension_mismatch, [&] {
-        return "linear_map: the matrix needs " + std::to_string(dim()) +
-               " columns, the dimension of the set, got the shape " + shape_text(M.shape());
-    });
-    entry.release();
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, M);
+
+    checks.hand_over();
+
     return linear_map_impl(M);
 }
 

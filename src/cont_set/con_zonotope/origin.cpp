@@ -25,13 +25,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::origin are wrong.
+void aux_check_inputs(int64_t n) {
+    if (!(n >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "origin: the dimension must be positive, got " + std::to_string(n));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS ConZonotope ConZonotope::origin(int64_t n) {
-    detail::Entry entry;
-    CORA_CHECK(n >= 1, Error::wrong_value,
-               [&] { return "origin: the dimension must be positive, got " + std::to_string(n); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(n);
+
     return {Tensor::zeros({n}), Tensor::zeros({0, n})};
 }
 

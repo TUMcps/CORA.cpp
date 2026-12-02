@@ -30,15 +30,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::plus are wrong.
+void aux_check_inputs(const Interval &self, const Interval &I2) {
+    if (!(I2.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "plus: the intervals differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(I2.dim()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::plus(const Interval &I2) const {
-    detail::Entry entry;
-    CORA_CHECK(I2.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "plus: the intervals differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(I2.dim());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, I2);
+
     return {inf_ + I2.inf(), sup_ + I2.sup(), std::max(elem_rank_, I2.elem_rank_),
             empty_.either(I2.empty_)};
 }

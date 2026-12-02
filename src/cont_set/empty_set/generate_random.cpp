@@ -31,15 +31,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of EmptySet::generate_random are wrong.
+void aux_check_inputs(const std::optional<int64_t> &dimension) {
+    if (!(!dimension || *dimension >= 0))
+        CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be nonnegative, got " +
+                                          std::to_string(*dimension));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 EmptySet EmptySet::generate_random(Rng &rng, std::optional<int64_t> dimension) {
-    detail::Entry entry;
-    CORA_CHECK(!dimension || *dimension >= 0, Error::wrong_value, [&] {
-        return "generate_random: the dimension must be nonnegative, got " +
-               std::to_string(*dimension);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(dimension);
+
     return EmptySet(dimension ? *dimension : priv_random_dimension(rng));
 }
 

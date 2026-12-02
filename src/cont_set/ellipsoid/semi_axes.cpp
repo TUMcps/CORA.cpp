@@ -31,14 +31,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Ellipsoid::semi_axes are wrong.
+void aux_check_inputs(const Ellipsoid &self, int64_t i) {
+    if (!(i >= 1 && i <= self.dim()))
+        CORA_FAIL(Error::wrong_value, "semi_axes: i must be in 1.." + std::to_string(self.dim()) +
+                                          ", got " + std::to_string(i));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor Ellipsoid::semi_axes(int64_t i) const {
-    detail::Entry entry;
-    CORA_CHECK(i >= 1 && i <= dim(), Error::wrong_value, [&] {
-        return "semi_axes: i must be in 1.." + std::to_string(dim()) + ", got " + std::to_string(i);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, i);
+
     if (priv_is_empty(*this)) return q_.zeros_like({0});
     // the eigenvalues ascend: the last i, reversed (eigh gives them as a column (..., n, 1))
     const Tensor values = Q_.eigh().first;

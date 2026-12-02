@@ -59,29 +59,53 @@ PolyZonotope aux_image(const LinearReset &reset, const PolyZonotope &X,
     return Y;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearReset::evaluate are wrong.
+void aux_check_inputs(const LinearReset &self, const ContSet &X, const std::optional<Zonotope> &U,
+                      const std::optional<Tensor> &B) {
+    // a zonotope or a bundle of the pre-state dimension, and an input set of B's columns
+    if (!(X.class_id() == ClassId::zonotope || X.class_id() == ClassId::zono_bundle ||
+          X.class_id() == ClassId::poly_zonotope))
+        CORA_FAIL(Error::not_supported,
+                  "evaluate: maps a zonotope, a polynomial zonotope or a zonotope bundle, "
+                  "got a " +
+                      X.class_name());
+    if (!(X.dim() == self.pre_state_dim()))
+        CORA_FAIL(Error::dimension_mismatch, "evaluate: the set has the dimension " +
+                                                 std::to_string(X.dim()) + ", the reset maps " +
+                                                 std::to_string(self.pre_state_dim()));
+    if (!(!U || !B || U->dim() == self.input_dim()))
+        CORA_FAIL(Error::dimension_mismatch, "evaluate: the input set has the dimension " +
+                                                 std::to_string(U->dim()) + ", B has " +
+                                                 std::to_string(self.input_dim()) + " columns");
+}
+
+/// Raises if the inputs of LinearReset::evaluate are wrong.
+void aux_check_inputs(const LinearReset &self, const Tensor &x, const std::optional<Tensor> &u,
+                      const std::optional<Tensor> &B) {
+    // points as rows (..., n), the inputs as rows (..., m) or one input (m) for all points
+    if (!(x.ndim() >= 1 && x.shape().back() == self.pre_state_dim()))
+        CORA_FAIL(Error::dimension_mismatch, "evaluate: the points must be rows (..., " +
+                                                 std::to_string(self.pre_state_dim()) +
+                                                 "), got the shape " + shape_text(x.shape()));
+    if (!(!u || !B || (u->ndim() >= 1 && u->shape().back() == self.input_dim())))
+        CORA_FAIL(Error::dimension_mismatch, "evaluate: the inputs must be rows (..., " +
+                                                 std::to_string(self.input_dim()) +
+                                                 "), got the shape " + shape_text(u->shape()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Set LinearReset::evaluate(const ContSet &X, const std::optional<Zonotope> &U) const {
-    detail::Entry entry;
-    // a zonotope or a bundle of the pre-state dimension, and an input set of B's columns
-    CORA_CHECK(X.class_id() == ClassId::zonotope || X.class_id() == ClassId::zono_bundle ||
-                   X.class_id() == ClassId::poly_zonotope,
-               Error::not_supported, [&] {
-                   return "evaluate: maps a zonotope, a polynomial zonotope or a zonotope bundle, "
-                          "got a " +
-                          X.class_name();
-               });
-    CORA_CHECK(X.dim() == pre_state_dim(), Error::dimension_mismatch, [&] {
-        return "evaluate: the set has the dimension " + std::to_string(X.dim()) +
-               ", the reset maps " + std::to_string(pre_state_dim());
-    });
-    CORA_CHECK(!U || !B_ || U->dim() == input_dim(), Error::dimension_mismatch, [&] {
-        return "evaluate: the input set has the dimension " + std::to_string(U->dim()) +
-               ", B has " + std::to_string(input_dim()) + " columns";
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, X, U, B_);
+
     if (X.class_id() == ClassId::zonotope)
         return aux_image(*this, static_cast<const Zonotope &>(X), U);
     if (X.class_id() == ClassId::poly_zonotope)
@@ -94,18 +118,10 @@ Set LinearReset::evaluate(const ContSet &X, const std::optional<Zonotope> &U) co
 }
 
 Tensor LinearReset::evaluate(const Tensor &x, const std::optional<Tensor> &u) const {
-    detail::Entry entry;
-    // points as rows (..., n), the inputs as rows (..., m) or one input (m) for all points
-    CORA_CHECK(
-        x.ndim() >= 1 && x.shape().back() == pre_state_dim(), Error::dimension_mismatch, [&] {
-            return "evaluate: the points must be rows (..., " + std::to_string(pre_state_dim()) +
-                   "), got the shape " + shape_text(x.shape());
-        });
-    CORA_CHECK(!u || !B_ || (u->ndim() >= 1 && u->shape().back() == input_dim()),
-               Error::dimension_mismatch, [&] {
-                   return "evaluate: the inputs must be rows (..., " + std::to_string(input_dim()) +
-                          "), got the shape " + shape_text(u->shape());
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, x, u, B_);
+
     // CORA's columns inside: one column per point
     Tensor y = A_.matmul(x.expand_dims(-1)).squeeze(-1);
     if (B_ && u) y = y + B_->matmul(u->expand_dims(-1)).squeeze(-1);

@@ -79,6 +79,35 @@ Polytope aux_single_sum(const Polytope &P, const Polytope &S) {
     return aux_halfspace_sum(P, S);
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::plus are wrong.
+void aux_check_inputs(const Polytope &self, const Polytope &S) {
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "plus: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
+}
+
+/// Raises if the inputs of Polytope::plus are wrong.
+void aux_check_late(const Polytope &self, const Polytope &S) {
+    // a batch: all sums of the vertices
+    if (!(self.is_v_rep() && S.is_v_rep()))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("plus: the sum of halfspaces supports a single polytope, not a batch"));
+}
+
+/// Raises if the inputs of Polytope::plus are wrong.
+void aux_check_inputs(const Polytope &self, const Tensor &v) {
+    if (!(v.defined() && is_vector(v, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "plus: the point must be a vector (..., " + std::to_string(self.dim()) +
+                      "), got the shape " +
+                      (v.defined() ? shape_text(v.shape()) : std::string("()")));
+}
+
 } // namespace
 
 
@@ -87,18 +116,16 @@ Polytope aux_single_sum(const Polytope &P, const Polytope &S) {
 // Sets --------------------------------------------------------------------------------------------
 
 Polytope Polytope::plus(const Polytope &S) const {
-    detail::Entry entry;
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "plus: the sets differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(S.dim());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S);
+
     const Tensor &like = is_h_rep() ? A_ : V_;
     if (like.ndim() == 2 && (S.is_h_rep() ? S.A() : S.V()).ndim() == 2)
         return aux_single_sum(*this, S);
-    // a batch: all sums of the vertices
-    CORA_CHECK(is_v_rep() && S.is_v_rep(), Error::not_supported, [] {
-        return std::string("plus: the sum of halfspaces supports a single polytope, not a batch");
-    });
+
+    if (checks.on()) aux_check_late(*this, S);
+
     return Polytope(aux_vertex_sums(V_, S.V()));
 }
 
@@ -109,11 +136,10 @@ Polytope Polytope::plus(const Interval &I) const { return plus(Polytope(I)); }
 
 // A point shifts the offsets of the rows and the vertices, whatever forms are held.
 Polytope Polytope::plus(const Tensor &v) const {
-    detail::Entry entry;
-    CORA_CHECK(v.defined() && is_vector(v, dim()), Error::dimension_mismatch, [&] {
-        return "plus: the point must be a vector (..., " + std::to_string(dim()) +
-               "), got the shape " + (v.defined() ? shape_text(v.shape()) : std::string("()"));
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, v);
+
     Parts parts;
     parts.empty = empty_;
     // A v on CORA's columns, the order of CORALean's product

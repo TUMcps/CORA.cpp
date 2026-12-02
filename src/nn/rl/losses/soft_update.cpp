@@ -32,16 +32,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of soft_update are wrong.
+void aux_check_inputs(const NeuralNetworkModule &target, const NeuralNetworkModule &source,
+                      double tau) {
+    if (!(target->parameters().size() == source->parameters().size() && tau >= 0 && tau <= 1))
+        CORA_FAIL(Error::wrong_value, std::string("soft_update: the networks have the same "
+                                                  "parameters and tau lies in [0, 1]"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 void soft_update(NeuralNetworkModule &target, const NeuralNetworkModule &source, double tau) {
-    detail::Entry entry;
-    CORA_CHECK(target->parameters().size() == source->parameters().size() && tau >= 0 && tau <= 1,
-               Error::wrong_value, [] {
-                   return std::string(
-                       "soft_update: the networks have the same parameters and tau lies in [0, 1]");
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(target, source, tau);
+
     torch::NoGradGuard no_grad;
     const auto t = target->parameters(), s = source->parameters();
     for (std::size_t k = 0; k < t.size(); ++k) t[k].mul_(1.0 - tau).add_(s[k] * tau);

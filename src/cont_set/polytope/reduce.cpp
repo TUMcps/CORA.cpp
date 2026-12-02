@@ -32,16 +32,30 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::reduce are wrong.
+void aux_check_inputs(const std::string &method, int order) {
+    if (!(method == "rand"))
+        CORA_FAIL(Error::wrong_value, "reduce: the method must be rand, got '" + method + "'");
+    if (!(order >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "reduce: the order must be a positive integer, got " + std::to_string(order));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::reduce(int order, const std::string &method, Rng *rng_arg) const {
-    detail::Entry entry;
-    CORA_CHECK(method == "rand", Error::wrong_value,
-               [&] { return "reduce: the method must be rand, got '" + method + "'"; });
-    CORA_CHECK(order >= 1, Error::wrong_value, [&] {
-        return "reduce: the order must be a positive integer, got " + std::to_string(order);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method, order);
+
     // without a generator, a fixed seed gives the same directions every time
     Rng fallback(0);
     Rng &rng = rng_arg ? *rng_arg : fallback;

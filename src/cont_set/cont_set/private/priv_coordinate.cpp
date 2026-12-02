@@ -3,15 +3,12 @@
 // A coordinate outside [0, n).
 //
 // Syntax:
-//           detail::Refusal r = priv_coordinate_refusal(N, n, "split");
+//           priv_check_coordinate(N, n, "split");
 //
 // Inputs:
 //           N - the coordinate (0-based)
 //           n - the dimension of the set
 //           who - the name of the operation, for the message
-//
-// Outputs:
-//           r - the identifier and the message of the refusal, or nothing
 //
 // See also: ConZonotope::split, ZonoBundle::split
 
@@ -31,11 +28,10 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-detail::Refusal priv_coordinate_refusal(int64_t N, int64_t n, const char *who) {
-    if (N >= 0 && N < n) return std::nullopt;
-    return std::pair{Error::wrong_value, std::string(who) + ": the coordinate " +
-                                             std::to_string(N) + " is not in [0, " +
-                                             std::to_string(n) + ")"};
+void priv_check_coordinate(int64_t N, int64_t n, const char *who) {
+    if (N >= 0 && N < n) return;
+    CORA_FAIL(Error::wrong_value, std::string(who) + ": the coordinate " + std::to_string(N) +
+                                      " is not in [0, " + std::to_string(n) + ")");
 }
 
 } // namespace cora

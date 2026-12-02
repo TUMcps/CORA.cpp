@@ -42,7 +42,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 UpdateResult Agent::update() {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     if (!(ready()))
         CORA_FAIL(Error::wrong_value, "Agent::update: the buffer holds fewer than batch_size = " +
                                           std::to_string(options_.batch_size) + " transitions");

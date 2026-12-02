@@ -2,6 +2,8 @@
 //
 // Syntax:
 //           R.uniform(out, n, lo, hi);
+//           res = R.uniform(n, lo, hi);
+//           res = R.uniform(lo, hi);
 //
 // Inputs:
 //           out - a double

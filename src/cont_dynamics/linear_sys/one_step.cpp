@@ -35,23 +35,37 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::one_step are wrong.
+void aux_check_inputs(const LinearSys &self, const Zonotope &U, const Tensor &u) {
+    // the input set and the constant input live in the state space
+    if (!(U.dim() == self.dim() && u.shape() == std::vector<int64_t>({self.dim()})))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "one_step: U must have the dimension " + std::to_string(self.dim()) +
+                      " and u the shape (" + std::to_string(self.dim()) + "), got " +
+                      std::to_string(U.dim()) + " and " + shape_text(u.shape()));
+    if (!(self.A().ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("one_step: it supports a single system, not a batch of matrices A"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 OneStep LinearSys::one_step(const Zonotope &X, const Zonotope &U, const Tensor &u, double time_step,
                             int taylor_terms) const {
-    detail::Entry entry;
-    if (entry.check()) validate_step("one_step", X, time_step, taylor_terms);
-    // the input set and the constant input live in the state space
-    CORA_CHECK(U.dim() == dim() && u.shape() == std::vector<int64_t>({dim()}),
-               Error::dimension_mismatch, [&] {
-                   return "one_step: U must have the dimension " + std::to_string(dim()) +
-                          " and u the shape (" + std::to_string(dim()) + "), got " +
-                          std::to_string(U.dim()) + " and " + shape_text(u.shape());
-               });
-    CORA_CHECK(A().ndim() == 2, Error::not_supported, [] {
-        return std::string("one_step: it supports a single system, not a batch of matrices A");
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) validate_step("one_step", X, time_step, taylor_terms);
+
+    if (checks.on()) aux_check_inputs(*this, U, u);
+
     // the powers of A are shared by the solutions; the constant input is a point set
     TaylorLinSys taylor(A());
     const Zonotope point(u, u.zeros_like({0, dim()}));

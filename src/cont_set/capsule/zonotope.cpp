@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -32,15 +32,30 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Capsule::zonotope are wrong.
+void aux_check_inputs(const Capsule &self) {
+    if (!(!self.is_empty()))
+        CORA_FAIL(Error::empty_set, std::string("zonotope: the capsule is empty"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Capsule::zonotope() const {
-    detail::Entry entry;
-    CORA_CHECK(!is_empty(), Error::empty_set,
-               [] { return std::string("zonotope: the capsule is empty"); });
-    // the generator row, then r times the axes (a symmetric matrix, its rows are its columns)
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this);
+
+    // 1. without radius: the generator row (a symmetric matrix, its rows are its columns)
     if (priv_all(rc().equal(rc().zeros_like()))) return Zonotope(c_, g_.expand_dims(-2));
+    // 2. the generator row, then r times the axes
     return Zonotope(c_,
                     Tensor::concat({g_.expand_dims(-2), rc().multiply(c_.eye_like(dim()))}, -2));
 }

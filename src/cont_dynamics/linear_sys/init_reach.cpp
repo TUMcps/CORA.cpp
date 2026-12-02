@@ -55,6 +55,26 @@ Solution aux_input_sum(const LinearSys &sys, TaylorLinSys &taylor, const std::op
     return s;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::init_reach are wrong.
+void aux_check_inputs(const LinearSys &self, const std::optional<Zonotope> &U,
+                      const std::optional<Tensor> &u_trans, const std::optional<Tensor> &B) {
+    if (!(!(U || u_trans) || B.has_value()))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("init_reach: an input needs B; use LinearSys(A, B)"));
+    if (!((!U || U->dim() == B->shape().back()) &&
+          (!u_trans || u_trans->shape() == std::vector<int64_t>({B->shape().back()}))))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("init_reach: U and u_trans must have the dimension of the "
+                              "columns of B"));
+    if (!(self.A().ndim() == 2))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("init_reach: it supports a single system, not a batch of matrices A"));
+}
+
 } // namespace
 
 
@@ -63,22 +83,17 @@ Solution aux_input_sum(const LinearSys &sys, TaylorLinSys &taylor, const std::op
 ReachStep LinearSys::init_reach(const Zonotope &R_init, const std::optional<Zonotope> &U,
                                 const std::optional<Tensor> &u_trans,
                                 const alg::LinearReach &alg) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // the algorithm first, then its options and the arguments against the system
     const StepAlgorithm o = priv_step_algorithm("init_reach", alg);
-    if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);
-    if (entry.check()) validate_step("init_reach", R_init, o.time_step, o.taylor_terms);
-    CORA_CHECK(!(U || u_trans) || B_.has_value(), Error::wrong_value,
-               [] { return std::string("init_reach: an input needs B; use LinearSys(A, B)"); });
-    CORA_CHECK((!U || U->dim() == B_->shape().back()) &&
-                   (!u_trans || u_trans->shape() == std::vector<int64_t>({B_->shape().back()})),
-               Error::dimension_mismatch, [&] {
-                   return std::string("init_reach: U and u_trans must have the dimension of the "
-                                      "columns of B");
-               });
-    CORA_CHECK(A().ndim() == 2, Error::not_supported, [] {
-        return std::string("init_reach: it supports a single system, not a batch of matrices A");
-    });
+    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
+
+    if (checks.on()) validate_step("init_reach", R_init, o.time_step, o.taylor_terms);
+
+    if (checks.on()) aux_check_inputs(*this, U, u_trans, B_);
+
     // the matrices of the step: the remainder and curvature of the series, and e^{A dt}
     TaylorLinSys taylor(A());
     const double dt = o.time_step;

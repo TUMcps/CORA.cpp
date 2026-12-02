@@ -251,6 +251,22 @@ Rows2 aux_unbounded(Rng &rng, const Options &o) {
     return r;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::generate_random are wrong.
+void aux_check_inputs(const std::optional<int64_t> &dimension,
+                      const std::optional<int64_t> &nr_constraints) {
+    if (!(!dimension || *dimension >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "generate_random: the dimension must be a positive integer, got " +
+                      std::to_string(*dimension));
+    if (!(!nr_constraints || *nr_constraints >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "generate_random: the number of constraints must be a positive integer, got " +
+                      std::to_string(*nr_constraints));
+}
+
 } // namespace
 
 
@@ -260,15 +276,10 @@ CORA_FROM_NUMBERS Polytope Polytope::generate_random(Rng &rng, std::optional<int
                                                      std::optional<int64_t> nr_constraints,
                                                      std::optional<bool> is_degenerate,
                                                      std::optional<bool> is_bounded) {
-    detail::Entry entry;
-    CORA_CHECK(!dimension || *dimension >= 1, Error::wrong_value, [&] {
-        return "generate_random: the dimension must be a positive integer, got " +
-               std::to_string(*dimension);
-    });
-    CORA_CHECK(!nr_constraints || *nr_constraints >= 1, Error::wrong_value, [&] {
-        return "generate_random: the number of constraints must be a positive integer, got " +
-               std::to_string(*nr_constraints);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(dimension, nr_constraints);
+
     aux_check_consistency(dimension, nr_constraints, is_degenerate, is_bounded);
     const Options o = aux_options(rng, dimension, nr_constraints, is_degenerate, is_bounded);
     Rows2 r = o.bounded ? aux_bounded(rng, o) : aux_unbounded(rng, o);

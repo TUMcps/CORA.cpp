@@ -38,15 +38,14 @@ namespace cora {
 
 namespace {
 
-/// Why the lift to N dimensions with these positions is refused, if it is.
-detail::Refusal aux_refusal(int64_t n, int64_t N, const std::vector<int64_t> &dims,
-                            const char *operation) {
-    if (const detail::Refusal r = detail::project_high_dim_refusal(n, N, dims, operation)) return r;
+/// Raises if the lift to N dimensions with these positions is refused.
+void aux_check_inputs(int64_t n, int64_t N, const std::vector<int64_t> &dims,
+                      const char *operation) {
+    detail::check_project_high_dim(n, N, dims, operation);
     std::vector<int64_t> sorted = dims;
     std::sort(sorted.begin(), sorted.end());
     if (std::adjacent_find(sorted.begin(), sorted.end()) != sorted.end())
-        return std::pair{Error::wrong_value, std::string(operation) + ": a position is used twice"};
-    return std::nullopt;
+        CORA_FAIL(Error::wrong_value, std::string(operation) + ": a position is used twice");
 }
 
 } // namespace
@@ -55,9 +54,10 @@ detail::Refusal aux_refusal(int64_t n, int64_t N, const std::vector<int64_t> &di
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::lift(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(dim(), N, dims, "lift");
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(dim(), N, dims, "lift");
+
     // the vertices of a set that does not grow are permuted
     if (is_v_rep() && N == dim()) return Polytope(priv_place(V_, N, dims, -1));
     const Constraints C = constraints();

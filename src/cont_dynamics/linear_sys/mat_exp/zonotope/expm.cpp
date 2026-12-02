@@ -33,6 +33,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cont_dynamics/linear_sys/mat_exp/private/priv_check_expm.h"
 #include "cora/cont_dynamics/linear_sys/mat_exp/mat_exp.h"
 #include "global/format.h"
 
@@ -42,14 +43,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope mat_exp::expm(const Zonotope &A, int64_t max_order) {
-    detail::Entry entry;
-    CORA_CHECK(A.center().size(-2) == A.center().size(-1), Error::dimension_mismatch, [&] {
-        return "expm: the matrix zonotope must be square, got the shape " +
-               shape_text(A.center().shape());
-    });
-    CORA_CHECK(max_order >= 0, Error::wrong_value, [&] {
-        return "expm: the order must be nonnegative, got " + std::to_string(max_order);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) priv_check_expm(A, max_order, "expm");
+
     return expm_independent(A, max_order);
 }
 

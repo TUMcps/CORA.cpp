@@ -28,13 +28,27 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ZonoBundle::quad_map are wrong.
+void aux_check_inputs(const ZonoBundle &self, const std::vector<Tensor> &Q) {
+    const std::string problem = priv_quad_map_problem(Q, self.dim());
+    if (!(problem.empty())) CORA_FAIL(Error::dimension_mismatch, "quad_map: " + problem);
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ZonoBundle::quad_map(const std::vector<Tensor> &Q) const {
-    detail::Entry entry;
-    const std::string problem = priv_quad_map_problem(Q, dim());
-    CORA_CHECK(problem.empty(), Error::dimension_mismatch, [&] { return "quad_map: " + problem; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, Q);
+
     std::vector<Zonotope> mapped;
     mapped.reserve(Z_.size());
     for (const Zonotope &Z : Z_) mapped.push_back(Z.quad_map(Q));

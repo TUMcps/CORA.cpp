@@ -30,7 +30,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::uminus() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return with(-sup_, -inf_);
 }
 

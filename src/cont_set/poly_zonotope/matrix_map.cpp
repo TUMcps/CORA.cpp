@@ -51,6 +51,22 @@ Tensor aux_products(const Tensor &A, const Tensor &B, int64_t n, int64_t k, int6
     return priv_matmul_nested(Bt, At).reshape({a * b, n * m});
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::matrix_map are wrong.
+void aux_check_inputs(const PolyZonotope &self, int64_t n, int64_t k, int64_t m,
+                      const PolyZonotope &S) {
+    if (!(n >= 0 && k >= 0 && m >= 0 && self.dim() == n * k))
+        CORA_FAIL(Error::wrong_value,
+                  "matrix_map: the dimension of the first set must be n * k = " +
+                      std::to_string(n * k) + ", it is " + std::to_string(self.dim()));
+    if (!(S.dim() == k * m))
+        CORA_FAIL(Error::wrong_value,
+                  "matrix_map: the dimension of the second set must be k * m = " +
+                      std::to_string(k * m) + ", it is " + std::to_string(S.dim()));
+}
+
 } // namespace
 
 
@@ -58,15 +74,10 @@ Tensor aux_products(const Tensor &A, const Tensor &B, int64_t n, int64_t k, int6
 
 PolyZonotope PolyZonotope::matrix_map(const PolyZonotope &S, int64_t n, int64_t k,
                                       int64_t m) const {
-    detail::Entry entry;
-    CORA_CHECK(n >= 0 && k >= 0 && m >= 0 && dim() == n * k, Error::wrong_value, [&] {
-        return "matrix_map: the dimension of the first set must be n * k = " +
-               std::to_string(n * k) + ", it is " + std::to_string(dim());
-    });
-    CORA_CHECK(S.dim() == k * m, Error::wrong_value, [&] {
-        return "matrix_map: the dimension of the second set must be k * m = " +
-               std::to_string(k * m) + ", it is " + std::to_string(S.dim());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, n, k, m, S);
+
     // both exponent matrices over the union of the identifiers
     const MergedIds ids = priv_merge_ids(id_, S.id_);
     const Exponents E1 = priv_extended_exponents(

@@ -60,7 +60,9 @@ torch::Tensor aux_zeros_like_scalar(const torch::Tensor &like) {
 RlLoss actor_loss(const NeuralNetwork &actor, const NeuralNetwork &critic,
                   const torch::Tensor &state, const Noise &noise, const ActorMethod &actor_method,
                   const CriticMethod &critic_method) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const auto *set_actor = std::get_if<SetActor>(&actor_method);
     const auto *set_critic = std::get_if<SetCritic>(&critic_method);
     if (set_critic && !set_actor)

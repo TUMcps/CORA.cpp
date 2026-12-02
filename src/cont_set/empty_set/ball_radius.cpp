@@ -29,7 +29,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 double EmptySet::ball_radius() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return 0.0;
 }
 

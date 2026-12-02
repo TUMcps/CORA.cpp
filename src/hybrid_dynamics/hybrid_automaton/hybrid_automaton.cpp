@@ -26,27 +26,42 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of HybridAutomaton::HybridAutomaton are wrong.
+void aux_check_inputs(const std::vector<Location> &locations_) {
+    if (!(!locations_.empty()))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("HybridAutomaton: give at least one location"));
+    // the locations share the state, and every target is one of them
+    const int64_t n = locations_.front().dim(), count = int64_t(locations_.size());
+    for (const Location &loc : locations_) {
+        if (!(loc.dim() == n))
+            CORA_FAIL(Error::wrong_input_in_constructor,
+                      "HybridAutomaton: the location " + loc.name() + " has " +
+                          std::to_string(loc.dim()) + " states, the first " + std::to_string(n));
+        for (const Transition &t : loc.transitions())
+            if (!(t.target() < count))
+                CORA_FAIL(Error::wrong_input_in_constructor,
+                          "HybridAutomaton: a transition of " + loc.name() +
+                              " targets the location " + std::to_string(t.target()) +
+                              ", but there are " + std::to_string(count));
+    }
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 HybridAutomaton::HybridAutomaton(std::string name, std::vector<Location> locations)
     : name_(std::move(name)), locations_(std::move(locations)) {
-    detail::Entry entry;
-    CORA_CHECK(!locations_.empty(), Error::wrong_input_in_constructor,
-               [] { return std::string("HybridAutomaton: give at least one location"); });
-    // the locations share the state, and every target is one of them
-    const int64_t n = locations_.front().dim(), count = int64_t(locations_.size());
-    for (const Location &loc : locations_) {
-        CORA_CHECK(loc.dim() == n, Error::wrong_input_in_constructor, [&] {
-            return "HybridAutomaton: the location " + loc.name() + " has " +
-                   std::to_string(loc.dim()) + " states, the first " + std::to_string(n);
-        });
-        for (const Transition &t : loc.transitions())
-            CORA_CHECK(t.target() < count, Error::wrong_input_in_constructor, [&] {
-                return "HybridAutomaton: a transition of " + loc.name() + " targets the location " +
-                       std::to_string(t.target()) + ", but there are " + std::to_string(count);
-            });
-    }
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(locations_);
 }
 
 } // namespace cora

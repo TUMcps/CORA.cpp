@@ -28,14 +28,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::sum are wrong.
+void aux_check_inputs(int along) {
+    if (!(along == 1 || along == 2))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("sum: the second argument must be either 1 or 2"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::sum(std::optional<int> dim) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const int along = dim.value_or(this->dim(1) == 1 ? 2 : 1);
-    CORA_CHECK(along == 1 || along == 2, Error::wrong_value,
-               [] { return std::string("sum: the second argument must be either 1 or 2"); });
+
+    if (checks.on()) aux_check_inputs(along);
+
     const int axis = along == 1 ? -2 : -1;
     return from_matrix(inf_matrix().sum(axis, true), sup_matrix().sum(axis, true));
 }

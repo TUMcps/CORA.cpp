@@ -63,28 +63,45 @@ std::pair<Tensor, Tensor> aux_enlarge(const Interval &I, const Tensor &factor) {
     return {Tensor::where(grows, -all, lower), Tensor::where(grows, all, upper)};
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::enlarge are wrong.
+void aux_check_inputs(const Interval &self, const Tensor &factor) {
+    if (!(aux_fits(factor, self)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "enlarge: the factor must be a number or of the shape of the elements " +
+                      shape_text(self.elem_shape()) + ", got " + shape_text(factor.shape()));
+    if (!(!(factor.min().item() < 0)))
+        CORA_FAIL(Error::wrong_value, std::string("enlarge: the factor must be nonnegative"));
+}
+
+/// Raises if the inputs of Interval::enlarge are wrong.
+void aux_check_inputs(double factor) {
+    if (!(!(factor < 0)))
+        CORA_FAIL(Error::wrong_value,
+                  "enlarge: the factor must be nonnegative, got " + std::to_string(factor));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::enlarge(const Tensor &factor) const {
-    detail::Entry entry;
-    CORA_CHECK(aux_fits(factor, *this), Error::dimension_mismatch, [&] {
-        return "enlarge: the factor must be a number or of the shape of the elements " +
-               shape_text(elem_shape()) + ", got " + shape_text(factor.shape());
-    });
-    CORA_CHECK(!(factor.min().item() < 0), Error::wrong_value,
-               [] { return std::string("enlarge: the factor must be nonnegative"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, factor);
+
     auto [lo, hi] = aux_enlarge(*this, factor);
     return with(std::move(lo), std::move(hi));
 }
 
 Interval Interval::enlarge(double factor) const {
-    detail::Entry entry;
-    CORA_CHECK(!(factor < 0), Error::wrong_value, [&] {
-        return "enlarge: the factor must be nonnegative, got " + std::to_string(factor);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(factor);
+
     auto [lo, hi] = aux_enlarge(*this, inf_.full_like({1}, factor));
     return with(std::move(lo), std::move(hi));
 }

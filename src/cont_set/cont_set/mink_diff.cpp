@@ -31,16 +31,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ContSet::mink_diff are wrong.
+void aux_check_inputs(const ContSet &self, const ContSet &S2) {
+    if (!(S2.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "mink_diff: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S2.dim()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Set ContSet::mink_diff(const ContSet &S2, const std::optional<std::string> &method) const {
-    detail::Entry entry;
-    CORA_CHECK(S2.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "mink_diff: the sets differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(S2.dim());
-    });
-    entry.release();
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S2);
+
+    checks.hand_over();
+
     return mink_diff_impl(S2, method);
 }
 

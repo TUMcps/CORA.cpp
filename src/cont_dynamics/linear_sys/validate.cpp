@@ -27,35 +27,58 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::validate are wrong.
+void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem) {
+    // the fields the system uses
+    reject_unused("reach", problem, Uses::nothing);
+    // the initial set of the system's dimension and a positive, finite horizon
+    if (!(problem.initial_set.has_value()))
+        CORA_FAIL(Error::wrong_value, std::string("reach: the problem needs an initial_set"));
+    if (!(problem.initial_set->dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "reach: the initial set has the dimension " +
+                                                 std::to_string(problem.initial_set->dim()) +
+                                                 ", the system " + std::to_string(self.dim()));
+    if (!(problem.t_final > 0 && problem.t_final < 1e300))
+        CORA_FAIL(Error::wrong_value, "reach: t_final must be positive and finite, got " +
+                                          std::to_string(problem.t_final));
+}
+
+/// Raises if the inputs of LinearSys::validate are wrong.
+void aux_check_late(const std::optional<Tensor> &B, const Zonotope &U,
+                    const std::shared_ptr<const SparseMatrix> &A_sparse, const Tensor &A,
+                    const ReachProblem<> &problem) {
+    if (!(B.has_value()))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("reach: an input_set needs B; use LinearSys(A, B)"));
+    if (!(U.dim() == B->shape().back()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "reach: the input set needs the dimension " + std::to_string(B->shape().back()) +
+                      " of the columns of B, got " + std::to_string(U.dim()));
+    if (!((A_sparse || A.ndim() == 2) && problem.initial_set->center().ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("reach: with an input set, one system and one initial set"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 void LinearSys::validate(const ReachProblem<> &problem) const {
-    detail::Validation entry;
-    if (entry.check()) reject_unused("reach", problem, Uses::nothing);
-    // the initial set of the system's dimension and a positive, finite horizon
-    CORA_CHECK(problem.initial_set.has_value(), Error::wrong_value,
-               [] { return std::string("reach: the problem needs an initial_set"); });
-    CORA_CHECK(problem.initial_set->dim() == dim(), Error::dimension_mismatch, [&] {
-        return "reach: the initial set has the dimension " +
-               std::to_string(problem.initial_set->dim()) + ", the system " + std::to_string(dim());
-    });
-    CORA_CHECK(problem.t_final > 0 && problem.t_final < 1e300, Error::wrong_value, [&] {
-        return "reach: t_final must be positive and finite, got " + std::to_string(problem.t_final);
-    });
+    // check inputs
+    Validation checks;
+    if (checks.on()) aux_check_inputs(*this, problem);
+
     if (!problem.input_set) return;
     // an input set: B, the dimension of its columns, and no batch
     const Zonotope &U = *problem.input_set;
-    CORA_CHECK(B_.has_value(), Error::wrong_value,
-               [] { return std::string("reach: an input_set needs B; use LinearSys(A, B)"); });
-    CORA_CHECK(U.dim() == B_->shape().back(), Error::dimension_mismatch, [&] {
-        return "reach: the input set needs the dimension " + std::to_string(B_->shape().back()) +
-               " of the columns of B, got " + std::to_string(U.dim());
-    });
-    CORA_CHECK((A_sparse_ || A_.ndim() == 2) && problem.initial_set->center().ndim() == 1,
-               Error::not_supported, [] {
-                   return std::string("reach: with an input set, one system and one initial set");
-               });
+
+    if (checks.on()) aux_check_late(B_, U, A_sparse_, A_, problem);
 }
 
 } // namespace cora

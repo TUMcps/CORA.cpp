@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -31,16 +31,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::lift are wrong.
+void aux_check_inputs(int64_t elem_rank) {
+    // lift_plan fails checks on or off: the generic checks do not see the permutation
+    if (!(elem_rank == 1))
+        CORA_FAIL(Error::not_supported, std::string("lift: not for a matrix zonotope"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::lift(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(elem_rank_);
+
+    // 1. where the lifted dimensions come from (fails checks on or off)
     const detail::LiftPlan plan = detail::lift_plan(dim(), N, dims);
-    // lift_impl comes here after the generic checks, which do not see the permutation: always fail
-    if (plan.refusal) CORA_FAIL(plan.refusal->first, plan.refusal->second);
-    CORA_CHECK(elem_rank_ == 1, Error::not_supported,
-               [] { return std::string("lift: not for a matrix zonotope"); });
+    // 2. zonotope: the old dimensions placed, the new ones zero
     return {c_.take(plan.source, -1), G_.take(plan.source, -1)};
 }
 

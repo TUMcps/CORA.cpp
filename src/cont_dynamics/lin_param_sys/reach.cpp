@@ -6,7 +6,7 @@
 // ported.
 //
 // Syntax:
-//           ReachSet R = sys.reach(problem, alg::LinParamStandard{.time_step = 0.01});
+//           ReachSet<> R = sys.reach(problem, alg::LinParamStandard{.time_step = 0.01});
 //
 // Inputs:
 //           problem - initial_set (n), input_set (m, needs B; optional), t_final > 0
@@ -35,27 +35,43 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinParamSys::reach are wrong.
+void aux_check_inputs(const LinParamSys &self, const ReachProblem<> &problem,
+                      const alg::LinParamStandard &a, const std::optional<Tensor> &B) {
+    // the fields the system uses
+    reject_unused("reach", problem, Uses::nothing);
+    // an initial set, a positive horizon of at least one step, an input set of B's columns
+    if (!(problem.initial_set.has_value()))
+        CORA_FAIL(Error::wrong_value, std::string("reach: the problem needs an initial_set"));
+    if (!(std::isfinite(problem.t_final) && problem.t_final >= a.time_step))
+        CORA_FAIL(Error::wrong_value,
+                  "reach: t_final must be finite and at least one time_step, got " +
+                      std::to_string(problem.t_final));
+    if (!(!problem.input_set || (B && problem.input_set->dim() == self.input_dim())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "reach: the input set needs B and its " + std::to_string(self.input_dim()) +
+                      " columns, got the dimension " + std::to_string(problem.input_set->dim()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ReachSet<> LinParamSys::reach(const ReachProblem<> &problem, const alg::LinParamReach &alg) const {
-    detail::Entry entry;
-    if (entry.check()) reject_unused("reach", problem, Uses::nothing);
+    // check inputs
+    InputChecks checks;
+
     const auto &a = std::get<alg::LinParamStandard>(alg);
-    if (entry.check()) a.validate();
-    // an initial set, a positive horizon of at least one step, an input set of B's columns
-    CORA_CHECK(problem.initial_set.has_value(), Error::wrong_value,
-               [] { return std::string("reach: the problem needs an initial_set"); });
-    CORA_CHECK(std::isfinite(problem.t_final) && problem.t_final >= a.time_step, Error::wrong_value,
-               [&] {
-                   return "reach: t_final must be finite and at least one time_step, got " +
-                          std::to_string(problem.t_final);
-               });
-    CORA_CHECK(!problem.input_set || (B_ && problem.input_set->dim() == input_dim()),
-               Error::dimension_mismatch, [&] {
-                   return "reach: the input set needs B and its " + std::to_string(input_dim()) +
-                          " columns, got the dimension " + std::to_string(problem.input_set->dim());
-               });
+    if (checks.on()) a.validate();
+
+    if (checks.on()) aux_check_inputs(*this, problem, a, B_);
+
     const Zonotope &R0 = *problem.initial_set;
     // the input set without its center, which is the constant input (CORA's uTrans)
     const int64_t m = B_ ? input_dim() : 1;

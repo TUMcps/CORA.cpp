@@ -25,13 +25,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Fullspace::inf are wrong.
+void aux_check_inputs(int64_t n) {
+    if (!(n >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "inf: the dimension must be nonnegative, got " + std::to_string(n));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Fullspace Fullspace::inf(int64_t n) {
-    detail::Entry entry;
-    CORA_CHECK(n >= 0, Error::wrong_value,
-               [&] { return "inf: the dimension must be nonnegative, got " + std::to_string(n); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(n);
+
     return Fullspace(n);
 }
 

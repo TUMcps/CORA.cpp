@@ -39,7 +39,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 RlLoss Actor::train(const Critic &critic, const torch::Tensor &state, const Noise &noise) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // the weights of the sizes of the sets, scaled by the ramp
     ActorMethod method = options_.method;
     if (auto *set = std::get_if<SetActor>(&method)) set->eta *= weight_scale_;

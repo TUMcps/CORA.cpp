@@ -135,15 +135,34 @@ PolyZonotope aux_finish(const PolyZonotope &set, State &s) {
     return priv_merged_set(set.center(), s.G, set.independent_generators(), s.E, set.ids());
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::get_subset are wrong.
+void aux_check_inputs(const Tensor &val, const std::vector<int64_t> &ids) {
+    if (!(val.ndim() == 1 && val.shape()[0] >= int64_t(ids.size())))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("get_subset: val needs one value per identifier"));
+}
+
+/// Raises if the inputs of PolyZonotope::get_subset are wrong.
+void aux_check_inputs(const Interval &val, const std::vector<int64_t> &ids) {
+    if (!(!val.is_empty()))
+        CORA_FAIL(Error::wrong_value, std::string("get_subset: val should not be empty"));
+    if (!(val.inf().ndim() == 1 && val.inf().shape()[0] >= int64_t(ids.size())))
+        CORA_FAIL(Error::wrong_value, std::string("get_subset: val needs one box per identifier"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::get_subset(const std::vector<int64_t> &ids, const Tensor &val) const {
-    detail::Entry entry;
-    CORA_CHECK(val.ndim() == 1 && val.shape()[0] >= int64_t(ids.size()), Error::wrong_value,
-               [] { return std::string("get_subset: val needs one value per identifier"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(val, ids);
+
     State s{G_, E_};
     // one factor after the other, as CORA does
     for (std::size_t i = 0; i < ids.size(); ++i)
@@ -152,12 +171,10 @@ PolyZonotope PolyZonotope::get_subset(const std::vector<int64_t> &ids, const Ten
 }
 
 PolyZonotope PolyZonotope::get_subset(const std::vector<int64_t> &ids, const Interval &val) const {
-    detail::Entry entry;
-    CORA_CHECK(!val.is_empty(), Error::wrong_value,
-               [] { return std::string("get_subset: val should not be empty"); });
-    CORA_CHECK(val.inf().ndim() == 1 && val.inf().shape()[0] >= int64_t(ids.size()),
-               Error::wrong_value,
-               [] { return std::string("get_subset: val needs one box per identifier"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(val, ids);
+
     // the center and the radius of every box
     const Tensor center = val.center(), radius = (val.sup() - val.inf()) * 0.5;
     State s{G_, E_};

@@ -88,8 +88,10 @@ void aux_print_row(std::ostream &log, int64_t episode, double seconds, const RlH
 // ===========================================  MAIN  =========================================== //
 
 RlHistory Agent::train(Environment &env, const RlTrainOptions &options, std::ostream *log) {
-    detail::Entry entry;
-    options.validate();
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) options.validate();
+
     const ThreadScope threads(options_.threads);
     const int64_t N = env.num_envs(), n = actor_->network().input_dim(),
                   m = actor_->network().output_dim();

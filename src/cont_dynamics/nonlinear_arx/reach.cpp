@@ -47,48 +47,51 @@ Zonotope aux_block(const Zonotope &Z, int64_t a, int64_t b) {
     return Zonotope(Z.center().slice(0, a, b), Z.generators().slice(1, a, b));
 }
 
-} // namespace
 
+// Checks ------------------------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
-
-ReachSet<> NonlinearARX::reach(const ReachProblem<> &problem,
-                               const alg::DiscreteLinearization &alg) const {
-    detail::Entry entry;
-    if (entry.check()) reject_unused("reach", problem, Uses::input);
-    const int64_t p = p_, q = output_dim(), m = m_, n = p * q;
-    CORA_CHECK(problem.initial_set && problem.initial_set->dim() == n, Error::dimension_mismatch,
-               [&] {
-                   return "reach: the initial set is the window of the first p outputs (" +
-                          std::to_string(n) + ")";
-               });
+/// Raises if the inputs of NonlinearARX::reach are wrong.
+void aux_check_inputs(const ReachProblem<> &problem, int64_t n, int64_t m) {
+    // the fields the system uses, and the initial window
+    reject_unused("reach", problem, Uses::input);
+    if (!(problem.initial_set && problem.initial_set->dim() == n))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "reach: the initial set is the window of the first p outputs (" +
+                      std::to_string(n) + ")");
     // the sets, the options, the horizon and the nominal input
-    CORA_CHECK(!problem.input_set || (m > 0 && problem.input_set->dim() == m),
-               Error::dimension_mismatch,
-               [] { return std::string("reach: U must have the input dimension"); });
-    CORA_CHECK(!problem.disturbance_set && !problem.noise_set, Error::not_supported,
-               [] { return std::string("reach: no disturbance or noise sets for nonlinearARX"); });
-    if (entry.check()) alg.validate();
-    const int64_t K = priv_steps(time_step_, problem.t_final, "reach") + 1;
-    CORA_CHECK(K >= p, Error::wrong_value,
-               [] { return std::string("reach: the horizon must hold the given outputs"); });
-    CORA_CHECK(!problem.input || (m > 0 && problem.input->shape().back() == m &&
-                                  (problem.input->ndim() == 1 || problem.input->shape()[0] >= K)),
-               Error::dimension_mismatch,
-               [] { return std::string("reach: input must be (m) or one row per time point"); });
-    const Zonotope &Y0 = *problem.initial_set;
-    const Tensor like = Y0.center();
-    // the input set of time point k: u_nom(k) + U, a point without U
-    const auto input_at = [&](int64_t k) {
-        Tensor u = problem.input ? *problem.input : like.zeros_like(Shape{m});
-        if (u.ndim() == 2) u = u.slice(0, k, k + 1).squeeze(0);
-        if (problem.input_set) return *problem.input_set + u;
-        return Zonotope(u, like.zeros_like(Shape{0, m}));
-    };
-    // the state-space form [window; u(k-p..k-1)] with the input u(k)
-    const InputDynamics f = fun_;
-    const InputDynamics step = [f, n, q, m](const std::vector<Expr> &s,
-                                            const std::vector<Expr> &u) {
+    if (!(!problem.input_set || (m > 0 && problem.input_set->dim() == m)))
+        CORA_FAIL(Error::dimension_mismatch, std::string("reach: U must have the input dimension"));
+    if (!(!problem.disturbance_set && !problem.noise_set))
+        CORA_FAIL(Error::not_supported,
+                  std::string("reach: no disturbance or noise sets for nonlinearARX"));
+}
+
+/// Raises if the inputs of NonlinearARX::reach are wrong.
+void aux_check_late(int64_t K, int64_t p, const ReachProblem<> &problem, int64_t m) {
+    if (!(K >= p))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("reach: the horizon must hold the given outputs"));
+    if (!(!problem.input || (m > 0 && problem.input->shape().back() == m &&
+                             (problem.input->ndim() == 1 || problem.input->shape()[0] >= K))))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("reach: input must be (m) or one row per time point"));
+}
+
+
+// The steps ---------------------------------------------------------------------------------------
+
+/// The input set of time point k: u_nom(k) + U, a point without U.
+Zonotope aux_input_at(const ReachProblem<> &problem, int64_t m, int64_t k) {
+    const Tensor like = problem.initial_set->center();
+    Tensor u = problem.input ? *problem.input : like.zeros_like(Shape{m});
+    if (u.ndim() == 2) u = u.slice(0, k, k + 1).squeeze(0);
+    if (problem.input_set) return *problem.input_set + u;
+    return Zonotope(u, like.zeros_like(Shape{0, m}));
+}
+
+/// The state-space form [window; u(k-p..k-1)] with the input u(k) of the dynamics f.
+InputDynamics aux_state_space(const InputDynamics &f, int64_t n, int64_t q, int64_t m) {
+    return [f, n, q, m](const std::vector<Expr> &s, const std::vector<Expr> &u) {
         const std::vector<Expr> window(s.begin(), s.begin() + n);
         std::vector<Expr> inputs(s.begin() + n, s.end());
         inputs.insert(inputs.end(), u.begin(), u.end());
@@ -98,19 +101,55 @@ ReachSet<> NonlinearARX::reach(const ReachProblem<> &problem,
         next.insert(next.end(), inputs.begin() + m, inputs.end());
         return next;
     };
-    // its initial set holds the window and the inputs of the first p time points
-    const NonlinearSysDT sys(step, n + p * m, m, time_step_);
-    Zonotope R = Y0;
-    for (int64_t j = 0; j < p && m > 0; ++j) R = R.cart_prod(input_at(j));
-    // the given outputs, then one post per step
+}
+
+/// The initial set of the state-space form: the window and the inputs of the first p time points.
+Zonotope aux_initial_state(const ReachProblem<> &problem, int64_t p, int64_t m) {
+    Zonotope R = *problem.initial_set;
+    for (int64_t j = 0; j < p && m > 0; ++j) R = R.cart_prod(aux_input_at(problem, m, j));
+    return R;
+}
+
+/// The output sets: the given outputs of the first p time points, then one post per step.
+ReachSet<> aux_outputs(const NonlinearSysDT &sys, Zonotope R, const ReachProblem<> &problem,
+                       const alg::DiscreteLinearization &alg, int64_t K, int64_t p, int64_t q,
+                       int64_t m) {
+    const Zonotope &Y0 = *problem.initial_set;
     ReachSet<> out;
-    out.time_step = time_step_;
+    out.time_step = sys.time_step();
     for (int64_t k = 0; k < p; ++k) out.time_point.push_back(aux_block(Y0, k * q, (k + 1) * q));
     for (int64_t k = p; k < K; ++k) {
-        R = sys.post(R, m > 0 ? std::optional<Zonotope>(input_at(k)) : std::nullopt, alg).first;
-        out.time_point.push_back(aux_block(R, n - q, n));
+        R = sys.post(R, m > 0 ? std::optional<Zonotope>(aux_input_at(problem, m, k)) : std::nullopt,
+                     alg)
+                .first;
+        out.time_point.push_back(aux_block(R, p * q - q, p * q));
     }
     return out;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+ReachSet<> NonlinearARX::reach(const ReachProblem<> &problem,
+                               const alg::DiscreteLinearization &alg) const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the sizes, and the number of time points
+    const int64_t p = p_, q = output_dim(), m = m_, n = p * q;
+    if (checks.on()) aux_check_inputs(problem, n, m);
+    if (checks.on()) alg.validate();
+    const int64_t K = priv_steps(time_step_, problem.t_final, "reach") + 1;
+    if (checks.on()) aux_check_late(K, p, problem, m);
+
+    // 2. the state-space form [window; u(k-p..k-1)] and its initial set
+    const NonlinearSysDT sys(aux_state_space(fun_, n, q, m), n + p * m, m, time_step_);
+    const Zonotope R = aux_initial_state(problem, p, m);
+
+    // 3. the given outputs, then one post per step
+    return aux_outputs(sys, R, problem, alg, K, p, q, m);
 }
 
 } // namespace cora

@@ -39,7 +39,7 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// Shapes and refusals -----------------------------------------------------------------------------
+// Shapes and checks -------------------------------------------------------------------------------
 
 /// The tensor that holds the data of the polytope: its halfspaces' matrix or its vertices.
 const Tensor &aux_data(const Polytope &P) { return P.is_h_rep() ? P.A() : P.V(); }
@@ -50,25 +50,23 @@ std::vector<int64_t> aux_batch(const Polytope &P) {
     return {shape.begin(), shape.end() - 2};
 }
 
-/// Why the product is refused, if it is: the polytopes must have one batch shape.
-detail::Refusal aux_refusal(const Polytope &P1, const Polytope &P2) {
-    if (aux_batch(P1) == aux_batch(P2)) return std::nullopt;
-    return std::pair{Error::dimension_mismatch,
-                     "cart_prod: the sets must have the same batch shape, got " +
-                         shape_text(aux_data(P1).shape()) + " and " +
-                         shape_text(aux_data(P2).shape())};
+/// Raises if the product is refused: the polytopes must have one batch shape.
+void aux_check_inputs(const Polytope &P1, const Polytope &P2) {
+    if (aux_batch(P1) == aux_batch(P2)) return;
+    CORA_FAIL(Error::dimension_mismatch,
+              "cart_prod: the sets must have the same batch shape, got " +
+                  shape_text(aux_data(P1).shape()) + " and " + shape_text(aux_data(P2).shape()));
 }
 
-/// Why the point is refused, if it is: it must be a vector (..., n).
-detail::Refusal aux_point_refusal(const Tensor &p) {
+/// Raises if the point is refused: it must be a vector (..., n).
+void aux_check_point(const Tensor &p) {
     if (!p.defined() || p.ndim() < 1)
-        return std::pair{Error::dimension_mismatch, "cart_prod: the point must be a vector (n)"};
+        CORA_FAIL(Error::dimension_mismatch, "cart_prod: the point must be a vector (n)");
     if (p.ndim() != 1)
-        return std::pair{
+        CORA_FAIL(
             Error::not_supported,
             "cart_prod: the Cartesian product is only supported for single points, got the shape " +
-                shape_text(p.shape())};
-    return std::nullopt;
+                shape_text(p.shape()));
 }
 
 
@@ -108,18 +106,22 @@ Polytope aux_product(const Polytope &P1, const Polytope &P2) {
 // With a polytope ---------------------------------------------------------------------------------
 
 Polytope Polytope::cart_prod(const Polytope &P2) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, P2);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, P2);
+
     return aux_product(*this, P2);
 }
 
 Polytope Polytope::cart_prod(const Interval &I) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // a box is the polytope of its bounds
     const Polytope P2 = priv_polytope_of_interval(I);
-    const detail::Refusal refusal = aux_refusal(*this, P2);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+
+    if (checks.on()) aux_check_inputs(*this, P2);
+
     return aux_product(*this, P2);
 }
 
@@ -127,22 +129,26 @@ Polytope Polytope::cart_prod(const Interval &I) const {
 // With a point ------------------------------------------------------------------------------------
 
 Polytope Polytope::cart_prod(const Tensor &p) const {
-    detail::Entry entry;
-    detail::Refusal refusal = aux_point_refusal(p);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_point(p);
+
     const Polytope P2 = aux_point(p);
-    refusal = aux_refusal(*this, P2);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+
+    if (checks.on()) aux_check_inputs(*this, P2);
+
     return aux_product(*this, P2);
 }
 
 Polytope Polytope::cart_prod(const Tensor &p, const Polytope &P) {
-    detail::Entry entry;
-    detail::Refusal refusal = aux_point_refusal(p);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_point(p);
+
     const Polytope P1 = aux_point(p);
-    refusal = aux_refusal(P1, P);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+
+    if (checks.on()) aux_check_inputs(P1, P);
+
     return aux_product(P1, P);
 }
 

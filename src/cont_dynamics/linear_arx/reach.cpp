@@ -38,32 +38,58 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearARX::reach are wrong.
+void aux_check_inputs(const ReachProblem<> &problem, int64_t p, int64_t q, int64_t m) {
+    // the fields the system uses, and the initial window
+    reject_unused("reach", problem, Uses::noise_set | Uses::input);
+    if (!(problem.initial_set && problem.initial_set->dim() == p * q))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "reach: the initial set is the window of the first p outputs (" +
+                      std::to_string(p * q) + ")");
+    // the sets of the inputs and of the noise, then the horizon and the nominal input
+    if (!(!problem.input_set || problem.input_set->dim() == m))
+        CORA_FAIL(Error::dimension_mismatch, std::string("reach: U must have the input dimension"));
+    if (!(!problem.noise_set || problem.noise_set->dim() == q))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("reach: V must have the output dimension"));
+    if (!(!problem.disturbance_set))
+        CORA_FAIL(Error::not_supported,
+                  std::string("reach: a linear ARX model has no disturbance W"));
+}
+
+/// Raises if the inputs of LinearARX::reach are wrong.
+void aux_check_late(int64_t K, int64_t p, const ReachProblem<> &problem, int64_t m) {
+    if (!(K >= p))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("reach: the horizon must hold the given outputs"));
+    if (!(!problem.input || (problem.input->shape().back() == m &&
+                             (problem.input->ndim() == 1 || problem.input->shape()[0] >= K))))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("reach: input must be (m) or one row per time point"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ReachSet<> LinearARX::reach(const ReachProblem<> &problem) const {
-    detail::Entry entry;
-    if (entry.check()) reject_unused("reach", problem, Uses::noise_set | Uses::input);
+    // check inputs
+    InputChecks checks;
+
     const int64_t p = order(), q = output_dim(), m = input_dim();
-    CORA_CHECK(problem.initial_set && problem.initial_set->dim() == p * q,
-               Error::dimension_mismatch, [&] {
-                   return "reach: the initial set is the window of the first p outputs (" +
-                          std::to_string(p * q) + ")";
-               });
-    // the sets of the inputs and of the noise, then the horizon and the nominal input
-    CORA_CHECK(!problem.input_set || problem.input_set->dim() == m, Error::dimension_mismatch,
-               [] { return std::string("reach: U must have the input dimension"); });
-    CORA_CHECK(!problem.noise_set || problem.noise_set->dim() == q, Error::dimension_mismatch,
-               [] { return std::string("reach: V must have the output dimension"); });
-    CORA_CHECK(!problem.disturbance_set, Error::not_supported,
-               [] { return std::string("reach: a linear ARX model has no disturbance W"); });
+
+    if (checks.on()) aux_check_inputs(problem, p, q, m);
+
     const int64_t K = priv_steps(time_step_, problem.t_final, "reach") + 1;
-    CORA_CHECK(K >= p, Error::wrong_value,
-               [] { return std::string("reach: the horizon must hold the given outputs"); });
-    CORA_CHECK(!problem.input || (problem.input->shape().back() == m &&
-                                  (problem.input->ndim() == 1 || problem.input->shape()[0] >= K)),
-               Error::dimension_mismatch,
-               [] { return std::string("reach: input must be (m) or one row per time point"); });
+
+    if (checks.on()) aux_check_late(K, p, problem, m);
+
     // the model with the inputs [u; v] and the input set U x V
     const Zonotope &Y0 = *problem.initial_set;
     const Tensor like = Y0.center();

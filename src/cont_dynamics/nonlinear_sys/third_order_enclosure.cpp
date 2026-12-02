@@ -38,10 +38,12 @@ namespace cora {
 // T(i, j, k, l) is symmetric in j, k and l: each set of three indices is derived once.
 std::vector<std::optional<Range>>
 NonlinearSys::third_order_enclosure(const Range &x, const std::optional<Range> &u) const {
-    detail::Entry entry;
-    if (entry.check())
+    // check inputs
+    InputChecks checks;
+    if (checks.on())
         validate_point("third_order_enclosure", x.lo,
                        u ? std::optional<Tensor>(u->lo) : std::nullopt);
+
     const int64_t d = n_ + m_;
     std::call_once(third_->once, [&] {
         std::vector<Expr> &T = third_->T;

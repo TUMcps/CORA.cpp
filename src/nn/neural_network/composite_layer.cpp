@@ -95,6 +95,68 @@ std::vector<int64_t> aux_embedding(const std::vector<int64_t> &shape,
     return index;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if there is no branch, the input size is below 1, or the output shapes are not one per
+/// branch.
+void aux_check_inputs(const std::vector<NeuralNetwork::Block> &branches, int64_t input_size,
+                      const std::vector<std::vector<int64_t>> &output_shapes) {
+    if (!(!branches.empty() && input_size >= 1 &&
+          (output_shapes.empty() || output_shapes.size() == branches.size())))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "composite_layer: branches, an input size >= 1 and one output shape per "
+                  "branch (or none), got " +
+                      std::to_string(branches.size()) + " branches");
+}
+
+/// Raises if a branch has no activation for a layer or the other way round.
+void aux_check_branch(const NeuralNetwork::Block &branch) {
+    if (!(branch.layers.size() == branch.activations.size()))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("composite_layer: a layer and an activation each"));
+}
+
+/// Raises if the branches of an add differ in output size.
+void aux_check_sizes(const std::vector<int64_t> &sizes) {
+    for (const int64_t size : sizes)
+        if (!(size == sizes[0]))
+            CORA_FAIL(Error::wrong_input_in_constructor,
+                      "composite_layer: the branches of an add have the same output size, got " +
+                          std::to_string(sizes[0]) + " and " + std::to_string(size));
+}
+
+/// Raises if the output shapes do not fit the outputs of their branches, the concat dimension is
+/// none of theirs, or they differ in rank or in a dimension that is not joined.
+void aux_check_shapes(const std::vector<std::vector<int64_t>> &shapes,
+                      const std::vector<int64_t> &sizes, int64_t concat_dim) {
+    for (std::size_t i = 0; i < shapes.size(); ++i)
+        if (!(aux_count(shapes[i]) == sizes[i]))
+            CORA_FAIL(Error::wrong_input_in_constructor,
+                      "composite_layer: the output shape " + shape_text(shapes[i]) +
+                          " does not fit the " + std::to_string(sizes[i]) + " outputs of branch " +
+                          std::to_string(i));
+    if (!(concat_dim >= 0 && concat_dim < int64_t(shapes[0].size())))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "composite_layer: the concat dimension is a dimension of the "
+                  "output shapes, got " +
+                      std::to_string(concat_dim));
+
+    // the ranks agree, and so do the dimensions that are not joined
+    for (const std::vector<int64_t> &shape : shapes) {
+        if (!(shape.size() == shapes[0].size()))
+            CORA_FAIL(Error::wrong_input_in_constructor,
+                      "composite_layer: the branches' output shapes need the same rank, got " +
+                          shape_text(shapes[0]) + " and " + shape_text(shape));
+        for (std::size_t d = 0; d < shape.size(); ++d)
+            if (!(int64_t(d) == concat_dim || shape[d] == shapes[0][d]))
+                CORA_FAIL(Error::wrong_input_in_constructor,
+                          "composite_layer: the output shapes differ in a dimension "
+                          "that is not joined: " +
+                              shape_text(shapes[0]) + " and " + shape_text(shape));
+    }
+}
+
 } // namespace
 
 
@@ -105,20 +167,15 @@ std::vector<int64_t> aux_embedding(const std::vector<int64_t> &shape,
 CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::composite_layer(
     const std::vector<Block> &branches, Aggregation aggregation, int64_t input_size,
     const std::vector<std::vector<int64_t>> &output_shapes, int64_t concat_dim, int64_t previous) {
-    detail::Entry entry;
-    CORA_CHECK(!branches.empty() && input_size >= 1 &&
-                   (output_shapes.empty() || output_shapes.size() == branches.size()),
-               Error::wrong_input_in_constructor, [&] {
-                   return "composite_layer: branches, an input size >= 1 and one output shape per "
-                          "branch (or none), got " +
-                          std::to_string(branches.size()) + " branches";
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(branches, input_size, output_shapes);
+
     Block block;
     std::vector<int64_t> tails, sizes;
     for (const Block &branch : branches) {
-        CORA_CHECK(branch.layers.size() == branch.activations.size(),
-                   Error::wrong_input_in_constructor,
-                   [] { return std::string("composite_layer: a layer and an activation each"); });
+        if (checks.on()) aux_check_branch(branch);
+
         // the layers of the branch from their local sources (-1: the input) to absolute ones
         const int64_t offset = previous + 1 + int64_t(block.layers.size());
         const auto absolute = [&](int64_t source) {
@@ -140,11 +197,7 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::composite_layer(
     // the aggregation layer: the first branch is its source, the others its residuals
     Layer join;
     if (aggregation == Aggregation::add) {
-        for (const int64_t size : sizes)
-            CORA_CHECK(size == sizes[0], Error::wrong_input_in_constructor, [&] {
-                return "composite_layer: the branches of an add have the same output size, got " +
-                       std::to_string(sizes[0]) + " and " + std::to_string(size);
-            });
+        if (checks.on()) aux_check_sizes(sizes);
         join = Layer::identity(sizes[0]);
         join.source = tails[0];
         for (std::size_t i = 1; i < tails.size(); ++i)
@@ -154,32 +207,8 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::composite_layer(
         std::vector<std::vector<int64_t>> shapes = output_shapes;
         if (shapes.empty())
             for (const int64_t size : sizes) shapes.push_back({size});
-        for (std::size_t i = 0; i < shapes.size(); ++i)
-            CORA_CHECK(aux_count(shapes[i]) == sizes[i], Error::wrong_input_in_constructor, [&] {
-                return "composite_layer: the output shape " + shape_text(shapes[i]) +
-                       " does not fit the " + std::to_string(sizes[i]) + " outputs of branch " +
-                       std::to_string(i);
-            });
-        CORA_CHECK(concat_dim >= 0 && concat_dim < int64_t(shapes[0].size()),
-                   Error::wrong_input_in_constructor, [&] {
-                       return "composite_layer: the concat dimension is a dimension of the "
-                              "output shapes, got " +
-                              std::to_string(concat_dim);
-                   });
-        // the ranks agree, and so do the dimensions that are not joined
-        for (const std::vector<int64_t> &shape : shapes) {
-            CORA_CHECK(shape.size() == shapes[0].size(), Error::wrong_input_in_constructor, [&] {
-                return "composite_layer: the branches' output shapes need the same rank, got " +
-                       shape_text(shapes[0]) + " and " + shape_text(shape);
-            });
-            for (std::size_t d = 0; d < shape.size(); ++d)
-                CORA_CHECK(int64_t(d) == concat_dim || shape[d] == shapes[0][d],
-                           Error::wrong_input_in_constructor, [&] {
-                               return "composite_layer: the output shapes differ in a dimension "
-                                      "that is not joined: " +
-                                      shape_text(shapes[0]) + " and " + shape_text(shape);
-                           });
-        }
+        if (checks.on()) aux_check_shapes(shapes, sizes, concat_dim);
+
         const std::vector<int64_t> joined = aux_joined(shapes, concat_dim);
         // each branch embedded at its place in the joined vector
         const Tensor zeros = Tensor::zeros({aux_count(joined)});
@@ -196,6 +225,7 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::composite_layer(
             }
         }
     }
+
     // the aggregation is the last layer, with the identity as activation
     block.layers.push_back(join);
     block.activations.push_back(Activation::identity);

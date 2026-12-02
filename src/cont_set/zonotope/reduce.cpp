@@ -32,7 +32,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -49,24 +49,44 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::reduce are wrong.
+void aux_check_inputs(const Zonotope &self, int order) {
+    if (!(order >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "reduce: the zonotope order must be at least 1, got " + std::to_string(order));
+    // a matrix zonotope as its stacked matrices (CORA's matZonotope.reduce), back column by column
+    const bool reduced = self.nr_generators() > order * self.dim();
+    if (self.elem_rank() == 2 && reduced && self.center().ndim() != 2)
+        CORA_FAIL(Error::not_supported,
+                  std::string("reduce: it supports a single set, not a batch"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::reduce(int order) const {
-    detail::Entry entry;
-    CORA_CHECK(order >= 1, Error::wrong_value, [&] {
-        return "reduce: the zonotope order must be at least 1, got " + std::to_string(order);
-    });
-    const int64_t n = dim(), m = nr_generators();
-    if (m <= order * n) return *this;
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, order);
 
-    // the longest generators stay and the rest becomes a box
+    // 1. dimension, and number of generators
+    const int64_t n = dim(), m = nr_generators();
+    // 2. few generators: nothing to reduce
+    if (m <= order * n) return *this;
+    // 3. the longest generators stay and the rest becomes a box
     if (elem_rank_ == 1) return {c_, priv_girard_generators(G_, order * n - n)};
-    // a matrix zonotope as its stacked matrices (CORA's matZonotope.reduce), back column by column
-    CORA_CHECK(c_.ndim() == 2, Error::not_supported,
-               [] { return std::string("reduce: it supports a single set, not a batch"); });
+    // 4. a matrix zonotope as its stacked matrices (CORA's matZonotope.reduce)
     const Zonotope Z = stacked().reduce(order);
+    // 5. sizes of the matrices
     const int64_t rows = c_.size(-2), cols = c_.size(-1), h = Z.nr_generators();
+    // 6. back to matrices, column by column
     return matrix(Z.center().reshape({cols, rows}).matrix_transpose(),
                   Z.generators().reshape({h, cols, rows}).matrix_transpose());
 }

@@ -193,7 +193,9 @@ struct IntervalFunction : torch::autograd::Function<IntervalFunction> {
 ZonotopeBatch evaluate_zonotope_batch_custom(const NeuralNetwork &nn, const Tensor &c,
                                              const Tensor &G, const ZonotopeBatchOptions &options,
                                              bool exact) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     if (!(nn.is_dense() && nn.is_chain()))
         CORA_FAIL(Error::not_supported,
                   "evaluate_zonotope_batch_custom: the layers must be a dense chain");
@@ -206,7 +208,9 @@ ZonotopeBatch evaluate_zonotope_batch_custom(const NeuralNetwork &nn, const Tens
 
 std::pair<Tensor, Tensor> evaluate_interval_batch_custom(const NeuralNetwork &nn, const Tensor &l,
                                                          const Tensor &u) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     if (!(nn.is_dense() && nn.is_chain()))
         CORA_FAIL(Error::not_supported,
                   "evaluate_interval_batch_custom: the layers must be a dense chain");

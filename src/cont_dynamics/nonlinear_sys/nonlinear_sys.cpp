@@ -28,6 +28,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinearSys::NonlinearSys are wrong.
+void aux_check_inputs(int64_t n, int64_t m, int64_t r) {
+    if (!(n >= 1 && m >= 0 && r >= 1))
+        CORA_FAIL(
+            Error::wrong_input_in_constructor,
+            "NonlinearSys: needs at least one state, m >= 0 inputs and one component, got n = " +
+                std::to_string(n) + ", m = " + std::to_string(m) + ", r = " + std::to_string(r));
+}
+
+/// Raises if the inputs of NonlinearSys::NonlinearSys are wrong.
+void aux_check_late(const std::vector<Expr> &f_, int64_t r, int64_t n) {
+    if (!(static_cast<int64_t>(f_.size()) == r))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "NonlinearSys: the dynamics returned " + std::to_string(f_.size()) +
+                      " components for a system of dimension " + std::to_string(n) +
+                      (r == n ? "" : " with " + std::to_string(r) + " components"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -41,21 +66,18 @@ NonlinearSys::NonlinearSys(const InputDynamics &f, int64_t n, int64_t m)
 
 NonlinearSys::NonlinearSys(const InputDynamics &f, int64_t n, int64_t m, int64_t r)
     : n_(n), m_(m), r_(r), third_(std::make_shared<ThirdOrder>()) {
-    detail::Entry entry;
-    CORA_CHECK(n >= 1 && m >= 0 && r >= 1, Error::wrong_input_in_constructor, [&] {
-        return "NonlinearSys: needs at least one state, m >= 0 inputs and one component, got n = " +
-               std::to_string(n) + ", m = " + std::to_string(m) + ", r = " + std::to_string(r);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(n, m, r);
+
     // the symbolic states and inputs, and f on them
     std::vector<Expr> x, u;
     for (int64_t i = 0; i < n; ++i) x.push_back(Expr::var(int(i)));
     for (int64_t i = 0; i < m; ++i) u.push_back(Expr::var(int(n + i)));
     f_ = f(x, u);
-    CORA_CHECK(static_cast<int64_t>(f_.size()) == r, Error::wrong_input_in_constructor, [&] {
-        return "NonlinearSys: the dynamics returned " + std::to_string(f_.size()) +
-               " components for a system of dimension " + std::to_string(n) +
-               (r == n ? "" : " with " + std::to_string(r) + " components");
-    });
+
+    if (checks.on()) aux_check_late(f_, r, n);
+
     // Row-major over z = (x, u): the Jacobian (i, j) and its symmetric Hessian (i, j, k).
     const int64_t d = n + m;
     hessian_.assign(std::size_t(r * d * d), Expr(0.0));

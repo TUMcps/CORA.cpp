@@ -35,20 +35,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Agent::explore are wrong: the observations (N, n), the noise (N, m).
+void aux_check_inputs(const torch::Tensor &observation, const torch::Tensor &noise,
+                      const NeuralNetwork &actor) {
+    if (!(observation.dim() == 2 && observation.size(1) == actor.input_dim() && noise.dim() == 2 &&
+          noise.size(0) == observation.size(0) && noise.size(1) == actor.output_dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("Agent::explore: the observations are (N, n) and the noise (N, m)"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 torch::Tensor Agent::explore(const torch::Tensor &observation, const torch::Tensor &noise,
                              double factor) {
-    detail::Entry entry;
-    // the sizes are read only when the checks run
-    CORA_CHECK(observation.dim() == 2 && observation.size(1) == actor_->network().input_dim() &&
-                   noise.dim() == 2 && noise.size(0) == observation.size(0) &&
-                   noise.size(1) == actor_->network().output_dim(),
-               Error::dimension_mismatch, [] {
-                   return std::string(
-                       "Agent::explore: the observations are (N, n) and the noise (N, m)");
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(observation, noise, actor_->network());
+
     torch::NoGradGuard no_grad;
     torch::Tensor x = observation.to(tensor_options_);
     // an adversarial actor acts on the attacked observation (of the first critic's target)

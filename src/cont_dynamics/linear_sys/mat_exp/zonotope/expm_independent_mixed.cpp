@@ -38,24 +38,38 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of expm_independent_mixed are wrong.
+void aux_check_inputs(const Zonotope &A, int64_t intermediate_order, int64_t max_order) {
+    if (!(A.center().size(-2) == A.center().size(-1)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "expm_independent_mixed: the matrix zonotope must be square, got the shape " +
+                      shape_text(A.center().shape()));
+    if (!(intermediate_order >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "expm_independent_mixed: the intermediate order must be at least 1, got " +
+                      std::to_string(intermediate_order));
+    if (!(max_order >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "expm_independent_mixed: the order must be nonnegative, got " +
+                      std::to_string(max_order));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 mat_exp::ZonotopeExpmMixedResult
 mat_exp::expm_independent_mixed(const Zonotope &A, int64_t intermediate_order, int64_t max_order) {
-    detail::Entry entry;
-    CORA_CHECK(A.center().size(-2) == A.center().size(-1), Error::dimension_mismatch, [&] {
-        return "expm_independent_mixed: the matrix zonotope must be square, got the shape " +
-               shape_text(A.center().shape());
-    });
-    CORA_CHECK(intermediate_order >= 1, Error::wrong_value, [&] {
-        return "expm_independent_mixed: the intermediate order must be at least 1, got " +
-               std::to_string(intermediate_order);
-    });
-    CORA_CHECK(max_order >= 0, Error::wrong_value, [&] {
-        return "expm_independent_mixed: the order must be nonnegative, got " +
-               std::to_string(max_order);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(A, intermediate_order, max_order);
+
     // the first part: I + A + A^2 / 2! + ... to the intermediate order
     std::vector<Zonotope> zonotope_powers = powers(A, intermediate_order);
     Zonotope first = matrix_power(A, 0);

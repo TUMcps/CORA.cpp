@@ -1,0 +1,38 @@
+// priv_check_zonotopes - why two zonotopes cannot be combined
+//
+// Syntax:
+//           priv_check_zonotopes(Z, S, "contains");
+//
+// Inputs:
+//           Z, S - zonotopes
+//           operation - the name of the operation in the message
+//
+// See also: Zonotope::contains, Zonotope::is_intersecting
+
+// Authors:       Claude Sonnet 5.5
+// Written:       01-December-2026
+// Last update:   ---
+// Reviewed:      ---
+
+// CORA.cpp only: MATLAB checks the dimensions with equalDimCheck
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cont_set/zonotope/private/priv.h"
+#include "global/format.h"
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+void priv_check_zonotopes(const Zonotope &Z, const Zonotope &S, const char *operation) {
+    if (!(S.dim() == Z.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string(operation) + ": the zonotopes differ in dimension, " +
+                      std::to_string(Z.dim()) + " and " + std::to_string(S.dim()));
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -3,12 +3,14 @@
 // MATLAB CORA's CHECKS_ENABLED, in three forms: the CMake option CORACPP_CHECKS (OFF compiles
 // every check out), a process default (set_checks_enabled, or CORACPP_CHECKS=0 in the
 // environment), and a scope that overrides it on one thread (ChecksScope). A public operation
-// starts with `detail::Entry entry;`: only the outermost one on a thread checks, so operations
-// that the library calls internally never validate again (CORA's and/and_ split).
+// starts with `// check inputs`, `InputChecks checks;` and the call of its check helper,
+// `if (checks.on()) aux_check_inputs(...);`: only the outermost operation on a thread checks, so
+// operations that the library calls internally never validate again (CORA's and/and_ split). With
+// the checks off no condition is evaluated: the helper is not called.
 //
 // Syntax:
 //           cora::ChecksScope off(false);   cora::set_checks_enabled(false);
-//           detail::Entry entry;   CORA_CHECK(cond, Error::wrong_value, [&] { return ...; });
+//           InputChecks checks;   if (checks.on()) aux_check_inputs(...);   checks.hand_over();
 //
 // See also: global/error.h, global/tensor/tensor.h (BackendScope), global/oracle/oracle.h
 
@@ -56,36 +58,39 @@ namespace detail {
 /// How many public entry points are active on this thread.
 inline thread_local int entry_depth = 0;
 
-/// The guard of a public entry point: counts the depth, and check() says whether this entry is
-/// the outermost one with checks on. Empty with CORACPP_CHECKS=OFF. A generic entry calls
-/// release() when it has checked what it owns: the class's own entry is then outermost.
-class Entry {
+} // namespace detail
+
+/// The guard of a public entry point (the local `checks`): on() says whether this entry is the
+/// outermost one with checks on. Library-internal: a user switches the checks with ChecksScope, as
+/// a guard of their own changes which call is outermost. Empty with CORACPP_CHECKS=OFF.
+class InputChecks {
   public:
     /// Enters a public function, with the checks of the current setting.
-    Entry() noexcept {
-        if constexpr (checks_compiled) active_ = ++entry_depth == 1 && checks_enabled();
+    InputChecks() noexcept {
+        if constexpr (detail::checks_compiled)
+            active_ = ++detail::entry_depth == 1 && checks_enabled();
     }
 
     /// Leaves the public function.
-    ~Entry() {
-        if constexpr (checks_compiled)
-            if (!released_) --entry_depth;
+    ~InputChecks() {
+        if constexpr (detail::checks_compiled)
+            if (!released_) --detail::entry_depth;
     }
 
-    /// An entry cannot be copied.
-    Entry(const Entry &) = delete;
+    /// The guard cannot be copied.
+    InputChecks(const InputChecks &) = delete;
 
-    /// An entry cannot be assigned.
-    Entry &operator=(const Entry &) = delete;
+    /// The guard cannot be assigned.
+    InputChecks &operator=(const InputChecks &) = delete;
 
     /// Whether this entry checks its inputs.
-    bool check() const noexcept { return checks_compiled && active_; }
+    bool on() const noexcept { return detail::checks_compiled && active_; }
 
     /// Ends this entry before its function returns: the depth is back to what it was.
-    void release() noexcept {
-        if constexpr (checks_compiled) {
+    void hand_over() noexcept {
+        if constexpr (detail::checks_compiled) {
             if (released_) return;
-            --entry_depth;
+            --detail::entry_depth;
             released_ = true;
             active_ = false;
         }
@@ -101,10 +106,9 @@ class Entry {
 class Validation {
   public:
     /// Whether the inputs are checked now.
-    bool check() const noexcept { return checks_compiled && checks_enabled(); }
+    bool on() const noexcept { return detail::checks_compiled && checks_enabled(); }
 };
 
-} // namespace detail
 } // namespace cora
 
 // ---------------------------------------  END OF CODE  ---------------------------------------- //

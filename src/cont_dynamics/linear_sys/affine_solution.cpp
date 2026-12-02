@@ -33,21 +33,36 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::affine_solution are wrong.
+void aux_check_inputs(const LinearSys &self, const Tensor &u) {
+    if (!(u.shape() == std::vector<int64_t>({self.dim()})))
+        CORA_FAIL(Error::dimension_mismatch, "affine_solution: u must be a vector (" +
+                                                 std::to_string(self.dim()) + "), got " +
+                                                 shape_text(u.shape()));
+    if (!(self.A().ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("affine_solution: it supports a single system, not a batch of "
+                              "matrices A"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 AffineSolution LinearSys::affine_solution(const Zonotope &X, const Tensor &u, double time_step,
                                           int taylor_terms) const {
-    detail::Entry entry;
-    if (entry.check()) validate_step("affine_solution", X, time_step, taylor_terms);
-    CORA_CHECK(u.shape() == std::vector<int64_t>({dim()}), Error::dimension_mismatch, [&] {
-        return "affine_solution: u must be a vector (" + std::to_string(dim()) + "), got " +
-               shape_text(u.shape());
-    });
-    CORA_CHECK(A().ndim() == 2, Error::not_supported, [] {
-        return std::string("affine_solution: it supports a single system, not a batch of "
-                           "matrices A");
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) validate_step("affine_solution", X, time_step, taylor_terms);
+
+    if (checks.on()) aux_check_inputs(*this, u);
+
     TaylorLinSys taylor(A());
     const Blocks blocks = priv_one_block(dim());
     const BlockSets Xb{X};

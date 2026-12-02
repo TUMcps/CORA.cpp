@@ -32,12 +32,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConPolyZono::representsa are wrong.
+void aux_check_inputs(const ConPolyZono &self, const Tol &tol_arg) {
+    check_tol(tol_arg, self.c().dtype(), "representsa");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool ConPolyZono::representsa(const std::string &type, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c().dtype(), "representsa");
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg);
+
+    const double tol = resolve_tol(tol_arg, c().dtype());
+
     // a point: no generator in either block
     if (type == "point")
         return generators().shape()[0] == 0 && independent_generators().shape()[0] == 0;

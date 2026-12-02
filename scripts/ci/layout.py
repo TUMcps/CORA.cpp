@@ -877,10 +877,289 @@ def small_statements(code):
     return code.count(";") - 2 * len(re.findall(r"\bfor\s*\(", code)) + loops
 
 
+def is_steps_file(path):
+    """Whether the main functions of the file have the statement limit and the numbered steps: a file of
+    src/ outside private/, the bindings, the oracle's translation and the tensor backends, and not
+    basic.cpp or operators.cpp (which have a stricter limit of their own)."""
+    return (path.startswith("src/") and path.endswith(".cpp") and "/private/" not in path
+            and "/python/" not in path and not path.startswith(("src/global/oracle/", "src/global/backend/"))
+            and not is_per_function_file(path))
+
+
+def main_functions(lines):
+    """[(name, first line, signature line, body lines)] of the functions defined under MAIN: a
+    definition starts at the left margin and its body ends at the next closing brace there. The
+    lines are 0-based; the name is as written (`Zonotope::reduce`), the body without its braces."""
+    at = marker_lines(lines, "cpp")
+    if len(at["MAIN"]) != 1 or len(at["END"]) != 1:
+        return []
+    code, out, i = scan(lines, "cpp"), [], at["MAIN"][0] + 1
+    while i < at["END"][0]:
+        text = code[i][0]
+        if not text.strip() or text[0] in " \t}#" or text.startswith(("namespace", "extern", "using")):
+            i += 1
+            continue
+        # the signature runs to the line that ends with the opening brace
+        j = i
+        while j < at["END"][0] and not code[j][0].rstrip().endswith(("{", ";")):
+            j += 1
+        if j >= at["END"][0] or code[j][0].rstrip().endswith(";"):
+            i = j + 1
+            continue
+        end = next((k for k in range(j + 1, at["END"][0]) if lines[k].startswith("}")), None)
+        if end is None:
+            break
+        signature = " ".join(code[k][0].strip() for k in range(i, j + 1))
+        found = re.search(r"((?:[~\w]+::)*(?:operator\s*[^\s(]+|~?\w+))\s*\(", signature)
+        if found and not re.match(r"(?:struct|class|enum|union)\b", signature):
+            out.append((found.group(1), i, j, list(range(j + 1, end))))
+        i = end + 1
+    return out
+
+
+def without_input_checks(code, body):
+    """The body lines without the input checks: the guard, and every `if (checks.on())` statement
+    (the one under the guard and a late check)."""
+    kept, k = [], 0
+    while k < len(body):
+        text = code[body[k]][0]
+        if not (GUARD_LINE.match(text) or text.lstrip().startswith("if (checks.on())")):
+            kept.append(body[k])
+            k += 1
+            continue
+        depth = 0
+        while k < len(body):
+            text = code[body[k]][0]
+            depth += text.count("{") + text.count("(") - text.count("}") - text.count(")")
+            k += 1
+            if depth <= 0 and text.rstrip().endswith((";", "}", "checks;")):
+                break
+    return kept
+
+
+def step_count(lines, body):
+    """The statements of a main function by `small_statements`, its input-check block left out."""
+    code = scan(lines, "cpp")
+    return small_statements("\n".join(code[i][0] for i in without_input_checks(code, body)))
+
+
+STEP = re.compile(r"^(\s*)// (\d+)(?:\.([a-z])|\.) ")
+
+
+def step_issues(lines, body):
+    """The problems of the numbered step comments of one function: the numbers run 1, 2, ..., the
+    letters of a step run a, b, ... inside a step."""
+    issues, number, letter = [], 0, None
+    # the numbers: 1, 2, ... and the letters a, b, ... of a step
+    for i in body:
+        m = STEP.match(lines[i])
+        if not m or len(m.group(1)) != 4:
+            continue
+        n, sub = int(m.group(2)), m.group(3)
+        # a new number, the next letter of this step, or the first letter of the next one
+        if sub is None:
+            ok, expect = n == number + 1, f"{number + 1}."
+            number, letter = n, None
+        elif n == number and (ord(sub) == ord(letter or "a") + (letter is not None)):
+            ok, expect = True, ""
+            letter = sub
+        elif n == number + 1 and sub == "a":
+            ok, expect = True, ""
+            number, letter = n, "a"
+        else:
+            ok, expect = False, f"{number + 1}.a or {number}.{chr(ord(letter or 'a') + (letter is not None))}"
+        if not ok:
+            issues.append(f"line {i + 1}: the step numbers run 1, 2, ... with the letters a, b, ... inside a step; "
+                          f"expected {expect}: run scripts/ci/main_steps.py --fix")
+    return issues
+
+
+def uncommented_steps(lines, body):
+    """The first lines of the steps of a main function without a numbered comment above them: every
+    statement at the function's indent is a step (`return` too) and has `// n. what it does` (or
+    `// n.a`) above it; the input checks are not steps."""
+    if not body:
+        return []
+    found = []
+    for start, _, code in units(lines, body[0], body[-1] + 1, 4):
+        if not code or code.startswith(("InputChecks checks", "if (checks.on())")):
+            continue
+        if not STEP.match(lines[start]):
+            found.append(start)
+    return found
+
+
+def owed_main_functions():
+    """{(path, name): statements} of main_steps_owed.txt: the main functions over the limit today."""
+    owed = {}
+    if os.path.exists(STEPS_OWED):
+        for line in open(STEPS_OWED, encoding="utf-8"):
+            if line.strip() and not line.startswith("#"):
+                key, count = line.rsplit(None, 1)[0], line.rsplit(None, 1)[1]
+                path, name = key.split("::", 1)
+                owed[(path, name)] = int(count)
+    return owed
+
+
+def owed_step_comments():
+    """{(path, name): steps} of main_comments_owed.txt: the main functions with steps without a numbered
+    comment today, and how many."""
+    owed = {}
+    if os.path.exists(COMMENTS_OWED):
+        for line in open(COMMENTS_OWED, encoding="utf-8"):
+            if line.strip() and not line.startswith("#"):
+                key, count = line.rsplit(None, 1)
+                path, name = key.split("::", 1)
+                owed[(path, name)] = int(count)
+    return owed
+
+
+def check_step_comments(path, functions, lines, issues):
+    """Every step of a main function (one statement) has a numbered comment above it. An owed function
+    (overloads counted together) may not lose more comments and leaves the list once all its steps have one."""
+    owed, missing = owed_step_comments(), {}
+    for name, _, _, body in functions:
+        missing.setdefault(name, []).extend(uncommented_steps(lines, body))
+    for name, at in missing.items():
+        known = owed.get((path, name))
+        if known is None:
+            issues += [f"line {i + 1}: every statement of a main function is a step with a numbered comment above "
+                       "it ('// n. what it does'); keep the algorithm visible, helpers only for real sub-steps"
+                       for i in at]
+        elif len(at) > known:
+            issues.append(f"line {at[0] + 1}: {name} has {len(at)} steps without a comment, it was {known} on "
+                          "scripts/ci/main_comments_owed.txt: it may not grow")
+        elif not at:
+            issues.append(f"{name} has a comment above every step now: remove it from "
+                          "scripts/ci/main_comments_owed.txt")
+
+
+def check_main_steps(path, lines, issues):
+    """A main function has at most MAIN_MAX_STATEMENTS statements (input checks left out): the steps
+    go into aux_ helpers. An owed function may not grow and leaves the list once within the limit;
+    `NOLINT(length): reason` waives one. Where a function numbers its steps, the numbers are checked."""
+    if not is_steps_file(path):
+        return
+    skip, owed = waived(lines, "length"), owed_main_functions()
+    functions = main_functions(lines)
+    # the overloads of a name share one owed entry: the largest
+    largest = {}
+    for name, _, _, body in functions:
+        largest[name] = max(largest.get(name, 0), step_count(lines, body))
+    check_step_comments(path, functions, lines, issues)
+    for name, first, sig, body in functions:
+        issues += step_issues(lines, body)
+        if any(i in skip for i in range(first - 1, sig + 1)):
+            continue
+        count = step_count(lines, body)
+        known = owed.get((path, name))
+        if known is None and count > MAIN_MAX_STATEMENTS:
+            issues.append(f"line {first + 1}: {name} has {count} statements, at most {MAIN_MAX_STATEMENTS}: "
+                          "move its steps into aux_ helpers (// NOLINT(length): reason waives a tight loop)")
+        elif known is not None and count > known:
+            issues.append(f"line {first + 1}: {name} has {count} statements, it was {known} on the owed list "
+                          "of scripts/ci/main_steps_owed.txt: it may not grow")
+        elif known is not None and largest[name] <= MAIN_MAX_STATEMENTS:
+            issues.append(f"line {first + 1}: {name} is within the limit now ({count}): remove it from "
+                          "scripts/ci/main_steps_owed.txt")
+
+
 def banner(name):
     """The banner line of a function of basic.cpp or operators.cpp, 98 characters, the name centered."""
     fill = 98 - 10 - len(name)
     return "// " + "=" * ((fill + 1) // 2) + f"  {name}  " + "=" * (fill // 2) + " //"
+
+
+def units(lines, first, stop, indent):
+    """The statements between lines first and stop at the given indent: (start, end, first code
+    line); a comment above a statement belongs to it."""
+    found = []
+    for k in range(first, stop):
+        line = lines[k]
+        if not line.strip():
+            continue
+        depth = len(line) - len(line.lstrip())
+        comment = line.lstrip().startswith("//")
+        if depth != indent or re.match(r"\s*([})\]]|else\b|case\b|default:)", line):
+            if found:
+                found[-1][1] = k
+        elif found and found[-1][2] is None:
+            found[-1][1] = k
+            if not comment:
+                found[-1][2] = line.strip()
+        else:
+            found.append([k, k, None if comment else line.strip()])
+    return [(a, b, c or "") for a, b, c in found]
+
+
+def late_checks(lines):
+    """The lines of the input checks that do not follow their guard: every `if (checks.on())` line whose
+    previous code line is not `InputChecks checks;`."""
+    found = []
+    for i, line in enumerate(lines):
+        if not line.lstrip().startswith("if (checks.on())"):
+            continue
+        j = i - 1
+        while j >= 0 and not lines[j].strip():
+            j -= 1
+        if j < 0 or not GUARD_LINE.match(lines[j]):
+            found.append(i)
+    return found
+
+
+def owed_late_checks():
+    """{path: count} of late_checks_owed.txt: the files with late input checks today, and how many."""
+    owed = {}
+    if os.path.exists(LATE_OWED):
+        for line in open(LATE_OWED, encoding="utf-8"):
+            if line.strip() and not line.startswith("#"):
+                path, count = line.rsplit(None, 1)
+                owed[path] = int(count)
+    return owed
+
+
+def check_late_checks(path, lines, issues):
+    """The input checks are one call right under the guard; a check that needs a derived value computes
+    it itself. An owed file may not get more late checks and leaves the list once it has none."""
+    found, known = late_checks(lines), owed_late_checks().get(path)
+    if known is None:
+        issues += [f"line {i + 1}: a late input check: check all inputs in the one call under the guard "
+                   "(compute what the check needs there)" for i in found]
+    elif len(found) > known:
+        issues.append(f"{len(found)} late input checks, it was {known} on scripts/ci/late_checks_owed.txt: "
+                      "it may not grow")
+    elif not found:
+        issues.append("no late input checks now: remove the file from scripts/ci/late_checks_owed.txt")
+
+
+def check_input_checks(lines, issues):
+    """A function with input checks has no inline checks: `// check inputs`, then `InputChecks checks;`, then
+    one `if (checks.on()) aux_check_...(...);` (or a `validate_<what>` call, or `a.validate()`) or an empty
+    line; `checks.on()` stands only in such a call line (a late check has a call of its own)."""
+    code = scan(lines, "cpp")
+    for i, line in enumerate(lines):
+        if line.rstrip().endswith("checks; " + CHECKS_OPEN) or line.strip() == CHECKS_END:
+            issues.append(f"line {i + 1}: input checks have no markers: the checks are in an aux_check_ helper")
+        guard = GUARD_LINE.match(line)
+        if not guard:
+            continue
+
+        # the comment above the guard, then what follows it
+        indent = guard.group(1)
+        if lines[i - 1] != indent + CHECKS_COMMENT:
+            issues.append(f"line {i + 1}: the guard stands under the line '{CHECKS_COMMENT}'")
+        stop = next((k for k in range(i + 1, len(lines))
+                     if lines[k].lstrip().startswith("}") and len(lines[k]) - len(lines[k].lstrip()) < len(indent)),
+                    len(lines))
+        # the line under the guard is a call or empty
+        if not (lines[i + 1] == "" or CHECK_CALL.match(lines[i + 1].lstrip())):
+            issues.append(f"line {i + 2}: the guard is followed by 'if (checks.on()) aux_check_...(...);' "
+                          "(or an empty line, if every check needs an intermediate result)")
+        # checks.on() stands in such calls only
+        for k in range(i + 1, stop):
+            if re.search(r"\bchecks\.on\(\)", code[k][0]) and not CHECK_CALL.match(lines[k].lstrip()):
+                issues.append(f"line {k + 1}: checks.on() stands in the call of a check helper only: "
+                              "'if (checks.on()) aux_check_<what>(...);'")
 
 
 def section_gaps(lines, lang):
@@ -937,6 +1216,11 @@ def check_file(path, lines):
     """All layout checks of one C++ or Python file (path relative to the repository)."""
     lang = language(path)
     issues = []
+    if lang == "cpp" and not path.startswith("tests/"):  # a test builds guards of its own
+        check_input_checks(lines, issues)
+        check_late_checks(path, lines, issues)
+    if lang == "cpp":
+        check_main_steps(path, lines, issues)
     check_docstring(path, lines, style_of(path), issues)
     check_markers(path, lines, lang, issues)
     if is_per_function_file(path) and lang == "cpp":
@@ -976,7 +1260,33 @@ MAX_DESCRIPTION = 12  # lines of prose in a docstring at the top of a file
 
 MAX_DOC_LINES = 3  # lines of a docstring ahead of a function
 
+MAIN_MAX_STATEMENTS = 10  # a main function: its steps are in aux_ helpers
+
+STEPS_OWED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "main_steps_owed.txt")
+COMMENTS_OWED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "main_comments_owed.txt")
+LATE_OWED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "late_checks_owed.txt")
+
 BASIC_MAX_STATEMENTS = 5  # a function of basic.cpp and operators.cpp: a few statements
+
+CHECKS_OPEN = "// ---"  # ends the guard line, which opens the block of the input checks
+CHECKS_END = "// end of input checks ---"  # closes the block; an empty line follows
+
+GUARD_LINE = re.compile(r"^(\s*)(?:const )?(?:cora::)?(?:detail::)?(?:InputChecks|Validation) checks;$")
+
+CHECKS_COMMENT = "// check inputs"  # stands above the guard
+
+_CALLEE = r"(?:(?:\w+::)*(?:(?:aux|priv)_check\w*|check_\w+|validate_\w+)\(|[\w.]+\.validate\(\);"
+_CALLEE += r"|std::visit\(\[\]\(const auto &a\) \{ a\.validate\(\); \}|\{$)"
+CHECK_CALL = re.compile(r"if \(checks\.on\(\)\)(?: " + _CALLEE + r")?$|if \(checks\.on\(\)\) " + _CALLEE)
+
+# a statement that checks, one that only prepares a check, and the rest ends the block
+CHECKISH = re.compile(r"\bCORA_CHECK\b|\bchecks\.on\(\)|\bchecks\.hand_over\(\)|\bresolve_tol\(checks\b"
+                      r"|\b(priv_check_|priv_require_|validate_|check_)\w*\(|\baux_check_inputs\(")
+SETUP = re.compile(r"^const\b")
+
+
+
+CHECK_USE = re.compile(r"\bCORA_CHECK\b|\bchecks\.(on|hand_over)\(\)|\baux_check_inputs\(")
 
 MAX_CODE_RUN = 20  # lines of code without a comment
 

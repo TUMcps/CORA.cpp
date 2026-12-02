@@ -47,19 +47,35 @@ Tensor aux_zero_rows(const Tensor &like, int64_t N, const std::vector<int64_t> &
     return identity_block(like, N).take(missing, -2);
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::project_high_dim are wrong.
+void aux_check_inputs(const Polytope &self, int64_t N, const std::vector<int64_t> &dims) {
+    detail::check_project_high_dim(self.dim(), N, dims);
+}
+
+/// Raises if the inputs of Polytope::project_high_dim are wrong.
+void aux_check_late(const std::vector<int64_t> &sorted) {
+    if (!(std::adjacent_find(sorted.begin(), sorted.end()) == sorted.end()))
+        CORA_FAIL(Error::wrong_value, std::string("project_high_dim: a position is used twice"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::project_high_dim(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = detail::project_high_dim_refusal(dim(), N, dims);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, N, dims);
+
     std::vector<int64_t> sorted = dims;
     std::sort(sorted.begin(), sorted.end());
-    CORA_CHECK(std::adjacent_find(sorted.begin(), sorted.end()) == sorted.end(), Error::wrong_value,
-               [] { return std::string("project_high_dim: a position is used twice"); });
+
+    if (checks.on()) aux_check_late(sorted);
+
     Parts parts;
     parts.empty = empty_;
     if (is_h_rep()) {

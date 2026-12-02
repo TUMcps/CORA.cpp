@@ -36,17 +36,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::compact are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const std::string &method) {
+    check_tol(tol_arg, c.dtype(), "compact");
+    if (!(method == "zeros" || method == "all" || method == "aligned"))
+        CORA_FAIL(Error::wrong_value,
+                  "compact: the method must be 'zeros', 'all' or 'aligned', got '" + method + "'");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope ConZonotope::compact(const std::optional<std::string> &method_arg, Tol tol_arg) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const std::string method = method_arg.value_or("zeros");
-    static_cast<void>(resolve_tol(entry, tol_arg, c_.dtype(), "compact"));
-    CORA_CHECK(
-        method == "zeros" || method == "all" || method == "aligned", Error::wrong_value, [&] {
-            return "compact: the method must be 'zeros', 'all' or 'aligned', got '" + method + "'";
-        });
+
+    if (checks.on()) aux_check_inputs(tol_arg, c_, method);
+
     // 'all' is 'zeros' in CORA
     if (method == "aligned") return *this;
     return priv_compact(*this);

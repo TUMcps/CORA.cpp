@@ -36,7 +36,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 NonlinearSysDT NonlinearARX::nonlinear_sys_dt() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const int64_t q = output_dim();
     const InputDynamics f = fun_;
     const InputDynamics step = [f, q](const std::vector<Expr> &x, const std::vector<Expr> &u) {

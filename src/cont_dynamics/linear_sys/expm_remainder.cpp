@@ -35,15 +35,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::expm_remainder are wrong.
+void aux_check_inputs(double time_step, int taylor_terms) {
+    if (!(time_step > 0 && taylor_terms >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "expm_remainder: needs time_step > 0 and taylor_terms >= 1, got " +
+                      std::to_string(time_step) + " and " + std::to_string(taylor_terms));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval LinearSys::expm_remainder(double time_step, int taylor_terms) const {
-    detail::Entry entry;
-    CORA_CHECK(time_step > 0 && taylor_terms >= 1, Error::wrong_value, [&] {
-        return "expm_remainder: needs time_step > 0 and taylor_terms >= 1, got " +
-               std::to_string(time_step) + " and " + std::to_string(taylor_terms);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(time_step, taylor_terms);
+
     // CORALean's remainder by scaling and squaring, at the order asked for
     if (const auto c = priv_taylor_corrections(A(), time_step, taylor_terms);
         c && c->order == taylor_terms)

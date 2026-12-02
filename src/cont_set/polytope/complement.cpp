@@ -30,15 +30,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::complement are wrong.
+void aux_check_inputs(const Polytope::Constraints &C) {
+    if (!(C.A.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("complement: it supports a single polytope, not a batch"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::complement() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const Constraints C = constraints();
-    CORA_CHECK(C.A.ndim() == 2, Error::not_supported, [] {
-        return std::string("complement: it supports a single polytope, not a batch");
-    });
+
+    if (checks.on()) aux_check_inputs(C);
+
     // one inequality: the opposite halfspace, moved off the boundary by eps
     if (C.be.numel() == 0 && C.b.numel() == 1) return {-C.A, -C.b - machine_eps(C.b.dtype())};
     const double eps = machine_eps(C.b.dtype());

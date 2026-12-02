@@ -32,27 +32,48 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::set_difference are wrong.
+void aux_check_inputs(const Polytope &self, const Polytope &S, const Tensor &A, const Tensor &V) {
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "set_difference: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
+    if (!((self.is_h_rep() ? A : V).ndim() == 2 && (S.is_h_rep() ? S.A() : S.V()).ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("set_difference: it supports single polytopes, not a batch"));
+}
+
+/// Raises if the inputs of Polytope::set_difference are wrong.
+void aux_check_late(const Polytope &P1, const Polytope &P2) {
+    if (!(P1.is_full_dim() && P2.is_full_dim()))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("set_difference: only full-dimensional operands are supported (CORA's "
+                        "lower-dimensional branches are not ported)"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Polytope> Polytope::set_difference(const Polytope &S) const {
-    detail::Entry entry;
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "set_difference: the sets differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(S.dim());
-    });
-    CORA_CHECK((is_h_rep() ? A_ : V_).ndim() == 2 && (S.is_h_rep() ? S.A() : S.V()).ndim() == 2,
-               Error::not_supported, [] {
-                   return std::string("set_difference: it supports single polytopes, not a batch");
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S, A_, V_);
+
     if (priv_polytope_is_empty(*this)) return {empty(dim())};
     if (priv_polytope_is_empty(S)) return {*this};
     const Polytope P1 = compact("all", numerics::kPolytopeCompact);
     const Polytope P2 = S.compact("all", numerics::kPolytopeCompact);
-    CORA_CHECK(P1.is_full_dim() && P2.is_full_dim(), Error::not_supported, [] {
-        return std::string("set_difference: only full-dimensional operands are supported (CORA's "
-                           "lower-dimensional branches are not ported)");
-    });
+
+    if (checks.on()) aux_check_late(P1, P2);
+
     const Constraints C1 = P1.constraints(), C2 = P2.constraints();
     std::vector<Polytope> pieces;
     // piece i: beyond row i of S, inside rows 0..i-1 of S and the rows of P

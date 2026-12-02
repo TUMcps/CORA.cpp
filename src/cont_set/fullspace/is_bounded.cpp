@@ -29,7 +29,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Fullspace::is_bounded() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return n_ == 0;
 }
 

@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -33,7 +33,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Capsule::isnan() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
+    // 1. a capsule holds no NaN
     return false;
 }
 

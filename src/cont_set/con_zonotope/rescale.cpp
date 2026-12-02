@@ -143,25 +143,41 @@ bool aux_iterate(const std::vector<double> &M, int64_t p, int64_t m, std::vector
     return true;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::rescale are wrong.
+void aux_check_inputs(const std::string &method, const Tensor &c) {
+    if (!(method == "exact" || method == "iter"))
+        CORA_FAIL(Error::wrong_value,
+                  "rescale: the method must be 'exact' or 'iter', got '" + method + "'");
+    if (!(c.ndim() == 1))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("rescale: a linear program per factor; it supports a single set, not a "
+                        "batch"));
+}
+
+/// Raises if the inputs of ConZonotope::rescale are wrong.
+void aux_check_late(const ConZonotope &self, const HostConZonotope &H) {
+    if (!(!priv_is_empty(H))) CORA_FAIL(Error::empty_set, std::string("rescale: the set is empty"));
+    if (!(self.A().numel() != 0))
+        CORA_FAIL(Error::special_error, std::string("rescale: no constraints left!"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 ConZonotope ConZonotope::rescale(const std::string &method) const {
-    detail::Entry entry;
-    CORA_CHECK(method == "exact" || method == "iter", Error::wrong_value, [&] {
-        return "rescale: the method must be 'exact' or 'iter', got '" + method + "'";
-    });
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported, [] {
-        return std::string("rescale: a linear program per factor; it supports a single set, not a "
-                           "batch");
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method, c_);
+
     const HostConZonotope H = priv_host_con_zonotope(*this);
-    CORA_CHECK(!priv_is_empty(H), Error::empty_set,
-               [] { return std::string("rescale: the set is empty"); });
-    CORA_CHECK(A().numel() != 0, Error::special_error,
-               [] { return std::string("rescale: no constraints left!"); });
+
+    if (checks.on()) aux_check_late(*this, H);
 
 
     // Rescaling -----------------------------------------------------------------------------------

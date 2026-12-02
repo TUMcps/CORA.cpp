@@ -45,10 +45,22 @@ namespace {
 
 /// The sum of two sets after the checks of their batch shape and dimension.
 ConZonotope aux_sum(const ConZonotope &cz, const ConZonotope &S) {
-    detail::Entry entry;
-    const detail::Refusal refusal = priv_pair_refusal("plus", cz, S, true);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) priv_check_pair("plus", cz, S, true);
+
     return priv_minkowski_sum(cz, S);
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::plus are wrong.
+void aux_check_inputs(const ConZonotope &self, const Tensor &v) {
+    if (!(is_vector(v, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "plus: the point must be a vector of " + std::to_string(self.dim()) +
+                      " entries, got the shape " + shape_text(v.shape()));
 }
 
 } // namespace
@@ -63,11 +75,10 @@ ConZonotope ConZonotope::plus(const Zonotope &Z) const { return aux_sum(*this, C
 ConZonotope ConZonotope::plus(const Interval &I) const { return aux_sum(*this, ConZonotope(I)); }
 
 ConZonotope ConZonotope::plus(const Tensor &v) const {
-    detail::Entry entry;
-    CORA_CHECK(is_vector(v, dim()), Error::dimension_mismatch, [&] {
-        return "plus: the point must be a vector of " + std::to_string(dim()) +
-               " entries, got the shape " + shape_text(v.shape());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, v);
+
     return {c_ + v, G_, F_};
 }
 

@@ -57,15 +57,26 @@ Exponents aux_exponents(const Exponents &E, int64_t p, int64_t a) {
     return out;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConPolyZono::convex_hull are wrong.
+void aux_check_inputs(const ConPolyZono &self, const ConPolyZono &S) {
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("convex_hull: the sets differ in dimension"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::convex_hull(const ConPolyZono &S) const {
-    detail::Entry entry;
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch,
-               [] { return std::string("convex_hull: the sets differ in dimension"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S);
+
     const ConPolyZono X = dependent().linear_combination(S.dependent());
     const int64_t a = dim() + 1, p = int64_t(X.ids().size()), n = dim();
     // a c, summed from the last copy (CORALean's nsmulDown)

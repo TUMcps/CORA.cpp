@@ -29,14 +29,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of expm_norm_infinity are wrong.
+void aux_check_inputs(double t) {
+    if (!(t >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "expm_norm_infinity: the time must be nonnegative, got " + std::to_string(t));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor mat_exp::expm_norm_infinity(const Interval &A, double t) {
-    detail::Entry entry;
-    CORA_CHECK(t >= 0, Error::wrong_value, [&] {
-        return "expm_norm_infinity: the time must be nonnegative, got " + std::to_string(t);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(t);
+
     const Tensor C = A.center(), S = A.half_width();
     const Tensor norm_c = C.matrix_norm(Tensor::Norm::inf);
     const Tensor norm_s = S.matrix_norm(Tensor::Norm::inf);

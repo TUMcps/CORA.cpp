@@ -98,6 +98,24 @@ Taylm aux_neuron(Activation activation, const Taylm &x, int order, const NnOptio
     return r;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NeuralNetwork::evaluate_taylm are wrong.
+void aux_check_inputs(const NeuralNetwork &self, const std::vector<Taylm> &x) {
+    if (!(int64_t(x.size()) == self.input_dim()))
+        CORA_FAIL(Error::dimension_mismatch, "evaluate_taylm: " + std::to_string(x.size()) +
+                                                 " models, the network takes " +
+                                                 std::to_string(self.input_dim()));
+    if (!(self.is_chain()))
+        CORA_FAIL(Error::not_supported,
+                  std::string("evaluate_taylm: it supports a chain of layers, not a graph"));
+    for (const Taylm &t : x)
+        if (!(t.num_vars() == x[0].num_vars()))
+            CORA_FAIL(Error::dimension_mismatch,
+                      std::string("evaluate_taylm: the models must be over the same variables"));
+}
+
 } // namespace
 
 
@@ -105,18 +123,10 @@ Taylm aux_neuron(Activation activation, const Taylm &x, int order, const NnOptio
 
 std::vector<Taylm> NeuralNetwork::evaluate_taylm(const std::vector<Taylm> &x,
                                                  const NnOptions &options) const {
-    detail::Entry entry;
-    CORA_CHECK(int64_t(x.size()) == input_dim(), Error::dimension_mismatch, [&] {
-        return "evaluate_taylm: " + std::to_string(x.size()) + " models, the network takes " +
-               std::to_string(input_dim());
-    });
-    CORA_CHECK(is_chain(), Error::not_supported, [] {
-        return std::string("evaluate_taylm: it supports a chain of layers, not a graph");
-    });
-    for (const Taylm &t : x)
-        CORA_CHECK(t.num_vars() == x[0].num_vars(), Error::dimension_mismatch, [] {
-            return std::string("evaluate_taylm: the models must be over the same variables");
-        });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, x);
+
     // the layers in turn: the map, then the activation of each neuron
     std::vector<Taylm> h = x;
     for (std::size_t k = 0; k < layers_.size(); ++k) {

@@ -27,7 +27,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -90,12 +90,13 @@ Zonotope aux_cloud_to_zonotope(Tensor X, double ratio) {
 
 // Checks ------------------------------------------------------------------------------------------
 
-/// Why the points are refused, if they are: they must be a nonempty matrix of rows.
-Refusal aux_refusal(const Tensor &points) {
-    if (points.ndim() == 2 && points.shape()[0] >= 1 && points.shape()[1] >= 1) return std::nullopt;
-    return std::pair{Error::wrong_value,
-                     "the points must be a nonempty matrix (N, n) of rows, got the shape " +
-                         shape_text(points.shape())};
+/// Raises if the points are refused: they must be a nonempty matrix of rows.
+void aux_check_inputs(const Tensor &points, const char *operation) {
+    if (points.ndim() == 2 && points.shape()[0] >= 1 && points.shape()[1] >= 1) return;
+    CORA_FAIL(Error::wrong_value,
+              std::string(operation) + ": " +
+                  ("the points must be a nonempty matrix (N, n) of rows, got the shape " +
+                   shape_text(points.shape())));
 }
 
 /// The box around the points, CORA's columns (n, N), in the frame U, as a zonotope.
@@ -110,44 +111,17 @@ Zonotope aux_in_frame(const Tensor &points, const Tensor &U) {
                     (U.multiply(((top - bottom) * 0.5).matrix_transpose())).matrix_transpose());
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-Zonotope Zonotope::enclose_points(const Tensor &points, const Tensor &U) {
-    detail::Entry entry;
-    const Refusal refusal = aux_refusal(points);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "enclose_points: " + refusal->second; });
-    const int64_t n = points.shape()[1];
-    // the frame must be square
-    CORA_CHECK(U.ndim() == 2 && U.shape()[0] == n && U.shape()[1] == n, Error::dimension_mismatch,
-               [&] {
-                   return "enclose_points: the frame must be a matrix (" + std::to_string(n) +
-                          ", " + std::to_string(n) + "), got the shape " + shape_text(U.shape());
-               });
-    return aux_in_frame(points.matrix_transpose(), U);
+/// The principal axes of the covariance of the cloud of columns (n, N): the left singular vectors.
+Tensor aux_principal_axes(const Tensor &columns) {
+    const int64_t N = columns.shape()[1];
+    const Tensor sample = columns - columns.mean(-1, true);
+    const Tensor covariance =
+        sample.matmul(sample.matrix_transpose()) / double(std::max<int64_t>(N - 1, 1));
+    return covariance.svd()[0];
 }
 
-Zonotope Zonotope::enclose_points(const Tensor &points, const std::string &method) {
-    detail::Entry entry;
-    const Refusal refusal = aux_refusal(points);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "enclose_points: " + refusal->second; });
-    // the two methods CORA has
-    CORA_CHECK(method == "maiga" || method == "stursberg", Error::wrong_value, [&] {
-        return "enclose_points: the method must be 'maiga' or 'stursberg', got '" + method + "'";
-    });
-    // the algorithms run on CORA's columns (n, N)
-    const Tensor columns = points.matrix_transpose();
-    if (method == "stursberg") {
-        // the principal axes of the covariance of the cloud
-        const int64_t N = columns.shape()[1];
-        const Tensor sample = columns - columns.mean(-1, true);
-        const Tensor covariance =
-            sample.matmul(sample.matrix_transpose()) / double(std::max<int64_t>(N - 1, 1));
-        return aux_in_frame(columns, covariance.svd()[0]);
-    }
-    // "maiga": of the compressions at 100 ratios, the one with the least trace of G'G
+/// Of the compressions of the cloud of columns at 100 ratios, the one with the least trace of G'G.
+Zonotope aux_least_trace(const Tensor &columns) {
     std::optional<Zonotope> best;
     double least = std::numeric_limits<double>::infinity();
     for (int i = 1; i <= 100; ++i) {
@@ -160,6 +134,57 @@ Zonotope Zonotope::enclose_points(const Tensor &points, const std::string &metho
         }
     }
     return *best;
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::enclose_points are wrong.
+void aux_check_inputs(const Tensor &points, const Tensor &U) {
+    aux_check_inputs(points, "enclose_points");
+    const int64_t n = points.shape()[1];
+    // the frame must be square
+    if (!(U.ndim() == 2 && U.shape()[0] == n && U.shape()[1] == n))
+        CORA_FAIL(Error::dimension_mismatch, "enclose_points: the frame must be a matrix (" +
+                                                 std::to_string(n) + ", " + std::to_string(n) +
+                                                 "), got the shape " + shape_text(U.shape()));
+}
+
+/// Raises if the inputs of Zonotope::enclose_points are wrong.
+void aux_check_inputs(const Tensor &points, const std::string &method) {
+    aux_check_inputs(points, "enclose_points");
+    // the two methods CORA has
+    if (!(method == "maiga" || method == "stursberg"))
+        CORA_FAIL(Error::wrong_value,
+                  "enclose_points: the method must be 'maiga' or 'stursberg', got '" + method +
+                      "'");
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+Zonotope Zonotope::enclose_points(const Tensor &points, const Tensor &U) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(points, U);
+
+    // 1. the box of the points in the frame U
+    return aux_in_frame(points.matrix_transpose(), U);
+}
+
+Zonotope Zonotope::enclose_points(const Tensor &points, const std::string &method) {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(points, method);
+
+    // 1. the algorithms run on CORA's columns (n, N)
+    const Tensor columns = points.matrix_transpose();
+    // 2. stursberg: the box in the frame of the principal axes of the cloud
+    if (method == "stursberg") return aux_in_frame(columns, aux_principal_axes(columns));
+    // 3. maiga: the compression of the cloud of least trace
+    return aux_least_trace(columns);
 }
 
 } // namespace cora

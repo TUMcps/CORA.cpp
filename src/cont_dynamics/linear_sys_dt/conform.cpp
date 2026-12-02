@@ -45,15 +45,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSysDT::conform are wrong.
+void aux_check_inputs(const ReachProblem<> &problem) {
+    if (!(problem.t_final >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("conform: t_final must be >= 0 (0: the whole suite)"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ConformResult LinearSysDT::conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                                    const alg::Conform &alg) const {
-    detail::Entry entry;
-    if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);
-    CORA_CHECK(problem.t_final >= 0, Error::wrong_value,
-               [] { return std::string("conform: t_final must be >= 0 (0: the whole suite)"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
+
+    if (checks.on()) aux_check_inputs(problem);
+
     const ConformSetup setup = priv_conform_setup(*this, test_suite, problem, "conform");
     const ConformData data = priv_conform_data(setup);
     return std::visit(

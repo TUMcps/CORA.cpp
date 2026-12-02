@@ -29,7 +29,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Stl::is_linear_predicate() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     if (kind() == StlKind::comparison) return expr_lhs().is_linear() && expr_rhs().is_linear();
     return kind() == StlKind::and_ && lhs().is_linear_predicate() && rhs().is_linear_predicate();
 }

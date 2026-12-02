@@ -3,14 +3,11 @@
 // A negative number of points, and a type other than "standard" and "extreme".
 //
 // Syntax:
-//           detail::Refusal r = priv_rand_point_refusal(N, type);
+//           priv_check_rand_point(N, type);
 //
 // Inputs:
 //           N - the number of points
 //           type - "standard" or "extreme"
-//
-// Outputs:
-//           r - the identifier and the message of the refusal, or nothing
 //
 // See also: Zonotope::rand_point, ConZonotope::rand_point, ZonoBundle::rand_point
 
@@ -30,15 +27,14 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-detail::Refusal priv_rand_point_refusal(int64_t N, const std::string &type) {
+void priv_check_rand_point(int64_t N, const std::string &type) {
     if (N < 0)
-        return std::pair{Error::wrong_value, "rand_point: the number of points must be "
-                                             "nonnegative, got " +
-                                                 std::to_string(N)};
+        CORA_FAIL(Error::wrong_value, "rand_point: the number of points must be "
+                                      "nonnegative, got " +
+                                          std::to_string(N));
     if (type != "standard" && type != "extreme")
-        return std::pair{Error::wrong_value, "rand_point: unknown type '" + type +
-                                                 "'; use \"standard\" or \"extreme\""};
-    return std::nullopt;
+        CORA_FAIL(Error::wrong_value,
+                  "rand_point: unknown type '" + type + "'; use \"standard\" or \"extreme\"");
 }
 
 } // namespace cora

@@ -29,27 +29,51 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of EmptySet::linear_map are wrong.
+void aux_check_inputs(const Tensor &M) {
+    if (!(M.ndim() >= 2))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "linear_map: the matrix must have two dimensions, got the shape " +
+                      shape_text(M.shape()));
+}
+
+/// Raises if the inputs of EmptySet::linear_map are wrong.
+void aux_check_late(const Tensor &M, int64_t n) {
+    if (!(M.size(-1) == n))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "linear_map: the matrix needs " + std::to_string(n) +
+                      " columns (the dimension of the set), got the shape " +
+                      shape_text(M.shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 EmptySet EmptySet::linear_map(const Tensor &M) const {
-    detail::Entry entry;
-    CORA_CHECK(M.ndim() >= 2, Error::dimension_mismatch, [&] {
-        return "linear_map: the matrix must have two dimensions, got the shape " +
-               shape_text(M.shape());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(M);
+
     if (M.shape() == std::vector<int64_t>({1, 1})) return *this; // a number, as CORA's isscalar
-    CORA_CHECK(M.size(-1) == n_, Error::dimension_mismatch, [&] {
-        return "linear_map: the matrix needs " + std::to_string(n_) +
-               " columns (the dimension of the set), got the shape " + shape_text(M.shape());
-    });
+
+    if (checks.on()) aux_check_late(M, n_);
+
     return EmptySet(M.size(-2));
 }
 
 EmptySet EmptySet::linear_map(const Interval &M) const { return linear_map(M.inf()); }
 
 EmptySet EmptySet::linear_map(double) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return *this;
 }
 

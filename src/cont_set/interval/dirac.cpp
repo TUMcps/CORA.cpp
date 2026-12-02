@@ -42,16 +42,27 @@ Tensor aux_where(const Tensor &mask, double value) {
     return Tensor::where(mask, mask.full_like(mask.shape(), value), mask.zeros_like());
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::dirac are wrong.
+void aux_check_inputs(int64_t n) {
+    if (!(n >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "dirac: the order of the derivative must be nonnegative, got " +
+                      std::to_string(n));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::dirac(int64_t n) const {
-    detail::Entry entry;
-    CORA_CHECK(n >= 0, Error::wrong_value, [&] {
-        return "dirac: the order of the derivative must be nonnegative, got " + std::to_string(n);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(n);
+
     const double kInf = std::numeric_limits<double>::infinity();
     const Tensor s = inf_.sign() + sup_.sign();
     const Tensor zero = s.zeros_like();

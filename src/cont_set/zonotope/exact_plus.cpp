@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -32,22 +32,42 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::exact_plus are wrong.
+void aux_check_inputs(const Zonotope &self, const Zonotope &Z2, int64_t elem_rank,
+                      const std::optional<int64_t> &k) {
+    if (!(Z2.dim() == self.dim() && elem_rank == 1 && Z2.elem_rank() == 1))
+        CORA_FAIL(Error::dimension_mismatch, "exact_plus: the zonotopes differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(Z2.dim()));
+    if (!(!k || *k >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "exact_plus: k must be nonnegative, got " + std::to_string(*k));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::exact_plus(const Zonotope &Z2, std::optional<int64_t> k) const {
-    detail::Entry entry;
-    CORA_CHECK(Z2.dim() == dim() && elem_rank_ == 1 && Z2.elem_rank() == 1,
-               Error::dimension_mismatch, [&] {
-                   return "exact_plus: the zonotopes differ in dimension, " +
-                          std::to_string(dim()) + " and " + std::to_string(Z2.dim());
-               });
-    CORA_CHECK(!k || *k >= 0, Error::wrong_value,
-               [&] { return "exact_plus: k must be nonnegative, got " + std::to_string(*k); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, Z2, elem_rank_, k);
+
+    // 1. generators of the second set
     const Tensor &G2 = Z2.generators();
+    // 2. numbers of generators
     const int64_t m = G_.size(-2), m2 = G2.size(-2);
+    // 3. how many generators are added in pairs
     const int64_t shared = std::min({m, m2, k.value_or(std::min(m, m2))});
+    // 4. the added pairs
     const Tensor paired = G_.slice(-2, 0, shared) + G2.slice(-2, 0, shared);
+    // 5. zonotope: the pairs, then the rest of both
     return {c_ + Z2.center(),
             Tensor::concat({paired, G_.slice(-2, shared, m), G2.slice(-2, shared, m2)}, -2)};
 }

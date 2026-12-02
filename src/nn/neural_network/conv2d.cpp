@@ -161,6 +161,207 @@ void aux_fold(NeuralNetwork::LinearPlan &p, const std::vector<std::vector<int64_
             p.col2im[i * std::size_t(p.fold) + t] = entries[i][t];
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Layer::conv2d are wrong.
+void aux_check_inputs(const std::vector<int64_t> &k, const std::vector<int64_t> &input,
+                      const NeuralNetwork::Conv2d &spec) {
+    if (!(k.size() == 4 && input.size() == 3 && spec.groups >= 1 &&
+          input[0] == k[1] * spec.groups && k[0] % spec.groups == 0))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "Layer::conv2d: the kernel (out, in / groups, kh, kw) " + shape_text(k) +
+                      " does not fit the input (channels, height, width) " + shape_text(input) +
+                      " with " + std::to_string(spec.groups) + " groups");
+}
+
+/// Raises if the inputs of Layer::conv2d are wrong.
+void aux_check_late(int64_t Ho, int64_t Wo) {
+    if (!(Ho >= 1 && Wo >= 1))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("Layer::conv2d: the output has no pixel"));
+}
+
+/// Raises if the inputs of Layer::conv2d are wrong.
+void aux_check_late(bool check_bias, const Tensor &bias,
+                    const std::shared_ptr<NeuralNetwork::LinearPlan> &plan) {
+    if (!(!check_bias || bias.shape() == std::vector<int64_t>({plan->out})))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "Layer::conv2d: the bias must be a vector (" + std::to_string(plan->out) +
+                      "), one entry per output, got " + shape_text(bias.shape()));
+}
+
+/// Raises if the inputs of Layer::conv_transpose2d are wrong.
+void aux_check_inputs(const Tensor &bias, const std::shared_ptr<NeuralNetwork::LinearPlan> &plan) {
+    if (!(bias.shape() == std::vector<int64_t>({plan->out})))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "Layer::conv_transpose2d: the bias must be a vector (" +
+                      std::to_string(plan->out) + "), one entry per output");
+}
+
+/// Raises if the inputs of Layer::conv_reads are wrong.
+void aux_check_inputs(const NeuralNetwork::Layer &self) {
+    if (!(self.conv_pixels(true) > 0))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("Layer::conv_reads: the layer is no convolution"));
+}
+
+/// Raises if the inputs of Layer::conv_windows are wrong.
+void aux_check_inputs(const NeuralNetwork::Layer &conv, int64_t m_out, int64_t m_in,
+                      const std::vector<int64_t> &out_pixels,
+                      const std::vector<int64_t> &in_pixels) {
+    // a convolution, and as many windows of output pixels as of input pixels
+    if (!(conv.conv_pixels(true) > 0 && m_out > 0 && m_in > 0 &&
+          int64_t(out_pixels.size()) % m_out == 0 &&
+          int64_t(in_pixels.size()) / m_in == int64_t(out_pixels.size()) / m_out &&
+          int64_t(in_pixels.size()) % m_in == 0))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("Layer::conv_windows: a convolution and as many windows of "
+                              "output pixels as of input pixels are needed"));
+}
+
+/// Raises if the inputs of Layer::aux_windows are wrong.
+void aux_check_inputs(const std::vector<int64_t> &shape, int64_t B, int64_t from) {
+    if (!((shape.size() == 2 || shape.size() == 3) && shape[0] == B && shape.back() == from))
+        CORA_FAIL(Error::dimension_mismatch, "Layer: the rows of " + std::to_string(B) +
+                                                 " windows need the shape (" + std::to_string(B) +
+                                                 ", ..., " + std::to_string(from) + "), got " +
+                                                 shape_text(shape));
+}
+
+/// Raises if an index is out of range, or the bias or the scale has not one entry per output.
+void aux_check_gather(const std::vector<int64_t> &index, int64_t inputs, const Tensor &bias,
+                      const Tensor &scale) {
+    for (const int64_t j : index)
+        if (!(j < inputs))
+            CORA_FAIL(Error::wrong_input_in_constructor,
+                      "Layer::gather: the index " + std::to_string(j) + " is out of range");
+    const std::vector<int64_t> out({int64_t(index.size())});
+    if (!(bias.shape() == out))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("Layer::gather: the bias needs one entry per output"));
+    if (scale.defined() && !(scale.shape() == out))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("Layer::gather: the scale needs one entry per output"));
+}
+
+/// Raises if the index has no m entries a window, or an entry is out of range.
+void aux_check_windows(const std::vector<int64_t> &index, int64_t m, int64_t inputs) {
+    if (!(m > 0 && inputs > 0 && int64_t(index.size()) % m == 0))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("Layer::gather_windows: the index needs m entries a window"));
+    for (const int64_t e : index)
+        if (!(e < inputs))
+            CORA_FAIL(Error::wrong_input_in_constructor,
+                      std::string("Layer::gather_windows: an index is out of range"));
+}
+
+
+// The steps of the plans -------------------------------------------------------------------------
+
+/// The sizes and counts of the plan of a convolution of the input (channels, height, width) by the
+/// kernel (out channels, in channels per group, height, width).
+void aux_conv_counts(NeuralNetwork::LinearPlan &plan, const std::vector<int64_t> &k,
+                     const std::vector<int64_t> &input, const NeuralNetwork::Conv2d &spec) {
+    const int64_t cin = input[0], H = input[1], Wd = input[2], cout = k[0], kh = k[2], kw = k[3];
+    const auto [sh, sw] = spec.stride;
+    const auto [dh, dw] = spec.dilation;
+    const int64_t Ho = (H + spec.pads[0] + spec.pads[2] - dh * (kh - 1) - 1) / sh + 1;
+    const int64_t Wo = (Wd + spec.pads[1] + spec.pads[3] - dw * (kw - 1) - 1) / sw + 1;
+    plan.conv = true;
+    plan.cin = cin;
+    plan.cout = cout;
+    plan.pixels_in = H * Wd;
+    plan.pixels_out = Ho * Wo;
+    plan.offsets = kh * kw;
+    plan.in = cin * H * Wd;
+    plan.out = cout * Ho * Wo;
+    plan.size = {H, Wd};
+    plan.size_out = {Ho, Wo};
+}
+
+/// The patch and fold lists of the tensors' convolution (derived.cpp), its kernel and spec, and the
+/// largest mass of the kernel per output and per input channel.
+void aux_conv_lists(NeuralNetwork::LinearPlan &plan, const Tensor &kernel,
+                    const NeuralNetwork::Conv2d &spec) {
+    const std::vector<int64_t> k = kernel.shape();
+    plan.spec = {spec.stride, spec.dilation, spec.pads, spec.groups};
+    derived::ConvLists lists =
+        derived::conv_lists(plan.size[0], plan.size[1], k[2], k[3], plan.spec);
+    plan.patch = std::move(lists.patch);
+    plan.col2im = std::move(lists.col2im);
+    plan.fold = lists.fold;
+    plan.kernel = kernel;
+    plan.abs_kernel = kernel.abs();
+    const int64_t per = (plan.cin / spec.groups) * k[2] * k[3];
+    plan.mass_out = plan.abs_kernel.reshape({plan.cout, per}).sum(1).max().item();
+    plan.mass_in =
+        plan.abs_kernel.sum(0).reshape({plan.cin / spec.groups, k[2] * k[3]}).sum(1).max().item();
+}
+
+/// The kernel as (cin offsets, cout), zero between groups, and transposed as (cout offsets, cin),
+/// on the kernel's backend, and their absolute values.
+void aux_kernel_matrices(NeuralNetwork::LinearPlan &plan, const Tensor &kernel, int64_t groups) {
+    const std::vector<double> kv = kernel.data();
+    const int64_t cin = plan.cin, cout = plan.cout, KK = plan.offsets;
+    const int64_t cg = cin / groups, og = cout / groups;
+    std::vector<double> M(std::size_t(cin * KK * cout), 0.0);
+    for (int64_t o = 0; o < cout; ++o)
+        for (int64_t j = 0; j < cg; ++j)
+            for (int64_t kk = 0; kk < KK; ++kk) {
+                const int64_t ci = (o / og) * cg + j;
+                const double v = kv[std::size_t((o * cg + j) * KK + kk)];
+                M[std::size_t((ci * KK + kk) * cout + o)] = v;
+            }
+    plan.K = Tensor::like(kernel, M, {cin * KK, cout});
+    plan.KT = plan.K.matrix_transpose();
+    plan.abs_k = plan.K.abs();
+    plan.abs_kt = plan.KT.abs();
+}
+
+/// The counts of the plan of all windows of a convolution side by side: one window's sizes.
+void aux_window_counts(NeuralNetwork::LinearPlan &plan, const NeuralNetwork::LinearPlan &c,
+                       int64_t B, int64_t m_out, int64_t m_in) {
+    plan.conv = true;
+    plan.windows = B;
+    plan.cin = c.cin;
+    plan.cout = c.cout;
+    plan.offsets = c.offsets;
+    plan.pixels_in = B * m_in;
+    plan.pixels_out = B * m_out;
+    plan.in = c.cin * m_in;
+    plan.out = c.cout * m_out;
+}
+
+/// Each window's patch entries: the slot of the input pixel in its window (none: zero); the
+/// transpose folds the patches back onto each window's input pixels.
+void aux_window_patches(NeuralNetwork::LinearPlan &plan, const NeuralNetwork::LinearPlan &c,
+                        const std::vector<int64_t> &out_pixels, int64_t m_out,
+                        const std::vector<int64_t> &in_pixels, int64_t m_in) {
+    const int64_t B = plan.windows, KK = c.offsets;
+    const int64_t P = plan.pixels_out, HW = plan.pixels_in;
+    plan.patch.assign(std::size_t(P * KK), HW);
+    std::vector<std::vector<int64_t>> entries(static_cast<std::size_t>(HW));
+    for (int64_t w = 0; w < B; ++w) {
+        const auto first = in_pixels.begin() + std::ptrdiff_t(w * m_in);
+        for (int64_t s = 0; s < m_out; ++s) {
+            const int64_t o = out_pixels[std::size_t(w * m_out + s)];
+            for (int64_t kk = 0; o >= 0 && kk < KK; ++kk) {
+                const int64_t i = c.patch[std::size_t(kk * c.pixels_out + o)];
+                if (i >= c.pixels_in) continue;
+                // the window's input pixels are sorted (after them: -1)
+                const auto end = std::find(first, first + std::ptrdiff_t(m_in), int64_t(-1));
+                const auto at = std::lower_bound(first, end, i);
+                if (at == end || *at != i) continue;
+                const int64_t slot = w * m_in + int64_t(at - first), e = kk * P + w * m_out + s;
+                plan.patch[std::size_t(e)] = slot;
+                entries[std::size_t(slot)].push_back(e);
+            }
+        }
+    }
+    aux_fold(plan, entries);
+}
+
 } // namespace
 
 
@@ -171,69 +372,24 @@ void aux_fold(NeuralNetwork::LinearPlan &p, const std::vector<std::vector<int64_
 NeuralNetwork::Layer NeuralNetwork::Layer::conv2d(const Tensor &kernel, const Tensor &bias,
                                                   const std::vector<int64_t> &input,
                                                   const Conv2d &spec, bool check_bias) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
+    // 1. the sizes and counts of the plan
     const std::vector<int64_t> k = kernel.shape();
-    CORA_CHECK(k.size() == 4 && input.size() == 3 && spec.groups >= 1 &&
-                   input[0] == k[1] * spec.groups && k[0] % spec.groups == 0,
-               Error::wrong_input_in_constructor, [&] {
-                   return "Layer::conv2d: the kernel (out, in / groups, kh, kw) " + shape_text(k) +
-                          " does not fit the input (channels, height, width) " + shape_text(input) +
-                          " with " + std::to_string(spec.groups) + " groups";
-               });
-    // the sizes of the input and the output
+    if (checks.on()) aux_check_inputs(k, input, spec);
     auto plan = std::make_shared<LinearPlan>();
-    const int64_t cin = input[0], H = input[1], Wd = input[2], cout = k[0], kh = k[2], kw = k[3];
-    const auto [sh, sw] = spec.stride;
-    const auto [dh, dw] = spec.dilation;
-    const int64_t Ho = (H + spec.pads[0] + spec.pads[2] - dh * (kh - 1) - 1) / sh + 1;
-    const int64_t Wo = (Wd + spec.pads[1] + spec.pads[3] - dw * (kw - 1) - 1) / sw + 1;
-    CORA_CHECK(Ho >= 1 && Wo >= 1, Error::wrong_input_in_constructor,
-               [] { return std::string("Layer::conv2d: the output has no pixel"); });
-    // the plan's counts
-    plan->conv = true;
-    plan->cin = cin;
-    plan->cout = cout;
-    plan->pixels_in = H * Wd;
-    plan->pixels_out = Ho * Wo;
-    plan->offsets = kh * kw;
-    plan->in = cin * H * Wd;
-    plan->out = cout * Ho * Wo;
-    const int64_t KK = plan->offsets;
-    // the patch and fold lists of the tensors' convolution (derived.cpp), its kernel and spec
-    plan->spec = {spec.stride, spec.dilation, spec.pads, spec.groups};
-    derived::ConvLists lists = derived::conv_lists(H, Wd, kh, kw, plan->spec);
-    plan->patch = std::move(lists.patch);
-    plan->col2im = std::move(lists.col2im);
-    plan->fold = lists.fold;
-    plan->kernel = kernel;
-    plan->abs_kernel = kernel.abs();
-    plan->size = {H, Wd};
-    plan->size_out = {Ho, Wo};
-    const int64_t per = (cin / spec.groups) * kh * kw;
-    plan->mass_out = plan->abs_kernel.reshape({cout, per}).sum(1).max().item();
-    plan->mass_in =
-        plan->abs_kernel.sum(0).reshape({cin / spec.groups, kh * kw}).sum(1).max().item();
-    // the kernel as (cin offsets, cout), zero between groups, and transposed as (cout offsets, cin)
-    const std::vector<double> kv = kernel.data();
-    const int64_t cg = cin / spec.groups, og = cout / spec.groups;
-    std::vector<double> M(std::size_t(cin * KK * cout), 0.0);
-    for (int64_t o = 0; o < cout; ++o)
-        for (int64_t j = 0; j < cg; ++j)
-            for (int64_t kk = 0; kk < KK; ++kk) {
-                const int64_t ci = (o / og) * cg + j;
-                const double v = kv[std::size_t((o * cg + j) * KK + kk)];
-                M[std::size_t((ci * KK + kk) * cout + o)] = v;
-            }
-    // the matrices on the kernel's backend, and their absolute values
-    plan->K = Tensor::like(kernel, M, {cin * KK, cout});
-    plan->KT = plan->K.matrix_transpose();
-    plan->abs_k = plan->K.abs();
-    plan->abs_kt = plan->KT.abs();
-    CORA_CHECK(!check_bias || bias.shape() == std::vector<int64_t>({plan->out}),
-               Error::wrong_input_in_constructor, [&] {
-                   return "Layer::conv2d: the bias must be a vector (" + std::to_string(plan->out) +
-                          "), one entry per output, got " + shape_text(bias.shape());
-               });
+    aux_conv_counts(*plan, k, input, spec);
+    if (checks.on()) aux_check_late(plan->size_out[0], plan->size_out[1]);
+
+    // 2. the patch and fold lists of the convolution, its kernel and masses
+    aux_conv_lists(*plan, kernel, spec);
+
+    // 3. the kernel as matrices, zero between groups, and their absolute values
+    aux_kernel_matrices(*plan, kernel, spec.groups);
+    if (checks.on()) aux_check_late(check_bias, bias, plan);
+
+    // 4. the layer of the plan
     Layer layer{Tensor(), bias};
     layer.plan = plan;
     return layer;
@@ -241,7 +397,10 @@ NeuralNetwork::Layer NeuralNetwork::Layer::conv2d(const Tensor &kernel, const Te
 
 NeuralNetwork::Layer NeuralNetwork::Layer::gather(const std::vector<int64_t> &index, int64_t inputs,
                                                   const Tensor &bias, const Tensor &scale) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_gather(index, inputs, bias, scale);
+
     auto plan = std::make_shared<LinearPlan>();
     plan->in = inputs;
     plan->out = int64_t(index.size());
@@ -249,9 +408,6 @@ NeuralNetwork::Layer NeuralNetwork::Layer::gather(const std::vector<int64_t> &in
     std::vector<std::vector<int64_t>> outputs(static_cast<std::size_t>(inputs));
     for (std::size_t i = 0; i < index.size(); ++i) {
         const int64_t j = index[i];
-        CORA_CHECK(j < inputs, Error::wrong_input_in_constructor, [&] {
-            return "Layer::gather: the index " + std::to_string(j) + " is out of range";
-        });
         plan->index.push_back(j < 0 ? inputs : j);
         if (j >= 0) outputs[std::size_t(j)].push_back(int64_t(i));
     }
@@ -262,16 +418,12 @@ NeuralNetwork::Layer NeuralNetwork::Layer::gather(const std::vector<int64_t> &in
     for (std::size_t j = 0; j < outputs.size(); ++j)
         for (std::size_t t = 0; t < outputs[j].size(); ++t)
             plan->inverse[j * std::size_t(plan->fan) + t] = outputs[j][t];
-    CORA_CHECK(bias.shape() == std::vector<int64_t>({plan->out}), Error::wrong_input_in_constructor,
-               [] { return std::string("Layer::gather: the bias needs one entry per output"); });
     // the factors as a row, broadcast over the rows of a product
     if (scale.defined()) {
-        CORA_CHECK(
-            scale.shape() == std::vector<int64_t>({plan->out}), Error::wrong_input_in_constructor,
-            [] { return std::string("Layer::gather: the scale needs one entry per output"); });
         plan->scale = scale.reshape({1, plan->out});
         plan->abs_scale = plan->scale.abs();
     }
+
     Layer layer{Tensor(), bias};
     layer.plan = plan;
     return layer;
@@ -281,17 +433,17 @@ NeuralNetwork::Layer NeuralNetwork::Layer::conv_transpose2d(const Tensor &kernel
                                                             const Tensor &bias,
                                                             const std::vector<int64_t> &output,
                                                             const Conv2d &spec) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // the convolution from the output (out channels, H, W) back to the input is its transpose
     const Layer conv = conv2d(kernel, kernel.zeros_like({1}), output, spec, false);
     auto plan = std::make_shared<LinearPlan>(*conv.plan);
     plan->transposed = true;
     std::swap(plan->in, plan->out);
-    CORA_CHECK(bias.shape() == std::vector<int64_t>({plan->out}), Error::wrong_input_in_constructor,
-               [&] {
-                   return "Layer::conv_transpose2d: the bias must be a vector (" +
-                          std::to_string(plan->out) + "), one entry per output";
-               });
+
+    if (checks.on()) aux_check_inputs(bias, plan);
+
     Layer layer{Tensor(), bias};
     layer.plan = plan;
     return layer;
@@ -301,22 +453,27 @@ NeuralNetwork::Layer NeuralNetwork::Layer::conv_transpose2d(const Tensor &kernel
 // The windows -------------------------------------------------------------------------------------
 
 int64_t NeuralNetwork::Layer::conv_channels(bool out) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const bool is = plan && plan->conv && !plan->transposed && plan->windows == 0;
     return !is ? 0 : out ? plan->cout : plan->cin;
 }
 
 int64_t NeuralNetwork::Layer::conv_pixels(bool out) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const bool is = plan && plan->conv && !plan->transposed && plan->windows == 0;
     return !is ? 0 : out ? plan->pixels_out : plan->pixels_in;
 }
 
 std::vector<int64_t>
 NeuralNetwork::Layer::conv_reads(const std::vector<int64_t> &out_pixels) const {
-    detail::Entry entry;
-    CORA_CHECK(conv_pixels(true) > 0, Error::wrong_value,
-               [] { return std::string("Layer::conv_reads: the layer is no convolution"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this);
+
     // the patch entries of the pixels, without the padding's
     std::vector<int64_t> reads;
     const int64_t P = plan->pixels_out;
@@ -335,57 +492,23 @@ NeuralNetwork::Layer NeuralNetwork::Layer::conv_windows(const Layer &conv,
                                                         int64_t m_out,
                                                         const std::vector<int64_t> &in_pixels,
                                                         int64_t m_in) {
-    detail::Entry entry;
-    // a convolution, and as many windows of output pixels as of input pixels
-    CORA_CHECK(conv.conv_pixels(true) > 0 && m_out > 0 && m_in > 0 &&
-                   int64_t(out_pixels.size()) % m_out == 0 &&
-                   int64_t(in_pixels.size()) / m_in == int64_t(out_pixels.size()) / m_out &&
-                   int64_t(in_pixels.size()) % m_in == 0,
-               Error::wrong_input_in_constructor, [] {
-                   return std::string("Layer::conv_windows: a convolution and as many windows of "
-                                      "output pixels as of input pixels are needed");
-               });
-    // the plan of all windows side by side: one window's sizes, the lists of all
-    const LinearPlan &c = *conv.plan;
-    const int64_t B = int64_t(out_pixels.size()) / m_out, KK = c.offsets;
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(conv, m_out, m_in, out_pixels, in_pixels);
+
+    // 1. the plan of all windows side by side: one window's sizes, the lists of all
+    const NeuralNetwork::LinearPlan &c = *conv.plan;
     auto plan = std::make_shared<LinearPlan>();
-    plan->conv = true;
-    plan->windows = B;
-    plan->cin = c.cin;
-    plan->cout = c.cout;
-    plan->offsets = KK;
-    plan->pixels_in = B * m_in;
-    plan->pixels_out = B * m_out;
-    plan->in = c.cin * m_in;
-    plan->out = c.cout * m_out;
-    // each window's patch entries: the slot of the input pixel in its window (none: zero)
-    const int64_t P = plan->pixels_out, HW = plan->pixels_in;
-    plan->patch.assign(std::size_t(P * KK), HW);
-    std::vector<std::vector<int64_t>> entries(static_cast<std::size_t>(HW));
-    for (int64_t w = 0; w < B; ++w) {
-        const auto first = in_pixels.begin() + std::ptrdiff_t(w * m_in);
-        for (int64_t s = 0; s < m_out; ++s) {
-            const int64_t o = out_pixels[std::size_t(w * m_out + s)];
-            for (int64_t kk = 0; o >= 0 && kk < KK; ++kk) {
-                const int64_t i = c.patch[std::size_t(kk * c.pixels_out + o)];
-                if (i >= c.pixels_in) continue;
-                // the window's input pixels are sorted (after them: -1)
-                const auto end = std::find(first, first + std::ptrdiff_t(m_in), int64_t(-1));
-                const auto at = std::lower_bound(first, end, i);
-                if (at == end || *at != i) continue;
-                const int64_t slot = w * m_in + int64_t(at - first), e = kk * P + w * m_out + s;
-                plan->patch[std::size_t(e)] = slot;
-                entries[std::size_t(slot)].push_back(e);
-            }
-        }
-    }
-    // the transpose folds the patches back onto each window's input pixels
-    aux_fold(*plan, entries);
-    // the convolution's own kernel matrices
+    aux_window_counts(*plan, c, int64_t(out_pixels.size()) / m_out, m_out, m_in);
+    aux_window_patches(*plan, c, out_pixels, m_out, in_pixels, m_in);
+
+    // 2. the convolution's own kernel matrices
     plan->K = c.K;
     plan->KT = c.KT;
     plan->abs_k = c.abs_k;
     plan->abs_kt = c.abs_kt;
+
+    // 3. the layer of the plan
     Layer layer{Tensor(), c.K.zeros_like({plan->out})};
     layer.plan = plan;
     return layer;
@@ -394,18 +517,16 @@ NeuralNetwork::Layer NeuralNetwork::Layer::conv_windows(const Layer &conv,
 NeuralNetwork::Layer NeuralNetwork::Layer::gather_windows(const std::vector<int64_t> &index,
                                                           int64_t m, int64_t inputs,
                                                           const Tensor &like) {
-    detail::Entry entry;
-    CORA_CHECK(
-        m > 0 && inputs > 0 && int64_t(index.size()) % m == 0, Error::wrong_input_in_constructor,
-        [] { return std::string("Layer::gather_windows: the index needs m entries a window"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_windows(index, m, inputs);
+
     // the windows side by side: one gather of all their inputs
     const int64_t B = int64_t(index.size()) / m;
     std::vector<int64_t> all(index.size(), -1);
-    for (std::size_t e = 0; e < index.size(); ++e) {
-        CORA_CHECK(index[e] < inputs, Error::wrong_input_in_constructor,
-                   [] { return std::string("Layer::gather_windows: an index is out of range"); });
+    for (std::size_t e = 0; e < index.size(); ++e)
         if (index[e] >= 0) all[e] = (int64_t(e) / m) * inputs + index[e];
-    }
+
     const Layer whole = gather(all, B * inputs, like.zeros_like({B * m}));
     auto plan = std::make_shared<LinearPlan>(*whole.plan);
     plan->windows = B;
@@ -423,7 +544,9 @@ int64_t NeuralNetwork::Layer::inputs() const { return plan ? plan->in : W.shape(
 int64_t NeuralNetwork::Layer::outputs() const { return plan ? plan->out : W.shape()[0]; }
 
 int64_t NeuralNetwork::Layer::work() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // the patches of either direction, or the fan of a gather's transpose
     if (!plan) return std::max(inputs(), outputs());
     if (!plan->conv) return std::max(plan->out, plan->in * plan->fan);
@@ -433,7 +556,9 @@ int64_t NeuralNetwork::Layer::work() const {
 }
 
 NeuralNetwork::Layer NeuralNetwork::Layer::native_convolution(bool on) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // a convolution (or its transpose) of whole layers: the same plan with the switch
     Layer layer = *this;
     if (plan && plan->conv && plan->windows == 0 && plan->kernel.defined()) {
@@ -448,7 +573,9 @@ NeuralNetwork::Layer NeuralNetwork::Layer::native_convolution(bool on) const {
 }
 
 Tensor NeuralNetwork::Layer::aux_product(const Tensor &x, bool absolute, bool transposed_) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // a ConvTranspose is the transposed product of its convolution
     const bool transposed = plan && plan->transposed ? !transposed_ : transposed_;
     const int64_t from = transposed_ ? outputs() : inputs(),
@@ -488,17 +615,16 @@ Tensor NeuralNetwork::Layer::aux_product(const Tensor &x, bool absolute, bool tr
 // The products of the windows ---------------------------------------------------------------------
 
 Tensor NeuralNetwork::Layer::aux_windows(const Tensor &x, bool absolute, bool transposed) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // rows (B, R, from) (or (B, from)) of B windows: each row's windows side by side (R, B from)
     const LinearPlan &p = *plan;
     const int64_t B = p.windows, from = transposed ? p.out : p.in, to = transposed ? p.in : p.out;
     const std::vector<int64_t> shape = x.shape();
-    CORA_CHECK((shape.size() == 2 || shape.size() == 3) && shape[0] == B && shape.back() == from,
-               Error::dimension_mismatch, [&] {
-                   return "Layer: the rows of " + std::to_string(B) + " windows need the shape (" +
-                          std::to_string(B) + ", ..., " + std::to_string(from) + "), got " +
-                          shape_text(shape);
-               });
+
+    if (checks.on()) aux_check_inputs(shape, B, from);
+
     const int64_t R = shape.size() == 3 ? shape[1] : 1;
     Tensor Y;
     if (p.conv) {
@@ -523,7 +649,9 @@ Tensor NeuralNetwork::Layer::aux_windows(const Tensor &x, bool absolute, bool tr
 }
 
 NeuralNetwork::Layer NeuralNetwork::Layer::to(DType dtype, const std::string &device) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const auto move = [&](const Tensor &t) {
         if (!t.defined()) return t;
         return (device.empty() ? t : t.to(device)).to(dtype);
@@ -551,7 +679,9 @@ NeuralNetwork::Layer NeuralNetwork::Layer::to(DType dtype, const std::string &de
 }
 
 CORA_FROM_NUMBERS Tensor NeuralNetwork::Layer::dense() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     if (!plan) return W;
     // the image of the unit vectors, column by column (a residual's map has no bias)
     const Tensor eye = b.defined() ? b.eye_like(inputs()) : Tensor::eye(inputs());
@@ -559,7 +689,9 @@ CORA_FROM_NUMBERS Tensor NeuralNetwork::Layer::dense() const {
 }
 
 bool NeuralNetwork::Layer::nonnegative() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // the weights themselves: a convolution's kernel, a gather's factors (undefined: all 1)
     const auto least = [](const Tensor &t) {
         return t.numel() == 0 ? 0.0 : t.reshape({t.numel()}).min(0).item();

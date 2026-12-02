@@ -44,23 +44,40 @@ Tensor aux_sqrtm(const Tensor &Q) {
     return vectors.multiply(roots.matrix_transpose()).matmul(vectors.matrix_transpose());
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::zonotope are wrong.
+void aux_check_inputs(const std::string &method) {
+    if (!(method == "outer" || method == "inner" || method == "exact"))
+        CORA_FAIL(Error::wrong_value,
+                  "zonotope: the method must be exact, outer or inner, got '" + method + "'");
+}
+
+/// Raises if the inputs of Polytope::zonotope are wrong.
+void aux_check_late(const Polytope &self, const std::string &method) {
+    if (!(!priv_polytope_is_empty(self)))
+        CORA_FAIL(Error::special_error, std::string("The empty set is no zonotope."));
+    if (!(method == "outer"))
+        CORA_FAIL(Error::not_supported, "zonotope: the method '" + method + "' is not supported");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Polytope::zonotope(const std::string &method) const {
-    detail::Entry entry;
-    CORA_CHECK(
-        method == "outer" || method == "inner" || method == "exact", Error::wrong_value,
-        [&] { return "zonotope: the method must be exact, outer or inner, got '" + method + "'"; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method);
+
     const Tensor &like = is_h_rep() ? A_ : V_;
     // the source must be a single, bounded set that is not empty
     priv_require_enclosable(*this, "zonotope", "a zonotope");
-    CORA_CHECK(!priv_polytope_is_empty(*this), Error::special_error,
-               [] { return std::string("The empty set is no zonotope."); });
-    CORA_CHECK(method == "outer", Error::not_supported,
-               [&] { return "zonotope: the method '" + method + "' is not supported"; });
+
+    if (checks.on()) aux_check_late(*this, method);
+
     const Tensor V =
         priv_points_tensor(like, dim(), priv_polytope_vertices(*this)).matrix_transpose();
     // the axes of the covariance ellipsoid, and the box of the vertices in them

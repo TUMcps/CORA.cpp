@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -68,6 +68,44 @@ Tensor aux_from_center(const Zonotope &Z, const Tensor &dir) {
     return Z.boundary_point(dir, Z.center());
 }
 
+/// Whether the start s is the center of the zonotope.
+bool aux_is_center(const HostZonotope &Z, const std::vector<double> &s) {
+    bool at_center = true;
+    for (int64_t i = 0; i < Z.n; ++i) at_center = at_center && within_tol(Z.c[i], s[i]);
+    return at_center;
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::boundary_point are wrong.
+void aux_check_inputs(const Zonotope &self, const Tensor &c, const Tensor &dir,
+                      const Tensor &start) {
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("boundary_point: a linear program per zonotope; it supports a single "
+                              "zonotope, not a batch"));
+    if (!(is_vector(dir, self.dim()) && dir.ndim() == 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "boundary_point: dir must be a vector of the dimension " +
+                      std::to_string(self.dim()) + " of the zonotope, got the shape " +
+                      shape_text(dir.shape()));
+    if (!(is_vector(start, self.dim()) && start.ndim() == 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "boundary_point: start must be a vector of the dimension " +
+                      std::to_string(self.dim()) + " of the zonotope, got the shape " +
+                      shape_text(start.shape()));
+    // a zero direction has no boundary point, a start outside no ray
+    bool zero = true;
+    for (const double x : dir.data()) zero = zero && within_tol(x, 0.0);
+    if (!(!zero))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("boundary_point: dir has to be a nonzero vector"));
+    if (!(self.contains(start, "exact")))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("boundary_point: start has to be a point of the zonotope"));
+}
+
 } // namespace
 
 
@@ -76,43 +114,25 @@ Tensor aux_from_center(const Zonotope &Z, const Tensor &dir) {
 Tensor Zonotope::boundary_point(const Tensor &dir) const { return aux_from_center(*this, dir); }
 
 Tensor Zonotope::boundary_point(const Tensor &dir, const Tensor &start) const {
-    detail::Entry entry;
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported, [] {
-        return std::string("boundary_point: a linear program per zonotope; it supports a single "
-                           "zonotope, not a batch");
-    });
-    CORA_CHECK(is_vector(dir, dim()) && dir.ndim() == 1, Error::dimension_mismatch, [&] {
-        return "boundary_point: dir must be a vector of the dimension " + std::to_string(dim()) +
-               " of the zonotope, got the shape " + shape_text(dir.shape());
-    });
-    CORA_CHECK(is_vector(start, dim()) && start.ndim() == 1, Error::dimension_mismatch, [&] {
-        return "boundary_point: start must be a vector of the dimension " + std::to_string(dim()) +
-               " of the zonotope, got the shape " + shape_text(start.shape());
-    });
-    // a zero direction has no boundary point, a start outside no ray
-    const std::vector<double> d = dir.data(), s = start.data();
-    bool zero = true;
-    for (const double x : d) zero = zero && within_tol(x, 0.0);
-    CORA_CHECK(!zero, Error::wrong_value,
-               [] { return std::string("boundary_point: dir has to be a nonzero vector"); });
-    CORA_CHECK(contains(start, "exact"), Error::wrong_value, [] {
-        return std::string("boundary_point: start has to be a point of the zonotope");
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, c_, dir, start);
 
-    // in one dimension the zonotope is the segment c +- sum |G|
-    const Tensor &c = c_;
+    // 1. direction and start as numbers
+    const std::vector<double> d = dir.data(), s = start.data();
+    // 2. in one dimension the zonotope is the segment c +- sum |G|
     if (dim() == 1) {
         const Tensor r = G_.abs().sum(-2);
-        return d[0] < 0 ? c - r : c + r;
+        return d[0] < 0 ? c_ - r : c_ + r;
     }
+    // 3. the zonotope as numbers
     const HostZonotope Z = priv_host_zonotope(*this);
-    bool at_center = true;
-    for (int64_t i = 0; i < Z.n; ++i) at_center = at_center && within_tol(Z.c[i], s[i]);
-    if (at_center) { // the zonotope norm of dir is the factor 1 / t
+    // 4. from the center the zonotope norm of dir is the factor 1 / t
+    if (aux_is_center(Z, s)) {
         const HostZonotope centered{Z.n, Z.m, std::vector<double>(Z.n, 0.0), Z.G};
-        return c + dir / priv_zonotope_norm(centered, d);
+        return c_ + dir / priv_zonotope_norm(centered, d);
     }
-    // from another start the program gives the step
+    // 5. from another start the program gives the step
     return start + dir * aux_exit_step(Z, d, s);
 }
 

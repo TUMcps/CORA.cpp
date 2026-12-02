@@ -36,14 +36,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Agent::next_exploration are wrong.
+void aux_check_inputs(const torch::Tensor &previous, int64_t m) {
+    if (!(previous.dim() == 2 && previous.size(1) == m))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("Agent::next_exploration: the previous noise is (N, m)"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 torch::Tensor Agent::next_exploration(const torch::Tensor &previous) {
-    detail::Entry entry;
-    CORA_CHECK(previous.dim() == 2 && previous.size(1) == actor_->network().output_dim(),
-               Error::dimension_mismatch,
-               [] { return std::string("Agent::next_exploration: the previous noise is (N, m)"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(previous, actor_->network().output_dim());
+
     const Exploration &e = options_.exploration;
     const torch::Tensor w = priv_randn(previous.sizes(), generator_, tensor_options_);
     if (e.type == Exploration::Type::gaussian) return w * e.scale;

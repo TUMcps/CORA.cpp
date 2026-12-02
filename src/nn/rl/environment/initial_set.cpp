@@ -40,7 +40,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope CtrlEnvironment::initial_set(EnvOptions::Initial initial) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const int64_t n = plant_.dim();
     const torch::Tensor inf = torch::tensor(options_.x0_inf, tensor_options_),
                         sup = torch::tensor(options_.x0_sup, tensor_options_);

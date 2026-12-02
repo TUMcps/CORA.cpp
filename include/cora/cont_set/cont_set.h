@@ -2,7 +2,8 @@
 //
 // Every set class derives from it; code that needs only what it offers (a specification, a
 // plot, a simulation) takes any set. An operation has a public, non-virtual entry point here
-// that checks its input once (detail::Entry, CORA_CHECK) and calls the class's protected
+// that checks its input once (InputChecks, an aux_check_inputs helper) and calls the class's
+// protected
 // `<operation>_impl`, which checks nothing: CORA's supportFunc and supportFunc_. Sets are
 // immutable values: an operation returns a new set. They run on every Tensor backend and
 // batch wherever the backend does; a point is (..., n), N points are (..., N, n) (#163).
@@ -319,14 +320,11 @@ inline std::ostream &operator<<(std::ostream &out, const ContSet &S) { return ou
 
 namespace detail {
 
-/// What an entry refuses: the identifier and the message, or nothing.
-using Refusal = std::optional<std::pair<Error::Id, std::string>>;
-
 /// The refusal of project_high_dim(N, proj) for a set of dimension n; the entries of every set
-/// class that has the operation raise it with CORA_CHECK. `operation` names it in the message
+/// class that has the operation raise it. `operation` names it in the message
 /// (lift has the same checks).
-Refusal project_high_dim_refusal(int64_t n, int64_t N, const std::vector<int64_t> &proj,
-                                 const char *operation = "project_high_dim");
+void check_project_high_dim(int64_t n, int64_t N, const std::vector<int64_t> &proj,
+                            const char *operation = "project_high_dim");
 
 /// The refusal of a conversion that is not ported, as an expression of the target class T, so
 /// that a delegating constructor can raise it: it never returns.
@@ -348,10 +346,8 @@ inline void check_predicate_method(const std::string &method, const char *operat
 // Details -----------------------------------------------------------------------------------------
 
 /// The lift of a set that cannot grow is a permutation: the state of position j of the lifted set
-/// is state source[j]; refusal holds what refuses the call, if anything.
+/// is state source[j]; lift_plan raises what refuses the call, checks on or off.
 struct LiftPlan {
-    /// The reason the lift refuses, if any.
-    Refusal refusal;
     /// The source coordinate of each coordinate of the lifted set.
     std::vector<int64_t> source;
 };

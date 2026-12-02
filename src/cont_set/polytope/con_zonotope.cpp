@@ -64,6 +64,25 @@ ConZonotope aux_around_box(const Tensor &lo, const Tensor &hi, const Tensor &A_a
             ((b_all + sigma) * 0.5 - A_all.matmul(c)).squeeze(-1)};
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::con_zonotope are wrong.
+void aux_check_inputs(const std::string &method) {
+    if (!(method == "exact:vertices" || method == "exact:supportFunc"))
+        CORA_FAIL(Error::wrong_value, "con_zonotope: the method must be 'exact:vertices' or "
+                                      "'exact:supportFunc', got '" +
+                                          method + "'");
+}
+
+/// Raises if the inputs of Polytope::con_zonotope are wrong.
+void aux_check_late(const std::optional<Interval> &box, int64_t n) {
+    if (!(!box || box->dim() == n))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "con_zonotope: the box must have the dimension of the polytope, " +
+                      std::to_string(n));
+}
+
 } // namespace
 
 
@@ -71,18 +90,14 @@ ConZonotope aux_around_box(const Tensor &lo, const Tensor &hi, const Tensor &A_a
 
 ConZonotope Polytope::con_zonotope(const std::string &method,
                                    const std::optional<Interval> &box) const {
-    detail::Entry entry;
-    CORA_CHECK(method == "exact:vertices" || method == "exact:supportFunc", Error::wrong_value,
-               [&] {
-                   return "con_zonotope: the method must be 'exact:vertices' or "
-                          "'exact:supportFunc', got '" +
-                          method + "'";
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method);
+
     const int64_t n = dim();
-    CORA_CHECK(!box || box->dim() == n, Error::dimension_mismatch, [&] {
-        return "con_zonotope: the box must have the dimension of the polytope, " +
-               std::to_string(n);
-    });
+
+    if (checks.on()) aux_check_late(box, n);
+
     if (priv_is_fullspace(*this)) aux_unbounded();
     if (priv_has_no_vertices(*this)) return ConZonotope::empty(n);
     const Tensor &like = is_h_rep() ? A_ : V_;

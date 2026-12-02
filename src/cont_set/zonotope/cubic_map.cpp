@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -161,6 +161,28 @@ Zonotope aux_from_rows(const std::vector<std::vector<Tensor>> &T,
             all.slice(-1, 1, all.shape().back()).matrix_transpose()};
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::cubic_map are wrong.
+void aux_check_inputs(const Zonotope &self, const std::vector<std::vector<Tensor>> &T,
+                      const std::vector<std::vector<int64_t>> &ind) {
+    const std::string problem = priv_cubic_map_problem(T, ind, self.dim());
+    if (!(problem.empty())) CORA_FAIL(Error::wrong_value, "cubic_map: " + problem);
+}
+
+/// Raises if the inputs of Zonotope::cubic_map are wrong.
+void aux_check_inputs(const Zonotope &self, const std::vector<std::vector<Tensor>> &T,
+                      const std::vector<std::vector<int64_t>> &ind, const Zonotope &Z2,
+                      const Zonotope &Z3) {
+    const std::string problem = priv_cubic_map_problem(T, ind, self.dim());
+    if (!(problem.empty())) CORA_FAIL(Error::wrong_value, "cubic_map: " + problem);
+    if (!(Z2.dim() == self.dim() && Z3.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "cubic_map: the zonotopes differ in dimension, " + std::to_string(self.dim()) +
+                      ", " + std::to_string(Z2.dim()) + " and " + std::to_string(Z3.dim()));
+}
+
 } // namespace
 
 
@@ -168,11 +190,13 @@ Zonotope aux_from_rows(const std::vector<std::vector<Tensor>> &T,
 
 Zonotope Zonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
                              const std::vector<std::vector<int64_t>> &ind) const {
-    detail::Entry entry;
-    const std::string problem = priv_cubic_map_problem(T, ind, dim());
-    CORA_CHECK(problem.empty(), Error::wrong_value, [&] { return "cubic_map: " + problem; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, T, ind);
+
+    // 1. center and generators as one matrix
     const Tensor full = aux_full(*this);
-    // output i of the map for the matrices of row i
+    // 2. output i of the map for the matrices of row i
     return aux_from_rows(T, ind, [&](const std::vector<Tensor> &Ti, const std::vector<int64_t> &k) {
         return aux_single_row(full, Ti, k);
     });
@@ -181,14 +205,13 @@ Zonotope Zonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
 Zonotope Zonotope::cubic_map(const Zonotope &Z2, const Zonotope &Z3,
                              const std::vector<std::vector<Tensor>> &T,
                              const std::vector<std::vector<int64_t>> &ind) const {
-    detail::Entry entry;
-    const std::string problem = priv_cubic_map_problem(T, ind, dim());
-    CORA_CHECK(problem.empty(), Error::wrong_value, [&] { return "cubic_map: " + problem; });
-    CORA_CHECK(Z2.dim() == dim() && Z3.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "cubic_map: the zonotopes differ in dimension, " + std::to_string(dim()) + ", " +
-               std::to_string(Z2.dim()) + " and " + std::to_string(Z3.dim());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, T, ind, Z2, Z3);
+
+    // 1. center and generators of each zonotope as one matrix
     const std::array<Tensor, 3> fulls{aux_full(*this), aux_full(Z2), aux_full(Z3)};
+    // 2. output i of the map for the matrices of row i
     return aux_from_rows(T, ind, [&](const std::vector<Tensor> &Ti, const std::vector<int64_t> &k) {
         return aux_mixed_row(fulls, Ti, k);
     });

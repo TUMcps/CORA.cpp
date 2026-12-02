@@ -50,14 +50,26 @@ bool aux_same(const std::optional<Tensor> &a, const std::optional<Tensor> &b, do
     return a.has_value() == b.has_value() && (!a || aux_same(*a, *b, tol));
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::isequal are wrong.
+void aux_check_inputs(const LinearSys &self, const Tol &tol_arg) {
+    check_tol(tol_arg, self.A().dtype(), "isequal");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool LinearSys::isequal(const LinearSys &other, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, A().dtype(), "isequal");
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg);
+
+    const double tol = resolve_tol(tol_arg, A().dtype());
+
     // an absent output matrix is the identity
     const auto output = [](const LinearSys &s) {
         return s.C_ ? s.C_ : std::optional(s.A().eye_like());

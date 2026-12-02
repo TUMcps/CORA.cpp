@@ -91,11 +91,10 @@ bool aux_equal(const ConZonotope &cz, const ConZonotope &S, double tol) {
 
 // The answer --------------------------------------------------------------------------------------
 
-/// Why two sets are refused: a batch (a linear program per set).
-detail::Refusal aux_refusal(const ConZonotope &cz, const ConZonotope &S) {
-    if (cz.c().ndim() == 1 && S.c().ndim() == 1) return std::nullopt;
-    return std::pair{Error::not_supported,
-                     std::string("isequal: it supports single sets, not a batch")};
+/// Raises if two sets are refused: a batch (a linear program per set).
+void aux_check_inputs(const ConZonotope &cz, const ConZonotope &S) {
+    if (cz.c().ndim() == 1 && S.c().ndim() == 1) return;
+    CORA_FAIL(Error::not_supported, std::string("isequal: it supports single sets, not a batch"));
 }
 
 /// The answer for two checked sets: a different dimension is false, empty sets are equal only to
@@ -108,31 +107,55 @@ bool aux_isequal(const ConZonotope &cz, const ConZonotope &S, double tol) {
     return aux_equal(cz, S, tol);
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::isequal are wrong.
+void aux_check_inputs(const ConZonotope &self, const Tol &tol, const Tensor &c,
+                      const ConZonotope &S) {
+    check_tol(tol, c.dtype(), "isequal");
+    aux_check_inputs(self, S);
+}
+
+/// Raises if the inputs of ConZonotope::isequal are wrong.
+void aux_check_inputs(const Tol &tol, const Tensor &c, const Zonotope &Z) {
+    check_tol(tol, c.dtype(), "isequal");
+    if (!(c.ndim() == 1 && Z.center().ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("isequal: it supports single sets, not a batch"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool ConZonotope::isequal(const ConZonotope &S, Tol tol) const {
-    detail::Entry entry;
-    const double tol_value = resolve_tol(entry, tol, c_.dtype(), "isequal");
-    const detail::Refusal refusal = aux_refusal(*this, S);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol, c_, S);
+
+    const double tol_value = resolve_tol(tol, c_.dtype());
+
     return aux_isequal(*this, S, tol_value);
 }
 
 bool ConZonotope::isequal(const Zonotope &Z, Tol tol) const {
-    detail::Entry entry;
-    const double tol_value = resolve_tol(entry, tol, c_.dtype(), "isequal");
-    CORA_CHECK(c_.ndim() == 1 && Z.center().ndim() == 1, Error::not_supported,
-               [] { return std::string("isequal: it supports single sets, not a batch"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol, c_, Z);
+
+    const double tol_value = resolve_tol(tol, c_.dtype());
+
     // a zonotope equals a set that has no constraints and is that zonotope
     return Z.dim() == dim() && !priv_is_empty(priv_host_con_zonotope(*this)) && A().numel() == 0 &&
            Zonotope(c_, G_).isequal(Z, tol_value);
 }
 
 bool ConZonotope::isequal(const Interval &I, Tol tol) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // an empty box is equal to an empty set only
     if (I.is_empty()) return priv_is_empty(priv_host_con_zonotope(*this));
     return isequal(I.zonotope(), tol);

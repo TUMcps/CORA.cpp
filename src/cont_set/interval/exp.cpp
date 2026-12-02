@@ -29,7 +29,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::exp() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return with(inf_.exp(), sup_.exp());
 }
 

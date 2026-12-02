@@ -30,8 +30,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::asin() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     priv_check_domain("asin", *this, -1, 1);
+
     return with(inf_.asin(), sup_.asin());
 }
 

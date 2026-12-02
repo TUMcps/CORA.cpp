@@ -39,22 +39,39 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::representsa are wrong.
+void aux_check_inputs(const std::string &type, const Tol &tol_arg, const Tensor &c) {
+    if (!(priv_is_set_type(type)))
+        CORA_FAIL(Error::wrong_value,
+                  "representsa: '" + type + "' is not a type of set that CORA knows");
+    check_tol(tol_arg, c.dtype(), "representsa");
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("representsa: it supports a single set, not a batch"));
+    if (!(type != "conHyperplane" && type != "capsule" && type != "ellipsoid" &&
+          type != "levelSet" && type != "parallelotope" && type != "polygon"))
+        CORA_FAIL(Error::not_supported,
+                  "representsa: the comparison of a constrained zonotope with '" + type +
+                      "' is not supported");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool ConZonotope::representsa(const std::string &type, Tol tol_arg) const {
-    detail::Entry entry;
-    CORA_CHECK(priv_is_set_type(type), Error::wrong_value,
-               [&] { return "representsa: '" + type + "' is not a type of set that CORA knows"; });
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "representsa");
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported,
-               [] { return std::string("representsa: it supports a single set, not a batch"); });
-    CORA_CHECK(type != "conHyperplane" && type != "capsule" && type != "ellipsoid" &&
-                   type != "levelSet" && type != "parallelotope" && type != "polygon",
-               Error::not_supported, [&] {
-                   return "representsa: the comparison of a constrained zonotope with '" + type +
-                          "' is not supported";
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(type, tol_arg, c_);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
+
     if (type == "halfspace" || type == "probZonotope" || type == "fullspace") return false;
     if (type == "emptySet") return priv_is_empty(priv_host_con_zonotope(*this));
     if (type == "origin" || type == "point") return interval().representsa(type, tol);

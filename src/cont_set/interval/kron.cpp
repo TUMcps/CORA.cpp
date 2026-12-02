@@ -31,11 +31,34 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::kron are wrong.
+void aux_check_inputs(const Tensor &B) {
+    if (!(B.ndim() >= 2))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("kron: the numeric factor must be a matrix"));
+}
+
+/// Raises if the inputs of Interval::kron are wrong.
+void aux_check_kron_matrix(const Tensor &A) {
+    if (!(A.ndim() >= 2))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("kron: the numeric factor must be a matrix"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::kron(const Interval &I2) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const Tensor a = inf_matrix(), b = sup_matrix(), a2 = I2.inf_matrix(), b2 = I2.sup_matrix();
     const Tensor c1 = a.kron(a2), c2 = a.kron(b2), c3 = b.kron(a2), c4 = b.kron(b2);
     const Interval K = Interval::matrix(c1.minimum(c2).minimum(c3.minimum(c4)),
@@ -45,17 +68,19 @@ Interval Interval::kron(const Interval &I2) const {
 }
 
 Interval Interval::kron(const Tensor &B) const {
-    detail::Entry entry;
-    CORA_CHECK(B.ndim() >= 2, Error::dimension_mismatch,
-               [] { return std::string("kron: the numeric factor must be a matrix"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(B);
+
     const Tensor c1 = inf_matrix().kron(B), c2 = sup_matrix().kron(B);
     return Interval::matrix(c1.minimum(c2), c1.maximum(c2));
 }
 
 Interval Interval::kron(const Tensor &A, const Interval &I) {
-    detail::Entry entry;
-    CORA_CHECK(A.ndim() >= 2, Error::dimension_mismatch,
-               [] { return std::string("kron: the numeric factor must be a matrix"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_kron_matrix(A);
+
     const Tensor c1 = A.kron(I.inf_matrix()), c2 = A.kron(I.sup_matrix());
     return Interval::matrix(c1.minimum(c2), c1.maximum(c2));
 }

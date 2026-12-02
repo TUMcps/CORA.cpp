@@ -35,16 +35,30 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::sum are wrong.
+void aux_check_inputs(const PolyZonotope &self, const std::vector<PolyZonotope> &list) {
+    for (const PolyZonotope &S : list)
+        if (!(S.dim() == self.dim()))
+            CORA_FAIL(Error::dimension_mismatch, "sum: the sets differ in dimension, " +
+                                                     std::to_string(self.dim()) + " and " +
+                                                     std::to_string(S.dim()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::sum(const std::vector<PolyZonotope> &list) const {
-    detail::Entry entry;
-    for (const PolyZonotope &S : list)
-        CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-            return "sum: the sets differ in dimension, " + std::to_string(dim()) + " and " +
-                   std::to_string(S.dim());
-        });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, list);
+
     // the identifiers of all summands, sorted
     std::vector<int64_t> id = id_;
     for (const PolyZonotope &S : list) id = priv_merge_ids(id, S.id_).id;

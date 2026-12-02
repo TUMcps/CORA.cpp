@@ -35,13 +35,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Ellipsoid::isequal are wrong.
+void aux_check_inputs(const Tol &tol_arg, double tol_, const Ellipsoid &S, const Tensor &Q) {
+    check_tol(tol_arg ? tol_arg : Tol(std::min(tol_, S.tol())), Q.dtype(), "isequal");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool Ellipsoid::isequal(const Ellipsoid &S, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol =
-        resolve_tol(entry, tol_arg ? tol_arg : Tol(std::min(tol_, S.tol_)), Q_.dtype(), "isequal");
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, tol_, S, Q_);
+
+    const double tol = resolve_tol(tol_arg ? tol_arg : Tol(std::min(tol_, S.tol())), Q_.dtype());
+
     if (dim() != S.dim()) return false;
     // empty and nonempty differ; two empty ellipsoids are equal
     if (priv_is_empty(*this) || priv_is_empty(S)) return priv_is_empty(*this) && priv_is_empty(S);

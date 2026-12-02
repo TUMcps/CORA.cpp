@@ -37,7 +37,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Batch ReplayBuffer::sample(int64_t batch) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     if (!(size_ > 0 && batch > 0))
         CORA_FAIL(Error::wrong_value,
                   std::string("ReplayBuffer::sample: ") +

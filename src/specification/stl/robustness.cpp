@@ -367,7 +367,9 @@ Row1 aux_logic(const Stl &phi, const std::vector<Row1> &r, const std::vector<dou
 // ===========================================  MAIN  =========================================== //
 
 double Stl::robustness(const Tensor &x, const std::vector<double> &t) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const StlTrace tr0 = priv_trace(*this, x, t, "robustness");
     // the formula in negation normal form, its predicates as unsafe regions
     const auto [phi, preds] = negation_normal_form().assign_identifiers();

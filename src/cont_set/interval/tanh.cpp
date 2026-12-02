@@ -29,7 +29,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::tanh() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return with(inf_.tanh(), sup_.tanh());
 }
 

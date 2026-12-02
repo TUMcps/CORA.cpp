@@ -37,8 +37,8 @@
 
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cont_set/con_zonotope/private/priv.h"
+#include "cont_set/con_zonotope/private/priv_check_data.h"
 #include "cont_set/con_zonotope/private/priv_finite.h"
-#include "cont_set/con_zonotope/private/priv_refusal.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "global/blocks.h"
 #include "global/format.h"
@@ -50,14 +50,27 @@ namespace cora {
 namespace {
 
 /// Why the factor polytope does not fit the center and the generators, if it does not.
-detail::Refusal aux_polytope_refusal(const Tensor &c, const Tensor &G, const Polytope &F) {
+void aux_check_polytope(const Tensor &c, const Tensor &G, const Polytope &F) {
     const auto fail = [](const std::string &text) {
-        return detail::Refusal(
-            std::pair{Error::wrong_input_in_constructor, "ConZonotope: " + text});
+        CORA_FAIL(Error::wrong_input_in_constructor, "ConZonotope: " + text);
     };
     if (!F.is_h_rep() || F.A().shape()[F.A().ndim() - 2] != 0)
         return fail("the factor polytope must be equalities A x = b only");
-    return priv_refusal(c, G, F.Ae(), F.be());
+    priv_check_data(c, G, F.Ae(), F.be());
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::from_matrix are wrong.
+void aux_check_inputs(const Tensor &Z, const std::optional<Tensor> &A,
+                      const std::optional<Tensor> &b) {
+    if (!(Z.defined() && Z.ndim() >= 2 && Z.shape().back() >= 1))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("ConZonotope: Z = [c G] needs at least the center column"));
+    if (!(A.has_value() == b.has_value()))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("ConZonotope: give the constraint matrix and the offset together"));
 }
 
 } // namespace
@@ -72,9 +85,9 @@ ConZonotope::ConZonotope(Tensor c, Tensor G, Tensor A, Tensor b)
 // the factor polytope as it is, checked against the center and the generators
 ConZonotope::ConZonotope(Tensor c, Tensor G, Polytope F)
     : ContSet(kClassId), c_(std::move(c)), G_(std::move(G)), F_(std::move(F)) {
-    detail::Entry entry;
-    const detail::Refusal refusal = entry.check() ? aux_polytope_refusal(c_, G_, F_) : std::nullopt;
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_polytope(c_, G_, F_);
 }
 
 ConZonotope::ConZonotope(const Tensor &c, const Tensor &G)
@@ -85,13 +98,10 @@ ConZonotope::ConZonotope(const Zonotope &Z) : ConZonotope(Z.center(), Z.generato
 
 ConZonotope ConZonotope::from_matrix(const Tensor &Z, const std::optional<Tensor> &A,
                                      const std::optional<Tensor> &b) {
-    detail::Entry entry;
-    CORA_CHECK(
-        Z.defined() && Z.ndim() >= 2 && Z.shape().back() >= 1, Error::wrong_input_in_constructor,
-        [] { return std::string("ConZonotope: Z = [c G] needs at least the center column"); });
-    CORA_CHECK(A.has_value() == b.has_value(), Error::wrong_input_in_constructor, [] {
-        return std::string("ConZonotope: give the constraint matrix and the offset together");
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(Z, A, b);
+
     const Tensor c = Z.slice(-1, 0, 1).squeeze(-1), G = Z.slice(-1, 1, Z.shape().back());
     // the stored parts keep the batch shape of the center
     if (A) return {c, G.matrix_transpose(), *A, *b};

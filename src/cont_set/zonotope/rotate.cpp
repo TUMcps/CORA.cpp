@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -46,24 +46,36 @@ Tensor aux_rotate_rows(const Tensor &M, const Tensor &R, const std::vector<int64
     return Tensor::concat({M, turned}, -1).take(source, -1);
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::rotate are wrong.
+void aux_check_inputs(const Zonotope &self, const std::vector<int64_t> &dims, double angle) {
+    if (!(dims.size() == 2 && dims[0] != dims[1]))
+        CORA_FAIL(Error::wrong_value, std::string("rotate: dims must be two different states"));
+    for (const int64_t d : dims)
+        if (!(d >= 0 && d < self.dim()))
+            CORA_FAIL(Error::wrong_value, "rotate: the state " + std::to_string(d) +
+                                              " is not in [0, " + std::to_string(self.dim()) + ")");
+    if (!(!std::isnan(angle)))
+        CORA_FAIL(Error::wrong_value, std::string("rotate: the angle must not be NaN"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::rotate(const std::vector<int64_t> &dims, double angle) const {
-    detail::Entry entry;
-    CORA_CHECK(dims.size() == 2 && dims[0] != dims[1], Error::wrong_value,
-               [] { return std::string("rotate: dims must be two different states"); });
-    for (const int64_t d : dims)
-        CORA_CHECK(d >= 0 && d < dim(), Error::wrong_value, [&] {
-            return "rotate: the state " + std::to_string(d) + " is not in [0, " +
-                   std::to_string(dim()) + ")";
-        });
-    CORA_CHECK(!std::isnan(angle), Error::wrong_value,
-               [] { return std::string("rotate: the angle must not be NaN"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, dims, angle);
+
+    // 1. cosine and sine of the angle
     const double cosine = std::cos(angle), sine = std::sin(angle);
+    // 2. rotation matrix
     const Tensor R = Tensor::like(c_, {cosine, -sine, sine, cosine}, {2, 2});
+    // 3. zonotope: center and generators rotated in the plane of the dimensions
     return {aux_rotate_rows(c_.expand_dims(-2), R, dims).squeeze(-2), aux_rotate_rows(G_, R, dims)};
 }
 

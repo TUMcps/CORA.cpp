@@ -79,6 +79,29 @@ CORA_FROM_NUMBERS Tensor aux_draw(Rng &rng, const std::vector<int64_t> &shape, b
     return Tensor::from_data(v, shape);
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NeuralNetwork::random are wrong.
+void aux_check_inputs(const RandomOptions &options) {
+    if (!(options.inputs >= 0 && options.outputs >= 0 && options.layers >= 0 &&
+          options.hidden >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("NeuralNetwork::random: the sizes are positive, or 0 to draw"));
+}
+
+/// Raises if the method is unknown, or a layer to draw again is no layer of the network.
+void aux_check_inputs(const std::string &method, const std::vector<int64_t> &which,
+                      int64_t num_layers) {
+    if (!(method == "glorot" || method == "shi"))
+        CORA_FAIL(Error::wrong_value,
+                  "init_weights: the method is 'glorot' or 'shi', got '" + method + "'");
+    for (const int64_t k : which)
+        if (!(k >= 0 && k < num_layers))
+            CORA_FAIL(Error::wrong_value, "init_weights: the layer " + std::to_string(k) + " of " +
+                                              std::to_string(num_layers) + " layers");
+}
+
 } // namespace
 
 
@@ -87,11 +110,10 @@ CORA_FROM_NUMBERS Tensor aux_draw(Rng &rng, const std::vector<int64_t> &shape, b
 // Random ------------------------------------------------------------------------------------------
 
 NeuralNetwork NeuralNetwork::random(const RandomOptions &options) {
-    detail::Entry entry;
-    CORA_CHECK(
-        options.inputs >= 0 && options.outputs >= 0 && options.layers >= 0 && options.hidden >= 0,
-        Error::wrong_value,
-        [] { return std::string("NeuralNetwork::random: the sizes are positive, or 0 to draw"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(options);
+
     // the sizes not given, drawn in CORA's order
     Rng rng(options.seed);
     const int64_t inputs = options.inputs ? options.inputs : aux_randi(rng, 1, 5);
@@ -116,19 +138,14 @@ NeuralNetwork NeuralNetwork::random(const RandomOptions &options) {
 
 NeuralNetwork NeuralNetwork::init_weights(const std::string &method, uint64_t seed,
                                           const std::vector<int64_t> &which) const {
-    detail::Entry entry;
-    CORA_CHECK(method == "glorot" || method == "shi", Error::wrong_value, [&] {
-        return "init_weights: the method is 'glorot' or 'shi', got '" + method + "'";
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method, which, num_layers());
+
     // the layers to draw again
     std::vector<bool> redraw(layers_.size(), which.empty());
-    for (const int64_t k : which) {
-        CORA_CHECK(k >= 0 && k < num_layers(), Error::wrong_value, [&] {
-            return "init_weights: the layer " + std::to_string(k) + " of " +
-                   std::to_string(num_layers()) + " layers";
-        });
-        redraw[std::size_t(k)] = true;
-    }
+    for (const int64_t k : which) redraw[std::size_t(k)] = true;
+
     // a dense layer's weights by the method, its biases 0
     Rng rng(seed);
     std::vector<Layer> layers = layers_;
@@ -149,7 +166,9 @@ NeuralNetwork NeuralNetwork::init_weights(const std::string &method, uint64_t se
 // CastWeights -------------------------------------------------------------------------------------
 
 NeuralNetwork NeuralNetwork::to(DType dtype, const std::string &device) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // every layer's weights, the activations stay
     std::vector<Layer> layers;
     layers.reserve(layers_.size());

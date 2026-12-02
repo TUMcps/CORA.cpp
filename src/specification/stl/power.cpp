@@ -29,13 +29,27 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of StlExpr::power are wrong.
+void aux_check_inputs(double k) {
+    if (!(k == std::floor(k) && std::fabs(k) < 1e15))
+        CORA_FAIL(Error::not_supported, std::string("power: only integer exponents are supported"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 StlExpr StlExpr::power(double k) const {
-    detail::Entry entry;
-    CORA_CHECK(k == std::floor(k) && std::fabs(k) < 1e15, Error::not_supported,
-               [] { return std::string("power: only integer exponents are supported"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(k);
+
     auto node = std::make_shared<StlExpr::Node>();
     node->kind = StlExprKind::pow;
     node->l = node_;

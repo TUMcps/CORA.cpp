@@ -110,13 +110,27 @@ bool aux_same(const Vec &a, const Vec &b) {
     return a.empty() || std::memcmp(a.data(), b.data(), a.size() * sizeof(double)) == 0;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::interval_tight are wrong.
+void aux_check_inputs(const Tensor &c, int passes) {
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported, std::string("interval_tight: a single set, not a batch"));
+    if (!(passes >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "interval_tight: passes must be nonnegative, got " + std::to_string(passes));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Interval ConZonotope::Cut::interval_tight(int passes) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const int64_t n = c.shape()[0], h = G.shape()[0];
     const Rows rows = aux_rows(*this);
     // the passes from the unit box; a pass that changes nothing is the last
@@ -149,12 +163,10 @@ Interval ConZonotope::Cut::interval_tight(int passes) const {
 }
 
 Interval ConZonotope::interval_tight(int passes) const {
-    detail::Entry entry;
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported,
-               [] { return std::string("interval_tight: a single set, not a batch"); });
-    CORA_CHECK(passes >= 0, Error::wrong_value, [&] {
-        return "interval_tight: passes must be nonnegative, got " + std::to_string(passes);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(c_, passes);
+
     // the set as a cut without rows of its own
     return Cut{
         c_, G_, A(), b(), zeros_block(c_.expand_dims(-1), 0, G_.size(-2)), c_.zeros_like({0})}

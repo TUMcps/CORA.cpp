@@ -40,7 +40,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::restructure() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const int64_t n = dim(), q = GI_.shape()[0];
     // the radius of the independent part, the sum from the last generator to the first
     Tensor radius = c_.zeros_like();

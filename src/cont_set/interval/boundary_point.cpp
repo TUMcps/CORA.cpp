@@ -53,32 +53,51 @@ Tensor aux_step_to_bound(const Interval &I, const Tensor &dir, const Tensor &sta
     return Tensor::where(moves_up.add(moves_down), distance.divide(safe), inf);
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::boundary_point are wrong.
+void aux_check_inputs(const Interval &self, int elem_rank, const Tensor &dir) {
+    if (!(elem_rank == 1 && is_vector(dir, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "boundary_point: dir must be a vector of the dimension " +
+                      std::to_string(self.dim()) + " of the interval, got the shape " +
+                      shape_text(dir.shape()));
+    if (!(dir.abs().max(-1, true).min().item() > machine_eps(dir.dtype())))
+        CORA_FAIL(Error::wrong_value, std::string("boundary_point: dir must be a nonzero vector"));
+}
+
+/// Raises if the inputs of Interval::boundary_point are wrong.
+void aux_check_late(const Interval &self, const Tensor &start) {
+    if (!(start.isnan().max().item() == 0))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("boundary_point: an unbounded box needs a start point"));
+    if (!(is_vector(start, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "boundary_point: the start point must be a vector of the dimension " +
+                      std::to_string(self.dim()) + " of the interval, got the shape " +
+                      shape_text(start.shape()));
+    if (!(self.contains(start)))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("boundary_point: the start point must be contained in the interval"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor Interval::boundary_point(const Tensor &dir, const std::optional<Tensor> &start_point) const {
-    detail::Entry entry;
-    CORA_CHECK(elem_rank_ == 1 && is_vector(dir, dim()), Error::dimension_mismatch, [&] {
-        return "boundary_point: dir must be a vector of the dimension " + std::to_string(dim()) +
-               " of the interval, got the shape " + shape_text(dir.shape());
-    });
-    CORA_CHECK(dir.abs().max(-1, true).min().item() > machine_eps(dir.dtype()), Error::wrong_value,
-               [] { return std::string("boundary_point: dir must be a nonzero vector"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, elem_rank_, dir);
+
     // the empty interval has no boundary: NaN
     if (is_empty()) return dir.full_like(dir.shape(), std::numeric_limits<double>::quiet_NaN());
     const Tensor start = start_point ? *start_point : center();
-    CORA_CHECK(start.isnan().max().item() == 0, Error::wrong_value,
-               [] { return std::string("boundary_point: an unbounded box needs a start point"); });
-    CORA_CHECK(is_vector(start, dim()), Error::dimension_mismatch, [&] {
-        return "boundary_point: the start point must be a vector of the dimension " +
-               std::to_string(dim()) + " of the interval, got the shape " +
-               shape_text(start.shape());
-    });
-    CORA_CHECK(contains(start), Error::wrong_value, [] {
-        return std::string("boundary_point: the start point must be contained in the interval");
-    });
+
+    if (checks.on()) aux_check_late(*this, start);
+
     // the step to the nearest bound along dir
     const Tensor step = aux_step_to_bound(*this, dir, start).min(-1, true);
     const double kInf = std::numeric_limits<double>::infinity();

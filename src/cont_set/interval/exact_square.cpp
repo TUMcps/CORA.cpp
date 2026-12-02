@@ -36,14 +36,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::exact_square are wrong.
+void aux_check_inputs(const Interval &self, const Tensor &inf) {
+    if (!(self.dim(1) == self.dim(2)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "exact_square: the matrix must be square, got the shape " +
+                      shape_text(inf.shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::exact_square() const {
-    detail::Entry entry;
-    CORA_CHECK(dim(1) == dim(2), Error::dimension_mismatch, [&] {
-        return "exact_square: the matrix must be square, got the shape " + shape_text(inf_.shape());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, inf_);
+
     // a box of one coordinate is the 1 x 1 matrix
     if (elem_rank_ == 1) {
         const Interval square = matrix(inf_matrix(), sup_matrix()).exact_square();

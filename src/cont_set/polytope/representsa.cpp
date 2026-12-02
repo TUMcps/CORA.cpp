@@ -167,19 +167,33 @@ bool aux_is_origin(const Polytope &P, double tol) {
     return P.interval().norm(Tensor::Norm::two).item() <= tol;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::representsa are wrong.
+void aux_check_inputs(const Polytope &self, const std::string &type, const Tol &tol_arg,
+                      const Tensor &A, const Tensor &V) {
+    if (!(priv_is_set_type(type)))
+        CORA_FAIL(Error::wrong_value,
+                  "representsa: '" + type + "' is not a type of set that CORA knows");
+    check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype(), "representsa");
+    if (!(type != "zonotope" && type != "parallelotope"))
+        CORA_FAIL(Error::not_supported,
+                  "representsa: the comparison of a polytope with '" + type + "' is not supported");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool Polytope::representsa(const std::string &type, Tol tol_arg) const {
-    detail::Entry entry;
-    CORA_CHECK(priv_is_set_type(type), Error::wrong_value,
-               [&] { return "representsa: '" + type + "' is not a type of set that CORA knows"; });
-    const double tol = resolve_tol(entry, tol_arg, (is_h_rep() ? A_ : V_).dtype(), "representsa");
-    CORA_CHECK(type != "zonotope" && type != "parallelotope", Error::not_supported, [&] {
-        return "representsa: the comparison of a polytope with '" + type + "' is not supported";
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, type, tol_arg, A_, V_);
+
+    const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
+
     if (aux_empty_object(*this)) return aux_empty_object_answer(*this, type);
     // the types that every set answers alike
     if (type == "polytope" || type == "convexSet" || type == "levelSet") return true;

@@ -26,15 +26,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Fullspace::enclose_points are wrong.
+void aux_check_inputs(const Tensor &points) {
+    if (!(points.ndim() >= 2))
+        CORA_FAIL(Error::wrong_value,
+                  "enclose_points: give the points as rows (..., N, n), got the shape " +
+                      shape_text(points.shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Fullspace Fullspace::enclose_points(const Tensor &points) {
-    detail::Entry entry;
-    CORA_CHECK(points.ndim() >= 2, Error::wrong_value, [&] {
-        return "enclose_points: give the points as rows (..., N, n), got the shape " +
-               shape_text(points.shape());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(points);
+
     return Fullspace(points.size(-1));
 }
 

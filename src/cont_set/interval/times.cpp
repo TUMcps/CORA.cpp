@@ -34,25 +34,46 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::times are wrong.
+void aux_check_inputs(const Tensor &inf, const Interval &I2) {
+    if (!(priv_broadcastable(inf.shape(), I2.inf().shape())))
+        CORA_FAIL(Error::dimension_mismatch, "times: the shapes " + shape_text(inf.shape()) +
+                                                 " and " + shape_text(I2.inf().shape()) +
+                                                 " do not broadcast");
+}
+
+/// Raises if the inputs of Interval::times are wrong.
+void aux_check_inputs(const Tensor &inf, const Tensor &factor) {
+    if (!(priv_broadcastable(inf.shape(), factor.shape())))
+        CORA_FAIL(Error::dimension_mismatch, "times: the shapes " + shape_text(inf.shape()) +
+                                                 " and " + shape_text(factor.shape()) +
+                                                 " do not broadcast");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::times(const Interval &I2) const {
-    detail::Entry entry;
-    CORA_CHECK(priv_broadcastable(inf_.shape(), I2.inf().shape()), Error::dimension_mismatch, [&] {
-        return "times: the shapes " + shape_text(inf_.shape()) + " and " +
-               shape_text(I2.inf().shape()) + " do not broadcast";
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(inf_, I2);
+
     const auto [lo, hi] = priv_times(inf_, sup_, I2.inf(), I2.sup());
     return {lo, hi, std::max(elem_rank_, I2.elem_rank_), empty_.either(I2.empty_)};
 }
 
 Interval Interval::times(const Tensor &factor) const {
-    detail::Entry entry;
-    CORA_CHECK(priv_broadcastable(inf_.shape(), factor.shape()), Error::dimension_mismatch, [&] {
-        return "times: the shapes " + shape_text(inf_.shape()) + " and " +
-               shape_text(factor.shape()) + " do not broadcast";
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(inf_, factor);
+
     const auto [lo, hi] = priv_times(inf_, sup_, factor, factor);
     return with(lo, hi);
 }

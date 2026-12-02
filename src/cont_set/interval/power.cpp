@@ -117,6 +117,35 @@ Bounds aux_hull_power(const std::vector<Tensor> &bases, const std::vector<Tensor
     return {lo, hi};
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::power are wrong.
+void aux_check_inputs(const Interval &self, const Tensor &inf, const Tensor &exponent) {
+    const bool scalar_base = inf.numel() == 1;
+    if (!(scalar_base || aux_fits(exponent, self)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "power: the exponents " + shape_text(exponent.shape()) +
+                      " must be one number or match the bounds " + shape_text(inf.shape()));
+}
+
+/// Raises if the inputs of Interval::power are wrong.
+void aux_check_inputs(const Tensor &base, const Interval &exponent) {
+    // the base is one number or has the shape of the exponents
+    if (!(aux_fits(base, exponent) || exponent.inf().numel() == 1))
+        CORA_FAIL(Error::dimension_mismatch, "power: the base " + shape_text(base.shape()) +
+                                                 " must be one number or match the exponents " +
+                                                 shape_text(exponent.inf().shape()));
+}
+
+/// Raises if the inputs of Interval::power are wrong.
+void aux_check_power_interval(const Tensor &inf, const Interval &exponent) {
+    if (!(priv_broadcastable(inf.shape(), exponent.inf().shape())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "power: the bounds " + shape_text(inf.shape()) + " and the exponents " +
+                      shape_text(exponent.inf().shape()) + " must have one shape");
+}
+
 } // namespace
 
 
@@ -125,17 +154,17 @@ Bounds aux_hull_power(const std::vector<Tensor> &bases, const std::vector<Tensor
 // Numbers as exponents ----------------------------------------------------------------------------
 
 Interval Interval::power(double exponent) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return power(inf_.full_like({1}, exponent));
 }
 
 Interval Interval::power(const Tensor &exponent) const {
-    detail::Entry entry;
-    const bool scalar_base = inf_.numel() == 1;
-    CORA_CHECK(scalar_base || aux_fits(exponent, *this), Error::dimension_mismatch, [&] {
-        return "power: the exponents " + shape_text(exponent.shape()) +
-               " must be one number or match the bounds " + shape_text(inf_.shape());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, inf_, exponent);
+
     if (is_empty()) return *this;
     const auto [lo, hi] = aux_numeric_power(inf_, sup_, exponent);
     priv_check_nan("power", lo, hi, "base >= 0");
@@ -146,29 +175,25 @@ Interval Interval::power(const Tensor &exponent) const {
 // Boxes as exponents ------------------------------------------------------------------------------
 
 Interval Interval::power(const Tensor &base, const Interval &exponent) {
-    detail::Entry entry;
-    // the base is one number or has the shape of the exponents
-    CORA_CHECK(aux_fits(base, exponent) || exponent.inf().numel() == 1, Error::dimension_mismatch,
-               [&] {
-                   return "power: the base " + shape_text(base.shape()) +
-                          " must be one number or match the exponents " +
-                          shape_text(exponent.inf().shape());
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(base, exponent);
+
     // the hull of the powers at the two ends of the exponent
     const auto [lo, hi] = aux_hull_power({base}, {exponent.inf(), exponent.sup()});
     priv_check_nan("power", lo, hi, "base >= 0");
+
     return exponent.with(lo, hi);
 }
 
 Interval Interval::power(const Interval &exponent) const {
-    detail::Entry entry;
-    CORA_CHECK(priv_broadcastable(inf_.shape(), exponent.inf().shape()), Error::dimension_mismatch,
-               [&] {
-                   return "power: the bounds " + shape_text(inf_.shape()) + " and the exponents " +
-                          shape_text(exponent.inf().shape()) + " must have one shape";
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_power_interval(inf_, exponent);
+
     const auto [lo, hi] = aux_hull_power({inf_, sup_}, {exponent.inf(), exponent.sup()});
     priv_check_nan("power", lo, hi, "base >= 0");
+
     return with(lo, hi);
 }
 

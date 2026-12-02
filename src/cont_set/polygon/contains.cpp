@@ -32,15 +32,30 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polygon::contains are wrong.
+void aux_check_inputs(const Tensor &p, const Tol &tol) {
+    if (!(p.defined() && p.ndim() >= 1 && p.size(-1) == 2))
+        CORA_FAIL(Error::dimension_mismatch, std::string("contains: the points must be (..., 2)"));
+    if (!(!tol || *tol == 0))
+        CORA_FAIL(Error::not_supported,
+                  std::string("contains: only tol = 0 is supported, as in CORALean"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool Polygon::contains(const Tensor &p, Tol tol) const {
-    detail::Entry entry;
-    CORA_CHECK(p.defined() && p.ndim() >= 1 && p.size(-1) == 2, Error::dimension_mismatch,
-               [&] { return std::string("contains: the points must be (..., 2)"); });
-    CORA_CHECK(!tol || *tol == 0, Error::not_supported,
-               [] { return std::string("contains: only tol = 0 is supported, as in CORALean"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(p, tol);
+
     const std::vector<Piece> hosts = priv_hosts(*this);
     const std::vector<double> x = p.data();
     // every point in some piece

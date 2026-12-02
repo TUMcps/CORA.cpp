@@ -33,18 +33,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::matrix_power are wrong.
+void aux_check_inputs(const Interval &self, const Tensor &inf, int64_t exponent) {
+    if (!(self.dim(1) == self.dim(2)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "matrix_power: the base must be a square matrix, got the shape " +
+                      shape_text(inf.shape()));
+    if (!(exponent >= 0))
+        CORA_FAIL(Error::wrong_value, "matrix_power: the exponent must be nonnegative, got " +
+                                          std::to_string(exponent));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::matrix_power(int64_t exponent) const {
-    detail::Entry entry;
-    CORA_CHECK(dim(1) == dim(2), Error::dimension_mismatch, [&] {
-        return "matrix_power: the base must be a square matrix, got the shape " +
-               shape_text(inf_.shape());
-    });
-    CORA_CHECK(exponent >= 0, Error::wrong_value, [&] {
-        return "matrix_power: the exponent must be nonnegative, got " + std::to_string(exponent);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, inf_, exponent);
+
     if (exponent == 0) {
         const Tensor identity = inf_.eye_like(dim(2)) + inf_matrix().zeros_like();
         return from_matrix(identity, identity);

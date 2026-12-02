@@ -35,20 +35,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of noise_generators are wrong.
+void aux_check_inputs(const Noise &noise, int64_t n, int64_t batch) {
+    if (!(n >= 1 && batch >= 1 &&
+          (!noise.generators.defined() ||
+           (noise.generators.shape().size() == 2 && noise.generators.shape()[0] == n))))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("noise_generators: n, batch >= 1 and the generators of the noise "
+                              "are (n, q)"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 torch::Tensor noise_generators(const Noise &noise, int64_t n, int64_t batch,
                                const torch::TensorOptions &options) {
-    detail::Entry entry;
-    CORA_CHECK(
-        n >= 1 && batch >= 1 &&
-            (!noise.generators.defined() ||
-             (noise.generators.shape().size() == 2 && noise.generators.shape()[0] == n)),
-        Error::dimension_mismatch, [] {
-            return std::string(
-                "noise_generators: n, batch >= 1 and the generators of the noise are (n, q)");
-        });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(noise, n, batch);
+
     const torch::Tensor rows = noise.generators.defined()
                                    ? to_torch(noise.generators).t().to(options)
                                    : noise.radius * torch::eye(n, options);

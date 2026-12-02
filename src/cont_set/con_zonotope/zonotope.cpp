@@ -95,22 +95,40 @@ Zonotope aux_null_space(const ConZonotope &cz) {
                     (G.matmul(T.multiply(radius))).matrix_transpose());
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::zonotope are wrong.
+void aux_check_inputs(const std::string &method, const Tensor &c) {
+    if (!(method == "nullSpace" || method == "reduce"))
+        CORA_FAIL(Error::wrong_value,
+                  "zonotope: the method must be 'nullSpace' or 'reduce', got '" + method + "'");
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("zonotope: it supports a single set, not a batch"));
+}
+
+/// Raises if the inputs of ConZonotope::zonotope are wrong.
+void aux_check_late(const ConZonotope &self) {
+    if (!(!priv_is_empty(priv_host_con_zonotope(self))))
+        CORA_FAIL(Error::empty_set,
+                  std::string("zonotope: the set is empty and CORA.cpp has no empty zonotope"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope ConZonotope::zonotope(const std::string &method) const {
-    detail::Entry entry;
-    CORA_CHECK(method == "nullSpace" || method == "reduce", Error::wrong_value, [&] {
-        return "zonotope: the method must be 'nullSpace' or 'reduce', got '" + method + "'";
-    });
-    CORA_CHECK(c_.ndim() == 1, Error::not_supported,
-               [] { return std::string("zonotope: it supports a single set, not a batch"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method, c_);
+
     if (A().shape()[A().ndim() - 2] == 0) return Zonotope(c_, G_);
-    CORA_CHECK(!priv_is_empty(priv_host_con_zonotope(*this)), Error::empty_set, [] {
-        return std::string("zonotope: the set is empty and CORA.cpp has no empty zonotope");
-    });
+
+    if (checks.on()) aux_check_late(*this);
+
     if (method == "nullSpace") return aux_null_space(*this);
     const ConZonotope reduced = reduce(int(G_.size(-2) / dim()) + 1);
     return Zonotope(reduced.c(), reduced.generators());

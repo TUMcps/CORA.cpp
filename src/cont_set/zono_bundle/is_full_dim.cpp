@@ -29,15 +29,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ZonoBundle::is_full_dim are wrong.
+void aux_check_inputs(const Tol &tol_arg, const std::vector<Zonotope> &Z) {
+    check_tol(tol_arg, Z.front().center().dtype(), "is_full_dim");
+    priv_check_batch(Z.front().center().expand_dims(-1), "is_full_dim");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool ZonoBundle::is_full_dim(Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, Z_.front().center().dtype(), "is_full_dim");
-    const detail::Refusal batch =
-        priv_batch_refusal(Z_.front().center().expand_dims(-1), "is_full_dim");
-    CORA_CHECK(!batch, batch->first, [&] { return batch->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, Z_);
+
+    const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
+
     for (const Zonotope &Z : Z_)
         if (!Z.is_full_dim(tol)) return false;
     return con_zonotope().is_full_dim(tol);
@@ -45,9 +59,7 @@ bool ZonoBundle::is_full_dim(Tol tol_arg) const {
 
 bool ZonoBundle::is_full_dim_impl(Tol tol) const {
     // the entry of ContSet checked the tolerance only: a batch cannot be decided, checks on or off
-    const detail::Refusal batch =
-        priv_batch_refusal(Z_.front().center().expand_dims(-1), "is_full_dim");
-    if (batch) CORA_FAIL(batch->first, batch->second);
+    priv_check_batch(Z_.front().center().expand_dims(-1), "is_full_dim");
     return is_full_dim(tol);
 }
 

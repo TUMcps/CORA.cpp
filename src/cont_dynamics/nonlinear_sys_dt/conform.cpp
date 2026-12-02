@@ -46,15 +46,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinearSysDT::conform are wrong.
+void aux_check_inputs(const ReachProblem<> &problem) {
+    if (!(problem.t_final >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("conform: t_final must be >= 0 (0: the whole suite)"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ConformResult NonlinearSysDT::conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                                       const alg::Conform &alg) const {
-    detail::Entry entry;
-    if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);
-    CORA_CHECK(problem.t_final >= 0, Error::wrong_value,
-               [] { return std::string("conform: t_final must be >= 0 (0: the whole suite)"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
+
+    if (checks.on()) aux_check_inputs(problem);
+
     // the backend of the data (a suite without outputs is refused below)
     const Tensor like = test_suite.y() ? *test_suite.y() : Tensor();
     const ConformDims dims{.n = dim(),

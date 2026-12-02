@@ -178,18 +178,44 @@ std::pair<bool, Tensor> aux_vertex_span(const Tensor &vertices, double tol) {
     return {false, centered.svd()[0].slice(-1, 0, rank)};
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::is_full_dim_subspace are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &like) {
+    check_tol(tol_arg, like.dtype(), "is_full_dim");
+    if (!(like.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("is_full_dim: it supports a single polytope, not a batch"));
+}
+
+/// Raises if the inputs of Polytope::is_full_dim are wrong.
+void aux_check_is_full_dim(const Tol &tol_arg, const Tensor &like) {
+    check_tol(tol_arg, like.dtype(), "is_full_dim");
+}
+
+/// Raises if the inputs of Polytope::is_full_dim are wrong.
+void aux_check_late(const Tensor &like) {
+    if (!(like.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("is_full_dim: it supports a single polytope, not a batch"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 std::pair<bool, Tensor> Polytope::is_full_dim_subspace(Tol tol_arg) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const Tensor &like = is_h_rep() ? A_ : V_;
-    const double tol = resolve_tol(entry, tol_arg, like.dtype(), "is_full_dim");
-    CORA_CHECK(like.ndim() == 2, Error::not_supported, [] {
-        return std::string("is_full_dim: it supports a single polytope, not a batch");
-    });
+
+    if (checks.on()) aux_check_inputs(tol_arg, like);
+
+    const double tol = resolve_tol(tol_arg, like.dtype());
+
     const int64_t n = dim();
     if (is_v_rep()) return aux_vertex_span(V_, tol);
     if (n == 1) {
@@ -205,13 +231,18 @@ std::pair<bool, Tensor> Polytope::is_full_dim_subspace(Tol tol_arg) const {
 }
 
 bool Polytope::is_full_dim(Tol tol_arg) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const Tensor &like = is_h_rep() ? A_ : V_;
-    const double tol = resolve_tol(entry, tol_arg, like.dtype(), "is_full_dim");
+
+    if (checks.on()) aux_check_is_full_dim(tol_arg, like);
+
+    const double tol = resolve_tol(tol_arg, like.dtype());
     if (is_v_rep() || dim() == 1) return is_full_dim_subspace(tol).first;
-    CORA_CHECK(like.ndim() == 2, Error::not_supported, [] {
-        return std::string("is_full_dim: it supports a single polytope, not a batch");
-    });
+
+    if (checks.on()) aux_check_late(like);
+
     // equalities leave no interior; else opposite rows must not touch and some slack must remain
     const HostH H = priv_host_h(constraints());
     return H.Ae.empty() && !aux_flat_pair(H, tol) && aux_slack_positive(H);

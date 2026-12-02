@@ -34,7 +34,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 bool Ellipsoid::isnan() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return false;
 }
 

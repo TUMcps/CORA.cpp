@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -25,17 +25,30 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::box are wrong.
+void aux_check_inputs(int64_t elem_rank) {
+    if (!(elem_rank == 1))
+        CORA_FAIL(Error::not_supported, std::string("box: not for a matrix zonotope"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::box() const {
-    detail::Entry entry;
-    CORA_CHECK(elem_rank_ == 1, Error::not_supported,
-               [] { return std::string("box: not for a matrix zonotope"); });
-    // the radius, summed over the generators, as one axis generator per dimension
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(elem_rank_);
+
+    // 1. one axis generator per dimension: the radius, summed over the generators
     return {c_, G_.abs_sum_rows().diag()};
 }
-
 
 } // namespace cora
 

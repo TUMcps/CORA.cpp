@@ -24,8 +24,8 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cont_set/con_zonotope/private/priv.h"
+#include "cont_set/con_zonotope/private/priv_check_data.h"
 #include "cont_set/con_zonotope/private/priv_finite.h"
-#include "cont_set/con_zonotope/private/priv_refusal.h"
 #include "cora/cont_set/con_zonotope/con_zonotope.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "global/blocks.h"
@@ -33,15 +33,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::factor_polytope_of are wrong.
+void aux_check_inputs(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b) {
+    // the checks of the data, which an operation's own sets skip
+    priv_check_data(c, G, A, b);
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 // the factor polytope {x | A x = b} of checked data: the equalities, no inequality rows
 Polytope ConZonotope::factor_polytope_of(const Tensor &c, const Tensor &G, Tensor A, Tensor b) {
-    detail::Entry entry;
-    // the checks of the data, which an operation's own sets skip
-    const detail::Refusal refusal = entry.check() ? priv_refusal(c, G, A, b) : std::nullopt;
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(c, G, A, b);
+
     return Polytope::equalities(std::move(A), std::move(b));
 }
 

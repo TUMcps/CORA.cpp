@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Adrian Kulmburg
@@ -41,17 +41,18 @@ namespace cora {
 
 namespace {
 
-/// Why the call is refused, if it is: a batch, or a point that is not a column of the dimension.
-Refusal aux_refusal(const Zonotope &Z, const Tensor &p) {
+/// Raises if the call is refused: a batch, or a point that is not a column of the dimension.
+void aux_check_inputs(const Zonotope &Z, const Tensor &p, const char *operation) {
     if (Z.center().ndim() != 1)
-        return std::pair{Error::not_supported,
-                         std::string("a linear program per zonotope: it supports a single "
-                                     "zonotope, not a batch")};
+        CORA_FAIL(Error::not_supported,
+                  std::string(operation) + ": " +
+                      (std::string("a linear program per zonotope: it supports a single "
+                                   "zonotope, not a batch")));
     if (p.shape() != Shape{Z.dim()})
-        return std::pair{Error::dimension_mismatch,
-                         "the point must be a vector (" + std::to_string(Z.dim()) +
-                             "), got the shape " + shape_text(p.shape())};
-    return std::nullopt;
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string(operation) + ": " +
+                      ("the point must be a vector (" + std::to_string(Z.dim()) +
+                       "), got the shape " + shape_text(p.shape())));
 }
 
 /// The norm and the minimizer on the host.
@@ -65,27 +66,33 @@ ZonotopeNorm aux_solve(const Zonotope &Z, const Tensor &p) {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::zonotope_norm(const Tensor &p) const {
-    detail::Entry entry;
-    const Refusal refusal = aux_refusal(*this, p);
-    CORA_CHECK(!refusal, refusal->first, [&] { return "zonotope_norm: " + refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, p, "zonotope_norm");
+
+    // 1. norm: the optimum of the program
     return Tensor::like(G_, {aux_solve(*this, p).value}, {});
 }
 
 std::pair<Tensor, Tensor> Zonotope::zonotope_norm_minimizer(const Tensor &p) const {
-    detail::Entry entry;
-    const Refusal refusal = aux_refusal(*this, p);
-    CORA_CHECK(!refusal, refusal->first,
-               [&] { return "zonotope_norm_minimizer: " + refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, p, "zonotope_norm_minimizer");
+
+    // 1. the optimum of the program
     const ZonotopeNorm solution = aux_solve(*this, p);
+    // 2. tolerance
     const double tol = resolve_tol(Tol{}, c_.dtype());
+    // 3. the norm is for a zero-centered zonotope
     if (within_tol(c_.expand_dims(-1), c_.expand_dims(-1).zeros_like(), tol)
             .all(-2)
             .all(-1)
             .item() == 0.0)
         warn("CORA:contSet", "zonotope_norm_minimizer: the minimizer might not be valid as the "
                              "zonotope is not zero-centered");
-    // the norm and the minimizing factors
+    // 4. number of factors
     const int64_t m = int64_t(solution.minimizer.size());
+    // 5. the norm and the minimizing factors
     return {Tensor::like(G_, {solution.value}, {}), Tensor::like(G_, solution.minimizer, {m})};
 }
 

@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Daniel Heß
@@ -106,25 +106,40 @@ std::vector<Point3> aux_corners(const Point3 &c, const std::vector<Point3> &g) {
     return unique;
 }
 
+
+// Steps -------------------------------------------------------------------------------------------
+
+/// The nonzero generators of one member as points, G row-major (3, m).
+std::vector<Point3> aux_nonzero_generators(const double *G, int64_t m) {
+    std::vector<Point3> g;
+    for (int64_t j = 0; j < m; ++j) {
+        const Point3 p = {G[j], G[m + j], G[2 * m + j]};
+        if (cora::norm(p) > numerics::kGeneratorZero) g.push_back(p);
+    }
+    return g;
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 std::vector<std::vector<Point3>> Zonotope::vertices_3d_impl() const {
+    // 1. centers and generators as numbers
     const std::vector<double> cs = c_.data(), Gs = G_.matrix_transpose().data();
+    // 2. number of generators
     const int64_t m = nr_generators();
+    // 3. number of members
     const std::size_t batch = cs.size() / 3;
+    // 4. point sets
     std::vector<std::vector<Point3>> out;
+    // 5. the corners of each member, from its nonzero generators (row-major (3, m))
     for (std::size_t b = 0; b < batch; ++b) {
-        const double *G = &Gs[static_cast<std::size_t>(3 * m) * b]; // row-major (3, m)
-        std::vector<Point3> g;
-        for (int64_t j = 0; j < m; ++j) {
-            const Point3 p = {G[j], G[m + j], G[2 * m + j]};
-            if (cora::norm(p) > numerics::kGeneratorZero) g.push_back(p);
-        }
+        const std::vector<Point3> g =
+            aux_nonzero_generators(&Gs[static_cast<std::size_t>(3 * m) * b], m);
         out.push_back(aux_corners({cs[3 * b], cs[3 * b + 1], cs[3 * b + 2]}, g));
     }
+    // 6. point sets
     return out;
 }
 

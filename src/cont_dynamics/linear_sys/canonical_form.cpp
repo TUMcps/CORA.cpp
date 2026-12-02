@@ -31,24 +31,37 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::canonical_form are wrong.
+void aux_check_inputs(const std::optional<Tensor> &B, const Zonotope &U,
+                      const std::optional<Tensor> &u_vec) {
+    if (!(B.has_value()))
+        CORA_FAIL(Error::wrong_value, std::string("canonical_form: needs B; use LinearSys(A, B)"));
+    if (!(U.dim() == B->shape().back()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "canonical_form: U must have the dimension " + std::to_string(B->shape().back()) +
+                      " of the columns of B, got " + std::to_string(U.dim()));
+    if (!(!u_vec || (u_vec->ndim() == 2 && u_vec->shape()[0] == U.dim() && u_vec->shape()[1] >= 1)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "canonical_form: u_vec must be a matrix (m, steps) with m = " +
+                      std::to_string(U.dim()) + " rows, got " + shape_text(u_vec->shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 CanonicalForm LinearSys::canonical_form(const Zonotope &U,
                                         const std::optional<Tensor> &u_vec) const {
-    detail::Entry entry;
-    CORA_CHECK(B_.has_value(), Error::wrong_value,
-               [] { return std::string("canonical_form: needs B; use LinearSys(A, B)"); });
-    CORA_CHECK(U.dim() == B_->shape().back(), Error::dimension_mismatch, [&] {
-        return "canonical_form: U must have the dimension " + std::to_string(B_->shape().back()) +
-               " of the columns of B, got " + std::to_string(U.dim());
-    });
-    CORA_CHECK(!u_vec ||
-                   (u_vec->ndim() == 2 && u_vec->shape()[0] == U.dim() && u_vec->shape()[1] >= 1),
-               Error::dimension_mismatch, [&] {
-                   return "canonical_form: u_vec must be a matrix (m, steps) with m = " +
-                          std::to_string(U.dim()) + " rows, got " + shape_text(u_vec->shape());
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(B_, U, u_vec);
+
     const Tensor &B = *B_;
     // the center of U (a column of the input) moves to the constant input, the rest stays
     const Tensor center = U.center().expand_dims(-1);

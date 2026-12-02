@@ -29,15 +29,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::V are wrong.
+void aux_check_inputs(const Polytope &self) {
+    if (!(self.is_v_rep()))
+        CORA_FAIL(Error::special_error, std::string("The vertex representation is not available. "
+                                                    "Call the function 'vertices'."));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 const Tensor &Polytope::V() const {
-    detail::Entry entry;
-    CORA_CHECK(is_v_rep(), Error::special_error, [] {
-        return std::string("The vertex representation is not available. "
-                           "Call the function 'vertices'.");
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this);
+
     return V_;
 }
 

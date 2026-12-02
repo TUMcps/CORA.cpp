@@ -48,6 +48,28 @@ std::vector<double> aux_grid(double t0, double t1, double h) {
     return t;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NeurNetContrSys::simulate are wrong.
+void aux_check_inputs(const NeurNetContrSys &self, const Tensor &x0, double t_final,
+                      double time_step, const std::optional<Tensor> &u, int64_t n_ext) {
+    if (!(x0.defined() && x0.shape().size() == 2 && x0.shape()[1] == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "simulate: the start points must be rows (N, " +
+                                                 std::to_string(self.dim()) + ")");
+    if (!(t_final > 0 && t_final < 1e300 && time_step > 0))
+        CORA_FAIL(Error::wrong_value, "simulate: t_final and time_step must be positive, got " +
+                                          std::to_string(t_final) + " and " +
+                                          std::to_string(time_step));
+    if (!(bool(u) == (n_ext > 0) &&
+          (!u || (u->defined() && ((u->shape().size() == 1 && u->shape()[0] == n_ext) ||
+                                   (u->shape().size() == 2 && u->shape()[1] == n_ext &&
+                                    (u->shape()[0] == 1 || u->shape()[0] == x0.shape()[0])))))))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "simulate: the external input must be rows (N, " + std::to_string(n_ext) +
+                      ") or one vector, exactly when the system " + "has external inputs");
+}
+
 } // namespace
 
 
@@ -55,27 +77,14 @@ std::vector<double> aux_grid(double t0, double t1, double h) {
 
 Trajectory NeurNetContrSys::simulate(const Tensor &x0, const std::optional<Tensor> &u,
                                      double t_final, double time_step) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // the start points, the horizon and the external input
     const int64_t n_ext = num_external_inputs();
-    CORA_CHECK(x0.defined() && x0.shape().size() == 2 && x0.shape()[1] == dim(),
-               Error::dimension_mismatch, [&] {
-                   return "simulate: the start points must be rows (N, " + std::to_string(dim()) +
-                          ")";
-               });
-    CORA_CHECK(t_final > 0 && t_final < 1e300 && time_step > 0, Error::wrong_value, [&] {
-        return "simulate: t_final and time_step must be positive, got " + std::to_string(t_final) +
-               " and " + std::to_string(time_step);
-    });
-    CORA_CHECK(
-        bool(u) == (n_ext > 0) &&
-            (!u || (u->defined() && ((u->shape().size() == 1 && u->shape()[0] == n_ext) ||
-                                     (u->shape().size() == 2 && u->shape()[1] == n_ext &&
-                                      (u->shape()[0] == 1 || u->shape()[0] == x0.shape()[0]))))),
-        Error::dimension_mismatch, [&] {
-            return "simulate: the external input must be rows (N, " + std::to_string(n_ext) +
-                   ") or one vector, exactly when the system " + "has external inputs";
-        });
+
+    if (checks.on()) aux_check_inputs(*this, x0, t_final, time_step, u, n_ext);
+
     // the runs: the output of a period is held, and the period is cut to the sampling
     const int64_t N = x0.shape()[0];
     std::vector<Tensor> points{x0};

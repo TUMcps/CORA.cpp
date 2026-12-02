@@ -33,17 +33,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::round are wrong.
+void aux_check_inputs(int64_t digits, const std::string &type) {
+    if (!(digits >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "round: the number of digits must be nonnegative, got " + std::to_string(digits));
+    if (!(type == "decimals" || type == "significant"))
+        CORA_FAIL(Error::wrong_value,
+                  "round: the type must be 'decimals' or 'significant', got '" + type + "'");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::round(int64_t digits, const std::string &type) const {
-    detail::Entry entry;
-    CORA_CHECK(digits >= 0, Error::wrong_value, [&] {
-        return "round: the number of digits must be nonnegative, got " + std::to_string(digits);
-    });
-    CORA_CHECK(type == "decimals" || type == "significant", Error::wrong_value, [&] {
-        return "round: the type must be 'decimals' or 'significant', got '" + type + "'";
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(digits, type);
+
     if (type == "significant")
         CORA_FAIL(Error::not_supported, "round: the type 'significant' is not supported");
     if (digits == 0) return with(inf_.round(), sup_.round());

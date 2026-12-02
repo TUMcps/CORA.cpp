@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -28,15 +28,33 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::rank are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &G) {
+    check_tol(tol_arg, G.dtype(), "rank");
+    if (!(G.ndim() == 2))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("rank: a rank per zonotope: it supports a single zonotope, not a batch"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 int64_t Zonotope::rank(Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, G_.dtype(), "rank");
-    CORA_CHECK(G_.ndim() == 2, Error::not_supported, [] {
-        return std::string("rank: a rank per zonotope: it supports a single zonotope, not a batch");
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, G_);
+
+    // 1. tolerance
+    const double tol = resolve_tol(tol_arg, G_.dtype());
+    // 2. rank of the generators
     return nr_generators() == 0 ? 0 : G_.matrix_rank(tol);
 }
 

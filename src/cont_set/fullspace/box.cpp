@@ -29,7 +29,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Fullspace Fullspace::box() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return *this;
 }
 

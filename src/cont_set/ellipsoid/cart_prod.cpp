@@ -44,39 +44,36 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-// Refusals ----------------------------------------------------------------------------------------
+// Checks ------------------------------------------------------------------------------------------
 
 /// The refusal of method: only "outer" is computed.
-detail::Refusal aux_mode_refusal(const std::string &method) {
-    if (method == "outer") return std::nullopt;
+void aux_check_mode(const std::string &method) {
+    if (method == "outer") return;
     if (method == "inner" || method == "exact")
-        return std::pair{Error::not_supported,
-                         "cart_prod supports only method = 'outer' for ellipsoids, got '" + method +
-                             "'"};
-    return std::pair{Error::wrong_value,
-                     "cart_prod: the method must be 'exact', 'outer' or 'inner'"};
+        CORA_FAIL(Error::not_supported,
+                  "cart_prod supports only method = 'outer' for ellipsoids, got '" + method + "'");
+    CORA_FAIL(Error::wrong_value, "cart_prod: the method must be 'exact', 'outer' or 'inner'");
 }
 
 /// The refusal of operands of different batch shapes or an empty one, if any.
-detail::Refusal aux_operand_refusal(const Ellipsoid &E1, const Ellipsoid &E2) {
+void aux_check_operand(const Ellipsoid &E1, const Ellipsoid &E2) {
     if (priv_is_empty(E1) || priv_is_empty(E2))
-        return std::pair{Error::empty_set, std::string("cart_prod: an ellipsoid is empty")};
+        CORA_FAIL(Error::empty_set, std::string("cart_prod: an ellipsoid is empty"));
     const auto batch = [](const Ellipsoid &E) {
         return std::vector<int64_t>(E.Q().shape().begin(), E.Q().shape().end() - 2);
     };
     if (batch(E1) != batch(E2))
-        return std::pair{Error::dimension_mismatch,
-                         "cart_prod: the ellipsoids must have the same batch shape, got " +
-                             shape_text(E1.Q().shape()) + " and " + shape_text(E2.Q().shape())};
-    return std::nullopt;
+        CORA_FAIL(Error::dimension_mismatch,
+                  "cart_prod: the ellipsoids must have the same batch shape, got " +
+                      shape_text(E1.Q().shape()) + " and " + shape_text(E2.Q().shape()));
 }
 
-/// Why the point is refused, if it is.
-detail::Refusal aux_point_refusal(const Tensor &p) {
-    if (p.defined() && p.ndim() >= 1) return std::nullopt;
-    return std::pair{Error::dimension_mismatch,
-                     "cart_prod: the point must be a vector (..., n), got the shape " +
-                         (p.defined() ? shape_text(p.shape()) : std::string("()"))};
+/// Raises if the point is refused.
+void aux_check_point(const Tensor &p) {
+    if (p.defined() && p.ndim() >= 1) return;
+    CORA_FAIL(Error::dimension_mismatch,
+              "cart_prod: the point must be a vector (..., n), got the shape " +
+                  (p.defined() ? shape_text(p.shape()) : std::string("()")));
 }
 
 
@@ -116,6 +113,22 @@ Interval aux_boxes(const Ellipsoid &E1, const Ellipsoid &E2) {
     return {Tensor::concat({I1.inf(), I2.inf()}, -1), Tensor::concat({I1.sup(), I2.sup()}, -1)};
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Ellipsoid::cart_prod are wrong.
+void aux_check_inputs(const Ellipsoid &self, const std::string &method, const Ellipsoid &S) {
+    // the method and the operands are checked before the boxes are formed
+    aux_check_mode(method);
+    aux_check_operand(self, S);
+}
+
+/// Raises if the inputs of Ellipsoid::cart_prod are wrong.
+void aux_check_inputs(const std::string &method, const Tensor &p) {
+    aux_check_mode(method);
+    aux_check_point(p);
+}
+
 } // namespace
 
 
@@ -124,35 +137,36 @@ Interval aux_boxes(const Ellipsoid &E1, const Ellipsoid &E2) {
 // Entries -----------------------------------------------------------------------------------------
 
 Ellipsoid Ellipsoid::cart_prod(const Ellipsoid &S, const std::string &method) const {
-    detail::Entry entry;
-    // the method and the operands are checked before the boxes are formed
-    detail::Refusal refusal = aux_mode_refusal(method);
-    if (!refusal) refusal = aux_operand_refusal(*this, S);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, method, S);
+
     return aux_of_box(aux_boxes(*this, S));
 }
 
 Ellipsoid Ellipsoid::cart_prod(const Tensor &p, const std::string &method) const {
-    detail::Entry entry;
-    detail::Refusal refusal = aux_mode_refusal(method);
-    if (!refusal) refusal = aux_point_refusal(p);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method, p);
+
     // a point is an ellipsoid without extent
     const Ellipsoid point = aux_point(p);
-    refusal = aux_operand_refusal(*this, point);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+
+    if (checks.on()) aux_check_operand(*this, point);
+
     return aux_with_point(*this, point, false);
 }
 
 Ellipsoid Ellipsoid::cart_prod(const Tensor &p, const Ellipsoid &E, const std::string &method) {
-    detail::Entry entry;
-    detail::Refusal refusal = aux_mode_refusal(method);
-    if (!refusal) refusal = aux_point_refusal(p);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method, p);
+
     // the point comes first in the product
     const Ellipsoid point = aux_point(p);
-    refusal = aux_operand_refusal(point, E);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+
+    if (checks.on()) aux_check_operand(point, E);
+
     return aux_with_point(E, point, true);
 }
 

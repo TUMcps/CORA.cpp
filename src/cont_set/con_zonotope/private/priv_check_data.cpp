@@ -1,6 +1,6 @@
-// priv_refusal - a helper of the functions of ConZonotope that several files share
+// priv_check_data - a helper of the functions of ConZonotope that several files share
 //
-// See also: priv_refusal.h
+// See also: priv_check_data.h
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
@@ -11,7 +11,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
-#include "cont_set/con_zonotope/private/priv_refusal.h"
+#include "cont_set/con_zonotope/private/priv_check_data.h"
 
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/con_zonotope/private/priv_finite.h"
@@ -25,10 +25,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 /// Why the data are no constrained zonotope, if they are none.
-detail::Refusal priv_refusal(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b) {
+void priv_check_data(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor &b) {
     const auto fail = [](const std::string &text) {
-        return detail::Refusal(
-            std::pair{Error::wrong_input_in_constructor, "ConZonotope: " + text});
+        CORA_FAIL(Error::wrong_input_in_constructor, "ConZonotope: " + text);
     };
     if (!c.defined() || !G.defined() || !A.defined() || !b.defined())
         return fail("the center, the generators and the constraints must be tensors");
@@ -58,7 +57,6 @@ detail::Refusal priv_refusal(const Tensor &c, const Tensor &G, const Tensor &A, 
         return fail("the center, generators and constraints must have one batch shape");
     if (!priv_finite(c) || !priv_finite(G) || !priv_finite(A) || !priv_finite(b))
         return fail("the entries must be finite");
-    return std::nullopt;
 }
 
 } // namespace cora

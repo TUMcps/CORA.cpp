@@ -38,7 +38,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 RlLoss Critic::train(const Batch &batch, const torch::Tensor &target, const Noise &noise) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // the weight of the size of the value set, scaled by the ramp
     CriticMethod method = options_.method;
     if (auto *set = std::get_if<SetCritic>(&method)) set->eta *= weight_scale_;

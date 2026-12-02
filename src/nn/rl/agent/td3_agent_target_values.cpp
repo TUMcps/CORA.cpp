@@ -36,15 +36,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Td3Agent::target_values are wrong.
+void aux_check_inputs(const Batch &batch, int64_t n) {
+    if (!(batch.next_state.dim() == 2 && batch.next_state.size(1) == n))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("Td3Agent::target_values: the next states are (B, n)"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 torch::Tensor Td3Agent::target_values(const Batch &batch) {
-    detail::Entry entry;
-    CORA_CHECK(batch.next_state.dim() == 2 &&
-                   batch.next_state.size(1) == actor_->network().input_dim(),
-               Error::dimension_mismatch,
-               [] { return std::string("Td3Agent::target_values: the next states are (B, n)"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(batch, actor_->network().input_dim());
+
     torch::NoGradGuard no_grad;
     torch::Tensor s = batch.next_state;
     if (td3_.target_noise_on == TargetNoise::observation) {

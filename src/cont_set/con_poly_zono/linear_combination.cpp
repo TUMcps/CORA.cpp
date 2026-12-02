@@ -30,13 +30,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConPolyZono::linear_combination are wrong.
+void aux_check_inputs(const ConPolyZono &self, const ConPolyZono &S) {
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("linear_combination: the sets differ in dimension"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::linear_combination(const ConPolyZono &S) const {
-    detail::Entry entry;
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch,
-               [] { return std::string("linear_combination: the sets differ in dimension"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S);
+
     return {poly_.linear_combination(S.poly_), cons_.cart_prod(S.cons_).pad_vars(1)};
 }
 

@@ -36,26 +36,41 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of expm_mixed are wrong.
+void aux_check_inputs(const Zonotope &A, double r, int64_t intermediate_order, int64_t max_order) {
+    if (!(A.center().size(-2) == A.center().size(-1)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "expm_mixed: the matrix zonotope must be square, got the shape " +
+                      shape_text(A.center().shape()));
+    // CORA asks for a nonnegative step and divides by it, which fails for 0
+    if (!(r > 0))
+        CORA_FAIL(Error::wrong_value,
+                  "expm_mixed: the step must be positive, got " + format_number(r));
+    if (!(intermediate_order >= 2))
+        CORA_FAIL(Error::wrong_value,
+                  "expm_mixed: the intermediate order is too low, give at least 2, got " +
+                      std::to_string(intermediate_order));
+    if (!(max_order >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "expm_mixed: the order must be nonnegative, got " + std::to_string(max_order));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 mat_exp::ZonotopeExpmMixedResult
 mat_exp::expm_mixed(const Zonotope &A, double r, int64_t intermediate_order, int64_t max_order) {
-    detail::Entry entry;
-    CORA_CHECK(A.center().size(-2) == A.center().size(-1), Error::dimension_mismatch, [&] {
-        return "expm_mixed: the matrix zonotope must be square, got the shape " +
-               shape_text(A.center().shape());
-    });
-    // CORA asks for a nonnegative step and divides by it, which fails for 0
-    CORA_CHECK(r > 0, Error::wrong_value,
-               [&] { return "expm_mixed: the step must be positive, got " + format_number(r); });
-    CORA_CHECK(intermediate_order >= 2, Error::wrong_value, [&] {
-        return "expm_mixed: the intermediate order is too low, give at least 2, got " +
-               std::to_string(intermediate_order);
-    });
-    CORA_CHECK(max_order >= 0, Error::wrong_value, [&] {
-        return "expm_mixed: the order must be nonnegative, got " + std::to_string(max_order);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(A, r, intermediate_order, max_order);
+
     // the first part sums the terms to the intermediate order, without a remainder
     auto [square, H] = dependent_terms(A * (1.0 / r), r);
     std::vector<Zonotope> zonotope_powers{A, square};

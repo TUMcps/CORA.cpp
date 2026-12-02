@@ -211,6 +211,39 @@ std::optional<ConZonotope::CertWeights> aux_dual(const Host &H, const LinProgRes
     return w;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Cut::certificate are wrong.
+void aux_check_inputs(const Tensor &c) {
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported, std::string("certificate: a single set, not a batch"));
+}
+
+/// Raises if the inputs of Cut::interval_cert are wrong.
+void aux_check_interval_cert(const Tensor &c) {
+    if (!(c.ndim() == 1))
+        CORA_FAIL(Error::not_supported, std::string("interval_cert: a single set, not a batch"));
+}
+
+/// Raises if the inputs of Cut::interval_cert are wrong.
+void aux_check_late(const ConZonotope::Certificate &w, const Host &H) {
+    // a multiplier per end of each coordinate, of the sizes of the rows
+    if (!(int64_t(w.up.size()) == H.n && int64_t(w.lo.size()) == H.n))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "interval_cert: " + std::to_string(H.n) + " coordinates need " +
+                      std::to_string(H.n) + " multipliers per end, got " +
+                      std::to_string(w.up.size()) + " and " + std::to_string(w.lo.size()));
+    for (const auto *ends : {&w.up, &w.lo})
+        for (const ConZonotope::CertWeights &e : *ends)
+            if (!(int64_t(e.y.size()) == H.m && int64_t(e.zu.size()) == H.p &&
+                  int64_t(e.zl.size()) == H.p))
+                CORA_FAIL(Error::dimension_mismatch,
+                          "interval_cert: the multipliers need " + std::to_string(H.m) +
+                              " values for the rows and " + std::to_string(H.p) +
+                              " for each half of the equalities");
+}
+
 } // namespace
 
 
@@ -219,9 +252,10 @@ std::optional<ConZonotope::CertWeights> aux_dual(const Host &H, const LinProgRes
 // The multipliers and the boxes -------------------------------------------------------------------
 
 std::optional<ConZonotope::Certificate> ConZonotope::Cut::certificate() const {
-    detail::Entry entry;
-    CORA_CHECK(c.ndim() == 1, Error::not_supported,
-               [] { return std::string("certificate: a single set, not a batch"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(c);
+
     const Host H = aux_host_cut(*this);
     // both ends of every coordinate, from a program each; the programs differ in their cost only
     std::vector<LinProgResult> solved;
@@ -247,38 +281,30 @@ std::optional<ConZonotope::Certificate> ConZonotope::Cut::certificate() const {
 }
 
 Interval ConZonotope::Cut::interval_cert(const Certificate &w) const {
-    detail::Entry entry;
-    CORA_CHECK(c.ndim() == 1, Error::not_supported,
-               [] { return std::string("interval_cert: a single set, not a batch"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_interval_cert(c);
+
     const Host H = aux_host_cut(*this);
-    // a multiplier per end of each coordinate, of the sizes of the rows
-    CORA_CHECK(int64_t(w.up.size()) == H.n && int64_t(w.lo.size()) == H.n,
-               Error::dimension_mismatch, [&] {
-                   return "interval_cert: " + std::to_string(H.n) + " coordinates need " +
-                          std::to_string(H.n) + " multipliers per end, got " +
-                          std::to_string(w.up.size()) + " and " + std::to_string(w.lo.size());
-               });
-    for (const auto *ends : {&w.up, &w.lo})
-        for (const CertWeights &e : *ends)
-            CORA_CHECK(int64_t(e.y.size()) == H.m && int64_t(e.zu.size()) == H.p &&
-                           int64_t(e.zl.size()) == H.p,
-                       Error::dimension_mismatch, [&] {
-                           return "interval_cert: the multipliers need " + std::to_string(H.m) +
-                                  " values for the rows and " + std::to_string(H.p) +
-                                  " for each half of the equalities";
-                       });
+
+    if (checks.on()) aux_check_late(w, H);
+
     // the bounds at the multipliers
     return aux_box(H, w, c);
 }
 
 Interval ConZonotope::Cut::interval_cert() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const std::optional<Certificate> w = certificate();
     return w ? interval_cert(*w) : Interval::empty(c.shape()[0]);
 }
 
 Interval ConZonotope::Cut::interval_cert_tight(int passes) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // the two boxes, empty if either is
     const Interval cert = interval_cert(), tight = interval_tight(passes);
     if (cert.is_empty() || tight.is_empty()) return Interval::empty(c.shape()[0]);

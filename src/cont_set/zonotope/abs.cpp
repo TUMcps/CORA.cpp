@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -31,7 +31,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::abs() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
+    // 1. zonotope: entrywise absolute values
     return {c_.abs(), G_.abs(), elem_rank_};
 }
 

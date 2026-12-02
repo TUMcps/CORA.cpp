@@ -30,18 +30,34 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::divide are wrong.
+void aux_check_inputs(const Tensor &q1, const Tensor &q2) {
+    if (!(q1.isnan().maximum(q2.isnan()).max().item() == 0))
+        CORA_FAIL(Error::out_of_domain,
+                  std::string("divide: a quotient is NaN (validDomain inf ~= 0 && sup ~= 0)"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::divide(double d) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const double kInf = std::numeric_limits<double>::infinity();
     if (d == 0)
         return with(inf_.full_like(inf_.shape(), -kInf), sup_.full_like(sup_.shape(), kInf));
     const Tensor q1 = inf_ / d, q2 = sup_ / d;
-    CORA_CHECK(q1.isnan().maximum(q2.isnan()).max().item() == 0, Error::out_of_domain, [] {
-        return std::string("divide: a quotient is NaN (validDomain inf ~= 0 && sup ~= 0)");
-    });
+
+    if (checks.on()) aux_check_inputs(q1, q2);
+
     return with(q1.minimum(q2), q1.maximum(q2));
 }
 

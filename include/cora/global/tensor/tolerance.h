@@ -72,12 +72,12 @@ void set_default_tolerance(Tol tol) noexcept;
 /// `tol` if set, else current_tolerance(), else default_tol(dtype).
 double resolve_tol(Tol tol, DType dtype) noexcept;
 
-/// resolve_tol at a public entry point: if the entry checks, a negative or NaN tol is
-/// Error::wrong_value, "<operation>: tol must be nonnegative, got <tol>".
-double resolve_tol(const detail::Entry &entry, Tol tol, DType dtype, const char *operation);
+/// Raises Error::wrong_value, "<operation>: tol must be nonnegative, got <tol>", if the tolerance
+/// that resolve_tol gives for the dtype (float64 without one) is negative or NaN.
+void check_tol(Tol tol, DType dtype, const char *operation);
 
-/// resolve_tol at the entry point of an operation on numbers only (a set that holds no tensor).
-double resolve_tol(const detail::Entry &entry, Tol tol, const char *operation);
+/// check_tol for a tolerance of numbers (float64).
+void check_tol(Tol tol, const char *operation);
 
 /// resolve_tol for numbers, which are doubles.
 inline double resolve_tol(Tol tol) noexcept { return resolve_tol(tol, DType::float64); }

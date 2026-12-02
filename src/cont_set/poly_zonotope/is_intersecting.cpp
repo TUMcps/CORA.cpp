@@ -37,16 +37,33 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::is_intersecting are wrong.
+void aux_check_inputs(const PolyZonotope &self, const Tol &tol_arg, const Tensor &c,
+                      const Polytope &P) {
+    check_tol(tol_arg, c.dtype(), "is_intersecting");
+    if (!(P.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "is_intersecting: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(P.dim()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 bool PolyZonotope::is_intersecting(const Polytope &P, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "is_intersecting");
-    CORA_CHECK(P.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "is_intersecting: the sets differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(P.dim());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, c_, P);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
+
     // the range of every row a'x over the enclosing zonotope: the box of its image A Z
     const Zonotope Z = zonotope();
     const auto range = [&](const Tensor &A) {

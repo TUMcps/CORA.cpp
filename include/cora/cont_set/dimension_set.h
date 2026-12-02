@@ -28,23 +28,28 @@
 
 namespace cora::detail {
 
+/// Raises Error::wrong_input_in_constructor if the dimension n of a set of class id is negative.
+inline void check_dimension(ClassId id, int64_t n) {
+    if (!(n >= 0))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string(::cora::class_name(id)) +
+                      ": the dimension must be a nonnegative integer, got " + std::to_string(n));
+}
+
+/// Raises Error::wrong_value if lift(N, dims) of a set of dimension n is refused: it needs N >= n
+/// and one position per dimension, each in [0, N). `operation` names it in the message.
+void check_lift(int64_t n, int64_t N, const std::vector<int64_t> &dims,
+                const char *operation = "lift");
+
 /// The base of the sets that are given by their dimension alone, the empty set and the whole space.
 class DimensionSet : public ContSet {
   protected:
     /// A set of class id in n >= 0 dimensions (Error::wrong_input_in_constructor otherwise).
     DimensionSet(ClassId id, int64_t n) : ContSet(id), n_(n) {
-        detail::Entry entry;
-        CORA_CHECK(n >= 0, Error::wrong_input_in_constructor, [&] {
-            return std::string(::cora::class_name(id)) +
-                   ": the dimension must be a nonnegative integer, got " + std::to_string(n);
-        });
+        // check inputs
+        InputChecks checks;
+        if (checks.on()) check_dimension(id, n);
     }
-
-    /// Why lift(N, dims) is refused ("" if it is not): it needs N >= n and one position per
-    /// dimension, each in [0, N). The derived lift checks it (Error::wrong_value); `operation`
-    /// names it in the message (projectHighDim_ has the same checks).
-    std::string lift_refusal(int64_t N, const std::vector<int64_t> &dims,
-                             const char *operation = "lift") const;
 
     int64_t dim_impl() const override { return n_; }
 

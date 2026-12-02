@@ -37,15 +37,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSys::linear_sys_dt are wrong.
+void aux_check_inputs(const LinearSys &self, double time_step) {
+    if (!(self.A().ndim() == 2))
+        CORA_FAIL(Error::not_supported, std::string("linear_sys_dt: a single system, not a batch"));
+    if (!(time_step > 0 && std::isfinite(time_step)))
+        CORA_FAIL(Error::wrong_value, std::string("linear_sys_dt: time_step must be positive"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 LinearSysDT LinearSys::linear_sys_dt(double time_step) const {
-    detail::Entry entry;
-    CORA_CHECK(A().ndim() == 2, Error::not_supported,
-               [] { return std::string("linear_sys_dt: a single system, not a batch"); });
-    CORA_CHECK(time_step > 0 && std::isfinite(time_step), Error::wrong_value,
-               [] { return std::string("linear_sys_dt: time_step must be positive"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, time_step);
+
     const Tensor &A = this->A();
     const int64_t n = A.shape()[0];
     if (!B_)

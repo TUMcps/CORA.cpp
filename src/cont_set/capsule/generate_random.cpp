@@ -1,7 +1,8 @@
 // generate_random - a random capsule, as CORA's capsule.generateRandom
 //
 // The dimension is given, else the length of the center, else uniform in 1..10; the center is
-// 5 N(0, 1)^n and the radius U[0, 5] unless given; the generator is U[0, 1]^n.
+// 5 N(0, 1)^n and the radius U[0, 5] unless given; the generator is U[0, 1]^n. They are drawn in
+// this order, as in CORA.
 //
 // Syntax:
 //           C = Capsule::generate_random(rng);
@@ -36,34 +37,52 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Capsule::generate_random are wrong.
+void aux_check_inputs(const std::optional<int64_t> &dimension, const std::optional<Tensor> &center,
+                      const std::optional<double> &radius) {
+    if (!(!dimension || *dimension >= 1))
+        CORA_FAIL(Error::wrong_value, "generate_random: the dimension must be at least 1, got " +
+                                          std::to_string(*dimension));
+    if (!(!center || center->ndim() >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("generate_random: the center must be a vector (..., n)"));
+    if (!(!(dimension && center) || center->size(-1) == *dimension))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("generate_random: the center and the dimension differ"));
+    if (!(!radius || *radius >= 0.0))
+        CORA_FAIL(Error::wrong_value,
+                  "generate_random: the radius must be nonnegative, got " + format_number(*radius));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS Capsule Capsule::generate_random(Rng &rng, std::optional<int64_t> dimension,
                                                    const std::optional<Tensor> &center,
                                                    std::optional<double> radius) {
-    detail::Entry entry;
-    CORA_CHECK(!dimension || *dimension >= 1, Error::wrong_value, [&] {
-        return "generate_random: the dimension must be at least 1, got " +
-               std::to_string(*dimension);
-    });
-    CORA_CHECK(!center || center->ndim() >= 1, Error::wrong_value,
-               [] { return std::string("generate_random: the center must be a vector (..., n)"); });
-    CORA_CHECK(!(dimension && center) || center->size(-1) == *dimension, Error::dimension_mismatch,
-               [] { return std::string("generate_random: the center and the dimension differ"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(dimension, center, radius);
+
+    // 1. dimension: given, of the center, or randomly drawn
     const int64_t n = dimension ? *dimension
                       : center  ? center->size(-1)
                                 : priv_random_dimension(rng);
-    CORA_CHECK(!radius || *radius >= 0.0, Error::wrong_value, [&] {
-        return "generate_random: the radius must be nonnegative, got " + format_number(*radius);
-    });
-    // c = 5 randn(n, 1), r = 5 rand, g = rand(n, 1), in the order of CORA
-    std::vector<double> c(static_cast<std::size_t>(n)), g(c.size()), r(1);
-    if (!center) rng.normal(c.data(), c.size(), 5.0);
-    if (!radius) rng.uniform(r.data(), 1, 0.0, 5.0);
-    rng.uniform(g.data(), g.size(), 0.0, 1.0);
-    const Tensor generator = Tensor::from_data(g, {n});
-    return {center ? *center : Tensor::from_data(c, {n}), generator, radius ? *radius : r[0]};
+    // 2. center: given or randomly drawn
+    const Tensor c = center ? *center : Tensor::from_data(rng.normal(std::size_t(n), 5.0), {n});
+    // 3. radius: given or randomly drawn
+    const double r = radius ? *radius : rng.uniform(0.0, 5.0);
+    // 4. generator: randomly drawn
+    const Tensor g = Tensor::from_data(rng.uniform(std::size_t(n), 0.0, 1.0), {n});
+    // 5. capsule
+    return {c, g, r};
 }
 
 } // namespace cora

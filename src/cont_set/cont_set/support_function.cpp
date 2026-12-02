@@ -31,17 +31,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ContSet::support_function are wrong.
+void aux_check_inputs(const ContSet &self, const Tensor &d) {
+    if (!(is_vector(d, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "support_function: the direction must be a vector of the set's dimension " +
+
+                      std::to_string(self.dim()) + ", got the shape " + shape_text(d.shape()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor ContSet::support_function(const Tensor &d) const {
-    detail::Entry entry;
-    CORA_CHECK(is_vector(d, dim()), Error::dimension_mismatch, [&] {
-        return "support_function: the direction must be a vector of the set's dimension " +
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, d);
 
-               std::to_string(dim()) + ", got the shape " + shape_text(d.shape());
-    });
-    entry.release();
+    checks.hand_over();
+
     return support_function_impl(d);
 }
 

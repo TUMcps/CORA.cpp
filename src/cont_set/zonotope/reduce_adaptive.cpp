@@ -34,7 +34,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -68,57 +68,66 @@ double aux_norm(const std::vector<double> &v) {
     return std::sqrt(sum);
 }
 
-} // namespace
 
+// The generators ----------------------------------------------------------------------------------
 
-// ===========================================  MAIN  =========================================== //
+/// The generators as they are stored: entry i of generator j is at j n + i (the generator rows).
+struct Gens {
+    const std::vector<double> &g;
+    int64_t n, h;
 
-// The reduction -----------------------------------------------------------------------------------
+    /// The magnitude of entry i of generator j.
+    double mag(int64_t i, int64_t j) const { return std::abs(g[std::size_t(j * n + i)]); }
+};
 
-Zonotope Zonotope::reduce_adaptive(double diag_percent) const {
-    detail::Entry entry;
-    CORA_CHECK(diag_percent >= 0 && diag_percent < 1e300, Error::wrong_value, [&] {
-        return "reduce_adaptive: diag_percent must be nonnegative and finite, got " +
-               std::to_string(diag_percent);
-    });
-    CORA_CHECK(c_.ndim() == 1 && G_.ndim() == 2, Error::not_supported, [] {
-        return std::string("reduce_adaptive: a batch of zonotopes is not supported");
-    });
-    const int64_t n = dim(), h = nr_generators();
-    // entry i of generator j is at j n + i (the generator rows)
-    const std::vector<double> g = G_.data();
-    const auto at = [&](int64_t i, int64_t j) { return std::size_t(j * n + i); };
-    const auto a = [&](std::size_t k) { return std::abs(g[k]); };
+/// The box (row sums), and Girard's metric (column sums less the largest entry) of the generators.
+struct Sums {
+    std::vector<double> box, metric, largest;
+};
 
-    // the box (row sums) and Girard's metric (column sums less the largest entry) in one pass
-    std::vector<double> box(static_cast<std::size_t>(n)), metric(static_cast<std::size_t>(h), 0.0),
-        largest(static_cast<std::size_t>(h), 0.0);
+/// The box and the column sums and largest entries of the metric, in one pass.
+Sums aux_sums(const Gens &gens) {
+    const int64_t n = gens.n, h = gens.h;
+    Sums s{std::vector<double>(static_cast<std::size_t>(n)),
+           std::vector<double>(static_cast<std::size_t>(h), 0.0),
+           std::vector<double>(static_cast<std::size_t>(h), 0.0)};
     for (int64_t i = n; i-- > 0;) {
         double sum = 0;
         for (int64_t j = h; j-- > 0;) {
-            const double x = a(at(i, j));
+            const double x = gens.mag(i, j);
             sum = x + sum;
-            metric[std::size_t(j)] = x + metric[std::size_t(j)];
-            largest[std::size_t(j)] = std::max(largest[std::size_t(j)], x);
+            s.metric[std::size_t(j)] = x + s.metric[std::size_t(j)];
+            s.largest[std::size_t(j)] = std::max(s.largest[std::size_t(j)], x);
         }
-        box[std::size_t(i)] = sum;
+        s.box[std::size_t(i)] = sum;
     }
-    const double d_h_max = (diag_percent * 2) * aux_norm(box);
+    return s;
+}
 
-    // the generators with metric 0 are boxed, the others are ranked (stable, smallest first)
-    std::vector<char> boxed(static_cast<std::size_t>(h), 0);
+/// The generators with metric 0 are boxed, the others are ranked (stable, smallest first).
+struct Split {
+    std::vector<char> boxed;
     std::vector<LazyRank::Entry> rest;
-    rest.reserve(static_cast<std::size_t>(h));
-    for (int64_t j = 0; j < h; ++j) {
-        const double m = metric[std::size_t(j)] - largest[std::size_t(j)];
-        if (m <= 0)
-            boxed[std::size_t(j)] = 1;
-        else
-            rest.emplace_back(m, std::size_t(j));
-    }
+};
 
-    // the longest prefix of the rest within the allowed distance (the bound only grows)
-    LazyRank rank(std::move(rest));
+/// The split of the generators by their metric.
+Split aux_split(const Sums &sums, int64_t h) {
+    Split sp{std::vector<char>(static_cast<std::size_t>(h), 0), {}};
+    sp.rest.reserve(static_cast<std::size_t>(h));
+    for (int64_t j = 0; j < h; ++j) {
+        const double m = sums.metric[std::size_t(j)] - sums.largest[std::size_t(j)];
+        if (m <= 0)
+            sp.boxed[std::size_t(j)] = 1;
+        else
+            sp.rest.emplace_back(m, std::size_t(j));
+    }
+    return sp;
+}
+
+/// Boxes the longest prefix of the ranked rest within the allowed distance (the bound only grows).
+void aux_box_prefix(const Gens &gens, Split &sp, double d_h_max) {
+    const int64_t n = gens.n;
+    LazyRank rank(std::move(sp.rest));
     std::vector<double> cumulated(static_cast<std::size_t>(n), 0.0),
         col(static_cast<std::size_t>(n));
     while (!rank.empty()) {
@@ -126,17 +135,21 @@ Zonotope Zonotope::reduce_adaptive(double diag_percent) const {
         // the first of the largest entries drops out
         std::size_t top = 0;
         for (std::size_t i = 0; i < col.size(); ++i) {
-            col[i] = a(at(int64_t(i), int64_t(j)));
+            col[i] = gens.mag(int64_t(i), int64_t(j));
             if (col[top] < col[i]) top = i;
         }
         for (std::size_t i = 0; i < col.size(); ++i)
             if (i != top) cumulated[i] = cumulated[i] + col[i];
         if (!(2 * aux_norm(cumulated) <= d_h_max)) break;
-        boxed[j] = 1;
+        sp.boxed[j] = 1;
         rank.pop();
     }
+}
 
-    // the kept generators in index order, then the box of the reduced ones
+/// The kept generators in index order, then one diagonal generator per dimension for the box of the
+/// boxed ones.
+Zonotope aux_reduced(const Tensor &c, const Gens &gens, const std::vector<char> &boxed) {
+    const int64_t n = gens.n, h = gens.h;
     std::vector<int64_t> kept;
     kept.reserve(static_cast<std::size_t>(h));
     for (int64_t j = 0; j < h; ++j)
@@ -146,14 +159,56 @@ Zonotope Zonotope::reduce_adaptive(double diag_percent) const {
     std::vector<double> out(static_cast<std::size_t>(n * (q + n)), 0.0);
     for (int64_t l = 0; l < q; ++l)
         for (int64_t i = 0; i < n; ++i)
-            out[std::size_t(l * n + i)] = g[at(i, kept[std::size_t(l)])];
+            out[std::size_t(l * n + i)] = gens.g[std::size_t(kept[std::size_t(l)] * n + i)];
     for (int64_t i = 0; i < n; ++i) {
         double sum = 0;
         for (int64_t j = h; j-- > 0;)
-            if (boxed[std::size_t(j)]) sum = a(at(i, j)) + sum;
+            if (boxed[std::size_t(j)]) sum = gens.mag(i, j) + sum;
         out[std::size_t((q + i) * n + i)] = sum;
     }
-    return {c_, Tensor::like(c_, out, {q + n, n})};
+    return {c, Tensor::like(c, out, {q + n, n})};
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::reduce_adaptive are wrong.
+void aux_check_inputs(double diag_percent, const Tensor &c, const Tensor &G) {
+    if (!(diag_percent >= 0 && diag_percent < 1e300))
+        CORA_FAIL(Error::wrong_value,
+                  "reduce_adaptive: diag_percent must be nonnegative and finite, got " +
+                      std::to_string(diag_percent));
+    if (!(c.ndim() == 1 && G.ndim() == 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("reduce_adaptive: a batch of zonotopes is not supported"));
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// The reduction -----------------------------------------------------------------------------------
+
+Zonotope Zonotope::reduce_adaptive(double diag_percent) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(diag_percent, c_, G_);
+
+    // 1. the generators as numbers
+    const std::vector<double> g = G_.data();
+    // 2. the generators with their dimensions
+    const Gens gens{g, dim(), nr_generators()};
+    // 3. their box and Girard's metric
+    const Sums sums = aux_sums(gens);
+    // 4. the allowed Hausdorff distance: the share of the norm of the box of Z
+    const double d_h_max = (diag_percent * 2) * aux_norm(sums.box);
+    // 5. the generators with metric 0 are boxed
+    Split split = aux_split(sums, gens.h);
+    // 6. then the longest prefix of the ranked rest
+    aux_box_prefix(gens, split, d_h_max);
+    // 7. the kept generators, then the box of the reduced ones
+    return aux_reduced(c_, gens, split.boxed);
 }
 
 } // namespace cora

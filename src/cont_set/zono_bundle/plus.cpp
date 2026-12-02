@@ -54,8 +54,24 @@ ZonoBundle aux_plus_each(const std::vector<Zonotope> &members, const Zonotope &Z
 }
 
 /// The refusal of the sum with a set of dimension n whose tensors are like `like`, if any.
-detail::Refusal aux_refusal(const ZonoBundle &bundle, int64_t n, const Tensor &like) {
-    return priv_operand_refusal(bundle, n, like, "plus");
+void aux_check_inputs(const ZonoBundle &bundle, int64_t n, const Tensor &like) {
+    priv_check_operand(bundle, n, like, "plus");
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ZonoBundle::plus are wrong.
+void aux_check_inputs(const ZonoBundle &self, const ZonoBundle &S) {
+    aux_check_inputs(self, S.dim(), (S.zonotopes().front()).center().expand_dims(-1));
+}
+
+/// Raises if the inputs of ZonoBundle::plus are wrong.
+void aux_check_inputs(const ZonoBundle &self, const Tensor &v) {
+    if (!(is_vector(v, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "plus: the point must be a vector of " + std::to_string(self.dim()) +
+                      " entries, got the shape " + shape_text(v.shape()));
 }
 
 } // namespace
@@ -64,26 +80,28 @@ detail::Refusal aux_refusal(const ZonoBundle &bundle, int64_t n, const Tensor &l
 // ===========================================  MAIN  =========================================== //
 
 ZonoBundle ZonoBundle::plus(const Zonotope &Z) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, Z.dim(), Z.center().expand_dims(-1));
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, Z.dim(), Z.center().expand_dims(-1));
+
     return aux_plus_each(Z_, Z);
 }
 
 ZonoBundle ZonoBundle::plus(const Interval &I) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, I.dim(), I.inf().expand_dims(-1));
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, I.dim(), I.inf().expand_dims(-1));
+
     // the empty box has no points to add
     if (I.is_empty()) return empty(dim());
     return aux_plus_each(Z_, I.zonotope());
 }
 
 ZonoBundle ZonoBundle::plus(const ZonoBundle &S) const {
-    detail::Entry entry;
-    const detail::Refusal refusal =
-        aux_refusal(*this, S.dim(), (S.zonotopes().front()).center().expand_dims(-1));
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S);
+
     std::vector<Zonotope> sums;
     sums.reserve(Z_.size() * S.zonotopes().size());
     // the pair (i, j) has the index i k2 + j, as the product of the two index sets
@@ -93,11 +111,9 @@ ZonoBundle ZonoBundle::plus(const ZonoBundle &S) const {
 }
 
 ZonoBundle ZonoBundle::plus(const Tensor &v) const {
-    detail::Entry entry;
-    CORA_CHECK(is_vector(v, dim()), Error::dimension_mismatch, [&] {
-        return "plus: the point must be a vector of " + std::to_string(dim()) +
-               " entries, got the shape " + shape_text(v.shape());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, v);
 
     std::vector<Zonotope> moved;
     moved.reserve(Z_.size());

@@ -30,16 +30,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::vertcat are wrong.
+void aux_check_inputs(const std::vector<Interval> &Is) {
+    if (!(!Is.empty()))
+        CORA_FAIL(Error::wrong_value, std::string("vertcat: give at least one interval to stack"));
+    const auto same_columns = [&](const Interval &I) { return priv_joinable(Is[0], I, 1); };
+    if (!(std::all_of(Is.begin(), Is.end(), same_columns)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("vertcat: the bounds must agree in the columns"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::vertcat(const std::vector<Interval> &Is) {
-    detail::Entry entry;
-    CORA_CHECK(!Is.empty(), Error::wrong_value,
-               [] { return std::string("vertcat: give at least one interval to stack"); });
-    const auto same_columns = [&](const Interval &I) { return priv_joinable(Is[0], I, 1); };
-    CORA_CHECK(std::all_of(Is.begin(), Is.end(), same_columns), Error::dimension_mismatch,
-               [] { return std::string("vertcat: the bounds must agree in the columns"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(Is);
+
     return priv_join(Is, 1);
 }
 

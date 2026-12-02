@@ -64,17 +64,27 @@ Exponents aux_with_row(const Exponents &E, int value, std::size_t count) {
     return out;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::enclose are wrong.
+void aux_check_inputs(const PolyZonotope &self, const PolyZonotope &S) {
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "enclose: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::enclose(const PolyZonotope &S) const {
-    detail::Entry entry;
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "enclose: the sets differ in dimension, " + std::to_string(dim()) + " and " +
-               std::to_string(S.dim());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S);
+
     const int64_t new_id =
         (id_.empty() && S.id_.empty())
             ? 1

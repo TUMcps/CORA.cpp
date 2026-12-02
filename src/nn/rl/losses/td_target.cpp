@@ -33,18 +33,31 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of td_target are wrong.
+void aux_check_inputs(const torch::Tensor &reward, const torch::Tensor &terminated,
+                      const torch::Tensor &q) {
+    if (!(q.dim() == 2 && q.size(1) == 1 && reward.numel() == q.size(0) &&
+          terminated.numel() == q.size(0)))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("td_target: the rewards and flags are (B) and the values (B, 1)"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 torch::Tensor td_target(const torch::Tensor &reward, const torch::Tensor &terminated,
                         const torch::Tensor &q, double gamma) {
-    detail::Entry entry;
-    CORA_CHECK(q.dim() == 2 && q.size(1) == 1 && reward.numel() == q.size(0) &&
-                   terminated.numel() == q.size(0),
-               Error::dimension_mismatch, [] {
-                   return std::string(
-                       "td_target: the rewards and flags are (B) and the values (B, 1)");
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(reward, terminated, q);
+
     // r + (1 - done) gamma q, with the rewards a column
     return reward.unsqueeze(1) + (1.0 - terminated.unsqueeze(1)) * gamma * q;
 }

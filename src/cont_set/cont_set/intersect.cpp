@@ -26,14 +26,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of intersect are wrong.
+void aux_check_inputs(const ContSet &S1, const ContSet &S2) {
+    detail::check_operands(BinaryOp::intersect, S1, S2);
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Set intersect(const ContSet &S1, const ContSet &S2) {
-    detail::Entry entry;
-    const detail::Refusal r = detail::refusal(BinaryOp::intersect, S1, S2);
-    CORA_CHECK(!r, r->first, [&] { return r->second; });
-    entry.release();
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(S1, S2);
+
+    checks.hand_over();
+
     return detail::intersect_impl(S1, S2);
 }
 

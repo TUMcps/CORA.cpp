@@ -37,7 +37,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Polytope::Constraints Polytope::constraints() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     if (is_h_rep()) return {A_, b_, Ae_, be_};
     const int64_t n = dim();
     // no vertex: the empty set, which is the row 0 <= -1

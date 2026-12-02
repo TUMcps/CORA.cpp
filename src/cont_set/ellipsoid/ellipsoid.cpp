@@ -66,9 +66,9 @@ bool aux_finite(const Tensor &t) {
 }
 
 /// Why the data are no ellipsoid, if they are none (CORA's checks of the constructor).
-detail::Refusal aux_refusal(const Tensor &q, const Tensor &Q, double tol) {
+void aux_check_inputs(const Tensor &q, const Tensor &Q, double tol) {
     const auto fail = [](const std::string &text) {
-        return detail::Refusal(std::pair{Error::wrong_input_in_constructor, "Ellipsoid: " + text});
+        CORA_FAIL(Error::wrong_input_in_constructor, "Ellipsoid: " + text);
     };
     if (Q.ndim() < 2) return fail("the shape matrix must be a matrix (..., n, n)");
     // the center is a vector (..., n): one axis fewer than Q, so swapped arguments fail here
@@ -85,12 +85,65 @@ detail::Refusal aux_refusal(const Tensor &q, const Tensor &Q, double tol) {
         Q_batch(Q.shape().begin(), Q.shape().end() - 2);
     if (q_batch != Q_batch)
         return fail("the shape matrix and the center must have one batch shape");
-    if (Q.numel() == 0) return std::nullopt;
+    if (Q.numel() == 0) return;
     // symmetric up to tol and no eigenvalue below -tol
     const bool symmetric = within_tol(Q, Q.matrix_transpose(), tol).min().item() != 0.0;
     if (!symmetric || Q.eigh().first.min().item() < -tol)
         return fail("The shape matrix needs to be positive semidefinite/symmetric.");
-    return std::nullopt;
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the center or the shape matrix is no tensor, the tolerance is negative, or the matrix
+/// is no shape matrix.
+void aux_check_constructor(const Tensor &q, const Tensor &Q, const Tol &tol) {
+    if (!(Q.defined() && q.defined()))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  std::string("Ellipsoid: the shape matrix and the center must be tensors"));
+    check_tol(tol, Q.dtype(), "Ellipsoid");
+    aux_check_inputs(q, Q, resolve_tol(tol, Q.dtype()));
+}
+
+/// Raises if the inputs of Ellipsoid::Ellipsoid are wrong.
+void aux_check_inputs(const std::string &method, const Interval &I) {
+    // only the method "outer" is available, and only for a nonempty box
+    if (!(method == "outer" || method == "inner"))
+        CORA_FAIL(Error::wrong_value,
+                  "Ellipsoid: the method must be 'outer' or 'inner', got '" + method + "'");
+    if (!(method == "outer"))
+        CORA_FAIL(Error::not_supported,
+                  std::string("Ellipsoid: the method 'inner' needs an SDP solver"));
+    if (!(!I.is_empty())) CORA_FAIL(Error::empty_set, std::string("Ellipsoid: the box is empty"));
+}
+
+/// Raises if the inputs of Ellipsoid::Ellipsoid are wrong.
+void aux_check_late(const Tensor &widened) {
+    // a flat edge leaves fewer than n generators: the box needs the minimum volume ellipsoid
+    if (!(widened.min().item() > 0.0 || widened.max().item() == 0.0))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string(
+                "Ellipsoid: a box with a flat edge needs the minimum volume enclosing ellipsoid"));
+}
+
+/// Raises if the inputs of Ellipsoid::Ellipsoid are wrong.
+void aux_check_inputs(const std::string &method, const Zonotope &Z) {
+    if (!(method == "outer:exact" || method == "outer:norm" || method == "outer:norm_bnd" ||
+          method == "inner:exact" || method == "inner:norm"))
+        CORA_FAIL(Error::wrong_value, "Ellipsoid: unknown method '" + method + "'");
+    if (!(Z.center().ndim() == 1))
+        CORA_FAIL(Error::not_supported,
+                  std::string("Ellipsoid: a zonotope converts one at a time, not as a batch"));
+}
+
+/// Raises if the inputs of Ellipsoid::Ellipsoid are wrong.
+void aux_check_late(const Tensor &G, int64_t n) {
+    if (!(G.size(-2) == n && G.matrix_rank() == n))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string(
+                "Ellipsoid: only a zonotope of n independent generators converts without an SDP"));
 }
 
 } // namespace
@@ -102,13 +155,11 @@ detail::Refusal aux_refusal(const Tensor &q, const Tensor &Q, double tol) {
 
 Ellipsoid::Ellipsoid(Tensor q, Tensor Q, Tol tol)
     : ContSet(kClassId), Q_(std::move(Q)), q_(std::move(q)), tol_(0.0) {
-    detail::Entry entry;
-    CORA_CHECK(Q_.defined() && q_.defined(), Error::wrong_input_in_constructor, [] {
-        return std::string("Ellipsoid: the shape matrix and the center must be tensors");
-    });
-    tol_ = resolve_tol(entry, tol, Q_.dtype(), "Ellipsoid");
-    const detail::Refusal refusal = aux_refusal(q_, Q_, tol_);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_constructor(q_, Q_, tol);
+
+    tol_ = resolve_tol(tol, Q_.dtype());
 }
 
 Ellipsoid::Ellipsoid(const Tensor &Q, Tol tol) : Ellipsoid(aux_default_center(Q), Q, tol) {}
@@ -118,39 +169,29 @@ Ellipsoid::Ellipsoid(const Tensor &Q, Tol tol) : Ellipsoid(aux_default_center(Q)
 
 Ellipsoid::Ellipsoid(const Interval &I, const std::string &method)
     : Ellipsoid(Ellipsoid::empty(0)) {
-    detail::Entry entry;
-    // only the method "outer" is available, and only for a nonempty box
-    CORA_CHECK(method == "outer" || method == "inner", Error::wrong_value, [&] {
-        return "Ellipsoid: the method must be 'outer' or 'inner', got '" + method + "'";
-    });
-    CORA_CHECK(method == "outer", Error::not_supported,
-               [] { return std::string("Ellipsoid: the method 'inner' needs an SDP solver"); });
-    CORA_CHECK(!I.is_empty(), Error::empty_set,
-               [] { return std::string("Ellipsoid: the box is empty"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method, I);
+
     // radii below the minimum are widened to it, unless they are 0
     const Tensor rad = I.half_width();
     const Tensor positive = rad.greater(rad.zeros_like());
     const Tensor widened = Tensor::where(
         rad.less(rad.full_like(rad.shape(), numerics::kBoxRadiusMin)),
         Tensor::where(positive, rad.full_like(rad.shape(), numerics::kBoxRadiusMin), rad), rad);
-    // a flat edge leaves fewer than n generators: the box needs the minimum volume ellipsoid
-    CORA_CHECK(widened.min().item() > 0.0 || widened.max().item() == 0.0, Error::not_supported, [] {
-        return std::string(
-            "Ellipsoid: a box with a flat edge needs the minimum volume enclosing ellipsoid");
-    });
+
+    if (checks.on()) aux_check_late(widened);
+
     const double n = static_cast<double>(I.dim());
     *this = Ellipsoid(I.center(), widened.expand_dims(-1).square().diag() * n);
 }
 
 Ellipsoid::Ellipsoid(const Zonotope &Z, const std::string &method)
     : Ellipsoid(Ellipsoid::empty(0)) {
-    detail::Entry entry;
-    CORA_CHECK(method == "outer:exact" || method == "outer:norm" || method == "outer:norm_bnd" ||
-                   method == "inner:exact" || method == "inner:norm",
-               Error::wrong_value, [&] { return "Ellipsoid: unknown method '" + method + "'"; });
-    CORA_CHECK(Z.center().ndim() == 1, Error::not_supported, [] {
-        return std::string("Ellipsoid: a zonotope converts one at a time, not as a batch");
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method, Z);
+
     // the generators are the rows of G (m, n): G' G is CORA's G G' of the columns
     const Tensor &c = Z.center(), &G = Z.generators();
     const int64_t n = Z.dim();
@@ -159,10 +200,9 @@ Ellipsoid::Ellipsoid(const Zonotope &Z, const std::string &method)
         *this = Ellipsoid(c, c.zeros_like({n, n}));
         return;
     }
-    CORA_CHECK(G.size(-2) == n && G.matrix_rank() == n, Error::not_supported, [] {
-        return std::string(
-            "Ellipsoid: only a zonotope of n independent generators converts without an SDP");
-    });
+
+    if (checks.on()) aux_check_late(G, n);
+
     // the ellipsoid through the corners is n times larger than the inscribed one
     const double factor = method.rfind("outer", 0) == 0 ? static_cast<double>(n) : 1.0;
     *this = Ellipsoid(c, G.matrix_transpose().matmul(G) * factor);

@@ -37,7 +37,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 torch::Tensor CtrlEnvironment::reset() {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const int64_t N = options_.num_envs, n = plant_.dim();
     const torch::Tensor inf = torch::tensor(options_.x0_inf, tensor_options_),
                         sup = torch::tensor(options_.x0_sup, tensor_options_);

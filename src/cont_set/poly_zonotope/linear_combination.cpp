@@ -41,15 +41,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::linear_combination are wrong.
+void aux_check_inputs(const PolyZonotope &self, const PolyZonotope &S) {
+    if (!(S.dim() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "linear_combination: the sets differ in dimension, " +
+                                                 std::to_string(self.dim()) + " and " +
+                                                 std::to_string(S.dim()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyZonotope::linear_combination(const PolyZonotope &S) const {
-    detail::Entry entry;
-    CORA_CHECK(S.dim() == dim(), Error::dimension_mismatch, [&] {
-        return "linear_combination: the sets differ in dimension, " + std::to_string(dim()) +
-               " and " + std::to_string(S.dim());
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S);
+
     const std::size_t p1 = id_.size(), p2 = S.id_.size(), p = p1 + p2 + 1;
     const int64_t h1 = num_dependent(), h2 = S.num_dependent();
     // half of every generator, the second set's negated in the block that carries t
@@ -81,12 +95,16 @@ PolyZonotope PolyZonotope::linear_combination(const PolyZonotope &S) const {
 }
 
 PolyZonotope PolyZonotope::linear_combination(const Zonotope &Z) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return linear_combination(PolyZonotope(Z));
 }
 
 PolyZonotope PolyZonotope::linear_combination(const Interval &I) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return linear_combination(PolyZonotope(I));
 }
 

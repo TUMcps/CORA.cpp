@@ -2,12 +2,12 @@
 //
 // Every error the library raises is a cora::Error: its identifier says what kind of mistake it
 // is (CORA's CORAerror identifiers), its message what was wrong and how to fix it. Input checks
-// go through CORA_CHECK, which a public entry point runs once (see settings.h); an algorithm
-// that fails on valid input uses CORA_FAIL. Warnings go through one hook, which the Python
-// package turns into warnings.warn.
+// are helpers that raise through CORA_FAIL, which a public entry point calls once under
+// `if (checks.on())` (see settings.h); an algorithm that fails on valid input uses CORA_FAIL too.
+// Warnings go through one hook, which the Python package turns into warnings.warn.
 //
 // Syntax:
-//           CORA_CHECK(Z.dim() == n, Error::dimension_mismatch, [&] { return "..."; });
+//           if (!(Z.dim() == n)) CORA_FAIL(Error::dimension_mismatch, "...");
 //           CORA_FAIL(Error::not_converged, "...");   warn("CORA:solver", "...");
 //
 // See also: global/settings.h, global/within_tol.h
@@ -89,16 +89,6 @@ inline constexpr bool checks_compiled = CORACPP_CHECKS != 0;
 
 } // namespace detail
 } // namespace cora
-
-/// An input check of a public entry point: throws Error(id, message()) if `cond` is false and
-/// the entry point checks (detail::Entry `entry` in scope); `message` is a callable building the
-/// text, called only on failure. Compiles to nothing with CORACPP_CHECKS=OFF.
-#define CORA_CHECK(cond, id, message)                                                              \
-    do {                                                                                           \
-        if constexpr (::cora::detail::checks_compiled) {                                           \
-            if (entry.check() && !(cond)) ::cora::detail::raise((id), (message)());                \
-        }                                                                                          \
-    } while (0)
 
 /// A failure that is not a wrong input (an algorithm that cannot go on, an option switch with no
 /// branch left): always raised, checks or not.

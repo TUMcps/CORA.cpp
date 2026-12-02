@@ -77,7 +77,9 @@ Stl aux_push(const Stl &phi, bool neg) {
 // ===========================================  MAIN  =========================================== //
 
 Stl Stl::negation_normal_form() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return aux_push(*this, false);
 }
 

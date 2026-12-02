@@ -1,14 +1,11 @@
-// priv_points_refusal - why a matrix is no list of points of a capsule's space
+// priv_check_points - why a matrix is no list of points of a capsule's space
 //
 // Syntax:
-//           const detail::Refusal refusal = priv_points_refusal(C, p);
+//           priv_check_points(C, p);
 //
 // Inputs:
 //           C - capsule
 //           p - the points as rows, or anything else
-//
-// Outputs:
-//           refusal - the identifier and text if p is no point (..., n); else nothing
 //
 // See also: Capsule::contains, Capsule::is_intersecting
 
@@ -29,13 +26,13 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-detail::Refusal priv_points_refusal(const Capsule &C, const Tensor &p) {
+void priv_check_points(const Capsule &C, const Tensor &p, const char *operation) {
     if (!p.defined() || !is_vector(p, C.dim()))
-        return std::pair{
+        CORA_FAIL(
             Error::dimension_mismatch,
-            "the points must be (..., " + std::to_string(C.dim()) + "), one per row, got " +
-                (p.defined() ? "the shape " + shape_text(p.shape()) : std::string("no tensor"))};
-    return std::nullopt;
+            std::string(operation) + ": " +
+                ("the points must be (..., " + std::to_string(C.dim()) + "), one per row, got " +
+                 (p.defined() ? "the shape " + shape_text(p.shape()) : std::string("no tensor"))));
 }
 
 } // namespace cora

@@ -64,15 +64,15 @@ std::string aux_problem(const ConZonotope &cz, const ConZonotope &cz2) {
     return "";
 }
 
-/// Why the second set is refused, if it is: another dimension, or no image of the first set.
-detail::Refusal aux_refusal(const ConZonotope &cz, const ConZonotope &cz2) {
+/// Raises if the second set is refused: another dimension, or no image of the first set.
+void aux_check_inputs(const ConZonotope &cz, const ConZonotope &cz2) {
     if (cz2.dim() != cz.dim())
-        return std::pair{Error::dimension_mismatch, "enclose: the sets differ in dimension, " +
-                                                        std::to_string(cz.dim()) + " and " +
-                                                        std::to_string(cz2.dim())};
+        CORA_FAIL(Error::dimension_mismatch, "enclose: the sets differ in dimension, " +
+                                                 std::to_string(cz.dim()) + " and " +
+                                                 std::to_string(cz2.dim()));
     const std::string problem = aux_problem(cz, cz2);
-    if (problem.empty()) return std::nullopt;
-    return std::pair{Error::special_error, problem};
+    if (problem.empty()) return;
+    CORA_FAIL(Error::special_error, problem);
 }
 
 /// The enclosure: the zonotope part is that of Zonotope::enclose, the constraints those of the
@@ -87,6 +87,26 @@ ConZonotope aux_enclosure(const ConZonotope &cz, const ConZonotope &cz2) {
     return {Z.center(), Z.generators(), F};
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConZonotope::enclose are wrong.
+void aux_check_inputs(const ConZonotope &self, const Tensor &M, const ConZonotope &S) {
+    if (!(M.ndim() >= 2 && M.shape().back() == self.dim() && M.shape()[M.ndim() - 2] == S.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "enclose: M must be (" + std::to_string(S.dim()) +
+                                                 ", " + std::to_string(self.dim()) +
+                                                 "), got the shape " + shape_text(M.shape()));
+}
+
+/// Raises if the inputs of ConZonotope::enclose are wrong.
+void aux_check_inputs(const ConZonotope &self, const Tensor &M, const Tensor &t) {
+    if (!(M.ndim() >= 2 && M.shape().back() == self.dim() && is_vector(t, M.shape()[M.ndim() - 2])))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "enclose: M must be (k, " + std::to_string(self.dim()) +
+                      ") and t a vector (k), got the shapes " + shape_text(M.shape()) + " and " +
+                      shape_text(t.shape()));
+}
+
 } // namespace
 
 
@@ -95,9 +115,10 @@ ConZonotope aux_enclosure(const ConZonotope &cz, const ConZonotope &cz2) {
 // Same constraints --------------------------------------------------------------------------------
 
 ConZonotope ConZonotope::enclose(const ConZonotope &cz2) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = aux_refusal(*this, cz2);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, cz2);
+
     return aux_enclosure(*this, cz2);
 }
 
@@ -105,30 +126,27 @@ ConZonotope ConZonotope::enclose(const ConZonotope &cz2) const {
 // Linear image ------------------------------------------------------------------------------------
 
 ConZonotope ConZonotope::enclose(const Tensor &M, const ConZonotope &S) const {
-    detail::Entry entry;
-    CORA_CHECK(M.ndim() >= 2 && M.shape().back() == dim() && M.shape()[M.ndim() - 2] == S.dim(),
-               Error::dimension_mismatch, [&] {
-                   return "enclose: M must be (" + std::to_string(S.dim()) + ", " +
-                          std::to_string(dim()) + "), got the shape " + shape_text(M.shape());
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, M, S);
+
     // the second set is M this + S
     const ConZonotope image = priv_minkowski_sum(priv_affine_image(*this, M, std::nullopt), S);
-    const detail::Refusal refusal = aux_refusal(*this, image);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+
+    if (checks.on()) aux_check_inputs(*this, image);
+
     return aux_enclosure(*this, image);
 }
 
 ConZonotope ConZonotope::enclose(const Tensor &M, const Tensor &t) const {
-    detail::Entry entry;
-    CORA_CHECK(M.ndim() >= 2 && M.shape().back() == dim() && is_vector(t, M.shape()[M.ndim() - 2]),
-               Error::dimension_mismatch, [&] {
-                   return "enclose: M must be (k, " + std::to_string(dim()) +
-                          ") and t a vector (k), got the shapes " + shape_text(M.shape()) +
-                          " and " + shape_text(t.shape());
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, M, t);
+
     const ConZonotope image = priv_affine_image(*this, M, t);
-    const detail::Refusal refusal = aux_refusal(*this, image);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+
+    if (checks.on()) aux_check_inputs(*this, image);
+
     return aux_enclosure(*this, image);
 }
 

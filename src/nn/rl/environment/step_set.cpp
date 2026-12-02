@@ -56,7 +56,9 @@ Zonotope aux_project(const Zonotope &Z, int64_t n) {
 
 SetStep CtrlEnvironment::step_set(const Zonotope &state, const Zonotope &action,
                                   int64_t step_number) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // called from benchmark too, whose entry has the checks: raise either way
     if (!(set_reward_ && set_collision_))
         CORA_FAIL(Error::wrong_value, "CtrlEnvironment::step_set: set the functions of the "

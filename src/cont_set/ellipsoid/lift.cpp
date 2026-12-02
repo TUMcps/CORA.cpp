@@ -36,10 +36,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Ellipsoid Ellipsoid::lift(int64_t N, const std::vector<int64_t> &dims) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const detail::LiftPlan plan = detail::lift_plan(dim(), N, dims);
-    // lift_impl comes here after the generic checks, which do not see the permutation: always fail
-    if (plan.refusal) CORA_FAIL(plan.refusal->first, plan.refusal->second);
+    // lift_plan fails checks on or off: the generic checks do not see the permutation
     if (priv_is_empty(*this)) return *this;
     return {q_.take(plan.source, -1), Q_.take(plan.source, -2).take(plan.source, -1), tol_};
 }

@@ -37,17 +37,27 @@ Tensor aux_padded(const Tensor &M, int64_t k) {
     return Tensor::concat({zeros_block(M, M.shape()[M.ndim() - 2], k), M}, -1);
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::pad_right are wrong.
+void aux_check_inputs(int64_t k) {
+    if (!(k >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "pad_right: the number of new coordinates must be nonnegative, got " +
+                      std::to_string(k));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::pad_right(int64_t k) const {
-    detail::Entry entry;
-    CORA_CHECK(k >= 0, Error::wrong_value, [&] {
-        return "pad_right: the number of new coordinates must be nonnegative, got " +
-               std::to_string(k);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(k);
+
     const Constraints C = constraints();
     return Polytope(Parts{aux_padded(C.A, k), C.b, aux_padded(C.Ae, k), C.be, Tensor(), empty_});
 }

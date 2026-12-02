@@ -43,7 +43,9 @@ namespace cora {
 
 Comparison compare_agents(const std::vector<const Agent *> &agents, CtrlEnvironment &env,
                           const std::vector<double> &perturbation, EnvOptions::Initial initial) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // every agent against every perturbation
     Comparison out;
     out.perturbation = perturbation;

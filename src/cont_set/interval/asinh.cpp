@@ -29,7 +29,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::asinh() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     return with(inf_.asinh(), sup_.asinh());
 }
 

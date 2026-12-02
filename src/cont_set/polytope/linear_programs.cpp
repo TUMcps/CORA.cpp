@@ -86,6 +86,21 @@ LinProgResult aux_solve(LinProg lp, const std::vector<double> &f) {
     return linprog(lp);
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearPrograms::LinearPrograms are wrong.
+void aux_check_inputs(const std::vector<double> &lb, const std::vector<double> &ub, int64_t n) {
+    if (!(aux_box_fits(lb, ub, n))) CORA_FAIL(Error::dimension_mismatch, aux_box_text(lb, ub, n));
+}
+
+/// Raises if the inputs of Polytope::linear_programs are wrong.
+void aux_check_inputs(const Polytope &self, const std::vector<double> &lb,
+                      const std::vector<double> &ub) {
+    if (!(aux_box_fits(lb, ub, self.dim())))
+        CORA_FAIL(Error::dimension_mismatch, aux_box_text(lb, ub, self.dim()));
+}
+
 } // namespace
 
 
@@ -95,14 +110,17 @@ LinProgResult aux_solve(LinProg lp, const std::vector<double> &f) {
 
 Polytope::LinearPrograms::LinearPrograms(const Polytope &P, std::vector<double> lb,
                                          std::vector<double> ub) {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // the programs run on one set, checked even inside another operation
     if (!P.is_h_rep() || P.A().ndim() != 2)
         CORA_FAIL(Error::not_supported,
                   "LinearPrograms: a single polytope in halfspace form, not a batch");
     const int64_t n = P.dim();
-    CORA_CHECK(aux_box_fits(lb, ub, n), Error::dimension_mismatch,
-               [&] { return aux_box_text(lb, ub, n); });
+
+    if (checks.on()) aux_check_inputs(lb, ub, n);
+
     // the rows of the polytope, the box as bounds
     lp_.n = int(n);
     lp_.Aineq = aux_host_rows(P.A());
@@ -115,9 +133,10 @@ Polytope::LinearPrograms::LinearPrograms(const Polytope &P, std::vector<double> 
 
 Polytope::LinearPrograms Polytope::linear_programs(std::vector<double> lb,
                                                    std::vector<double> ub) const {
-    detail::Entry entry;
-    CORA_CHECK(aux_box_fits(lb, ub, dim()), Error::dimension_mismatch,
-               [&] { return aux_box_text(lb, ub, dim()); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, lb, ub);
+
     return {*this, std::move(lb), std::move(ub)};
 }
 
@@ -125,7 +144,9 @@ Polytope::LinearPrograms Polytope::linear_programs(std::vector<double> lb,
 // Emptiness ---------------------------------------------------------------------------------------
 
 bool Polytope::LinearPrograms::is_empty() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // the box alone has a point
     if (lp_.bineq.empty() && lp_.beq.empty()) return false;
     return aux_solve(lp_, std::vector<double>(std::size_t(lp_.n), 0.0)).status !=
@@ -137,7 +158,9 @@ bool Polytope::LinearPrograms::is_empty() const {
 
 std::optional<std::pair<double, double>>
 Polytope::LinearPrograms::range(const std::vector<double> &f) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // both ends from the programs of f and -f
     std::vector<double> neg = f;
     for (double &x : neg) x = -x;
@@ -150,7 +173,9 @@ Polytope::LinearPrograms::range(const std::vector<double> &f) const {
 
 std::optional<Polytope::LinearPrograms::Maximum>
 Polytope::LinearPrograms::maximum(const std::vector<double> &f) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     // the maximum of f is the negated minimum of -f
     std::vector<double> neg = f;
     for (double &x : neg) x = -x;
@@ -160,7 +185,9 @@ Polytope::LinearPrograms::maximum(const std::vector<double> &f) const {
 }
 
 std::pair<std::vector<double>, std::vector<double>> Polytope::LinearPrograms::bounds() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const std::size_t n = std::size_t(lp_.n);
     // the unit costs of both ends of every coordinate, solved together
     std::vector<std::vector<double>> costs;
@@ -185,7 +212,9 @@ std::pair<std::vector<double>, std::vector<double>> Polytope::LinearPrograms::bo
 // The Chebyshev center ----------------------------------------------------------------------------
 
 std::optional<std::vector<double>> Polytope::LinearPrograms::chebyshev_center() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const std::size_t n = std::size_t(lp_.n);
     HostH H;
     H.n = lp_.n;

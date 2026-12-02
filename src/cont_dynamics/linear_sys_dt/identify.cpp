@@ -41,17 +41,33 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinearSysDT::identify are wrong.
+void aux_check_inputs(const Trajectory &trajectories, const std::optional<double> &time_step) {
+    if (!(trajectories.x() && trajectories.num_steps() >= 2))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("identify: needs states at two or more time points"));
+    if (!(!time_step || (*time_step > 0 && std::isfinite(*time_step))))
+        CORA_FAIL(Error::wrong_value, std::string("identify: time_step must be positive"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 LinearSysDT LinearSysDT::identify(const Trajectory &trajectories, const alg::LinearIdentify &alg,
                                   std::optional<double> time_step) {
-    detail::Entry entry;
-    if (entry.check()) std::visit([](const auto &a) { a.validate(); }, alg);
-    CORA_CHECK(trajectories.x() && trajectories.num_steps() >= 2, Error::wrong_value,
-               [] { return std::string("identify: needs states at two or more time points"); });
-    CORA_CHECK(!time_step || (*time_step > 0 && std::isfinite(*time_step)), Error::wrong_value,
-               [] { return std::string("identify: time_step must be positive"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
+
+    if (checks.on()) aux_check_inputs(trajectories, time_step);
+
     const Trajectory T = trajectories.uniform_time_step(time_step);
     const DataPoints points = T.data_points(false);
     const Tensor candidates = priv_dmd_candidates(points.x, points.x_next, points.u);

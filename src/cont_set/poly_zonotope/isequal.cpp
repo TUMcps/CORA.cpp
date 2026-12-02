@@ -128,26 +128,46 @@ bool aux_isequal(const PolyZonotope &P, const PolyZonotope &S, double tol) {
     return true;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::isequal are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &c) {
+    check_tol(tol_arg, c.dtype(), "isequal");
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 bool PolyZonotope::isequal(const PolyZonotope &S, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "isequal");
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, c_);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
+
     return aux_isequal(*this, S, tol);
 }
 
 bool PolyZonotope::isequal(const Zonotope &Z, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "isequal");
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, c_);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
+
     return aux_isequal(*this, PolyZonotope(Z), tol);
 }
 
 bool PolyZonotope::isequal(const Interval &I, Tol tol_arg) const {
-    detail::Entry entry;
-    const double tol = resolve_tol(entry, tol_arg, c_.dtype(), "isequal");
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, c_);
+
+    const double tol = resolve_tol(tol_arg, c_.dtype());
+
     return !I.is_empty() && aux_isequal(*this, PolyZonotope(I), tol);
 }
 

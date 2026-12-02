@@ -22,7 +22,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger, Adrian Kulmburg, Severin Prenitzer
@@ -63,25 +63,29 @@ Tensor aux_factors(const Tensor &like, const Tensor &G, int64_t N, Rng &rng, boo
 // ===========================================  MAIN  =========================================== //
 
 Tensor Zonotope::rand_point(int64_t N, Rng &rng, const std::string &type) const {
-    detail::Entry entry;
-    const detail::Refusal refusal = priv_rand_point_refusal(N, type);
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) priv_check_rand_point(N, type);
+
+    // 1. random points
     return rand_point_impl(N, rng, type);
 }
 
 Tensor Zonotope::rand_point_impl(int64_t N, Rng &rng) const {
+    // 1. standard points
     return rand_point_impl(N, rng, "standard");
 }
 
 Tensor Zonotope::rand_point_impl(int64_t N, Rng &rng, const std::string &type) const {
-    // CORA's columns c + G b (..., n, N), drawn in CORA's order, as rows (..., N, n)
+    // 1. CORA's columns: center and generators, drawn in CORA's order
     const Tensor c = c_.expand_dims(-1), G = G_.matrix_transpose();
+    // 2. standard: c + G b with factors in [-1, 1], as rows (..., N, n)
     if (type == "standard")
         return (c + G.matmul(aux_factors(c, G, N, rng, false))).matrix_transpose();
+    // 3. extreme: c + G b with factors at the ends, as rows (..., N, n)
     if (type == "extreme")
         return (c + G.matmul(aux_factors(c, G, N, rng, true))).matrix_transpose();
-
-
+    // 4. other types are not known
     CORA_FAIL(Error::wrong_value,
               "rand_point: unknown type '" + type + "'; use \"standard\" or \"extreme\"");
 }

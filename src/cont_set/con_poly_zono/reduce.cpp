@@ -77,15 +77,25 @@ std::vector<double> aux_radius(const std::vector<double> &g, const std::vector<i
     return out;
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConPolyZono::reduce are wrong.
+void aux_check_inputs(int order) {
+    if (!(order >= 1))
+        CORA_FAIL(Error::wrong_value, std::string("reduce: the order must be at least 1"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::reduce(int order) const {
-    detail::Entry entry;
-    CORA_CHECK(order >= 1, Error::wrong_value,
-               [] { return std::string("reduce: the order must be at least 1"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(order);
+
     const ConPolyZono X = compact();
     const int64_t n = dim(), h = X.generators().shape()[0],
                   q = X.independent_generators().shape()[0];

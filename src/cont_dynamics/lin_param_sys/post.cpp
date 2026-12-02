@@ -31,19 +31,35 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of LinParamSys::post are wrong.
+void aux_check_inputs(const LinParamSys &self, const LinParamStep &R) {
+    // the step must be one of (&self) system
+    if (!(R.time_interval.dim() == self.dim() &&
+          R.mappings.mapping.center().size(-2) == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch, "post: the step must be of the dimension " +
+                                                 std::to_string(self.dim()) + ", got " +
+                                                 std::to_string(R.time_interval.dim()));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 LinParamStep LinParamSys::post(const LinParamStep &R, const alg::LinParamReach &alg) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const auto &a = std::get<alg::LinParamStandard>(alg);
-    if (entry.check()) a.validate();
-    // the step must be one of this system
-    CORA_CHECK(R.time_interval.dim() == dim() && R.mappings.mapping.center().size(-2) == dim(),
-               Error::dimension_mismatch, [&] {
-                   return "post: the step must be of the dimension " + std::to_string(dim()) +
-                          ", got " + std::to_string(R.time_interval.dim());
-               });
+    if (checks.on()) a.validate();
+
+    if (checks.on()) aux_check_inputs(*this, R);
+
     return priv_next_step(R, a);
 }
 

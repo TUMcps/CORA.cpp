@@ -29,14 +29,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyZonotope::empty are wrong.
+void aux_check_inputs(int64_t n) {
+    if (!(n >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "empty: the dimension must be nonnegative, got " + std::to_string(n));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS PolyZonotope PolyZonotope::empty(int64_t n) {
-    detail::Entry entry;
-    CORA_CHECK(n >= 0, Error::wrong_value, [&] {
-        return "empty: the dimension must be nonnegative, got " + std::to_string(n);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(n);
+
     return detail::refuse_conversion<PolyZonotope>(
         "PolyZonotope::empty: a polynomial zonotope has no empty member (CORA's zeros(n, 0) "
         "center); use EmptySet");

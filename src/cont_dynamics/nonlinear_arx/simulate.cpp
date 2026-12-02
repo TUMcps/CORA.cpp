@@ -36,19 +36,35 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of NonlinearARX::simulate are wrong.
+void aux_check_inputs(int64_t K, int64_t p, const std::optional<Tensor> &u, int64_t m) {
+    if (!(K >= p))
+        CORA_FAIL(Error::wrong_value,
+                  "simulate: the horizon must hold the " + std::to_string(p) + " given outputs");
+    if (!(!u || m > 0))
+        CORA_FAIL(Error::not_supported, std::string("simulate: the model has no inputs"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Trajectory NonlinearARX::simulate(const Tensor &y0, double t_final,
                                   const std::optional<Tensor> &u) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     const int64_t p = p_, q = output_dim(), m = m_;
     const int64_t K = priv_steps(time_step_, t_final, "simulate") + 1;
-    CORA_CHECK(K >= p, Error::wrong_value, [&] {
-        return "simulate: the horizon must hold the " + std::to_string(p) + " given outputs";
-    });
-    CORA_CHECK(!u || m > 0, Error::not_supported,
-               [] { return std::string("simulate: the model has no inputs"); });
+
+    if (checks.on()) aux_check_inputs(K, p, u, m);
+
     // the first outputs and the inputs of every run, then the recursion
     const Tensor Y0 = priv_arx_initial(y0, p, q);
     const int64_t M = Y0.shape()[0];

@@ -41,20 +41,34 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::norm are wrong.
+void aux_check_inputs(const std::string &method, int elem_rank, const Tensor &inf,
+                      Tensor::Norm type) {
+    if (!(method == "exact" || method == "ub" || method == "ub_convex"))
+        CORA_FAIL(Error::wrong_value,
+                  "norm: the method must be 'exact', 'ub' or 'ub_convex', got '" + method + "'");
+    const bool column = elem_rank == 1 || inf.size(-1) == 1;
+    if (!(type != Tensor::Norm::two || column))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("norm: the 2-norm of an interval matrix is not supported, "
+                              "use 1, Inf or 'fro'"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor Interval::norm(Tensor::Norm type, const std::string &method) const {
-    detail::Entry entry;
-    CORA_CHECK(
-        method == "exact" || method == "ub" || method == "ub_convex", Error::wrong_value, [&] {
-            return "norm: the method must be 'exact', 'ub' or 'ub_convex', got '" + method + "'";
-        });
-    const bool column = elem_rank_ == 1 || inf_.size(-1) == 1;
-    CORA_CHECK(type != Tensor::Norm::two || column, Error::wrong_value, [] {
-        return std::string("norm: the 2-norm of an interval matrix is not supported, "
-                           "use 1, Inf or 'fro'");
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(method, elem_rank_, inf_, type);
+
     if (is_empty()) return inf_.full_like(batch_shape(), -std::numeric_limits<double>::infinity());
     if (type != Tensor::Norm::two) {
         // the matrix norm of the bounds as matrices (a box is a column)

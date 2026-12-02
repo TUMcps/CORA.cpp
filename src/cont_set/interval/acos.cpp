@@ -31,8 +31,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::acos() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     priv_check_domain("acos", *this, -1, 1);
+
     return with(sup_.acos(), inf_.acos());
 }
 

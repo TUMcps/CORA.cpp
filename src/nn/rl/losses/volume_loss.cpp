@@ -33,13 +33,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of volume_loss are wrong.
+void aux_check_inputs(const torch::Tensor &G) {
+    if (!(G.dim() == 3 && G.size(0) >= 1))
+        CORA_FAIL(Error::dimension_mismatch,
+                  std::string("volume_loss: the generators are (B, q, k) with B >= 1"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 torch::Tensor volume_loss(const torch::Tensor &G) {
-    detail::Entry entry;
-    CORA_CHECK(G.dim() == 3 && G.size(0) >= 1, Error::dimension_mismatch,
-               [] { return std::string("volume_loss: the generators are (B, q, k) with B >= 1"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(G);
+
     // r (B, k): the radius; log(2 r) above 1e-30, else (a point set) 0 and no gradient
     const torch::Tensor r = G.abs().sum(1);
     const torch::Tensor positive = r > 1e-30; // NOLINT(tolerance): the radius of a point set

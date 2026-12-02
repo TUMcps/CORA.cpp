@@ -96,19 +96,36 @@ Polytope aux_decomposed(const Polytope &P, const Tensor &M, int64_t r) {
     return {rotated.A.matmul(UrT), rotated.b, Ae, be};
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Polytope::linear_map are wrong.
+void aux_check_inputs(const Polytope &self, const Tensor &M) {
+    if (!(M.defined() && M.ndim() >= 2 && M.shape().back() == self.dim()))
+        CORA_FAIL(Error::dimension_mismatch,
+                  "linear_map: the matrix needs " + std::to_string(self.dim()) +
+                      " columns (the dimension of the set), got the shape " +
+                      shape_text(M.defined() ? M.shape() : Shape{}));
+}
+
+/// Raises if the inputs of Polytope::linear_map are wrong.
+void aux_check_late(bool single) {
+    if (!(single))
+        CORA_FAIL(Error::not_supported,
+                  std::string("linear_map: the image of halfspaces by a non-invertible matrix "
+                              "supports a single set and matrix, not a batch"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Polytope Polytope::linear_map(const Tensor &M) const {
-    detail::Entry entry;
-    CORA_CHECK(M.defined() && M.ndim() >= 2 && M.shape().back() == dim(), Error::dimension_mismatch,
-               [&] {
-                   return "linear_map: the matrix needs " + std::to_string(dim()) +
-                          " columns (the dimension of the set), got the shape " +
-                          shape_text(M.defined() ? M.shape() : Shape{});
-               });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, M);
+
     const int64_t m = M.shape()[M.ndim() - 2], n = dim();
     // the zero matrix maps to the origin, whatever the set
     if (M.detach().abs().max().item() <= numerics::kPolytopeZeroMatrix) return origin(m);
@@ -119,10 +136,9 @@ Polytope Polytope::linear_map(const Tensor &M) const {
     // invertible square matrices (a batch is assumed invertible) divide the rows
     if (m == n && (!single || M.matrix_rank() == n))
         return {aux_divide(A_, M), b_, aux_divide(Ae_, M), be_};
-    CORA_CHECK(single, Error::not_supported, [] {
-        return std::string("linear_map: the image of halfspaces by a non-invertible matrix "
-                           "supports a single set and matrix, not a batch");
-    });
+
+    if (checks.on()) aux_check_late(single);
+
     const int64_t r = M.matrix_rank();
     if (priv_is_fullspace(*this) && r == m) return inf(m);
     return aux_decomposed(*this, M, r);

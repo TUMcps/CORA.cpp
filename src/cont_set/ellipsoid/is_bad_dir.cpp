@@ -32,16 +32,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Ellipsoid::is_bad_dir are wrong.
+void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &E2, const Tensor &L) {
+    priv_check_pair(self, E2, "is_bad_dir");
+    if (!(L.defined() && L.ndim() == 2 && L.shape()[1] == self.dim()))
+        CORA_FAIL(Error::wrong_value, "is_bad_dir: L must have " + std::to_string(self.dim()) +
+                                          " columns, one row per direction");
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 std::vector<bool> Ellipsoid::is_bad_dir(const Ellipsoid &E2, const Tensor &L) const {
-    detail::Entry entry;
-    detail::Refusal refusal = priv_pair_refusal(*this, E2, "is_bad_dir");
-    if (!refusal && !(L.defined() && L.ndim() == 2 && L.shape()[1] == dim()))
-        refusal = std::pair{Error::wrong_value, "is_bad_dir: L must have " + std::to_string(dim()) +
-                                                    " columns, one row per direction"};
-    CORA_CHECK(!refusal, refusal->first, [&] { return refusal->second; });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, E2, L);
+
     const double tol = std::min(tol_, E2.tol());
     // 1 / the largest generalized eigenvalue
     const double r = 1.0 / priv_simdiag(Q_, E2.Q(), tol).second.diagonal().max().item();

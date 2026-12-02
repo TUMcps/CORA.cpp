@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -27,16 +27,32 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::mat_zonotope are wrong.
+void aux_check_inputs(int64_t elem_rank) {
+    if (!(elem_rank == 1))
+        CORA_FAIL(Error::not_supported, std::string("mat_zonotope: a vector zonotope"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::mat_zonotope() const {
-    detail::Entry entry;
-    CORA_CHECK(elem_rank_ == 1, Error::not_supported,
-               [] { return std::string("mat_zonotope: a vector zonotope"); });
-    // the generators as (..., m, n, 1): one column matrix per generator
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(elem_rank_);
+
+    // 1. shape of the generators
     Shape shape = G_.shape();
+    // 2. as (..., m, n, 1): one column matrix per generator
     shape.push_back(1);
+    // 3. matrix zonotope
     return matrix(c_.expand_dims(-1), G_.reshape(shape));
 }
 

@@ -100,7 +100,9 @@ ConformCheck aux_infinite_horizon(const LinearSysDT &sys, const Trajectory &suit
 
 ConformCheck LinearSysDT::isconform(const Trajectory &test_suite, const ReachProblem<> &problem,
                                     Tol tol) const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
     if (std::isinf(problem.t_final)) return aux_infinite_horizon(*this, test_suite, problem, tol);
     const ConformSetup setup = priv_conform_setup(*this, test_suite, problem, "isconform");
     const ConformData data = priv_conform_data(setup);

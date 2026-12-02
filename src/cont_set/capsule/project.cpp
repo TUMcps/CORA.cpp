@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -35,8 +35,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set Capsule::project_impl(const std::vector<int64_t> &dims) const {
-    // the rows of the identity that are kept, so it runs on every backend and has gradients
+    // 1. the rows of the identity that are kept, so it runs on every backend and has gradients
     const Tensor P = select_dims(cc(), dims, dim());
+    // 2. capsule: center and generator projected
     return Capsule(Unchecked{}, P.matmul(cc()), P.matmul(gc()), rc(), empty_);
 }
 

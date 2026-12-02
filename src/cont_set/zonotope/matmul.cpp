@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Tobias Ladner
@@ -73,32 +73,46 @@ Zonotope aux_of_vectors(const Tensor &C, const Tensor &G, const Tensor &c, const
     return {C.matmul(column).squeeze(-1), Tensor::concat(rows_of_g, -2)};
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the factors are no matrix zonotope times a matrix or vector zonotope, or their inner
+/// dimensions or batches differ.
+void aux_check_inputs(const Zonotope &self, const Zonotope &B) {
+    if (!(self.elem_rank() == 2 && B.elem_rank() <= 2))
+        CORA_FAIL(Error::not_supported,
+                  std::string("matmul: a matrix zonotope times a matrix or a vector zonotope"));
+
+    // the inner dimensions, CORA's scalar expansion of a 1 x 1 factor, and the batches
+    const Tensor &c = self.center();
+    const int64_t inner = B.elem_rank() == 2 ? B.center().size(-2) : B.center().size(-1);
+    if (!(c.size(-1) == inner || aux_scalar(self) || (B.elem_rank() == 2 && aux_scalar(B))))
+        CORA_FAIL(Error::dimension_mismatch, "matmul: the inner dimensions differ, " +
+                                                 shape_text(c.shape()) + " times " +
+                                                 shape_text(B.center().shape()));
+    if (!(c.size(-1) == inner))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("matmul: a 1 x 1 matrix zonotope as a scalar factor is not supported"));
+    if (!(self.batch_shape() == B.batch_shape()))
+        CORA_FAIL(Error::dimension_mismatch, "matmul: the batches differ, " +
+                                                 shape_text(c.shape()) + " and " +
+                                                 shape_text(B.center().shape()));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::matmul(const Zonotope &B) const {
-    detail::Entry entry;
-    CORA_CHECK(elem_rank_ == 2 && B.elem_rank_ <= 2, Error::not_supported, [] {
-        return std::string("matmul: a matrix zonotope times a matrix or a vector zonotope");
-    });
-    // the inner dimensions, CORA's scalar expansion of a 1 x 1 factor, and the batches
-    const int64_t inner = B.elem_rank_ == 2 ? B.c_.size(-2) : B.c_.size(-1);
-    CORA_CHECK(c_.size(-1) == inner || aux_scalar(*this) || (B.elem_rank_ == 2 && aux_scalar(B)),
-               Error::dimension_mismatch, [&] {
-                   return "matmul: the inner dimensions differ, " + shape_text(c_.shape()) +
-                          " times " + shape_text(B.c_.shape());
-               });
-    CORA_CHECK(c_.size(-1) == inner, Error::not_supported, [] {
-        return std::string("matmul: a 1 x 1 matrix zonotope as a scalar factor is not supported");
-    });
-    CORA_CHECK(batch_shape() == B.batch_shape(), Error::dimension_mismatch, [&] {
-        return "matmul: the batches differ, " + shape_text(c_.shape()) + " and " +
-               shape_text(B.c_.shape());
-    });
-    return B.elem_rank_ == 2 ? aux_of_matrices(c_, G_, B.c_, B.G_)
-                             : aux_of_vectors(c_, G_, B.c_, B.G_);
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, B);
+
+    // 1. product with matrices, or with vectors
+    return B.elem_rank() == 2 ? aux_of_matrices(c_, G_, B.center(), B.generators())
+                              : aux_of_vectors(c_, G_, B.center(), B.generators());
 }
 
 } // namespace cora

@@ -32,17 +32,30 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyLevelSet::lhs are wrong.
+void aux_check_inputs(const std::vector<int64_t> &ids, int64_t p) {
+    if (!(int64_t(ids.size()) == p))
+        CORA_FAIL(Error::wrong_value, "lhs: one identifier per factor (" + std::to_string(p) +
+                                          "), got " + std::to_string(ids.size()));
+    if (!(std::set<int64_t>(ids.begin(), ids.end()).size() == ids.size()))
+        CORA_FAIL(Error::wrong_value, std::string("lhs: the identifiers must be distinct"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 PolyZonotope PolyLevelSet::lhs(const std::vector<int64_t> &ids) const {
-    detail::Entry entry;
-    CORA_CHECK(int64_t(ids.size()) == p_, Error::wrong_value, [&] {
-        return "lhs: one identifier per factor (" + std::to_string(p_) + "), got " +
-               std::to_string(ids.size());
-    });
-    CORA_CHECK(std::set<int64_t>(ids.begin(), ids.end()).size() == ids.size(), Error::wrong_value,
-               [] { return std::string("lhs: the identifiers must be distinct"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(ids, p_);
+
     // the center -b as 0 - b, so that a zero row stays +0
     return {b_.zeros_like() - b_, A_.matrix_transpose(), A_.zeros_like({0, num_rows()}), R_, ids,
             detail::Verbatim{}};

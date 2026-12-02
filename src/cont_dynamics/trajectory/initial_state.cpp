@@ -32,13 +32,27 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Trajectory::initial_state are wrong.
+void aux_check_inputs(const std::optional<Tensor> &x) {
+    if (!(x.has_value()))
+        CORA_FAIL(Error::empty_property, std::string("trajectory: the states x are not given"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor Trajectory::initial_state() const {
-    detail::Entry entry;
-    CORA_CHECK(x_.has_value(), Error::empty_property,
-               [] { return std::string("trajectory: the states x are not given"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(x_);
+
     return x_->slice(1, 0, 1).slice(2, 0, 1).reshape(Shape{M_, x_->shape()[3]});
 }
 

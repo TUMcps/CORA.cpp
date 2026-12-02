@@ -30,13 +30,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of ConPolyZono::cart_prod are wrong.
+void aux_check_inputs(const ConPolyZono &self, const ConPolyZono &S) {
+    if (!(self.dim() > 0 && S.dim() > 0))
+        CORA_FAIL(Error::wrong_value,
+                  std::string("cart_prod: a set of no dimension has no product"));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 ConPolyZono ConPolyZono::cart_prod(const ConPolyZono &S) const {
-    detail::Entry entry;
-    CORA_CHECK(dim() > 0 && S.dim() > 0, Error::wrong_value,
-               [] { return std::string("cart_prod: a set of no dimension has no product"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S);
+
     const int64_t p1 = int64_t(ids().size()), p2 = int64_t(S.ids().size());
     return priv_set(Tensor::concat({c(), S.c()}, 0), priv_block_rows(generators(), S.generators()),
                     priv_block_rows(independent_generators(), S.independent_generators()),

@@ -28,14 +28,28 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Interval::reduce are wrong.
+void aux_check_inputs(int order) {
+    if (!(order >= 1))
+        CORA_FAIL(Error::wrong_value,
+                  "reduce: the zonotope order must be at least 1, got " + std::to_string(order));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Interval Interval::reduce(int order) const {
-    detail::Entry entry;
-    CORA_CHECK(order >= 1, Error::wrong_value, [&] {
-        return "reduce: the zonotope order must be at least 1, got " + std::to_string(order);
-    });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(order);
+
     return *this;
 }
 

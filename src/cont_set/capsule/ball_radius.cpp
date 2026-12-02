@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -33,7 +33,10 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Capsule::ball_radius() const {
-    detail::Entry entry;
+    // check inputs
+    InputChecks checks;
+
+    // 1. radius of the ball around the center: longest reach from it
     return priv_norm(gc()).add(rc()).squeeze(-1).squeeze(-1);
 }
 

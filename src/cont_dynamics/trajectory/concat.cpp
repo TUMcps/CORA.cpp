@@ -76,22 +76,34 @@ std::optional<Tensor> aux_join(const std::vector<Trajectory> &parts,
     return Tensor::concat(padded, 0);
 }
 
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if there is no part, or the parts differ in sampling time.
+void aux_check_inputs(const std::vector<Trajectory> &parts) {
+    if (!(!parts.empty()))
+        CORA_FAIL(Error::wrong_value, std::string("concat: give at least one trajectory"));
+    for (const Trajectory &T : parts)
+        if (!(std::abs(T.time_step() - parts.front().time_step()) <= numerics::kSamplingMatch))
+            CORA_FAIL(Error::wrong_value,
+                      std::string("concat: the parts must share the sampling time"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Trajectory Trajectory::concat(const std::vector<Trajectory> &parts) {
-    detail::Entry entry;
-    CORA_CHECK(!parts.empty(), Error::wrong_value,
-               [] { return std::string("concat: give at least one trajectory"); });
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(parts);
+
+    // the longest part carries the times
     const Trajectory *longest = &parts.front();
-    for (const Trajectory &T : parts) {
-        CORA_CHECK(std::abs(T.time_step() - parts.front().time_step()) <= numerics::kSamplingMatch,
-                   Error::wrong_value,
-                   [] { return std::string("concat: the parts must share the sampling time"); });
+    for (const Trajectory &T : parts)
         if (T.num_steps() > longest->num_steps()) longest = &T;
-    }
+
     const int64_t K = longest->num_steps();
     // the time axis is 1 for the inputs and 2 for the states and outputs
     std::optional<Tensor> u = aux_join(parts, &Trajectory::u, 1, K, "u");

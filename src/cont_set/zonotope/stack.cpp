@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: batching, MATLAB CORA has no batch of sets
@@ -41,35 +41,60 @@ Tensor aux_pad_generators(const Tensor &G, int64_t m, int axis) {
     return Tensor::concat({G, G.zeros_like(shape)}, axis);
 }
 
+
+// Steps -------------------------------------------------------------------------------------------
+
+/// The most generators of a member.
+int64_t aux_most_generators(const std::vector<Zonotope> &Zs) {
+    int64_t m = 0;
+    for (const Zonotope &Z : Zs) m = std::max(m, Z.nr_generators());
+    return m;
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of Zonotope::stack are wrong.
+void aux_check_inputs(const std::vector<Zonotope> &Zs) {
+    if (!(!Zs.empty()))
+        CORA_FAIL(Error::wrong_value, std::string("stack: give at least one zonotope"));
+    for (const Zonotope &Z : Zs)
+        if (!(Z.center().shape() == Zs[0].center().shape()))
+            CORA_FAIL(Error::dimension_mismatch,
+                      "stack: the zonotopes must have one dimension and batch shape, got the "
+                      "centers " +
+                          shape_text(Zs[0].center().shape()) + " and " +
+                          shape_text(Z.center().shape()));
+    for (const Zonotope &Z : Zs)
+        if (!(Z.elem_rank() == Zs[0].elem_rank()))
+            CORA_FAIL(Error::dimension_mismatch,
+                      std::string("stack: the zonotopes differ in element rank"));
+}
+
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Zonotope Zonotope::stack(const std::vector<Zonotope> &Zs) {
-    detail::Entry entry;
-    CORA_CHECK(!Zs.empty(), Error::wrong_value,
-               [] { return std::string("stack: give at least one zonotope"); });
-    for (const Zonotope &Z : Zs)
-        CORA_CHECK(Z.center().shape() == Zs[0].center().shape(), Error::dimension_mismatch, [&] {
-            return "stack: the zonotopes must have one dimension and batch shape, got the "
-                   "centers " +
-                   shape_text(Zs[0].center().shape()) + " and " + shape_text(Z.center().shape());
-        });
-    for (const Zonotope &Z : Zs)
-        CORA_CHECK(Z.elem_rank() == Zs[0].elem_rank(), Error::dimension_mismatch,
-                   [] { return std::string("stack: the zonotopes differ in element rank"); });
-    // every member padded to the most generators, on the generator axis
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(Zs);
+
+    // 1. every member is padded on the generator axis
     const int axis = int(Zs[0].center().ndim() - Zs[0].elem_rank());
-    int64_t m = 0;
-    for (const Zonotope &Z : Zs) m = std::max(m, Z.nr_generators());
+    // 2. to the most generators
+    const int64_t m = aux_most_generators(Zs);
+    // 3. centers and padded generators of the members
     std::vector<Tensor> cs, Gs;
+    // 4. collect them
     for (const Zonotope &Z : Zs) {
         cs.push_back(Z.center());
         Gs.push_back(aux_pad_generators(Z.generators(), m, axis));
     }
-    // the new batch axis comes first
+    // 5. vectors: the new batch axis comes first
     if (Zs[0].elem_rank() == 1) return {Tensor::stack(cs), Tensor::stack(Gs)};
+    // 6. matrices
     return matrix(Tensor::stack(cs), Tensor::stack(Gs));
 }
 

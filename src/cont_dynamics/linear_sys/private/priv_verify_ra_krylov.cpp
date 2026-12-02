@@ -42,7 +42,7 @@
 // Last update:   19-November-2026
 // Reviewed:      ---
 
-// CORA.cpp only: the ARCH-COMP26 AFF scripts rand04-06 call reachSuppFuncsKrylov, which is not in
+// CORA.cpp only: ARCH-COMP26's rand04-06 call reachSuppFuncsKrylov, not in CORA v2026.1.0
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
@@ -114,6 +114,171 @@ Pass aux_pass(const std::vector<Direction> &dirs, size_t groups, const VerifyKry
     return Pass::holds;
 }
 
+
+// The halving -------------------------------------------------------------------------------------
+
+/// The directions of a run, the groups they form and what their windows told.
+struct Directions {
+    std::vector<Direction> list;
+    size_t groups = 0;     ///< one per safe-set halfspace, one per unsafe set
+    bool sound = true;     ///< every window's error bound is the sound one
+    bool weighted = false; ///< some window has a Lyapunov weight
+};
+
+/// The last pass of the halving: its step size, the ratio to the first one, the halvings, the
+/// steps.
+struct LastPass {
+    double dt = 0;
+    int64_t ratio = 1, halvings = 0, steps = 0;
+};
+
+/// The verdict and the last pass that led to it.
+struct Decided {
+    VerifyResult res;
+    LastPass last;
+};
+
+/// What the restart windows of a direction need from the run.
+struct WindowPlan {
+    const HostMatVec &At;
+    double dt0;
+    int64_t steps0;
+    const alg::ReachAvoidKrylov &alg;
+    const Tensor &like;
+};
+
+/// The matrix of columns as a list of columns.
+std::vector<std::vector<double>> aux_columns(const Tensor &M) {
+    const int64_t r = M.shape()[0], c = M.shape()[1];
+    const std::vector<double> d = M.data();
+    std::vector<std::vector<double>> out(static_cast<size_t>(c),
+                                         std::vector<double>(static_cast<size_t>(r)));
+    for (int64_t j = 0; j < c; ++j)
+        for (int64_t i = 0; i < r; ++i) out[size_t(j)][size_t(i)] = d[size_t(i * c + j)];
+    return out;
+}
+
+/// The vectors whose dot products with z(t) the support function needs: [c G] and [u GU].
+VerifyKrylovVectors aux_support_vectors(const LinearSys &sys, const Zonotope &R0,
+                                        const Zonotope &U) {
+    const CanonicalInput input = priv_canonical_input(sys, U);
+    return priv_verify_krylov_vectors(R0.center().data(),
+                                      aux_columns(R0.generators().matrix_transpose()),
+                                      input.u_trans.data(), aux_columns(input.GU));
+}
+
+/// A' (sparse or dense) as the matrix-vector product that steps z(t) = e^{A' t} C' l.
+HostMatVec aux_dual_matvec(const LinearSys &sys, const Tensor &like) {
+    const LinearSys dual =
+        sys.A_sparse() ? LinearSys(sys.A_sparse()->transpose(), like.zeros_like({sys.dim(), 1}))
+                       : LinearSys(sys.A().matrix_transpose());
+    return priv_state_matvec(dual);
+}
+
+/// One direction C' l of a halfspace (safe set: a, unsafe set: -a) without its windows.
+Direction aux_direction(const SpecRow &row, bool unsafe, size_t group, const LinearSys &sys,
+                        const Tensor &like) {
+    Direction dir;
+    dir.group = group;
+    const double sign = unsafe ? -1.0 : 1.0;
+    // the output direction l, and C' l in the state space
+    std::vector<double> l(row.a);
+    for (double &x : l) x *= sign;
+    const Tensor lt = Tensor::like(like, l, {int64_t(l.size()), 1});
+    const Tensor d = sys.C() ? sys.C()->matrix_transpose().matmul(lt) : lt;
+    dir.limit = sign * row.b;
+    dir.strict = unsafe;
+    dir.w = d.data();
+    // LinearSys.verifyKrylovBoundsFloat's zero direction: every entry 0
+    dir.zero =
+        std::all_of(dir.w.begin(), dir.w.end(), [](double x) { return x <= 0.0 && 0.0 <= x; });
+    return dir;
+}
+
+/// z(t) of the direction in restart windows of the first step size, a whole number of its steps
+/// each; `order` carries the order of the last window on to the next direction.
+void aux_windows(Direction &dir, Directions &out, int64_t &order, const WindowPlan &plan) {
+    KrylovWindows trajectory(plan.At, dir.w, plan.dt0, plan.steps0, plan.alg.krylov_error,
+                             plan.alg.krylov_step, order, plan.like);
+    while (!trajectory.done()) {
+        dir.windows.push_back(trajectory.next());
+        order = dir.windows.back().order;
+    }
+    out.sound = out.sound && trajectory.sound();
+    out.weighted = out.weighted || trajectory.certificate().has_value();
+}
+
+/// One direction C' l and its restart windows per halfspace of the specifications.
+Directions aux_directions(const LinearSys &sys, const std::vector<Specification> &specs,
+                          const WindowPlan &plan) {
+    Directions out;
+    int64_t order = 15;
+    for (const Specification &spec : specs) {
+        const bool unsafe = spec.type() == SpecType::unsafe_set;
+        // an unsafe set is avoided where a halfspace of it is, every halfspace of a safe set holds
+        const size_t first_group = out.groups;
+        for (const SpecRow &row : priv_spec_rows(spec)) {
+            const size_t group = unsafe ? first_group : out.groups++;
+            Direction dir = aux_direction(row, unsafe, group, sys, plan.like);
+            if (!dir.zero) aux_windows(dir, out, order, plan);
+            out.list.push_back(std::move(dir));
+        }
+        if (unsafe) ++out.groups;
+    }
+    return out;
+}
+
+/// The adaptive loop (tuning): the step is halved until every direction holds, a pass cannot hold
+/// on a finer step, or the step is below min_time_step.
+Decided aux_halve_until_decided(const Directions &dirs, const VerifyKrylovVectors &vectors,
+                                double t_final, double dt0, double min_time_step) {
+    Decided out;
+    double dt = dt0;
+    int64_t ratio = 1, halvings = 0;
+    out.last = {dt0, 1, 0, int64_t(std::ceil(t_final / dt0))};
+    while (dirs.sound && dt >= min_time_step) {
+        ++out.res.iterations;
+        const int64_t steps = int64_t(std::ceil(t_final / dt));
+        out.last = {dt, ratio, halvings, steps};
+        out.res.time_step = dt;
+        out.res.num_steps = int(std::min<int64_t>(steps, std::numeric_limits<int>::max()));
+        // one pass on this step size; a pass that fails halves it
+        const Pass pass = aux_pass(dirs.list, dirs.groups, vectors, dt, ratio, steps);
+        out.res.verified = pass == Pass::holds;
+        if (pass != Pass::fails) break;
+        dt = lean_half(dt);
+        ratio *= 2;
+        ++halvings;
+    }
+    return out;
+}
+
+/// The last pass for the oracle: its directions, windows, bounds and the weight.
+VerifyKrylovTrace aux_trace(const Directions &dirs, const VerifyKrylovVectors &vectors,
+                            const LastPass &last, double dt0, const HostMatVec &At, bool verified) {
+    VerifyKrylovTrace trace;
+    trace.groups = int64_t(dirs.groups);
+    trace.halvings = last.halvings;
+    trace.steps = last.steps;
+    trace.dt0 = dt0;
+    trace.verified = verified;
+    if (dirs.weighted && At.lyapunov_slot->formed) {
+        trace.P = At.lyapunov_slot->P;
+        trace.L = At.lyapunov_slot->L;
+        trace.a = At.lyapunov_slot->a;
+    }
+    // per direction: its plan, its windows and its bounds on the last pass
+    for (const Direction &dir : dirs.list) {
+        VerifyKrylovTraceDirection td{
+            dir.w, {}, dir.limit, dir.strict, int64_t(dir.group), dir.windows, std::nullopt};
+        for (const KrylovWindow &w : dir.windows) td.plan.emplace_back(w.order, w.steps);
+        td.bounds = priv_verify_krylov_bounds(vectors, dir.zero, dir.windows, last.ratio, last.dt,
+                                              last.steps);
+        trace.dirs.push_back(std::move(td));
+    }
+    return trace;
+}
+
 } // namespace
 
 
@@ -122,119 +287,27 @@ Pass aux_pass(const std::vector<Direction> &dirs, size_t groups, const VerifyKry
 VerifyResult priv_verify_ra_krylov(const LinearSys &sys, const Zonotope &R0, const Zonotope &U,
                                    double t_final, const std::vector<Specification> &specs,
                                    const alg::ReachAvoidKrylov &alg, VerifyKrylovTrace *trace) {
+    // 1. the start of the measured computation time
     const auto start = std::chrono::steady_clock::now();
-    VerifyResult res;
-    const int64_t n = sys.dim();
-    const Tensor &like = R0.center(); // the backend and the dtype
 
-    // the vectors whose dot products with z(t) the support function needs: [c G] and [u GU]
-    const CanonicalInput input = priv_canonical_input(sys, U);
-    auto columns = [](const Tensor &M) {
-        const int64_t r = M.shape()[0], c = M.shape()[1];
-        const std::vector<double> d = M.data();
-        std::vector<std::vector<double>> out(static_cast<size_t>(c),
-                                             std::vector<double>(static_cast<size_t>(r)));
-        for (int64_t j = 0; j < c; ++j)
-            for (int64_t i = 0; i < r; ++i) out[size_t(j)][size_t(i)] = d[size_t(i * c + j)];
-        return out;
-    };
-    const VerifyKrylovVectors vectors =
-        priv_verify_krylov_vectors(R0.center().data(), columns(R0.generators().matrix_transpose()),
-                                   input.u_trans.data(), columns(input.GU));
-    const LinearSys dual = sys.A_sparse()
-                               ? LinearSys(sys.A_sparse()->transpose(), like.zeros_like({n, 1}))
-                               : LinearSys(sys.A().matrix_transpose());
-    const HostMatVec At = priv_state_matvec(dual);
-    // the first step size, the grid of the restart windows of every direction
+    // 2.a the vectors whose dot products with z(t) the support function needs: [c G] and [u GU]
+    const VerifyKrylovVectors vectors = aux_support_vectors(sys, R0, U);
+    // 2.b A' (sparse or dense), which steps z(t) = e^{A' t} C' l
+    const HostMatVec At = aux_dual_matvec(sys, R0.center());
+
+    // 3. the first step size, the grid of the restart windows of every direction
     const double dt0 = alg.time_step > 0 ? alg.time_step : t_final / 1000.0;
-    const auto steps0 = int64_t(std::ceil(t_final / dt0));
 
+    // 4. one direction C' l per halfspace of the specifications, with its restart windows
+    const WindowPlan plan{At, dt0, int64_t(std::ceil(t_final / dt0)), alg, R0.center()};
+    const Directions dirs = aux_directions(sys, specs, plan);
 
-    // Directions ----------------------------------------------------------------------------------
-
-    // one direction C' l and its restart windows per halfspace of the specifications
-    std::vector<Direction> dirs;
-    int64_t order = 15;
-    size_t groups = 0;
-    bool sound = true, weighted = false;
-    for (const Specification &spec : specs) {
-        const bool unsafe = spec.type() == SpecType::unsafe_set;
-        // an unsafe set is avoided where a halfspace of it is, every halfspace of a safe set holds
-        const size_t first_group = groups;
-        for (const SpecRow &row : priv_spec_rows(spec)) {
-            Direction dir;
-            dir.group = unsafe ? first_group : groups++;
-            const double sign = unsafe ? -1.0 : 1.0;
-            // the output direction l, and C' l in the state space
-            std::vector<double> l(row.a);
-            for (double &x : l) x *= sign;
-            const Tensor lt = Tensor::like(like, l, {int64_t(l.size()), 1});
-            const Tensor d = sys.C() ? sys.C()->matrix_transpose().matmul(lt) : lt;
-            dir.limit = sign * row.b;
-            dir.strict = unsafe;
-            dir.w = d.data();
-            // LinearSys.verifyKrylovBoundsFloat's zero direction: every entry 0
-            dir.zero = std::all_of(dir.w.begin(), dir.w.end(),
-                                   [](double x) { return x <= 0.0 && 0.0 <= x; });
-            if (!dir.zero) {
-                // z(t) in restart windows of the first step size, a whole number of its steps each
-                KrylovWindows trajectory(At, dir.w, dt0, steps0, alg.krylov_error, alg.krylov_step,
-                                         order, like);
-                while (!trajectory.done()) {
-                    dir.windows.push_back(trajectory.next());
-                    order = dir.windows.back().order;
-                }
-                sound = sound && trajectory.sound();
-                weighted = weighted || trajectory.certificate().has_value();
-            }
-            dirs.push_back(std::move(dir));
-        }
-        if (unsafe) ++groups;
-    }
-
-    // the adaptive loop (tuning): the step is halved until every direction holds
-    double dt = dt0;
-    int64_t halvings = 0, ratio = 1, steps = steps0;
-    double last_dt = dt;
-    int64_t last_halvings = 0, last_ratio = 1;
-    while (sound && dt >= alg.min_time_step) {
-        ++res.iterations;
-        last_dt = dt;
-        last_halvings = halvings;
-        last_ratio = ratio;
-        steps = int64_t(std::ceil(t_final / dt));
-        res.time_step = dt;
-        res.num_steps = int(std::min<int64_t>(steps, std::numeric_limits<int>::max()));
-        const Pass pass = aux_pass(dirs, groups, vectors, dt, ratio, steps);
-        res.verified = pass == Pass::holds;
-        if (pass != Pass::fails) break;
-        dt = lean_half(dt);
-        ratio *= 2;
-        ++halvings;
-    }
+    // 5. the step is halved until a pass holds, cannot hold, or reaches min_time_step (tuning)
+    auto [res, last] = aux_halve_until_decided(dirs, vectors, t_final, dt0, alg.min_time_step);
     res.computation_time = priv_seconds_since(start);
-    // the last pass for the oracle: its directions, windows, bounds and the weight
-    if (trace) {
-        trace->groups = int64_t(groups);
-        trace->halvings = last_halvings;
-        trace->steps = steps;
-        trace->dt0 = dt0;
-        trace->verified = res.verified;
-        if (weighted && At.lyapunov_slot->formed) {
-            trace->P = At.lyapunov_slot->P;
-            trace->L = At.lyapunov_slot->L;
-            trace->a = At.lyapunov_slot->a;
-        }
-        // per direction: its plan, its windows and its bounds on the last pass
-        for (const Direction &dir : dirs) {
-            VerifyKrylovTraceDirection td{
-                dir.w, {}, dir.limit, dir.strict, int64_t(dir.group), dir.windows, std::nullopt};
-            for (const KrylovWindow &w : dir.windows) td.plan.emplace_back(w.order, w.steps);
-            td.bounds = priv_verify_krylov_bounds(vectors, dir.zero, dir.windows, last_ratio,
-                                                  last_dt, steps);
-            trace->dirs.push_back(std::move(td));
-        }
-    }
+
+    // 6. the last pass for the CORALean oracle: directions, windows, bounds and the weight
+    if (trace) *trace = aux_trace(dirs, vectors, last, dt0, At, res.verified);
     return res;
 }
 
