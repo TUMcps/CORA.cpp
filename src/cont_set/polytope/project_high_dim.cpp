@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -32,6 +32,8 @@
 #include "global/blocks.h"
 
 #include <algorithm>
+
+#include <tuple>
 
 namespace cora {
 
@@ -48,15 +50,27 @@ Tensor aux_zero_rows(const Tensor &like, int64_t N, const std::vector<int64_t> &
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// The halfspaces (A, b, Ae, be) in N dimensions: the lifted rows, and an equality for every
+/// coordinate that is new.
+std::tuple<Tensor, Tensor, Tensor, Tensor> aux_lifted(const Polytope &P, int64_t N,
+                                                      const std::vector<int64_t> &dims) {
+    const Tensor zeros = aux_zero_rows(P.A(), N, dims);
+    return {priv_place(P.A(), N, dims, -1), P.b(),
+            Tensor::concat({priv_place(P.Ae(), N, dims, -1), zeros}, -2),
+            Tensor::concat(
+                {P.be(), zeros_block(zeros, zeros.shape()[zeros.ndim() - 2], 1).squeeze(-1)}, -1)};
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::project_high_dim are wrong.
 void aux_check_inputs(const Polytope &self, int64_t N, const std::vector<int64_t> &dims) {
     detail::check_project_high_dim(self.dim(), N, dims);
-}
-
-/// Raises if the inputs of Polytope::project_high_dim are wrong.
-void aux_check_late(const std::vector<int64_t> &sorted) {
+    std::vector<int64_t> sorted = dims;
+    std::sort(sorted.begin(), sorted.end());
     if (!(std::adjacent_find(sorted.begin(), sorted.end()) == sorted.end()))
         CORA_FAIL(Error::wrong_value, std::string("project_high_dim: a position is used twice"));
 }
@@ -71,27 +85,20 @@ Polytope Polytope::project_high_dim(int64_t N, const std::vector<int64_t> &dims)
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, N, dims);
 
-    std::vector<int64_t> sorted = dims;
-    std::sort(sorted.begin(), sorted.end());
-
-    if (checks.on()) aux_check_late(sorted);
-
+    // 1. the parts of the lifted set
     Parts parts;
+    // 2. emptiness stays
     parts.empty = empty_;
-    if (is_h_rep()) {
-        // lifted rows, and an equality for every coordinate that is new
-        const Tensor zeros = aux_zero_rows(A_, N, dims);
-        parts.A = priv_place(A_, N, dims, -1);
-        parts.b = b_;
-        parts.Ae = Tensor::concat({priv_place(Ae_, N, dims, -1), zeros}, -2);
-        parts.be = Tensor::concat(
-            {be_, zeros_block(zeros, zeros.shape()[zeros.ndim() - 2], 1).squeeze(-1)}, -1);
-    }
+    // 3. the halfspaces
+    if (is_h_rep()) std::tie(parts.A, parts.b, parts.Ae, parts.be) = aux_lifted(*this, N, dims);
+    // 4. the vertices
     if (is_v_rep()) parts.V = priv_place(V_, N, dims, -1);
+    // 5. the lifted polytope
     return Polytope(std::move(parts));
 }
 
 Set Polytope::project_high_dim_impl(int64_t N, const std::vector<int64_t> &proj) const {
+    // 1. lift
     return project_high_dim(N, proj);
 }
 

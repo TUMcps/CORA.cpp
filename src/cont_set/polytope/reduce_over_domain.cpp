@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -64,13 +64,17 @@ Polytope Polytope::reduce_over_domain(const Interval &dom, const std::string &ty
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, type, A_, dom);
 
-    // the unit rows, the ranges of their entries and of their offsets
+    // 1. the unit rows, the ranges of their entries and of their offsets
     const Polytope unit = normalize_constraints("A");
+    // 2. ranges of the rows
     const Interval A(unit.A().min(0), unit.A().max(0));
+    // 3. ranges of the offsets
     const Interval b(unit.b().min(0, true), unit.b().max(0, true));
+    // 4. the reduced row
     const Tensor reduced = A.center();
-    // b - (A - reduced)' dom, a box of one number
+    // 5. b - (A - reduced)' dom, a box of one number
     const Interval offset = b.minus((A.minus(reduced)).times(dom).sum(1));
+    // 6. the halfspace
     return {reduced.expand_dims(0), type == "outer" ? offset.sup() : offset.inf()};
 }
 

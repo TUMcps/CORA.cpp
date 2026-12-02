@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Adrian Kulmburg
@@ -252,6 +252,24 @@ Rows2 aux_unbounded(Rng &rng, const Options &o) {
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// The rows A (m, n) rotated by the orthogonal factor of a random matrix: A M^-1 = A M'.
+CORA_FROM_NUMBERS Tensor aux_rotated(const Tensor &A, Rng &rng, int64_t n) {
+    std::vector<double> noise(std::size_t(n * n));
+    rng.normal(noise.data(), noise.size(), 1.0);
+    const Tensor U = Tensor::from_data(noise, {n, n}).svd()[0];
+    return A.matmul(U.matrix_transpose());
+}
+
+/// The offsets b moved by a random point z of n numbers: A (x - z) <= b.
+CORA_FROM_NUMBERS Tensor aux_shifted(const Tensor &b, const Tensor &A, Rng &rng, int64_t n) {
+    std::vector<double> z(static_cast<std::size_t>(n));
+    rng.normal(z.data(), z.size(), 1.0);
+    return b + A.matmul(Tensor::from_data(z, {n, 1})).squeeze(-1);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::generate_random are wrong.
@@ -280,25 +298,21 @@ CORA_FROM_NUMBERS Polytope Polytope::generate_random(Rng &rng, std::optional<int
     InputChecks checks;
     if (checks.on()) aux_check_inputs(dimension, nr_constraints);
 
+    // 1. the options that are given must agree
     aux_check_consistency(dimension, nr_constraints, is_degenerate, is_bounded);
+    // 2. the options with their defaults
     const Options o = aux_options(rng, dimension, nr_constraints, is_degenerate, is_bounded);
-    Rows2 r = o.bounded ? aux_bounded(rng, o) : aux_unbounded(rng, o);
-    const int64_t m = int64_t(r.A.size());
-    Tensor A = priv_points_tensor(Tensor::zeros({1, 1}), o.n, r.A);
-    Tensor b = Tensor::from_data(r.b, {m});
-    // rotate by the orthogonal factor of a random matrix: A M^-1 = A M'
-    if (o.n > 1) {
-        std::vector<double> noise(std::size_t(o.n * o.n));
-        rng.normal(noise.data(), noise.size(), 1.0);
-        const Tensor U = Tensor::from_data(noise, {o.n, o.n}).svd()[0];
-        A = A.matmul(U.matrix_transpose());
-    }
-    // a bounded set is moved by a random point z: A (x - z) <= b
-    if (o.bounded) {
-        std::vector<double> z(std::size_t(o.n));
-        rng.normal(z.data(), z.size(), 1.0);
-        b = b + A.matmul(Tensor::from_data(z, {o.n, 1})).squeeze(-1);
-    }
+    // 3. the rows of a bounded or an unbounded set
+    const Rows2 r = o.bounded ? aux_bounded(rng, o) : aux_unbounded(rng, o);
+    // 4. the rows as a matrix
+    const Tensor A0 = priv_points_tensor(Tensor::zeros({1, 1}), o.n, r.A);
+    // 5. the offsets
+    const Tensor b0 = Tensor::from_data(r.b, {int64_t(r.A.size())});
+    // 6. rotated
+    const Tensor A = o.n > 1 ? aux_rotated(A0, rng, o.n) : A0;
+    // 7. a bounded set is moved by a random point
+    const Tensor b = o.bounded ? aux_shifted(b0, A, rng, o.n) : b0;
+    // 8. the polytope
     return {A, b};
 }
 

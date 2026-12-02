@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -93,18 +93,21 @@ double Polytope::volume() const {
     // check inputs
     InputChecks checks;
 
-    const Tensor &like = is_h_rep() ? A_ : V_;
+    if (checks.on()) aux_check_inputs(is_h_rep() ? A_ : V_);
 
-    if (checks.on()) aux_check_inputs(like);
-
+    // 1. unbounded: infinite
     if (priv_is_fullspace(*this) || !priv_polytope_is_bounded(*this))
         return std::numeric_limits<double>::infinity();
+    // 2. no interior: zero
     if (priv_polytope_is_empty(*this) || !is_full_dim()) return 0.0;
+    // 3. the vertices
     const Rows vertices = priv_polytope_vertices(*this);
+    // 4. dimension
     const int64_t n = dim();
-    // fewer than n + 1 vertices span no volume
+    // 5. fewer than n + 1 vertices span no volume
     if (int64_t(vertices.size()) <= n) return 0.0;
-    return aux_hull_volume(like, vertices, n);
+    // 6. the volume of the hull
+    return aux_hull_volume(is_h_rep() ? A_ : V_, vertices, n);
 }
 
 } // namespace cora

@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Mark Wetzlinger
@@ -82,11 +82,15 @@ double Polytope::distance(const Polytope &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
+    // 1. an empty set is infinitely far
     if (priv_polytope_is_empty(*this) || priv_polytope_is_empty(S)) return kInf;
+    // 2. intersecting sets
     if (is_intersecting(S, "exact", numerics::kPolytopeDistance)) return 0.0;
-    // the origin against {x - y | x in P, y in S}
+    // 3. the origin against {x - y | x in P, y in S}
     const Tensor &like = is_h_rep() ? A_ : V_;
+    // 4. the difference set
     const Polytope difference = plus(S.linear_map(identity_block(like, dim()) * -1.0));
+    // 5. its distance to the origin
     return priv_distance_to_polytope(priv_host_h(difference.constraints()),
                                      Row(std::size_t(dim()), 0.0));
 }
@@ -96,12 +100,17 @@ Tensor Polytope::distance(const Tensor &points) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, points);
 
-    // zero for a point in the set, else the least-distance program; none for the empty set
+    // 1. zero for a point in the set, else the least-distance program; none for the empty set
     const Tensor &like = is_h_rep() ? A_ : V_;
+    // 2. batch shape
     const std::vector<int64_t> batch(points.shape().begin(), points.shape().end() - 1);
+    // 3. the distances
     Row distances;
+    // 4. emptiness
     const bool empty = priv_polytope_is_empty(*this);
+    // 5. the halfspaces
     const HostH H = empty ? HostH{} : priv_host_h(constraints());
+    // 6. one distance per point
     for (const Row &y : priv_host_points(points.reshape({points.numel() / dim(), dim()}))) {
         // a point in the set has distance 0
         const Tensor point = priv_vector_tensor(like, y);
@@ -110,6 +119,7 @@ Tensor Polytope::distance(const Tensor &points) const {
                                 ? 0.0
                                 : priv_distance_to_polytope(H, y));
     }
+    // 7. the distances
     return Tensor::like(like, distances, batch);
 }
 

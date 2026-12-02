@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -56,6 +56,7 @@ Polytope Polytope::minus(const Tensor &v) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, v);
 
+    // 1. the sum with the negated point
     return plus(-v);
 }
 

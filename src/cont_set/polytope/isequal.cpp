@@ -28,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Adrian Kulmburg
@@ -45,6 +45,7 @@
 
 #include <algorithm>
 #include <limits>
+#include <optional>
 
 namespace cora {
 
@@ -147,6 +148,45 @@ bool aux_equal_rows(const Polytope &P, const Polytope &S, double tol) {
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// Whether two polytopes are equal where R^n decides: R^n is equal to R^n only; nothing for the
+/// others.
+std::optional<bool> aux_fullspace_cases(const Polytope &P, const Polytope &S) {
+    if (priv_is_fullspace(P)) return priv_is_fullspace(S);
+    if (priv_is_fullspace(S)) return false;
+    return std::nullopt;
+}
+
+/// Whether two polytopes of dimension 2 and more, none of them R^n, are equal: two vertex sets by
+/// their extreme vertices up to order, else by their rows if full-dimensional, else by containment.
+bool aux_equal_general(const Polytope &P, const Polytope &S, double tol) {
+    if (P.is_v_rep() && S.is_v_rep())
+        return aux_same_columns(priv_polytope_vertices(P), priv_polytope_vertices(S),
+                                numerics::kPolytopeVertexMerge);
+    const bool full = P.is_full_dim(), full_S = S.is_full_dim();
+    if (full != full_S) return false;
+    if (full) return aux_equal_rows(P, S, tol);
+    return P.contains(S, "exact", tol) && S.contains(P, "exact", tol);
+}
+
+/// Whether the polytope equals a set of the same kind where that decides it: a polytope by its
+/// own test, the empty set and the full space by what the polytope represents; nothing for the
+/// others.
+std::optional<bool> aux_by_kind(const Polytope &P, const ContSet &S, double tol) {
+    switch (S.class_id()) {
+    case ClassId::polytope:
+        return P.isequal(static_cast<const Polytope &>(S), tol);
+    case ClassId::empty_set:
+        return P.representsa("emptySet", tol);
+    case ClassId::fullspace:
+        return P.representsa("fullspace", tol);
+    default:
+        return std::nullopt;
+    }
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::isequal are wrong.
@@ -167,8 +207,9 @@ void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &li
                                                  ") and the polytope single");
 }
 
-/// Raises if the polytope is a batch.
-void aux_check_single(const Tensor &like) {
+/// Raises if the inputs of Polytope::isequal with a set are wrong.
+void aux_check_inputs(const Tol &tol_arg, const Tensor &like) {
+    check_tol(tol_arg, like.dtype(), "isequal");
     if (!(like.ndim() == 2))
         CORA_FAIL(Error::not_supported,
                   std::string("isequal: it supports a single polytope, not a batch"));
@@ -184,26 +225,20 @@ void aux_check_single(const Tensor &like) {
 bool Polytope::isequal(const Polytope &S, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, is_h_rep() ? A_ : V_, S);
 
-    const Tensor &like = is_h_rep() ? A_ : V_;
-
-    if (checks.on()) aux_check_inputs(tol_arg, like, S);
-
-    const double tol = resolve_tol(tol_arg, like.dtype());
-
+    // 1. tolerance
+    const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
+    // 2. another dimension
     if (S.dim() != dim()) return false;
-    // R^n is equal to R^n only
-    if (priv_is_fullspace(*this)) return priv_is_fullspace(S);
-    if (priv_is_fullspace(S)) return false;
+    // 3. R^n is equal to R^n only
+    const std::optional<bool> fullspace = aux_fullspace_cases(*this, S);
+    // 4. the answer, if R^n decides it
+    if (fullspace) return *fullspace;
+    // 5. in 1D by the bounds
     if (dim() == 1) return aux_equal_1d(aux_bounds_1d(*this), aux_bounds_1d(S), tol);
-    // two vertex sets: their extreme vertices up to order
-    if (is_v_rep() && S.is_v_rep())
-        return aux_same_columns(priv_polytope_vertices(*this), priv_polytope_vertices(S),
-                                numerics::kPolytopeVertexMerge);
-    const bool full = is_full_dim(), full_S = S.is_full_dim();
-    if (full != full_S) return false;
-    if (full) return aux_equal_rows(*this, S, tol);
-    return contains(S, "exact", tol) && S.contains(*this, "exact", tol);
+    // 6. else by the vertices or the rows
+    return aux_equal_general(*this, S, tol);
 }
 
 
@@ -212,17 +247,17 @@ bool Polytope::isequal(const Polytope &S, Tol tol_arg) const {
 bool Polytope::isequal(const Tensor &p, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, is_h_rep() ? A_ : V_, p);
 
-    const Tensor &like = is_h_rep() ? A_ : V_;
-
-    if (checks.on()) aux_check_inputs(*this, tol_arg, like, p);
-
-    const double tol = resolve_tol(tol_arg, like.dtype());
-
-    // the set is that point: one vertex, equal up to tol
+    // 1. tolerance
+    const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
+    // 2. the set is that point: one vertex, equal up to tol
     if (!representsa("point", tol)) return false;
+    // 3. its vertices
     const Rows vertices = priv_polytope_vertices(*this);
+    // 4. the point
     const Row x = p.data();
+    // 5. every vertex is the point
     return std::all_of(vertices.begin(), vertices.end(), [&](const Row &v) {
         for (std::size_t i = 0; i < x.size(); ++i)
             if (!within_tol(v[i], x[i], tol)) return false;
@@ -233,30 +268,19 @@ bool Polytope::isequal(const Tensor &p, Tol tol_arg) const {
 bool Polytope::isequal(const ContSet &S, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, is_h_rep() ? A_ : V_);
 
-    const Tensor &like = is_h_rep() ? A_ : V_;
-    if (checks.on()) check_tol(tol_arg, like.dtype(), "isequal");
-
-    const double tol = resolve_tol(tol_arg, like.dtype());
-
-    // the sets of the same dimension
+    // 1. tolerance
+    const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
+    // 2. the sets of the same dimension
     if (S.dim() != dim()) return false;
-    switch (S.class_id()) {
-    case ClassId::polytope:
-        return isequal(static_cast<const Polytope &>(S), tol);
-    // the two special sets are decided by what the polytope represents
-    case ClassId::empty_set:
-        return representsa("emptySet", tol);
-    case ClassId::fullspace:
-        return representsa("fullspace", tol);
-    default:
-        break;
-    }
-
-    // a set of lower precedence decides itself
-    if (checks.on()) aux_check_single(like);
-
+    // 3. a polytope, the empty set and the full space decide by themselves
+    const std::optional<bool> by_kind = aux_by_kind(*this, S, tol);
+    // 4. the answer, if there is one
+    if (by_kind) return *by_kind;
+    // 5. a set of lower precedence decides itself
     if (precedence(S.class_id()) < precedence(class_id())) return cora::isequal(S, *this, tol);
+    // 6. else by containment both ways
     return contains(S, "exact", tol) && less_equal(S, tol);
 }
 

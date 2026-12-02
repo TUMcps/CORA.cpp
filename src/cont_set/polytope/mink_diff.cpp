@@ -27,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -118,14 +118,18 @@ Polytope Polytope::mink_diff(const Tensor &p) const { return plus(-p); }
 
 Set Polytope::mink_diff_impl(const ContSet &S2,
                              const std::optional<std::string> &method_arg) const {
+    // 1. method
     const std::string method = method_arg.value_or("exact");
-    // the generic entry checks only the dimension: the method and the batch are this class's
+    // 2. the generic entry checks only the dimension: the method and the batch are this class's
     if (method != "exact" && method != "exact:vertices")
         CORA_FAIL(Error::wrong_value,
                   "mink_diff: the method must be exact or exact:vertices, got '" + method + "'");
+    // 3. a single polytope
     if ((is_h_rep() ? A_ : V_).ndim() != 2)
         CORA_FAIL(Error::not_supported, "mink_diff: it supports a single polytope, not a batch");
+    // 4. R^n
     if (priv_is_fullspace(*this)) return inf(dim());
+    // 5. exact or by the vertices
     return method == "exact" ? aux_exact(*this, S2) : aux_by_vertices(*this, S2);
 }
 

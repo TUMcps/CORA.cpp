@@ -46,7 +46,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Niklas Kochdumper
@@ -336,12 +336,14 @@ void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &A,
 
 /// Raises if the inputs of Polytope::is_intersecting are wrong.
 void aux_check_inputs(const Polytope &self, const Tol &tol_arg, const Tensor &A, const Tensor &V,
-                      const Interval &I) {
+                      const Interval &I, const std::string &method) {
     check_tol(tol_arg, (self.is_h_rep() ? A : V).dtype(), "is_intersecting");
     if (!(I.elem_rank() == 1))
         CORA_FAIL(Error::dimension_mismatch,
                   "is_intersecting: the interval must be a box with column bounds, got the shape " +
                       shape_text(I.inf().shape()));
+    // an empty box meets nothing, and is not checked against the set
+    if (!I.is_empty()) aux_check_inputs(self, I, method, "is_intersecting");
 }
 
 /// Raises if the inputs of Polytope::is_intersecting are wrong.
@@ -380,13 +382,18 @@ bool Polytope::is_intersecting(const Polytope &S, const std::string &method, Tol
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, A_, V_, S, method);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
 
-    // the whole space meets every set that is not empty
+    // 2. the whole space meets every set that is not empty
     if (priv_is_fullspace(*this)) return !S.representsa("emptySet", machine_eps());
+    // 3. the whole space
     if (priv_is_fullspace(S)) return !representsa("emptySet", machine_eps());
+    // 4. in 1D by the boxes
     if (dim() == 1) return interval().is_intersecting(S.interval(), tol).all();
+    // 5. a halfspace
     if (representsa("halfspace", tol)) return aux_halfspace_meets(*this, S, tol);
+    // 6. else by the program over both
     return aux_meets_polytope(*this, S);
 }
 
@@ -397,11 +404,12 @@ bool Polytope::is_intersecting(const ConZonotope &S, const std::string &method, 
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, A_, V_, S, method);
 
-    // the tolerance is checked; the exact test needs none
+    // 1. the tolerance is checked; the exact test needs none
     static_cast<void>(resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype()));
 
-    // R^n meets every set that is not empty; else the program over both
+    // 2. R^n meets every set that is not empty; else the program over both
     if (priv_is_fullspace(*this)) return !S.interval().is_empty();
+    // 3. the program over both
     return aux_meets_con_zonotope(priv_host_h(constraints()), S);
 }
 
@@ -410,8 +418,10 @@ bool Polytope::is_intersecting(const Zonotope &Z, const std::string &method, Tol
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, A_, V_, Z, method);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
 
+    // 2. whether they meet
     return aux_meets_set(*this, Z, method, tol,
                          [&](const HostH &H) { return aux_meets_con_zonotope(H, ConZonotope(Z)); });
 }
@@ -419,14 +429,13 @@ bool Polytope::is_intersecting(const Zonotope &Z, const std::string &method, Tol
 bool Polytope::is_intersecting(const Interval &I, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, tol_arg, A_, V_, I);
+    if (checks.on()) aux_check_inputs(*this, tol_arg, A_, V_, I, method);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
-    // an empty box meets nothing
+    // 2. an empty box meets nothing
     if (I.is_empty()) return false;
-
-    if (checks.on()) aux_check_inputs(*this, I, method, "is_intersecting");
-
+    // 3. whether they meet
     return aux_meets_set(*this, I, method, tol,
                          [&](const HostH &H) { return aux_meets_con_zonotope(H, ConZonotope(I)); });
 }
@@ -436,8 +445,10 @@ bool Polytope::is_intersecting(const ZonoBundle &S, const std::string &method, T
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, A_, V_, S, method);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
 
+    // 2. whether they meet
     return aux_meets_set(*this, S, method, tol,
                          [&](const HostH &H) { return aux_meets_bundle(H, S); });
 }
@@ -448,14 +459,11 @@ bool Polytope::is_intersecting(const ZonoBundle &S, const std::string &method, T
 bool Polytope::is_intersecting(const Tensor &p, const std::string &method, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, is_h_rep() ? A_ : V_, method, p);
 
-    const Tensor &like = is_h_rep() ? A_ : V_;
-
-    if (checks.on()) aux_check_inputs(*this, tol_arg, like, method, p);
-
-    const double tol = resolve_tol(tol_arg, like.dtype());
-
-    // points are in the set or not: all of them
+    // 1. tolerance
+    const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
+    // 2. points are in the set or not: all of them
     return contains(p, method, tol);
 }
 

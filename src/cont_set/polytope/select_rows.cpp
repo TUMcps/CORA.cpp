@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORALean's HPolytope.restrict, the factor rows of a constrained zonotope
@@ -51,9 +51,9 @@ std::pair<Tensor, Tensor> aux_rows(const Tensor &M, const Tensor &o,
 
 // Checks ------------------------------------------------------------------------------------------
 
-/// Raises if the inputs of Polytope::select_rows are wrong.
-void aux_check_inputs(const std::vector<int64_t> &rows, int64_t m,
-                      const std::vector<int64_t> &eq_rows, int64_t me) {
+/// Fails if a position is outside the rows of the halfspaces.
+void aux_require_in_range(const std::vector<int64_t> &rows, int64_t m,
+                          const std::vector<int64_t> &eq_rows, int64_t me) {
     if (!(aux_in_range(rows, m) && aux_in_range(eq_rows, me)))
         CORA_FAIL(Error::wrong_value, "select_rows: the positions must be in [0, " +
                                           std::to_string(m) + ") and [0, " + std::to_string(me) +
@@ -70,15 +70,20 @@ Polytope Polytope::select_rows(const std::vector<int64_t> &rows,
     // check inputs
     InputChecks checks;
 
+    // 1. the halfspaces
     const Constraints C = constraints();
+    // 2. the numbers of rows
     const int64_t m = C.b.size(-1), me = C.be.size(-1);
+    // 3. the positions must be rows
+    aux_require_in_range(rows, m, eq_rows, me);
 
-    if (checks.on()) aux_check_inputs(rows, m, eq_rows, me);
-
+    // 4. the inequalities
     auto [A, b] = aux_rows(C.A, C.b, rows);
+    // 5. the equalities
     auto [Ae, be] = aux_rows(C.Ae, C.be, eq_rows);
-    // a dropped row may be the one that makes the set empty
+    // 6. a dropped row may be the one that makes the set empty
     const bool all = int64_t(rows.size()) == m && int64_t(eq_rows.size()) == me;
+    // 7. the set
     return Polytope(Parts{std::move(A), std::move(b), std::move(Ae), std::move(be), Tensor(),
                           all ? empty_ : EmptyMask()});
 }

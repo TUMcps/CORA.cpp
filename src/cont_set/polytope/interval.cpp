@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Viktor Kotsev, Mark Wetzlinger
@@ -33,13 +33,18 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval Polytope::interval_impl() const {
+    // 1. dimension
     const int64_t n = dim();
+    // 2. the vertices
     if (is_v_rep()) {
         if (V_.size(-2) == 0) return Interval::empty(n);
         return {V_.min(-2), V_.max(-2)};
     }
+    // 3. the bounds of the halfspaces
     const auto bounds = priv_box_bounds(priv_host_h(constraints()));
+    // 4. no point: empty
     if (!bounds) return Interval::empty(n);
+    // 5. the box
     return {priv_vector_tensor(A_, bounds->first), priv_vector_tensor(A_, bounds->second)};
 }
 

@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev
@@ -30,6 +30,8 @@
 #include "cont_set/polytope/private/priv.h"
 #include "cora/cont_set/empty_set/empty_set.h"
 #include "cora/cont_set/fullspace/fullspace.h"
+
+#include <optional>
 
 namespace cora {
 
@@ -59,6 +61,20 @@ bool aux_contains_vertices(const ContSet &S, const Polytope &P, double tol) {
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// Whether P is in S where the sets decide it: the whole space holds every set, the empty set
+/// only the empty set, a polytope by containment; nothing for the others.
+std::optional<bool> aux_decided(const Polytope &P, const ContSet &S, double tol) {
+    if (S.class_id() == ClassId::fullspace) return true;
+    if (S.class_id() == ClassId::empty_set) return priv_polytope_is_empty(P);
+    if (priv_polytope_is_empty(P)) return true;
+    if (S.class_id() == ClassId::polytope)
+        return static_cast<const Polytope &>(S).contains(P, "exact", tol);
+    return std::nullopt;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::less_equal are wrong.
@@ -83,20 +99,17 @@ bool Polytope::less_equal(const ContSet &S, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
 
-    const Tensor &like = is_h_rep() ? A_ : V_;
+    if (checks.on()) aux_check_inputs(*this, tol_arg, is_h_rep() ? A_ : V_, S);
 
-    if (checks.on()) aux_check_inputs(*this, tol_arg, like, S);
-
-    const double tol = resolve_tol(tol_arg, like.dtype());
-
-    // the whole space holds every set, the empty set only the empty set
-    if (S.class_id() == ClassId::fullspace) return true;
-    if (S.class_id() == ClassId::empty_set) return priv_polytope_is_empty(*this);
-    if (priv_polytope_is_empty(*this)) return true;
-    if (S.class_id() == ClassId::polytope)
-        return static_cast<const Polytope &>(S).contains(*this, "exact", tol);
-    // an unbounded set is in no bounded set
+    // 1. tolerance
+    const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
+    // 2. the cases that the sets decide
+    const std::optional<bool> decided = aux_decided(*this, S, tol);
+    // 3. the answer, if there is one
+    if (decided) return *decided;
+    // 4. an unbounded set is in no bounded set
     if (!priv_polytope_is_bounded(*this)) return false;
+    // 5. else by the vertices
     return aux_contains_vertices(S, *this, tol);
 }
 

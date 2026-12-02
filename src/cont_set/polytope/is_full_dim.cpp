@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -179,6 +179,27 @@ std::pair<bool, Tensor> aux_vertex_span(const Tensor &vertices, double tol) {
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// The span of a one-dimensional set in halfspace form: two vertices (or a half-line) have an
+/// interior, a point or nothing has none.
+std::pair<bool, Tensor> aux_span_1d(const Polytope &P) {
+    const bool full = aux_vertices_1d(P).size() == 2;
+    return {full, full ? identity_block(P.A(), 1) : zeros_block(P.A(), 1, 0)};
+}
+
+/// The span of a set of two and more dimensions in halfspace form: none if empty, else the basis
+/// of its affine span.
+std::pair<bool, Tensor> aux_span_halfspaces(const Polytope &P) {
+    const int64_t n = P.dim();
+    if (priv_polytope_is_empty(P)) return {false, zeros_block(P.A(), n, 0)};
+    const Rows span = aux_halfspace_span(P);
+    if (int64_t(span.size()) == n) return {true, identity_block(P.A(), n)};
+    // the vectors of the span are the columns of the basis
+    return {false, priv_points_tensor(P.A(), n, span).matrix_transpose()};
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::is_full_dim_subspace are wrong.
@@ -192,10 +213,6 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &like) {
 /// Raises if the inputs of Polytope::is_full_dim are wrong.
 void aux_check_is_full_dim(const Tol &tol_arg, const Tensor &like) {
     check_tol(tol_arg, like.dtype(), "is_full_dim");
-}
-
-/// Raises if the inputs of Polytope::is_full_dim are wrong.
-void aux_check_late(const Tensor &like) {
     if (!(like.ndim() == 2))
         CORA_FAIL(Error::not_supported,
                   std::string("is_full_dim: it supports a single polytope, not a batch"));
@@ -210,41 +227,30 @@ std::pair<bool, Tensor> Polytope::is_full_dim_subspace(Tol tol_arg) const {
     // check inputs
     InputChecks checks;
 
-    const Tensor &like = is_h_rep() ? A_ : V_;
+    if (checks.on()) aux_check_inputs(tol_arg, is_h_rep() ? A_ : V_);
 
-    if (checks.on()) aux_check_inputs(tol_arg, like);
-
-    const double tol = resolve_tol(tol_arg, like.dtype());
-
-    const int64_t n = dim();
+    // 1. tolerance
+    const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
+    // 2. the vertices
     if (is_v_rep()) return aux_vertex_span(V_, tol);
-    if (n == 1) {
-        // two vertices (or a half-line) have an interior, a point or nothing has none
-        const bool full = aux_vertices_1d(*this).size() == 2;
-        return {full, full ? identity_block(A_, 1) : zeros_block(A_, 1, 0)};
-    }
-    if (priv_polytope_is_empty(*this)) return {false, zeros_block(A_, n, 0)};
-    const Rows span = aux_halfspace_span(*this);
-    if (int64_t(span.size()) == n) return {true, identity_block(A_, n)};
-    // the vectors of the span are the columns of the basis
-    return {false, priv_points_tensor(A_, n, span).matrix_transpose()};
+    // 3. in 1D the vertices of the halfspaces
+    if (dim() == 1) return aux_span_1d(*this);
+    // 4. else the span of the halfspaces
+    return aux_span_halfspaces(*this);
 }
 
 bool Polytope::is_full_dim(Tol tol_arg) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_is_full_dim(tol_arg, is_h_rep() ? A_ : V_);
 
-    const Tensor &like = is_h_rep() ? A_ : V_;
-
-    if (checks.on()) aux_check_is_full_dim(tol_arg, like);
-
-    const double tol = resolve_tol(tol_arg, like.dtype());
+    // 1. tolerance
+    const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
+    // 2. vertices and lines: by the subspace
     if (is_v_rep() || dim() == 1) return is_full_dim_subspace(tol).first;
-
-    if (checks.on()) aux_check_late(like);
-
-    // equalities leave no interior; else opposite rows must not touch and some slack must remain
+    // 3. the halfspaces
     const HostH H = priv_host_h(constraints());
+    // 4. equalities leave no interior; else opposite rows must not touch and some slack must remain
     return H.Ae.empty() && !aux_flat_pair(H, tol) && aux_slack_positive(H);
 }
 

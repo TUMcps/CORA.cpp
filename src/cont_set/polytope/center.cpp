@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner
@@ -154,13 +154,18 @@ Tensor Polytope::center(const std::string &method) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(method);
 
+    // 1. the backend
     const Tensor &like = is_h_rep() ? A_ : V_;
+    // 2. dimension
     const int64_t n = dim();
-    // R^n has the origin as its center, a set without vertices none
+    // 3. R^n has the origin as its center, a set without vertices none
     if (priv_is_fullspace(*this)) return like.zeros_like({n});
 
+    // 4. no vertices: no center
     if (priv_has_no_vertices(*this)) return aux_none(*this);
+    // 5. in 1D the middle of the bounds
     if (n == 1) return aux_center_1d(*this);
+    // 6. the average or the Chebyshev center
     return method == "avg" ? aux_center_avg(*this) : aux_center_chebyshev(*this);
 }
 

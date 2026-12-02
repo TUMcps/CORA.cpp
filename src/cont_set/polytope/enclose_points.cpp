@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Victor Gassmann
@@ -57,8 +57,11 @@ Polytope Polytope::enclose_points(const Tensor &points) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(points);
 
+    // 1. the points
     const Rows cloud = priv_host_points(points);
+    // 2. a single point
     if (cloud.size() <= 1) return Polytope(points);
+    // 3. the extreme points
     return Polytope(points.take(priv_extreme_points(cloud), -2));
 }
 

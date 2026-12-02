@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Matthias Althoff
@@ -53,26 +53,38 @@ Rows aux_vertices(const Polytope &P) {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Outline> Polytope::vertices_impl() const {
+    // 1. the vertices
     Rows points = aux_vertices(*this);
+    // 2. none
     if (points.empty()) return {};
-    // counter-clockwise around the mean
+    // 3. counter-clockwise around the mean
     Row mean(2, 0.0);
+    // 4. the mean
     for (const Row &p : points)
         for (std::size_t i = 0; i < 2; ++i) mean[i] += p[i] / double(points.size());
+    // 5. sorted
     std::sort(points.begin(), points.end(), [&](const Row &a, const Row &b) {
         return std::atan2(a[1] - mean[1], a[0] - mean[0]) <
                std::atan2(b[1] - mean[1], b[0] - mean[0]);
     });
+    // 6. the polygon
     Outline polygon;
+    // 7. its outline
     for (const Row &p : points) polygon.push_back({p[0], p[1]});
+    // 8. the polygon
     return {polygon};
 }
 
 std::vector<std::vector<Point3>> Polytope::vertices_3d_impl() const {
+    // 1. the vertices
     const Rows points = aux_vertices(*this);
+    // 2. none
     if (points.empty()) return {};
+    // 3. the solid
     std::vector<Point3> solid;
+    // 4. its points
     for (const Row &p : points) solid.push_back({p[0], p[1], p[2]});
+    // 5. the solid
     return {solid};
 }
 

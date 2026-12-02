@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -56,9 +56,9 @@ void aux_check_inputs(const Polytope &self, const Tensor &like) {
                               "into a zonotope bundle."));
 }
 
-/// Raises if the inputs of Polytope::zono_bundle are wrong.
-void aux_check_late(const Rows &vertices) {
-    if (!(!vertices.empty()))
+/// Fails for a set without vertices: it is no zonotope bundle.
+void aux_require_vertices(const Rows &vertices) {
+    if (vertices.empty())
         CORA_FAIL(Error::special_error, std::string("The empty set is no zonotope bundle."));
 }
 
@@ -71,21 +71,25 @@ ZonoBundle Polytope::zono_bundle() const {
     // check inputs
     InputChecks checks;
 
+    if (checks.on()) aux_check_inputs(*this, is_h_rep() ? A_ : V_);
+
+    // 1. the backend of the points
     const Tensor &like = is_h_rep() ? A_ : V_;
-
-    if (checks.on()) aux_check_inputs(*this, like);
-
+    // 2. the vertices
     const Rows vertices = priv_polytope_vertices(*this);
-
-    if (checks.on()) aux_check_late(vertices);
-
+    // 3. a set without vertices is no bundle
+    aux_require_vertices(vertices);
+    // 4. the vertices as columns
     const Tensor V = priv_points_tensor(like, dim(), vertices).matrix_transpose();
-    // one strip per row of [A; Ae; -Ae]
+    // 5. one strip per row of [A; Ae; -Ae]
     const HostH H = priv_host_h(constraints());
+    // 6. the strips
     std::vector<Zonotope> strips;
+    // 7. one per row
     for (const Row &a : priv_equality_to_inequality(H).first)
         strips.push_back(
             aux_strip(V, priv_points_tensor(like, dim(), gram_schmidt(a)).matrix_transpose()));
+    // 8. the bundle
     return ZonoBundle(strips);
 }
 
