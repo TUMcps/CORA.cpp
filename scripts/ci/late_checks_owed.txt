@@ -1,30 +1,8 @@
 # The files with input checks after the first call under the guard: path count.
 # The list may only shrink: a file leaves it once all its checks are in the one call; none is added. Reason for all: not moved yet (#394).
-src/cont_dynamics/linear_sys/affine_solution.cpp 1
-src/cont_dynamics/linear_sys/error_solution_adaptive.cpp 1
-src/cont_dynamics/linear_sys/identify.cpp 1
-src/cont_dynamics/linear_sys/init_reach.cpp 3
-src/cont_dynamics/linear_sys/mat_exp/expm_absolute_bound.cpp 1
-src/cont_dynamics/linear_sys/one_step.cpp 1
-src/cont_dynamics/linear_sys/particular_solution_constant.cpp 1
-src/cont_dynamics/linear_sys/post.cpp 3
-src/cont_dynamics/linear_sys/reach.cpp 4
 src/cont_dynamics/linear_sys/simulate.cpp 3
 src/cont_dynamics/linear_sys/validate.cpp 1
-src/cont_dynamics/linear_sys/verify.cpp 2
-src/cont_dynamics/linear_sys_dt/compute_go.cpp 1
-src/cont_dynamics/linear_sys_dt/conform.cpp 1
-src/cont_dynamics/linear_sys_dt/linear_arx.cpp 1
-src/cont_dynamics/linear_sys_dt/simulate.cpp 1
-src/cont_dynamics/neur_net_contr_sys/simulate.cpp 1
-src/cont_dynamics/neur_net_contr_sys/simulate_random.cpp 1
-src/cont_dynamics/nonlin_das_sys/nonlin_das_sys.cpp 1
-src/cont_dynamics/nonlin_das_sys/reach.cpp 1
-src/cont_dynamics/nonlin_das_sys/simulate.cpp 3
-src/cont_dynamics/nonlinear_sys/linearize.cpp 1
-src/cont_dynamics/nonlinear_sys/reach.cpp 3
 src/cont_dynamics/nonlinear_sys/simulate.cpp 3
-src/cont_dynamics/nonlinear_sys_dt/reach.cpp 2
 src/global/oracle/linear_sys.cpp 2
 src/nn/neural_network/backprop_zonotope_batch.cpp 1
 src/nn/neural_network/composite_layer.cpp 3
