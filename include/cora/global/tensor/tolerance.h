@@ -75,6 +75,8 @@ double resolve_tol(Tol tol, DType dtype) noexcept;
 /// Raises Error::wrong_value, "<operation>: tol must be nonnegative, got <tol>", if the tolerance
 /// that resolve_tol gives for the dtype (float64 without one) is negative or NaN.
 void check_tol(Tol tol, DType dtype, const char *operation);
+
+/// check_tol for a tolerance of numbers (float64).
 void check_tol(Tol tol, const char *operation);
 
 /// resolve_tol for numbers, which are doubles.

@@ -251,6 +251,7 @@ inline void check_krylov(const Krylov &o) {
                                           std::to_string(o.krylov_error));
 }
 
+/// Refuses invalid values of the options.
 inline void Krylov::validate() const {
     validate_time_step(time_step, "Krylov");
     validate_order(taylor_terms, 1, "taylor_terms", "Krylov");
@@ -366,6 +367,7 @@ inline void check_reach_avoid_krylov(const ReachAvoidKrylov &o) {
                       std::to_string(o.krylov_error));
 }
 
+/// Refuses invalid values of the options.
 inline void ReachAvoidKrylov::validate() const {
     // check inputs
     Validation checks;
@@ -501,6 +503,9 @@ struct Linearization {
     }
 };
 
+
+// Reachability on polynomial zonotopes ------------------------------------------------------------
+
 /// CORA's alg "poly" [Althoff, HSCC 2013] on polynomial zonotopes: as Linearization at tensor_order
 /// 3, but the static linearization error (the Hessian at the expansion point) is a polynomial
 /// zonotope that keeps its dependency on the initial set; only the rest is enclosed.
@@ -538,6 +543,7 @@ inline void check_polynomialization(const Polynomialization &o) {
                               "set); order 2 has no static error and CORA's poly needs order > 2"));
 }
 
+/// Refuses invalid values of the options.
 inline void Polynomialization::validate() const {
     validate_time_step(time_step, "Polynomialization");
     validate_order(taylor_terms, 1, "taylor_terms", "Polynomialization");
@@ -579,7 +585,7 @@ struct LinearizationAdaptive {
                                field("fuel", &LinearizationAdaptive::fuel),
                                field("linear_step", &LinearizationAdaptive::linear_step));
     }
-    // every constant lies in the range the algorithm needs it in
+    /// Refuses invalid values of the options.
     void validate() const;
 };
 
@@ -598,6 +604,7 @@ inline void check_linearization_adaptive(const LinearizationAdaptive &o) {
                   std::string("LinearizationAdaptive: fuel must be at least 1"));
 }
 
+/// Refuses invalid values of the options.
 inline void LinearizationAdaptive::validate() const {
     // check inputs
     Validation checks;
@@ -636,7 +643,7 @@ struct PolynomializationAdaptive {
             field("max_poly_zono_ratio", &PolynomializationAdaptive::max_poly_zono_ratio),
             field("fuel", &PolynomializationAdaptive::fuel));
     }
-    // every constant lies in the range the algorithm needs it in
+    /// Refuses invalid values of the options.
     void validate() const;
 };
 
@@ -655,6 +662,7 @@ inline void check_polynomialization_adaptive(const PolynomializationAdaptive &o)
                   std::string("PolynomializationAdaptive: fuel must be at least 1"));
 }
 
+/// Refuses invalid values of the options.
 inline void PolynomializationAdaptive::validate() const {
     // check inputs
     Validation checks;
@@ -705,6 +713,7 @@ inline void check_dae_linearization(const DaeLinearization &o) {
                               "the reachable set); order 3 is CORA's priv_linError_thirdOrder"));
 }
 
+/// Refuses invalid values of the options.
 inline void DaeLinearization::validate() const {
     // the step, the orders and the tensor order
     validate_time_step(time_step, "DaeLinearization");
@@ -889,6 +898,7 @@ inline void check_hybrid_standard(const HybridStandard &o) {
                               "location, e.g. {.time_step = {0.01}}"));
 }
 
+/// Refuses invalid values of the options.
 inline void HybridStandard::validate() const {
     // check inputs
     Validation checks;
@@ -944,6 +954,7 @@ inline void check_discrete_linearization(const DiscreteLinearization &o) {
                       std::to_string(o.tensor_order_output));
 }
 
+/// Refuses invalid values of the options.
 inline void DiscreteLinearization::validate() const {
     // check inputs
     Validation checks;
@@ -1066,6 +1077,7 @@ inline void check_conform_white(const ConformWhite &o) {
                   std::string("ConformWhite: need forgetting > 0 and forgetting_cost >= 0"));
 }
 
+/// Refuses invalid values of the options.
 inline void ConformWhite::validate() const {
     // check inputs
     Validation checks;
@@ -1129,6 +1141,7 @@ inline void check_sparse(const Sparse &o) {
         CORA_FAIL(Error::wrong_value, std::string("Sparse: the threshold must be >= 0 and finite"));
 }
 
+/// Refuses invalid values of the options.
 inline void Sparse::validate() const {
     // check inputs
     Validation checks;
@@ -1216,6 +1229,7 @@ inline void check_hybrid_identify(const HybridIdentify &o) {
                   std::string("HybridIdentify: need 0 <= threshold <= 1 and jump_factor > 1"));
 }
 
+/// Refuses invalid values of the options.
 inline void HybridIdentify::validate() const {
     // check inputs
     Validation checks;

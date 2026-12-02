@@ -5025,8 +5025,7 @@ inline constexpr const char *use_cora_colors =
     "\"CORA:default\" (the next color of CORA's order, filled) or \"CORA:contDynamics\".";
 
 // validate
-inline constexpr const char *validate =
-    "Raises CORA's error (CORA:wrongFieldValue, notSupported) for a value out of its range.";
+inline constexpr const char *validate = "Refuses invalid values of the options.";
 
 // vnncomp_options
 inline constexpr const char *vnncomp_options =
