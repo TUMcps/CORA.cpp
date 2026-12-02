@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -42,6 +42,34 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+/// The remainder by CORALean's float definition, e^M by scaling and squaring; a matrix with an
+/// entry that is not finite, or no halvings, has CORA's unbounded remainder.
+Interval aux_squaring(const Tensor &M, int64_t max_order) {
+    const std::vector<double> m = M.data();
+    const bool finite = std::all_of(m.begin(), m.end(), [](double x) { return std::isfinite(x); });
+    const std::optional<Tensor> W =
+        finite ? priv_squaring_remainder(M, 1.0, int(max_order)) : std::nullopt;
+    const Tensor delta = W ? *W : M.full_like(M.shape(), std::numeric_limits<double>::infinity());
+    return Interval::from_center_delta(M.zeros_like(), delta);
+}
+/// The remainder by CORA's expm, for a batch or a gradient: a batch member whose exponential is
+/// not a number gets the unbounded remainder.
+Interval aux_series(const Tensor &M, int64_t size, int64_t max_order) {
+    const Tensor exp_M = M.expm();
+    Tensor power = M.eye_like(size), partial = power;
+    for (int64_t i = 1; i <= max_order; ++i) {
+        power = M.matmul(power);
+        partial = partial + power / priv_factorial(i);
+    }
+    const Tensor width = (exp_M - partial).abs();
+    const Tensor not_a_number = exp_M.isnan().max(-1, true).max(-2, true);
+    const double infinity = std::numeric_limits<double>::infinity();
+    const Tensor unbounded = width.full_like(width.shape(), infinity);
+    const Tensor delta = Tensor::where(not_a_number, unbounded, width);
+    return Interval::from_center_delta(M.zeros_like(), delta);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of exponential_remainder are wrong.
@@ -65,33 +93,12 @@ Interval mat_exp::exponential_remainder(const Interval &A, int64_t max_order) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A, max_order);
 
+    // 1. the largest absolute values of the entries
     const Tensor M = A.abs().sup();
-    // CORALean's float definition, e^M by scaling and squaring; no halvings is unbounded
-    if (M.ndim() == 2 && !M.requires_grad()) {
-        // a matrix with an entry that is not finite has CORA's unbounded remainder
-        const std::vector<double> m = M.data();
-        const bool finite =
-            std::all_of(m.begin(), m.end(), [](double x) { return std::isfinite(x); });
-        const std::optional<Tensor> W =
-            finite ? priv_squaring_remainder(M, 1.0, int(max_order)) : std::nullopt;
-        const Tensor delta =
-            W ? *W : M.full_like(M.shape(), std::numeric_limits<double>::infinity());
-        return Interval::from_center_delta(M.zeros_like(), delta);
-    }
-    // exception: a batch or a gradient keeps CORA's expm (the host matrices are one (n, n))
-    const Tensor exp_M = M.expm();
-    Tensor power = M.eye_like(A.inf().size(-2)), partial = power;
-    for (int64_t i = 1; i <= max_order; ++i) {
-        power = M.matmul(power);
-        partial = partial + power / priv_factorial(i);
-    }
-    // a batch member whose exponential is not a number gets the unbounded remainder
-    const Tensor width = (exp_M - partial).abs();
-    const Tensor not_a_number = exp_M.isnan().max(-1, true).max(-2, true);
-    const double infinity = std::numeric_limits<double>::infinity();
-    const Tensor unbounded = width.full_like(width.shape(), infinity);
-    const Tensor delta = Tensor::where(not_a_number, unbounded, width);
-    return Interval::from_center_delta(M.zeros_like(), delta);
+    // 2. a single matrix without gradient: CORALean's float definition
+    if (M.ndim() == 2 && !M.requires_grad()) return aux_squaring(M, max_order);
+    // 3. a batch or a gradient keeps CORA's expm (the host matrices are one (n, n))
+    return aux_series(M, A.inf().size(-2), max_order);
 }
 
 } // namespace cora

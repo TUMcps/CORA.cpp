@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -68,12 +68,14 @@ bool LinearSys::isequal(const LinearSys &other, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg);
 
+    // 1. the tolerance as a number
     const double tol = resolve_tol(tol_arg, A().dtype());
 
-    // an absent output matrix is the identity
+    // 2. an absent output matrix is the identity
     const auto output = [](const LinearSys &s) {
         return s.C_ ? s.C_ : std::optional(s.A().eye_like());
     };
+    // 3. all matrices agree
     return aux_same(A(), other.A(), tol) && aux_same(B_, other.B_, tol) &&
            aux_same(output(*this), output(other), tol);
 }

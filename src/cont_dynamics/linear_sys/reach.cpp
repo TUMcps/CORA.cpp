@@ -35,7 +35,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Matthias Althoff
@@ -133,8 +133,10 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
 }
 
 /// Raises if the inputs of LinearSys::reach are wrong.
-void aux_check_inputs(const ReachProblem<> &problem,
+void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem, const alg::Krylov &alg,
                       const std::shared_ptr<const SparseMatrix> &A_sparse, const Tensor &A) {
+    self.validate(problem);
+    alg.validate();
     if (!(problem.initial_set->center().ndim() == 1 && (A_sparse || A.ndim() == 2)))
         CORA_FAIL(Error::not_supported,
                   std::string("reach: alg::Krylov takes a single system and initial set"));
@@ -150,8 +152,11 @@ ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::LinearReac
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, problem, alg);
 
+    // 1. the sets of the algorithm
     ReachSet<> R = aux_reach(*this, problem, alg);
+    // 2. the step size
     R.time_step = std::visit([](const auto &a) { return a.time_step; }, alg);
+    // 3. the reachable sets
     return R;
 }
 
@@ -162,14 +167,8 @@ ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::Krylov &al
     // check inputs
     InputChecks checks;
 
-    // the problem and the options; then the steps, keeping every set
-    if (checks.on()) {
-        validate(problem);
-        alg.validate();
-    }
-
-    if (checks.on()) aux_check_inputs(problem, A_sparse_, A_);
-
+    if (checks.on()) aux_check_inputs(*this, problem, alg, A_sparse_, A_);
+    // 1. the Krylov steps, every set kept
     return aux_reach_krylov(*this, problem, alg, nullptr);
 }
 
@@ -178,14 +177,8 @@ ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::Krylov &al
     // check inputs
     InputChecks checks;
 
-    // the problem and the options; then the steps, handing each set to on_time_interval
-    if (checks.on()) {
-        validate(problem);
-        alg.validate();
-    }
-
-    if (checks.on()) aux_check_inputs(problem, A_sparse_, A_);
-
+    if (checks.on()) aux_check_inputs(*this, problem, alg, A_sparse_, A_);
+    // 1. the Krylov steps, every set handed on
     return aux_reach_krylov(*this, problem, alg, on_time_interval);
 }
 

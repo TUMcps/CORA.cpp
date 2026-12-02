@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   09-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -106,6 +106,7 @@ LinearSys::LinearSys(Tensor A, Tensor B, std::optional<Tensor> C)
     InputChecks checks;
     if (checks.on()) aux_check_system_matrices(A_);
 
+    // 1. the input and output matrices against the states
     aux_check_input_output(*B_, C_, dim());
 }
 
@@ -116,6 +117,7 @@ LinearSys::LinearSys(SparseMatrix A, Tensor B, std::optional<Tensor> C)
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A_sparse_);
 
+    // 1. the input and output matrices against the states
     aux_check_input_output(*B_, C_, dim());
 }
 

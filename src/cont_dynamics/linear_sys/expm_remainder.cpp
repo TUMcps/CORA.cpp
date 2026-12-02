@@ -22,7 +22,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -38,6 +38,19 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+/// The series of |A|^i dt^i / i! up to the order.
+Tensor aux_series(const Tensor &Aabs, double time_step, int taylor_terms) {
+    Tensor Ai = Aabs.eye_like(), series = Aabs.eye_like(); // |A|^i and the series up to i
+    double dt_over_fac = 1.0;                              // dt^i / i!
+    for (int i = 1; i <= taylor_terms; ++i) {
+        Ai = Ai.matmul(Aabs);
+        dt_over_fac *= time_step / i;
+        series = series + Ai * dt_over_fac;
+    }
+    return series;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::expm_remainder are wrong.
@@ -58,20 +71,17 @@ Interval LinearSys::expm_remainder(double time_step, int taylor_terms) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(time_step, taylor_terms);
 
-    // CORALean's remainder by scaling and squaring, at the order asked for
+    // 1. CORALean's remainder by scaling and squaring, at the order asked for
     if (const auto c = priv_taylor_corrections(A(), time_step, taylor_terms);
         c && c->order == taylor_terms)
         return Interval::matrix(c->W * -1.0, c->W);
+    // 2. the absolute values of A
     const Tensor Aabs = A().abs();
-    Tensor Ai = A().eye_like(), series = A().eye_like(); // |A|^i and the series up to i
-    double dt_over_fac = 1.0;                            // dt^i / i!
-
-    for (int i = 1; i <= taylor_terms; ++i) {
-        Ai = Ai.matmul(Aabs);
-        dt_over_fac *= time_step / i;
-        series = series + Ai * dt_over_fac;
-    }
+    // 3. the series up to the order
+    const Tensor series = aux_series(Aabs, time_step, taylor_terms);
+    // 4. the remainder of the series
     const Tensor W = ((Aabs * time_step).expm() - series).abs();
+    // 5. the symmetric interval matrix
     return Interval::matrix(W * -1.0, W);
 }
 

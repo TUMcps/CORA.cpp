@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -190,15 +190,13 @@ TrajectoryError LinearSys::trajectory_error(const std::vector<Tensor> &f, const 
 
     // 1. the sets of the expansion: the centered set, the start point and the input as a point
     const Sets sets = aux_sets(R0, u, dim());
+    // 2. the powers of the time interval
     const TimePowers t = aux_time_powers(t_min, t_max, order);
-
-    // 2. the series past the linear term: for the set, the input and the offset
+    // 3. the series past the linear term: for the set, the input and the offset
     Series series = aux_series(*this, sets, t, t_c, order);
-
-    // 3. the remainder of the series of e^{|A| t_max}, and the flow gap
+    // 4. the remainder of the series, and the flow gap
     const Interval E = aux_remainders(*this, series, sets, R0, f, t, t_max, order);
-
-    // 4. c_tilde and d_tilde from CORA's column of the normal
+    // 5. the errors from CORA's column of the normal
     return aux_tilde(series, E, n);
 }
 

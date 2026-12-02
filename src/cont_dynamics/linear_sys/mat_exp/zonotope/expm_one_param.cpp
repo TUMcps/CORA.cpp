@@ -27,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -175,7 +175,7 @@ mat_exp::ExpmOneParamResult mat_exp::expm_one_param(const Zonotope &A, double r,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A, max_order, u_trans);
 
-    // without an input the series is the matrix exponential only
+    // 1. without an input the series is the matrix exponential only
     return aux_expm(A, r, max_order, u_trans ? &*u_trans : nullptr);
 }
 

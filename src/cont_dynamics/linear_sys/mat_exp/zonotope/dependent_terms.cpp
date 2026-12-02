@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Tobias Ladner
@@ -52,6 +52,25 @@ Tensor aux_pair_products(const Tensor &G) {
 }
 
 
+/// The square of A r: its center, and its generators (the products with the center, the squares
+/// and the products of pairs of generators).
+std::pair<Tensor, Tensor> aux_square(const Zonotope &A, double r) {
+    const int64_t h = A.nr_generators();
+    const double r_squared = r * r;
+    const Tensor C = A.center().expand_dims(-3);
+    // the squares of the generators, whose half goes to the center
+    const Tensor squares = A.generators().matmul(A.generators());
+    const Tensor sq_center =
+        A.center().matmul(A.center()) * r_squared + (squares.sum(-3) * 0.5) * r_squared;
+    Tensor sq_generators =
+        priv_join((C.matmul(A.generators()) + A.generators().matmul(C)) * r_squared,
+                  (squares * 0.5) * r_squared);
+    if (h >= 2)
+        sq_generators = priv_join(sq_generators, aux_pair_products(A.generators()) * r_squared);
+    return {sq_center, sq_generators};
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of dependent_terms are wrong.
@@ -72,25 +91,20 @@ std::pair<Zonotope, Zonotope> mat_exp::dependent_terms(const Zonotope &A, double
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A);
 
-    const int64_t h = A.nr_generators();
-    const double r_squared = r * r;
-    const Tensor C = A.center().expand_dims(-3);
-    // the squares of the generators, whose half goes to the center
-    const Tensor squares = A.generators().matmul(A.generators());
-    const Tensor sq_center =
-        A.center().matmul(A.center()) * r_squared + (squares.sum(-3) * 0.5) * r_squared;
-    Tensor sq_generators =
-        priv_join((C.matmul(A.generators()) + A.generators().matmul(C)) * r_squared,
-                  (squares * 0.5) * r_squared);
-    if (h >= 2)
-        sq_generators = priv_join(sq_generators, aux_pair_products(A.generators()) * r_squared);
+    // 1. the square: its center and generators
+    const auto [sq_center, sq_generators] = aux_square(A, r);
+    // 2. the center of the sum with the identity
     const Tensor H_center =
         A.center().eye_like(A.center().size(-2)) + A.center() * r + sq_center * 0.5;
-    // the first h generators of H also hold G_i r
+    // 3. half of the generators of the square
     const Tensor half = sq_generators * 0.5;
+    // 4. the number of generators of A
+    const int64_t h = A.nr_generators();
+    // 5. the first generators of the sum also hold those of A r
     const Tensor H_generators = h == 0 ? half
                                        : priv_join(half.slice(-3, 0, h) + A.generators() * r,
                                                    half.slice(-3, h, half.size(-3)));
+    // 6. the square and the sum
     return {Zonotope::matrix(sq_center, sq_generators), Zonotope::matrix(H_center, H_generators)};
 }
 

@@ -21,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: reach's input solution for the system's B; the particular solutions are
@@ -37,6 +37,33 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+/// The time-varying part: the generators M_j B G of the input set with M_j = A^j dt^(j+1)/(j+1)!,
+/// and the remainder of the series.
+Zonotope aux_time_varying(const Tensor &A, const Tensor &BG, const Tensor &u, const Interval &Edt,
+                          double time_step, int taylor_terms) {
+    Tensor Apower = A.eye_like();
+    double dt_over_fac = time_step;
+    std::vector<Tensor> generators{BG * time_step};
+    for (int j = 1; j <= taylor_terms; ++j) {
+        Apower = Apower.matmul(A);
+        dt_over_fac *= time_step / (j + 1);
+        generators.push_back((Apower * dt_over_fac).matmul(BG));
+    }
+    // the columns M_j B G as generator rows
+    const Tensor origin = u.squeeze(-1).zeros_like();
+    const Zonotope U0(origin, Tensor::concat(generators, -1).matrix_transpose());
+    return U0.plus(Zonotope(origin, BG.matrix_transpose()).linear_map(Edt));
+}
+/// The constant part: the last column of e^{M dt} for M = [A Bc; 0 0], the input as a state.
+Tensor aux_constant(const Tensor &A, const Tensor &u, double time_step) {
+    const int64_t n = A.shape().back();
+    const Tensor top = Tensor::concat({A, u}, -1);
+    const Tensor M = Tensor::concat({top, A.zeros_like({1, n + 1})}, -2);
+    const Tensor input = (M * time_step).expm().slice(-1, n, n + 1);
+    return input.slice(-2, 0, n).squeeze(-1);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::input_solution are wrong.
@@ -66,38 +93,21 @@ InputSolution LinearSys::input_solution(const Zonotope &U, double time_step,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(B_, U, time_step, taylor_terms);
 
-    const Tensor &A = this->A();
-    // the generators of B U0 as columns, and the constant input B c
+    // 1. the generators of B U0 as columns
     const Tensor BG = B_->matmul(U.generators().matrix_transpose());
+    // 2. the constant input B c
     const Tensor u = B_->matmul(U.center().expand_dims(-1));
-
-    // M_j = A^j dt^(j+1)/(j+1)!; the time-varying part keeps each M_j B U0 as generators.
-    Tensor Apower = A.eye_like();
-    double dt_over_fac = time_step;
-    std::vector<Tensor> generators{BG * time_step};
-    for (int j = 1; j <= taylor_terms; ++j) {
-        Apower = Apower.matmul(A);
-        dt_over_fac *= time_step / (j + 1);
-        generators.push_back((Apower * dt_over_fac).matmul(BG));
-    }
-
+    // 3. the remainder of the series
     const Interval Edt = time_step * expm_remainder(time_step, taylor_terms);
-    // the columns M_j B G as generator rows
-    const Tensor origin = u.squeeze(-1).zeros_like();
-    const Zonotope U0(origin, Tensor::concat(generators, -1).matrix_transpose());
-    const Zonotope PU = U0.plus(Zonotope(origin, BG.matrix_transpose()).linear_map(Edt));
-
-    // The constant part is the last column of e^{M dt} for M = [A Bc; 0 0], the input as a state.
-    const int64_t n = A.shape().back();
-    const Tensor top = Tensor::concat({A, u}, -1);
-    const Tensor M = Tensor::concat({top, A.zeros_like({1, n + 1})}, -2);
-    const Tensor input = (M * time_step).expm().slice(-1, n, n + 1);
-    const Tensor Pu = input.slice(-2, 0, n).squeeze(-1);
-
-    // G u for the interval matrix G: the center maps u, the radius maps |u|.
+    // 4. the time-varying part
+    const Zonotope PU = aux_time_varying(A(), BG, u, Edt, time_step, taylor_terms);
+    // 5. the constant part
+    const Tensor Pu = aux_constant(A(), u, time_step);
+    // 6. the correction matrix of the input
     const Interval G = correction_matrix_input(time_step, taylor_terms);
-    // one generator per dimension: the diagonal is its own transpose
+    // 7. its effect on the constant input: one generator per dimension
     const Zonotope Cinput(G.center().matmul(u).squeeze(-1), G.half_width().matmul(u.abs()).diag());
+    // 8. the solution parts
     return {PU, Pu, Cinput};
 }
 

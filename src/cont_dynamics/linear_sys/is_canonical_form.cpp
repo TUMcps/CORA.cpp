@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -35,8 +35,9 @@ bool LinearSys::is_canonical_form() const {
     // check inputs
     InputChecks checks;
 
-    // the input matrix is n x n, so the system has as many inputs as states
+    // 1. the input matrix is n x n, so the system has as many inputs as states
     if (!B_ || !priv_is_identity(*B_) || B_->shape()[0] != dim()) return false;
+    // 2. the output matrix is the identity too
     return !C_ || (priv_is_identity(*C_) && C_->shape()[0] == dim());
 }
 

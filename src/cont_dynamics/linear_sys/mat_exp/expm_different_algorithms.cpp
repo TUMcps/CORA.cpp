@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
-// Last update:   17-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Ivan Brkan
@@ -55,7 +55,9 @@ std::optional<Interval> mat_exp::expm_different_algorithms(const Interval &A, in
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A, max_order, style, scaling_exponent);
 
+    // 1. the interval matrix exponential for style 4
     if (style == 4) return expm(A, 1.0, max_order).enclosure;
+    // 2. the Taylor, Horner or scaling algorithm
     return expm_taylor_horner_scaling(A, max_order, style, scaling_exponent);
 }
 

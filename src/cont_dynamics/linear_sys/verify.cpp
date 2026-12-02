@@ -62,22 +62,19 @@ bool aux_normal_ok(const SpecRow &h, int64_t p) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::verify are wrong.
-void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem) {
-    // Checks of the problem -----------------------------------------------------------------------
-
+void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
+                      const std::vector<Specification> &specs, const alg::LinearVerify &alg) {
+    std::visit([](const auto &a) { a.validate(); }, alg);
     // one system, one initial set and one input set of the right dimensions
     if (!(self.A().shape().size() == 2))
         CORA_FAIL(Error::not_supported, std::string("verify: takes a single system, not a batch"));
     if (!(problem.initial_set.has_value() && problem.input_set.has_value()))
         CORA_FAIL(Error::wrong_value,
                   std::string("verify: the problem needs an initial_set and an input_set"));
-}
-
-/// Raises if the inputs of LinearSys::verify are wrong.
-void aux_check_late(const Zonotope &R0, int64_t n, const ReachProblem<> &problem,
-                    const std::optional<Tensor> &B, const Zonotope &U,
-                    const std::vector<Specification> &specs, const std::optional<Tensor> &C,
-                    const alg::LinearVerify &alg) {
+    // the sizes: the sets of the problem, the matrices of the system
+    const int64_t n = self.dim();
+    const Zonotope &R0 = *problem.initial_set, &U = *problem.input_set;
+    const std::optional<Tensor> &B = self.B(), &C = self.C();
     if (!(R0.center().shape() == Shape{n} && R0.generators().ndim() == 2))
         CORA_FAIL(Error::dimension_mismatch,
                   "verify: the initial set must be one zonotope of the dimension " +
@@ -140,20 +137,16 @@ VerifyResult LinearSys::verify(const ReachProblem<> &problem,
     // check inputs
     InputChecks checks;
 
-    std::visit([](const auto &a) { a.validate(); }, alg);
-
-    if (checks.on()) aux_check_inputs(*this, problem);
-
-    // the sizes
-    const int64_t n = dim();
+    if (checks.on()) aux_check_inputs(*this, problem, specs, alg);
+    // 1. the initial and the input set
     const Zonotope &R0 = *problem.initial_set, &U = *problem.input_set;
-
-    if (checks.on()) aux_check_late(R0, n, problem, B_, U, specs, C_, alg);
-
+    // 2. the Krylov algorithm
     if (const auto *krylov = std::get_if<alg::ReachAvoidKrylov>(&alg))
         return priv_verify_ra_krylov(*this, R0, U, problem.t_final, specs, *krylov);
+    // 3. the support function algorithm
     if (std::holds_alternative<alg::ReachAvoidSupportFunction>(alg))
         return priv_verify_ra_support_function(*this, R0, U, problem.t_final, specs);
+    // 4. the zonotope algorithm
     return priv_verify_ra_zonotope(*this, R0, U, problem.t_final, specs);
 }
 

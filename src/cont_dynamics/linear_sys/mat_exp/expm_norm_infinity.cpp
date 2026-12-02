@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -51,18 +51,26 @@ Tensor mat_exp::expm_norm_infinity(const Interval &A, double t) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(t);
 
+    // 1. the center and the radius
     const Tensor C = A.center(), S = A.half_width();
+    // 2. the norm of the center
     const Tensor norm_c = C.matrix_norm(Tensor::Norm::inf);
+    // 3. the norm of the radius
     const Tensor norm_s = S.matrix_norm(Tensor::Norm::inf);
+    // 4. the norm of their sum
     const Tensor norm_cs = (C.abs() + S).matrix_norm(Tensor::Norm::inf);
+    // 5. the order of the scaling
     const double j = 2.0;
-    // the quotient of the two terms, with CORA's order of operations
+    // 6. the numerator of the first summand
     const Tensor numerator = norm_c.multiply(norm_s) * (t * t) / j;
+    // 7. its denominator
     const Tensor denominator =
         norm_c.multiply(norm_cs) * (t * t) / (j * j) - (norm_c + norm_cs) * t / j + 1.0;
+    // 8. the first summand
     const Tensor summand1 = numerator.divide(denominator);
+    // 9. the denominator of the second summand
     const Tensor one_minus = (norm_cs * t / j).scalar_op(Tensor::Binary::subtract, 1.0, true);
-    // the matrix norms are (..., 1, 1); the bound is one number per matrix (...)
+    // 10. the bound, one number per matrix
     return (summand1 + (norm_s * t).divide(one_minus)).squeeze(-1).squeeze(-1);
 }
 

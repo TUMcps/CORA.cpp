@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -74,6 +74,7 @@ std::vector<Zonotope> mat_exp::powers(const Zonotope &A, int64_t max_order) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A);
 
+    // 1. the powers from the first
     return powers(A, max_order, 1, A);
 }
 
@@ -84,10 +85,12 @@ std::vector<Zonotope> mat_exp::powers(const Zonotope &A, int64_t max_order, int6
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A, initial_power, initial_order);
 
-    // each power is the previous one times A from the right, as CORA's loop
+    // 1. the initial power
     std::vector<Zonotope> result{initial_power};
+    // 2. each power from the previous one
     for (int64_t order = initial_order + 1; order <= max_order; ++order)
         result.push_back(result.back().matmul(A));
+    // 3. the powers
     return result;
 }
 

@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -46,12 +46,16 @@ Zonotope mat_exp::expm_independent(const Zonotope &A, int64_t max_order) {
     InputChecks checks;
     if (checks.on()) priv_check_expm(A, max_order, "expm_independent");
 
+    // 1. the sum and the power, from the identity
     Zonotope sum = matrix_power(A, 0), power = matrix_power(A, 0);
+    // 2. the terms of the series
     for (int64_t i = 1; i <= max_order; ++i) {
         power = power * A;
         sum = sum + power * (1.0 / priv_factorial(i));
     }
+    // 3. the remainder of the series
     const Interval remainder = mat_exp::exponential_remainder(A.interval(), max_order);
+    // 4. the sum with the remainder
     return sum + priv_from_interval_matrix(remainder);
 }
 

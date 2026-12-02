@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -59,6 +59,24 @@ std::pair<Tensor, Tensor> aux_quadratic_range(const Tensor &a, const Tensor &b, 
 }
 
 
+/// The second-order term W of the series: A(i, j) f(i, j) off the diagonal, the range of the
+/// quadratic on it, and r^2 / 2 times the terms that occur once.
+std::pair<Tensor, Tensor> aux_second_order(const Interval &A, double r) {
+    const Tensor &lo = A.inf(), &hi = A.sup();
+    const Tensor scalar_r = lo.full_like({1, 1}, r);
+    const Tensor half_r_squared = lo.full_like({1, 1}, 0.5 * (r * r));
+    const auto [pair_lo, pair_hi] = priv_diagonal_pair_sums(A);
+    const auto [f_lo, f_hi] = priv_times(half_r_squared, half_r_squared, pair_lo, pair_hi);
+    const auto [off_lo, off_hi] = priv_times(lo, hi, scalar_r + f_lo, scalar_r + f_hi);
+    const auto [range_lo, range_hi] = aux_quadratic_range(lo.diagonal(), hi.diagonal(), r);
+    const Tensor identity = lo.eye_like(lo.size(-1));
+    const auto [sum_lo, sum_hi] = priv_dependent_sums(A);
+    const auto [once_lo, once_hi] = priv_times(half_r_squared, half_r_squared, sum_lo, sum_hi);
+    return {Tensor::where(identity, range_lo, off_lo) + once_lo,
+            Tensor::where(identity, range_hi, off_hi) + once_hi};
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of dependent_terms are wrong.
@@ -79,23 +97,17 @@ std::pair<Interval, Interval> mat_exp::dependent_terms(const Interval &A, double
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A);
 
-    const Tensor &lo = A.inf(), &hi = A.sup();
-    const Tensor scalar_r = lo.full_like({1, 1}, r);
-    const Tensor half_r_squared = lo.full_like({1, 1}, 0.5 * (r * r));
-    // r^2 times the exact square
+    // 1. the exact square of the matrix
     const Interval square = A.exact_square();
-    const Tensor r_squared = lo.full_like({1, 1}, r * r);
+    // 2. the factor r^2
+    const Tensor r_squared = A.inf().full_like({1, 1}, r * r);
+    // 3. r^2 times the square
     const auto [sq_lo, sq_hi] = priv_times(r_squared, r_squared, square.inf(), square.sup());
-    // the second-order term W: A(i, j) f(i, j) + r^2 / 2 times the terms that occur once
-    const auto [pair_lo, pair_hi] = priv_diagonal_pair_sums(A);
-    const auto [f_lo, f_hi] = priv_times(half_r_squared, half_r_squared, pair_lo, pair_hi);
-    const auto [off_lo, off_hi] = priv_times(lo, hi, scalar_r + f_lo, scalar_r + f_hi);
-    const auto [range_lo, range_hi] = aux_quadratic_range(lo.diagonal(), hi.diagonal(), r);
-    const Tensor identity = lo.eye_like(lo.size(-1));
-    const auto [sum_lo, sum_hi] = priv_dependent_sums(A);
-    const auto [once_lo, once_hi] = priv_times(half_r_squared, half_r_squared, sum_lo, sum_hi);
-    const Tensor w_lo = Tensor::where(identity, range_lo, off_lo) + once_lo;
-    const Tensor w_hi = Tensor::where(identity, range_hi, off_hi) + once_hi;
+    // 4. the second-order term
+    const auto [w_lo, w_hi] = aux_second_order(A, r);
+    // 5. the identity
+    const Tensor identity = A.inf().eye_like(A.inf().size(-1));
+    // 6. the square and the sum of the series up to the second order
     return {Interval::matrix(sq_lo, sq_hi).interval_matrix(),
             Interval::matrix(identity + w_lo, identity + w_hi).interval_matrix()};
 }

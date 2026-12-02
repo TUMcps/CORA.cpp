@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   17-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -65,17 +65,22 @@ mat_exp::ExpmMixedResult mat_exp::expm_mixed(const Interval &A, double r,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A, r, intermediate_order);
 
-    // the first part sums the terms to the intermediate order, without a remainder
+    // 1. the second order terms
     const auto [square, H] = dependent_terms(A * (1.0 / r), r);
+    // 2. the powers so far
     std::vector<Interval> powers{A, square};
+    // 3. the sum of the terms so far
     Interval first = H;
+    // 4. the sum up to the intermediate order
     for (int64_t order = 3; order <= intermediate_order; ++order) {
         powers.push_back(powers.back().matmul(A));
         first = priv_sum(first, powers.back() * (1.0 / priv_factorial(order)));
     }
-    // the second continues from the next power, as the five-argument expm
+    // 5. the next power
     const Interval start = A.matmul(powers[intermediate_order - 1]);
+    // 6. the series continued, as the five-argument expm
     const mat_exp::ExpmResult rest = expm(A, r, max_order, intermediate_order + 1, start);
+    // 7. the first part, the rest and the powers
     return {first, rest.enclosure, std::move(powers), rest.powers, rest.remainder};
 }
 

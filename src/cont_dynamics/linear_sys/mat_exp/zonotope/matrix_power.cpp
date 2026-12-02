@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -55,11 +55,15 @@ Zonotope mat_exp::matrix_power(const Zonotope &A, int64_t exponent) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(A, exponent);
 
+    // 1. the identity for the power zero
     if (exponent == 0)
         return Zonotope::matrix(A.center().eye_like(A.center().size(-2)) + A.center().zeros_like(),
                                 priv_no_generators(A.center()));
+    // 2. the power by repeated products
     Zonotope P = A;
+    // 3. each product with A
     for (int64_t i = 2; i <= exponent; ++i) P = P.matmul(A);
+    // 4. the power
     return P;
 }
 
