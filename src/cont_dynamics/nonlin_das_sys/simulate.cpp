@@ -63,9 +63,13 @@ Trajectory NonlinDASys::simulate(const Tensor &x0, const Tensor &y_guess, const 
     InputChecks checks;
     if (checks.on()) aux_check_inputs(m_, u);
 
-    // the recursion runs on the columns of CORA
+    // 1.a the recursion runs on the columns of CORA: the start state
     const Tensor x0_col = x0.defined() ? x0.expand_dims(-1) : x0;
+
+    // 1.b the guess of the algebraic variables
     const Tensor y_col = y_guess.defined() ? y_guess.expand_dims(-1) : y_guess;
+
+    // 1.c the input
     const Tensor u_col = u.defined() ? u.expand_dims(-1) : u;
     if (checks.on()) validate_state("simulate", x0, y_guess);
 
@@ -73,19 +77,32 @@ Trajectory NonlinDASys::simulate(const Tensor &x0, const Tensor &y_guess, const 
 
     if (checks.on()) std::visit([](const auto &a) { a.validate(); }, alg);
 
-    // every sample step in substeps no longer than max_step
+    // 2.a the options of the method
     const alg::RungeKutta4 &options = std::get<alg::RungeKutta4>(alg);
+
+    // 2.b the sample steps of the horizon
     const int steps = priv_num_steps(t_final, options.time_step);
+
+    // 2.c every sample step in substeps no longer than max_step
     const int substeps =
         static_cast<int>(std::ceil(options.time_step / options.max_step - numerics::kStepCount));
+
+    // 2.d the length of a substep
     const double h = options.time_step / substeps;
-    // the classical method, y solved at the state of every stage from its last value
+
+    // 3. the slope of the classical method, y solved at every stage from its last value
     const auto aux_slope = [&](const Tensor &x_, Tensor &y_) {
         y_ = newton_algebraic(x_, y_, u_col, true);
         return dynamics_columns(x_, y_, u_col);
     };
+
+    // 4.a the start state, and its consistent algebraic variables
     Tensor x = x0_col, y = newton_algebraic(x0_col, y_col, u_col, true);
+
+    // 4.b the states and algebraic variables of the sample times so far
     std::vector<Tensor> xs{x}, ys{y};
+
+    // 4.c every sample step by the substeps of the classical method
     for (int k = 0; k < steps; ++k) {
         for (int s = 0; s < substeps; ++s) {
             const Tensor k1 = aux_slope(x, y);
@@ -98,9 +115,14 @@ Trajectory NonlinDASys::simulate(const Tensor &x0, const Tensor &y_guess, const 
         xs.push_back(x);
         ys.push_back(y);
     }
-    // one run: x and the algebraic variables y as rows (1, n) and (1, p) per sample time
+
+    // 5.a one run: x as rows (1, n) per sample time
     for (Tensor &v : xs) v = v.matrix_transpose();
+
+    // 5.b and the algebraic variables y as rows (1, p)
     for (Tensor &v : ys) v = v.matrix_transpose();
+
+    // 6. the run as a trajectory
     return Trajectory::from_points(xs, {}, options.time_step, ys);
 }
 

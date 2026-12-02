@@ -62,11 +62,17 @@ ReachSet<> LinearSysDT::output_set(const ReachSet<> &R, const ReachProblem<> &pr
     // check inputs
     InputChecks checks;
 
-    // 1. the output set of every time point
+    // 1.a the output sets, on the time grid of the states
     ReachSet<> Y;
+
+    // 1.b the time step of the states
     Y.time_step = R.time_step;
+
+    // 2. the output set of every time point
     for (std::size_t k = 0; k < R.time_point.size(); ++k)
         Y.time_point.push_back(output_set(R.time_point[k], problem, static_cast<int64_t>(k)));
+
+    // 3. the output sets
     return Y;
 }
 

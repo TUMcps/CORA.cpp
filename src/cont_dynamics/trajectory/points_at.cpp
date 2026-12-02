@@ -70,11 +70,19 @@ std::vector<Tensor> Trajectory::points(bool outputs) const {
     // check inputs
     InputChecks checks;
 
-    // 1. the points of every time point
-    std::vector<Tensor> all;
+    // 1.a the number of time points
     const int64_t K = num_steps();
+
+    // 1.b the points, none yet
+    std::vector<Tensor> all;
+
+    // 1.c room for the points of each time point
     all.reserve(std::size_t(K));
+
+    // 2. the points of every time point
     for (int64_t k = 0; k < K; ++k) all.push_back(points_at(k, outputs));
+
+    // 3. the points
     return all;
 }
 

@@ -132,13 +132,19 @@ ReachSet<> NonlinearSysDT::output_set(const ReachSet<> &R, const ReachProblem<> 
     InputChecks checks;
     if (checks.on()) aux_check_inputs(R);
 
-    // 1. the input set, around the first time point
+    // 1.a a tensor of the type of the sets
     const Tensor &like = R.time_point[0].center();
+
+    // 1.b the input set
     const std::optional<Zonotope> U = priv_input_set(*this, like, problem.input_set);
 
-    // 2. the outputs of every time point: of the states, or the states themselves
+    // 2.a the output sets, on the time grid of the states
     ReachSet<> Y;
+
+    // 2.b the time step of the states
     Y.time_step = R.time_step;
+
+    // 3. the outputs of every time point and their errors: of the states, or the states themselves
     for (const Zonotope &X : R.time_point) {
         auto [y, error] = alg.compute_output_set
                               ? output_set(X, U, alg)
@@ -147,6 +153,8 @@ ReachSet<> NonlinearSysDT::output_set(const ReachSet<> &R, const ReachProblem<> 
         Y.time_point.push_back(std::move(y));
         Y.error.push_back(std::move(error));
     }
+
+    // 4. the output sets
     return Y;
 }
 

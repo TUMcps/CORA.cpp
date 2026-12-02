@@ -207,8 +207,7 @@ Trajectory HybridAutomaton::simulate(const HybridSimulationProblem &problem) con
     // 3. the runs one after the other, each step by step
     const Runs runs = aux_runs(*this, X0, starts, problem, K);
 
-    // 4. the runs as a trajectory: the states (M, 1, K + 1, n), the inputs of every step and the
-    // locations of every point
+    // 4. the runs as a trajectory: states (M, 1, K + 1, n), inputs, and the location of each point
     return Trajectory(aux_inputs(problem.input, M, K), Tensor::stack(runs.states, 0).expand_dims(1),
                       std::nullopt, aux_times(problem, K))
         .with_locations(Tensor::like(X0, runs.locations, {M, K + 1}));

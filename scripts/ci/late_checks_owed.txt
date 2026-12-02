@@ -18,7 +18,7 @@ src/cont_dynamics/linear_sys/one_step.cpp 1
 src/cont_dynamics/linear_sys/particular_solution_constant.cpp 1
 src/cont_dynamics/linear_sys/post.cpp 3
 src/cont_dynamics/linear_sys/reach.cpp 4
-src/cont_dynamics/linear_sys/simulate.cpp 4
+src/cont_dynamics/linear_sys/simulate.cpp 3
 src/cont_dynamics/linear_sys/validate.cpp 1
 src/cont_dynamics/linear_sys/verify.cpp 2
 src/cont_dynamics/linear_sys_dt/compute_go.cpp 1
@@ -41,7 +41,7 @@ src/cont_dynamics/nonlinear_sys/identify.cpp 1
 src/cont_dynamics/nonlinear_sys/linearize.cpp 1
 src/cont_dynamics/nonlinear_sys/nonlinear_sys.cpp 1
 src/cont_dynamics/nonlinear_sys/reach.cpp 3
-src/cont_dynamics/nonlinear_sys/simulate.cpp 4
+src/cont_dynamics/nonlinear_sys/simulate.cpp 3
 src/cont_dynamics/nonlinear_sys_dt/compute_go.cpp 1
 src/cont_dynamics/nonlinear_sys_dt/conform.cpp 1
 src/cont_dynamics/nonlinear_sys_dt/identify.cpp 1

@@ -89,6 +89,8 @@ void aux_check_late(const SimulationProblem &problem) {
 
 // ===========================================  MAIN  =========================================== //
 
+// The simulation ----------------------------------------------------------------------------------
+
 std::vector<Tensor> NonlinearSys::simulate_points(const SimulationProblem &problem,
                                                   const alg::NonlinearSimulate &alg) const {
     // check inputs
