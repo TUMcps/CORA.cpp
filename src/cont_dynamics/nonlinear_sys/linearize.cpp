@@ -79,7 +79,7 @@ Linearized NonlinearSys::linearize_impl(const Tensor &center, const std::optiona
     const Zonotope BU = m_ > 0 && U ? (*U - *u_star).linear_map(J.u)
                                     : Zonotope(center.zeros_like({n_}), center.zeros_like({0, n_}));
     // 8. the center of the input
-    const Tensor u_center = BU.center();
+    const Tensor &u_center = BU.center();
     // 9. the affine system
     return {x_col.squeeze(-1),
             u_star ? *u_star : center.zeros_like({0}),

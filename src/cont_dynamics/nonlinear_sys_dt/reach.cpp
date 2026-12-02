@@ -46,7 +46,7 @@ ReachSet<> aux_initial_sets(const Zonotope &X0, double time_step, int64_t n) {
     ReachSet<> R;
     R.time_step = time_step;
     R.time_point.push_back(X0);
-    R.error.push_back(Zonotope(X0.center().zeros_like({n}), X0.center().zeros_like({0, n})));
+    R.error.emplace_back(X0.center().zeros_like({n}), X0.center().zeros_like({0, n}));
     return R;
 }
 

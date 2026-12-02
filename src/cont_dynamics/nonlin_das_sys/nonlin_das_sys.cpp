@@ -31,6 +31,7 @@ namespace {
 /// The `count` symbolic variables from the index `first`.
 std::vector<Expr> aux_variables(int64_t first, int64_t count) {
     std::vector<Expr> variables;
+    variables.reserve(std::size_t(count));
     for (int64_t i = 0; i < count; ++i) variables.push_back(Expr::var(int(first + i)));
     return variables;
 }
