@@ -290,6 +290,7 @@ Templates priv_templates(const IdentifyBasis &basis, int64_t n, int64_t m) {
     return Templates(generator, n, m);
 }
 
+
 // The Data ----------------------------------------------------------------------------------------
 
 PrivData priv_data(const Trajectory &T, bool outputs) {
@@ -319,6 +320,7 @@ std::vector<Tensor> priv_finite_rows(const std::vector<Tensor> &parts) {
         out.push_back(p.defined() && p.shape().back() > 0 ? p.take(keep, 0) : p);
     return out;
 }
+
 
 // The Errors of the Runs --------------------------------------------------------------------------
 
@@ -369,6 +371,7 @@ int64_t priv_best(const std::vector<double> &errors) {
     return best;
 }
 
+
 // The Fit through the Runs -----------------------------------------------------------------------
 
 Tensor priv_run_fit(const Tensor &theta0, const PrivRun &run, const PrivData &data,
@@ -412,6 +415,7 @@ Tensor priv_run_fit(const Tensor &theta0, const PrivRun &run, const PrivData &da
     };
     return priv_levenberg_marquardt(theta0, max_iterations, evaluate);
 }
+
 
 // Sparse Regression -------------------------------------------------------------------------------
 
@@ -470,6 +474,7 @@ Tensor priv_sparse_candidates(const Tensor &phi, const Tensor &target, double th
     }
     return Tensor::concat(blocks, 1);
 }
+
 
 // Nested Templates --------------------------------------------------------------------------------
 

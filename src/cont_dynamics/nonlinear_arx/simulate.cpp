@@ -4,11 +4,13 @@
 // the window of the last p outputs moves by one output per step.
 //
 // Syntax:
+//           T = sys.simulate(y0, t_final);
 //           T = sys.simulate(y0, t_final, u);
 //
 // Inputs:
 //           y0 - the first p outputs (M, p, q), t_final - a multiple of the sampling time
 //           u - the inputs: (m), (K, m) or (M, K, m)
+//           t_final - a number
 //
 // Outputs:
 //           T - the runs: the inputs u (M, K, m) and the outputs y (M, 1, K, q)

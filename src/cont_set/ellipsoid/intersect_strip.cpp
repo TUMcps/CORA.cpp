@@ -8,7 +8,9 @@
 // differences.md).
 //
 // Syntax:
+//           auto [E2, sigma_sq] = E.intersect_strip(C, phi, y);
 //           auto [E2, sigma_sq] = E.intersect_strip(C, phi, y, sigma_sq_prev);
+//           auto [E2, sigma_sq] = E.intersect_strip(C, sys, y);
 //           auto [E2, sigma_sq] = E.intersect_strip(C, sys, y, sigma_sq_prev);
 //
 // Inputs:
@@ -53,7 +55,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Updates -----------------------------------------------------------------------------------------
 
 /// The data of an update: the innovation delta = y - C q and its squared norm.

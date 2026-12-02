@@ -27,7 +27,7 @@
 //    [1] A. Girard, C. Le Guernic, O. Maler. "Efficient computation of reachable sets of linear
 //        time-invariant systems with inputs", HSCC 2006, LNCS 3927, pp. 257-271.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
@@ -44,9 +44,9 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-ReachSet priv_reach_wrappingfree(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
-                                 int steps) {
-    ReachSet R;
+ReachSet<> priv_reach_wrappingfree(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
+                                   int steps) {
+    ReachSet<> R;
     const Zonotope R0 = X0.linear_combination(X0.linear_map(e_adt)).plus(X0.linear_map(F));
 
     Tensor e_akdt = e_adt.eye_like(); // e^{A k dt}, starting at k = 0
@@ -58,9 +58,9 @@ ReachSet priv_reach_wrappingfree(const Zonotope &X0, const Tensor &e_adt, const 
     return R;
 }
 
-ReachSet priv_reach_wrappingfree(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
-                                 const InputSolution &in, int steps) {
-    ReachSet R;
+ReachSet<> priv_reach_wrappingfree(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
+                                   const InputSolution &in, int steps) {
+    ReachSet<> R;
     const Zonotope X =
         X0.linear_map(e_adt.eye_like()); // the identity map broadcasts a batch of sets
     if (steps < 1) return {{}, {X}};

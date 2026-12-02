@@ -36,8 +36,8 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-ReachSet priv_reach_adaptive(const NonlinearSys &sys, const ReachProblem &problem,
-                             const alg::LinearizationAdaptive &alg) {
+ReachSet<> priv_reach_adaptive(const NonlinearSys &sys, const ReachProblem<> &problem,
+                               const alg::LinearizationAdaptive &alg) {
     const Zonotope &X0 = *problem.initial_set;
     const int64_t n = sys.dim(), m = sys.input_dim();
     std::optional<Zonotope> U = problem.input_set;
@@ -45,7 +45,7 @@ ReachSet priv_reach_adaptive(const NonlinearSys &sys, const ReachProblem &proble
 
     // the state before the first step (linReachAdaptiveInit)
     AdaptiveState st(X0, n, 0.0);
-    ReachSet R;
+    ReachSet<> R;
     R.time_point.push_back(X0);
     R.time.push_back(0.0);
 

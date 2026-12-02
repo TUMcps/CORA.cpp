@@ -1,7 +1,7 @@
 """test_linear_learn_conformal - a conformal quantile enlarges the reachable boxes to cover trajectories
 """
 
-# Authors:       Claude Sonnet 5.5, Tobias Ladner
+# Authors:       Claude Sonnet 5.5
 # Written:       29-September-2026
 # Last update:   03-November-2026
 # Reviewed:      ---
@@ -54,7 +54,8 @@ with cora.backend("torch"):
 
 
 def trajectories(count, seed):
-    return PENDULUM.simulate(X0.rand_point(count, cora.Rng(seed)), time_step=0.1, t_final=2.0)
+    run = PENDULUM.simulate(X0.rand_point(count, cora.Rng(seed)), time_step=0.1, t_final=2.0)
+    return torch.stack(run.points())
 
 
 def scores(trajectories, inf, sup):

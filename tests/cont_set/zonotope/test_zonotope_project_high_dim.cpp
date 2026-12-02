@@ -1,6 +1,6 @@
 // test_zonotope_project_high_dim - zonotope project_high_dim: a zonotope in a larger space
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

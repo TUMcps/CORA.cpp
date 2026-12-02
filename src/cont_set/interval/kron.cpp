@@ -3,7 +3,9 @@
 // Block (i, j) is [a_ij] * [B]; a numeric factor has the one corner.
 //
 // Syntax:
-//           Interval P = I.kron(I2);   Interval P = I.kron(B);   Interval P = Interval::kron(A, I);
+//           Interval P = I.kron(I2);
+//           Interval P = I.kron(B);
+//           Interval P = Interval::kron(A, I);
 //
 // Inputs:
 //           I2 - interval matrix
@@ -14,7 +16,7 @@
 //
 // See also: matrix_power
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

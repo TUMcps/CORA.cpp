@@ -116,7 +116,7 @@ int main() {
                     // the error over Rmax from the point of the pass, against the oracle's
                     const Jacobians J =
                         c.sys.jacobian(priv_column(like, mine->xs).squeeze(-1), c.U.center());
-                    const Zonotope V = priv_abstr_err_adaptive(c.sys, kappa, J.A, J.B, mine->xs,
+                    const Zonotope V = priv_abstr_err_adaptive(c.sys, kappa, J.x, J.u, mine->xs,
                                                                mine->Rmax, U, alg.zeta_z);
                     const auto err =
                         oracle.abstr_err_adaptive(lean_input, priv_column(like, mine->xs),

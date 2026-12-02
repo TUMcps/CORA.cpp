@@ -34,7 +34,6 @@ using namespace cora;
 // ===========================================  MAIN  =========================================== //
 
 int main() {
-
     // System Dynamics -------------------------------------------------------------------------
 
     // x = (position, velocity), input = (acceleration, measurement noise)
@@ -44,6 +43,7 @@ int main() {
                           std::nullopt, Tensor({{1.0, 0, 0, 0}, {0, 1.0, 0, 0}}),
                           Tensor({{0, 0, 1.0, 0}, {0, 0, 0, 1.0}}), std::nullopt, std::nullopt,
                           std::nullopt, dt);
+
 
     // Test Suite ------------------------------------------------------------------------------
 
@@ -65,12 +65,13 @@ int main() {
     }
     const Trajectory suite(u, x0.reshape(Shape{M, 1, 1, 4}), Tensor::stack(ys, 1), {}, dt);
 
+
     // Conformance Synthesis -------------------------------------------------------------------
 
     // the shapes of the sets: unit generators and a diagonal one
     const Zonotope shape(Tensor::zeros({4}),
                          Tensor::concat({Tensor::eye(4), Tensor::ones({1, 4})}, 0));
-    DiscreteProblem estimate;
+    ReachProblem<> estimate;
     estimate.initial_set = shape;
     estimate.input_set = shape;
 
@@ -79,6 +80,7 @@ int main() {
     const std::chrono::duration<double> computation_time =
         std::chrono::steady_clock::now() - timer_val;
     std::cout << "computation time of conform: " << computation_time.count() << " s\n";
+
 
     // Evaluation ------------------------------------------------------------------------------
 

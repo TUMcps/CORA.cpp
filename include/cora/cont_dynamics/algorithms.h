@@ -29,7 +29,7 @@
 //    [8] D. Arthur, S. Vassilvitskii. "k-means++: the advantages of careful seeding", SODA 2007,
 //        pp. 1027-1035.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
@@ -60,7 +60,6 @@
 #include <vector>
 
 namespace cora::alg {
-
 // The checks of the options -----------------------------------------------------------------------
 
 /// Raises if the step size is not positive and finite (the name of the algorithm in the message).
@@ -116,6 +115,7 @@ inline void validate_partition(const std::vector<std::array<int64_t, 2>> &partit
     Validation checks;
     if (checks.on()) check_partition(partition, name);
 }
+
 
 // Reachability of linear systems ----------------------------------------------------------------
 
@@ -266,6 +266,7 @@ struct LinParamStandard {
     }
 };
 
+
 // Verification of linear systems ----------------------------------------------------------------
 
 /// CORA's verifyAlg "reachavoid:supportFunc": the support function of the affine solution along
@@ -283,6 +284,7 @@ struct ReachAvoidZonotope {
     static constexpr auto fields() { return std::tuple<>(); }
     void validate() const {}
 };
+
 
 // Verification with Krylov subspaces --------------------------------------------------------------
 
@@ -359,6 +361,7 @@ struct RungeKutta4 {
         validate_time_step(max_step, "RungeKutta4");
     }
 };
+
 
 // Reachability of nonlinear systems -------------------------------------------------------------
 
@@ -841,6 +844,7 @@ struct DiscreteStandard {
     }
 };
 
+
 // Conformance and identification ----------------------------------------------------------------
 
 /// CORA's conform "white" [3]: the generators of the uncertain sets are scaled by factors alpha in
@@ -1006,6 +1010,7 @@ using PolyNonlinearReach = std::variant<Polynomialization, Linearization>;
 using LinParamReach = std::variant<LinParamStandard>;
 using NonlinearSimulate = std::variant<RungeKutta4>;
 using DiscreteReach = std::variant<DiscreteLinearization>;
+
 
 // Identification of hybrid automata ---------------------------------------------------------------
 

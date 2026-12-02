@@ -7,7 +7,8 @@
 // .. A_0 and D (K, K, r, m) = C_k A_(k-1) .. A_(j+1) B_j for j < k, D_k for j = k.
 //
 // Syntax:
-//           G = sys.compute_go(K, x0, u);
+//           G = sys.compute_go(steps, x0);
+//           G = sys.compute_go(steps, x0, u);
 //
 // Inputs:
 //           steps - the number K of time points
@@ -26,7 +27,7 @@
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
-// Reviewed:      ---
+// Reviewed:      01-December-2026 (Tobias Ladner)
 
 // CORA authors: Laura Luetzow
 // CORA: contDynamics/@nonlinearSysDT/computeGO.m

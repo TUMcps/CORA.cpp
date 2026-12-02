@@ -3,7 +3,8 @@
 // The sums nest to the right, as CORALean's sum, so the roundings agree with it.
 //
 // Syntax:
-//           Interval R = I.sum();   Interval R = I.sum(dim);
+//           Interval R = I.sum();
+//           Interval R = I.sum(dim);
 //
 // Inputs:
 //           dim - 1: down the rows, 2: along the columns; default: 1, or 2 for a single row
@@ -13,7 +14,7 @@
 //
 // See also: prod, plus
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

@@ -211,6 +211,7 @@ Polytope::Polytope(Parts parts)
     : ContSet(kClassId, std::move(parts.empty)), A_(std::move(parts.A)), b_(std::move(parts.b)),
       Ae_(std::move(parts.Ae)), be_(std::move(parts.be)), V_(std::move(parts.V)) {}
 
+
 // From the other sets -----------------------------------------------------------------------------
 
 Polytope::Polytope(const Interval &I) : Polytope(priv_polytope_of_interval(I)) {}

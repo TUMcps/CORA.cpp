@@ -1,6 +1,7 @@
 // representsa - whether a time interval is a set of the given type
 //
 // Syntax:
+//           bool is = I.representsa("point");
 //           bool is = I.representsa("point", tol);
 //
 // Inputs:

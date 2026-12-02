@@ -54,12 +54,12 @@ import matplotlib.pyplot as plt
 
 # Parameters --------------------------------------------------------------------------------
 
-
 time_step = 0.1
 t_final = 3.0
 X0 = Zonotope(Tensor([1.2, 0.0]), 0.2 * eye(2))
 alpha = 0.1        # the miss rate: coverage of at least 1 - alpha is guaranteed
 noise = 0.01       # standard deviation of the measurement noise
+
 
 # Ground Truth ------------------------------------------------------------------------------
 
@@ -70,12 +70,13 @@ pendulum = NonlinearSys(lambda x: [x[1], -sin(x[0]) - 0.2 * x[1]], 2)
 def measure(count, seed):
     """Noisy trajectories from `count` random points of X0: (steps + 1, count, 2)."""
     x0 = X0.rand_point(count, Rng(seed))  # the points as rows
-    truth = pendulum.simulate(x0, time_step=time_step, t_final=t_final)
+    truth = torch.stack(pendulum.simulate(x0, time_step=time_step, t_final=t_final).points())
     generator = torch.Generator().manual_seed(seed)
     return truth + noise * torch.randn(truth.shape, generator=generator, dtype=truth.dtype)
 
 
 train, calibration, test = measure(30, 1), measure(200, 2), measure(1000, 3)
+
 
 # Learning ----------------------------------------------------------------------------------
 
@@ -85,7 +86,8 @@ A = torch.nn.Parameter(0.1 * torch.randn(2, 2, dtype=train.dtype))
 optimizer = torch.optim.Adam([A], lr=0.02)
 for step in range(400):
     optimizer.zero_grad()
-    loss = ((LinearSys(A).simulate(train[0], time_step=time_step, t_final=t_final) - train) ** 2).mean()
+    run = torch.stack(LinearSys(A).simulate(train[0], time_step=time_step, t_final=t_final).points())
+    loss = ((run - train) ** 2).mean()
     loss.backward()
     optimizer.step()
 print(f"learned A: {A.detach().numpy().round(2).tolist()}, fit error {loss.item():.5f}")
@@ -95,8 +97,8 @@ with torch.no_grad():
 inf = torch.stack([Z.interval().inf for Z in R.time_point])[:, None, :]  # (steps + 1, 1, 2)
 sup = torch.stack([Z.interval().sup for Z in R.time_point])[:, None, :]
 
-# Conformal Prediction ----------------------------------------------------------------------
 
+# Conformal Prediction ----------------------------------------------------------------------
 
 def scores(trajectories):
     """How far every trajectory (steps + 1, N, 2) leaves the reachable boxes at its worst time."""
@@ -109,6 +111,7 @@ n = calibration.shape[1]
 level = min(1.0, math.ceil((n + 1) * (1 - alpha)) / n)
 radius = torch.quantile(scores(calibration), level, interpolation="higher").item()
 
+
 # Evaluation --------------------------------------------------------------------------------
 
 covered = (scores(test) <= radius).double().mean().item()
@@ -117,6 +120,7 @@ print(f"conformal radius: {radius:.4f}")
 print(f"coverage of the reachable set alone: {plain:.3f}")
 # The guarantee is on average over calibration sets: one set of 200 varies by about +-0.02.
 print(f"coverage with the conformal radius: {covered:.3f} (target {1 - alpha:.2f})")
+
 
 # Visualization -----------------------------------------------------------------------------
 

@@ -3,7 +3,7 @@
 (R2025b), output_set, correction_matrix_input, simulate with inputs, and the errors.
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---
@@ -50,7 +50,8 @@ class ReachWithInputs(unittest.TestCase):
             R = sys.reach(X0, time_step=0.2, t_final=1.0, taylor_terms=6, alg=lin_alg, input_set=U, **order)
             x = X0.rand_point(30, rng, "extreme")
             for k in range(5):
-                x = sys.simulate(x, time_step=0.2, t_final=0.2, input=U.rand_point(30, rng, "extreme"))[-1]
+                run = sys.simulate(x, time_step=0.2, t_final=0.2, input=U.rand_point(30, rng, "extreme"))
+                x = run.points_at(1)
                 for d in np.random.default_rng(k).normal(size=(10, 3)):
                     self.assertLessEqual((x @ d).max(), R.time_point[k + 1].support_function(d) + 1e-9)
 
@@ -70,21 +71,21 @@ class ReachWithInputs(unittest.TestCase):
     def test_simulate_with_inputs_follows_the_closed_form(self):
         x0 = np.array([[1.0, 0.0, 0.5], [0.0, 1.0, -0.5]])  # rows
         u = np.array([[0.4, -0.2], [-1.0, 0.5]])
-        x = cora.LinearSys(A, B).simulate(x0, time_step=0.15, t_final=1.0, input=u)
+        x = np.asarray(cora.LinearSys(A, B).simulate(x0, time_step=0.15, t_final=1.0, input=u).points())
         self.assertEqual(x.shape, (8, 2, 3))
         for k in range(8):
             E = expm(A * 0.15 * k)
             np.testing.assert_allclose(
                 x[k], (E @ x0.T + np.linalg.inv(A) @ (E - np.eye(3)) @ B @ u.T).T, atol=1e-12)
         one = cora.LinearSys(A, B).simulate(x0, time_step=0.15, t_final=1.0, input=np.array([0.4, -0.2]))
-        both = cora.LinearSys(A, B).simulate(x0, time_step=0.15, t_final=1.0, input=np.tile([0.4, -0.2],
-                                                                                            (2, 1)))
-        np.testing.assert_allclose(one, both, atol=1e-14)
+        both = cora.LinearSys(A, B).simulate(x0, time_step=0.15, t_final=1.0,
+                                             input=np.tile([0.4, -0.2], (2, 1)))
+        np.testing.assert_allclose(np.asarray(one.points()), np.asarray(both.points()), atol=1e-14)
 
     def test_simulate_random_draws_the_inputs_from_the_set(self):
         x = cora.LinearSys(A, B).simulate_random(X0, points=6, time_step=0.1, t_final=0.5, rng=cora.Rng(4),
                                                  input_set=U)
-        self.assertEqual(x.shape, (6, 6, 3))
+        self.assertEqual((x.num_trajectories, x.num_steps), (6, 6))
 
     def test_errors(self):
         # an input set needs B

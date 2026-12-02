@@ -4,7 +4,8 @@
 // dominant_directions (not for a batch). The vertices lie in Z, and so does their convex hull.
 //
 // Syntax:
-//           V = Z.underapproximate();   V = Z.underapproximate(S_rows);
+//           V = Z.underapproximate();
+//           V = Z.underapproximate(S_rows);
 //
 // Inputs:
 //           S_rows - directions as rows (k, n); default: the generators, else dominant_directions
@@ -14,7 +15,7 @@
 //
 // See also: dominant_directions, vertices
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

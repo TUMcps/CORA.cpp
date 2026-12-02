@@ -6,9 +6,12 @@
 // Syntax:
 //           mat_exp::ExpmMixedResult R = mat_exp::expm_independent_mixed(A, intermediate_order,
 //             max_order);
+//           mat_exp::ExpmMixedResult R = mat_exp::expm_independent_mixed(A_zonotope,
+//             intermediate_order, max_order);
 //
 // Inputs:
 //           intermediate_order >= 1, max_order >= 0 - the orders of the two parts
+//           A_zonotope - a zonotope
 //
 // Outputs:
 //           R - enclosure: the sum of [A]^i / i! from the identity to intermediate_order
@@ -16,7 +19,7 @@
 //
 // See also: expm_independent, expm_mixed, powers
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---

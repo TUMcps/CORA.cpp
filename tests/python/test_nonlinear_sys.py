@@ -1,7 +1,7 @@
 """test_nonlinear_sys - NonlinearSys, Expr and Zonotope.reduce in Python.
 """
 
-# Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
+# Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 # Written:       02-November-2026
 # Last update:   11-November-2026
 # Reviewed:      ---
@@ -55,7 +55,7 @@ class Expressions(unittest.TestCase):
 
     def test_dynamics_may_return_numbers(self):
         sys = cora.NonlinearSys(lambda x: [x[1], 0.0], 2)
-        x = sys.simulate(cora.Tensor([[0.0, 1.0]]), time_step=0.1, t_final=1.0)
+        x = sys.simulate(cora.Tensor([[0.0, 1.0]]), time_step=0.1, t_final=1.0).points()
         self.assertAlmostEqual(float(x[-1][0, 0]), 1.0, places=9)
 
     def test_wrong_dynamics_are_described(self):
@@ -68,20 +68,22 @@ class Simulate(unittest.TestCase):
     # the harmonic oscillator
     def test_follows_the_harmonic_oscillator(self):
         sys = cora.NonlinearSys(lambda x: [x[1], -x[0]], 2)
-        x = sys.simulate(cora.Tensor([[1.0, 0.0]]), time_step=0.1, t_final=2.0)
+        x = np.asarray(sys.simulate(cora.Tensor([[1.0, 0.0]]), time_step=0.1, t_final=2.0).points())
         self.assertEqual(tuple(x.shape), (21, 1, 2))
         np.testing.assert_allclose(np.asarray(x[-1]).ravel(), [np.cos(2.0), -np.sin(2.0)], atol=1e-9)
 
     def test_numpy_agrees_with_torch(self):
         x0 = np.array([[1.4, 2.3]])
-        on_eigen = van_der_pol().simulate(x0, time_step=0.05, t_final=1.0)
-        on_torch = van_der_pol().simulate(torch.tensor(x0), time_step=0.05, t_final=1.0)
-        self.assertIsInstance(on_eigen, np.ndarray)
-        np.testing.assert_allclose(on_eigen, on_torch.numpy(), atol=1e-12)
+        on_eigen = van_der_pol().simulate(x0, time_step=0.05, t_final=1.0).points()
+        on_torch = van_der_pol().simulate(torch.tensor(x0), time_step=0.05, t_final=1.0).points()
+        self.assertIsInstance(on_eigen[0], np.ndarray)
+        np.testing.assert_allclose(np.asarray(on_eigen), torch.stack(on_torch).numpy(), atol=1e-12)
 
     def test_random_points_are_repeatable(self):
-        a = van_der_pol().simulate_random(start(), points=4, time_step=0.05, t_final=0.5, rng=cora.Rng(2))
-        b = van_der_pol().simulate_random(start(), points=4, time_step=0.05, t_final=0.5, rng=cora.Rng(2))
+        a = np.asarray(van_der_pol().simulate_random(start(), points=4, time_step=0.05, t_final=0.5,
+                                                     rng=cora.Rng(2)).points())
+        b = np.asarray(van_der_pol().simulate_random(start(), points=4, time_step=0.05, t_final=0.5,
+                                                     rng=cora.Rng(2)).points())
         self.assertEqual(tuple(a.shape), (11, 4, 2))
         np.testing.assert_array_equal(np.asarray(a), np.asarray(b))
 
@@ -93,8 +95,8 @@ class ReachSet(unittest.TestCase):
     def test_simulations_stay_in_the_enclosures(self):
         R = van_der_pol().reach(start(), time_step=0.005, t_final=1.0)
         # random simulations stay in the reachable sets
-        x = np.asarray(van_der_pol().simulate_random(start(), points=20, time_step=0.005, t_final=1.0,
-                                                     rng=cora.Rng(3)))
+        run = van_der_pol().simulate_random(start(), points=20, time_step=0.005, t_final=1.0, rng=cora.Rng(3))
+        x = np.asarray(torch.stack(run.points()))
         self.assertEqual(len(R.time_point), len(R.time_interval) + 1)
         for k, Z in enumerate(R.time_point):
             box = Z.interval()

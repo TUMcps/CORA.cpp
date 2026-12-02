@@ -1,7 +1,8 @@
 // isequal - whether two time intervals are equal up to a tolerance
 //
 // Syntax:
-//           bool same = I.isequal(J, tol);   I == J
+//           bool same = I.isequal(J, tol);
+//           I == J;
 //
 // Inputs:
 //           other - an interval

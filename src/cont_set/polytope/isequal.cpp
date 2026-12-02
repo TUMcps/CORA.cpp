@@ -8,12 +8,18 @@
 // repository's. Not a batch.
 //
 // Syntax:
-//           res = P.isequal(S);   res = P.isequal(S, tol);   res = P.isequal(p, tol);
+//           res = P.isequal(S);
+//           res = P.isequal(S, tol);
+//           res = P.isequal(S_cont_set);
+//           res = P.isequal(S_cont_set, tol);
+//           res = P.isequal(p);
+//           res = P.isequal(p, tol);
 //
 // Inputs:
 //           S - a polytope, or a box, zonotope, constrained zonotope, bundle, empty set, R^n
 //           p - a point (n)
 //           tol - what counts as equal (as within_tol); default: the repository tolerance
+//           S_cont_set - a ContSet
 //
 // Outputs:
 //           res - whether both describe the same set
@@ -47,6 +53,7 @@ namespace cora {
 namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
+
 
 // Comparisons of vertices -------------------------------------------------------------------------
 
@@ -197,6 +204,7 @@ bool Polytope::isequal(const Polytope &S, Tol tol_arg) const {
     if (full) return aux_equal_rows(*this, S, tol);
     return contains(S, "exact", tol) && S.contains(*this, "exact", tol);
 }
+
 
 // Points and other sets ---------------------------------------------------------------------------
 

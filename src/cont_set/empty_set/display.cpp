@@ -1,7 +1,8 @@
 // display - the text that describes the empty set, as CORA's emptySet.display
 //
 // Syntax:
-//           std::string text = E.display();   std::cout << E;
+//           std::string text = E.display();
+//           std::cout << E;
 //
 // Inputs:
 //           -
@@ -11,7 +12,7 @@
 //
 // See also: Interval::display
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

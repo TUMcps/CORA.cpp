@@ -6,6 +6,7 @@
 //
 // Syntax:
 //           bool b = pgon.isequal(S);
+//           bool b = pgon.isequal(S, tol);
 //
 // Inputs:
 //           S - a polygon

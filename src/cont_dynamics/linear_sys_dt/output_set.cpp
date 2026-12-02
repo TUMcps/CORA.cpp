@@ -2,16 +2,21 @@
 //
 // Y = C R + D (U + u(k)) + k + F V, every term only where the system and the problem have it;
 // without C, D, k and V the output is R itself. The input of step k is that of problem.input
-// (one vector, or one row per time point; past the last row, the last).
+// (one vector, or one row per time point; past the last row, the last). Given the reachable sets
+// of the states, the outputs come at every time point.
 //
 // Syntax:
+//           Y = sys.output_set(reach_set, problem);
+//           Y = sys.output_set(R, problem);
 //           Y = sys.output_set(R, problem, k);
 //
 // Inputs:
-//           R - the states (n), problem - U, V and the nominal input, step - the time point k
+//           R - the states (n), or the reachable sets of the states
+//           problem - U, V and the nominal input
+//           step - the time point k
 //
 // Outputs:
-//           Y - the output set (p)
+//           Y - the output set (p), or the output sets at every time point
 //
 // See also: reach
 
@@ -35,11 +40,10 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSysDT::output_set are wrong.
-void aux_check_inputs(const LinearSysDT &self, const Zonotope &R, const DiscreteProblem &problem,
+void aux_check_inputs(const LinearSysDT &self, const Zonotope &R, const ReachProblem<> &problem,
                       const std::optional<Tensor> &F) {
     if (!(R.dim() == self.dim()))
         CORA_FAIL(Error::dimension_mismatch,
@@ -54,7 +58,19 @@ void aux_check_inputs(const LinearSysDT &self, const Zonotope &R, const Discrete
 
 // ===========================================  MAIN  =========================================== //
 
-Zonotope LinearSysDT::output_set(const Zonotope &R, const DiscreteProblem &problem,
+ReachSet<> LinearSysDT::output_set(const ReachSet<> &R, const ReachProblem<> &problem) const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the output set of every time point
+    ReachSet<> Y;
+    Y.time_step = R.time_step;
+    for (std::size_t k = 0; k < R.time_point.size(); ++k)
+        Y.time_point.push_back(output_set(R.time_point[k], problem, static_cast<int64_t>(k)));
+    return Y;
+}
+
+Zonotope LinearSysDT::output_set(const Zonotope &R, const ReachProblem<> &problem,
                                  int64_t step) const {
     // check inputs
     InputChecks checks;

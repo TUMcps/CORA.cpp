@@ -41,29 +41,31 @@ NonlinearSysDT aux_system() {
 void a_constant_input_and_a_signal(const std::string &b) {
     const NonlinearSysDT sys = aux_system();
     const Tensor x0({{0.0, 0.0}, {1.0, 2.0}});
-    const DiscreteTrajectory T = sys.simulate(
+    const Trajectory T = sys.simulate(
         {.initial_state = x0, .input = test::vec({0.5}), .t_final = 0.5, .with_output = true});
-    check(T.x.size() == 3 && T.y.size() == 3, b + ": three time points");
+    check(T.num_steps() == 3 && T.y().has_value(), b + ": three time points");
     // x(1) = (0.5, 0.5 cos 0) from the origin, and (1.5, 2 + 0.5 cos 1) from (1, 2)
-    check(test::close(T.x[1], {0.5, 0.5, 1.5, 2 + 0.5 * std::cos(1.0)}), b + ": the first step");
-    check(test::close(T.y[1], {1.0, 1.5 + 2 + 0.5 * std::cos(1.0)}), b + ": the outputs");
+    check(test::close(T.points_at(1), {0.5, 0.5, 1.5, 2 + 0.5 * std::cos(1.0)}),
+          b + ": the first step");
+    check(test::close(T.points_at(1, true), {1.0, 1.5 + 2 + 0.5 * std::cos(1.0)}),
+          b + ": the outputs");
     // the signal 0.5 then 1 reads the second input at the second step
     const std::vector<Tensor> u = {test::vec({0.5}), test::vec({1.0})};
-    const DiscreteTrajectory S =
-        sys.simulate({.initial_state = x0, .input_signal = u, .t_final = 0.5});
-    check(test::close(S.x[2],
+    const Trajectory S = sys.simulate({.initial_state = x0, .t_final = 0.5, .input_signal = u});
+    check(test::close(S.points_at(2),
                       {1.5, 0.5 + std::cos(0.5), 2.5, 2 + 0.5 * std::cos(1.0) + std::cos(1.5)}),
           b + ": a signal");
-    check(S.y.empty(), b + ": no outputs unless asked");
+    check(!S.y().has_value(), b + ": no outputs unless asked");
 }
 
 /// The same trajectory with the checks off.
 void the_same_with_the_checks_off(const std::string &b) {
     const NonlinearSysDT sys = aux_system();
-    const DiscreteSimulationProblem problem{.initial_state = Tensor({{0.5, 0.5}}), .t_final = 0.5};
-    const Tensor on = sys.simulate(problem).x.back();
+    const SimulationProblem problem{.initial_state = Tensor({{0.5, 0.5}}), .t_final = 0.5};
+    const Tensor on = sys.simulate(problem).points_at(1);
     ChecksScope off(false);
-    check(test::close(sys.simulate(problem).x.back(), on, 0), b + ": the same with the checks off");
+    check(test::close(sys.simulate(problem).points_at(1), on, 0),
+          b + ": the same with the checks off");
 }
 
 void wrong_arguments_are_described(const std::string &b) {
@@ -76,8 +78,8 @@ void wrong_arguments_are_described(const std::string &b) {
     check(test::raises(
               [&] {
                   sys.simulate({.initial_state = x0,
-                                .input_signal = std::vector<Tensor>{test::vec({0.5})},
-                                .t_final = 0.5});
+                                .t_final = 0.5,
+                                .input_signal = std::vector<Tensor>{test::vec({0.5})}});
               },
               Error::dimension_mismatch),
           b + ": a signal of the wrong length");

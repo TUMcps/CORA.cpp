@@ -1,9 +1,11 @@
 // eval_tensor - the eval_tensor of Expr
 //
 // Syntax:
+//           res = e.eval_tensor(x);
 //           res = Expr::eval_tensor(exprs, x);
 //
 // Inputs:
+//           e - the expression
 //           exprs - a std::vector<Expr>
 //           x - a std::vector<Tensor>
 //
@@ -12,7 +14,7 @@
 //
 // See also: expr
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   24-November-2026
 // Reviewed:      ---

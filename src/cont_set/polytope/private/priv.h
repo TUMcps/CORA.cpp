@@ -28,7 +28,6 @@
 #include <vector>
 
 namespace cora {
-
 // Host form ---------------------------------------------------------------------------------------
 
 /// A row of numbers (a halfspace normal or a point), and a list of rows.
@@ -68,6 +67,7 @@ double priv_norm(const Row &a);
 /// pivot is not larger than pivot_tol times the largest entry of M.
 std::optional<Row> priv_solve(Rows M, Row r, double pivot_tol);
 
+
 // Normalization and compaction --------------------------------------------------------------------
 
 /// CORA's priv_normalizeConstraints: "b" scales every row so that its nonzero offset is +-1 (an
@@ -97,6 +97,7 @@ bool priv_compact_1d(HostH &H, double tol);
 bool priv_compact_2d(HostH &H);
 bool priv_compact_nd(HostH &H, double tol);
 bool priv_compact_all(HostH &H, double tol, bool &minimal);
+
 
 // Linear programs ---------------------------------------------------------------------------------
 
@@ -129,6 +130,7 @@ bool priv_in_hull(const Rows &points, const Row &x);
 /// The indices of the extreme points of the cloud, in order; of equal points the first is kept.
 std::vector<int64_t> priv_extreme_points(const Rows &points);
 
+
 // Vertices and facets -----------------------------------------------------------------------------
 
 /// The vertices of a 1D polytope (CORA's priv_vertices_1D): none if empty, else one or two, -Inf
@@ -143,11 +145,13 @@ Rows priv_vertices(const HostH &H);
 /// of a vertex polytope.
 HostH priv_constraints_of_points(const Tensor &like, const Rows &points, int64_t n);
 
+
 // Distance ----------------------------------------------------------------------------------------
 
 /// The Euclidean distance of x to the nonempty polytope (CORA's aux_distPolyPoint: the quadratic
 /// program min y'y - 2 x'y, solved as a least-distance problem by nonnegative least squares).
 double priv_distance_to_polytope(const HostH &H, const Row &x);
+
 
 // Projection and sums -----------------------------------------------------------------------------
 
@@ -158,6 +162,7 @@ std::optional<HostH> priv_project_h(HostH H, const std::vector<int64_t> &dims);
 /// The Minkowski sum of two single polytopes of one dimension in halfspace form (CORA's
 /// aux_plus_Hpoly_Hpoly: the projection of the block product); none if empty.
 std::optional<HostH> priv_plus_h(const HostH &H1, const HostH &H2);
+
 
 // Shared pieces of the operations -----------------------------------------------------------------
 

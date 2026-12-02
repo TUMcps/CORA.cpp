@@ -24,7 +24,7 @@
 //    [2] M. Wetzlinger et al. "Fully automated verification of linear systems using reachability
 //        analysis with support functions", HSCC 2023.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -47,7 +47,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Specification checks ----------------------------------------------------------------------------
 
 /// Whether every number of t is zero (a NaN is not): the sum of |t| is exactly zero then only.
@@ -59,11 +58,13 @@ bool aux_normal_ok(const SpecRow &h, int64_t p) {
     return std::any_of(h.a.begin(), h.a.end(), [](double v) { return v != 0.0; });
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::verify are wrong.
-void aux_check_inputs(const LinearSys &self, const ReachProblem &problem) {
+void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem) {
     // Checks of the problem -----------------------------------------------------------------------
+
     // one system, one initial set and one input set of the right dimensions
     const int64_t n = self.dim();
     if (!(self.A().shape().size() == 2))
@@ -74,7 +75,7 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem &problem) {
 }
 
 /// Raises if the inputs of LinearSys::verify are wrong.
-void aux_check_late(const Zonotope &R0, int64_t n, const ReachProblem &problem,
+void aux_check_late(const Zonotope &R0, int64_t n, const ReachProblem<> &problem,
                     const std::optional<Tensor> &B, const Zonotope &U,
                     const std::vector<Specification> &specs, const std::optional<Tensor> &C,
                     const alg::LinearVerify &alg) {
@@ -116,7 +117,10 @@ void aux_check_late(const Zonotope &R0, int64_t n, const ReachProblem &problem,
                                std::to_string(p) + ", got " + std::to_string(h.a.size()) +
                                " entries";
                     })());
+
+
     // Dispatch ------------------------------------------------------------------------------------
+
     // the support function algorithm decides unsafe sets of one halfspace only
     if (std::holds_alternative<alg::ReachAvoidSupportFunction>(alg))
         for (const Specification &spec : specs)
@@ -131,7 +135,8 @@ void aux_check_late(const Zonotope &R0, int64_t n, const ReachProblem &problem,
 
 // ===========================================  MAIN  =========================================== //
 
-VerifyResult LinearSys::verify(const ReachProblem &problem, const std::vector<Specification> &specs,
+VerifyResult LinearSys::verify(const ReachProblem<> &problem,
+                               const std::vector<Specification> &specs,
                                const alg::LinearVerify &alg) const {
     // check inputs
     InputChecks checks;

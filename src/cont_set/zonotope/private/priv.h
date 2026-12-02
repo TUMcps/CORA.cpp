@@ -7,7 +7,7 @@
 //
 // See also: zonotope.h
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -23,7 +23,6 @@
 #include <utility>
 
 namespace cora {
-
 // Helpers -----------------------------------------------------------------------------------------
 
 /// The given generators of G along `axis`, in that order; none is allowed: the rows of
@@ -52,11 +51,9 @@ void priv_check_intersecting_points(const std::string &method, const Tensor &c, 
 
 /// The generators (..., keep + r, r) after Girard's reduction of the rows G (..., m, r): the keep
 /// generators of the largest score ||g||_1 - ||g||_inf, then a box generator per dimension.
-
 Tensor priv_girard_generators(const Tensor &G, int64_t keep);
 
 /// The shape of the batch of `like` followed by (rows, cols).
-
 Shape priv_batch_shape(const Tensor &like, int64_t rows, int64_t cols);
 
 /// One output of a quadratic map: its center (..., 1, 1) and a row of generators (..., 1, width).

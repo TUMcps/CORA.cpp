@@ -65,7 +65,7 @@ void encloses(const std::string &name, const LinParamSys &sys, const Zonotope &U
     a.taylor_terms = 6;
     a.intermediate_terms = 3;
     a.zonotope_order = 20;
-    const ReachSet R = sys.reach({R0, U, kTFinal}, a);
+    const ReachSet<> R = sys.reach({R0, U, kTFinal}, a);
     check(R.time_interval.size() == 20 && R.time_point.size() == 21, name + ": the steps");
     Rng rng(7);
     for (int k = 0; k < 30; ++k) {

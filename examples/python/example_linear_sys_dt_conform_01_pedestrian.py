@@ -46,6 +46,7 @@ A = np.eye(4) + dt * np.eye(4, k=2)                   # x = (position, velocity)
 B = np.hstack([np.vstack([5e-5 * np.eye(2), dt * np.eye(2)]), np.zeros((4, 2))])
 sys = LinearSysDT(A, dt, B=B, C=np.eye(2, 4), D=np.eye(2, 4, k=2))  # input = (accel., noise)
 
+
 # Test Suite ---------------------------------------------------------------------------------
 
 rng = np.random.default_rng(1)
@@ -58,12 +59,14 @@ ys = [np.asarray(sys.simulate(x0 + 0.01 * rng.uniform(-1, 1, (M, 4)), (K - 1) * 
       for _ in range(S)]
 suite = Trajectory(u=u, x=x0[:, None, None], y=np.stack(ys, 1), time_step=dt)
 
+
 # Conformance Synthesis ----------------------------------------------------------------------
 
 shape = Zonotope(np.zeros(4), np.vstack([np.eye(4), np.ones((1, 4))]))
 start = time.perf_counter()
 result = sys.conform(suite, shape, input_set=shape)
 print(f"computation time of conform: {time.perf_counter() - start:.3f} s")
+
 
 # Evaluation ---------------------------------------------------------------------------------
 
@@ -73,12 +76,14 @@ sets = result.sets
 check = sys.isconform(suite, sets.initial_set, input_set=sets.input_set)
 print(f"every measurement in its reachable set: {check.conform}")
 
+
 # Visualization ------------------------------------------------------------------------------
 
 # the reachable outputs of test case 0 from its initial state under its nominal input
 R = sys.reach(sets.initial_set + x0[0], (K - 1) * dt, input_set=sets.input_set, input=u[0])
-low = np.array([np.asarray(Y.interval().inf).ravel() for Y in R.outputs])
-high = np.array([np.asarray(Y.interval().sup).ravel() for Y in R.outputs])
+Y = sys.output_set(R, input_set=sets.input_set, input=u[0])
+low = np.array([np.asarray(S.interval().inf).ravel() for S in Y.time_point])
+high = np.array([np.asarray(S.interval().sup).ravel() for S in Y.time_point])
 t = dt * np.arange(K)
 fig, axes = plt.subplots(1, 2, figsize=(11, 4))
 for i, ax in enumerate(axes):

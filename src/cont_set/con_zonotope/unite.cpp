@@ -8,11 +8,29 @@
 // Not a batch.
 //
 // Syntax:
-//           cZu = cz.unite(S);   cZu = cz.unite({S2, S3}, "linprog");   cZu = cz.unite(p);
+//           cZu = cz.unite({S2, S3});
+//           cZu = cz.unite({S2, S3}, "linprog");
+//           cZu = cz.unite({S2, S3}, "linprog", order);
+//           cZu = cz.unite(S);
+//           cZu = cz.unite(S, method);
+//           cZu = cz.unite(S, method, order);
+//           cZu = cz.unite(Z);
+//           cZu = cz.unite(Z, method);
+//           cZu = cz.unite(Z, method, order);
+//           cZu = cz.unite(I);
+//           cZu = cz.unite(I, method);
+//           cZu = cz.unite(I, method, order);
+//           cZu = cz.unite(p);
+//           cZu = cz.unite(p, method);
+//           cZu = cz.unite(p, method, order);
 //
 // Inputs:
 //           S - a constrained zonotope, a zonotope, a box, a point (n), or a list of them
 //           method - "linprog" (default)
+//           order - an integer; optional
+//           Z - a zonotope
+//           I - a box (an interval)
+//           p - a tensor
 //
 // Outputs:
 //           cZu - a set without constraints that contains the union
@@ -23,7 +41,7 @@
 //    [1] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
@@ -45,7 +63,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the union is refused: the method or the order (tedrake fails in CORA), a batch,
@@ -67,6 +84,7 @@ void aux_check_inputs(const ConZonotope &cz, const std::vector<ConZonotope> &oth
         CORA_FAIL(Error::not_supported, std::string("unite: it supports single sets, not a batch"));
     for (const ConZonotope &S : others) priv_check_pair("unite", cz, S, true);
 }
+
 
 // The union ---------------------------------------------------------------------------------------
 
@@ -110,6 +128,7 @@ ConZonotope aux_unite(const ConZonotope &cz, const std::vector<ConZonotope> &oth
 // ===========================================  MAIN  =========================================== //
 
 // Overloads ---------------------------------------------------------------------------------------
+
 ConZonotope ConZonotope::unite(const std::vector<ConZonotope> &others, const std::string &method,
                                std::optional<int> order) const {
     // check inputs

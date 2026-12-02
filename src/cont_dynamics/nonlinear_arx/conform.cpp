@@ -9,7 +9,8 @@
 // recursion are those of LinearSysDT::conform.
 //
 // Syntax:
-//           r = sys.conform(suite, problem);   r = sys.conform(suite, problem, alg);
+//           r = sys.conform(suite, problem);
+//           r = sys.conform(suite, problem, alg);
 //
 // Inputs:
 //           suite - the test cases (u, outputs y; the first p outputs give the window)
@@ -47,11 +48,10 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearARX::conform are wrong.
-void aux_check_inputs(const DiscreteProblem &problem) {
+void aux_check_inputs(const ReachProblem<> &problem) {
     if (!(problem.t_final >= 0))
         CORA_FAIL(Error::wrong_value,
                   std::string("conform: t_final must be >= 0 (0: the whole suite)"));
@@ -62,7 +62,7 @@ void aux_check_inputs(const DiscreteProblem &problem) {
 
 // ===========================================  MAIN  =========================================== //
 
-ConformResult NonlinearARX::conform(const Trajectory &test_suite, const DiscreteProblem &problem,
+ConformResult NonlinearARX::conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                                     const alg::Conform &alg) const {
     // check inputs
     InputChecks checks;

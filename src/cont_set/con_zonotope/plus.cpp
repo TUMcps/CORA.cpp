@@ -3,11 +3,17 @@
 // The constraints sit on the block diagonal; a point moves the center. One batch shape.
 //
 // Syntax:
-//           cZres = cz.plus(S);   cZres = cz.plus(v);   cZres = cz + S;
+//           cZres = cz.plus(S);
+//           cZres = cz.plus(Z);
+//           cZres = cz.plus(I);
+//           cZres = cz.plus(v);
+//           cZres = cz + S;
 //
 // Inputs:
 //           S - a constrained zonotope, a zonotope or a box of the dimension of cz
 //           v - a point (..., n)
+//           Z - a zonotope
+//           I - a box (an interval)
 //
 // Outputs:
 //           cZres - exact: the centers add, the generators of both join
@@ -18,7 +24,7 @@
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

@@ -20,17 +20,6 @@
 
 /// The discrete-time nonlinear systems x(k+1) = f(x, u), y = g(x, u).
 void bind_nonlinear_sys_dt(py::module_ &m) {
-    py::class_<DiscreteStep>(m, "DiscreteStep", "One step of NonlinearSysDT post or output_set.")
-        .def_readonly("set", &DiscreteStep::set, "The set after the step")
-        .def_readonly("error", &DiscreteStep::error, "The linearization error that was added");
-    py::class_<ReachSetDT>(m, "ReachSetDT", "The reachable sets of a discrete-time system.")
-        .def_readonly("time_step", &ReachSetDT::time_step, "the sampling time")
-        .def_readonly("states", &ReachSetDT::states, "states[k] at k*time_step")
-        .def_readonly("outputs", &ReachSetDT::outputs, "outputs[k] at k*time_step")
-        .def_readonly("error_states", &ReachSetDT::error_states,
-                      "the error of each step (CORA's L_x)")
-        .def_readonly("error_outputs", &ReachSetDT::error_outputs,
-                      "the error of each output set (CORA's L_y)");
     py::class_<NonlinearSysDT>(m, "NonlinearSysDT",
                                "The discrete-time nonlinear system x(k+1) = f(x(k), u(k)).")
         .def(py::init([](const py::function &f, int64_t dim, double time_step, int64_t inputs,
@@ -83,7 +72,8 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
                 // the output set takes the same options
             },
             py::arg("R"), py::arg("U") = py::none(),
-            "The step from R with the input set U (options as keywords)")
+            "The step from R with the input set U (options as keywords): (the set after it, the "
+            "error)")
         .def(
             "output_set",
             [](const NonlinearSysDT &sys, const Zonotope &R, const std::optional<Zonotope> &U,
@@ -97,31 +87,43 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
                         "linearization", options, "output_set")));
             },
             py::arg("R"), py::arg("U") = py::none(),
-            "The set of the outputs over R and U (options as keywords)")
+            "The set of the outputs over R and U (options as keywords): (the outputs, the error)")
+        .def(
+            "output_set",
+            [](const NonlinearSysDT &sys, const ReachSet<> &R, const ReachProblem<> &problem,
+               const py::kwargs &kwargs) {
+                // the outputs at every time point of R, the options as keywords
+                py::dict options;
+                for (const auto &item : kwargs) options[item.first] = item.second;
+                return sys.output_set(
+                    R, problem,
+                    std::get<alg::DiscreteLinearization>(step_algorithm<alg::DiscreteReach>(
+                        "linearization", options, "output_set")));
+            },
+            py::arg("R"), py::arg("problem"),
+            "The output sets of the reachable sets R of problem (options as keywords)")
         .def(
             "reach",
             [](const py::object &self, const py::args &args, const py::kwargs &kwargs) {
                 // the problem and the options are read from the keywords
                 const NonlinearSysDT &sys = py::cast<const NonlinearSysDT &>(self);
-                return run_with_kwargs<ReachProblem, alg::DiscreteReach>(
+                return run_with_kwargs<ReachProblem<>, alg::DiscreteReach>(
                     self, "reach", args, kwargs, {},
-                    [&](const ReachProblem &p, const alg::DiscreteReach &a) {
+                    [&](const ReachProblem<> &p, const alg::DiscreteReach &a) {
                         return py::cast(sys.reach(p, std::get<alg::DiscreteLinearization>(a)));
                     });
             },
             "reach(initial_set=X0, input_set=U, t_final=T, zonotope_order=50, tensor_order=2, "
-            "error_order=1, tensor_order_output=2, compute_output_set=True): the sets at the "
-            "multiples of the sampling time")
+            "error_order=1, tensor_order_output=2, compute_output_set=True): the states at the "
+            "multiples of the sampling time (time_point), with their errors (error)")
         // the trajectories, with the input as an array or a list of arrays
         .def(
             "simulate",
             [](const NonlinearSysDT &sys, const py::object &initial_state, double t_final,
-               const py::object &input, const py::object &input_signal,
-               bool with_output) -> std::map<std::string, py::object> {
-                DiscreteSimulationProblem p{.initial_state =
-                                                point_of(initial_state, "initial_state"),
-                                            .t_final = t_final,
-                                            .with_output = with_output};
+               const py::object &input, const py::object &input_signal, bool with_output) {
+                SimulationProblem p{.initial_state = point_of(initial_state, "initial_state"),
+                                    .t_final = t_final,
+                                    .with_output = with_output};
                 if (!input.is_none()) p.input = point_of(input, "input");
                 if (!input_signal.is_none()) {
                     // one input (N, m) or (m) per step
@@ -130,16 +132,12 @@ void bind_nonlinear_sys_dt(py::module_ &m) {
                         signal.push_back(point_of(u, "input_signal"));
                     p.input_signal = std::move(signal);
                 }
-                const DiscreteTrajectory T = sys.simulate(p);
-                std::map<std::string, py::object> out;
-                out["x"] = stack_time(T.x);
-                if (with_output) out["y"] = stack_time(T.y);
-                return out;
+                return sys.simulate(p);
             },
             py::arg("initial_state"), py::arg("t_final"), py::arg("input") = py::none(),
             py::arg("input_signal") = py::none(), py::arg("with_output") = false,
             "simulate(initial_state (N, n), t_final, input=u or (N, m), input_signal=[u_0, ...], "
-            "with_output=False): {'x': states (steps + 1, N, n), time first, 'y': the outputs}");
+            "with_output=False): a Trajectory with the states x (and the outputs y)");
 }
 
 // NOLINTEND(backend,clones)

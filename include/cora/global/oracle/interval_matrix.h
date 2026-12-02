@@ -17,7 +17,7 @@
 //
 // See also: lean/interval.h, lean/request.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
@@ -47,6 +47,7 @@ class IntervalMatrix {
     explicit IntervalMatrix(Interval bounds) : bounds_(std::move(bounds)) {}
 
     const Interval &interval() const noexcept { return bounds_; }
+
 
     // Matrices of the set ----------------------------------------------------------------------
 
@@ -100,6 +101,7 @@ class IntervalMatrix {
     /// [-W, W] with W >= e^|A| - sum_{i <= max_order} |A|^i / i! (CORA's exponentialRemainder),
     /// e^|A| by scaling and squaring; none where no halving count below 128 exists.
     std::optional<Interval> exponential_remainder(int64_t max_order) const;
+
 
     // Norms --------------------------------------------------------------------------------------
 

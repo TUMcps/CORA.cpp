@@ -1,7 +1,10 @@
 // contains - point containment in a box, as CORA's interval.contains
 //
 // Syntax:
-//           res = I.contains(p);   res = I.contains(p, tol);   res = I.contains(p, method, tol);
+//           res = I.contains(p);
+//           res = I.contains(p, tol);
+//           res = I.contains(p, method);
+//           res = I.contains(p, method, tol);
 //
 // Inputs:
 //           p - point (..., n), or a matrix (..., r, c) of an interval matrix
@@ -13,7 +16,7 @@
 //
 // See also: Specification::check
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

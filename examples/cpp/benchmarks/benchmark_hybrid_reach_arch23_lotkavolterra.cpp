@@ -92,6 +92,7 @@ PolyZonotope aux_poly(const Set &S) {
     return S.is<PolyZonotope>() ? S.as<PolyZonotope>() : PolyZonotope(S.as<Zonotope>());
 }
 
+
 // The continuation of a branch --------------------------------------------------------------------
 
 /// aux_isIntersectingPCA: whether the ring may meet the set, by Taylor models over its PCA box.
@@ -103,7 +104,7 @@ bool aux_meets_ring(const Expr &ring, const PolyZonotope &pZ) {
 
 /// What aux_reachRem returns: the sets after the ring and the end of its time.
 struct Remainder {
-    PolyReachSet R;
+    ReachSet<PolyZonotope> R;
     double t_stop = 0;
     bool ok = true;
 };
@@ -170,9 +171,9 @@ struct Final {
 };
 
 /// Entry and exit of every branch of 'inside' that the chain passed (a branch is a stay inside).
-int aux_crossings(const std::vector<const LocationReachSet *> &chain) {
+int aux_crossings(const std::vector<const ReachSet<Set> *> &chain) {
     int crossings = 0;
-    for (const LocationReachSet *b : chain) {
+    for (const ReachSet<Set> *b : chain) {
         if (b->location != 1)
             CORA_FAIL(Error::wrong_value, "lotkaVolterra: a chain passes 'inside' only");
         crossings += 2;
@@ -213,7 +214,7 @@ bool aux_run_script(const std::string &name) {
                                           std::to_string(R1.branches.size()) + " branches, not 3");
     // with CORACPP_BENCHMARK_VERBOSE, the branches of R1: location, parent and sets
     if (cora::bench::env_flag("CORACPP_BENCHMARK_VERBOSE"))
-        for (const LocationReachSet &b : R1.branches)
+        for (const ReachSet<Set> &b : R1.branches)
             std::cerr << "    R1: location " << b.location << " (parent " << b.parent << "), "
                       << b.time_interval.size() << " sets\n";
     // R2: after the tangential crossing R1(2), until the time kFinal - 2
@@ -322,7 +323,7 @@ std::optional<Interval> aux_flow_box(double lo, double hi, const alg::HybridStan
     lin.tensor_order = a.tensor_order;
     lin.error_order = a.error_order;
     lin.intermediate_order = a.intermediate_order;
-    const ReachSet flow = aux_flow().reach(
+    const ReachSet<> flow = aux_flow().reach(
         {.initial_set = aux_start(lo, hi), .t_final = kFinal + lin.time_step}, lin);
     std::optional<Interval> hull;
     for (const Zonotope &Z : flow.time_interval)
@@ -330,6 +331,7 @@ std::optional<Interval> aux_flow_box(double lo, double hi, const alg::HybridStan
             hull = hull ? hull->unite(*slice) : *slice;
     return hull;
 }
+
 
 // The pieces of the initial box -------------------------------------------------------------------
 
@@ -361,6 +363,7 @@ void aux_cover(const HybridAutomaton &HA, const alg::HybridStandard &a, double l
     }
 }
 
+
 // The witnesses -----------------------------------------------------------------------------------
 
 /// What a simulated trajectory did: the crossings of the ring up to T, how shallow its dip into
@@ -385,8 +388,10 @@ std::vector<Trajectory> aux_witnesses(int count) {
     // the start points as rows (count, 3); the system has one input, which is 0
     const Tensor x0 = Tensor::from_data(starts, {count, 3});
     const std::vector<Tensor> path =
-        aux_flow().simulate({.initial_state = x0, .input = Tensor::zeros({1}), .t_final = kFinal},
-                            alg::RungeKutta4{.time_step = 1e-4, .max_step = 1e-4});
+        aux_flow()
+            .simulate({.initial_state = x0, .input = Tensor::zeros({1}), .t_final = kFinal},
+                      alg::RungeKutta4{.time_step = 1e-4, .max_step = 1e-4})
+            .points();
     const auto ring = [](double a, double b) {
         return (a - 1) * (a - 1) + (b - 1) * (b - 1) - kRadius * kRadius;
     };
@@ -407,6 +412,7 @@ std::vector<Trajectory> aux_witnesses(int count) {
     }
     return out;
 }
+
 
 // The verdict -------------------------------------------------------------------------------------
 

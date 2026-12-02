@@ -4,7 +4,7 @@
 // square root). On the lean backend CORA.cpp's norm is the correctly rounded root of the same sum
 // of squares, so it equals the root of the oracle's number bit for bit.
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

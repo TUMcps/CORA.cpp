@@ -9,7 +9,7 @@
 // beyond kAgree (relative), is the norm to kAgree for n independent generators, and is infinite
 // only where CORA's is. There is no ORACLE tag: no bit-exact test exists.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

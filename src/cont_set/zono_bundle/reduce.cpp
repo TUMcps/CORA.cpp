@@ -5,7 +5,9 @@
 // Error::not_supported.
 //
 // Syntax:
-//           ZonoBundle R = bundle.reduce(order);   ZonoBundle R = bundle.reduce(order, "girard");
+//           ZonoBundle R = bundle.reduce();
+//           ZonoBundle R = bundle.reduce(order);
+//           ZonoBundle R = bundle.reduce(order, "girard");
 //
 // Inputs:
 //           order - the largest number of generators per dimension, at least 1

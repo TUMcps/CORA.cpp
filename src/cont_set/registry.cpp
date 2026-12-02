@@ -51,7 +51,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The Table ---------------------------------------------------------------------------------------
 
 constexpr int kClasses = static_cast<int>(ClassId::count);
@@ -89,6 +88,7 @@ constexpr void aux_add_predicate(Table &table, F) {
         return aux_every(F{}(static_cast<const A &>(S1), static_cast<const B &>(S2), tol));
     };
 }
+
 
 // The pairs ---------------------------------------------------------------------------------------
 
@@ -345,6 +345,8 @@ constexpr Table aux_build() {
         t, [](const ConZonotope &A, const Interval &I, Tol tol) {
             return A.contains(I, "exact", tol);
         });
+
+
     // Bundles and Constrained Zonotopes -----------------------------------------------------------
 
     // the bundle has lower precedence than zonotope and box, so it is first; member by member
@@ -505,7 +507,10 @@ constexpr Table aux_build() {
         t, [](const Zonotope &Z1, const Zonotope &Z2, Tol tol) { return Z1.isequal(Z2, tol); });
     aux_add_predicate<BinaryOp::isequal, Zonotope, Interval>(
         t, [](const Zonotope &Z, const Interval &I, Tol tol) { return Z.isequal(I, tol); });
+
+
     // Polygons ------------------------------------------------------------------------------------
+
     // the polygon pairs: sum, intersection, union and the meeting test
     aux_add_set<BinaryOp::plus, Polygon, Polygon>(
         t, [](const Polygon &A, const Polygon &B) { return A.plus(B); });
@@ -519,6 +524,7 @@ constexpr Table aux_build() {
 }
 
 constexpr Table kTable = aux_build();
+
 
 // Registered Pairs --------------------------------------------------------------------------------
 
@@ -617,6 +623,7 @@ std::vector<BinaryPair> binary_pairs() {
     return pairs;
 }
 
+
 // Registration ------------------------------------------------------------------------------------
 
 /// A pair of sets registered at run time (Python), by class names.
@@ -634,6 +641,7 @@ void register_binary(BinaryOp op, const std::string &left, const std::string &ri
     std::lock_guard<std::mutex> lock(dynamic.mutex);
     dynamic.predicate[{static_cast<int>(op), left, right}] = std::move(f);
 }
+
 
 // Dispatch ----------------------------------------------------------------------------------------
 

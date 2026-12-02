@@ -3,7 +3,8 @@
 // CORA's own default is 0.
 //
 // Syntax:
-//           r = Z.rank();   r = Z.rank(tol);
+//           r = Z.rank();
+//           r = Z.rank(tol);
 //
 // Inputs:
 //           tol - singular values up to tol count as zero; default: the repository tolerance
@@ -13,7 +14,7 @@
 //
 // See also: is_full_dim, compact
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

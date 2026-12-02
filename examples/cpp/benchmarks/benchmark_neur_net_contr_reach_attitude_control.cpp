@@ -43,6 +43,7 @@ using cora::bench::make_verify;
 
 using Vars = std::vector<Expr>;
 
+
 // The plant ------------------------------------------------------------------------------------
 
 /// examples/contDynamics/neurNetContrSys/dynamics/dynamics_attitudeControl.m
@@ -59,6 +60,7 @@ NonlinearSys aux_attitude() {
             },
             6, 3};
 }
+
 
 // The instances ----------------------------------------------------------------------------------
 

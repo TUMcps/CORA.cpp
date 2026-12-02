@@ -39,8 +39,8 @@ Trajectory aux_suite() {
 }
 
 /// The estimate of the reference: R0 the unit box of windows, U = zonotope([0 1]).
-DiscreteProblem aux_estimate() {
-    DiscreteProblem P;
+ReachProblem<> aux_estimate() {
+    ReachProblem<> P;
     P.initial_set = Zonotope(Tensor::zeros({4}), Tensor::eye(4));
     P.input_set = Zonotope(Tensor::zeros({1}), Tensor::ones({1, 1}));
     return P;
@@ -49,13 +49,13 @@ DiscreteProblem aux_estimate() {
 /// The result is conformant and tight.
 void the_result_is_conformant_and_tight(const std::string &b) {
     const LinearARX sys = test::arx::linear();
-    DiscreteProblem P = aux_estimate();
+    ReachProblem<> P = aux_estimate();
     P.noise_set = Zonotope(Tensor::zeros({2}), Tensor::eye(2) * 0.01);
     const ConformResult r = sys.conform(aux_suite(), P, alg::ConformWhite{.constraints = "gen"});
     check(r.feasible && r.sets.noise_set, b + ": V is scaled");
     check(sys.isconform(aux_suite(), r.sets, 1e-7).conform, b + ": conformant");
     // the sets shrunk by one percent lose a measurement
-    DiscreteProblem small = r.sets;
+    ReachProblem<> small = r.sets;
     small.initial_set =
         Zonotope(r.sets.initial_set->center(), r.sets.initial_set->generators() * 0.99);
     small.input_set = Zonotope(r.sets.input_set->center(), r.sets.input_set->generators() * 0.99);
@@ -91,7 +91,7 @@ void combinations_stay_inside(const std::string &b) {
 
 /// An infinite horizon is refused; the checks off.
 void an_infinite_horizon_is_refused(const std::string &b) {
-    DiscreteProblem inf = aux_estimate();
+    ReachProblem<> inf = aux_estimate();
     inf.t_final = std::numeric_limits<double>::infinity();
     check(test::raises([&] { test::arx::linear().isconform(aux_suite(), inf); },
                        Error::not_supported),

@@ -12,7 +12,7 @@
 //
 // See also: nonlinear_sys
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   10-November-2026
 // Reviewed:      ---
@@ -37,7 +37,8 @@ namespace cora {
 // A and B are the first n and the last m columns of the Jacobian over z.
 Jacobians NonlinearSys::jacobian_columns(const Tensor &x, const std::optional<Tensor> &u) const {
     const Tensor J = Expr::eval_matrix(jacobian_, 0, r_, n_ + m_, variables(x, u), x);
-    return {J.slice(-1, 0, n_), m_ == 0 ? x.zeros_like({r_, 0}) : J.slice(-1, n_, n_ + m_)};
+    return {J.slice(-1, 0, n_), m_ == 0 ? x.zeros_like({r_, 0}) : J.slice(-1, n_, n_ + m_),
+            Tensor()};
 }
 
 } // namespace cora

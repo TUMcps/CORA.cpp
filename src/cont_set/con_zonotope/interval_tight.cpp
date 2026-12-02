@@ -8,7 +8,8 @@
 // to its `ConZonotope.intervalTight`; it is never tighter than CORA's exact ranges.
 //
 // Syntax:
-//           Interval I = cz.interval_tight(passes);   Interval I = cut.interval_tight(passes);
+//           Interval I = cz.interval_tight(passes);
+//           Interval I = cut.interval_tight(passes);
 //
 // Inputs:
 //           passes - the number of contraction passes (0: the box of the zonotope)
@@ -41,6 +42,7 @@ namespace {
 
 using Vec = std::vector<double>;
 
+
 // Floats and rows ---------------------------------------------------------------------------------
 
 /// The rows a x <= r on the h factors, row-major.
@@ -66,6 +68,7 @@ Rows aux_rows(const ConZonotope::Cut &cut) {
     for (const double x : b) rows.r.push_back(-x + 0.0);
     return rows;
 }
+
 
 // One pass ----------------------------------------------------------------------------------------
 

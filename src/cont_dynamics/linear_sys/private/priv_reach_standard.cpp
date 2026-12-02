@@ -29,7 +29,7 @@
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   09-November-2026
 // Reviewed:      ---
@@ -46,9 +46,9 @@ namespace cora {
 
 // ===========================================  MAIN  =========================================== //
 
-ReachSet priv_reach_standard(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
-                             int steps) {
-    ReachSet R;
+ReachSet<> priv_reach_standard(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
+                               int steps) {
+    ReachSet<> R;
     R.time_interval.reserve(steps);
     R.time_point.reserve(steps + 1);
     // The identity map broadcasts X0 to a batch of systems, so every step has the batch shape.
@@ -89,11 +89,11 @@ Zonotope StandardSteps::next() {
     return Hti_.plus(PU_).plus(in_.Cinput);
 }
 
-ReachSet priv_reach_standard(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
-                             const InputSolution &in, int steps, int zonotope_order) {
+ReachSet<> priv_reach_standard(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
+                               const InputSolution &in, int steps, int zonotope_order) {
     StandardSteps step(X0, e_adt, F, in, zonotope_order);
     if (steps < 1) return {{}, {step.time_point()}};
-    ReachSet R;
+    ReachSet<> R;
     R.time_interval.reserve(steps);
     R.time_point.reserve(steps + 1);
     R.time_point.push_back(step.time_point());

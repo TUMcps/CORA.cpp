@@ -9,7 +9,8 @@
 // a line or polynomial (product, group sort; floor and the like above order 1) is not supported.
 //
 // Syntax:
-//           std::vector<Taylm> y = nn.evaluate_taylm(x);   nn.evaluate_taylm(x, options);
+//           std::vector<Taylm> y = nn.evaluate_taylm(x);
+//           nn.evaluate_taylm(x, options);
 //
 // Inputs:
 //           x - one model per input of the network, all over the same variables
@@ -46,7 +47,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The layers --------------------------------------------------------------------------------------
 
 /// The order of each neuron of layer k (CORA's layer.order): none is 1, one value is every
@@ -72,6 +72,7 @@ std::vector<Taylm> aux_affine(const NeuralNetwork::Layer &L, const std::vector<T
     }
     return y;
 }
+
 
 // The neurons -------------------------------------------------------------------------------------
 

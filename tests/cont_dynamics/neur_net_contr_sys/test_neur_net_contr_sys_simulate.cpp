@@ -29,12 +29,13 @@ namespace {
 void the_output_is_held_over_a_period(const std::string &b) {
     const NeurNetContrSys sys(plant(), network(), 0.05);
     const Tensor x0({{1.4, 2.3}, {1.5, 2.1}}), u({{0.0}, {0.01}}); // rows
-    const ClosedLoopTrajectories fine = sys.simulate(x0, u, 0.1, 0.025);
-    const ClosedLoopTrajectories coarse = sys.simulate(x0, u, 0.1, 0.05);
-    check(test::close(fine.x[4], coarse.x[2], 1e-6), b + ": the same state after 0.1");
+    const Trajectory fine = sys.simulate(x0, u, 0.1, 0.025);
+    const Trajectory coarse = sys.simulate(x0, u, 0.1, 0.05);
+    check(test::close(fine.points_at(4), coarse.points_at(2), 1e-6),
+          b + ": the same state after 0.1");
     // a horizon that is no multiple of the sampling
-    const ClosedLoopTrajectories odd = sys.simulate(x0, u, 0.12, 0.05);
-    check(odd.time.back() == 0.12 && odd.x.size() == 4, b + ": the last period is shorter");
+    const Trajectory odd = sys.simulate(x0, u, 0.12, 0.05);
+    check(odd.t().back() == 0.12 && odd.num_steps() == 4, b + ": the last period is shorter");
 }
 
 /// The output of a control period comes from the state at its start: a state on the flow of the
@@ -43,12 +44,14 @@ void a_period_holds_the_output_of_its_start(const std::string &b) {
     const NeurNetContrSys sys(plant(), network(), 0.05);
     const Tensor x0({{1.4, 2.3}});
     const Tensor held = Tensor::concat({network().evaluate(x0), Tensor({{0.0}})}, -1);
-    const ClosedLoopTrajectories run = sys.simulate(x0, Tensor({{0.0}}), 0.05, 0.05);
+    const Trajectory run = sys.simulate(x0, Tensor({{0.0}}), 0.05, 0.05);
     const Tensor open = plant()
                             .simulate({.initial_state = x0, .input = held, .t_final = 0.05},
                                       alg::RungeKutta4{.time_step = 0.05})
+                            .points()
                             .back();
-    check(test::close(run.x.back(), open, 1e-9), b + ": the open loop with the output held");
+    check(test::close(run.points_at(run.num_steps() - 1), open, 1e-9),
+          b + ": the open loop with the output held");
 }
 
 } // namespace
@@ -69,7 +72,7 @@ int main() {
                        Error::wrong_value),
           "simulate: a negative horizon");
     ChecksScope off(false);
-    check(sys.simulate(Tensor({{1.0, 2.0}}), Tensor({{0.0}}), 0.1, 0.05).x.size() == 3,
+    check(sys.simulate(Tensor({{1.0, 2.0}}), Tensor({{0.0}}), 0.1, 0.05).num_steps() == 3,
           "simulate: with the checks off");
     return test::finish("neurNetContrSys simulate");
 }

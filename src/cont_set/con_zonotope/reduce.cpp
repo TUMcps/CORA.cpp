@@ -9,7 +9,9 @@
 // batch reduces member by member.
 //
 // Syntax:
-//           cZred = cz.reduce(order);   cZred = cz.reduce(order, "girard");
+//           cZred = cz.reduce();
+//           cZred = cz.reduce(order);
+//           cZred = cz.reduce(order, "girard");
 //
 // Inputs:
 //           order - the generator budget per dimension, at least 1
@@ -24,7 +26,7 @@
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---

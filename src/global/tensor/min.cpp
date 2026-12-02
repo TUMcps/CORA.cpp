@@ -1,17 +1,20 @@
 // min - the min of Tensor
 //
 // Syntax:
+//           res = T.min(axis);
+//           res = T.min(axis, keepdims);
 //           res = T.min();
 //
 // Inputs:
-//           -
+//           axis - an integer
+//           keepdims - a flag
 //
 // Outputs:
 //           res - a Tensor
 //
 // See also: tensor
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

@@ -54,6 +54,7 @@ namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
+
 // Sizes and Normals -------------------------------------------------------------------------------
 
 /// The sizes of the program and its data on the host: M test cases of S samples, K time points,
@@ -132,6 +133,7 @@ std::vector<int64_t> aux_classes(const Sizes &z, int64_t m, int64_t s, int64_t k
     }
     return classes;
 }
+
 
 // The Programs ------------------------------------------------------------------------------------
 
@@ -233,6 +235,7 @@ std::vector<double> aux_support(const Sizes &z, const std::vector<double> &N, in
     return row;
 }
 
+
 // The Classes -------------------------------------------------------------------------------------
 
 /// The "half" rows of a class: a point z of the measurement inside the set (one row per normal)
@@ -261,6 +264,7 @@ void aux_class_rows(const Sizes &z, const std::vector<double> &N, int64_t h, int
         L.owner.push_back(m);
     }
 }
+
 
 // The Facets --------------------------------------------------------------------------------------
 
@@ -303,6 +307,7 @@ void aux_halfspace_program(const Sizes &z, const ConformRun &run, const std::str
             }
         }
 }
+
 
 // The Costs ---------------------------------------------------------------------------------------
 
@@ -369,6 +374,7 @@ Tensor aux_cost(const ConformData &d, const Sizes &z, const alg::ConformWhite &a
     }
     return aux_fold(per_column, z);
 }
+
 
 // The Gradient ------------------------------------------------------------------------------------
 
@@ -439,6 +445,7 @@ Tensor aux_lagrangian(const ConformData &d, const Sizes &z, const ConformRun &ru
     return value;
 }
 
+
 // Row Generation ----------------------------------------------------------------------------------
 
 /// linprog of lp by row generation: a working set of the inequalities, the most violated added
@@ -493,6 +500,7 @@ LinProgResult aux_linprog(const LinProg &lp) {
     }
     return linprog(lp);
 }
+
 
 // The Active Set ----------------------------------------------------------------------------------
 
@@ -663,6 +671,7 @@ bool aux_active_set(const Tensor &like, const LinProg &lp, const std::vector<dou
     return false;
 }
 
+
 // The Quadratic Program ---------------------------------------------------------------------------
 
 /// The "frob" program: from a vertex of the cost linearized at alpha = 1, the active-set method to
@@ -683,6 +692,7 @@ LinProgResult aux_quadratic(const Tensor &like, LinProg lp, const std::vector<do
     res.fval = fval;
     return res;
 }
+
 
 // The Encoding ------------------------------------------------------------------------------------
 

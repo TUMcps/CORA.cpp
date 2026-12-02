@@ -58,6 +58,7 @@ Tensor aux_column_sums(const Tensor &A) {
     return sum;
 }
 
+
 // The steps ---------------------------------------------------------------------------------------
 
 /// The candidates among the dependent generators: those with a factor outside ids (the independent
@@ -164,6 +165,7 @@ Tensor aux_box_radius(const Tensor &G, const Tensor &GI, const Taken &t) {
     const Tensor mgi = Tensor::like(G, mask_gi, {int64_t(t.taken.size()), 1});
     return aux_column_sums(G.abs().multiply(mg)) + aux_column_sums(GI.abs().multiply(mgi));
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

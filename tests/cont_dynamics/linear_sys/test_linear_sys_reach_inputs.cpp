@@ -2,7 +2,7 @@
 //
 // simulations with constant and piecewise-constant inputs, and for the errors it reports
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -61,7 +61,7 @@ void matches_matlab_cora(const std::string &b) {
         const Setup in(s);
         const std::string what = b + ": " + name(algorithm);
         const LinearSys sys(in.A, in.B, in.C);
-        const ReachSet R =
+        const ReachSet<> R =
             sys.reach({.initial_set = in.X0, .input_set = in.U, .t_final = in.t_final()},
                       test::lin::algorithm(algorithm, s.time_step, s.taylor_terms));
         // the horizon is 5 steps: 5 time intervals and 6 time points (the start and every step end)
@@ -72,7 +72,7 @@ void matches_matlab_cora(const std::string &b) {
               what + ": state enclosures");
         check(distance(R.time_point, s.dirs_x, 3, s.state_tp) < 1e-10,
               what + ": state time points");
-        const ReachSet Y = sys.output_set(R);
+        const ReachSet<> Y = sys.output_set(R);
         check(distance(Y.time_interval, s.dirs_y, 2, s.output_ti) < 1e-10,
               what + ": output enclosures");
         check(distance(Y.time_point, s.dirs_y, 2, s.output_tp) < 1e-10,
@@ -94,7 +94,7 @@ void simulations_stay_in_the_reachable_set(const std::string &b) {
 
     for (const std::string &algorithm : kAlgorithms)
         for (const int zonotope_order : {50, 2}) {
-            const ReachSet R =
+            const ReachSet<> R =
                 sys.reach({.initial_set = in.X0, .input_set = in.U, .t_final = in.t_final()},
                           test::lin::algorithm(algorithm, s.time_step, 6, zonotope_order));
             Tensor x = in.X0.rand_point(N, rng, "extreme"); // rows (N, n)
@@ -106,6 +106,7 @@ void simulations_stay_in_the_reachable_set(const std::string &b) {
                     const double t = s.time_step * r / refine;
                     const Tensor xr = sys.simulate({.initial_state = x, .input = u, .t_final = t},
                                                    alg::Exact{.time_step = t})
+                                          .points()
                                           .back();
                     const Eigen::MatrixXd P = host_of(xr).transpose();
                     for (int i = 0; i < dirs.cols(); ++i)
@@ -113,8 +114,10 @@ void simulations_stay_in_the_reachable_set(const std::string &b) {
                             worst = std::max(worst, dirs.col(i).dot(P.col(j)) -
                                                         support(R.time_interval[k], dirs.col(i)));
                 }
+                // the points at the end of the step against the set there
                 x = sys.simulate({.initial_state = x, .input = u, .t_final = s.time_step},
                                  alg::Exact{.time_step = s.time_step})
+                        .points()
                         .back();
                 const Eigen::MatrixXd P = host_of(x).transpose();
                 for (int i = 0; i < dirs.cols(); ++i)
@@ -133,10 +136,10 @@ void simulations_stay_in_the_reachable_set(const std::string &b) {
 void a_zero_input_changes_nothing(const std::string &b) {
     const Setup in(matlab_reference::standard_inputs());
     const Zonotope U0(Tensor::zeros({2}), Tensor::zeros({1, 2}));
-    const ReachSet with = LinearSys(in.A, in.B)
-                              .reach({.initial_set = in.X0, .input_set = U0, .t_final = 1.0},
-                                     alg::WrappingFree{.time_step = 0.2, .taylor_terms = 6});
-    const ReachSet without =
+    const ReachSet<> with = LinearSys(in.A, in.B)
+                                .reach({.initial_set = in.X0, .input_set = U0, .t_final = 1.0},
+                                       alg::WrappingFree{.time_step = 0.2, .taylor_terms = 6});
+    const ReachSet<> without =
         LinearSys(in.A).reach({.initial_set = in.X0, .t_final = 1.0},
                               alg::WrappingFree{.time_step = 0.2, .taylor_terms = 6});
     double worst = 0.0;

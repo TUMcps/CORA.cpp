@@ -35,7 +35,7 @@
 //    [5] J. M. Bravo, T. Alamo, E. F. Camacho. "Bounded error identification of systems with
 //        time-varying parameters", IEEE TAC 51(7), 2006, pp. 1144-1150.
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
@@ -58,7 +58,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Gains -------------------------------------------------------------------------------------------
 
 /// The zonotope for the gain lambda (n, k): CORA's aux_zonotopeFromLambda.
@@ -106,6 +105,7 @@ Tensor aux_gain_wang_frad(const Zonotope &Z, const Tensor &C, const Zonotope::St
     return gain;
 }
 
+
 // Bravo -------------------------------------------------------------------------------------------
 
 /// The zonotope of "bravo" for the first strip: of the zonotope itself and one candidate per
@@ -140,6 +140,7 @@ Zonotope aux_bravo(const Zonotope &Z, const Tensor &C, const Tensor &phi, const 
     }
     return best;
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

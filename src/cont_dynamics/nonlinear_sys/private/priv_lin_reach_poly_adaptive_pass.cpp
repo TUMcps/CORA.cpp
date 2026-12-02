@@ -66,16 +66,20 @@ priv_lin_reach_poly_adaptive_pass(const NonlinearSys &sys, const std::optional<Z
     const Tensor &xs_t = L.xs_t;
     const Jacobians &J = L.J;
     const Zonotope &Vbase = L.Vbase;
-    const std::optional<PolySeries> series = PolySeries::make(J.A, dt, alg.taylor_terms);
+    const std::optional<PolySeries> series = PolySeries::make(J.x, dt, alg.taylor_terms);
     if (!series) return std::nullopt;
 
+
     // The static error ----------------------------------------------------------------------------
+
     // the start set relative to x*, and the static error over it
     const PolyZonotope Rdelta = R.plus(xs_t.squeeze(-1) * -1.0);
     const PolyStatic S = priv_precomp_stat_error_adaptive(sys, xs, U, alg.zeta_z, Rdelta);
     const Zonotope Vsz = S.Vstat.zonotope();
 
+
     // The error loop ------------------------------------------------------------------------------
+
     // the error loop: the window with the admissible error as input, the error over its region
     std::optional<Zonotope> Verror;
     const std::optional<Vec> found =
@@ -99,7 +103,7 @@ priv_lin_reach_poly_adaptive_pass(const NonlinearSys &sys, const std::optional<Z
     const PolyZonotope Rtp = priv_poly_point(*series, Vbase + Vdyn, Rdelta, S.Vstat, alg.zeta_z);
 
     // the radius of the error solutions, at the unraised order of CORALean's errorSolution
-    const std::optional<PolySeries> errser = PolySeries::make(J.A, dt, alg.taylor_terms, false);
+    const std::optional<PolySeries> errser = PolySeries::make(J.x, dt, alg.taylor_terms, false);
     const Zonotope Rdyn = errser->input_solution(Vdyn);
     const PolyZonotope Rstat = priv_poly_interval_map(errser->integral(), S.Vstat);
     // one generator per row, (q, n)
@@ -117,7 +121,7 @@ priv_lin_reach_poly_adaptive_pass(const NonlinearSys &sys, const std::optional<Z
     for (std::size_t i = 0; i < gzero.size(); ++i) gzero[i] = error_radius[i] <= 0;
     return PolyAdaptivePass{Rti.plus(xs_t.squeeze(-1)),
                             Rtp.plus(xs_t.squeeze(-1)),
-                            J.A,
+                            J.x,
                             xs,
                             true_error,
                             abstrerr,

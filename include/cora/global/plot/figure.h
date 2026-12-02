@@ -13,7 +13,7 @@
 //
 // See also: cora/global/plot/plot.h, plot/color.h, plot/tikz.h
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
@@ -32,7 +32,6 @@
 #include <vector>
 
 namespace cora {
-
 // One Axes ----------------------------------------------------------------------------------------
 
 class Figure {
@@ -141,6 +140,7 @@ class Figure {
     std::vector<Layer> layers_;
     int colors_given_ = 0;
 };
+
 
 // Several Axes ------------------------------------------------------------------------------------
 

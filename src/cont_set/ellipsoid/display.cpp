@@ -1,7 +1,8 @@
 // display - the text that describes an ellipsoid, as CORA's ellipsoid.display
 //
 // Syntax:
-//           std::string text = E.display();   std::cout << E;
+//           std::string text = E.display();
+//           std::cout << E;
 //
 // Inputs:
 //           E - ellipsoid

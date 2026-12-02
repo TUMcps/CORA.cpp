@@ -25,7 +25,7 @@
 //
 // See also: expm_independent, mat_exp::exponential_remainder
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -45,7 +45,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The coefficients of the powers ------------------------------------------------------------------
 
 /// T[k][i] for k = 0 to N and i = 0 to k: the coefficient of b^i in (C + b G)^k.
@@ -82,6 +81,7 @@ std::vector<std::vector<Tensor>> aux_input_coefficients(const std::vector<std::v
         }
     return U;
 }
+
 
 // The sums of the series --------------------------------------------------------------------------
 

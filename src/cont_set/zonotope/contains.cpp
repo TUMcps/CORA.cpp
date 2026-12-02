@@ -7,7 +7,15 @@
 // a batch.
 //
 // Syntax:
-//           mask = Z.contains(p);   res = Z.contains(S, "approx", tol);
+//           mask = Z.contains(p);
+//           mask = Z.contains(p, method);
+//           mask = Z.contains(p, method, tol);
+//           res = Z.contains(S);
+//           res = Z.contains(S, "approx");
+//           res = Z.contains(S, "approx", tol);
+//           res = Z.contains(I);
+//           res = Z.contains(I, method);
+//           res = Z.contains(I, method, tol);
 //
 // Inputs:
 //           p, S, I - points (..., n), one per row, a zonotope or a box of the dimension of Z
@@ -30,7 +38,7 @@
 //    [4] A. Kulmburg, I. Brkan, M. Althoff. "Search-based and stochastic solutions to the zonotope
 //        and ellipsotope containment problems", ECC 2024.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
@@ -56,7 +64,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Points ------------------------------------------------------------------------------------------
 
 /// Whether each of the points (n x N, column by column on the host) is in the zonotope: the norm
@@ -105,6 +112,7 @@ std::vector<double> aux_contains_matrix(const Zonotope &Z, const Tensor &p, doub
     }
     return aux_contains_points(priv_host_zonotope(aux_prepared(Z, tol)), p.data(), N, tol);
 }
+
 
 // Sets --------------------------------------------------------------------------------------------
 
@@ -162,6 +170,7 @@ void aux_check_inputs(bool batch, const std::string &method, bool points, const 
     if (method == "approx:stDual" || method == "opt" || method.rfind("sampling", 0) == 0)
         CORA_FAIL(Error::not_supported, name + ": the method '" + method + "' is not supported");
 }
+
 
 // Matrices ----------------------------------------------------------------------------------------
 

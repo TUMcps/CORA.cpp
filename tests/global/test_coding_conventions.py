@@ -17,7 +17,7 @@ Exit code:
           0 if all conventions hold, else 1, with the files and what is wrong.
 """
 
-# Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
+# Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 # Written:       02-November-2026
 # Last update:   01-December-2026
 # Reviewed:      ---
@@ -104,6 +104,16 @@ CLONE_TOKENS = 100  # this many tokens repeated (literals abstracted) is duplica
 OPERATION_ROOTS = ("src/cont_set/", "src/matrix_set/", "src/cont_dynamics/", "src/specification/",
                    "src/nn/")
 
+# The groups whose class folders stand one level deeper (src/nn/rl/<class>/, as CORA's nn/rl/@class).
+NESTED_GROUPS = ("src/nn/rl/",)
+
+
+def in_class_folder(parts):
+    """Whether a path (split at /) is a file directly in a class folder: src/<group>/<class>/<file>,
+    or src/<group>/<subgroup>/<class>/<file> for a nested group."""
+    nested = "/".join(parts[:3]) + "/" in NESTED_GROUPS
+    return len(parts) == (5 if nested else 4)
+
 # Folders of the public headers of the set classes, systems and specifications (CORA tag).
 CLASS_HEADER_ROOTS = ("include/cora/cont_set/", "include/cora/matrix_set/",
                       "include/cora/cont_dynamics/", "include/cora/specification/",
@@ -142,7 +152,7 @@ def is_operation_file(r):
     parts = r.split("/")
     # basic.cpp, conversions.cpp and operators.cpp hold members, no operation of their own
     return r.endswith(".cpp") and r.startswith(OPERATION_ROOTS) and "/private/" not in r \
-        and len(parts) == 4 and os.path.splitext(parts[-1])[0] != parts[-2] \
+        and in_class_folder(parts) and os.path.splitext(parts[-1])[0] != parts[-2] \
         and os.path.splitext(parts[-1])[0] not in MEMBER_FILES
 
 
@@ -352,7 +362,7 @@ def check_one_purpose(path, lines, issues):
     # a folder whose main file defines no constructor holds functions, no class
     classy = any(len(n.split("::")) >= 2 and n.split("::")[-1].lstrip("~") == n.split("::")[-2]
                  for n, _, _, _, _ in definitions(lines))
-    if base == cls and len(parts) == 4 and classy:
+    if base == cls and in_class_folder(parts) and classy:
         # the class header stands in its folder or beside it (include/cora/specification/stl.h)
         candidates = ["include/cora/" + "/".join(parts[1:-1]) + "/" + base + ".h",
                       "include/cora/" + "/".join(parts[1:-2]) + "/" + base + ".h"]
@@ -664,10 +674,16 @@ def has_no_wrong_value(parameter, enums):
 def takes_no_input(path):
     """Whether every definition of the operation in its file has no parameter that can be wrong:
     none, or only unnamed or enum ones (`Zonotope Zonotope::abs() const`): no input to refuse."""
-    op = os.path.splitext(os.path.basename(path))[0]
+    stem = os.path.splitext(os.path.basename(path))[0]
     code = code_only("\n".join(read_lines(path)))
-    signatures = re.findall(rf"::{re.escape(op)}(?:_impl)?\s*\(([^)]*)\)\s*(?:const)?\s*(?:noexcept)?"
-                            r"\s*(?:override)?\s*\{", code)
+    # a second class of the folder prefixes its files (td3_agent_target_values: Td3Agent::target_values)
+    words = stem.split("_")
+    signatures = []
+    for op in ("_".join(words[k:]) for k in range(len(words))):
+        signatures = re.findall(rf"::{re.escape(op)}(?:_impl)?\s*\(([^)]*)\)\s*(?:const)?\s*(?:noexcept)?"
+                                r"\s*(?:override)?\s*\{", code)
+        if signatures:
+            break
     enums = enum_classes()
     return bool(signatures) and all(
         all(has_no_wrong_value(p.strip(), enums) for p in sig.split(",") if p.strip()) for sig in signatures)
@@ -715,17 +731,6 @@ TESTS_OWED = (
     # src/cont_set/level_set
     "src/cont_set/level_set/fun_han.cpp",
     "src/cont_set/level_set/gradient.cpp",
-    # src/cont_set/poly_level_set
-    "src/cont_set/poly_level_set/and_rows.cpp",
-    "src/cont_set/poly_level_set/cart_prod.cpp",
-    "src/cont_set/poly_level_set/compact.cpp",
-    "src/cont_set/poly_level_set/contains.cpp",
-    "src/cont_set/poly_level_set/copies.cpp",
-    "src/cont_set/poly_level_set/get_subset.cpp",
-    "src/cont_set/poly_level_set/level_set.cpp",
-    "src/cont_set/poly_level_set/lhs.cpp",
-    "src/cont_set/poly_level_set/pad_vars.cpp",
-    "src/cont_set/poly_level_set/reindex_vars.cpp",
     # src/cont_set/taylm
     "src/cont_set/taylm/embedded.cpp",
     "src/cont_set/taylm/from_interval.cpp",
@@ -774,7 +779,8 @@ def check_tests_exist(issues_by_file):
         if not found:
             issues.append(f"no test: expected {pattern}")
             continue
-        text = "\n".join("\n".join(read_lines(f)) for f in found)
+        # comments do not count: a real call is required
+        text = code_only("\n".join("\n".join(read_lines(f)) for f in found))
         if not takes_no_input(path) and not re.search(r"\braises\(", text):
             issues.append(f"its tests ({pattern}) call it with no invalid input: "
                           "test::raises(f, Error::<identifier>)")

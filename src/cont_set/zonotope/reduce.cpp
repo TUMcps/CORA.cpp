@@ -6,6 +6,7 @@
 // member.
 //
 // Syntax:
+//           Zred = Z.reduce();
 //           Zred = Z.reduce(order);
 //
 // Inputs:
@@ -29,7 +30,7 @@
 //    [6] S. Sadraddini, R. Tedrake. "Linear encodings for polytope containment problems", CDC
 //        2019.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

@@ -1,6 +1,6 @@
 // test_specification_safe_set - specification safe_set: one halfspace and polytopes
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

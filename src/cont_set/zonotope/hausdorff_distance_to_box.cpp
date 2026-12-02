@@ -5,7 +5,8 @@
 // "wgreedy" and "wopt": bounds from the generators; "ell" is not supported.
 //
 // Syntax:
-//           dH = Z.hausdorff_distance_to_box();   dH = Z.hausdorff_distance_to_box("wopt");
+//           dH = Z.hausdorff_distance_to_box();
+//           dH = Z.hausdorff_distance_to_box("wopt");
 //
 // Inputs:
 //           method - "exact" (CORA's default for dim <= 3), "naive", "wgreedy" or "wopt"
@@ -23,7 +24,7 @@
 //    [3] V. Gassmann, M. Althoff. "Scalable zonotope-ellipsoid conversions using the Euclidean
 //        zonotope norm", ACC 2020.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
@@ -47,6 +48,7 @@ namespace {
 
 constexpr int kDirections = 10000;
 constexpr double kPi = 3.14159265358979323846;
+
 
 // Directions --------------------------------------------------------------------------------------
 
@@ -89,6 +91,7 @@ Tensor aux_exact(const Tensor &G) {
     const Tensor norm = L.matmul(G).abs_sum();           // |l' G|_1
     return (box_norm - norm).abs().max(-2, true);
 }
+
 
 // Bounds from the generators ----------------------------------------------------------------------
 

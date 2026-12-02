@@ -97,6 +97,7 @@ std::vector<Operand> NonlinearSys::system() const {
     return {{"n", n_}, {"m", m_}, {"f", Wire(f_, "")}, {"p", kPrecision}};
 }
 
+
 // The run -----------------------------------------------------------------------------------------
 
 AdaptiveRun NonlinearSys::reach_adaptive(const Zonotope &R0, const std::optional<Zonotope> &U,
@@ -127,6 +128,7 @@ AdaptiveRun NonlinearSys::reach_adaptive(const Zonotope &R0, const std::optional
     return {steps, r.get<std::vector<int64_t>>("tensorOrders"), t.nearest(),
             r.get<Zonotope>("timePoint"), r.get<std::vector<Zonotope>>("timeInterval")};
 }
+
 
 // One adaptive step -------------------------------------------------------------------------------
 
@@ -175,6 +177,7 @@ AdaptiveStepResult NonlinearSys::lin_reach_adaptive(const std::optional<Zonotope
             r.get<double>("varphi"),      r.get<int64_t>("tensorOrder"),
             r.get<Zonotope>("timePoint"), r.get<Zonotope>("timeInterval")};
 }
+
 
 // The step ----------------------------------------------------------------------------------------
 
@@ -368,6 +371,7 @@ NonlinearSys::orders_adaptive(const std::optional<Zonotope> &U, const cora::Tens
     return ask("nonlinearSys.ordersAdaptive", request)
         .get<std::vector<std::optional<int64_t>>>("orders");
 }
+
 
 // The tuning formulas -----------------------------------------------------------------------------
 

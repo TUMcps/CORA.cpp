@@ -27,9 +27,9 @@
 //    [2] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   23-November-2026
+// Last update:   01-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -76,7 +76,6 @@
 #include <vector>
 
 namespace cora {
-
 // The activations ---------------------------------------------------------------------------------
 
 /// A layer's function: square, sign, reciprocal 1 / max(x, 1), product [a o b; 0] (verify only),
@@ -123,6 +122,7 @@ enum class RefineType { all, layer, neuron };
 /// refinable layer, or none (every neuron counts, with type all).
 enum class RefineHeuristic { approx_error, layer_bias, all };
 
+
 // The options -------------------------------------------------------------------------------------
 
 /// The error of the regression line, CORALean's float definitions: extremum (CORA's), that of the
@@ -166,6 +166,7 @@ struct NnOptions {
     bool bound_approx = true;
 };
 
+
 // The refinement ----------------------------------------------------------------------------------
 
 /// How refine raises the orders (CORA's neuralNetwork/refine).
@@ -175,6 +176,7 @@ struct RefineOptions {
     RefineHeuristic heuristic = RefineHeuristic::approx_error;
     double gamma = 0.1;
 };
+
 
 // The batches -------------------------------------------------------------------------------------
 
@@ -187,6 +189,10 @@ struct ZonotopeBatchOptions {
     std::string poly_method = "bounds";
     /// Which errors get a generator: "sequential", "length" or "sensitivity*length".
     std::string approx_error_order = "sequential";
+    /// Whether the lines (slope, offset and error of every activation, functions of the neurons'
+    /// bounds) are held for autograd: detached, so the gradient is CORA's exact_backprop false
+    /// (Koller's held lines); the values are the same. False: autograd differentiates through them.
+    bool hold_lines = false;
 };
 
 /// A batch of B zonotopes in rows: the centers c (B, n), the generators G (B, q, n), and the
@@ -265,6 +271,7 @@ class NetworkSystemDT;
 struct WeightGradients {
     std::vector<Tensor> W, b;
 };
+
 
 // The network -------------------------------------------------------------------------------------
 
@@ -571,6 +578,7 @@ class NeuralNetwork {
     Explanation explain(const Tensor &x, int64_t label, double epsilon,
                         const ExplainOptions &options = {}) const;
 
+
     // The weights ------------------------------------------------------------------------------
 
     /// The network with the weights of the dense layers `which` (empty: all) drawn again, and
@@ -630,6 +638,7 @@ struct ReducedNetwork {
     std::vector<double> reduction_rate;
     Zonotope output;
 };
+
 
 // The system --------------------------------------------------------------------------------------
 

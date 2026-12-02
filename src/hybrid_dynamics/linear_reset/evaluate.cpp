@@ -4,7 +4,10 @@
 // the input set enters only through B. Points map one row each.
 //
 // Syntax:
-//           Set Xplus = reset.evaluate(X, U);   Tensor xplus = reset.evaluate(x, u);
+//           Set Xplus = reset.evaluate(X);
+//           Set Xplus = reset.evaluate(X, U);
+//           Tensor xplus = reset.evaluate(x);
+//           Tensor xplus = reset.evaluate(x, u);
 //
 // Inputs:
 //           X - a zonotope or a zonotope bundle of the pre-state dimension

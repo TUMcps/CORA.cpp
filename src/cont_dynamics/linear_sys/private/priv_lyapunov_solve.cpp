@@ -54,6 +54,7 @@ namespace {
 
 using Matrix = Eigen::MatrixXd;
 
+
 // The Schur form ----------------------------------------------------------------------------------
 
 /// The diagonal blocks of the quasi triangular T: the first index and the size (1 or 2) of each.
@@ -116,6 +117,7 @@ bool aux_factor(const Matrix &P, double a, Matrix &work) {
     Eigen::LLT<Eigen::Ref<Matrix>> llt(work);
     return llt.info() == Eigen::Success;
 }
+
 
 // The sign function -------------------------------------------------------------------------------
 
@@ -268,6 +270,7 @@ Matrix aux_solve_sign(const SparseMatrix &A, const Matrix &D) {
     }
     return Matrix();
 }
+
 
 // The shift ---------------------------------------------------------------------------------------
 

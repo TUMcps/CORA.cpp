@@ -17,7 +17,7 @@
 //
 // See also: contDynamics/linear_sys/private/priv_verify_ra_zonotope.cpp
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       30-September-2026
 // Last update:   03-November-2026
 // Reviewed:      ---
@@ -60,6 +60,7 @@ struct Standard {
     std::vector<int> basis;    // slack column with +1 of the row, or -1
     std::vector<char> flipped; // the row was multiplied by -1 (its right-hand side was negative)
 };
+
 
 // Simplex -----------------------------------------------------------------------------------------
 
@@ -147,6 +148,7 @@ int aux_simplex(std::vector<double> &T, std::vector<int> &basis, int m, int W,
     return 2;
 }
 
+
 // Standard form -----------------------------------------------------------------------------------
 
 /// The standard form of lp and the map of each original variable.
@@ -224,7 +226,6 @@ Standard aux_standard_form(const LinProg &lp, std::vector<VarMap> &map) {
 
 
 namespace {
-
 // The phases --------------------------------------------------------------------------------------
 
 // The program up to the end of phase 1: it does not depend on the cost.

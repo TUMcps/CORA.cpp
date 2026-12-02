@@ -21,7 +21,7 @@
 //    [2] A. Kulmburg, L. Schaefer, M. Althoff. "Approximability of the containment problem for
 //        zonotopes and ellipsotopes", IEEE TAC, 2025.
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

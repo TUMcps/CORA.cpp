@@ -1,6 +1,7 @@
 // from_interval - the from_interval of Taylm
 //
 // Syntax:
+//           res = Taylm::from_interval(I);
 //           res = Taylm::from_interval(I, max_order);
 //
 // Inputs:

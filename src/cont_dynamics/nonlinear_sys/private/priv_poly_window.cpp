@@ -141,6 +141,7 @@ std::optional<PolySeries> PolySeries::make(const Tensor &A, double dt, int taylo
     return PolySeries(*eta, std::move(e_adt), F, box({s_lo, s_hi}), spread, std::move(terms));
 }
 
+
 // The map by an interval matrix -------------------------------------------------------------------
 
 Zonotope priv_interval_map(const Interval &M, const Zonotope &Z) {
@@ -182,6 +183,7 @@ Zonotope priv_interval_map(const Interval &M, const Zonotope &Z) {
     return aux_zonotope(like, c_out, G_out, m, h + m);
 }
 
+
 // The input solution ------------------------------------------------------------------------------
 
 Zonotope PolySeries::input_solution(const Zonotope &Z) const {
@@ -189,6 +191,7 @@ Zonotope PolySeries::input_solution(const Zonotope &Z) const {
     for (std::size_t i = 1; i < terms_.size(); ++i) S = S.plus(priv_interval_map(terms_[i], Z));
     return S.plus(priv_interval_map(spread_, Z));
 }
+
 
 // The steps ---------------------------------------------------------------------------------------
 

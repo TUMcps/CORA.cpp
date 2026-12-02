@@ -6,7 +6,8 @@
 // (Error::not_supported). Not a batch.
 //
 // Syntax:
-//           Ellipsoid E = P.ellipsoid();   Ellipsoid E = P.ellipsoid("outer");
+//           Ellipsoid E = P.ellipsoid();
+//           Ellipsoid E = P.ellipsoid("outer");
 //
 // Inputs:
 //           method - "outer" (default), "outer:min-vol" or "inner"

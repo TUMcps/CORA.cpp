@@ -13,7 +13,7 @@
 //
 // See also: simulate_random, reach
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   21-November-2026
 // Reviewed:      ---
@@ -45,10 +45,18 @@ Tensor aux_runge_kutta(const Slope &f, const Tensor &x, double h) {
     return x + (k1 + k2 * 2.0 + k3 * 2.0 + k4) * (h / 6);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSys::simulate are wrong.
-void aux_check_inputs(const Tensor &points, int64_t n) {
+void aux_check_inputs(const SimulationProblem &problem, int64_t n) {
+    // the other discrete-time fields have no meaning for a flow
+    if (!(!problem.input_signal && !problem.with_output))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("simulate: input_signal and with_output are for discrete-time systems"));
+    // the start points as rows of the system's dimension
+    const Tensor &points = problem.initial_state;
     if (!(points.defined() && points.shape().size() == 2 && points.shape()[1] == n))
         CORA_FAIL(Error::not_supported,
                   "simulate: the start points of a nonlinear system are rows (N, " +
@@ -81,15 +89,14 @@ void aux_check_late(const SimulationProblem &problem) {
 
 // ===========================================  MAIN  =========================================== //
 
-std::vector<Tensor> NonlinearSys::simulate(const SimulationProblem &problem,
-                                           const alg::NonlinearSimulate &alg) const {
+std::vector<Tensor> NonlinearSys::simulate_points(const SimulationProblem &problem,
+                                                  const alg::NonlinearSimulate &alg) const {
     // check inputs
-    InputChecks checks;
+    Validation checks;
+    if (checks.on()) aux_check_inputs(problem, n_);
 
     // rows of start points, an input of the inputs, a positive horizon
     const Tensor &points = problem.initial_state;
-
-    if (checks.on()) aux_check_inputs(points, n_);
 
     const std::optional<Tensor> &input = problem.input;
 
@@ -123,6 +130,18 @@ std::vector<Tensor> NonlinearSys::simulate(const SimulationProblem &problem,
         trajectory.push_back(x.matrix_transpose());
     }
     return trajectory;
+}
+
+Trajectory NonlinearSys::simulate(const SimulationProblem &problem,
+                                  const alg::NonlinearSimulate &alg) const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the points per time point
+    const std::vector<Tensor> points = simulate_points(problem, alg);
+
+    // 2. the points as the trajectories
+    return Trajectory::from_points(points, {}, std::get<alg::RungeKutta4>(alg).time_step);
 }
 
 } // namespace cora

@@ -52,6 +52,7 @@ bool priv_meets(const Polytope &P, const Set &S) {
     return P.is_intersecting(S.as<ZonoBundle>(), "approx", numerics::kGuardMeet);
 }
 
+
 // The regions ----------------------------------------------------------------------------------
 
 bool priv_meets(const Region &R, const Set &S) {
@@ -78,6 +79,7 @@ bool priv_region_empty(const Region &R) {
     }
     return false;
 }
+
 
 // The point test ----------------------------------------------------------------------------------
 

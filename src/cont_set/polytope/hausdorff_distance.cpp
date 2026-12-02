@@ -7,7 +7,8 @@
 // 1e-10). Not a batch.
 //
 // Syntax:
-//           double d = P.hausdorff_distance(P2);   d = P.hausdorff_distance(I);
+//           double d = P.hausdorff_distance(P2);
+//           d = P.hausdorff_distance(I);
 //           d = P.hausdorff_distance(points);
 //
 // Inputs:

@@ -9,7 +9,7 @@
 //           u - a Tensor
 //
 // Outputs:
-//           res - a DaeJacobians
+//           res - the Jacobians of f and of g (a pair)
 //
 // See also: nonlin_das_sys
 
@@ -34,7 +34,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinDASys::jacobian_columns are wrong.
@@ -49,8 +48,8 @@ void aux_check_inputs(const Tensor &x, const Tensor &y, const Tensor &u, int64_t
 // ===========================================  MAIN  =========================================== //
 
 // The blocks of the Jacobian over z = (x, y, u): rows f then g, columns x, y, then u.
-DaeJacobians NonlinDASys::jacobian_columns(const Tensor &x, const Tensor &y,
-                                           const Tensor &u) const {
+std::pair<Jacobians, Jacobians> NonlinDASys::jacobian_columns(const Tensor &x, const Tensor &y,
+                                                              const Tensor &u) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) aux_check_inputs(x, y, u, n_, p_, m_);
@@ -59,12 +58,11 @@ DaeJacobians NonlinDASys::jacobian_columns(const Tensor &x, const Tensor &y,
     // the rows of f and of g, then the blocks of each
     const Tensor J = Expr::eval_matrix(jacobian_, 0, n_ + p_, d, variables(x, y, u), x);
     const Tensor Jf = J.slice(-2, 0, n_), Jg = J.slice(-2, n_, n_ + p_);
-    return {Jf.slice(-1, 0, n_),
-            m_ == 0 ? x.zeros_like({n_, 0}) : Jf.slice(-1, n_ + p_, d),
-            Jf.slice(-1, n_, n_ + p_),
-            Jg.slice(-1, 0, n_),
-            m_ == 0 ? x.zeros_like({p_, 0}) : Jg.slice(-1, n_ + p_, d),
-            Jg.slice(-1, n_, n_ + p_)};
+    return {
+        Jacobians{Jf.slice(-1, 0, n_), m_ == 0 ? x.zeros_like({n_, 0}) : Jf.slice(-1, n_ + p_, d),
+                  Jf.slice(-1, n_, n_ + p_)},
+        Jacobians{Jg.slice(-1, 0, n_), m_ == 0 ? x.zeros_like({p_, 0}) : Jg.slice(-1, n_ + p_, d),
+                  Jg.slice(-1, n_, n_ + p_)}};
 }
 
 } // namespace cora

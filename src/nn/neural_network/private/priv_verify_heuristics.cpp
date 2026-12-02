@@ -52,6 +52,7 @@ struct Registries {
     std::map<std::string, InputSplitHeuristic> input_splits;
 };
 
+
 // The maps ----------------------------------------------------------------------------------------
 
 std::mutex &aux_mutex() {
@@ -104,6 +105,7 @@ std::vector<std::string> aux_names(const M &map) {
     for (const auto &[name, value] : map) names.push_back(name);
     return names;
 }
+
 
 // Heuristic parts ---------------------------------------------------------------------------------
 
@@ -198,6 +200,7 @@ bool is_deadline(const std::exception &error) {
     const auto *e = dynamic_cast<const Error *>(&error);
     return e && e->id() == Error::special_error && std::string(kDeadlineMessage) == e->what();
 }
+
 
 // The heuristics ----------------------------------------------------------------------------------
 

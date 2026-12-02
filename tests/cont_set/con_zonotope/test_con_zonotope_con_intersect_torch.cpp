@@ -2,7 +2,7 @@
 //
 // The constraint rows are products with the matrix R: differentiable in both sets and R.
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---

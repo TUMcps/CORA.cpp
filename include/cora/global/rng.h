@@ -12,7 +12,7 @@
 //
 // See also: contSet/zonotope/generate_random.cpp
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

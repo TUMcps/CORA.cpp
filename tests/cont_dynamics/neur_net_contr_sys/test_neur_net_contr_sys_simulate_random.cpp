@@ -29,10 +29,11 @@ namespace {
 void the_runs_start_in_the_initial_set(const std::string &b) {
     const NeurNetContrSys sys(plant(), network(), 0.05);
     cora::Rng rng(1);
-    const ClosedLoopTrajectories runs = sys.simulate_random(X0(), U(), 0.1, 0.05, 10, 0.5, rng);
-    check(runs.x[0].shape() == std::vector<int64_t>({10, 2}), b + ": ten runs in two dimensions");
+    const Trajectory runs = sys.simulate_random(X0(), U(), 0.1, 0.05, 10, 0.5, rng);
+    check(runs.points_at(0).shape() == std::vector<int64_t>({10, 2}),
+          b + ": ten runs in two dimensions");
     // every start in the box of X0, the corners on its boundary
-    const std::vector<double> start = runs.x[0].data();
+    const std::vector<double> start = runs.points_at(0).data();
     int inside = 0, corners = 0;
     for (int j = 0; j < 10; ++j) {
         const double x1 = start[2 * j], x2 = start[2 * j + 1];
@@ -47,9 +48,10 @@ void the_runs_start_in_the_initial_set(const std::string &b) {
 void a_seed_repeats_the_runs(const std::string &b) {
     const NeurNetContrSys sys(plant(), network(), 0.05);
     cora::Rng first(7), second(7);
-    const ClosedLoopTrajectories a = sys.simulate_random(X0(), U(), 0.1, 0.05, 5, 0.5, first);
-    const ClosedLoopTrajectories c = sys.simulate_random(X0(), U(), 0.1, 0.05, 5, 0.5, second);
-    check(test::close(a.x.back(), c.x.back(), 0), b + ": the same seed, the same runs");
+    const Trajectory a = sys.simulate_random(X0(), U(), 0.1, 0.05, 5, 0.5, first);
+    const Trajectory c = sys.simulate_random(X0(), U(), 0.1, 0.05, 5, 0.5, second);
+    check(test::close(a.points_at(a.num_steps() - 1), c.points_at(c.num_steps() - 1), 0),
+          b + ": the same seed, the same runs");
 }
 
 } // namespace
@@ -71,7 +73,7 @@ int main() {
                        Error::wrong_value),
           "simulate_random: the external input set is missing");
     ChecksScope off(false);
-    check(sys.simulate_random(X0(), U(), 0.1, 0.05, 3, 0.5, rng).x.size() == 3,
+    check(sys.simulate_random(X0(), U(), 0.1, 0.05, 3, 0.5, rng).num_steps() == 3,
           "simulate_random: with the checks off");
     return test::finish("neurNetContrSys simulate_random");
 }

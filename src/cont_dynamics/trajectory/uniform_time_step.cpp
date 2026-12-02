@@ -6,7 +6,8 @@
 // device of the data and passes gradients. Inputs with K - 1 points repeat their last one first.
 //
 // Syntax:
-//           T2 = T.uniform_time_step();   T2 = T.uniform_time_step(0.1);
+//           T2 = T.uniform_time_step();
+//           T2 = T.uniform_time_step(0.1);
 //
 // Inputs:
 //           T - trajectories with a time vector, time_step - the new step (default: the mean step)

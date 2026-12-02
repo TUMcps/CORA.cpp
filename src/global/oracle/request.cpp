@@ -2,7 +2,7 @@
 //
 // See also: lean/oracle.h, lean/interval.h
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
@@ -37,6 +37,7 @@ Wire aux_list(const std::vector<T> &items) {
     }
     return Wire(std::move(list), dtype);
 }
+
 
 // Decoding ----------------------------------------------------------------------------------------
 
@@ -285,6 +286,7 @@ Wire::Wire(const std::vector<Zonotope> &Zs) : Wire(aux_list(Zs)) {}
 Wire::Wire(const std::vector<Polytope> &Ps) : Wire(aux_list(Ps)) {}
 Wire::Wire(const std::vector<PolyZonotope> &Ps) : Wire(aux_list(Ps)) {}
 
+
 // Lists ---------------------------------------------------------------------------------------
 
 Wire::Wire(const std::vector<std::vector<Tensor>> &Tss) {
@@ -316,6 +318,7 @@ Wire number(double x) {
     j.text = text.str();
     return Wire(j, "");
 }
+
 
 // Requests -----------------------------------------------------------------------------------
 
@@ -362,6 +365,7 @@ template std::optional<int64_t> Reply::get<std::optional<int64_t>>(const char *)
 template std::optional<Tensor> Reply::get<std::optional<Tensor>>(const char *) const;
 template std::optional<Interval> Reply::get<std::optional<Interval>>(const char *) const;
 template std::optional<Zonotope> Reply::get<std::optional<Zonotope>>(const char *) const;
+
 
 // Replies ----------------------------------------------------------------------------------------
 

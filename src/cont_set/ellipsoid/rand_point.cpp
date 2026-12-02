@@ -4,7 +4,8 @@
 // "uniform") or on its sphere ("extreme"). A point repeats its center. Not a batch.
 //
 // Syntax:
-//           p = E.rand_point(N, rng);   p = E.rand_point(N, rng, type);
+//           p = E.rand_point(N, rng);
+//           p = E.rand_point(N, rng, type);
 //
 // Inputs:
 //           N - the number of points

@@ -25,7 +25,7 @@
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
 // Last update:   ---
-// Reviewed:      ---
+// Reviewed:      01-December-2026 (Tobias Ladner)
 
 // CORA authors: Laura Luetzow
 // CORA: contDynamics/@linearARX/linearARX.m
@@ -41,10 +41,22 @@
 namespace cora {
 
 class LinearARX {
+  private:
+    // Data ----------------------------------------------------------------------------------------
+
+    Tensor A_bar_;     ///< the output matrices A_1..A_p (p, q, q)
+    Tensor B_bar_;     ///< the input matrices B_0..B_p (p + 1, q, m)
+    double time_step_; ///< the sampling time
+
   public:
+    // Construction --------------------------------------------------------------------------------
+
     /// The model of the output matrices A_bar (p, q, q), the input matrices B_bar (p + 1, q, m)
     /// and the sampling time.
     LinearARX(Tensor A_bar, Tensor B_bar, double time_step);
+
+
+    // Basic ---------------------------------------------------------------------------------------
 
     const Tensor &A_bar() const noexcept { return A_bar_; }
     const Tensor &B_bar() const noexcept { return B_bar_; }
@@ -54,11 +66,25 @@ class LinearARX {
     int64_t input_dim() const { return B_bar_.shape()[2]; }  ///< m
     int64_t dim() const { return order() * output_dim(); }   ///< p q, the window of outputs
 
+
+    // Simulation ----------------------------------------------------------------------------------
+
     /// Runs from the first p outputs y0 (M, p, q) (or (p, q)) over t_final / time_step steps under
     /// the inputs u: one vector, (K, m) or (M, K, m), K = steps + 1 (steps if B_0 = 0) (CORA's
     /// simulate). The runs as a Trajectory with u and y.
     Trajectory simulate(const Tensor &y0, double t_final,
                         const std::optional<Tensor> &u = std::nullopt) const;
+
+
+    // Reachability --------------------------------------------------------------------------------
+
+    /// The reachable outputs at the multiples of the sampling time (CORA's reach), in time_point:
+    /// from the window problem.initial_set of the first p outputs (p q) under u_nom + U, the noise
+    /// V entering as an input with B_0 = I (CORA's augment_u_with_v). Exact.
+    ReachSet<> reach(const ReachProblem<> &problem) const;
+
+
+    // Conformance and identification --------------------------------------------------------------
 
     /// The GO model of `steps` time points (CORA's computeGO): C (K, q, p q) maps the window of the
     /// first p outputs, D (K, K, q, m) the inputs; A, B the same for the window of the last p
@@ -66,29 +92,20 @@ class LinearARX {
     GOModel compute_go(int64_t steps, const std::optional<Tensor> &y0 = std::nullopt,
                        const std::optional<Tensor> &u = std::nullopt) const;
 
-    /// The reachable outputs at the multiples of the sampling time (CORA's reach): from the window
-    /// problem.initial_set of the first p outputs (p q) under u_nom + U, the noise V entering as an
-    /// input with B_0 = I (CORA's augment_u_with_v). Exact: the outputs of R.outputs.
-    ReachSetDT reach(const DiscreteProblem &problem) const;
-
     /// Reachset conformance synthesis (CORA's conform, white box): R0 (the window, p q) and U (V,
     /// entering as B_0 = I) scaled and moved so that the measured outputs of the test suite lie in
     /// the reachable outputs from its first p outputs; the options as LinearSysDT::conform.
-    ConformResult conform(const Trajectory &test_suite, const DiscreteProblem &problem,
+    ConformResult conform(const Trajectory &test_suite, const ReachProblem<> &problem,
                           const alg::Conform &alg = alg::ConformWhite{}) const;
-
-    /// Reachset conformance checking: whether every measured output lies in its reachable set.
-    ConformCheck isconform(const Trajectory &test_suite, const DiscreteProblem &problem,
-                           Tol tol = std::nullopt) const;
 
     /// The model of order p fit to the outputs (else the states) of trajectories, resampled at
     /// time_step (default: their mean step) (CORA's identify).
     static LinearARX identify(const Trajectory &trajectories, const alg::LinearIdentify &alg,
                               int64_t order = 2, std::optional<double> time_step = std::nullopt);
 
-  private:
-    Tensor A_bar_, B_bar_;
-    double time_step_;
+    /// Reachset conformance checking: whether every measured output lies in its reachable set.
+    ConformCheck isconform(const Trajectory &test_suite, const ReachProblem<> &problem,
+                           Tol tol = std::nullopt) const;
 };
 
 } // namespace cora

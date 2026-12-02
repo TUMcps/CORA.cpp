@@ -4,7 +4,8 @@
 // another dimension differ. For a batch, whether every member agrees.
 //
 // Syntax:
-//           res = E.isequal(S);   res = E.isequal(S, tol);
+//           res = E.isequal(S);
+//           res = E.isequal(S, tol);
 //
 // Inputs:
 //           S - ellipsoid

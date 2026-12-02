@@ -36,7 +36,7 @@ void the_dynamics_are_a_x(const std::string &b) {
         nl.simulate({.initial_state = x0, .t_final = 1.0}, alg::RungeKutta4{.time_step = 0.25});
     const auto from_linear =
         LinearSys(A).simulate({.initial_state = x0, .t_final = 1.0}, alg::Exact{.time_step = 0.25});
-    check(test::close(from_nonlinear.back(), from_linear.back(), 1e-8),
+    check(test::close(from_nonlinear.points().back(), from_linear.points().back(), 1e-8),
           b + ": the same trajectory");
 }
 

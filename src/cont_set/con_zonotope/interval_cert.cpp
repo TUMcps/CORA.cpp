@@ -10,8 +10,10 @@
 // same multipliers, bit for bit.
 //
 // Syntax:
-//           Interval I = cut.interval_cert();   Interval I = cut.interval_cert(w);
-//           Interval I = cut.interval_cert_tight(passes);   Interval J = cz.interval_cert();
+//           Interval I = cut.interval_cert();
+//           Interval I = cut.interval_cert(w);
+//           Interval I = cut.interval_cert_tight(passes);
+//           Interval J = cz.interval_cert();
 //
 // Inputs:
 //           w - the multipliers of both ends of every coordinate (ConZonotope::Certificate)
@@ -47,6 +49,7 @@ namespace {
 
 using Vec = std::vector<double>;
 
+
 // The cut on the host -----------------------------------------------------------------------------
 
 /// The cut on the host: c (n), G (n, h), the rows C (m, h) and d, the equalities A (p, h) and b.
@@ -70,6 +73,7 @@ Host aux_host_cut(const ConZonotope::Cut &K) {
     H.b = priv_host_rows(K.b);
     return H;
 }
+
 
 // The bound ---------------------------------------------------------------------------------------
 
@@ -154,6 +158,7 @@ ConZonotope::Cut aux_cut(const ConZonotope &cz) {
             zeros_block(cz.c().expand_dims(-1), 0, cz.nr_generators()),
             cz.c().zeros_like({0})};
 }
+
 
 // The programs ------------------------------------------------------------------------------------
 

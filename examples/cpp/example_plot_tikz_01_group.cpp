@@ -11,7 +11,7 @@
 //
 // See also: example_plot_tikz_01_group of the Python examples, example_plot_reach_01_over_time
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -34,8 +34,9 @@ int main() {
 
     const Zonotope X0(Tensor({1, 0}), Tensor({{0.1, 0}, {0, 0.1}}));
     const LinearSys sys(Tensor({{-0.1, 1}, {-1, -0.1}}));
-    const ReachSet R = sys.reach({.initial_set = X0, .t_final = 3.0},
-                                 alg::Standard{.time_step = 0.1, .taylor_terms = 6});
+    const ReachSet<> R = sys.reach({.initial_set = X0, .t_final = 3.0},
+                                   alg::Standard{.time_step = 0.1, .taylor_terms = 6});
+
 
     // Figures ---------------------------------------------------------------------------------
 
@@ -62,6 +63,7 @@ int main() {
     grid.at(1, 1).xlabel = "$x_1$";
     grid.at(1, 1).ylabel = "$x_2$";
     grid.at(1, 1).zlabel = "$x_3$";
+
 
     // TikZ Export -----------------------------------------------------------------------------
 

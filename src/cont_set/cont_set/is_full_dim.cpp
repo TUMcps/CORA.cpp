@@ -1,7 +1,8 @@
 // is_full_dim - whether a set has a nonempty interior, as CORA's contSet.isFullDim
 //
 // Syntax:
-//           res = S.is_full_dim();   res = S.is_full_dim(tol);
+//           res = S.is_full_dim();
+//           res = S.is_full_dim(tol);
 //
 // Inputs:
 //           S - set
@@ -12,7 +13,7 @@
 //
 // See also: is_bounded, Interval::is_full_dim, Zonotope::is_full_dim
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

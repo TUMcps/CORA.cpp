@@ -8,13 +8,27 @@
 // it takes no set.
 //
 // Syntax:
-//           res = bundle.contains(p);   res = bundle.contains(S, "exact", tol);
+//           res = bundle.contains(p);
+//           res = bundle.contains(p, method);
+//           res = bundle.contains(p, method, tol);
+//           res = bundle.contains(S);
+//           res = bundle.contains(S, "exact");
+//           res = bundle.contains(S, "exact", tol);
+//           res = bundle.contains(I);
+//           res = bundle.contains(I, method);
+//           res = bundle.contains(I, method, tol);
+//           res = bundle.contains(S_zono_bundle);
+//           res = bundle.contains(S_zono_bundle, method);
+//           res = bundle.contains(S_zono_bundle, method, tol);
 //
 // Inputs:
 //           S - points (..., n), one per row,, a zonotope, a box or a bundle of the dimension of
 //             the bundle
 //           method - "exact" (default), "exact:zonotope", "exact:polytope" or "approx"
 //           tol - relaxes the norm of the points and the facet tests; default: the repository one
+//           p - a tensor
+//           I - a box (an interval)
+//           S_zono_bundle - a ZonoBundle
 //
 // Outputs:
 //           res - true if all points (S) are in the bundle; not for a batch
@@ -41,7 +55,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the call is refused: a batch, a method that is unknown, needs Polytope, or is
@@ -65,6 +78,7 @@ void aux_check_points(const ZonoBundle &bundle, const Tensor &p) {
               "contains: the points must be (..., " + std::to_string(bundle.dim()) +
                   "), one per row, got the shape " + shape_text(p.shape()));
 }
+
 
 // Members -----------------------------------------------------------------------------------------
 
@@ -133,6 +147,7 @@ bool ZonoBundle::contains(const Tensor &p, const std::string &method, Tol tol_ar
     if (method == "exact:polytope") return polytope().contains(p, "exact", tol);
     return con_zonotope().contains(p, "exact", tol);
 }
+
 
 // Sets --------------------------------------------------------------------------------------------
 

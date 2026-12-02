@@ -6,7 +6,7 @@
 // returns the halves c - g/2 first; CORA's splitLongestGen lists c + g/2 first, so its halves
 // are compared swapped.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

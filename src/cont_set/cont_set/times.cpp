@@ -5,7 +5,8 @@
 // A class with its own product (a box) overrides it.
 //
 // Syntax:
-//           R = S.times(factor);   R = S.times(2.0);
+//           R = S.times(factor);
+//           R = S.times(2.0);
 //
 // Inputs:
 //           S - a set of dimension n
@@ -16,7 +17,7 @@
 //
 // See also: enlarge, linear_map, uminus
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

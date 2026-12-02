@@ -5,7 +5,8 @@
 // to the rounding of the crossing points. CORALean intersects the pieces' boxes instead.
 //
 // Syntax:
-//           Polygon R = pgon.intersect(S);   Set R = pgon & S;
+//           Polygon R = pgon.intersect(S);
+//           Set R = pgon & S;
 //
 // Inputs:
 //           S - a polygon

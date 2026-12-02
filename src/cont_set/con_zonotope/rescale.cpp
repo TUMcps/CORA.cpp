@@ -8,7 +8,8 @@
 // CORA's cache of the ranges is not kept. Not a batch.
 //
 // Syntax:
-//           cZres = cz.rescale();   cZres = cz.rescale("iter");
+//           cZres = cz.rescale();
+//           cZres = cz.rescale("iter");
 //
 // Inputs:
 //           method - "exact" (default) or "iter"
@@ -22,7 +23,7 @@
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
@@ -47,7 +48,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Elimination -------------------------------------------------------------------------------------
 
 /// The constraints [A b] (p x (m+1), row-major) and the order of the generator columns.
@@ -178,7 +178,9 @@ ConZonotope ConZonotope::rescale(const std::string &method) const {
 
     if (checks.on()) aux_check_late(*this, H);
 
+
     // Rescaling -----------------------------------------------------------------------------------
+
     // the ranges of the factors, of a set whose generators and constraints may be permuted
     Tensor G = G_.matrix_transpose();
     Polytope F = F_;

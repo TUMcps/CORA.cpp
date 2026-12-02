@@ -1,7 +1,8 @@
 // display - the text that describes the whole space, as CORA's fullspace.display
 //
 // Syntax:
-//           std::string text = F.display();   std::cout << F;
+//           std::string text = F.display();
+//           std::cout << F;
 //
 // Inputs:
 //           -
@@ -11,7 +12,7 @@
 //
 // See also: EmptySet::display, Interval::display
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

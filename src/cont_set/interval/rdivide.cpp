@@ -6,7 +6,8 @@
 // Error::out_of_domain where D = [0, 0] or a quotient is NaN.
 //
 // Syntax:
-//           Interval R = I.rdivide(d);   Interval R = Interval::rdivide(n, D);
+//           Interval R = I.rdivide(d);
+//           Interval R = Interval::rdivide(n, D);
 //           Interval R = I.rdivide(D);
 //
 // Inputs:
@@ -19,7 +20,7 @@
 //
 // See also: divide, times
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
@@ -102,6 +103,7 @@ Interval Interval::rdivide(const Tensor &denominator) const {
     priv_check_nan("rdivide", lo, hi, "inf ~= 0 && sup ~= 0");
     return with(lo, hi);
 }
+
 
 // Numbers by interval -----------------------------------------------------------------------------
 

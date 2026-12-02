@@ -63,6 +63,7 @@ constexpr int kMaxSearches = 2000;
 /// CORA's default bucket width, and where the bisection of the tolerance ends (withinTol).
 constexpr double kBucketWidth = 1e-2, kBisectionEnd = 1.0 / 1e10;
 
+
 // The chain ---------------------------------------------------------------------------------------
 
 /// The layers of the normal form with their error intervals (center, radius; undefined: none).
@@ -129,6 +130,7 @@ bool aux_within(double a, double b, double tol) {
            (std::isinf(a) && std::isinf(b) && std::signbit(a) == std::signbit(b));
 }
 
+
 // The merging -------------------------------------------------------------------------------------
 
 /// The neurons to merge at the tolerance: in the first bucket that holds a neuron's range, if
@@ -179,6 +181,7 @@ std::vector<double> aux_buckets(Activation a, bool dynamic, const std::vector<do
 std::vector<double> aux_per_layer(const std::vector<double> &values, std::size_t layers) {
     return values.size() == 1 ? std::vector<double>(layers, values[0]) : values;
 }
+
 
 // The reduction -----------------------------------------------------------------------------------
 
@@ -261,6 +264,7 @@ Zonotope aux_reduce(Chain &c, Zonotope S, const ReduceOptions &options, std::vec
     S = aux_affine_set(c, m - 1, S);
     return aux_act_set(c.act[m - 1], S);
 }
+
 
 // The sets ----------------------------------------------------------------------------------------
 

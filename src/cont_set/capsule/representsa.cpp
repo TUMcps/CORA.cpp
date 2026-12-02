@@ -6,7 +6,8 @@
 // ...) are refused.
 //
 // Syntax:
-//           res = C.representsa(type);   res = C.representsa(type, tol);
+//           res = C.representsa(type);
+//           res = C.representsa(type, tol);
 //
 // Inputs:
 //           type - CORA's name of the class ("origin", "point", "zonotope", ...)

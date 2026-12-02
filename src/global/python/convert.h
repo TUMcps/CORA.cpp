@@ -16,7 +16,7 @@
 //
 // See also: bindings.cpp, cora/global/options.h
 
-// Authors:       Tobias Ladner, Claude Opus 5.5, Claude Sonnet 5.5
+// Authors:       Claude Opus 5.5, Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
@@ -60,6 +60,7 @@ namespace cora::python {
 // NOLINTBEGIN(backend,clones): numpy and torch arrays are converted to Tensor; .def rows repeat
 
 namespace py = pybind11;
+
 
 // Arrays ------------------------------------------------------------------------------------------
 
@@ -218,6 +219,7 @@ inline Tensor matrix_of(const py::handle &o, const char *what) {
     return t;
 }
 
+
 // Sets --------------------------------------------------------------------------------------------
 
 /// Any cora set as a Set: a copy of a library set, the object itself for a Python subclass.
@@ -294,6 +296,7 @@ inline py::object object_of(const Set &S) {
         return py::cast(&S.get(), py::return_value_policy::reference);
     }
 }
+
 
 // Option structs ----------------------------------------------------------------------------------
 

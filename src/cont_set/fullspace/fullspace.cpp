@@ -11,10 +11,10 @@
 //
 // See also: inf, interval
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
-// Reviewed:      ---
+// Reviewed:      01-December-2026 (Tobias Ladner)
 
 // CORA authors: Mark Wetzlinger
 // CORA: contSet/@fullspace/dim.m

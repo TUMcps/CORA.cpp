@@ -130,7 +130,7 @@ void the_measurements_lie_in_the_sets(const std::string &b) {
     }
     check(inside, b + ": every measurement in its set");
     // a disturbance and a noise set are scaled too
-    DiscreteProblem P = nc::estimate();
+    ReachProblem<> P = nc::estimate();
     P.disturbance_set = Zonotope(Tensor::zeros({2}), Tensor::eye(2) * 0.1);
     P.noise_set = Zonotope(Tensor::zeros({2}), Tensor::eye(2) * 0.1);
     const ConformResult w = sys.conform(suite, P);
@@ -171,11 +171,11 @@ void combinations_cost_nothing(const std::string &b) {
 /// Wrong problems are refused.
 void wrong_problems_are_refused(const std::string &b) {
     const NonlinearSysDT sys = nc::pendulum();
-    DiscreteProblem P = nc::estimate();
+    ReachProblem<> P = nc::estimate();
     P.disturbance_set = Zonotope(Tensor::zeros({3}), Tensor::eye(3));
     check(test::raises([&] { sys.conform(nc::suite(), P); }, Error::dimension_mismatch),
           b + ": W has n components");
-    DiscreteProblem Q = nc::estimate();
+    ReachProblem<> Q = nc::estimate();
     Q.initial_set = std::nullopt;
     check(test::raises([&] { sys.conform(nc::suite(), Q); }, Error::dimension_mismatch),
           b + ": R0 is required");

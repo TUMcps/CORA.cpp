@@ -5,7 +5,9 @@
 // equalities I x = p. A batch needs the halfspaces (or the vertices of both) of one shape.
 //
 // Syntax:
-//           Pres = P.cart_prod(P2);   Pres = P.cart_prod(I);   Pres = P.cart_prod(p);
+//           Pres = P.cart_prod(P2);
+//           Pres = P.cart_prod(I);
+//           Pres = P.cart_prod(p);
 //           Pres = Polytope::cart_prod(p, P);
 //
 // Inputs:
@@ -37,7 +39,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Shapes and checks -------------------------------------------------------------------------------
 
 /// The tensor that holds the data of the polytope: its halfspaces' matrix or its vertices.
@@ -67,6 +68,7 @@ void aux_check_point(const Tensor &p) {
             "cart_prod: the Cartesian product is only supported for single points, got the shape " +
                 shape_text(p.shape()));
 }
+
 
 // The product -------------------------------------------------------------------------------------
 
@@ -122,6 +124,7 @@ Polytope Polytope::cart_prod(const Interval &I) const {
 
     return aux_product(*this, P2);
 }
+
 
 // With a point ------------------------------------------------------------------------------------
 

@@ -44,7 +44,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The origin test ---------------------------------------------------------------------------------
 
 /// Whether the inputs V + v_trans = B (U + u_trans) + c hold the origin (CORA's originContained;
@@ -61,6 +60,7 @@ Interval aux_all(const Tensor &like, int64_t n, double v) {
     const Tensor ones = like.ones_like({n, n});
     return Interval::matrix(ones * (-1.0), ones).times(like.full_like({1, 1}, v));
 }
+
 
 // The curvature of the constant input -------------------------------------------------------------
 

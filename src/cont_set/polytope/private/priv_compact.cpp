@@ -71,6 +71,7 @@ std::vector<T> aux_select(const std::vector<T> &values, const std::vector<bool> 
     return out;
 }
 
+
 // Small helpers -----------------------------------------------------------------------------------
 
 /// The rank of the 2 x 2 matrix with the columns u and v, by MATLAB's tolerance
@@ -123,6 +124,7 @@ bool aux_two_halfspaces(HostH &H) {
     }
     return aux_same(dot, -1.0) && -H.b[1] > H.b[0];
 }
+
 
 // Rows by angle -----------------------------------------------------------------------------------
 
@@ -348,6 +350,7 @@ void priv_compact_to_equality(HostH &H, double tol) {
     H.b = aux_select(H.b, keep);
 }
 
+
 // Rows that repeat --------------------------------------------------------------------------------
 
 void priv_compact_aligned_inequalities(HostH &H, double tol) {
@@ -422,6 +425,7 @@ bool priv_compact_aligned_equalities(HostH &H) {
     H.be = aux_select(H.be, irredundant);
     return false;
 }
+
 
 // One dimension -----------------------------------------------------------------------------------
 
@@ -499,6 +503,7 @@ bool priv_compact_1d(HostH &H, double tol) {
     return false;
 }
 
+
 // Two dimensions ----------------------------------------------------------------------------------
 
 bool priv_compact_2d(HostH &H) {
@@ -554,6 +559,7 @@ bool priv_compact_2d(HostH &H) {
     H.b = aux_select(H.b, kept);
     return false;
 }
+
 
 // Several dimensions ------------------------------------------------------------------------------
 

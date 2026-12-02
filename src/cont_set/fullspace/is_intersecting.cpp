@@ -3,18 +3,22 @@
 // Error::not_supported in R^0. CORA's type argument has no effect and is not offered.
 //
 // Syntax:
-//           bool b = F.is_intersecting(S);   bool b = F.is_intersecting(S, tol);
+//           bool b = F.is_intersecting(S);
+//           bool b = F.is_intersecting(S, tol);
+//           bool b = F.is_intersecting(S, method);
+//           bool b = F.is_intersecting(S, method, tol);
 //
 // Inputs:
 //           S - a set of the dimension of F (points p: the interval [p, p])
 //           tol - checked and otherwise unused; default: the repository tolerance
+//           method - a string
 //
 // Outputs:
 //           b - true unless S is empty (an EmptySet or an interval without columns)
 //
 // See also: contains, Interval::is_intersecting
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

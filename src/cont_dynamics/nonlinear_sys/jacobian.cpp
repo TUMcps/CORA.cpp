@@ -1,6 +1,7 @@
 // jacobian - the jacobian of NonlinearSys
 //
 // Syntax:
+//           res = N.jacobian(x);
 //           res = N.jacobian(x, u);
 //
 // Inputs:
@@ -12,7 +13,7 @@
 //
 // See also: nonlinear_sys
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   10-November-2026
 // Reviewed:      ---

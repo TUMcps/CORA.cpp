@@ -18,7 +18,7 @@
 //    [1] M. Althoff, B. H. Krogh. "Avoiding geometric intersection operations in reachability
 //        analysis of hybrid systems", HSCC 2012.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   ---
 // Reviewed:      ---

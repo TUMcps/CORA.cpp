@@ -1,6 +1,7 @@
 // representsa - the representsa of ConPolyZono
 //
 // Syntax:
+//           res = C.representsa(type);
 //           res = C.representsa(type, tol_arg);
 //
 // Inputs:

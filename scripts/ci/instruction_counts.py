@@ -18,7 +18,7 @@ Output:
           threshold (percent, default 3), else 0
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
 # Last update:   03-November-2026
 # Reviewed:      ---

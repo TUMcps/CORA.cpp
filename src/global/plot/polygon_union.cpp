@@ -16,7 +16,7 @@
 //
 // See also: cora/global/plot/geometry.h, src/global/plot/geometry.cpp
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   03-November-2026
 // Reviewed:      ---
@@ -38,7 +38,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Polygons ----------------------------------------------------------------------------------------
 
 // A convex polygon with what makes tests fast: bounds, inner and outer disc and polygon.
@@ -148,6 +147,7 @@ bool aux_convex_polygons(const std::vector<Outline> &polygons, double eps,
     return true;
 }
 
+
 // Edges -------------------------------------------------------------------------------------------
 
 // Whether the point is inside the polygon by more than eps.
@@ -250,6 +250,7 @@ void aux_boundary_pieces(const std::vector<Convex> &polys, const std::vector<std
         emit(at, 1.0);
     }
 }
+
 
 // Loops -------------------------------------------------------------------------------------------
 

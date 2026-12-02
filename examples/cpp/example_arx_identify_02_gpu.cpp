@@ -46,6 +46,7 @@ int main(int argc, char **argv) {
         torch::TensorOptions().dtype(torch::kDouble).device(torch::kCUDA);
     const int64_t M = long_run ? 20000 : 1000, K = 50;
 
+
     // System Dynamics -------------------------------------------------------------------------
 
     // CORA's example model
@@ -53,6 +54,7 @@ int main(int argc, char **argv) {
         torch::tensor({-0.4, 0.6, 0.6, -0.4, 0.1, 0.0, 0.2, -0.5}, gpu).reshape({2, 2, 2});
     const torch::Tensor B = torch::tensor({0.0, 0.0, 0.3, -0.7, 0.1, 0.0}, gpu).reshape({3, 2, 1});
     const LinearARX truth(from_torch(A), from_torch(B), 0.1);
+
 
     // Data ------------------------------------------------------------------------------------
 
@@ -66,6 +68,7 @@ int main(int argc, char **argv) {
                           y + from_torch(1e-3 * torch::randn({M, 1, K, 2}, gpu)), {}, 0.1);
     std::cout << "the runs live on " << data.y()->device() << "\n";
 
+
     // Identification --------------------------------------------------------------------------
 
     auto start = std::chrono::steady_clock::now();
@@ -75,19 +78,20 @@ int main(int argc, char **argv) {
               << std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count()
               << " s)\n";
 
+
     // Reachability and its gradient -----------------------------------------------------------
 
     start = std::chrono::steady_clock::now();
     const torch::Tensor Ag = to_torch(fit.A_bar()).detach().clone().requires_grad_(true);
     const LinearARX model(from_torch(Ag), fit.B_bar(), 0.1);
-    const DiscreteProblem problem{
+    const ReachProblem<> problem{
         .initial_set = Zonotope(from_torch(torch::tensor({1.0, 2.0, -1.0, 0.5}, gpu)),
                                 from_torch(0.1 * torch::eye(4, gpu))),
         .input_set =
             Zonotope(from_torch(torch::zeros({1}, gpu)), from_torch(torch::ones({1, 1}, gpu))),
         .t_final = double(K - 1) * 0.1};
     torch::Tensor size = torch::zeros({}, gpu);
-    for (const Zonotope &Y : model.reach(problem).outputs)
+    for (const Zonotope &Y : model.reach(problem).time_point)
         size = size + to_torch(Y.generators()).abs().sum();
     size.backward();
     std::cout << "size of the sets " << size.item<double>() << ", its gradient by A_1 "

@@ -6,7 +6,7 @@
 // ported.
 //
 // Syntax:
-//           ReachSet R = sys.reach(problem, alg::LinParamStandard{.time_step = 0.01});
+//           ReachSet<> R = sys.reach(problem, alg::LinParamStandard{.time_step = 0.01});
 //
 // Inputs:
 //           problem - initial_set (n), input_set (m, needs B; optional), t_final > 0
@@ -38,12 +38,13 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinParamSys::reach are wrong.
-void aux_check_inputs(const LinParamSys &self, const ReachProblem &problem,
+void aux_check_inputs(const LinParamSys &self, const ReachProblem<> &problem,
                       const alg::LinParamStandard &a, const std::optional<Tensor> &B) {
+    // the fields the system uses
+    reject_unused("reach", problem, Uses::nothing);
     // an initial set, a positive horizon of at least one step, an input set of B's columns
     if (!(problem.initial_set.has_value()))
         CORA_FAIL(Error::wrong_value, std::string("reach: the problem needs an initial_set"));
@@ -62,7 +63,7 @@ void aux_check_inputs(const LinParamSys &self, const ReachProblem &problem,
 
 // ===========================================  MAIN  =========================================== //
 
-ReachSet LinParamSys::reach(const ReachProblem &problem, const alg::LinParamReach &alg) const {
+ReachSet<> LinParamSys::reach(const ReachProblem<> &problem, const alg::LinParamReach &alg) const {
     // check inputs
     InputChecks checks;
 
@@ -88,7 +89,7 @@ ReachSet LinParamSys::reach(const ReachProblem &problem, const alg::LinParamReac
     // the steps of 0:dt:t_final
     const auto steps =
         static_cast<int>(std::floor(problem.t_final / a.time_step + numerics::kStepCount));
-    ReachSet out;
+    ReachSet<> out;
     out.time_step = a.time_step;
     if (a.comp_time_point) out.time_point.push_back(R0);
     LinParamStep R = init_reach(R0, U, u_trans, a);

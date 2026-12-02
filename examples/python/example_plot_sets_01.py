@@ -12,7 +12,7 @@ Outputs:
 See also: example_plot_sets_01 of the C++ examples, example_plot_tikz_01_group
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Opus 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---
@@ -36,10 +36,10 @@ import matplotlib.pyplot as plt
 
 # Sets --------------------------------------------------------------------------------------
 
-
 Z = Zonotope(zeros(3),
                   Tensor([[1, 0, 0], [0, 1, 0], [0.5, 0.5, 1], [0.2, -0.3, 0.4]]))
 I = Interval(Tensor([-1.5, -1, -0.5]), Tensor([0.5, 1.5, 2]))
+
 
 # One Dimension -----------------------------------------------------------------------------
 
@@ -48,6 +48,7 @@ Z.plot((0,), label="zonotope", line_width=4)
 I.plot((0,), label="interval", line_width=4)
 plt.legend()
 
+
 # Two Dimensions ----------------------------------------------------------------------------
 
 plt.figure()
@@ -55,6 +56,7 @@ Z.plot((0, 1), label="zonotope")
 I.plot((0, 1), label="interval", filled=False)
 plt.legend()
 plt.title("two dimensions")
+
 
 # Three Dimensions --------------------------------------------------------------------------
 

@@ -44,6 +44,7 @@ namespace {
 using torch::autograd::AutogradContext;
 using torch::autograd::tensor_list;
 
+
 // The spec ----------------------------------------------------------------------------------------
 
 /// The structure of a dense chain and the options of a pass, as integers: [L, activations (L),
@@ -114,6 +115,7 @@ torch::Tensor aux_theta_grad(const WeightGradients &w) {
     }
     return torch::cat(parts);
 }
+
 
 // The functions -----------------------------------------------------------------------------------
 

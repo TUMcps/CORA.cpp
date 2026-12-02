@@ -6,18 +6,22 @@
 // Syntax:
 //           std::vector<Zonotope> P = mat_exp::powers(A, max_order);
 //           P = mat_exp::powers(A, max_order, initial_order, initial_power);
+//           std::vector<Zonotope> P = mat_exp::powers(A_zonotope, max_order);
+//           std::vector<Zonotope> P = mat_exp::powers(A_zonotope, max_order, initial_order,
+//             initial_power);
 //
 // Inputs:
 //           max_order - the last order
 //           initial_order - the order of initial_power (at least 1);
 //           initial_power - a matrix zonotope of A's shape (default: A, with initial_order 1)
+//           A_zonotope - a zonotope
 //
 // Outputs:
 //           P - P[k] is the power of order initial_order + k, up to max_order
 //
 // See also: matrix_power, matmul
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

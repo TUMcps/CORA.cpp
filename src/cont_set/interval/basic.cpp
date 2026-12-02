@@ -17,7 +17,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 // ==========================================  with  ========================================== //
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
@@ -28,7 +28,7 @@ Interval Interval::with(Tensor inf, Tensor sup) const {
 
 
 // =======================================  elem_shape  ======================================= //
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
@@ -42,7 +42,7 @@ Shape Interval::elem_shape() const {
 
 
 // =======================================  batch_shape  ====================================== //
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

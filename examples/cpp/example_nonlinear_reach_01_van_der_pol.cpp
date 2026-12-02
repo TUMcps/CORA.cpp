@@ -12,7 +12,7 @@
 //
 // See also: example_linear_reach_01_5dim, the Python example of the same name (which plots)
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
@@ -39,11 +39,13 @@ int main() {
     const double t_final = 6.74;
     const Zonotope R0(Tensor({1.4, 2.3}), Tensor({{0.05, 0.0}, {0.0, 0.05}}));
 
+
     // Reachability Settings -------------------------------------------------------------------
 
     const double time_step = 0.005;
     const int taylor_terms = 4;
     const int zonotope_order = 50;
+
 
     // System Dynamics -------------------------------------------------------------------------
 
@@ -54,23 +56,28 @@ int main() {
         },
         2);
 
+
     // Reachability Analysis -------------------------------------------------------------------
 
     const auto timer_val = std::chrono::steady_clock::now();
-    const ReachSet R = vdp.reach({.initial_set = R0, .t_final = t_final},
-                                 alg::Linearization{.time_step = time_step,
-                                                    .taylor_terms = taylor_terms,
-                                                    .zonotope_order = zonotope_order});
+    const ReachSet<> R = vdp.reach({.initial_set = R0, .t_final = t_final},
+                                   alg::Linearization{.time_step = time_step,
+                                                      .taylor_terms = taylor_terms,
+                                                      .zonotope_order = zonotope_order});
     const std::chrono::duration<double> computation_time =
         std::chrono::steady_clock::now() - timer_val;
 
     std::cout << "computation time of reachable set: " << computation_time.count() << " s\n";
 
+
     // Simulation ------------------------------------------------------------------------------
 
     cora::Rng rng(0);
-    const std::vector<Tensor> traj = vdp.simulate_random(
-        {.initial_set = R0, .t_final = t_final}, alg::RungeKutta4{.time_step = time_step}, 10, rng);
+    const std::vector<Tensor> traj =
+        vdp.simulate_random({.initial_set = R0, .t_final = t_final},
+                            alg::RungeKutta4{.time_step = time_step}, 10, rng)
+            .points();
+
 
     // Evaluation ------------------------------------------------------------------------------
 
@@ -81,6 +88,7 @@ int main() {
         widest = std::max({widest, hi[0] - lo[0], hi[1] - lo[1]});
     }
     std::cout << "steps: " << R.time_interval.size() << ", widest enclosure: " << widest << "\n";
+
 
     // Visualization ---------------------------------------------------------------------------
 

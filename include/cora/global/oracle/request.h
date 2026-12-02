@@ -18,7 +18,7 @@
 //
 // See also: lean/oracle.h, lean/interval.h, lean/zonotope.h
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
@@ -45,7 +45,6 @@
 #include <vector>
 
 namespace cora::lean {
-
 // The operands ------------------------------------------------------------------------------------
 
 /// A request operand in wire form, built implicitly from the types an op takes.
@@ -91,6 +90,7 @@ struct Operand {
     const char *key;
     Wire wire;
 };
+
 
 // The replies -------------------------------------------------------------------------------------
 

@@ -26,7 +26,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The least squares problem -----------------------------------------------------------------------
 
 /// The least squares solution of B z = f for the columns cols of the (r, m) matrix E, by
@@ -72,6 +71,7 @@ bool aux_least_squares(const std::vector<double> &E, std::size_t r, std::size_t 
     }
     return true;
 }
+
 
 // The nonnegative least squares problem -----------------------------------------------------------
 

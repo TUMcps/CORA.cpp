@@ -6,7 +6,8 @@
 // is Error::empty_set. Not a batch.
 //
 // Syntax:
-//           [cZ1, cZ2] = cz.split(N);   pieces = cz.split();
+//           [cZ1, cZ2] = cz.split(N);
+//           pieces = cz.split();
 //
 // Inputs:
 //           N - a coordinate (0-based) of the box around the set
@@ -16,7 +17,7 @@
 //
 // See also: interval, intersect, Zonotope::split
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---

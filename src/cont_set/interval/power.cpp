@@ -7,7 +7,9 @@
 // negative base with a non-integer exponent).
 //
 // Syntax:
-//           Interval R = I.power(e);   Interval R = I.power(E);   Interval R = I.power(E2);
+//           Interval R = I.power(e);
+//           Interval R = I.power(E);
+//           Interval R = I.power(E2);
 //           Interval R = Interval::power(b, E2);
 //
 // Inputs:
@@ -21,7 +23,7 @@
 //
 // See also: rdivide, matrix_power
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
@@ -167,6 +169,7 @@ Interval Interval::power(const Tensor &exponent) const {
     priv_check_nan("power", lo, hi, "base >= 0");
     return with(lo, hi);
 }
+
 
 // Boxes as exponents ------------------------------------------------------------------------------
 

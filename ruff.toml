@@ -6,8 +6,10 @@ extend-exclude = ["build", ".venv"]
 
 [lint]
 select = ["F", "E", "W", "B", "I"]
+# E303: scripts/ci/layout.py governs the empty lines around the section lines (two above, one below),
+# which sit inside functions too; pycodestyle would flag the two empty lines there.
 # E741: l, h and I are the bounds and the identity of the interval and matrix tests, as in the math.
-ignore = ["E741"]
+ignore = ["E303", "E741"]
 
 [lint.isort]
 # Two empty lines after the imports: the layout puts the MAIN marker there (scripts/ci/layout.py).

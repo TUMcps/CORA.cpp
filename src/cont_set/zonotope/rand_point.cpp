@@ -1,7 +1,8 @@
 // rand_point - random points of a zonotope, as CORA's zonotope.randPoint
 //
 // Syntax:
-//           P = Z.rand_point(N, rng);   P = Z.rand_point(N, rng, "extreme");
+//           P = Z.rand_point(N, rng);
+//           P = Z.rand_point(N, rng, "extreme");
 //
 // Inputs:
 //           N - number of points
@@ -19,7 +20,7 @@
 //    [2] B. T. Polyak, E. N. Gryazina. "Billiard walk - a new sampling algorithm for control and
 //        optimization", IFAC Proceedings Volumes, 2014.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

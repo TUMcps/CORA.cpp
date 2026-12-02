@@ -12,7 +12,7 @@
 //
 // See also: ContSet::empty_mask, Interval::empty
 
-// Authors:       Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       19-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
@@ -103,6 +103,7 @@ EmptyMask::EmptyMask(const Shape &batch, std::vector<uint8_t> flags) {
     flags_ = std::move(flags);
 }
 
+
 // Queries -----------------------------------------------------------------------------------------
 
 std::vector<uint8_t> EmptyMask::flags(const Shape &batch) const {
@@ -112,6 +113,7 @@ std::vector<uint8_t> EmptyMask::flags(const Shape &batch) const {
     if (state_ != State::mixed) return std::vector<uint8_t>(batch.numel(), state_ == State::all);
     return aux_broadcast(shape_, flags_, batch);
 }
+
 
 // Combination -------------------------------------------------------------------------------------
 

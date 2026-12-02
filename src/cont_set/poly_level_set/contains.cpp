@@ -1,6 +1,7 @@
 // contains - the contains of PolyLevelSet
 //
 // Syntax:
+//           res = P.contains(x);
 //           res = P.contains(x, tol);
 //
 // Inputs:
@@ -35,11 +36,17 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyLevelSet::contains are wrong.
-void aux_check_inputs(const Tol &tol, const Tensor &x) { check_tol(tol, x.dtype(), "contains"); }
+void aux_check_inputs(const Tol &tol, const Tensor &x, int64_t p) {
+    // points of the p variables, and a valid tolerance
+    if (!(is_vector(x, p)))
+        CORA_FAIL(Error::dimension_mismatch, "contains: the points must be (..., " +
+                                                 std::to_string(p) + "), got the shape " +
+                                                 shape_text(x.shape()));
+    check_tol(tol, x.dtype(), "contains");
+}
 
 } // namespace
 
@@ -49,7 +56,7 @@ void aux_check_inputs(const Tol &tol, const Tensor &x) { check_tol(tol, x.dtype(
 bool PolyLevelSet::contains(const Tensor &x, Tol tol) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(tol, x);
+    if (checks.on()) aux_check_inputs(tol, x, p_);
 
     // the box [-1, 1]^p, then the rows
     const double t = resolve_tol(tol, x.dtype());

@@ -27,6 +27,8 @@ import os
 import re
 import tokenize
 
+import syntax_forms
+
 
 def language(path):
     """'cpp' for .cpp and .h files, 'py' for .py files, else None."""
@@ -262,9 +264,9 @@ def check_entries(body, blocks, issues, base):
         for k in range(first + 1, last + 1):
             text = body[k].strip()
             if label == "Syntax":
-                # a form too long for a line continues on a line indented deeper
+                # a form too long for a line continues on a line indented deeper (a line that ends in `;` is a form)
                 bad = k > first + 1 and not re.search(r"[(=\[]", text) and text.split()[:1] != head.split()[:1] \
-                    and not body[k].startswith(" " * (CONTENT_INDENT + 1))
+                    and not text.endswith(";") and not body[k].startswith(" " * (CONTENT_INDENT + 1))
             else:
                 # an entry too long for a line continues on a line indented deeper
                 bad = k > first + 1 and not entry.match(text) and not body[k].startswith(" " * (CONTENT_INDENT + 1))
@@ -720,8 +722,19 @@ def check_comments(lines, lang, issues, begin, end):
 
 
 def check_function_docs(lines, lang, issues):
-    """A doc comment ahead of a function is at most MAX_DOC_LINES lines."""
+    """A doc comment ahead of a function is at most MAX_DOC_LINES lines, and no empty line separates it
+    from the declaration."""
     if lang == "cpp":
+        # a doc comment (not `///<`) above an empty line above code: the empty line is wrong
+        for i in range(len(lines) - 1):
+            doc = lines[i].lstrip().startswith("///") and not lines[i].lstrip().startswith("///<")
+            # the next line of code (not a comment, not a closing brace) below the empty line
+            if doc and not lines[i + 1].strip():
+                below = next((x for x in lines[i + 1:] if x.strip()), "//")
+                if not below.lstrip().startswith(("//", "}", "#")):
+                    issues.append(f"line {i + 1}: an empty line between a doc comment and its declaration: "
+                                  "remove it, the comment belongs to the declaration below")
+        # a run of doc lines is short
         run = 0
         for i, line in enumerate(lines + [""]):
             if line.strip().startswith("///"):
@@ -794,6 +807,7 @@ def check_other_file(path, lines):
             if run == MAX_CODE_RUN + 1:
                 issues.append(f"line {i - MAX_CODE_RUN + 1}: more than {MAX_CODE_RUN} lines of code "
                               "without a comment; add a line saying what the next step does")
+    check_sections(lines, None, issues)
     return issues
 
 
@@ -1144,6 +1158,56 @@ def check_input_checks(lines, issues):
                               "'if (checks.on()) aux_check_<what>(...);'")
 
 
+def section_gaps(lines, lang):
+    """The section lines with the empty lines they should have: [(line index, empty lines above
+    wanted or None, found above, found below)]; see CONTRIBUTING.md for the rule and its exceptions."""
+    # `lang` is 'cpp', 'py' or None (a file without a comment scan: shell, CMake, .def)
+    code = scan(lines, lang) if lang else [(line, "line" if SECTION.match(line) else None) for line in lines]
+    out = []
+    # only a comment is a section line, not a line of a string
+    for i, line in enumerate(lines):
+        if not SECTION.match(line) or code[i][1] != "line":
+            continue
+        # count the empty lines above and below the section line
+        above = 0
+        while i - above - 1 >= 0 and not lines[i - above - 1].strip():
+            above += 1
+        below = 0
+        while i + below + 1 < len(lines) and not lines[i + below + 1].strip():
+            below += 1
+        # the line above decides which exception applies
+        previous = i - above - 1
+        if previous < 0:
+            want = 0
+        else:
+            # a marker or a banner keeps its spacing; a block start has none; a section line one
+            before, text = lines[previous], code[previous][0].rstrip()
+            if before in MARKERS or BANNER.match(before) or FIELD_COMMENT.match(before):
+                want = None
+            elif text.endswith(("{", ":")) and not before.lstrip().startswith(("//", "#")):
+                want = 0
+            elif SECTION.match(before):
+                want = 1  # a section line right below another: the empty line below that one
+            else:
+                want = 2
+        # and the section line is recorded with what it has and what it should have
+        out.append((i, want, above, below))
+    return out
+
+
+def check_sections(lines, lang, issues):
+    """A section line has two empty lines above and one below (see section_gaps)."""
+    for i, want, above, below in section_gaps(lines, lang):
+        # above: two empty lines, or what the exception says; below: exactly one
+        if want is not None and above != want:
+            words = {0: "no empty line above it (it opens a block)",
+                     1: "one empty line above it (it follows a section line)"}
+            what = words.get(want, "two empty lines above it")
+            issues.append(f"line {i + 1}: a section line has {what}, not {above}")
+        if below != 1 and i + below + 1 < len(lines):
+            issues.append(f"line {i + 1}: a section line has exactly one empty line below it, not {below}")
+
+
 def check_file(path, lines):
     """All layout checks of one C++ or Python file (path relative to the repository)."""
     lang = language(path)
@@ -1161,9 +1225,21 @@ def check_file(path, lines):
     if len(at["BEGIN"]) == 1 and len(at["END"]) == 1:
         check_comments(lines, lang, issues, at["BEGIN"][0], at["END"][0])
     check_function_docs(lines, lang, issues)
+    check_sections(lines, lang, issues)
     if lang == "py":
         check_imports(path, lines, issues)
+    if lang == "cpp" and path.endswith(".h"):
+        issues.extend(check_header_sections(path, lines))
+    issues += syntax_forms.check_file(path, lines)
     return issues
+
+
+def check_header_sections(path, lines, defs=None):
+    """The sections of the header of a set or dynamics class (scripts/ci/header_sections.py): data first, the
+    fixed order of the sections, each declaration under the section of its source file, sorted by file name.
+    `defs` is {function name: [(file stem, parameter types)]}, read from src/ when None."""
+    import header_sections  # imports this module
+    return header_sections.check_header(path, lines, defs) if header_sections.is_target(path) else []
 
 
 # -----------------------------------------  AUXILIARY  ------------------------------------------ #
@@ -1249,6 +1325,8 @@ BANNER = re.compile(r"^// =+  (\S.*?)  =+ //$")  # the banner of a function in b
 FIELD_COMMENT = re.compile(r"^// (Authors|Written|Last update|Reviewed):")
 
 SECTION = re.compile(r"^\s*(//|#) [A-Z][A-Za-z ]+ -{10,}$")
+
+MARKERS = {marker(n, lang) for n in ("BEGIN", "AUXILIARY", "MAIN", "END") for lang in ("cpp", "py")}
 
 INCLUDE_LIKE = re.compile(r"^\s*(#|using\b|extern\b|namespace\s+\w+\s*=)")
 

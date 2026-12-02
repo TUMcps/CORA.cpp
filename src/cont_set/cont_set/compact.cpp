@@ -4,7 +4,9 @@
 // without compact_.
 //
 // Syntax:
-//           R = S.compact();   R = S.compact("all", tol);
+//           R = S.compact();
+//           R = S.compact("all");
+//           R = S.compact("all", tol);
 //
 // Inputs:
 //           S - a set
@@ -16,7 +18,7 @@
 //
 // See also: Zonotope::compact, reduce
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

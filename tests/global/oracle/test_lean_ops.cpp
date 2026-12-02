@@ -4,7 +4,7 @@
 // (and the values that are known by hand), so that a change of an op's wire form shows up here.
 // Skips without CORACPP_ORACLE.
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   04-November-2026
 // Reviewed:      ---

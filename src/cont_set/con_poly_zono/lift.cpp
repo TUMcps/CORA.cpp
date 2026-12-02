@@ -5,7 +5,8 @@
 // the constraint stay.
 //
 // Syntax:
-//           S = cPZ.lift(N, dims);   S = cPZ.project(dims);
+//           S = cPZ.lift(N, dims);
+//           S = cPZ.project(dims);
 //
 // Inputs:
 //           N - the dimension (n)

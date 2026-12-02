@@ -79,7 +79,10 @@ Tensor NeuralNetwork::sensitivity(const Tensor &x) const {
         h = d.value;
         slopes.push_back(d.derivative.matrix_transpose());
     }
+
+
     // The reverse pass ----------------------------------------------------------------------------
+
     // from the output back, J diag(a_k'(z_k)) W_k (CORALean's IntervalChain.sensitivity)
     Tensor J = x.eye_like(output_dim());
     for (std::size_t k = layers_.size(); k-- > 0;) J = J.multiply(slopes[k]).matmul(layers_[k].W);

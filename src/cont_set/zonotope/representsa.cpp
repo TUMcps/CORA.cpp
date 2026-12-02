@@ -6,7 +6,8 @@
 // Not a batch.
 //
 // Syntax:
-//           bool res = Z.representsa(type);   bool res = Z.representsa(type, tol);
+//           bool res = Z.representsa(type);
+//           bool res = Z.representsa(type, tol);
 //
 // Inputs:
 //           type - CORA's name of a set type ("origin", "point", "interval", "zonotope", ...)
@@ -17,7 +18,7 @@
 //
 // See also: is_full_dim, rank, compact
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

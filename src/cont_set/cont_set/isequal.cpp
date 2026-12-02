@@ -3,7 +3,8 @@
 // A class relaxes its own parts: the bounds of a box, the center and generators of a zonotope.
 //
 // Syntax:
-//           res = isequal(S1, S2);   res = isequal(S1, S2, tol);
+//           res = isequal(S1, S2);
+//           res = isequal(S1, S2, tol);
 //
 // Inputs:
 //           S1, S2 - sets of one dimension
@@ -14,7 +15,7 @@
 //
 // See also: registry, eq, ne
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

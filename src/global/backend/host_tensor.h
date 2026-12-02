@@ -12,7 +12,7 @@
 //
 // See also: host_tensor.cpp, eigen.cpp, lean.cpp, cora/global/backend/host.h
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -29,7 +29,6 @@
 #include <memory>
 
 namespace cora::host {
-
 // Shapes ------------------------------------------------------------------------------------------
 
 /// Row-major strides of a shape.
@@ -40,6 +39,7 @@ int axis_of(int axis, int64_t rank, const char *op);
 
 /// The shape that a and b broadcast to, as numpy; an error that names both if none.
 Shape broadcast_shapes(const Shape &a, const Shape &b);
+
 
 // Tensor ------------------------------------------------------------------------------------------
 
@@ -160,6 +160,7 @@ Tensor::Ptr abs_sum(const HostTensor<T> &a);
 template <class T>
 Tensor::Ptr abs_sum_rows(const HostTensor<T> &a);
 } // namespace eigen
+
 
 // Batches -----------------------------------------------------------------------------------------
 

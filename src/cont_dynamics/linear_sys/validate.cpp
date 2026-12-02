@@ -14,7 +14,7 @@
 //
 // See also: reach
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -30,11 +30,12 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::validate are wrong.
-void aux_check_inputs(const LinearSys &self, const ReachProblem &problem) {
+void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem) {
+    // the fields the system uses
+    reject_unused("reach", problem, Uses::nothing);
     // the initial set of the system's dimension and a positive, finite horizon
     if (!(problem.initial_set.has_value()))
         CORA_FAIL(Error::wrong_value, std::string("reach: the problem needs an initial_set"));
@@ -50,7 +51,7 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem &problem) {
 /// Raises if the inputs of LinearSys::validate are wrong.
 void aux_check_late(const std::optional<Tensor> &B, const Zonotope &U,
                     const std::shared_ptr<const SparseMatrix> &A_sparse, const Tensor &A,
-                    const ReachProblem &problem) {
+                    const ReachProblem<> &problem) {
     if (!(B.has_value()))
         CORA_FAIL(Error::wrong_value,
                   std::string("reach: an input_set needs B; use LinearSys(A, B)"));
@@ -68,7 +69,7 @@ void aux_check_late(const std::optional<Tensor> &B, const Zonotope &U,
 
 // ===========================================  MAIN  =========================================== //
 
-void LinearSys::validate(const ReachProblem &problem) const {
+void LinearSys::validate(const ReachProblem<> &problem) const {
     // check inputs
     Validation checks;
     if (checks.on()) aux_check_inputs(*this, problem);

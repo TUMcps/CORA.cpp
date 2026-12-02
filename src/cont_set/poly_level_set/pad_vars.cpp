@@ -31,10 +31,29 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Checks ------------------------------------------------------------------------------------------
+
+/// Raises if the inputs of PolyLevelSet::pad_vars are wrong.
+void aux_check_inputs(int64_t r) {
+    if (!(r >= 0))
+        CORA_FAIL(Error::wrong_value,
+                  "pad_vars: the number of new factors must be nonnegative, got " +
+                      std::to_string(r));
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 PolyLevelSet PolyLevelSet::pad_vars(int64_t r) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(r);
+
     // the new factors read by no monomial
     Exponents R = R_;
     for (std::vector<int> &col : R) col.resize(std::size_t(p_ + r), 0);

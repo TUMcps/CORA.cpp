@@ -5,9 +5,13 @@
 //
 // Syntax:
 //           ZonoBundle R = bundle.unite(S);
+//           ZonoBundle R = bundle.unite(Z);
+//           ZonoBundle R = bundle.unite(I);
 //
 // Inputs:
 //           S - a bundle, a zonotope or a box
+//           Z - a zonotope
+//           I - a box (an interval)
 //
 // Outputs:
 //           R - a bundle that contains both sets

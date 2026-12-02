@@ -1,0 +1,178 @@
+// options - the options of set-based reinforcement learning: typed per agent, actor and critic
+//
+// An agent (DDPG, TD3) is built from a network for its actor, one or two for its critics, and
+// options: the algorithm's (gamma, tau, batch size, replay buffer, exploration noise), the actor's
+// and the critic's (optimizer, training method and its weights), and for TD3 the target smoothing.
+// CORA keeps these in one nested struct options.rl; here every training method has a struct of its
+// own (PointActor, SetActor, AttackActor, PointCritic, SetCritic), the variant holds one. Set-based
+// training (Wendl et al.) propagates the noise ball of an observation as a zonotope through the
+// actor and the critic; the weights eta and omega are the paper's. validate() raises CORA's
+// errors of validateRLoptions.
+//
+// Syntax:
+//           DdpgOptions o;   o.actor.method = SetActor{0.1, 0.5};   o.critic.method = SetCritic{};
+//
+// See also: cora/nn/rl/agent.h, cora/nn/train/options.h, docs/nn_rl.md
+//
+// References:
+//    [1] M. Wendl, L. Koller, T. Ladner, M. Althoff. "Training verifiably robust agents using
+//        set-based reinforcement learning", Transactions on Machine Learning Research, 2026.
+//    [2] T. Lillicrap et al. "Continuous control with deep reinforcement learning", ICLR 2016.
+//    [3] S. Fujimoto, H. van Hoof, D. Meger. "Addressing function approximation error in
+//        actor-critic methods", ICML 2018.
+//    [4] A. Pattanaik, Z. Tang, S. Liu, G. Bommannan, G. Chowdhary. "Robust deep reinforcement
+//        learning with adversarial attacks", AAMAS 2018.
+
+// Authors:       Claude Sonnet 5.5
+// Written:       30-November-2026
+// Last update:   01-December-2026
+// Reviewed:      ---
+
+// CORA.cpp only: CORA checks its options in validateRLoptions, here the typed options validate
+
+#pragma once
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/global/tensor/tensor.h"
+#include "cora/nn/train/options.h"
+
+#include <cstdint>
+#include <limits>
+#include <string>
+#include <variant>
+
+namespace cora {
+// The set propagation -----------------------------------------------------------------------------
+
+/// How a network is propagated as a set (CORA's options.nn): lines, errors, backward pass (autograd
+/// or CORA's, custom_backward). exact_backprop false holds the lines in either pass; set it with
+/// the RL losses' log size, whose exact gradient saturates tanh (docs/nn_rl.md).
+struct SetPropagation {
+    std::string poly_method = "bounds";
+    double num_approx_err = std::numeric_limits<double>::infinity();
+    std::string approx_error_order = "sequential";
+    bool custom_backward = false;
+    bool exact_backprop = true;
+};
+
+/// The radius of the perturbation of an observation: a box of the half-width `radius` (a scalar),
+/// or the generators (n, q) of a zonotope (CORA's options.rl.noise, a scalar or a matrix).
+struct Noise {
+    double radius = 0.1;
+    Tensor generators = Tensor();
+    /// The scalar CORA divides the volume losses by: the radius, or the mean over the rows of the
+    /// sum of the absolute generators.
+    double scale() const;
+};
+
+// The actor's method ------------------------------------------------------------------------------
+
+/// The actor maximizes the critic at the points (DDPG).
+struct PointActor {};
+
+/// Set-based training of the actor: its output set over the noise ball enters the critic's input,
+/// and the loss adds the size of the output set, weighted by eta; omega weighs the size of the
+/// actor's own output against that of the critic's value set (the paper's eta and omega).
+struct SetActor {
+    double eta = 0.1, omega = 0.5;
+    SetPropagation propagation;
+};
+
+/// The baselines of Pattanaik et al.: the actor trains at points but acts on an attacked
+/// observation (rand, extreme, naive: the worst of Beta samples by the critic, grad).
+struct AttackActor {
+    enum class Kind { rand, extreme, naive, grad };
+    Kind kind = Kind::naive;
+    int64_t samples = 200;
+    double alpha = 4, beta = 4;
+};
+
+using ActorMethod = std::variant<PointActor, SetActor, AttackActor>;
+
+struct ActorOptions {
+    OptimizerOptions optim =
+        OptimizerOptions::adam(1e-4, 0.9, 0.999, 1e-8, 0.0); // NOLINT(tolerance): Adam's epsilon
+    ActorMethod method = PointActor{};
+};
+
+// The critic's method -----------------------------------------------------------------------------
+
+/// The critic regresses the temporal-difference target at points.
+struct PointCritic {};
+
+/// Set-based training of the critic: its input set (the noise ball of the state, the action's set)
+/// maps to a value set, whose size adds to the loss with the weight eta; needs a set-based actor.
+struct SetCritic {
+    double eta = 0.01;
+    SetPropagation propagation;
+};
+
+using CriticMethod = std::variant<PointCritic, SetCritic>;
+
+struct CriticOptions {
+    OptimizerOptions optim =
+        OptimizerOptions::adam(1e-3, 0.9, 0.999, 1e-8, 1e-2); // NOLINT(tolerance): Adam's epsilon
+    CriticMethod method = PointCritic{};
+};
+
+
+// The agent ---------------------------------------------------------------------------------------
+
+/// The exploration noise: Gaussian, or Ornstein-Uhlenbeck (CORA's theta 0.15, step 0.01); its
+/// factor decays by `decay` per episode: exponentially in (0, 1], linearly (|decay|) below 0.
+struct Exploration {
+    enum class Type { gaussian, ou };
+    Type type = Type::ou;
+    double scale = 0.2;
+    double decay = 1.0;
+};
+
+/// What DDPG and TD3 share (CORA's options.rl).
+struct AgentOptions {
+    double gamma = 0.99, tau = 0.005;
+    int64_t batch_size = 64, buffer_size = 1000000;
+    Noise noise;
+    Exploration exploration;
+    ActorOptions actor;
+    CriticOptions critic;
+    uint64_t seed = 1;       ///< exploration, replay sampling, attacks: seeded CPU generators
+    std::string device = ""; ///< "cpu", "cuda", "cuda:1"; empty: where the actor's network is
+    int threads = 1; ///< intra-op threads of an update on the CPU (small tensors); 0: torch's own
+    int ramp_episodes =
+        0; ///< the weights of the sizes of the sets grow linearly from 0 over this many episodes
+
+    void validate() const;
+};
+
+/// DDPG (Lillicrap et al.); CORA's agentDDPG.
+struct DdpgOptions : AgentOptions {};
+
+/// Where TD3's target smoothing noise acts: on the next observation, as CORA's agentTD3 does
+/// (options.rl.expNoiseTarget), or on the target action, as Fujimoto et al. (clipped to
+/// +-target_clip).
+enum class TargetNoise { observation, action };
+
+/// TD3 (Fujimoto et al.): two critics, the smaller target; CORA's agentTD3. CORA updates the actor
+/// at every step (policy_delay 1).
+struct Td3Options : AgentOptions {
+    double target_noise = 0.2;
+    TargetNoise target_noise_on = TargetNoise::observation;
+    double target_clip = 0.5;
+    int64_t policy_delay = 1;
+
+    void validate() const;
+};
+
+/// The loop of an agent's training on an environment (CORA's train(obj, env, episodes, verbose)).
+struct RlTrainOptions {
+    int64_t episodes = 2000;
+    int64_t print_freq = 50;
+    int64_t vis_rate = 0; ///< store the trajectory of every vis_rate-th episode (0: none)
+    double early_stop = std::numeric_limits<double>::infinity();
+    void validate() const;
+};
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -5,10 +5,14 @@
 // those of this set; exact_plus shares equal identifiers.
 //
 // Syntax:
-//           S = pZ.plus(Z);   S = pZ.plus(pZ2);
+//           S = pZ.plus(Z);
+//           S = pZ.plus(pZ2);
+//           S = pZ.plus(v);
+//           S = pZ.plus(S);
 //
 // Inputs:
 //           Z, I, v, pZ2 - a zonotope, a box, a point (n) or a polynomial zonotope
+//           S - a PolyZonotope
 //
 // Outputs:
 //           S - the sum

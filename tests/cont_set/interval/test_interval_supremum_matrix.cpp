@@ -1,6 +1,6 @@
 // test_interval_supremum_matrix - Interval supremum: the upper bound matrix
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

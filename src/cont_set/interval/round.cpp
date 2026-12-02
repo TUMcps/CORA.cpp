@@ -4,7 +4,9 @@
 // images, which is not a superset of I.
 //
 // Syntax:
-//           Interval R = I.round();   Interval R = I.round(digits);
+//           Interval R = I.round();
+//           Interval R = I.round(digits);
+//           Interval R = I.round(digits, type);
 //
 // Inputs:
 //           digits - the number of decimals, 0 (default) or more
@@ -15,7 +17,7 @@
 //
 // See also: sign, Tensor::round
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

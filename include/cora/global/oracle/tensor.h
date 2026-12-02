@@ -12,7 +12,7 @@
 //
 // See also: lean/oracle.h, lean/interval.h, lean/zonotope.h
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

@@ -4,7 +4,9 @@
 // blocks; "alamo": 2^n sqrt(det(G G')), a lower bound; "reduce" is an order reduction by 'pca'.
 //
 // Syntax:
-//           v = Z.volume();   v = Z.volume(method);   v = Z.volume("reduce", order);
+//           v = Z.volume();
+//           v = Z.volume(method);
+//           v = Z.volume("reduce", order);
 //
 // Inputs:
 //           method - "exact" (default) or "alamo"; "reduce" is not supported
@@ -21,7 +23,7 @@
 //    [2] J. M. Bravo, T. Alamo, E. F. Camacho. "Bounded error identification of systems with
 //        time-varying parameters", IEEE TAC 51(7), 2006, pp. 1144-1150.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

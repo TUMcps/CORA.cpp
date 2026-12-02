@@ -71,11 +71,11 @@ GOModel priv_go_linearized(const NonlinearSysDT &sys, const Tensor &x0,
         // the Jacobians at the run, then the next point of it
         const Jacobians Jf = sys.state_equation().jacobian(x, uk);
         const Jacobians Jg = sys.output_equation().jacobian(x, uk);
-        As.push_back(Jf.A);
-        Cs.push_back(Jg.A);
+        As.push_back(Jf.x);
+        Cs.push_back(Jg.x);
         if (u) {
-            const std::optional<Tensor> JfB = m > 0 ? std::optional<Tensor>(Jf.B) : std::nullopt;
-            const std::optional<Tensor> JgB = m > 0 ? std::optional<Tensor>(Jg.B) : std::nullopt;
+            const std::optional<Tensor> JfB = m > 0 ? std::optional<Tensor>(Jf.u) : std::nullopt;
+            const std::optional<Tensor> JgB = m > 0 ? std::optional<Tensor>(Jg.u) : std::nullopt;
             Bs.push_back(aux_augmented(JfB, n, r, s, true, x));
             Ds.push_back(aux_augmented(JgB, p, r, s, false, x));
         }

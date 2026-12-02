@@ -94,6 +94,7 @@ KrylovWindows::KrylovWindows(HostMatVec A, std::vector<double> v, double time_st
     }
 }
 
+
 // The restart ------------------------------------------------------------------------------------
 
 KrylovWindow KrylovWindows::next() {

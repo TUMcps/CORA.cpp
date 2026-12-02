@@ -4,7 +4,8 @@
 // (G-G2)/2, then come (c-c2)/2 and the extra generators of the other one.
 //
 // Syntax:
-//           Zres = Z.enclose(Z2);   Zres = Z.enclose(M, Zplus);
+//           Zres = Z.enclose(Z2);
+//           Zres = Z.enclose(M, Zplus);
 //
 // Inputs:
 //           Z2 - zonotope of the same dimension; the second form takes M * Z + Zplus for Z2
@@ -14,7 +15,7 @@
 //
 // See also: linear_combination, convex_hull
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

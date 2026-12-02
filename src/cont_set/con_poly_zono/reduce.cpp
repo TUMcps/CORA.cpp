@@ -6,6 +6,7 @@
 // generators of the summed |g| (CORALean's reduceGirard); the constraint stays.
 //
 // Syntax:
+//           S = cPZ.reduce();
 //           S = cPZ.reduce(order);
 //
 // Inputs:

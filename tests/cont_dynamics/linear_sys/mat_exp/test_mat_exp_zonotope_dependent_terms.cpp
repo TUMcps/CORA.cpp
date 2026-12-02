@@ -1,6 +1,6 @@
 // test_mat_exp_zonotope_dependent_terms - the square and second-order terms of a matrix set
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

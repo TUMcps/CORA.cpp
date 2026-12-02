@@ -8,10 +8,15 @@
 // half-difference of their centers, which is zero.
 //
 // Syntax:
-//           S = pZ.convex_hull();   S = pZ.convex_hull(S2);
+//           S = pZ.convex_hull();
+//           S = pZ.convex_hull(S2);
+//           S = pZ.convex_hull(Z);
+//           S = pZ.convex_hull(I);
 //
 // Inputs:
 //           S2 - polynomial zonotope, zonotope or box of the dimension of pZ
+//           Z - a zonotope
+//           I - a box (an interval)
 //
 // Outputs:
 //           S - a polynomial zonotope that contains both sets

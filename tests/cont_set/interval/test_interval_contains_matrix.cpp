@@ -1,6 +1,6 @@
 // test_interval_contains_matrix - Interval contains: whether a matrix is in the set
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

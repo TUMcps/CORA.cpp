@@ -42,6 +42,7 @@ namespace {
 /// A column-major matrix E (rows x cols) given by its columns.
 using Columns = std::vector<Row>;
 
+
 // Nonnegative least squares -----------------------------------------------------------------------
 
 /// The least-squares coefficients of f on the columns of E selected by `passive`, by modified

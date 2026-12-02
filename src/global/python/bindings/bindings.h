@@ -186,22 +186,6 @@ inline Tensor generators_from_python(const py::object &G, const Tensor &c, const
     return G.is_none() ? c.zeros_like({0, c.shape().back()}) : tensor_of(G, what);
 }
 
-/// The time points of a simulation as one array, the time first: (steps + 1, ..., n, N).
-inline py::object stack_time(const std::vector<Tensor> &points) {
-    if (points.empty()) CORA_FAIL(Error::report_to_dev, "cora: a simulation without time points");
-#ifdef CORACPP_PYTHON_TORCH
-    if (is_torch(points[0])) {
-        std::vector<torch::Tensor> all;
-        all.reserve(points.size());
-        for (const Tensor &x : points) all.push_back(to_torch(x));
-        return py::cast(torch::stack(torch::broadcast_tensors(all), 0));
-    }
-#endif
-    py::list all;
-    for (const Tensor &x : points) all.append(matrix(x));
-    return py::module_::import("numpy").attr("stack")(all);
-}
-
 /// The algorithm name kwargs give (popped from it), else `fallback`.
 inline std::string pop_alg(py::dict &kwargs, const std::string &fallback) {
     if (!kwargs.contains("alg")) return fallback;
@@ -310,30 +294,14 @@ inline py::object optional_values(const std::optional<Tensor> &t) {
     return t ? values(*t) : py::object(py::none());
 }
 
-/// The uncertain sets of a discrete-time linear system, from keywords.
-inline DiscreteProblem discrete_problem(const std::optional<Zonotope> &initial_set,
-                                        const std::optional<Zonotope> &input_set,
-                                        const std::optional<Zonotope> &disturbance_set,
-                                        const std::optional<Zonotope> &noise_set,
-                                        const py::object &input, double t_final) {
-    return DiscreteProblem{
-        initial_set, input_set, disturbance_set, noise_set, optional_array(input, "input"),
-        t_final};
-}
-
-/// The time points of a simulation (steps, N, n) from torch or numpy as one Tensor (N, n) each.
-inline std::vector<Tensor> trajectories(const py::object &o) {
-    std::vector<Tensor> x;
-#ifdef CORACPP_PYTHON_TORCH
-    py::detail::make_caster<torch::Tensor> torch_caster;
-    if (torch_caster.load(o, /*convert=*/false)) {
-        for (const torch::Tensor &t : py::cast<torch::Tensor>(o).unbind(0))
-            x.push_back(from_torch(t));
-        return x;
-    }
-#endif
-    for (const py::handle &step : o) x.push_back(host_tensor(step, false));
-    return x;
+/// The problem of reach, from keywords.
+inline ReachProblem<> reach_problem(const std::optional<Zonotope> &initial_set,
+                                    const std::optional<Zonotope> &input_set,
+                                    const std::optional<Zonotope> &disturbance_set,
+                                    const std::optional<Zonotope> &noise_set,
+                                    const py::object &input, double t_final) {
+    return ReachProblem<>{initial_set,     input_set, t_final,
+                          disturbance_set, noise_set, optional_array(input, "input")};
 }
 
 // The binders: each one registers one class or module of the package.
@@ -370,6 +338,9 @@ void bind_lin_param_sys(py::module_ &m);
 void bind_neural_network(py::module_ &m);
 // ... and the next ones, in the order of the module.
 void bind_train(py::module_ &m);
+#ifdef CORACPP_PYTHON_TORCH // NOLINT(backend): reinforcement learning needs torch tensors
+void bind_rl(py::module_ &m);
+#endif
 void bind_verify(py::module_ &m);
 void bind_plot(py::module_ &m);
 void bind_specification(py::module_ &m);

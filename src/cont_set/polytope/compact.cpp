@@ -10,7 +10,9 @@
 // batch.
 //
 // Syntax:
-//           Pres = P.compact();   Pres = P.compact("all", tol);   Pres = P.compact("V");
+//           Pres = P.compact();
+//           Pres = P.compact("all", tol);
+//           Pres = P.compact("V");
 //
 // Inputs:
 //           method - "all" (default), "A", "Ae", "aligned", "zeros", "AtoAe" or "V"
@@ -131,6 +133,7 @@ Polytope Polytope::compact(const std::optional<std::string> &method_arg, Tol tol
     if (is_v_rep()) out.V_ = V_;
     return out;
 }
+
 
 // The interface of the set ------------------------------------------------------------------------
 

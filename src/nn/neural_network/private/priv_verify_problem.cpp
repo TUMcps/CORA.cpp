@@ -74,6 +74,7 @@ std::atomic<int64_t> &aux_oom_armed() {
     return armed;
 }
 
+
 // The network and the boxes -----------------------------------------------------------------------
 
 /// The network with its weights in the dtype, on the device (empty: where they are).
@@ -102,6 +103,7 @@ void aux_boxes(const std::vector<double> &lo, const std::vector<double> &hi,
         out_hi.push_back(std::max(hi[i], double(float(hi[i]))));
     }
 }
+
 
 // The default check -------------------------------------------------------------------------------
 
@@ -192,6 +194,7 @@ void NnProblem::aux_set_property(const NnProperty &property) {
     const int64_t P = A.shape()[0], m = A.shape()[2];
     per_case_ = box[0] > 1 && max_polys_ * m < P;
 }
+
 
 // The cases in chunks -----------------------------------------------------------------------------
 
@@ -439,6 +442,7 @@ int64_t NnProblem::attack_batch() const {
     return std::max<int64_t>(1, batch_memory_budget / (4 * elements * itemsize));
 }
 
+
 // Candidates --------------------------------------------------------------------------------------
 
 bool priv_confirm_rows(NnProblem &problem, const Tensor &x, const Tensor &loss,
@@ -493,6 +497,7 @@ bool priv_check_points(NnProblem &problem, const Tensor &x, const Tensor &cases,
     }
     return false;
 }
+
 
 // Out of memory -----------------------------------------------------------------------------------
 

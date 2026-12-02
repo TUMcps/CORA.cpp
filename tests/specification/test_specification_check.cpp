@@ -3,7 +3,7 @@
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   19-November-2026
-// Reviewed:      ---
+// Reviewed:      01-December-2026 (Tobias Ladner)
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
 // CORA: specification/@specification/check.m
@@ -44,8 +44,8 @@ void any_contset(const std::string &b) {
 void on_a_reachable_set(const std::string &b) {
     const LinearSys sys(Tensor({{-1.0}}));
     const Zonotope X0(Tensor({1.5}), Tensor({{0.5}}));
-    const ReachSet R = sys.reach({.initial_set = X0, .t_final = 1.0},
-                                 alg::Standard{.time_step = 0.1, .taylor_terms = 8});
+    const ReachSet<> R = sys.reach({.initial_set = X0, .t_final = 1.0},
+                                   alg::Standard{.time_step = 0.1, .taylor_terms = 8});
 
     check(Specification::safe_set(halfspace({1.0}, 2.1)).check(R.time_interval),
           b + ": stays below 2.1");

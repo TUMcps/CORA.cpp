@@ -23,6 +23,7 @@
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
 #include "cora/global/plot/plot.h"
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/polytope/polytope.h"
 #include "cora/global/error.h"
 #include "cora/global/plot/geometry.h"
@@ -34,7 +35,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The color scheme ----------------------------------------------------------------------------
 
 enum class Scheme { standard, cont_dynamics };
@@ -72,6 +72,7 @@ Color aux_reach_color(Figure &fig, const PlotOptions &options) {
         return cora_color("CORA:reachSet", options.num_colors, options.cidx);
     return fig.next_color();
 }
+
 
 // Arguments ---------------------------------------------------------------------------------------
 
@@ -178,10 +179,12 @@ std::vector<PlotRow> aux_rows(const Polytope &P, const PlotDims &dims) {
     return rows;
 }
 
+
 // Reachable sets ----------------------------------------------------------------------------------
 
 // Which sets of R are drawn: "ti" or "tp", every step-th; without time-interval sets, points.
-const std::vector<Zonotope> &aux_sets(const ReachSet &R, const PlotOptions &options) {
+template <class S>
+const std::vector<S> &aux_sets(const ReachSet<S> &R, const PlotOptions &options) {
     if (options.set != "ti" && options.set != "tp")
         CORA_FAIL(Error::wrong_value, "plot: set must be \"ti\" (the time-interval sets) or "
                                       "\"tp\" (the time-point sets), but is \"" +
@@ -198,10 +201,12 @@ const std::vector<Zonotope> &aux_sets(const ReachSet &R, const PlotOptions &opti
 }
 
 // The range of dimension dim of each set, as (lower, upper) per set and batch member.
-std::vector<Point> aux_ranges(const std::vector<Zonotope> &sets, int64_t dim) {
+template <class S>
+std::vector<Point> aux_ranges(const std::vector<S> &sets, int64_t dim) {
     std::vector<Point> ranges;
-    for (const Zonotope &Z : sets) {
-        const Interval box = Z.project({dim})->interval();
+    for (const S &Z : sets) {
+        const ContSet &set = Z;
+        const Interval box = set.project({dim})->interval();
         const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
         for (std::size_t b = 0; b < lo.size(); ++b) ranges.push_back({lo[b], hi[b]});
     }
@@ -209,7 +214,8 @@ std::vector<Point> aux_ranges(const std::vector<Zonotope> &sets, int64_t dim) {
 }
 
 // The seconds of a ReachSet are known only if the algorithm recorded its step.
-double aux_time_step(const ReachSet &R) {
+template <class S>
+double aux_time_step(const ReachSet<S> &R) {
     if (!(R.time_step > 0))
         CORA_FAIL(Error::wrong_value, "plot_over_time: the reachable set has no time_step; the "
                                       "algorithms of reach set it, or set R.time_step");
@@ -233,6 +239,7 @@ void use_cora_colors(const std::string &scheme) {
                                           "'; use \"CORA:default\" or \"CORA:contDynamics\"");
 }
 
+
 // Sets and Reachable Sets -------------------------------------------------------------------------
 
 void plot(Figure &fig, const ContSet &S, const PlotDims &dims, const PlotOptions &options) {
@@ -251,9 +258,10 @@ void plot(Figure &fig, const ContSet &S, const PlotDims &dims, const PlotOptions
         .face_alpha = colors.alpha;
 }
 
-void plot(Figure &fig, const ReachSet &R, const PlotDims &dims, const PlotOptions &options) {
+template <class S>
+void plot(Figure &fig, const ReachSet<S> &R, const PlotDims &dims, const PlotOptions &options) {
     aux_check_dims(fig, dims, 3, 2);
-    const std::vector<Zonotope> &sets = aux_sets(R, options);
+    const std::vector<S> &sets = aux_sets(R, options);
     // A reachable set is one region: its fill and its outline have the same color.
     const Color color = aux_reach_color(fig, options);
     const Color edge = options.edge_color.value_or(color);
@@ -295,9 +303,10 @@ void plot(Figure &fig, const ReachSet &R, const PlotDims &dims, const PlotOption
     }
 }
 
-void plot_over_time(Figure &fig, const ReachSet &R, int64_t dim, const PlotOptions &options) {
+template <class S>
+void plot_over_time(Figure &fig, const ReachSet<S> &R, int64_t dim, const PlotOptions &options) {
     aux_time_axes(fig, dim);
-    const std::vector<Zonotope> &sets = aux_sets(R, options);
+    const std::vector<S> &sets = aux_sets(R, options);
     const double dt = aux_time_step(R);
     const Color color = aux_reach_color(fig, options);
     const Color edge = options.edge_color.value_or(color);
@@ -354,6 +363,7 @@ void plot_rand_point(Figure &fig, const ContSet &S, const PlotDims &dims, int64_
                      const PlotOptions &options) {
     plot(fig, S.rand_point(N, rng), dims, options);
 }
+
 
 // Specifications and Data -------------------------------------------------------------------------
 
@@ -415,6 +425,15 @@ void plot(Figure &fig, const Tensor &points, const PlotDims &dims, const PlotOpt
     fig.add_points(aux_points(points, dims), options.color.value_or(cora_color("CORA:simulations")),
                    options.line_width.value_or(2.0), options.label);
 }
+
+// The reachable sets of every representation that a system returns.
+template void plot(Figure &, const ReachSet<Zonotope> &, const PlotDims &, const PlotOptions &);
+template void plot(Figure &, const ReachSet<PolyZonotope> &, const PlotDims &, const PlotOptions &);
+template void plot(Figure &, const ReachSet<Set> &, const PlotDims &, const PlotOptions &);
+template void plot_over_time(Figure &, const ReachSet<Zonotope> &, int64_t, const PlotOptions &);
+template void plot_over_time(Figure &, const ReachSet<PolyZonotope> &, int64_t,
+                             const PlotOptions &);
+template void plot_over_time(Figure &, const ReachSet<Set> &, int64_t, const PlotOptions &);
 
 } // namespace cora
 

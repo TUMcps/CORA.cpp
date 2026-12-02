@@ -14,7 +14,7 @@
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
-// Reviewed:      ---
+// Reviewed:      01-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: the checks of zonoBundle.m (aux_checkInputArgs) and of the operations on bundles
 

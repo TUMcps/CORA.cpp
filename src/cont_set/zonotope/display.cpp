@@ -1,7 +1,8 @@
 // display - the text that describes a zonotope, as CORA's zonotope.display
 //
 // Syntax:
-//           std::string text = Z.display();   std::cout << Z;
+//           std::string text = Z.display();
+//           std::cout << Z;
 //
 // Inputs:
 //           Z - zonotope
@@ -11,7 +12,7 @@
 //
 // See also: interval display, src/global/format.h
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

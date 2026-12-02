@@ -28,7 +28,7 @@
 //        "Privacy-preserving set-based estimation using partially homomorphic encryption",
 //        European Journal of Control, 2023.
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
@@ -48,7 +48,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The set of the strips ---------------------------------------------------------------------------
 
 /// The set of the zonotope Z that the gain made (center, generators), with the constraints of cz
@@ -66,6 +65,7 @@ ConZonotope aux_with_strips(const ConZonotope &cz, const Zonotope &Z, const Tens
     // the rows of cz leave the k new factors free
     return {Z.center(), Z.generators(), cz.factor_polytope().pad_left(k).stack_rows(rows)};
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -97,6 +97,7 @@ void aux_check_method(const ConZonotope &cz, const Tensor &C, const std::string 
                       (std::string("'bravo' chooses among candidates per set; it supports a "
                                    "single set, not a batch")));
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

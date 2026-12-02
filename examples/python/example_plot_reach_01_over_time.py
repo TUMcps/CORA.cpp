@@ -12,7 +12,7 @@ Outputs:
 See also: example_plot_reach_01_over_time of the C++ examples, example_plot_tikz_01_group
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Opus 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---
@@ -47,15 +47,16 @@ import matplotlib.pyplot as plt
 
 # Parameters --------------------------------------------------------------------------------
 
-
 t_final, time_step = 6, 0.1
 X0 = Zonotope(Tensor([1, 0]), 0.1 * eye(2))
 sys = LinearSys(Tensor([[-0.1, 1], [-1, -0.1]]))
+
 
 # Reachability Analysis ---------------------------------------------------------------------
 
 R = sys.reach(X0, time_step=time_step, t_final=t_final, taylor_terms=6)
 x = sys.simulate_random(X0, points=10, time_step=time_step, t_final=t_final, rng=Rng(0))
+
 
 # Visualization -----------------------------------------------------------------------------
 
@@ -72,7 +73,7 @@ plt.legend()
 # The first state over time: boxes over the time intervals, and the simulations.
 plt.figure()
 R.plot_over_time(0, label="reachable set")
-plot_over_time(x, 0, time_step=time_step, label="simulations")
+plot_over_time(x, 0, label="simulations")
 plt.legend()
 
 if args.save:

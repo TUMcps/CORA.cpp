@@ -11,6 +11,7 @@
 //
 // Syntax:
 //           std::optional<Set> S = priv_guard_intersect_zono_girard(R, guard, B);
+//           std::optional<Set> S = priv_guard_intersect_zono_girard(R, guard, B, dense);
 //
 // Inputs:
 //           R - the sets that cross the guard
@@ -51,7 +52,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The dual bound ----------------------------------------------------------------------------------
 
 /// The upper end of l'x over the states x of Z with n'x = gamma (zonoGirardUpperFloat).
@@ -91,6 +91,7 @@ std::pair<std::vector<double>, std::vector<double>> aux_cut(const Zonotope &Z, c
     }
     return {lo, hi};
 }
+
 
 // The joined cuts ---------------------------------------------------------------------------------
 
@@ -150,7 +151,10 @@ std::optional<Set> priv_guard_intersect_zono_girard(const std::vector<Set> &R,
     const double gamma = guard.be().data()[0];
     const bool inequalities = guard.A().shape()[0] > 0;
     std::vector<Zonotope> parts;
+
+
     // The boxes per basis -------------------------------------------------------------------------
+
     for (const Tensor &basis : B) {
         const Box box = aux_joined(R, normal, gamma, basis);
         const std::vector<double> &lo = box.first, &hi = box.second;

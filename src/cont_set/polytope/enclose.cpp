@@ -4,7 +4,8 @@
 // polytopes, which are not ported yet: Error::not_supported.
 //
 // Syntax:
-//           Pres = P.enclose(P2);   Pres = P.enclose(M, Pplus);
+//           Pres = P.enclose(P2);
+//           Pres = P.enclose(M, Pplus);
 //
 // Inputs:
 //           P2 - a polytope of the dimension of P

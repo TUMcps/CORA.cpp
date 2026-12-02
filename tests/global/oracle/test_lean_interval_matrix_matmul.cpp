@@ -3,7 +3,7 @@
 // The product with an interval matrix is the oracle's mtimes; the product with a matrix of numbers
 // is the same with a point matrix.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

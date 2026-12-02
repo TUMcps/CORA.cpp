@@ -38,8 +38,8 @@ Trajectory aux_suite() {
 }
 
 /// The estimate of the reference: R0 the unit box of windows, U = zonotope([0 1]).
-DiscreteProblem aux_estimate() {
-    DiscreteProblem P;
+ReachProblem<> aux_estimate() {
+    ReachProblem<> P;
     P.initial_set = Zonotope(Tensor::zeros({4}), Tensor::eye(4));
     P.input_set = Zonotope(Tensor::zeros({1}), Tensor::ones({1, 1}));
     return P;
@@ -93,11 +93,11 @@ void combinations_cost_nothing(const std::string &b) {
 /// Wrong problems are refused.
 void wrong_problems_are_refused(const std::string &b) {
     const LinearARX sys = test::arx::linear();
-    DiscreteProblem P = aux_estimate();
+    ReachProblem<> P = aux_estimate();
     P.disturbance_set = Zonotope(Tensor::zeros({4}), Tensor::eye(4));
     check(test::raises([&] { sys.conform(aux_suite(), P); }, Error::not_supported),
           b + ": no disturbance");
-    DiscreteProblem Q = aux_estimate();
+    ReachProblem<> Q = aux_estimate();
     Q.initial_set = Zonotope(Tensor::zeros({2}), Tensor::eye(2));
     check(test::raises([&] { sys.conform(aux_suite(), Q); }, Error::dimension_mismatch),
           b + ": R0 is a set of windows");

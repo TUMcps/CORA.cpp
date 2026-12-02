@@ -7,6 +7,8 @@
 //
 // Syntax:
 //           E = Ellipsoid::generate_random(rng);
+//           E = Ellipsoid::generate_random(rng, n);
+//           E = Ellipsoid::generate_random(rng, n, center);
 //           E = Ellipsoid::generate_random(rng, n, center, is_degenerate);
 //
 // Inputs:

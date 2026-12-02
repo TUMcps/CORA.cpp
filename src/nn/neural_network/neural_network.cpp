@@ -2,10 +2,10 @@
 //
 // See also: neuralNetwork.h, evaluate.cpp
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   23-November-2026
-// Reviewed:      ---
+// Reviewed:      01-December-2026 (Tobias Ladner)
 
 // CORA.cpp only: the class's construction and checks (the header names the CORA file).
 
@@ -135,6 +135,7 @@ NeuralNetwork::NeuralNetwork(std::vector<Layer> layers)
           if (!relus.empty()) relus.back() = Activation::identity;
           return relus;
       }()) {}
+
 
 // With an activation per layer --------------------------------------------------------------------
 

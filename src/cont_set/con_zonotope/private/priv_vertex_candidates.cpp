@@ -23,7 +23,7 @@
 //    [2] C. Lara, J. J. Flores, F. Calderon. "On the hyperbox - hyperplane intersection problem",
 //        INFOCOMP Journal of Computer Science, 2009.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -46,7 +46,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Elimination -------------------------------------------------------------------------------------
 
 /// The reduced row echelon form of A x = b: the independent rows (rank x m, row-major) with their
@@ -100,6 +99,7 @@ Echelon aux_echelon(const HostConZonotope &H) {
     return e;
 }
 
+
 // Bases -------------------------------------------------------------------------------------------
 
 /// The LU factors (partial pivoting) of the r x r matrix B; false if it is singular.
@@ -151,6 +151,7 @@ double aux_count(int64_t m, int64_t r) {
 // ===========================================  MAIN  =========================================== //
 
 // Candidates --------------------------------------------------------------------------------------
+
 Tensor priv_vertex_candidates(const ConZonotope &cz) {
     // the constraints in echelon form: rank independent rows, and whether the rest is consistent
     const HostConZonotope H = priv_host_con_zonotope(cz);

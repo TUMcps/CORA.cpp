@@ -7,7 +7,7 @@
 //
 // See also: derived.h, derived.cpp, ops.def
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -135,6 +135,7 @@ Tensor::Ptr Tensor::Impl::abs_sum_rows() const {
     return derived::abs_sum_rows(Tensor(self())).ptr();
 }
 
+
 // The Specifications ------------------------------------------------------------------------------
 
 std::pair<Tensor, Tensor> derived::zonotope_linear_map(const Tensor &M, const Tensor &c,
@@ -186,6 +187,7 @@ std::pair<Tensor, Tensor> derived::girard_split(const Tensor &G, int64_t keep) {
 Tensor derived::abs_sum(const Tensor &x) { return x.abs().sum(-1, true); }
 
 Tensor derived::abs_sum_rows(const Tensor &x) { return x.abs().sum(-2).expand_dims(-1); }
+
 
 // The Front End -----------------------------------------------------------------------------------
 

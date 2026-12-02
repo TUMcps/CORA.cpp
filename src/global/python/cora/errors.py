@@ -12,7 +12,7 @@ exception that fits, so `except ValueError` catches a wrong value as it would in
 Warnings use the category cora.CORAWarning; silence them with the warnings module.
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Opus 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---

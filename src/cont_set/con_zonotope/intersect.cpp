@@ -8,9 +8,15 @@
 //
 // Syntax:
 //           cZres = cz.intersect(S);
+//           cZres = cz.intersect(Z);
+//           cZres = cz.intersect(I);
+//           cZres = cz.intersect(P);
 //
 // Inputs:
 //           S - a constrained zonotope, a zonotope, a box or a polytope of the same dimension
+//           Z - a zonotope
+//           I - a box (an interval)
+//           P - a polytope
 //
 // Outputs:
 //           cZres - exact: the factors of both sets stay, each with its constraints
@@ -21,7 +27,7 @@
 //    [1] J. K. Scott, D. M. Raimondo, G. R. Marseglia, R. D. Braatz. "Constrained zonotopes: a new
 //        tool for set-based estimation and fault detection", Automatica 69, 2016, pp. 126-136.
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
@@ -43,7 +49,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Two constrained zonotopes -----------------------------------------------------------------------
 
 /// Raises if the intersection is refused: the sets must have the same dimension.
@@ -63,6 +68,7 @@ ConZonotope aux_intersection(const ConZonotope &cz, const ConZonotope &S) {
 std::vector<double> aux_rows(const Tensor &R) {
     return R.shape()[0] == 0 ? std::vector<double>{} : R.data();
 }
+
 
 // A polytope --------------------------------------------------------------------------------------
 

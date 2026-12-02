@@ -37,10 +37,10 @@ import matplotlib.pyplot as plt
 
 # Parameters --------------------------------------------------------------------------------
 
-
 t_final = 5
 R0 = Zonotope(Tensor([0, 0]), 0.2 * eye(2))            # position, velocity
 U = Zonotope(Tensor([0.5]), Tensor([[0.25]]))          # force in [0.25, 0.75]
+
 
 # Reachability Settings ---------------------------------------------------------------------
 
@@ -48,12 +48,14 @@ time_step = 0.05
 taylor_terms = 6
 zonotope_order = 20
 
+
 # System Dynamics ---------------------------------------------------------------------------
 
 A = Tensor([[0, 1], [-4, -0.4]])
 B = Tensor([[0], [1]])
 C = Tensor([[1, 0]])                                              # the position
 sys = LinearSys(A, B, C)
+
 
 # Reachability Analysis ---------------------------------------------------------------------
 
@@ -64,10 +66,12 @@ computation_time = time.perf_counter() - timer_val
 
 print(f"computation time of reachable set: {computation_time:.3f} s")
 
+
 # Simulation --------------------------------------------------------------------------------
 
 rng = Rng(0)
 traj = sys.simulate_random(R0, points=25, time_step=time_step, t_final=t_final, rng=rng, input_set=U)
+
 
 # Evaluation --------------------------------------------------------------------------------
 
@@ -75,6 +79,7 @@ traj = sys.simulate_random(R0, points=25, time_step=time_step, t_final=t_final, 
 lower = min(float(y.interval().inf[0]) for y in Y.time_interval)
 upper = max(float(y.interval().sup[0]) for y in Y.time_interval)
 print(f"the output y stays in [{lower:.4f}, {upper:.4f}]")
+
 
 # Visualization -----------------------------------------------------------------------------
 

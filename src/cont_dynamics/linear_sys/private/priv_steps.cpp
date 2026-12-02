@@ -56,6 +56,7 @@ Tensor priv_series(const LinearSys &sys, TaylorLinSys &taylor, double time_step,
     return sum;
 }
 
+
 // Homogeneous solution ----------------------------------------------------------------------------
 
 BlockHomogeneous priv_homogeneous(const LinearSys &sys, TaylorLinSys &taylor, const Blocks &blocks,
@@ -69,6 +70,7 @@ BlockSets priv_homogeneous_interval(const BlockSets &Xb, const BlockSets &Htp,
                                     const BlockSets &state_curvature) {
     return priv_block_plus(priv_block_enclose(Xb, Htp), state_curvature);
 }
+
 
 // Input solutions ---------------------------------------------------------------------------------
 
@@ -115,6 +117,7 @@ BlockConstant priv_particular_constant(const LinearSys &sys, TaylorLinSys &taylo
     BlockSets Pti = priv_block_plus(aux_hull_with_origin(Ptp), C_input);
     return {std::move(Ptp), std::move(C_input), std::move(Pti)};
 }
+
 
 // One step ----------------------------------------------------------------------------------------
 

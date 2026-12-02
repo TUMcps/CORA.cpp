@@ -13,12 +13,26 @@
 // does not depend on the others.
 //
 // Syntax:
+//           v = sys.verify(X0, U, t_final, options, specs, points, rng);
+//           v = sys.verify(X0, U, t_final, options, specs, points, rng, split);
+//           v = sys.verify(X0_zonotope, U, t_final, options, specs, points, rng);
+//           v = sys.verify(X0_zonotope, U, t_final, options, specs, points, rng, split);
+//           v = sys.verify(X0, U, t_final, options, spec, points, rng);
 //           v = sys.verify(X0, U, t_final, options, spec, points, rng, {.depth = 10});
+//           v = sys.verify(X0_zonotope, U, t_final, options, spec, points, rng);
+//           v = sys.verify(X0_zonotope, U, t_final, options, spec, points, rng, split);
 //
 // Inputs:
 //           X0 - the initial set (Zonotope or PolyZonotope), U - the external input set (optional)
 //           spec - a timed specification or a list of them, points - the number of random runs
 //           split - the depth of the splitting and the number of threads
+//           U - a zonotope; optional
+//           t_final - a number
+//           options - a ClosedLoopOptions
+//           specs - a TimedSpecifications
+//           points - an integer
+//           rng - a random generator
+//           X0_zonotope - a zonotope
 //
 // Outputs:
 //           v - the verdict, the start of a violating run, the number of runs and of pieces
@@ -56,11 +70,11 @@ namespace {
 /// The first run that violates a specification at a sampled time: its index (-1 if none) and
 /// the sample.
 std::pair<int64_t, std::size_t> aux_violating_run(const TimedSpecifications &specs,
-                                                  const ClosedLoopTrajectories &traj) {
-    for (std::size_t k = 0; k < traj.x.size(); ++k) {
-        const Tensor &x = traj.x[k];
+                                                  const Trajectory &traj) {
+    for (std::size_t k = 0; k < std::size_t(traj.num_steps()); ++k) {
+        const Tensor x = traj.points_at(int64_t(k));
         for (const TimedSpecification &spec : specs) {
-            if (!priv_in_window(spec, traj.time[k], traj.time[k])) continue;
+            if (!priv_in_window(spec, traj.t()[k], traj.t()[k])) continue;
             for (int64_t j = 0; j < x.shape()[0]; ++j)
                 if (!spec.spec.check(
                         Zonotope(x.slice(0, j, j + 1).squeeze(0), x.zeros_like({0, x.shape()[1]}))))
@@ -69,6 +83,7 @@ std::pair<int64_t, std::size_t> aux_violating_run(const TimedSpecifications &spe
     }
     return {-1, 0};
 }
+
 
 // The sets of a run -------------------------------------------------------------------------------
 
@@ -88,9 +103,10 @@ PolyZonotope aux_set(const PolyZonotope &, const Interval &box) { return PolyZon
 
 /// Whether a run of the reach completed and its sets satisfy the specifications.
 template <class S>
-bool aux_verified(const TimedSpecifications &specs, const ClosedLoopReach<S> &R) {
+bool aux_verified(const TimedSpecifications &specs, const ReachSet<S> &R) {
     return R.completed && priv_holds_reach(specs, R, [](const S &s) { return aux_zonotope(s); });
 }
+
 
 // The splitting ----------------------------------------------------------------------------------
 
@@ -156,8 +172,7 @@ void aux_run_tree(const NeurNetContrSys &sys, const S &X0, const std::optional<Z
                 ++tree.running;
             }
             try {
-                const ClosedLoopReach<S> R =
-                    sys.reach(aux_set(X0, piece.box), U, t_final, options, specs);
+                const ReachSet<S> R = sys.reach(aux_set(X0, piece.box), U, t_final, options, specs);
                 const bool ok = aux_verified(specs, R);
                 std::unique_lock lock(tree.mutex);
                 --tree.running;
@@ -199,6 +214,7 @@ void aux_run_tree(const NeurNetContrSys &sys, const S &X0, const std::optional<Z
     if (tree.failure) std::rethrow_exception(tree.failure);
 }
 
+
 // The verdict -------------------------------------------------------------------------------------
 
 template <class S>
@@ -209,22 +225,23 @@ ClosedLoopVerdict aux_verify(const NeurNetContrSys &sys, const S &X0, const Zono
     ClosedLoopVerdict out;
     out.simulations = static_cast<int>(points);
     // random runs, sampled at the steps of the reach
-    const ClosedLoopTrajectories traj = sys.simulate_random(
+    const Trajectory traj = sys.simulate_random(
         sim_set, U, t_final, std::min(sys.dt(), options.plant.time_step), points, 0.5, rng);
     const auto [violating, sample] = aux_violating_run(specs, traj);
     if (violating >= 0) {
-        out.violation_time = traj.time[sample];
-        out.violating_state = traj.x[sample].slice(0, violating, violating + 1).squeeze(0);
+        out.violation_time = traj.t()[sample];
+        out.violating_state =
+            traj.points_at(int64_t(sample)).slice(0, violating, violating + 1).squeeze(0);
         // the reach from the start of the violating run, without the specification
-        const Tensor start = traj.x[0].slice(0, violating, violating + 1).squeeze(0);
+        const Tensor start = traj.points_at(0).slice(0, violating, violating + 1).squeeze(0);
         out.violating_start = start;
         const PolyZonotope point{Zonotope(start, start.zeros_like({0, sys.dim()}))};
-        const ClosedLoopReach<PolyZonotope> R = sys.reach(point, U, t_final, options);
+        const ReachSet<PolyZonotope> R = sys.reach(point, U, t_final, options);
         out.verdict = aux_verified(specs, R) ? Verdict::verified : Verdict::falsified;
         return out;
     }
     // the whole initial set, stopping at a violation
-    const ClosedLoopReach<S> R = sys.reach(X0, U, t_final, options, specs);
+    const ReachSet<S> R = sys.reach(X0, U, t_final, options, specs);
     out.pieces_reached = 1;
     out.time_reached = R.time.back();
     out.exploded = R.exploded;
@@ -307,6 +324,7 @@ std::vector<Interval> NeurNetContrSys::split_pieces(const Interval &box, int lev
     }
     return pieces;
 }
+
 
 // The verdicts ------------------------------------------------------------------------------------
 

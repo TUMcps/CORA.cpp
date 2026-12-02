@@ -49,7 +49,7 @@ LinearSysDT aux_pedestrian(const torch::Tensor &p) {
 /// A suite of the true model and the estimate sets of CORA's tests, on the device of o.
 struct Data {
     Trajectory suite;
-    DiscreteProblem estimate;
+    ReachProblem<> estimate;
 };
 /// The data of the seed: drawn on the CPU by a generator of its own, then moved to the device.
 Data aux_data(const torch::TensorOptions &o, uint64_t seed) {
@@ -69,7 +69,7 @@ Data aux_data(const torch::TensorOptions &o, uint64_t seed) {
     // the realizations side by side
     const Trajectory suite(from_torch(u), from_torch(x0.reshape({M, 1, 1, 4})),
                            from_torch(torch::stack(ys, 1)), {}, 0.01);
-    DiscreteProblem P;
+    ReachProblem<> P;
     const auto shape = [&](int64_t d) {
         return Zonotope(from_torch(torch::zeros({d}, o)),
                         from_torch(torch::cat({torch::eye(d, o), torch::ones({1, d}, o)})));

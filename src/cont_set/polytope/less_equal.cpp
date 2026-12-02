@@ -5,7 +5,8 @@
 // zonotope, a bundle, the whole space or the empty set. CORA's default tolerance is eps.
 //
 // Syntax:
-//           bool res = P.less_equal(S);   bool res = P.less_equal(S, tol);
+//           bool res = P.less_equal(S);
+//           bool res = P.less_equal(S, tol);
 //
 // Inputs:
 //           S - the set that should contain P

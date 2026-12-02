@@ -5,7 +5,8 @@
 // contains the set (a direction without bound drops its row). Not a batch.
 //
 // Syntax:
-//           Pres = P.reduce(order, "rand");   Pres = P.reduce(order, "rand", &rng);
+//           Pres = P.reduce(order, "rand");
+//           Pres = P.reduce(order, "rand", &rng);
 //
 // Inputs:
 //           order - a positive integer: the number of rows is 2 * order * n

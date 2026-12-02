@@ -6,7 +6,7 @@ A row is `group/class/method`. It is one `.m` file of a class of `contSet/`, `co
 CORA checkout and the tags (coverage.py) name rows, both through `row_of_path`.
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Opus 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---

@@ -6,7 +6,7 @@
 // ulp of lean's), sum (at most k n u times the operation on |operands|, n its length) or norm (at
 // most k n u times lean's largest entry). Every operation of the table has a case here.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

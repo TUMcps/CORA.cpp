@@ -11,7 +11,12 @@
 // certificate and scaling outputs are not returned. Not a batch.
 //
 // Syntax:
-//           res = P.contains(p);   res = P.contains(S, "exact", tol);
+//           res = P.contains(p);
+//           res = P.contains(p, method);
+//           res = P.contains(p, method, tol);
+//           res = P.contains(S);
+//           res = P.contains(S, "exact");
+//           res = P.contains(S, "exact", tol);
 //
 // Inputs:
 //           p - points (..., n), one per row
@@ -45,7 +50,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks and points -------------------------------------------------------------------------------
 
 /// Raises if the method is refused.
@@ -97,6 +101,7 @@ bool aux_points_in_polytope(const Polytope &P, const Tensor &p, double tol) {
     return aux_points_in_vertices(priv_host_points(P.V()), P.dim(), p, tol);
 }
 
+
 // Sets --------------------------------------------------------------------------------------------
 
 /// The support function of a set along a direction (a host row).
@@ -138,6 +143,7 @@ bool aux_is_empty(const ContSet &S) {
         return priv_polytope_is_empty(static_cast<const Polytope &>(S));
     return false;
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -184,6 +190,7 @@ bool Polytope::contains(const Tensor &p, const std::string &method, Tol tol_arg)
     if (p.numel() == 0) return true;
     return aux_points_in_polytope(*this, p.reshape({p.numel() / dim(), dim()}), tol);
 }
+
 
 // Sets --------------------------------------------------------------------------------------------
 

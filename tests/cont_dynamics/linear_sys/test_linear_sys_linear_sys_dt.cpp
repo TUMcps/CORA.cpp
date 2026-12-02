@@ -40,7 +40,8 @@ void sampling_matches(const std::string &b) {
     const Tensor x0 = Zonotope(Tensor::zeros({2}), Tensor::eye(2)).rand_point(2, rng);
     const std::vector<Tensor> x =
         sys.simulate({.initial_state = x0, .input = test::vec({0.5}), .t_final = 0.5},
-                     alg::Exact{.time_step = 0.05});
+                     alg::Exact{.time_step = 0.05})
+            .points();
     const Trajectory T = dt.simulate(x0, 0.5, test::vec({0.5}));
     for (std::size_t k = 0; k < x.size(); ++k)
         check(test::close(T.x()->slice(2, int64_t(k), int64_t(k) + 1).reshape(Shape{2, 2}), x[k],

@@ -1,7 +1,8 @@
 // minkowski_difference - the Minkowski difference of two time intervals
 //
 // Syntax:
-//           K = I.minkowski_difference(sub);   K = I.minkowski_difference(sub, "inner");
+//           K = I.minkowski_difference(sub);
+//           K = I.minkowski_difference(sub, "inner");
 //
 // Inputs:
 //           sub - an interval; type - "exact" or "inner"

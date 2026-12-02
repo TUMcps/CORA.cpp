@@ -16,7 +16,7 @@
 //
 // See also: priv_axis_distance, Capsule::is_intersecting
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---

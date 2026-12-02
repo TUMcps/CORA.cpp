@@ -20,7 +20,7 @@
 // Authors:       Claude Sonnet 5.5
 // Written:       24-November-2026
 // Last update:   ---
-// Reviewed:      ---
+// Reviewed:      01-December-2026 (Tobias Ladner)
 
 // CORA authors: Florian Lercher
 // CORA: specification/@stlInterval/stlInterval.m
@@ -49,6 +49,7 @@ struct StlEndpoint {
 class StlInterval {
   public:
     // Construction --------------------------------------------------------------------------------
+
     /// The empty interval (CORA's stlInterval()).
     StlInterval() = default;
 
@@ -65,7 +66,9 @@ class StlInterval {
     /// The empty interval; only n = 1 (STL intervals are one-dimensional, Error::wrong_value).
     static StlInterval empty(int64_t n = 1);
 
+
     // Queries -------------------------------------------------------------------------------------
+
     /// Whether it is the empty interval (CORA's isemptyobject).
     bool is_empty_object() const noexcept { return empty_; }
 
@@ -87,7 +90,9 @@ class StlInterval {
     /// The closed one-dimensional Interval [lower, upper] of the bounds (ends ignored).
     Interval interval() const;
 
+
     // Operations ----------------------------------------------------------------------------------
+
     /// The intersection of two intervals.
     StlInterval and_(const StlInterval &other) const;
 
@@ -127,7 +132,9 @@ class StlInterval {
     /// [upper, inf) with the end open where this is closed; Error::empty_set if empty.
     StlInterval to_right() const;
 
+
     // Comparison ----------------------------------------------------------------------------------
+
     /// Whether the number t lies in it, the bounds compared up to tol.
     bool contains(double t, Tol tol = std::nullopt) const;
 

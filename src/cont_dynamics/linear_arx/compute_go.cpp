@@ -8,10 +8,13 @@
 // of the last p outputs. Given the first outputs and the inputs, the nominal outputs (simulate).
 //
 // Syntax:
-//           G = sys.compute_go(K);   G = sys.compute_go(K, y0, u);
+//           G = sys.compute_go(steps);
+//           G = sys.compute_go(steps, y0);
+//           G = sys.compute_go(steps, y0, u);
 //
 // Inputs:
 //           steps - the number K of time points, y0 (M, p, q), u (M, K, m)
+//           y0 - a tensor; optional
 //
 // Outputs:
 //           G - A (K, p q, p q), B (K, K, p q, m), C (K, q, p q), D (K, K, q, m), y (M, K, q)

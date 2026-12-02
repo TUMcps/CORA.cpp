@@ -55,6 +55,7 @@ class ExactTime {
         if (x < 0) *this = negated();
     }
 
+
     // Arithmetic ----------------------------------------------------------------------------------
 
     ExactTime operator+(const ExactTime &b) const {
@@ -83,6 +84,7 @@ class ExactTime {
 
     bool operator<(const ExactTime &b) const { return (*this - b).negative(); }
     bool operator<=(const ExactTime &b) const { return !(b < *this); }
+
 
     // The doubles and the text --------------------------------------------------------------------
 

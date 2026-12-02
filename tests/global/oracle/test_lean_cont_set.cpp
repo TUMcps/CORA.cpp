@@ -7,7 +7,7 @@
 // tests of tests/cont_set/cont_set cover it. `zonotope.enlarge`, `zonotope.minus` and the two
 // `projectOnHyperplane` come with the oracles of batch 5; an older oracle skips them.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

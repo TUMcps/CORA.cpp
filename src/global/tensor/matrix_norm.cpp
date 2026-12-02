@@ -1,6 +1,7 @@
 // matrix_norm - the matrix_norm of Tensor
 //
 // Syntax:
+//           res = T.matrix_norm();
 //           res = T.matrix_norm(ord);
 //
 // Inputs:
@@ -11,7 +12,7 @@
 //
 // See also: tensor
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

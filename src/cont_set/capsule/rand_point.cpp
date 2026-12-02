@@ -4,7 +4,8 @@
 // boundary point in a random direction d, c + g sign(d'g) + r d / |d|.
 //
 // Syntax:
-//           p = C.rand_point(N, rng);   p = C.rand_point(N, rng, type);
+//           p = C.rand_point(N, rng);
+//           p = C.rand_point(N, rng, type);
 //
 // Inputs:
 //           N - the number of points

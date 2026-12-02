@@ -15,7 +15,7 @@
 // below the support), the margin is within it, and a second pass at 0.01 over the 4.5 s still
 // unverified decides.
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---
@@ -89,13 +89,13 @@ void matches(const char *name, const VerifyResult &r, const Expected &e) {
 void checks_and_their_switch() {
     // a system with an input, and an initial set around (1, 1)
     const LinearSys sys = LinearSys(Tensor({{-1.0, 0.5}, {-0.5, -1.0}}), Tensor({{1.0}, {0.0}}));
-    const ReachProblem problem{.initial_set =
-                                   Zonotope(Tensor({1.0, 1.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}})),
-                               .input_set = Zonotope(Tensor({0.0}), Tensor({{0.1}})),
-                               .t_final = 1};
+    const ReachProblem<> problem{.initial_set =
+                                     Zonotope(Tensor({1.0, 1.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}})),
+                                 .input_set = Zonotope(Tensor({0.0}), Tensor({{0.1}})),
+                                 .t_final = 1};
     const std::vector<Specification> specs{
         Specification::safe_set(test::halfspace(test::column({1.0, 0.0}), 3.0))};
-    ReachProblem zero = problem;
+    ReachProblem<> zero = problem;
     zero.t_final = 0;
     check(test::raises([&] { sys.verify(zero, specs, alg::ReachAvoidSupportFunction{}); },
                        Error::wrong_value),

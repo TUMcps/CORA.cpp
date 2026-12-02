@@ -4,7 +4,10 @@
 // gives itself as a vertex polytope if P holds it, else the empty set.
 //
 // Syntax:
-//           Pres = P.intersect(P2);   Pres = P.intersect(I);   Pres = P.intersect(p, tol);
+//           Pres = P.intersect(P2);
+//           Pres = P.intersect(I);
+//           Pres = P.intersect(p);
+//           Pres = P.intersect(p, tol);
 //
 // Inputs:
 //           P2, I - a polytope or a box of the dimension of P
@@ -34,7 +37,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Shapes and checks -------------------------------------------------------------------------------
 
 /// The tensor that holds the data of the polytope: its halfspaces' matrix or its vertices.
@@ -61,6 +63,7 @@ Polytope aux_intersect(const Polytope &P, const Polytope &S) {
     return {Tensor::concat({C1.A, C2.A}, -2), Tensor::concat({C1.b, C2.b}, -1),
             Tensor::concat({C1.Ae, C2.Ae}, -2), Tensor::concat({C1.be, C2.be}, -1)};
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

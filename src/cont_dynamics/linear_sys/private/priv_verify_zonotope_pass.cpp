@@ -108,6 +108,7 @@ std::pair<Vec, Vec> aux_mul_vec(const Vec &M, const Vec &x, int64_t q, int64_t n
     return {std::move(mid), std::move(half)};
 }
 
+
 // The carry ---------------------------------------------------------------------------------------
 
 /// The state of the pass at t_k (LinearSys.VerifyZonoState): the carried zonotope <c, G> (n, m)
@@ -198,6 +199,7 @@ void aux_weight(const LyapunovCertificate &c, const Vec &s, double dt, const Sta
     st2.psi = psi;
 }
 
+
 // The reduction -----------------------------------------------------------------------------------
 
 /// LinearSys.verifyBoxOutFloat: the flagged generators stay, the others join the box b.
@@ -233,6 +235,7 @@ Vec aux_girard_hat(const Vec &g) {
     for (std::size_t i = 0; i < g.size(); ++i) out[i] = i == idx ? 0.0 : lean_absolute(g[i]);
     return out;
 }
+
 
 // The output sets ---------------------------------------------------------------------------------
 
@@ -286,6 +289,7 @@ VerifyZono aux_map(const Vec &C, const VerifyZono &T, int64_t q, int64_t n) {
     for (int64_t l = 0; l < q; ++l) Y.r[l] = ch[l] + hsum[l];
     return Y;
 }
+
 
 // The Farkas certificates -------------------------------------------------------------------------
 
@@ -449,6 +453,7 @@ Vecs priv_verify_girard_reduce(Vecs P, Vecs added, Vec &b, double budget) {
     for (std::size_t i = 0; i < count; ++i) stay[order[i]] = 0;
     return aux_box_out(P, stay, b);
 }
+
 
 // The pass ----------------------------------------------------------------------------------------
 
@@ -621,6 +626,7 @@ VerifyZonotopePass::run(const std::vector<VerifySpecSet> &specs,
     if (failed) *failed = grid.size();
     return out;
 }
+
 
 // The witness -------------------------------------------------------------------------------------
 

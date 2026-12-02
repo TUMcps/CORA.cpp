@@ -6,17 +6,22 @@
 // Syntax:
 //           std::vector<Interval> P = mat_exp::powers(A, N);
 //           P = mat_exp::powers(A, N, initial_order, initial_power);
+//           std::vector<Interval> P = mat_exp::powers(A_zonotope, max_order);
+//           std::vector<Interval> P = mat_exp::powers(A_zonotope, max_order, initial_order,
+//             initial_power);
 //
 // Inputs:
 //           N - the last order
 //           initial_order >= 1, initial_power - the power of that order (default: 1 and A)
+//           A_zonotope - a zonotope
+//           max_order - an integer
 //
 // Outputs:
 //           P - P[k] is the power of order initial_order + k, up to N (at least the first)
 //
 // See also: matrix_power, matmul, expm
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---

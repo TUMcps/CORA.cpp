@@ -48,7 +48,8 @@ Tensor NonlinDASys::newton_algebraic(const Tensor &x, const Tensor &y, const Ten
     Tensor out = y;
     for (int i = 0; i < kMaxNewton; ++i) {
         // the step solves F delta_y = -g; the loop ends at the first step below the threshold
-        const Tensor delta_y = jacobian_columns(x, out, u).F.solve(-constraints_columns(x, out, u));
+        const Tensor delta_y =
+            jacobian_columns(x, out, u).second.y.solve(-constraints_columns(x, out, u));
         const bool converged =
             delta_y.vector_norm(Tensor::Norm::two, -2).item() < numerics::kNewtonStep;
         if (!converged || add_last) out = out + delta_y;

@@ -1,7 +1,8 @@
 // unite - the smallest box around a box and a box or a point, as CORA's interval.or
 //
 // Syntax:
-//           Interval R = I.unite(I2);   Interval R = I.unite(p);
+//           Interval R = I.unite(I2);
+//           Interval R = I.unite(p);
 //
 // Inputs:
 //           I2 - interval of the dimension of I
@@ -12,7 +13,7 @@
 //
 // See also: convex_hull, max
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

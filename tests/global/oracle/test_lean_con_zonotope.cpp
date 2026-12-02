@@ -4,7 +4,7 @@
 // isBounded as a Boolean); empty is an inequality row, so only its emptiness is compared. The ops
 // CORALean builds in another form are in test_lean_con_zonotope_enclosure.
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

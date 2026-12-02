@@ -163,6 +163,7 @@ Ellipsoid::Ellipsoid(Tensor q, Tensor Q, Tol tol)
 
 Ellipsoid::Ellipsoid(const Tensor &Q, Tol tol) : Ellipsoid(aux_default_center(Q), Q, tol) {}
 
+
 // From the other sets -----------------------------------------------------------------------------
 
 Ellipsoid::Ellipsoid(const Interval &I, const std::string &method)

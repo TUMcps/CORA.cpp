@@ -43,6 +43,7 @@ using Poly = std::vector<double>; // highest power first, as MATLAB's polyval
 /// is 40 GB; the Lipschitz bound is recomputed from the count used, so a cap stays sound).
 constexpr double kMinPoints = 1e4, kMaxPoints = 2e7;
 
+
 // Polynomials -------------------------------------------------------------------------------------
 
 Poly aux_derivative(const Poly &p) {
@@ -166,6 +167,7 @@ double aux_choose(int n, int k) {
     return std::round(r);
 }
 
+
 // Activations -------------------------------------------------------------------------------------
 
 double aux_f(Activation a, double x) {
@@ -266,6 +268,7 @@ std::pair<double, double> aux_der_bounds(Activation a, double l, double u) {
     return {df(l), df(u)};
 }
 
+
 // The error ---------------------------------------------------------------------------------------
 
 /// The least and largest value of p1 - p2 over [a, b] (CORA's minMaxDiffPoly).
@@ -284,6 +287,7 @@ double aux_relu_error(Poly &coeffs, double l, double u) {
     coeffs.back() -= mid;
     return hi - mid;
 }
+
 
 // The parabola of the ReLU ------------------------------------------------------------------------
 
@@ -338,6 +342,7 @@ double aux_sampled_error(Activation a, Poly &coeffs, double l, double u) {
     coeffs.back() += (lo + hi) / 2;
     return hi - (lo + hi) / 2;
 }
+
 
 // The polynomials ---------------------------------------------------------------------------------
 

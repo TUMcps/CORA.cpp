@@ -45,7 +45,18 @@ namespace cora {
 using Flow = std::variant<LinearSys, LinParamSys, NonlinearSys>;
 
 class Location {
+  private:
+    // Data ----------------------------------------------------------------------------------------
+
+    std::string name_;                    ///< the name of the location
+    Region invariant_;                    ///< the region in which the system may stay
+    std::vector<Transition> transitions_; ///< the transitions that leave the location
+    Flow flow_;                           ///< the continuous dynamics
+    Tensor c_;                            ///< the constant offset of the flow (n)
+
   public:
+    // Construction --------------------------------------------------------------------------------
+
     /// The flow x' = A x + B u + c of `flow` (without an output map C) and the constant input c
     /// (n, 1; none: zero) inside `invariant`, left by `transitions`.
     Location(std::string name, Region invariant, std::vector<Transition> transitions,
@@ -59,14 +70,14 @@ class Location {
     Location(std::string name, Region invariant, std::vector<Transition> transitions,
              NonlinearSys flow);
 
+
+    // Basic ---------------------------------------------------------------------------------------
+
     const std::string &name() const noexcept { return name_; }
     const Region &invariant() const noexcept { return invariant_; }
     const std::vector<Transition> &transitions() const noexcept { return transitions_; }
     const Flow &flow() const noexcept { return flow_; }
     const Tensor &c() const noexcept { return c_; }
-
-    /// The input matrix B of a linear flow, if it has one (a nonlinear flow has none).
-    const std::optional<Tensor> &B() const;
 
     /// The number of states.
     int64_t dim() const {
@@ -76,12 +87,11 @@ class Location {
     /// The number of inputs of the flow (the columns of B, 0 without B; the inputs of f).
     int64_t input_dim() const;
 
-  private:
-    std::string name_;
-    Region invariant_;
-    std::vector<Transition> transitions_;
-    Flow flow_;
-    Tensor c_;
+
+    // Operations ----------------------------------------------------------------------------------
+
+    /// The input matrix B of a linear flow, if it has one (a nonlinear flow has none).
+    const std::optional<Tensor> &B() const;
 };
 
 } // namespace cora

@@ -43,6 +43,7 @@ A_true = np.array([[-0.2, 1.0], [-1.0, -0.2]])
 truth = LinearSys(A_true, [[0.0], [1.0]])
 sampled = truth.linear_sys_dt(0.1)
 
+
 # Data ---------------------------------------------------------------------------------------
 
 rng = np.random.default_rng(0)
@@ -52,11 +53,13 @@ run = sampled.simulate(rng.uniform(-1, 1, (M, 2)), (K - 1) * 0.1, u=u)
 x = np.asarray(run.x) + 1e-3 * rng.normal(size=(M, 1, K, 2))  # noisy measurements
 data = Trajectory(u=u, x=x, t=run.t)
 
+
 # Identification -----------------------------------------------------------------------------
 
 dmd = LinearSysDT.identify(data, alg="dmd")
 opt = LinearSysDT.identify(data, alg="opt")
 cont, c = LinearSys.identify(data, alg="opt")
+
 
 # Evaluation ---------------------------------------------------------------------------------
 
@@ -64,6 +67,7 @@ print("discrete A, dmd: largest error", np.abs(np.asarray(dmd.A) - np.asarray(sa
 print("discrete A, opt: largest error", np.abs(np.asarray(opt.A) - np.asarray(sampled.A)).max())
 print("continuous A, opt: largest error", np.abs(np.asarray(cont.A) - A_true).max())
 print("identified continuous A:\n", np.round(np.asarray(cont.A), 4))
+
 
 # Visualization ------------------------------------------------------------------------------
 

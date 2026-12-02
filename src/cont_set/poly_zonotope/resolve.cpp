@@ -7,7 +7,8 @@
 // is a PolyZonotope with none.
 //
 // Syntax:
-//           S = pZ.resolve(x);   S = pZ.resolve(x, ids);
+//           S = pZ.resolve(x);
+//           S = pZ.resolve(x, ids);
 //
 // Inputs:
 //           x - a value per identifier (n entries)

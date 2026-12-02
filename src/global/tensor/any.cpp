@@ -1,6 +1,7 @@
 // any - the any of Tensor
 //
 // Syntax:
+//           res = T.any(axis);
 //           res = T.any(axis, keepdims);
 //
 // Inputs:
@@ -12,7 +13,7 @@
 //
 // See also: tensor
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

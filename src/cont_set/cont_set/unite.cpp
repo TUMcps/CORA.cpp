@@ -1,7 +1,8 @@
 // unite - the union of two sets, enclosed, as CORA's contSet.or
 //
 // Syntax:
-//           S = unite(S1, S2);   S = Set(S1) | Set(S2);
+//           S = unite(S1, S2);
+//           S = Set(S1) | Set(S2);
 //
 // Inputs:
 //           S1, S2 - sets of one dimension
@@ -11,7 +12,7 @@
 //
 // See also: registry, intersect, convex_hull
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

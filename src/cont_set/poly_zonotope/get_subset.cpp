@@ -8,7 +8,8 @@
 // without generators, here it is a PolyZonotope with none.
 //
 // Syntax:
-//           S = pZ.get_subset(ids, val);   S = pZ.get_subset(ids, I);
+//           S = pZ.get_subset(ids, val);
+//           S = pZ.get_subset(ids, I);
 //
 // Inputs:
 //           ids - identifiers of the set
@@ -55,6 +56,7 @@ std::size_t aux_position(const std::vector<int64_t> &ids, int64_t id) {
     return std::size_t(at);
 }
 
+
 // The point ---------------------------------------------------------------------------------------
 
 /// The factor at `at` set to the value v (1 entry): every generator that uses it is scaled by v^e,
@@ -72,6 +74,7 @@ void aux_point(State &s, std::size_t at, const Tensor &v) {
     }
     s.G = s.G.multiply(Tensor::concat(scale, 0).expand_dims(-1));
 }
+
 
 // The box -----------------------------------------------------------------------------------------
 

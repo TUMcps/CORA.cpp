@@ -1,7 +1,9 @@
 // linear_map - the image of the empty set under a matrix, as CORA's emptySet.mtimes
 //
 // Syntax:
-//           EmptySet R = E.linear_map(M);   EmptySet R = M * E;   EmptySet R = s * E;
+//           EmptySet R = E.linear_map(M);
+//           EmptySet R = M * E;
+//           EmptySet R = s * E;
 //
 // Inputs:
 //           M - a matrix (..., k, n), or an interval matrix of such bounds
@@ -12,7 +14,7 @@
 //
 // See also: lift, Zonotope::linear_map
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

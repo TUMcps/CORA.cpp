@@ -43,6 +43,7 @@ int main(int argc, char **argv) {
     const int64_t M = long_run ? 400 : 100, K = long_run ? 6 : 4;
     Rng rng(0);
 
+
     // System Dynamics -------------------------------------------------------------------------
 
     // CORA's example: x+ = (0.99 x1 + 0.2 x2, -0.1 x1 + 0.5 x2 / (1 + x2^2)), dt = 1
@@ -53,23 +54,24 @@ int main(int argc, char **argv) {
         },
         2, 1.0);
 
+
     // Data ------------------------------------------------------------------------------------
 
     const Zonotope box(Tensor::zeros({2}), Tensor::eye(2) * 3.0);
-    const DiscreteTrajectory run =
-        truth.simulate({box.rand_point(M, rng), std::nullopt, std::nullopt, double(K - 1)});
+    const Trajectory run =
+        truth.simulate({.initial_state = box.rand_point(M, rng), .t_final = double(K - 1)});
     const Tensor noise = Zonotope(Tensor::zeros({2}), Tensor::eye(2) * 1e-4)
                              .rand_point(M * K, rng)
                              .reshape(Shape{M, 1, K, 2});
-    const Trajectory data(std::nullopt, Tensor::stack(run.x, 1).expand_dims(1) + noise,
-                          std::nullopt, {}, 1.0);
+    const Trajectory data(std::nullopt, *run.x() + noise, std::nullopt, {}, 1.0);
+
 
     // Identification and Evaluation -----------------------------------------------------------
 
     // the states of fresh runs from the same box
-    const DiscreteTrajectory fresh =
-        truth.simulate({box.rand_point(20, rng), std::nullopt, std::nullopt, double(K - 1)});
-    const Tensor points = Tensor::concat(fresh.x, 0);
+    const Trajectory fresh =
+        truth.simulate({.initial_state = box.rand_point(20, rng), .t_final = double(K - 1)});
+    const Tensor points = fresh.x()->reshape(Shape{20 * K, 2});
     const auto report = [&](const std::string &name, const alg::NonlinearIdentify &a) {
         const auto start = std::chrono::steady_clock::now();
         const NonlinearSysDT fit = NonlinearSysDT::identify(data, a);
@@ -91,7 +93,7 @@ int main(int argc, char **argv) {
         2);
     const SimulationProblem p{box.rand_point(10, rng) * 0.7, std::nullopt, 2.0};
     const std::vector<Tensor> xs =
-        vdp.simulate(p, alg::RungeKutta4{.time_step = 0.05, .max_step = 0.005});
+        vdp.simulate(p, alg::RungeKutta4{.time_step = 0.05, .max_step = 0.005}).points();
     const Trajectory cont(std::nullopt, Tensor::stack(xs, 1).expand_dims(1), std::nullopt, {},
                           0.05);
     // templates of the terms of the oscillator

@@ -12,7 +12,7 @@ Outputs:
 See also: the C++ program of the same name (benchmarks/cpp)
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---
@@ -24,8 +24,8 @@ import benchmark_data
 
 # Parameters --------------------------------------------------------------------------------
 
-
 family = ["RAND01", "RAND02"]
+
 
 # Verification ------------------------------------------------------------------------------
 

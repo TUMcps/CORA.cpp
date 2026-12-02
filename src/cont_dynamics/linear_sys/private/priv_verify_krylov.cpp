@@ -94,6 +94,7 @@ VerifyKrylovVectors priv_verify_krylov_vectors(Vec c, std::vector<Vec> G, Vec uc
     return out;
 }
 
+
 // The stepper -------------------------------------------------------------------------------------
 
 VerifyKrylovStepper::VerifyKrylovStepper(const VerifyKrylovVectors &vectors,
@@ -232,6 +233,7 @@ std::optional<double> VerifyKrylovStepper::next() {
     --left_;
     return bound;
 }
+
 
 // The bounds --------------------------------------------------------------------------------------
 

@@ -101,6 +101,7 @@ int main() {
     const Activation id = Activation::identity, relu = Activation::relu;
     const double inf = std::numeric_limits<double>::infinity();
 
+
     // The input order -----------------------------------------------------------------------------
 
     // the pixels in order, along the snake of (C, H, W) images, then by the sensitivity
@@ -132,6 +133,7 @@ int main() {
             }
         }
     });
+
 
     // The structure -------------------------------------------------------------------------------
 

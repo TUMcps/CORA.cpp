@@ -1,6 +1,7 @@
 // reduce - a set with fewer generators that encloses it, as CORA's contSet.reduce
 //
 // Syntax:
+//           R = S.reduce();
 //           R = S.reduce(order);
 //
 // Inputs:
@@ -12,7 +13,7 @@
 //
 // See also: Interval::reduce, Zonotope::reduce
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

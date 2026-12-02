@@ -1,7 +1,8 @@
 // priv_vertices - vertices from halfspaces and halfspaces from vertices, on the host
 //
 // Syntax:
-//           Row v = priv_vertices_1d(H, empty);   Rows V = priv_vertices(H);
+//           Row v = priv_vertices_1d(H, empty);
+//           Rows V = priv_vertices(H);
 //           HostH H = priv_constraints_of_points(like, points, n);
 //
 // Inputs:
@@ -43,6 +44,7 @@ namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 constexpr double kMaxCombinations = 2e6; // subsets of rows or points tried one by one
+
 
 // Small helpers -----------------------------------------------------------------------------------
 
@@ -142,6 +144,7 @@ bool aux_listed(const Rows &vertices, const Row &x) {
     }
     return false;
 }
+
 
 // Halfspaces of points ----------------------------------------------------------------------------
 
@@ -312,6 +315,7 @@ Row priv_vertices_1d(const HostH &H, bool &empty) {
     return v;
 }
 
+
 // Several dimensions ------------------------------------------------------------------------------
 
 Rows priv_vertices(const HostH &H) {
@@ -358,6 +362,7 @@ Rows priv_vertices(const HostH &H) {
     } while (!flat.empty());
     return vertices;
 }
+
 
 // Halfspaces of points ----------------------------------------------------------------------------
 

@@ -58,7 +58,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Sums and norms ----------------------------------------------------------------------------------
 
 /// The Euclidean norm of the magnitudes, rounded to nearest (sqrt of the sum of squares). Each

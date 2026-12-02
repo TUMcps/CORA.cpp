@@ -39,11 +39,13 @@ int main() {
     const Zonotope R0(Tensor({0, 0}), Tensor({{0.2, 0}, {0, 0.2}})); // position, velocity
     const Zonotope U(Tensor({0.5}), Tensor({{0.25}}));               // force in [0.25, 0.75]
 
+
     // Reachability Settings -------------------------------------------------------------------
 
     const double time_step = 0.05;
     const int taylor_terms = 6;
     const int zonotope_order = 20;
+
 
     // System Dynamics -------------------------------------------------------------------------
 
@@ -52,25 +54,29 @@ int main() {
     const Tensor C({{1, 0}}); // the position
     const LinearSys sys(A, B, C);
 
+
     // Reachability Analysis -------------------------------------------------------------------
 
     const auto timer_val = std::chrono::steady_clock::now();
-    const ReachSet R = sys.reach({.initial_set = R0, .input_set = U, .t_final = t_final},
-                                 alg::Standard{.time_step = time_step,
-                                               .taylor_terms = taylor_terms,
-                                               .zonotope_order = zonotope_order});
-    const ReachSet Y = sys.output_set(R);
+    const ReachSet<> R = sys.reach({.initial_set = R0, .input_set = U, .t_final = t_final},
+                                   alg::Standard{.time_step = time_step,
+                                                 .taylor_terms = taylor_terms,
+                                                 .zonotope_order = zonotope_order});
+    const ReachSet<> Y = sys.output_set(R);
     const std::chrono::duration<double> computation_time =
         std::chrono::steady_clock::now() - timer_val;
 
     std::cout << "computation time of reachable set: " << computation_time.count() << " s\n";
+
 
     // Simulation ------------------------------------------------------------------------------
 
     cora::Rng rng(0);
     const std::vector<Tensor> traj =
         sys.simulate_random({.initial_set = R0, .input_set = U, .t_final = t_final},
-                            alg::Exact{.time_step = time_step}, 25, rng);
+                            alg::Exact{.time_step = time_step}, 25, rng)
+            .points();
+
 
     // Evaluation ------------------------------------------------------------------------------
 
@@ -82,6 +88,7 @@ int main() {
         upper = std::max(upper, box.sup().data()[0]);
     }
     std::cout << "the output y stays in [" << lower << ", " << upper << "]\n";
+
 
     // Visualization ---------------------------------------------------------------------------
 

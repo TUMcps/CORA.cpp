@@ -1,0 +1,61 @@
+// initial_set - the set of the initial states
+//
+// The box of the initial states as a zonotope (uniform and symmetric draws), or the point of
+// its center, lower or upper corner: the start of the set-valued episodes (CORA's reset in the
+// evaluation mode 'set').
+//
+// Syntax:
+//           Zonotope X0 = env.initial_set(initial);
+//
+// Inputs:
+//           initial - how the episode starts
+//
+// Outputs:
+//           X0 - the initial set
+//
+// See also: reset, step_set, cora/nn/rl/environment.h
+//
+// References: none (the plumbing of reinforcement learning, see cora/nn/rl/options.h)
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   01-December-2026
+// Reviewed:      ---
+
+// CORA authors: Manuel Wendl
+// CORA: nn/rl/@ctrlEnvironment/reset.m
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/nn/rl/environment.h"
+#include "nn/rl/environment/private/priv_backend.h"
+
+#include "cora/global/backend/torch.h"
+
+#include "cora/global/error.h"
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+Zonotope CtrlEnvironment::initial_set(EnvOptions::Initial initial) const {
+    // check inputs
+    InputChecks checks;
+
+    const int64_t n = plant_.dim();
+    const torch::Tensor inf = torch::tensor(options_.x0_inf, tensor_options_),
+                        sup = torch::tensor(options_.x0_sup, tensor_options_);
+    const BackendScope scope(priv_backend(tensor_options_.device()));
+    if (initial == EnvOptions::Initial::uniform || initial == EnvOptions::Initial::symmetric)
+        return Zonotope(from_torch(0.5 * (inf + sup)), from_torch(torch::diag(0.5 * (sup - inf))));
+    // a point: a zonotope without generators
+    const torch::Tensor c = initial == EnvOptions::Initial::inf   ? inf
+                            : initial == EnvOptions::Initial::sup ? sup
+                                                                  : 0.5 * (inf + sup);
+    return Zonotope(from_torch(c), from_torch(torch::zeros({0, n}, tensor_options_)));
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

@@ -4,7 +4,8 @@
 // and directly for n = 1.
 //
 // Syntax:
-//           x = Z.boundary_point(dir);   x = Z.boundary_point(dir, start);
+//           x = Z.boundary_point(dir);
+//           x = Z.boundary_point(dir, start);
 //
 // Inputs:
 //           dir - direction, a nonzero vector (n)
@@ -15,7 +16,7 @@
 //
 // See also: contains, support_function
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

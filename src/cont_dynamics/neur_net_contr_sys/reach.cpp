@@ -12,12 +12,21 @@
 // the dynamics' functions), returning the sets so far.
 //
 // Syntax:
+//           R = sys.reach(X0, U, t_final, {.plant = {.time_step = 0.1}});
 //           R = sys.reach(X0, U, t_final, {.plant = {.time_step = 0.1}}, spec);
+//           R = sys.reach(X0_poly_zonotope, U, t_final, options);
+//           R = sys.reach(X0_poly_zonotope, U, t_final, options, spec);
+//           R = sys.reach(X0, U, t_final, options, specs);
+//           R = sys.reach(X0_poly_zonotope, U, t_final, options, specs);
 //
 // Inputs:
 //           X0 - the initial set (Zonotope or PolyZonotope), U - the external input set (optional)
 //           t_final - the horizon, options - the plant's alg::Linearization and NnOptions
 //           spec - a timed specification (optional)
+//           U - a zonotope; optional
+//           X0_poly_zonotope - a PolyZonotope
+//           options - a ClosedLoopOptions
+//           specs - a TimedSpecifications
 //
 // Outputs:
 //           R - the sets over and at the steps, in the states of the plant
@@ -47,7 +56,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The time grid -----------------------------------------------------------------------------------
 
 /// The times t0, t0 + h, ..., t1 with a shorter last step if h does not divide t1 - t0 (the
@@ -68,6 +76,7 @@ double aux_step(const std::vector<double> &t, std::size_t i, double h) {
     const double rest = t[i + 1] - t[i];
     return std::abs(rest - h) <= numerics::kStepCount * h ? h : rest;
 }
+
 
 // The sets of the extended system -----------------------------------------------------------------
 
@@ -94,6 +103,7 @@ PolyZonotope aux_joint(const NeuralNetwork &nn, const PolyZonotope &X, const NnO
 /// The enclosing zonotope of a set, for the checks.
 Zonotope aux_zonotope(const Zonotope &Z) { return Z; }
 Zonotope aux_zonotope(const PolyZonotope &P) { return P.zonotope(); }
+
 
 // The steps of the extended system ----------------------------------------------------------------
 
@@ -132,6 +142,7 @@ PolyNonlinearStep aux_next(const NonlinearSys &sys, const PolyNonlinearStep &ste
     return sys.post(step, U, alg);
 }
 
+
 // The loop ----------------------------------------------------------------------------------------
 
 /// Raises if the horizon is not positive and finite, the initial set has another dimension than
@@ -169,7 +180,7 @@ void aux_validate(const NeurNetContrSys &sys, const S &X0, const std::optional<Z
 template <class S, class Step>
 bool aux_period(const NeurNetContrSys &sys, const S &X, const std::optional<Zonotope> &U,
                 const std::vector<double> &period, const ClosedLoopOptions &options,
-                const TimedSpecifications &specs, ClosedLoopReach<S> &R) {
+                const TimedSpecifications &specs, ReachSet<S> &R) {
     const S R0 = aux_joint(sys.network(), X, options.nn);
     const std::vector<double> inner = aux_grid(period[0], period[1], options.plant.time_step);
     alg::Linearization alg = options.plant;
@@ -192,11 +203,11 @@ bool aux_period(const NeurNetContrSys &sys, const S &X, const std::optional<Zono
 
 /// The loop over the control periods, for either kind of set.
 template <class S, class Step>
-ClosedLoopReach<S> aux_reach(const NeurNetContrSys &sys, S X, const std::optional<Zonotope> &U,
-                             double t_final, const ClosedLoopOptions &options,
-                             const TimedSpecifications &specs) {
+ReachSet<S> aux_reach(const NeurNetContrSys &sys, S X, const std::optional<Zonotope> &U,
+                      double t_final, const ClosedLoopOptions &options,
+                      const TimedSpecifications &specs) {
     aux_validate(sys, X, U, t_final, options);
-    ClosedLoopReach<S> R;
+    ReachSet<S> R;
     R.time = {0.0};
     R.time_point.push_back(X);
     const std::vector<double> periods = aux_grid(0.0, t_final, sys.dt());
@@ -225,10 +236,9 @@ ClosedLoopReach<S> aux_reach(const NeurNetContrSys &sys, S X, const std::optiona
 
 // ===========================================  MAIN  =========================================== //
 
-ClosedLoopReach<Zonotope>
-NeurNetContrSys::reach(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
-                       const ClosedLoopOptions &options,
-                       const std::optional<TimedSpecification> &spec) const {
+ReachSet<Zonotope> NeurNetContrSys::reach(const Zonotope &X0, const std::optional<Zonotope> &U,
+                                          double t_final, const ClosedLoopOptions &options,
+                                          const std::optional<TimedSpecification> &spec) const {
     // check inputs
     InputChecks checks;
 
@@ -237,10 +247,10 @@ NeurNetContrSys::reach(const Zonotope &X0, const std::optional<Zonotope> &U, dou
                  spec ? TimedSpecifications{*spec} : TimedSpecifications{});
 }
 
-ClosedLoopReach<PolyZonotope>
-NeurNetContrSys::reach(const PolyZonotope &X0, const std::optional<Zonotope> &U, double t_final,
-                       const ClosedLoopOptions &options,
-                       const std::optional<TimedSpecification> &spec) const {
+ReachSet<PolyZonotope> NeurNetContrSys::reach(const PolyZonotope &X0,
+                                              const std::optional<Zonotope> &U, double t_final,
+                                              const ClosedLoopOptions &options,
+                                              const std::optional<TimedSpecification> &spec) const {
     // check inputs
     InputChecks checks;
 
@@ -248,22 +258,23 @@ NeurNetContrSys::reach(const PolyZonotope &X0, const std::optional<Zonotope> &U,
     return reach(X0, U, t_final, options,
                  spec ? TimedSpecifications{*spec} : TimedSpecifications{});
 }
+
 
 // The lists of specifications ---------------------------------------------------------------------
 
-ClosedLoopReach<Zonotope> NeurNetContrSys::reach(const Zonotope &X0,
-                                                 const std::optional<Zonotope> &U, double t_final,
-                                                 const ClosedLoopOptions &options,
-                                                 const TimedSpecifications &specs) const {
+ReachSet<Zonotope> NeurNetContrSys::reach(const Zonotope &X0, const std::optional<Zonotope> &U,
+                                          double t_final, const ClosedLoopOptions &options,
+                                          const TimedSpecifications &specs) const {
     // check inputs
     InputChecks checks;
 
     return aux_reach<Zonotope, NonlinearStep>(*this, X0, U, t_final, options, specs);
 }
 
-ClosedLoopReach<PolyZonotope>
-NeurNetContrSys::reach(const PolyZonotope &X0, const std::optional<Zonotope> &U, double t_final,
-                       const ClosedLoopOptions &options, const TimedSpecifications &specs) const {
+ReachSet<PolyZonotope> NeurNetContrSys::reach(const PolyZonotope &X0,
+                                              const std::optional<Zonotope> &U, double t_final,
+                                              const ClosedLoopOptions &options,
+                                              const TimedSpecifications &specs) const {
     // check inputs
     InputChecks checks;
 

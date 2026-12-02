@@ -1,7 +1,8 @@
 // uplus - the unary plus of a box, as CORA's interval.uplus
 //
 // Syntax:
-//           Interval R = I.uplus();   Interval R = +I;
+//           Interval R = I.uplus();
+//           Interval R = +I;
 //
 // Inputs:
 //           -
@@ -11,7 +12,7 @@
 //
 // See also: uminus
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

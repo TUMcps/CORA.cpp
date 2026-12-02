@@ -10,7 +10,8 @@
 // The converted set (CORA's second output) is not returned.
 //
 // Syntax:
-//           res = P.representsa(type);   res = P.representsa(type, tol);
+//           res = P.representsa(type);
+//           res = P.representsa(type, tol);
 //
 // Inputs:
 //           type - CORA's name of a set type

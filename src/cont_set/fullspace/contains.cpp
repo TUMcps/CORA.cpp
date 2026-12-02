@@ -1,18 +1,22 @@
 // contains - whether the whole space contains a set, as CORA's fullspace.contains_
 //
 // Syntax:
-//           bool b = F.contains(S);   bool b = F.contains(S, tol);
+//           bool b = F.contains(S);
+//           bool b = F.contains(S, tol);
+//           bool b = F.contains(S, method);
+//           bool b = F.contains(S, method, tol);
 //
 // Inputs:
 //           S - a set of the dimension of F (points p: the interval [p, p])
 //           tol - checked and otherwise unused; default: the repository tolerance
+//           method - a string
 //
 // Outputs:
 //           b - true; Error::not_supported in R^0, as CORA
 //
 // See also: Interval::contains
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

@@ -3,7 +3,10 @@
 // False for boxes of different shape; for a batch, true if every member is equal.
 //
 // Syntax:
-//           bool b = I.isequal(I2);   bool b = I.isequal(I2, tol);   bool b = I.isequal(p, tol);
+//           bool b = I.isequal(I2);
+//           bool b = I.isequal(I2, tol);
+//           bool b = I.isequal(p);
+//           bool b = I.isequal(p, tol);
 //
 // Inputs:
 //           I2 - interval
@@ -15,7 +18,7 @@
 //
 // See also: is_intersecting, less_equal
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

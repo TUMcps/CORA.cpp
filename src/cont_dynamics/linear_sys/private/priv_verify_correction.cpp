@@ -85,6 +85,7 @@ double aux_balance_factor(double row, double col) {
     return f;
 }
 
+
 // The Taylor sums ---------------------------------------------------------------------------------
 
 /// The Taylor sums of F or G: term(eta) is the term of order eta; the sums stop at the first eta
@@ -190,6 +191,7 @@ const std::vector<double> &VerifyPowers::power(int i) {
     return powers_[i - 1];
 }
 
+
 // The scales and the remainder --------------------------------------------------------------------
 
 std::vector<double> priv_verify_balance_scales(const std::vector<double> &A, int64_t n) {
@@ -228,6 +230,7 @@ std::optional<std::vector<double>> priv_verify_scaled_remainder(const std::vecto
         for (int64_t k = 0; k < n; ++k) W[std::size_t(j) * n + k] = (s[j] / s[k]) * tau;
     return W;
 }
+
 
 // The correction matrices -------------------------------------------------------------------------
 

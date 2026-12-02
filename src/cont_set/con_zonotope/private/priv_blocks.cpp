@@ -11,7 +11,7 @@
 //
 // See also: con_zonotope.h, global/blocks.h
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
@@ -62,6 +62,7 @@ void priv_check_pair(const char *operation, const ConZonotope &a, const ConZonot
                                                  std::to_string(b.dim()));
 }
 
+
 // Compacting --------------------------------------------------------------------------------------
 
 std::vector<int64_t> priv_nonzero_rows(const Tensor &A, const Tensor &b) {
@@ -84,6 +85,7 @@ ConZonotope priv_compact(const ConZonotope &cz) {
     return {cz.c(), (select_columns(cz.generators().matrix_transpose(), cols)).matrix_transpose(),
             cz.factor_polytope().select_cols(cols).select_rows({}, rows)};
 }
+
 
 // Set maps ----------------------------------------------------------------------------------------
 

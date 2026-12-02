@@ -14,6 +14,7 @@
 //
 // Syntax:
 //           std::optional<Interval> J = ls.tighten_domain(I);
+//           std::optional<Interval> J = ls.tighten_domain(I, type);
 //
 // Inputs:
 //           I - the box (n, 1)
@@ -63,7 +64,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Interval arithmetic on doubles ------------------------------------------------------------------
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
@@ -78,6 +78,7 @@ Iv aux_div(const Iv &a, const Iv &b) { return detail::times_zero_inf(a, {1.0 / b
 double aux_root(double x, int n) {
     return std::isinf(x) ? x : std::copysign(std::pow(std::abs(x), 1.0 / n), x);
 }
+
 
 // The periodic functions -------------------------------------------------------------------------
 
@@ -121,6 +122,7 @@ CORA_FROM_NUMBERS std::vector<Range> aux_ranges(const std::vector<Iv> &box) {
         out.emplace_back(Tensor::from_data({b.lo}, {1, 1}), Tensor::from_data({b.hi}, {1, 1}));
     return out;
 }
+
 
 // The contractor ----------------------------------------------------------------------------------
 

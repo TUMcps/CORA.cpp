@@ -58,6 +58,7 @@ class Polytope {
     /// nominal() when every error box is empty, else it throws.
     cora::Polytope gather() const;
 
+
     // Halfspace form ---------------------------------------------------------------------------
 
     static Polytope inf(int64_t n);
@@ -68,9 +69,11 @@ class Polytope {
     bool contains(const Interval &I, double tol = 0) const;
     bool contains(const Zonotope &Z, double tol = 0) const;
 
+
     // Both forms -------------------------------------------------------------------------------
 
     Polytope intersect(const Polytope &P2) const;
+
 
     // Vertex form ------------------------------------------------------------------------------
 
@@ -94,6 +97,7 @@ class Polytope {
 
     /// A zonotope as its facets (`zonotope.polytope`); p is the steps of the oracle's root.
     static Polytope from_zonotope(const Zonotope &Z, int p = 20);
+
 
     // The operations of the second batch ---------------------------------------------------------
 

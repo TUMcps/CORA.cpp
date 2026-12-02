@@ -60,11 +60,24 @@ struct LinParamStep {
 };
 
 class LinParamSys {
+  private:
+    // Data ----------------------------------------------------------------------------------------
+
+    Zonotope A_;              ///< the matrix zonotope of the possible system matrices (n, n)
+    std::optional<Tensor> B_; ///< the input matrix (n, m); none without inputs
+    Tensor c_;                ///< the constant offset (n)
+    ParamType type_; ///< whether a matrix of the set is constant over time or changes arbitrarily
+
   public:
+    // Construction --------------------------------------------------------------------------------
+
     /// x' = A x + B u + c for the matrices A (n, n) of the set; B (n, m) and c (n) optional.
     explicit LinParamSys(Zonotope A, std::optional<Tensor> B = std::nullopt,
                          std::optional<Tensor> c = std::nullopt,
                          ParamType type = ParamType::constant);
+
+
+    // Basic ---------------------------------------------------------------------------------------
 
     const Zonotope &A() const noexcept { return A_; }
     const std::optional<Tensor> &B() const noexcept { return B_; }
@@ -75,10 +88,8 @@ class LinParamSys {
     int64_t dim() const { return A_.center().size(-2); }
     int64_t input_dim() const { return B_ ? B_->shape()[1] : 0; }
 
-    /// The reachable sets from problem.initial_set over the steps of t_final / time_step, for
-    /// every u(t) in problem.input_set (needs B) if there is one. time_point is empty if the
-    /// algorithm does not compute it.
-    ReachSet reach(const ReachProblem &problem, const alg::LinParamReach &alg) const;
+
+    // Reachability --------------------------------------------------------------------------------
 
     /// The first step from R_init for the inputs in U plus the constant u_trans (m); U should
     /// hold the origin, as reach makes it (CORA's initReach).
@@ -88,11 +99,10 @@ class LinParamSys {
     /// The step after R, with its mappings (CORA's post).
     LinParamStep post(const LinParamStep &R, const alg::LinParamReach &alg) const;
 
-  private:
-    Zonotope A_;
-    std::optional<Tensor> B_;
-    Tensor c_;
-    ParamType type_;
+    /// The reachable sets from problem.initial_set over the steps of t_final / time_step, for
+    /// every u(t) in problem.input_set (needs B) if there is one. time_point is empty if the
+    /// algorithm does not compute it.
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::LinParamReach &alg) const;
 };
 
 } // namespace cora

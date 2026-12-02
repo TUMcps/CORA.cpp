@@ -11,7 +11,8 @@
 // The map is z_i = sum_k x_k (x' T[i][k] x).
 //
 // Syntax:
-//           S = pZ.cubic_map(T);   S = pZ.cubic_map(T, ind);
+//           S = pZ.cubic_map(T);
+//           S = pZ.cubic_map(T, ind);
 //
 // Inputs:
 //           T - T[i][k] is the (n, n) matrix of output i and column k
@@ -112,7 +113,9 @@ PolyZonotope PolyZonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
 
     if (checks.on()) aux_check_late(ind, n);
 
+
     // The exact image -----------------------------------------------------------------------------
+
     // the exact image of the dependent set, one output after the other
     const PolyZonotope D = priv_absorb_rounding(*this);
     const Tensor Zext = Tensor::concat({D.center().expand_dims(0), D.generators()}, -2);
@@ -122,7 +125,10 @@ PolyZonotope PolyZonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
     outputs.reserve(T.size());
     for (std::size_t i = 0; i < T.size(); ++i)
         outputs.push_back(aux_output(Zext, T[i], ind.empty() ? all : ind[i]));
+
+
     // The triples ---------------------------------------------------------------------------------
+
     // the exponents of the triples, the first column the slowest
     Exponents E;
     E.reserve(std::size_t(N * N * N));

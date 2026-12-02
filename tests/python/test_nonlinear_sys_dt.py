@@ -44,8 +44,9 @@ class Reach(unittest.TestCase):
         X0 = cora.Zonotope(cora.Tensor([1.0]), 0.2 * cora.eye(1))
         U = cora.Zonotope(cora.Tensor([0.0]), 0.1 * cora.eye(1))
         R = sys.reach(initial_set=X0, input_set=U, t_final=0.5)
-        self.assertEqual(len(R.states), 3)
-        box = R.states[2].interval()
+        self.assertEqual(len(R.time_point), 3)
+        self.assertEqual(len(R.time_interval), 0)
+        box = R.time_point[2].interval()
         np.testing.assert_allclose(np.asarray(box.inf).ravel(), [0.05], atol=1e-12)
         np.testing.assert_allclose(np.asarray(box.sup).ravel(), [0.45], atol=1e-12)
 
@@ -56,14 +57,17 @@ class Reach(unittest.TestCase):
         rng = np.random.default_rng(3)
         for order in (2, 3):
             # both tensor orders, of the dynamics and of the output equation
-            R = sys.reach(initial_set=start(), input_set=U, t_final=0.5, tensor_order=order,
-                          tensor_order_output=order)
+            options = dict(tensor_order=order, tensor_order_output=order)
+            R = sys.reach(initial_set=start(), input_set=U, t_final=0.5, **options)
+            Y = sys.output_set(R, cora.ReachProblem(initial_set=start(), input_set=U, t_final=0.5),
+                               **options)
             x0 = np.array([[1.0, 0.5]]) + 0.05 * rng.uniform(-1, 1, (20, 2))
             u = 0.01 * rng.uniform(-1, 1, (20, 1))
             T = sys.simulate(x0, 0.5, input=u, with_output=True)
             # the hull of each set bounds the trajectory at its time
-            for k in range(len(R.states)):
-                for sets, data in ((R.states, np.asarray(T["x"])), (R.outputs, np.asarray(T["y"]))):
+            for k in range(len(R.time_point)):
+                for sets, data in ((R.time_point, np.asarray(T.points())),
+                                   (Y.time_point, np.asarray(T.points(outputs=True)))):
                     box = sets[k].interval()
                     self.assertTrue(np.all(data[k] >= np.asarray(box.inf).ravel() - 1e-9))
                     self.assertTrue(np.all(data[k] <= np.asarray(box.sup).ravel() + 1e-9))
@@ -73,10 +77,12 @@ class Reach(unittest.TestCase):
         sys = pendulum()
         U = cora.Zonotope(cora.Tensor([0.0]), 0.01 * cora.eye(1))
         R = sys.reach(initial_set=start(), input_set=U, t_final=0.1)
-        step = sys.post(start(), U)
-        np.testing.assert_array_equal(np.asarray(step.set.center), np.asarray(R.states[1].center))
-        Y = sys.output_set(start(), U)
-        np.testing.assert_array_equal(np.asarray(Y.set.center), np.asarray(R.outputs[0].center))
+        X, error = sys.post(start(), U)
+        np.testing.assert_array_equal(np.asarray(X.center), np.asarray(R.time_point[1].center))
+        problem = cora.ReachProblem(initial_set=start(), input_set=U, t_final=0.1)
+        Y, y_error = sys.output_set(start(), U)
+        outputs = sys.output_set(R, problem)
+        np.testing.assert_array_equal(np.asarray(Y.center), np.asarray(outputs.time_point[0].center))
 
     def test_wrong_arguments_are_described(self):
         # a tensor order of 4 and a sampling time of 0
@@ -92,7 +98,7 @@ class Simulate(unittest.TestCase):
         sys = cora.NonlinearSysDT(lambda x, u: [x[0] + u[0], x[1] + u[0] * cora.cos(x[0])], 2,
                                   inputs=1, time_step=0.25)
         T = sys.simulate(np.array([[0.0, 0.0]]), 0.5, input=np.array([0.5]))
-        x = np.asarray(T["x"])
+        x = np.asarray(T.points())
         self.assertEqual(x.shape, (3, 1, 2))
         np.testing.assert_allclose(x[1].ravel(), [0.5, 0.5], atol=1e-12)
         np.testing.assert_allclose(x[2].ravel(), [1.0, 0.5 + 0.5 * np.cos(0.5)], atol=1e-12)

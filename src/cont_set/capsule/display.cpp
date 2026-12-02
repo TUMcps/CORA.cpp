@@ -1,7 +1,8 @@
 // display - the text that describes a capsule, as CORA's capsule.display
 //
 // Syntax:
-//           std::string text = C.display();   std::cout << C;
+//           std::string text = C.display();
+//           std::cout << C;
 //
 // Inputs:
 //           C - capsule
@@ -11,7 +12,7 @@
 //
 // See also: ConZonotope display, src/global/format.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

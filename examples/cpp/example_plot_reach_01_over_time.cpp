@@ -11,7 +11,7 @@
 //
 // See also: example_plot_reach_01_over_time of the Python examples, example_plot_tikz_01_group
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
@@ -38,13 +38,16 @@ int main() {
     const Zonotope X0(Tensor({1, 0}), Tensor({{0.1, 0}, {0, 0.1}}));
     const LinearSys sys(Tensor({{-0.1, 1}, {-1, -0.1}}));
 
+
     // Reachability Analysis -------------------------------------------------------------------
 
-    const ReachSet R = sys.reach({.initial_set = X0, .t_final = t_final},
-                                 alg::Standard{.time_step = time_step, .taylor_terms = 6});
+    const ReachSet<> R = sys.reach({.initial_set = X0, .t_final = t_final},
+                                   alg::Standard{.time_step = time_step, .taylor_terms = 6});
     cora::Rng rng(0);
     const std::vector<Tensor> x = sys.simulate_random({.initial_set = X0, .t_final = t_final},
-                                                      alg::Exact{.time_step = time_step}, 10, rng);
+                                                      alg::Exact{.time_step = time_step}, 10, rng)
+                                      .points();
+
 
     // Visualization ---------------------------------------------------------------------------
 

@@ -4,18 +4,25 @@
 // sign).
 //
 // Syntax:
-//           res = Z.isequal(S);   res = Z.isequal(S, tol);
+//           res = Z.isequal(S);
+//           res = Z.isequal(S, tol);
+//           res = Z.isequal(I);
+//           res = Z.isequal(I, tol);
+//           res = Z.isequal(p);
+//           res = Z.isequal(p, tol);
 //
 // Inputs:
 //           S - a zonotope, a box or a point (n)
 //           tol - the tolerance of the comparison; default: the repository tolerance
+//           I - a box (an interval)
+//           p - a tensor
 //
 // Outputs:
 //           res - true if the two sets are the same; a different dimension gives false. Not a batch
 //
 // See also: compact, contains
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

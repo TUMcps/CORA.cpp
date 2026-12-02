@@ -61,6 +61,7 @@ truth = HybridAutomaton("roomHeating", [
              np.array(c, float))
     for name, inv, b, switches, c in spec])
 
+
 # Data --------------------------------------------------------------------------------------
 
 M, horizon, dt = (20, 10.0, 0.01) if args.long else (8, 6.0, 0.01)
@@ -73,10 +74,11 @@ xs, us = [], []
 for m in range(M):
     u = np.full((K, 1), outside[m])
     start = (0 if x0[m, 0] < 21 else 1) + (0 if x0[m, 1] < 21 else 2)
-    runs, _ = truth.simulate(x0[m], horizon, start_location=start, input=u, time_step=dt)
+    runs = truth.simulate(x0[m], horizon, start_location=start, input=u, time_step=dt)
     xs.append(np.asarray(runs.x)[0, 0])
     us.append(u)
 x, u = np.stack(xs), np.stack(us)
+
 
 # Identification ----------------------------------------------------------------------------
 
@@ -89,19 +91,21 @@ for L in HA.locations:
     print(f"  {L.name}: A = [{a[0]:.6g} {a[1]:.6g}; {a[2]:.6g} {a[3]:.6g}], "
           f"c = [{c[0]:.6g} {c[1]:.6g}], {len(L.transitions)} transitions")
 
+
 # Evaluation --------------------------------------------------------------------------------
 
 # a run that leaves a location where no guard takes it stops (NaN after)
 distances, replays = [], []
 for m in range(M):
     loc = HA.best_initial_location(x[m], dt, u=u[m])
-    runs, _ = HA.simulate(x[m, 0], horizon, start_location=loc, input=u[m], time_step=dt)
+    runs = HA.simulate(x[m, 0], horizon, start_location=loc, input=u[m], time_step=dt)
     replay = np.asarray(runs.x)[0, 0]
     replays.append(replay)
     distances.append(np.linalg.norm(replay - x[m], axis=1))
 stopped = sum(bool(np.isnan(d[-1])) for d in distances)
 print(f"mean distance of the identified runs to the data: "
       f"{np.nanmean(np.concatenate(distances)):.6g} degrees; runs that stop: {stopped} of {M}")
+
 
 # Visualization -----------------------------------------------------------------------------
 

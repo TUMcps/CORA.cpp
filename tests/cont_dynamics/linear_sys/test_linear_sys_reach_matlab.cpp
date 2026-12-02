@@ -2,7 +2,7 @@
 //
 // points of three systems
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
@@ -36,7 +36,7 @@ void matches_matlab_cora(const std::string &b) {
         const std::size_t steps = s->time_interval.size();
         const int n = s->n;
         for (const std::string &algorithm : kAlgorithms) {
-            const ReachSet r =
+            const ReachSet<> r =
                 LinearSys(system_matrix(*s))
                     .reach({.initial_set = set_of(*s), .t_final = s->time_step * steps},
                            test::lin::algorithm(algorithm, s->time_step, s->taylor_terms));

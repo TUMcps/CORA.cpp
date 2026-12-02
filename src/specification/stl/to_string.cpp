@@ -1,7 +1,8 @@
 // to_string - the text of a formula, as CORA displays it
 //
 // Syntax:
-//           std::string s = phi.to_string();   std::cout << phi;
+//           std::string s = phi.to_string();
+//           std::cout << phi;
 //
 // Inputs:
 //           none

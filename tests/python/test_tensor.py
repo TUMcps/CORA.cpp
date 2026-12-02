@@ -1,7 +1,7 @@
 """test_tensor - cora.Tensor: constructors and elementwise functions as static methods.
 """
 
-# Authors:       Claude Sonnet 5.5, Tobias Ladner
+# Authors:       Claude Sonnet 5.5
 # Written:       29-September-2026
 # Last update:   03-November-2026
 # Reviewed:      ---

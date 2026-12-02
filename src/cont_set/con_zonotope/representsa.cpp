@@ -10,7 +10,8 @@
 // converted set (CORA's second output) is not returned. Not a batch.
 //
 // Syntax:
-//           bool res = cz.representsa(type);   bool res = cz.representsa(type, tol);
+//           bool res = cz.representsa(type);
+//           bool res = cz.representsa(type, tol);
 //
 // Inputs:
 //           type - CORA's name of a set type ("origin", "point", "interval", "zonotope", ...)
@@ -21,7 +22,7 @@
 //
 // See also: is_full_dim, Zonotope::representsa
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

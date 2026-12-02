@@ -4,9 +4,13 @@
 //
 // Syntax:
 //           ZonoBundle R = bundle.intersect(S);
+//           ZonoBundle R = bundle.intersect(Z);
+//           ZonoBundle R = bundle.intersect(I);
 //
 // Inputs:
 //           S - a bundle, a zonotope or a nonempty box of the same dimension and batch shape
+//           Z - a zonotope
+//           I - a box (an interval)
 //
 // Outputs:
 //           R - the bundle of the members of bundle and of S (a box as its zonotope)

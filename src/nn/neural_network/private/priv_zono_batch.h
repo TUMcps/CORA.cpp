@@ -27,7 +27,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   23-November-2026
+// Last update:   01-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -48,7 +48,6 @@
 #include <vector>
 
 namespace cora {
-
 // The sets ----------------------------------------------------------------------------------------
 
 /// What an activation layer saw and made, for the constraints and heuristics of verify: its input
@@ -111,6 +110,8 @@ class ZonoNet {
     std::string poly_method, approx_error_order;
     int64_t n0 = 0, q0 = 0, q = 0, num_outputs = 0, num_neurons = 0;
     bool interval_center = false;
+    /// whether forward detaches each line (slope, offset, radius): autograd holds the lines
+    bool hold_lines = false;
     /// whether forward records every layer's input set (for the weights' gradients)
     bool record_inputs = false;
     /// forward without a record: a layer's slots are the neurons of an error above 0 alone (at
@@ -163,6 +164,7 @@ class ZonoNet {
 /// generator a factor, the errors in slots and, past num_approx_err, in the radius dr.
 ZonoNet priv_batch_net(const NeuralNetwork &nn, int64_t q, const ZonotopeBatchOptions &options);
 
+
 // Gradients and bounds ----------------------------------------------------------------------------
 
 /// The gradients of the input's center (B, n0) and generators (B, q0, n0) (the fields c and G) from
@@ -190,6 +192,7 @@ std::vector<Tensor> priv_alpha_gradients(const ZonoPropagation &out, const ZonoN
 /// neuron crosses zero (the start of the optimization), per layer; undefined for the others.
 std::vector<Tensor> priv_alpha_start(const ZonoPropagation &out, const ZonoNet &net,
                                      const Tensor &splits);
+
 
 // The backward pass -------------------------------------------------------------------------------
 
@@ -267,6 +270,7 @@ ZonoBounds priv_crown_bounds(const ZonoPropagation &out, const ZonoNet &net, con
                              bool products = false, double product_start = 1.0,
                              double steps_until = std::numeric_limits<double>::infinity(),
                              bool windows = false);
+
 
 // The branch and bound with the CROWN node bound --------------------------------------------------
 
@@ -390,6 +394,7 @@ void priv_adam_slopes(std::vector<Tensor> &alpha, std::vector<Tensor> &m1, std::
 /// Undefined if there is none.
 std::pair<Tensor, Tensor> priv_dual_rows(const ZonoPropagation &out, const ZonoNet &net,
                                          const Tensor &splits, int64_t num_relu);
+
 
 // The split rows of a frozen zonotope -------------------------------------------------------------
 

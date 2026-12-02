@@ -16,7 +16,7 @@
 //
 // See also: simulate, ContSet::rand_point
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
@@ -33,7 +33,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::simulate_random are wrong.
@@ -51,9 +50,9 @@ void aux_check_inputs(const RandomSimulationProblem &problem, int64_t points) {
 
 // ===========================================  MAIN  =========================================== //
 
-std::vector<Tensor> LinearSys::simulate_random(const RandomSimulationProblem &problem,
-                                               const alg::LinearSimulate &alg, int64_t points,
-                                               Rng &rng) const {
+Trajectory LinearSys::simulate_random(const RandomSimulationProblem &problem,
+                                      const alg::LinearSimulate &alg, int64_t points,
+                                      Rng &rng) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) aux_check_inputs(problem, points);

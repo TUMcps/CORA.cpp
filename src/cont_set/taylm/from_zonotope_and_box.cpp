@@ -1,6 +1,7 @@
 // from_zonotope_and_box - the from_zonotope_and_box of Taylm
 //
 // Syntax:
+//           res = Taylm::from_zonotope_and_box(Z, U);
 //           res = Taylm::from_zonotope_and_box(Z, U, max_order);
 //
 // Inputs:

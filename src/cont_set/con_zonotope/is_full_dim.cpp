@@ -6,7 +6,8 @@
 // batch.
 //
 // Syntax:
-//           res = cz.is_full_dim();   res = cz.is_full_dim(tol);
+//           res = cz.is_full_dim();
+//           res = cz.is_full_dim(tol);
 //           [res, subspace] = cz.is_full_dim_subspace(tol);
 //
 // Inputs:
@@ -18,7 +19,7 @@
 //
 // See also: is_bounded, Zonotope::is_full_dim
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

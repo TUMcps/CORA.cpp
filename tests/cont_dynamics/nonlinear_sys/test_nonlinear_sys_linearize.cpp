@@ -41,7 +41,7 @@ void the_derivatives_at_a_point(const std::string &b) {
     const Tensor x = test::vec({1.0, 2.0}), u = test::vec({0.5});
     check(test::close(sys.dynamics(x, u), {2.5, std::sin(1.0)}), b + ": f");
     const Jacobians J = sys.jacobian(x, u);
-    check(test::close(J.A, {2.0, 1.0, std::cos(1.0), 0.0}) && test::close(J.B, {1.0, 0.0}),
+    check(test::close(J.x, {2.0, 1.0, std::cos(1.0), 0.0}) && test::close(J.u, {1.0, 0.0}),
           b + ": A and B");
     // the Hessians over z = (x0, x1, u)
     const std::vector<Tensor> H = sys.hessian(x, u);

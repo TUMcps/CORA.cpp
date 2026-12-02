@@ -8,7 +8,8 @@
 // bit; boxing it by interval_tight keeps the rows, as the linear programs of CORA do.
 //
 // Syntax:
-//           ConZonotope::Cut K = cz.cut(P);   ConZonotope::Cut K2 = K.linear_map(M);
+//           ConZonotope::Cut K = cz.cut(P);
+//           ConZonotope::Cut K2 = K.linear_map(M);
 //
 // Inputs:
 //           P - the polytope (halfspaces and equalities), M - a matrix (m, n)

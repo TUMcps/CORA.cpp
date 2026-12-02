@@ -8,7 +8,8 @@
 // fewer than two flat coordinates).
 //
 // Syntax:
-//           bool res = I.representsa(type);   bool res = I.representsa(type, tol);
+//           bool res = I.representsa(type);
+//           bool res = I.representsa(type, tol);
 //
 // Inputs:
 //           type - CORA's name of a set type ("origin", "point", "emptySet", "zonotope", ...)
@@ -19,7 +20,7 @@
 //
 // See also: is_full_dim, is_bounded
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

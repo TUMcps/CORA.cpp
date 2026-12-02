@@ -22,7 +22,6 @@
 #include <utility>
 
 namespace cora {
-
 // Predicates --------------------------------------------------------------------------------------
 
 /// Whether E is the empty ellipsoid: every member is flagged in its empty mask.
@@ -39,6 +38,7 @@ void priv_check_pair(const Ellipsoid &E1, const Ellipsoid &E2, const char *opera
 /// Why a batch is refused by an operation that decides per ellipsoid (the identifier and text of
 /// the Error::not_supported), if Q has batch axes.
 void priv_check_unbatched(const Ellipsoid &E, const char *operation);
+
 
 // Linear algebra ----------------------------------------------------------------------------------
 

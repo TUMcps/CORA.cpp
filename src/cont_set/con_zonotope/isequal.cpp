@@ -8,18 +8,25 @@
 // is that zonotope. A different dimension is false. CORA's own tol is 1e-12. Not a batch.
 //
 // Syntax:
-//           bool res = cz.isequal(S);   bool res = cz.isequal(S, tol);
+//           bool res = cz.isequal(S);
+//           bool res = cz.isequal(S, tol);
+//           bool res = cz.isequal(Z);
+//           bool res = cz.isequal(Z, tol);
+//           bool res = cz.isequal(I);
+//           bool res = cz.isequal(I, tol);
 //
 // Inputs:
 //           S - a constrained zonotope, a zonotope or a box
 //           tol - what counts as equal (as within_tol); default: the repository tolerance
+//           Z - a zonotope
+//           I - a box (an interval)
 //
 // Outputs:
 //           res - true if both sets are equal: the same center, generators and constraints
 //
 // See also: contains, Zonotope::isequal
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -38,7 +45,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Comparisons -------------------------------------------------------------------------------------
 
 /// Whether the columns of M1 and M2 (r x k each) agree up to order: each column of M1 takes the
@@ -81,6 +87,7 @@ bool aux_equal(const ConZonotope &cz, const ConZonotope &S, double tol) {
     return aux_holds(S, priv_vertex_candidates(cz), tol) &&
            aux_holds(cz, priv_vertex_candidates(S), tol);
 }
+
 
 // The answer --------------------------------------------------------------------------------------
 

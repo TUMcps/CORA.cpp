@@ -5,7 +5,8 @@
 // upper end (s = -1); n >= 2 gives [-Inf, Inf].
 //
 // Syntax:
-//           Interval R = I.dirac();   Interval R = I.dirac(n);
+//           Interval R = I.dirac();
+//           Interval R = I.dirac(n);
 //
 // Inputs:
 //           n - order of the derivative, n >= 0 (default 0)
@@ -15,7 +16,7 @@
 //
 // See also: abs
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

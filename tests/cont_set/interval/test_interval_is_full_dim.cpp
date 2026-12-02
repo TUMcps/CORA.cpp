@@ -1,6 +1,6 @@
 // test_interval_is_full_dim - interval is_full_dim: whether a box has a nonempty interior
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

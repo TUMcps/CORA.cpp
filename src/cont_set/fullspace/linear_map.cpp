@@ -7,16 +7,18 @@
 //
 // Syntax:
 //           Set R = F.linear_map(M);
+//           Set R = F.linear_map(arg);
 //
 // Inputs:
 //           M - a matrix (m, n), or a 1 x 1 matrix (a scalar, whatever n)
+//           arg - a box (an interval)
 //
 // Outputs:
 //           R - for a scalar the origin {0} (an Interval) if 0, else F; for a matrix a box or F
 //
 // See also: Interval::linear_map
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

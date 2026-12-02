@@ -3,7 +3,8 @@
 // x1 is in I and x2 in I2; the boxes are bounded vectors. One coordinate per matrix.
 //
 // Syntax:
-//           Ires = I.quad_map(Q);   Ires = I.quad_map(I2, Q);
+//           Ires = I.quad_map(Q);
+//           Ires = I.quad_map(I2, Q);
 //
 // Inputs:
 //           Q - the matrices of the outputs, Q[i] (n, n): output i is x' Q[i] x (or x1' Q[i] x2)
@@ -13,7 +14,7 @@
 //
 // See also: Zonotope::quad_map
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

@@ -5,7 +5,9 @@
 // which is minus(-p) (CORALean's Polygon.minus, the sum with the piece {-p}).
 //
 // Syntax:
-//           Polygon R = pgon.plus(S);   Polygon R = pgon.plus(p);   Set R = pgon.minus(p);
+//           Polygon R = pgon.plus(S);
+//           Polygon R = pgon.plus(p);
+//           Set R = pgon.minus(p);
 //
 // Inputs:
 //           S - a polygon

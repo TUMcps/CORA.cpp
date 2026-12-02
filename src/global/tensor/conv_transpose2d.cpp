@@ -1,6 +1,7 @@
 // conv_transpose2d - the conv_transpose2d of Tensor
 //
 // Syntax:
+//           res = T.conv_transpose2d(kernel, size_);
 //           res = T.conv_transpose2d(kernel, size_, spec);
 //
 // Inputs:

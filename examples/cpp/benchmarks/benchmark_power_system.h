@@ -31,7 +31,6 @@
 #include <vector>
 
 namespace cora::bench {
-
 // The equations -----------------------------------------------------------------------------------
 
 /// A recursive-descent parser of the equations of a generated file, with MATLAB's precedence: ^
@@ -157,6 +156,7 @@ class EquationParser {
     }
 };
 
+
 // The cases ---------------------------------------------------------------------------------------
 
 /// The bus sets of a case (CORA's bus struct), 1-based as in MATLAB.
@@ -237,6 +237,7 @@ inline PowerSystemData load_power_system() {
                                    : CORACPP_BENCHMARK_DATA;
     return PowerSystemData(JsonParser(read_file(folder + "/TSPS25.json")).parse());
 }
+
 
 // The decomposition -------------------------------------------------------------------------------
 

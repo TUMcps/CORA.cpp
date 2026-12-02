@@ -3,17 +3,27 @@
 // CORA's expm calls expmInd.
 //
 // Syntax:
-//           Zonotope E = mat_exp::expm(A);   Zonotope E = mat_exp::expm(A, max_order);
+//           Zonotope E = mat_exp::expm(A);
+//           Zonotope E = mat_exp::expm(A, max_order);
+//           Zonotope E = mat_exp::expm(A, r, max_order);
+//           Zonotope E = mat_exp::expm(A, r, max_order, initial_order, initial_power);
+//           Zonotope E = mat_exp::expm(A_zonotope);
+//           Zonotope E = mat_exp::expm(A_zonotope, max_order);
 //
 // Inputs:
 //           max_order - the order of the series (default 10);  A is square
+//           A - a box (an interval)
+//           r - a number
+//           initial_order - an integer
+//           initial_power - a box (an interval)
+//           A_zonotope - a zonotope
 //
 // Outputs:
 //           E - an enclosure of exp(M) for every matrix M of A: expm_independent
 //
 // See also: expm_independent, expm_mixed
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

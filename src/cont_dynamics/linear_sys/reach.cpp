@@ -10,10 +10,12 @@
 // Syntax:
 //           R = sys.reach(problem, alg);
 //           R = sys.reach({.initial_set = X0, .t_final = 2}, alg::Standard{.time_step = 0.1});
+//           R = sys.reach(problem, alg, on_time_interval);
 //
 // Inputs:
 //           problem - initial_set (zonotope), input_set (zonotope of u(t), needs B), t_final
 //           alg - alg::Standard, alg::WrappingFree, alg::FromStart, alg::Decomposition, alg::Krylov
+//           on_time_interval - a callback
 //
 // Outputs:
 //           R - time_interval[k] encloses the states over [k*time_step, (k+1)*time_step]
@@ -31,7 +33,7 @@
 //    [4] M. Althoff. "Reachability analysis of large linear systems with uncertain inputs in the
 //        Krylov subspace", IEEE TAC 65(2), 2020, pp. 477-492.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -54,7 +56,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The steps ---------------------------------------------------------------------------------------
 
 /// The step's propagation e^{A dt}, its correction matrix F and the number of steps.
@@ -70,7 +71,8 @@ Step aux_step(const LinearSys &sys, double time_step, int taylor_terms, double t
 }
 
 // The sets of the algorithm, without the step size that the result records.
-ReachSet aux_reach(const LinearSys &sys, const ReachProblem &problem, const alg::LinearReach &alg) {
+ReachSet<> aux_reach(const LinearSys &sys, const ReachProblem<> &problem,
+                     const alg::LinearReach &alg) {
     const Zonotope &X0 = *problem.initial_set;
     const double t_final = problem.t_final;
     // from_start is decomposition with the whole state as one block
@@ -106,18 +108,20 @@ ReachSet aux_reach(const LinearSys &sys, const ReachProblem &problem, const alg:
 
 /// The Krylov steps (of a checked single system and initial set), each time-interval set handed
 /// to on_time_interval when given (then nothing is stored).
-ReachSet aux_reach_krylov(const LinearSys &sys, const ReachProblem &problem, const alg::Krylov &alg,
-                          const std::function<void(const Zonotope &)> &on_time_interval) {
-    ReachSet R = priv_reach_krylov(sys, *problem.initial_set, problem.input_set, alg,
-                                   problem.t_final, on_time_interval);
+ReachSet<> aux_reach_krylov(const LinearSys &sys, const ReachProblem<> &problem,
+                            const alg::Krylov &alg,
+                            const std::function<void(const Zonotope &)> &on_time_interval) {
+    ReachSet<> R = priv_reach_krylov(sys, *problem.initial_set, problem.input_set, alg,
+                                     problem.t_final, on_time_interval);
     R.time_step = alg.time_step;
     return R;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::reach are wrong.
-void aux_check_inputs(const LinearSys &self, const ReachProblem &problem,
+void aux_check_inputs(const LinearSys &self, const ReachProblem<> &problem,
                       const alg::LinearReach &alg) {
     self.validate(problem);
     std::visit([](const auto &a) { a.validate(); }, alg);
@@ -129,7 +133,7 @@ void aux_check_inputs(const LinearSys &self, const ReachProblem &problem,
 }
 
 /// Raises if the inputs of LinearSys::reach are wrong.
-void aux_check_inputs(const ReachProblem &problem,
+void aux_check_inputs(const ReachProblem<> &problem,
                       const std::shared_ptr<const SparseMatrix> &A_sparse, const Tensor &A) {
     if (!(problem.initial_set->center().ndim() == 1 && (A_sparse || A.ndim() == 2)))
         CORA_FAIL(Error::not_supported,
@@ -141,19 +145,20 @@ void aux_check_inputs(const ReachProblem &problem,
 
 // ===========================================  MAIN  =========================================== //
 
-ReachSet LinearSys::reach(const ReachProblem &problem, const alg::LinearReach &alg) const {
+ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::LinearReach &alg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, problem, alg);
 
-    ReachSet R = aux_reach(*this, problem, alg);
+    ReachSet<> R = aux_reach(*this, problem, alg);
     R.time_step = std::visit([](const auto &a) { return a.time_step; }, alg);
     return R;
 }
 
+
 // Krylov ------------------------------------------------------------------------------------------
 
-ReachSet LinearSys::reach(const ReachProblem &problem, const alg::Krylov &alg) const {
+ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::Krylov &alg) const {
     // check inputs
     InputChecks checks;
 
@@ -168,8 +173,8 @@ ReachSet LinearSys::reach(const ReachProblem &problem, const alg::Krylov &alg) c
     return aux_reach_krylov(*this, problem, alg, nullptr);
 }
 
-ReachSet LinearSys::reach(const ReachProblem &problem, const alg::Krylov &alg,
-                          const std::function<void(const Zonotope &)> &on_time_interval) const {
+ReachSet<> LinearSys::reach(const ReachProblem<> &problem, const alg::Krylov &alg,
+                            const std::function<void(const Zonotope &)> &on_time_interval) const {
     // check inputs
     InputChecks checks;
 

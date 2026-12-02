@@ -80,17 +80,16 @@ Run aux_reach(const NonlinDASys &sys, const Zonotope &start, const Tensor &y0_gu
               double t_final, double time_step, const Tensor &u, const DaeDecomposition &dec) {
     // the problem of the run, and its steps one after the other
     const alg::DaeReach alg = aux_options(time_step);
-    const DaeReachProblem problem{.initial_set = start,
-                                  .input_set = std::nullopt,
-                                  .u_trans = u,
-                                  .y0_guess = y0_guess,
-                                  .t_start = t_start,
-                                  .t_final = t_final,
-                                  .decomposition = dec};
+    const ReachProblem<> problem{.initial_set = start,
+                                 .input_set = std::nullopt,
+                                 .t_final = t_final,
+                                 .input = u,
+                                 .y0_guess = y0_guess,
+                                 .t_start = t_start};
     const int steps = static_cast<int>(std::ceil((t_final - t_start) / time_step - 1e-9));
     const auto begin = std::chrono::steady_clock::now();
-    DaeStep step = sys.init_reach(problem, alg);
-    for (int k = 1; k < steps; ++k) step = sys.post(step, problem, u, alg);
+    DaeStep step = sys.init_reach(problem, alg, &dec);
+    for (int k = 1; k < steps; ++k) step = sys.post(step, problem, u, alg, &dec);
     const std::chrono::duration<double> wall = std::chrono::steady_clock::now() - begin;
     return {step.time_point, steps, wall.count()};
 }

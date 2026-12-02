@@ -2,9 +2,11 @@
 //
 // Syntax:
 //           res = T.to(device);
+//           res = T.to(dtype);
 //
 // Inputs:
 //           device - a std::string
+//           dtype - a DType
 //
 // Outputs:
 //           res - a Tensor

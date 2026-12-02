@@ -6,7 +6,7 @@
 //
 // See also: cora/cont_set/cont_set.h (Point, Point3)
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

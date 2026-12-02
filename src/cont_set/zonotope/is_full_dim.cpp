@@ -3,7 +3,8 @@
 // The basis are the leading left singular vectors of the generators.
 //
 // Syntax:
-//           res = Z.is_full_dim();   res = Z.is_full_dim(tol);
+//           res = Z.is_full_dim();
+//           res = Z.is_full_dim(tol);
 //           [res, subspace] = Z.is_full_dim_subspace(tol);
 //
 // Inputs:
@@ -15,7 +16,7 @@
 //
 // See also: is_bounded, compact
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

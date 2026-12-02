@@ -14,8 +14,8 @@
 // network (CORA's can stay at the same rate forever). No verbose output and no plots.
 //
 // Syntax:
-//           explain() - the member of NeuralNetwork, e.g.
-//           Explanation e = nn.explain(x, label, 0.05, options);
+//           explain() - the member of NeuralNetwork, e.g. Explanation e = nn.explain(x, label,
+//             0.05, options);
 //           Tensor z = nn.compute_fgsm_attack(x, t, 0.05);
 //
 // Inputs:
@@ -62,7 +62,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The features ------------------------------------------------------------------------------------
 
 /// The input features of the pixels (every channel of a pixel), or the features themselves.
@@ -85,6 +84,7 @@ CORA_FROM_NUMBERS Zonotope aux_input_set(const Tensor &x, double epsilon,
     return Zonotope(x, Tensor::from_data(G, {h, n}));
 }
 
+
 // The specification -------------------------------------------------------------------------------
 
 /// Whether the output set meets the specification: a classifier's logit differences are at most 0,
@@ -103,6 +103,7 @@ bool aux_violated(const Tensor &y) {
     return v.size() > 1 &&
            std::any_of(v.begin(), v.end(), [](double value) { return value > 0.0; });
 }
+
 
 // The abstract network ----------------------------------------------------------------------------
 
@@ -371,6 +372,7 @@ Tensor NeuralNetwork::compute_fgsm_attack(const Tensor &x, const Tensor &t, doub
     if (mask.defined()) alpha = alpha.multiply(mask.reshape({1, input_dim()}));
     return priv_sign_step(x, grad, alpha);
 }
+
 
 // The explanation ---------------------------------------------------------------------------------
 

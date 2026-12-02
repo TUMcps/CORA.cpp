@@ -17,7 +17,7 @@
 //
 // See also: global/within_tol.h, global/settings.h (the same scoping), docs/architecture.md
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
@@ -45,6 +45,13 @@ using Tol = std::optional<double>;
 inline double machine_eps(DType dtype) noexcept {
     return dtype == DType::float32 ? double(std::numeric_limits<float>::epsilon())
                                    : std::numeric_limits<double>::epsilon();
+}
+
+/// The least positive normal number of dtype: a floor of a denominator that keeps 1 / x finite
+/// in that dtype (kTiny is 0 in float32, and a width below this squared or inverted overflows).
+inline double least_normal(DType dtype) noexcept {
+    return dtype == DType::float32 ? double(std::numeric_limits<float>::min())
+                                   : std::numeric_limits<double>::min();
 }
 
 /// The machine epsilon of double, for scalar code.
@@ -89,7 +96,6 @@ class ToleranceScope {
 /// pivot size, a picture resolution), not tolerances that a user relaxes. Numeric literals of
 /// this kind live here, each with its meaning; library code has none of its own.
 namespace numerics {
-
 // Time and steps ----------------------------------------------------------------------------------
 
 inline constexpr double kStepCount = 1e-9;     ///< slack of ceil(T / dt - slack): 0.3 / 0.1 is 3
@@ -115,6 +121,7 @@ inline constexpr double kScalingSlack =
     0x1p-52; ///< nonlinear adaptive: a ratio of step sizes this close to a whole number is one
 inline constexpr double kHorizonEnd = 1e-12; ///< nonlinear adaptive: the time left that ends reach
 
+
 // Series and iterations ---------------------------------------------------------------------------
 
 inline constexpr double kExpmTermRatio = 1e-18; ///< a term below this part of the sum ends a series
@@ -135,6 +142,7 @@ inline constexpr double kFoldedMarginTight = 1e-6; ///< verify: nn4sys' folded m
 inline constexpr double kInverseFloor = 1e-12;     ///< verify: a heuristic's least input of 1 / x
 inline constexpr double kEmptySide = 1e-6; ///< verify: a split side beyond the box by this is empty
 
+
 // Conformance and identification ------------------------------------------------------------------
 
 inline constexpr double kFacetNormal = 1e-6;       ///< conform: a shorter facet normal is none
@@ -152,6 +160,7 @@ inline constexpr double kConstantFeature = 1e-9;   ///< identify: a feature this
 inline constexpr double kZeroVariance = 1e-24;     ///< identify: a state this flat is constant
 inline constexpr double kZeroError = 1e-12;        ///< identify: an error this small needs no more
 
+
 // Powers and pieces -------------------------------------------------------------------------------
 
 inline constexpr int64_t kPowerProduct = 64; ///< integer powers up to this many factors: products
@@ -159,6 +168,7 @@ inline constexpr int64_t kMaxPowerGenerators = int64_t{1} << 24; ///< most gener
 inline constexpr int64_t kMaxPieces = int64_t{1} << 24; ///< most boxes that partition returns
 inline constexpr int64_t kVertexCandidates = int64_t{1} << 20; ///< most bases that vertices try
 inline constexpr int64_t kSubsetBlock = int64_t{1} << 22;      ///< entries per block of volume
+
 
 // Linear programs ---------------------------------------------------------------------------------
 
@@ -193,6 +203,7 @@ inline constexpr double kPolytopeZeroMatrix = 1e-12; ///< polytope mtimes: a mat
 inline constexpr double kFixedFactor = 1e-9;  ///< a factor whose range is this narrow is fixed
 inline constexpr double kBoundTighter = 1e-8; ///< Fourier-Motzkin: bounds that move less end it
 
+
 // Ellipsoids --------------------------------------------------------------------------------------
 
 inline constexpr double kEllipsoidNormZero = 1e-10; ///< ellipsoid_norm: smaller values count as 0
@@ -200,6 +211,7 @@ inline constexpr double kStripWeight = 1e-4; ///< intersect_strip: the largest w
 inline constexpr int kFixedPointSteps = 100000; ///< most steps of the fixed point of Halder's sum
 inline constexpr double kBoxRadiusMin = 5e-3;  ///< a box is widened to this radius for an ellipsoid
 inline constexpr double kVerticesPoint = 1e-8; ///< vertices of a capsule: a point if within this
+
 
 // Hybrid automata ---------------------------------------------------------------------------------
 
@@ -211,6 +223,7 @@ inline constexpr double kGuardFlat = 1e-12;      ///< zonoGirard: CORA's bounds 
 inline constexpr double kGuardSide =
     100 * std::numeric_limits<double>::epsilon(); ///< CORA's 100 eps: a center this close is inside
 
+
 // Conformance and identification ------------------------------------------------------------------
 
 inline constexpr double kConformRobustness = 1e-9; ///< CORA's cs.robustness: margin of containment
@@ -219,6 +232,7 @@ inline constexpr double kLevenbergStart = 1e-3;    ///< Levenberg-Marquardt: the
 inline constexpr double kLevenbergStop = 1e-12; ///< Levenberg-Marquardt: a relative gain that stops
 inline constexpr double kCharacteristicZero =
     1e4 * std::numeric_limits<double>::epsilon(); ///< CORA's linearARX: a coefficient of poly(A)
+
 
 // Geometry of zonotopes and pictures --------------------------------------------------------------
 

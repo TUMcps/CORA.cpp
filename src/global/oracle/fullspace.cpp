@@ -2,7 +2,7 @@
 //
 // See also: lean/request.h, lean/interval.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   04-November-2026
 // Reviewed:      ---
@@ -81,6 +81,7 @@ Certified Fullspace::is_intersecting(const Interval &I) const {
 bool Fullspace::isequal(const Fullspace &F2, double tol) const {
     return aux_bool("fullspace.isequal", {{"n", n_}, {"S", F2}, {"tol", number(tol)}});
 }
+
 
 // Maps and support -------------------------------------------------------------------------------
 

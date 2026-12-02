@@ -74,7 +74,7 @@ void the_invariant_ends_the_reach(const std::string &b) {
 /// The region helpers and the pot_int of a level set guard.
 void the_circle_is_hit_by_the_crossing_sets(const std::string &b) {
     const Location loc = particle(true);
-    LocationReachSet R;
+    ReachSet<Set> R;
     // the sets at x = -0.5, 0.97 (crossing: it spans 0.92..1.02) and 1.5
     for (const double x : {-0.5, 0.97, 1.5}) R.time_interval.emplace_back(box_at(x, 0.0));
     const GuardHits hits = priv_pot_int(loc, R, {});

@@ -11,7 +11,7 @@
 //
 // See also: benchmark_data.h, the Python script of the same name
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   09-November-2026
 // Reviewed:      ---
@@ -27,6 +27,7 @@ int main(int argc, char **argv) {
     // Parameters ------------------------------------------------------------------------------
 
     const std::vector<std::string> family = {"CBC01", "CBC02", "CBC03", "CBF01", "CBF02", "CBF03"};
+
 
     // Verification ----------------------------------------------------------------------------
 

@@ -2,6 +2,8 @@
 //
 // Syntax:
 //           Interval A = Interval::generate_random_matrix(rng);
+//           Interval A = Interval::generate_random_matrix(rng, dimension);
+//           Interval A = Interval::generate_random_matrix(rng, dimension, center);
 //           A = Interval::generate_random_matrix(rng, dimension, center, max_radius);
 //
 // Inputs:
@@ -15,7 +17,7 @@
 //
 // See also: generate_random, from_center_delta
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---

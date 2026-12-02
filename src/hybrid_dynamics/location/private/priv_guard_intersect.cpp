@@ -9,6 +9,12 @@
 //
 // Syntax:
 //           std::vector<GuardIntersection> G = priv_guard_intersect(loc, hits, R, U, method);
+//           std::vector<GuardIntersection> G = priv_guard_intersect(loc, hits, R, U, method,
+//             check_flow);
+//           std::vector<GuardIntersection> G = priv_guard_intersect(loc, hits, R, U, method,
+//             check_flow, dense);
+//           std::vector<GuardIntersection> G = priv_guard_intersect(loc, hits, R, U, method,
+//             check_flow, dense, certified);
 //           std::vector<GuardGroup> groups = priv_guard_groups(hits);
 //
 // Inputs:
@@ -17,6 +23,9 @@
 //           R - the reachable sets of the location
 //           U - the input set in the state space (B U + c)
 //           method - alg::ZonoGirard, alg::NondetGuard or alg::ConZonotopeGuard
+//           check_flow - a flag
+//           dense - a flag
+//           certified - a flag
 //
 // Outputs:
 //           G - per crossing the transition, the first and the last set index, and the set
@@ -57,7 +66,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The enclosure -----------------------------------------------------------------------------------
 
 /// CORA's checkFlow in its try: the sets whose flow may point into the guard, all if it fails.
@@ -138,11 +146,11 @@ std::vector<GuardGroup> priv_guard_groups(const GuardHits &hits) {
     return groups;
 }
 
+
 // The enclosures ----------------------------------------------------------------------------------
 
 std::vector<GuardIntersection> priv_guard_intersect(const Location &loc, const GuardHits &hits,
-                                                    const LocationReachSet &R,
-                                                    const Zonotope &U_state,
+                                                    const ReachSet<Set> &R, const Zonotope &U_state,
                                                     const alg::GuardIntersect &method,
                                                     bool check_flow, bool dense, bool certified) {
     std::vector<GuardIntersection> out;

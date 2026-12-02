@@ -16,7 +16,7 @@
 //
 // See also: cora/cont_set/cont_set.h, cora/cont_set/interval/interval.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
@@ -47,32 +47,23 @@ class Fullspace : public detail::DimensionSet {
   public:
     static constexpr ClassId kClassId = ClassId::fullspace;
 
-    // Construction ------------------------------------------------------------------------------
+
+    // Construction --------------------------------------------------------------------------------
 
     /// The whole space of n >= 0 dimensions.
     explicit Fullspace(int64_t n);
 
-    /// The whole space of n dimensions (CORA's fullspace.Inf).
-    static Fullspace inf(int64_t n);
+
+    // Operations ----------------------------------------------------------------------------------
+
+    /// The radius of the smallest ball around the set: Inf, NaN in R^0 (CORA's radius).
+    double ball_radius() const;
 
     /// The smallest box around the set (CORA's box): the set itself.
     Fullspace box() const;
 
-    /// The whole space of dimension n, or of a random dimension in 1..10 (CORA's randi(10)) from
-    /// rng if dimension is not given (CORA's generateRandom).
-    static Fullspace generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt);
-
-    // Combining with other sets -----------------------------------------------------------------
-
-    /// The intersection with S (CORA's and_): S.
-    Set intersect(const Set &S) const;
-
-    /// The Minkowski sum with S: the whole space, or the empty set of the dimension if S is empty
-    /// (an EmptySet or an empty interval). Error::not_supported in R^0, unless S is an EmptySet.
-    Set plus(const ContSet &S) const;
-
-    /// The convex hull with S: the whole space.
-    Fullspace convex_hull(const ContSet &S) const;
+    /// The complement (CORA's not; `not` is a C++ keyword): the empty set of the dimension.
+    EmptySet complement() const;
 
     /// Whether the set contains S: always. tol relaxes nothing, but is checked; default: the
     /// repository tolerance (docs/architecture.md). Error::not_supported in R^0.
@@ -81,6 +72,25 @@ class Fullspace : public detail::DimensionSet {
         detail::check_predicate_method(method, "contains");
         return contains(S, tol);
     }
+
+    /// The convex hull with S: the whole space.
+    Fullspace convex_hull(const ContSet &S) const;
+
+    /// The whole space of the dimension of the points (..., N, n) (CORA's enclosePoints).
+    static Fullspace enclose_points(const Tensor &points);
+
+    /// The whole space of dimension n, or of a random dimension in 1..10 (CORA's randi(10)) from
+    /// rng if dimension is not given (CORA's generateRandom).
+    static Fullspace generate_random(Rng &rng, std::optional<int64_t> dimension = std::nullopt);
+
+    /// The whole space of n dimensions (CORA's fullspace.Inf).
+    static Fullspace inf(int64_t n);
+
+    /// The intersection with S (CORA's and_): S.
+    Set intersect(const Set &S) const;
+
+    /// Whether the set is bounded: only in R^0.
+    bool is_bounded() const;
 
     /// Whether the set meets S: unless S is an empty interval. tol as contains.
     /// Error::not_supported in R^0.
@@ -96,44 +106,34 @@ class Fullspace : public detail::DimensionSet {
     /// as contains.
     bool isequal(const ContSet &S, Tol tol = std::nullopt) const;
 
-    // Properties --------------------------------------------------------------------------------
-
-    /// Whether the set is bounded: only in R^0.
-    bool is_bounded() const;
-
-    /// The radius of the smallest ball around the set: Inf, NaN in R^0 (CORA's radius).
-    double ball_radius() const;
-
-    /// The volume: Inf, NaN in R^0 (CORA's volume_).
-    double volume() const;
-
-    /// The complement (CORA's not; `not` is a C++ keyword): the empty set of the dimension.
-    EmptySet complement() const;
-
-    /// Whether the set is also a set of CORA's type (CORA's representsa_): true for "interval",
-    /// "convexSet" and "fullspace", false for the others; tol is checked.
-    bool representsa(const std::string &type, Tol tol = std::nullopt) const;
-
-    // Maps and embeddings -----------------------------------------------------------------------
-
-    /// The whole space of the dimension of the points (..., N, n) (CORA's enclosePoints).
-    static Fullspace enclose_points(const Tensor &points);
-
     /// The set in N >= n dimensions, the new ones unbounded (CORA's lift_): the whole space of N
     /// dimensions. dims (0-based, one position per dimension) is checked and otherwise unused.
     Fullspace lift(int64_t N, const std::vector<int64_t> &dims) const;
-
-    /// The set in N dimensions with the new ones at 0 (CORA's projectHighDim_), the whole space
-    /// again: so only N = n, as CORA, which refuses every other N with Error::not_defined ("cannot
-    /// bound new dimensions at 0"). proj is checked as the dims of lift.
-    Fullspace project_high_dim(int64_t N, const std::vector<int64_t> &proj) const;
 
     /// The image under a matrix M (CORA's mtimes): the whole space of dimension m, or an interval
     /// with the zero rows of M at 0. An enclosure when M has not full row rank.
     Set linear_map(const Tensor &M) const;
     Set linear_map(const Interval &) const;
 
+    /// The Minkowski sum with S: the whole space, or the empty set of the dimension if S is empty
+    /// (an EmptySet or an empty interval). Error::not_supported in R^0, unless S is an EmptySet.
+    Set plus(const ContSet &S) const;
+
+    /// The set in N dimensions with the new ones at 0 (CORA's projectHighDim_), the whole space
+    /// again: so only N = n, as CORA, which refuses every other N with Error::not_defined ("cannot
+    /// bound new dimensions at 0"). proj is checked as the dims of lift.
+    Fullspace project_high_dim(int64_t N, const std::vector<int64_t> &proj) const;
+
+    /// Whether the set is also a set of CORA's type (CORA's representsa_): true for "interval",
+    /// "convexSet" and "fullspace", false for the others; tol is checked.
+    bool representsa(const std::string &type, Tol tol = std::nullopt) const;
+
+    /// The volume: Inf, NaN in R^0 (CORA's volume_).
+    double volume() const;
+
   protected:
+    // Implementation of detail::DimensionSet ------------------------------------------------------
+
     Tensor center_impl() const override;
     Tensor support_function_impl(const Tensor &d) const override;
     Interval interval_impl() const override;

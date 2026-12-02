@@ -48,6 +48,7 @@ std::vector<double> aux_grid(double t0, double t1, double h) {
     return t;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NeurNetContrSys::simulate are wrong.
@@ -74,8 +75,8 @@ void aux_check_inputs(const NeurNetContrSys &self, const Tensor &x0, double t_fi
 
 // ===========================================  MAIN  =========================================== //
 
-ClosedLoopTrajectories NeurNetContrSys::simulate(const Tensor &x0, const std::optional<Tensor> &u,
-                                                 double t_final, double time_step) const {
+Trajectory NeurNetContrSys::simulate(const Tensor &x0, const std::optional<Tensor> &u,
+                                     double t_final, double time_step) const {
     // check inputs
     InputChecks checks;
 
@@ -86,9 +87,8 @@ ClosedLoopTrajectories NeurNetContrSys::simulate(const Tensor &x0, const std::op
 
     // the runs: the output of a period is held, and the period is cut to the sampling
     const int64_t N = x0.shape()[0];
-    ClosedLoopTrajectories out;
-    out.x = {x0};
-    out.time.assign(1, 0.0);
+    std::vector<Tensor> points{x0};
+    std::vector<double> times{0.0};
     Tensor x = x0;
     const std::vector<double> periods = aux_grid(0.0, t_final, dt_);
     for (std::size_t p = 0; p + 1 < periods.size(); ++p) {
@@ -98,15 +98,15 @@ ClosedLoopTrajectories NeurNetContrSys::simulate(const Tensor &x0, const std::op
         const std::vector<double> inner = aux_grid(periods[p], periods[p + 1], time_step);
         for (std::size_t i = 0; i + 1 < inner.size(); ++i) {
             const double h = inner[i + 1] - inner[i];
-            x = plant_
-                    .simulate({.initial_state = x, .input = input, .t_final = h},
-                              alg::RungeKutta4{.time_step = h})
-                    .back();
-            out.x.push_back(x);
-            out.time.push_back(inner[i + 1]);
+            const Trajectory step =
+                plant_.simulate({.initial_state = x, .input = input, .t_final = h},
+                                alg::RungeKutta4{.time_step = h});
+            x = step.points_at(step.num_steps() - 1);
+            points.push_back(x);
+            times.push_back(inner[i + 1]);
         }
     }
-    return out;
+    return Trajectory::from_points(points, std::move(times));
 }
 
 } // namespace cora

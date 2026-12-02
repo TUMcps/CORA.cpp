@@ -1,6 +1,6 @@
 // test_zonotope_matrix_norm - matrix zonotope norm: an upper bound of the norm of the set
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

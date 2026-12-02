@@ -9,7 +9,8 @@
 // terms of every product; the set is the same, the rounding differs (docs/cora-differences.md).
 //
 // Syntax:
-//           S = pZ.subs(inner);   S = pZ.subs(inner, ids);
+//           S = pZ.subs(inner);
+//           S = pZ.subs(inner, ids);
 //
 // Inputs:
 //           inner - a polynomial zonotope without independent generators, one coordinate per factor
@@ -40,7 +41,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The polynomials ---------------------------------------------------------------------------------
 
 /// A polynomial in the factors of inner: a coefficient per term (m, 1) and the exponents of each.
@@ -48,6 +48,7 @@ struct Poly {
     Tensor coef;
     Exponents E;
 };
+
 
 // The product -------------------------------------------------------------------------------------
 

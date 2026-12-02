@@ -10,7 +10,7 @@
 //
 // See also: ops.def, tensor.h, docs/tensor.md
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---

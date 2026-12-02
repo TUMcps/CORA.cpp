@@ -5,8 +5,11 @@
 // variables the programs read 0 <= b and 0 = be and are decided up to the simplex tolerance.
 //
 // Syntax:
-//           auto lp = P.linear_programs(lb, ub);   bool empty = lp.is_empty();
-//           auto r = lp.range(f);   auto best = lp.maximum(f);   auto [lo, hi] = lp.bounds();
+//           auto lp = P.linear_programs(lb, ub);
+//           bool empty = lp.is_empty();
+//           auto r = lp.range(f);
+//           auto best = lp.maximum(f);
+//           auto [lo, hi] = lp.bounds();
 //           auto x = lp.chebyshev_center();
 //
 // Inputs:
@@ -19,7 +22,7 @@
 //
 // See also: ConZonotope, linprog
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   17-November-2026
 // Reviewed:      ---
@@ -136,6 +139,7 @@ Polytope::LinearPrograms Polytope::linear_programs(std::vector<double> lb,
     return {*this, std::move(lb), std::move(ub)};
 }
 
+
 // Emptiness ---------------------------------------------------------------------------------------
 
 bool Polytope::LinearPrograms::is_empty() const {
@@ -147,6 +151,7 @@ bool Polytope::LinearPrograms::is_empty() const {
     return aux_solve(lp_, std::vector<double>(std::size_t(lp_.n), 0.0)).status !=
            LinProgResult::Status::optimal;
 }
+
 
 // Ranges and maxima -------------------------------------------------------------------------------
 
@@ -201,6 +206,7 @@ std::pair<std::vector<double>, std::vector<double>> Polytope::LinearPrograms::bo
     }
     return {lo, hi};
 }
+
 
 // The Chebyshev center ----------------------------------------------------------------------------
 

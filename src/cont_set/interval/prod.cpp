@@ -4,7 +4,8 @@
 // CORALean's prod, so the roundings agree with it.
 //
 // Syntax:
-//           Interval R = I.prod();   Interval R = I.prod(dim);
+//           Interval R = I.prod();
+//           Interval R = I.prod(dim);
 //
 // Inputs:
 //           dim - 1: multiply the rows, 2: the columns; default: 1, or 2 for a single row
@@ -14,7 +15,7 @@
 //
 // See also: times, sum
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

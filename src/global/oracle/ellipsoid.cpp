@@ -63,6 +63,7 @@ bool Ellipsoid::exact() const {
     return !error || aux_zero(*error);
 }
 
+
 // Sets ---------------------------------------------------------------------------------------
 
 // each op sends the ellipsoid (and its arguments) and reads `E` back
@@ -92,6 +93,7 @@ bool Ellipsoid::isequal(const Ellipsoid &E2, double tol) const {
     return ask("ellipsoid.isequal", {{"E", *this}, {"E2", E2}, {"tol", number(tol)}})
         .get<bool>("value");
 }
+
 
 // Bounds -------------------------------------------------------------------------------------
 
@@ -139,6 +141,7 @@ bool Ellipsoid::isnan() const { return ask("ellipsoid.isnan", {{"E", *this}}).ge
 Json Ellipsoid::to_json() const { return json_; }
 
 Ellipsoid Ellipsoid::from_json(const std::string &dtype, const Json &j) { return {dtype, j}; }
+
 
 // Operations ---------------------------------------------------------------------------------
 

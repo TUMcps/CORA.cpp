@@ -4,7 +4,8 @@
 // Error::noops for a class without it.
 //
 // Syntax:
-//           R = S.lift(N);   R = S.lift(N, proj);
+//           R = S.lift(N);
+//           R = S.lift(N, proj);
 //
 // Inputs:
 //           S - set of dimension n
@@ -16,7 +17,7 @@
 //
 // See also: project_high_dim, project
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   04-November-2026
 // Reviewed:      ---

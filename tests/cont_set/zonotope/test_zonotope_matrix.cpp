@@ -1,6 +1,6 @@
 // test_zonotope_matrix - Zonotope::matrix: the constructor of a matrix zonotope and its checks
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

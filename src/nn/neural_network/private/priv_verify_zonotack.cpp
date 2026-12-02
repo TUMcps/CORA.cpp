@@ -55,6 +55,7 @@ constexpr double kFreeShare = 0.9;
 /// The interval gradient's smallest input of 1 / x (a heuristic: 1 / x^2 stays finite in float32).
 constexpr double kInversePositive = numerics::kInverseFloor;
 
+
 // Indices and rows --------------------------------------------------------------------------------
 
 /// Host indices 0..n-1 not in `taken` (which is sorted).
@@ -113,6 +114,7 @@ std::pair<Tensor, Tensor> aux_compact(const Tensor &A, const Tensor &b) {
     return {A.take_along_axis(order.expand_dims(-1), 1), b.take_along_axis(order, 1)};
 }
 
+
 // Split ids and pieces ----------------------------------------------------------------------------
 
 /// Split-id rows: b's rows below a's, or (side_by_side) b's columns after a's; nonzero ids first in
@@ -164,6 +166,7 @@ Tensor aux_pieces_offsets(const Tensor &lo, const Tensor &hi, const Tensor &cent
         parts.push_back(hi.expand_dims(-1) * (double(i) / double(half + 1)));
     return Tensor::concat(parts, -1) - center.expand_dims(-1);
 }
+
 
 // The interval gradient ---------------------------------------------------------------------------
 
@@ -338,6 +341,7 @@ Tensor aux_interval_gradient(const ZonoNet &net, const Tensor &x, const Tensor &
     return (g_mid + g_rad) - (g_mid - g_rad);
 }
 
+
 // The parts of a batch ----------------------------------------------------------------------------
 
 /// The children of a batch: the boxes, their cases and their split ids.
@@ -387,6 +391,7 @@ class StepTimer {
     Device device_;
     bool peak_ = false;
 };
+
 
 // The bounding ------------------------------------------------------------------------------------
 
@@ -591,6 +596,7 @@ bool ConZonotopeBounding::prepare(NnProblem &problem) {
     return true;
 }
 
+
 // The check ---------------------------------------------------------------------------------------
 
 Tensor ConZonotopeBounding::aux_margins(const ZonoPropagation &out) const {
@@ -694,6 +700,7 @@ Tensor ConZonotopeBounding::aux_gap(const ZonoPropagation &out, const Tensor &lo
         .max(1);
 }
 
+
 // The optimized slopes ----------------------------------------------------------------------------
 
 Tensor ConZonotopeBounding::aux_alpha_excluded(const Tensor &xi_, const Tensor &ri_,
@@ -782,6 +789,7 @@ Tensor ConZonotopeBounding::aux_alpha_excluded(const Tensor &xi_, const Tensor &
     return result;
 }
 
+
 // The queue ---------------------------------------------------------------------------------------
 
 std::vector<int64_t> ConZonotopeBounding::aux_pop(int64_t size) const {
@@ -812,6 +820,7 @@ bool ConZonotopeBounding::aux_back_off() {
     }
     return false;
 }
+
 
 // The branch and bound ----------------------------------------------------------------------------
 
@@ -908,6 +917,7 @@ std::string ConZonotopeBounding::branch_and_bound(NnProblem &problem, double dea
     return xs.shape()[0] == 0 && unresolved == 0 ? "unsat" : "unknown";
 }
 
+
 // The branch and bound of ReLU splits on a frozen zonotope ----------------------------------------
 
 // sound: a split only intersects with true facts of its phase (nn_verification.md, relu-bab)
@@ -969,6 +979,7 @@ std::string ConZonotopeBounding::aux_relu_bab(NnProblem &problem,
     }
     return status;
 }
+
 
 // The branch and bound of ReLU splits with the CROWN node bound -----------------------------------
 
@@ -1092,6 +1103,7 @@ std::string ConZonotopeBounding::aux_crown_bab(NnProblem &problem,
     return "unsat";
 }
 
+
 // The slopes of the affine forms ------------------------------------------------------------------
 
 bool ConZonotopeBounding::aux_affine_slopes(const ZonoPropagation &out, const ZonoBounds &bounds,
@@ -1152,6 +1164,7 @@ bool ConZonotopeBounding::aux_affine_slopes(const ZonoPropagation &out, const Zo
     return true;
 }
 
+
 // The options of the CROWN search -----------------------------------------------------------------
 
 CrownBabOptions ConZonotopeBounding::aux_crown_bab_options(const NnProblem &problem) const {
@@ -1177,6 +1190,7 @@ CrownBabOptions ConZonotopeBounding::aux_crown_bab_options(const NnProblem &prob
     return co;
 }
 
+
 // The boxes and the open polytopes ----------------------------------------------------------------
 
 std::tuple<Tensor, Tensor, Tensor> ConZonotopeBounding::aux_box(const NnProblem &problem,
@@ -1199,6 +1213,7 @@ std::vector<int64_t> ConZonotopeBounding::aux_open_polytopes(const ZonoPropagati
     });
     return open;
 }
+
 
 // The roots of the CROWN search -------------------------------------------------------------------
 
@@ -1259,6 +1274,7 @@ std::vector<int64_t> ConZonotopeBounding::aux_crown_bab_roots(
     stats["crown_bab_polytopes_verified"] += double(open.size() - still.size());
     return still;
 }
+
 
 // The root of the ReLU splits ---------------------------------------------------------------------
 
@@ -1439,6 +1455,7 @@ bool ConZonotopeBounding::aux_shrink_root() {
     return true;
 }
 
+
 // CROWN bounds at the root ------------------------------------------------------------------------
 
 void ConZonotopeBounding::aux_relu_bab_crown(const Tensor &xi, const Tensor &ri, const Tensor &si,
@@ -1503,6 +1520,7 @@ void ConZonotopeBounding::aux_relu_bab_crown(const Tensor &xi, const Tensor &ri,
     if (backoffs > 0) stats["relu_bab_crown_oom"] += double(backoffs);
     tally(out, "after");
 }
+
 
 // The nodes of the ReLU splits --------------------------------------------------------------------
 
@@ -1704,6 +1722,7 @@ int ConZonotopeBounding::aux_relu_bab_polytope(NnProblem &problem, int64_t p,
     return 1;
 }
 
+
 // One batch ---------------------------------------------------------------------------------------
 
 ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, const Tensor &ri_,
@@ -1851,6 +1870,7 @@ ConZonotopeBounding::Step ConZonotopeBounding::aux_iteration(const Tensor &xi_, 
     return step;
 }
 
+
 // The artifacts -----------------------------------------------------------------------------------
 
 Artifacts ConZonotopeBounding::aux_artifacts(const Tensor &xi, const Tensor &ri,
@@ -1915,6 +1935,7 @@ ConZonotopeBounding::aux_zonotack_candidates(const Tensor &cx, const Tensor &Gx,
     return {x.reshape({B * P_ * K_, n0}).take(rows, 0), cases.take(priv_rows_of(rows, P_ * K_), 0)};
 }
 
+
 // Falsification -----------------------------------------------------------------------------------
 
 bool ConZonotopeBounding::aux_falsify(const Tensor &xi, const Tensor &ri, const Tensor &ci,
@@ -1939,6 +1960,7 @@ bool ConZonotopeBounding::aux_falsify(const Tensor &xi, const Tensor &ri, const 
     CORA_FAIL(Error::wrong_field_value, "verify: the bab_falsification_method '" + method +
                                             "' is unknown; use 'zonotack', 'center' or 'fgsm'");
 }
+
 
 // The constraints ---------------------------------------------------------------------------------
 
@@ -2129,6 +2151,7 @@ std::pair<Tensor, Tensor> ConZonotopeBounding::aux_relu_constraints(const Tensor
         return aux_compact(Tensor::concat({A1, A2, A3}, 1), Tensor::concat({b1, b2, b3}, 1));
     return aux_compact(Tensor::concat({A1, A2}, 1), Tensor::concat({b1, b2}, 1));
 }
+
 
 // The refinement ----------------------------------------------------------------------------------
 
@@ -2364,6 +2387,7 @@ ConZonotopeBounding::aux_bound_children(const Tensor &cy, const Tensor &Gy, cons
             empty};
 }
 
+
 // The naive refinement ----------------------------------------------------------------------------
 
 Children ConZonotopeBounding::aux_naive_children(const Tensor &xi, const Tensor &ri,
@@ -2403,6 +2427,7 @@ Children ConZonotopeBounding::aux_naive_children(const Tensor &xi, const Tensor 
         for (int64_t p = 0; p < n; ++p) each.push_back(i);
     return {x, r, cases, si.take(each, 0)};
 }
+
 
 // The attack --------------------------------------------------------------------------------------
 

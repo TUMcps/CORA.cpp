@@ -6,11 +6,15 @@
 // pairs.
 //
 // Syntax:
-//           Zres = Z.intersect(Z2);   Zres = Z.intersect(Z2, "averaging");
+//           Zres = Z.intersect(Z2);
+//           Zres = Z.intersect(Z2, "averaging");
+//           Zres = Z.intersect(I);
+//           Zres = Z.intersect(I, method);
 //
 // Inputs:
 //           Z2 - zonotope of the same dimension
 //           method - "conZonotope" (CORA's default) or "averaging"
+//           I - a box (an interval)
 //
 // Outputs:
 //           Zres - the intersection (two boxes), the averaging zonotope, or the ConZonotope result
@@ -21,7 +25,7 @@
 //    [1] A. Alanwar, J. J. Rath, H. Said, M. Althoff. "Distributed set-based observers using
 //        diffusion strategies", Journal of the Franklin Institute, 2023.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

@@ -5,7 +5,7 @@
 //
 // See also: src/cont_set/zonotope/display.cpp, src/cont_set/interval/display.cpp
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

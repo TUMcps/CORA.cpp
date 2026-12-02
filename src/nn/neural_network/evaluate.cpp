@@ -13,11 +13,18 @@
 // once by tensor operations; a layer of order above 1 goes neuron by neuron (priv_poly_layer.cpp).
 //
 // Syntax:
-//           y = nn.evaluate(x);   Y = nn.evaluate(X);   XY = nn.evaluate_with_input(X);
+//           y = nn.evaluate(x);
+//           Y = nn.evaluate(X);
+//           Y = nn.evaluate(X, options);
+//           y = nn.evaluate(X_poly_zonotope);
+//           y = nn.evaluate(X_poly_zonotope, options);
+//           XY = nn.evaluate_with_input(X);
 //
 // Inputs:
 //           x - points, one per row (N, in)
 //           X - a zonotope or polynomial zonotope of dimension in (a zonotope may be a batch)
+//           options - a NnOptions
+//           X_poly_zonotope - a PolyZonotope
 //
 // Outputs:
 //           y - the outputs, one per row (N, out)
@@ -40,9 +47,9 @@
 //    [6] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   23-November-2026
+// Last update:   30-November-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Sebastian Sigl, Lukas Koller
@@ -75,7 +82,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The line of an activation -----------------------------------------------------------------------
 
 using Line = PrivLine;
@@ -176,7 +182,10 @@ Line aux_line_singh(Activation activation, const Tensor &l, const Tensor &u) {
     case Activation::relu: {
         // exact if l >= 0 or u <= 0, else slope u / (u - l); half the gap to relu is the line
         const Tensor negative = u.less_equal(zero), positive = zero.less_equal(l);
-        const Tensor secant = u.divide((u - l).maximum(numerics::kTiny)).minimum(1.0).maximum(0.0);
+        // denominator 1 where stable (no 0 / 0), else at least the least normal (finite u / den^2)
+        const Tensor cross = u.greater(zero).multiply(l.less(zero));
+        const Tensor den = Tensor::where(cross, (u - l).maximum(least_normal(l.dtype())), one);
+        const Tensor secant = u.divide(den).minimum(1.0).maximum(0.0);
         const Tensor slope = Tensor::where(negative, zero, Tensor::where(positive, one, secant));
         const Tensor gap = (u - slope.multiply(u)).maximum(slope.multiply(l).negative()) * 0.5;
         return {slope, gap, gap};
@@ -343,9 +352,11 @@ Line aux_line(Activation activation, const Tensor &l, const Tensor &u, const NnO
     CORA_FAIL(Error::not_supported, "evaluate: this poly_method is for polynomial zonotopes");
 }
 
+
 // The rows of a set -------------------------------------------------------------------------------
 
 using Rows = PrivRows;
+
 
 // The layers on a set -----------------------------------------------------------------------------
 
@@ -539,6 +550,7 @@ bool aux_needs_tracking(const std::vector<NeuralNetwork::Layer> &layers,
     return false;
 }
 
+
 // The pairs ---------------------------------------------------------------------------------------
 
 /// The rows of the pairs: the input rows of X beside the output rows of the layers, which depend
@@ -692,6 +704,7 @@ Tensor priv_apply(Activation activation, const Tensor &x, int axis) {
     return aux_apply(activation, x, axis);
 }
 
+
 // The product of the halves -----------------------------------------------------------------------
 
 std::pair<Tensor, Tensor> priv_halves(const Tensor &x, int axis) {
@@ -830,6 +843,7 @@ PrivLine priv_line(Activation activation, const Tensor &l, const Tensor &u,
     return aux_line(activation, l, u, options);
 }
 
+
 // The bounds beyond the float range ---------------------------------------------------------------
 
 void priv_check_finite(const Tensor &l, const Tensor &u) {
@@ -850,6 +864,7 @@ bool priv_is_out_of_range(const std::exception &error) {
     const auto *e = dynamic_cast<const Error *>(&error);
     return e && e->id() == Error::special_error && std::string(kOutOfRangeMessage) == e->what();
 }
+
 
 // The lines of exp and the reciprocal ------------------------------------------------------------
 
@@ -962,6 +977,7 @@ PrivLine priv_cube_line(const Tensor &l, const Tensor &u) {
     return {m, (hi + lo) * 0.5, (hi - lo) * 0.5 + big3 * (64.0 * machine_eps(l.dtype()))};
 }
 
+
 // The lines of sin and cos -----------------------------------------------------------------------
 
 std::pair<Tensor, Tensor> priv_trig_box(const Tensor &l, const Tensor &u, bool cosine) {
@@ -1021,6 +1037,7 @@ Tensor priv_even_mask(const Tensor &like, const Exponents &E) {
     return Tensor::like(like, even, {1, static_cast<int64_t>(even.size())});
 }
 
+
 // Points ------------------------------------------------------------------------------------------
 
 Tensor NeuralNetwork::evaluate(const Tensor &x) const {
@@ -1053,6 +1070,7 @@ Tensor NeuralNetwork::evaluate(const Tensor &x) const {
     }
     return h.matrix_transpose();
 }
+
 
 // Sets --------------------------------------------------------------------------------------------
 

@@ -25,7 +25,6 @@
 #include <vector>
 
 namespace cora {
-
 // The Flow and the Regions ------------------------------------------------------------------------
 
 /// The state after the time tau of the flow of loc from x (n) under the constant input u (m): exact
@@ -37,6 +36,7 @@ Tensor priv_flow_step(const Location &loc, const Tensor &x, const std::optional<
 /// Whether the region holds the point x (n), each inequality up to tol (relative to its bound)
 /// and each equality up to tol as well; a level set is refused (op names the operation).
 bool priv_region_contains(const Region &R, const Tensor &x, double tol, const char *op);
+
 
 // The Steps of Identify ---------------------------------------------------------------------------
 

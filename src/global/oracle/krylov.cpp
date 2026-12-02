@@ -83,6 +83,7 @@ KrylovBound Krylov::error_bound(const cora::Tensor &A, const cora::Tensor &c, in
     return out;
 }
 
+
 // The order search and the windows --------------------------------------------------------------
 
 KrylovSubspace Krylov::subspace(const cora::Tensor &A, const cora::Tensor &c, int k0, int step,
@@ -125,6 +126,7 @@ KrylovWindows Krylov::windows(const cora::Tensor &A, const cora::Tensor &c, int 
     }
     return out;
 }
+
 
 // The Lyapunov weight -----------------------------------------------------------------------------
 

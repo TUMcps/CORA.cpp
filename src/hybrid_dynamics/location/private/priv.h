@@ -25,7 +25,6 @@
 #include <vector>
 
 namespace cora {
-
 // The reach of a location -------------------------------------------------------------------------
 
 /// A jump out of a location: the set after the reset, the target, and the time of the jump.
@@ -37,7 +36,7 @@ struct GuardJump {
 
 /// What the reach of one location returns (CORA's Rtemp, Rjump and res).
 struct LocationResult {
-    LocationReachSet R;
+    ReachSet<Set> R;
     std::vector<GuardJump> jumps;
     bool verified = true;
 };
@@ -68,6 +67,7 @@ LocationResult priv_location_reach(const Location &loc, int64_t index, const Set
                                    const std::vector<Specification> &specs,
                                    const std::vector<int64_t> &final_locations);
 
+
 // The guards --------------------------------------------------------------------------------------
 
 /// Whether a set (zonotope, bundle or polynomial zonotope) meets a polytope, CORA's 'approx'.
@@ -90,7 +90,7 @@ bool priv_may_meet(const Polytope::Constraints &C, const Set &S);
 
 /// The guards that the sets of R meet (CORA's potInt), with CORA's switch to the time-point set
 /// when a time-triggered hyperplane is hit exactly between two steps.
-GuardHits priv_pot_int(const Location &loc, const LocationReachSet &R,
+GuardHits priv_pot_int(const Location &loc, const ReachSet<Set> &R,
                        const std::vector<int64_t> &final_locations, bool time_point_swap = true);
 
 /// One crossing of a guard: the transition and the indices of its sets, without gaps.
@@ -109,10 +109,11 @@ struct GuardIntersection {
     int64_t transition, first, last;
     Set set;
 };
-std::vector<GuardIntersection>
-priv_guard_intersect(const Location &loc, const GuardHits &hits, const LocationReachSet &R,
-                     const Zonotope &U_state, const alg::GuardIntersect &method,
-                     bool check_flow = true, bool dense = false, bool certified = true);
+std::vector<GuardIntersection> priv_guard_intersect(const Location &loc, const GuardHits &hits,
+                                                    const ReachSet<Set> &R, const Zonotope &U_state,
+                                                    const alg::GuardIntersect &method,
+                                                    bool check_flow = true, bool dense = false,
+                                                    bool certified = true);
 
 /// The orthogonal bases of the enclosure (CORA's calcBasis), one per method of `enclose`.
 std::vector<Tensor> priv_calc_basis(const Location &loc, const std::vector<Set> &R,

@@ -93,6 +93,7 @@ int main(int argc, char **argv) {
         device = "cpu";
     }
 
+
     // Data ----------------------------------------------------------------------------------------
 
     // drawn on the CPU (the same values on every device), then moved to the device
@@ -101,6 +102,7 @@ int main(int argc, char **argv) {
     const auto [vx_cpu, vt_cpu] = problem(200);
     const torch::Tensor x = x_cpu.to(on), t = t_cpu.to(on), vx = vx_cpu.to(on), vt = vt_cpu.to(on);
     const NeuralNetwork net = new_network().to(DType::float64, device);
+
 
     // Training ------------------------------------------------------------------------------------
 

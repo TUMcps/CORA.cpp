@@ -1,6 +1,6 @@
 // test_zonotope_generator_length - zonotope generator_length: the 2-norm of every generator
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

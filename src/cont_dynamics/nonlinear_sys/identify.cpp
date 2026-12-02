@@ -9,7 +9,8 @@
 //
 // Syntax:
 //           sys = NonlinearSys::identify(T);
-//           sys = NonlinearSys::identify(T, alg::SimulationFit{}, {.kind = "quad"});
+//           sys = NonlinearSys::identify(trajectories, alg::SimulationFit{});
+//           sys = NonlinearSys::identify(trajectories, alg::SimulationFit{}, {.kind = "quad"});
 //
 // Inputs:
 //           trajectories - states x (and inputs u) and the times of one realization each

@@ -5,8 +5,9 @@
 // principal axes of its covariance.
 //
 // Syntax:
-//           Z = Zonotope::enclose_points(points);   Z = Zonotope::enclose_points(points,
-//             "stursberg");
+//           Z = Zonotope::enclose_points(points);
+//           Z = Zonotope::enclose_points(points, "stursberg");
+//           Z = Zonotope::enclose_points(points, U);
 //
 // Inputs:
 //           points - the points as rows (N, n)
@@ -24,7 +25,7 @@
 //    [2] M. Maiga, N. Ramdani, L. Trave-Massuyes, C. Combastel. "A comprehensive method for
 //        reachability analysis of uncertain nonlinear hybrid systems", IEEE TAC, 2016.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
@@ -48,7 +49,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Compression -------------------------------------------------------------------------------------
 
 /// The box around the columns of X (n, N): its center and radius as columns (n, 1), as
@@ -86,6 +86,7 @@ Zonotope aux_cloud_to_zonotope(Tensor X, double ratio) {
     generators.push_back(r.diag());
     return Zonotope((c + mid).squeeze(-1), Tensor::concat(generators, -1).matrix_transpose());
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

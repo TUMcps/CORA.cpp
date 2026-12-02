@@ -6,7 +6,8 @@
 // returned: use the conversions.
 //
 // Syntax:
-//           bool res = F.representsa(type);   bool res = F.representsa(type, tol);
+//           bool res = F.representsa(type);
+//           bool res = F.representsa(type, tol);
 //
 // Inputs:
 //           type - CORA's name of a set type ("origin", "point", "emptySet", "capsule", ...)
@@ -17,7 +18,7 @@
 //
 // See also: EmptySet::representsa, Interval::representsa
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

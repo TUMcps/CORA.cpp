@@ -1,7 +1,8 @@
 // intersect - the intersection of the whole space with a set, as CORA's fullspace.and_
 //
 // Syntax:
-//           Set R = F.intersect(S);   Set R = F & S;
+//           Set R = F.intersect(S);
+//           Set R = F & S;
 //
 // Inputs:
 //           S - a set of the dimension of F (a point has no class here)
@@ -11,7 +12,7 @@
 //
 // See also: Interval::intersect
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

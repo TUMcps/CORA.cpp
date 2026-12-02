@@ -1,7 +1,9 @@
 // display - the text that describes a linear system, as CORA's linearSys.display
 //
 // Syntax:
-//           std::cout << sys;   std::string text = sys.display();   (Python: repr(sys))
+//           std::cout << sys;
+//           std::string text = sys.display();
+//           (Python: repr(sys));
 //
 // Inputs:
 //           sys - linear system

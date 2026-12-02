@@ -2,17 +2,19 @@
 //
 // Syntax:
 //           res = N.variables(x, u);
+//           res = N.variables(x_range, u);
 //
 // Inputs:
 //           x - a Tensor
 //           u - a std::optional<Tensor>
+//           x_range - a range
 //
 // Outputs:
 //           res - a std::vector<Tensor>
 //
 // See also: nonlinear_sys
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   10-November-2026
 // Reviewed:      ---

@@ -13,7 +13,7 @@ Outputs:
 See also: example_linear_reach_01_5dim
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---
@@ -38,9 +38,9 @@ import matplotlib.pyplot as plt
 
 # Parameters --------------------------------------------------------------------------------
 
-
 t_final = 6.74
 R0 = Zonotope(Tensor([1.4, 2.3]), 0.05 * eye(2))
+
 
 # Reachability Settings ---------------------------------------------------------------------
 
@@ -48,10 +48,12 @@ time_step = 0.005
 taylor_terms = 4
 zonotope_order = 50
 
+
 # System Dynamics ---------------------------------------------------------------------------
 
 mu = 1
 vdp = NonlinearSys(lambda x: [x[1], mu * (1 - x[0] ** 2) * x[1] - x[0]], 2)
+
 
 # Reachability Analysis ---------------------------------------------------------------------
 
@@ -61,10 +63,12 @@ computation_time = time.perf_counter() - timer_val
 
 print(f"computation time of reachable set: {computation_time:.3f} s")
 
+
 # Simulation --------------------------------------------------------------------------------
 
 rng = Rng(0)
 traj = vdp.simulate_random(R0, points=10, time_step=time_step, t_final=t_final, rng=rng)
+
 
 # Visualization -----------------------------------------------------------------------------
 

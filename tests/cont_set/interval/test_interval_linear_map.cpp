@@ -1,6 +1,6 @@
 // test_interval_linear_map - interval linear_map: the interval hull of the image
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

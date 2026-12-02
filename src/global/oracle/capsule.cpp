@@ -2,7 +2,7 @@
 //
 // See also: lean/con_zonotope.h, lean/request.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---
@@ -70,6 +70,7 @@ cora::Capsule Capsule::gather() const {
 Json Capsule::to_json() const { return json_; }
 
 Capsule Capsule::from_json(const std::string &dtype, const Json &j) { return {dtype, j}; }
+
 
 // Operations ---------------------------------------------------------------------------------
 

@@ -5,7 +5,8 @@
 // is refused (Error::not_supported).
 //
 // Syntax:
-//           Interval R = I.enlarge(factor);   Interval R = I.enlarge(f);
+//           Interval R = I.enlarge(factor);
+//           Interval R = I.enlarge(f);
 //
 // Inputs:
 //           factor - a number, or a column (..., n, 1) of one factor per dimension; nonnegative
@@ -15,7 +16,7 @@
 //
 // See also: center, rad
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

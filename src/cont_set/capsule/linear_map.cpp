@@ -5,7 +5,8 @@
 // (docs/cora-differences.md). The empty capsule stays empty.
 //
 // Syntax:
-//           Cres = C.linear_map(M);   Cres = M * C;
+//           Cres = C.linear_map(M);
+//           Cres = M * C;
 //
 // Inputs:
 //           M - matrix (..., m, n)
@@ -15,7 +16,7 @@
 //
 // See also: lift, Zonotope::linear_map
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

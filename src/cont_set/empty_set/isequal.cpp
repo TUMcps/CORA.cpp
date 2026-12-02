@@ -3,7 +3,8 @@
 // Another dimension gives false, as CORA (no error).
 //
 // Syntax:
-//           bool b = E.isequal(S);   bool b = E.isequal(S, tol);
+//           bool b = E.isequal(S);
+//           bool b = E.isequal(S, tol);
 //
 // Inputs:
 //           S - a set
@@ -14,7 +15,7 @@
 //
 // See also: contains, Interval::isequal
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

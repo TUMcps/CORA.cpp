@@ -2,7 +2,7 @@
 //
 // van der Pol oscillator, also forced by an input, stay inside the enclosures
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -63,11 +63,11 @@ void a_linear_system_gives_the_linear_result(const std::string &b) {
         },
         2);
     const Zonotope X0(Tensor({1.0, 0.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
-    const ReachSet R = sys.reach({.initial_set = X0, .t_final = 1.0},
-                                 alg::Linearization{.time_step = 0.05, .taylor_terms = 8});
-    const ReachSet linear = LinearSys(Tensor({{-0.1, 1.0}, {-1.0, -0.1}}))
-                                .reach({.initial_set = X0, .t_final = 1.0},
-                                       alg::Standard{.time_step = 0.05, .taylor_terms = 8});
+    const ReachSet<> R = sys.reach({.initial_set = X0, .t_final = 1.0},
+                                   alg::Linearization{.time_step = 0.05, .taylor_terms = 8});
+    const ReachSet<> linear = LinearSys(Tensor({{-0.1, 1.0}, {-1.0, -0.1}}))
+                                  .reach({.initial_set = X0, .t_final = 1.0},
+                                         alg::Standard{.time_step = 0.05, .taylor_terms = 8});
     check(R.time_interval.size() == 20 && R.time_point.size() == 21, b + ": 20 steps");
     const std::vector<double> a = R.time_point.back().interval().sup().data();
     const std::vector<double> c = linear.time_point.back().interval().sup().data();
@@ -81,15 +81,16 @@ void simulations_stay_in_the_enclosures(const std::string &b) {
     const double dt = 0.005;
     const NonlinearSys sys = van_der_pol();
     const Zonotope X0 = van_der_pol_start();
-    const ReachSet R = sys.reach({.initial_set = X0, .t_final = 2.0},
-                                 alg::Linearization{.time_step = dt, .taylor_terms = 4});
+    const ReachSet<> R = sys.reach({.initial_set = X0, .t_final = 2.0},
+                                   alg::Linearization{.time_step = dt, .taylor_terms = 4});
     check(R.time_point.size() == R.time_interval.size() + 1, b + ": a point set more than steps");
 
     cora::Rng rng(1);
     for (const std::string type : {"standard", "extreme"}) {
         const Tensor x0 = X0.rand_point(30, rng, type); // rows (N, n)
         const std::vector<Tensor> x = sys.simulate({.initial_state = x0, .t_final = 2.0},
-                                                   alg::RungeKutta4{.time_step = dt / 5});
+                                                   alg::RungeKutta4{.time_step = dt / 5})
+                                          .points();
         int outside = 0;
         for (std::size_t k = 0; k < x.size(); ++k) {
             const std::size_t step = std::min(k / 5, R.time_interval.size() - 1);
@@ -107,7 +108,7 @@ void simulations_stay_in_the_enclosures(const std::string &b) {
 
 /// The enclosures are usable: over a whole period of the oscillation the box stays small.
 void the_enclosure_stays_tight(const std::string &b) {
-    const ReachSet R =
+    const ReachSet<> R =
         van_der_pol().reach({.initial_set = van_der_pol_start(), .t_final = 6.74},
                             alg::Linearization{.time_step = 0.005, .taylor_terms = 4});
     double widest = 0;
@@ -120,7 +121,7 @@ void the_enclosure_stays_tight(const std::string &b) {
 }
 
 void the_zonotope_order_limits_the_generators(const std::string &b) {
-    const ReachSet R = van_der_pol().reach(
+    const ReachSet<> R = van_der_pol().reach(
         {.initial_set = van_der_pol_start(), .t_final = 1.0},
         alg::Linearization{.time_step = 0.02, .taylor_terms = 4, .zonotope_order = 3});
     // CORA reduces in post, so the sets of the first step keep all their generators
@@ -140,17 +141,19 @@ void forced_simulations_stay_in_the_enclosures(const std::string &b) {
         2, 1);
     const Zonotope X0 = van_der_pol_start(), U(Tensor({0.0}), Tensor({{0.1}}));
     for (int order : {2, 3}) {
-        const ReachSet R = sys.reach({.initial_set = X0, .input_set = U, .t_final = 1.0},
-                                     alg::Linearization{.time_step = 0.01,
-                                                        .taylor_terms = 4,
-                                                        .zonotope_order = 20,
-                                                        .tensor_order = order,
-                                                        .error_order = 5,
-                                                        .intermediate_order = 10});
+        const ReachSet<> R = sys.reach({.initial_set = X0, .input_set = U, .t_final = 1.0},
+                                       alg::Linearization{.time_step = 0.01,
+                                                          .taylor_terms = 4,
+                                                          .zonotope_order = 20,
+                                                          .tensor_order = order,
+                                                          .error_order = 5,
+                                                          .intermediate_order = 10});
+        // random runs under constant inputs
         cora::Rng rng(7);
         const std::vector<Tensor> x =
             sys.simulate_random({.initial_set = Set(X0), .input_set = Set(U), .t_final = 1.0},
-                                alg::RungeKutta4{.time_step = 0.01}, 20, rng);
+                                alg::RungeKutta4{.time_step = 0.01}, 20, rng)
+                .points();
         int outside = 0;
         // every sampled state lies in the box of its time-point set
         for (std::size_t k = 0; k < x.size(); ++k) {
@@ -211,7 +214,15 @@ void checks_and_their_switch() {
               },
               Error::not_supported),
           "reach: an input set");
-    const ReachProblem problem{.initial_set = X0, .t_final = 0.5};
+    // a field of the problem that the system does not use is refused, not ignored
+    check(test::raises(
+              [&] {
+                  sys.reach({.initial_set = X0, .t_final = 1, .disturbance_set = X0},
+                            alg::Linearization{.time_step = 0.1});
+              },
+              Error::not_supported),
+          "reach: a disturbance set");
+    const ReachProblem<> problem{.initial_set = X0, .t_final = 0.5};
     // the center of the last set, with the checks on and off
     const Tensor on =
         (sys.reach(problem, alg::Linearization{.time_step = 0.1}).time_point.back()).center();

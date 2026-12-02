@@ -4,7 +4,8 @@
 // input B (c + u_vec), where c is the center of U. Reach works on this form.
 //
 // Syntax:
-//           CanonicalForm cf = sys.canonical_form(U);   sys.canonical_form(U, u_vec);
+//           CanonicalForm cf = sys.canonical_form(U);
+//           sys.canonical_form(U, u_vec);
 //
 // Inputs:
 //           U - input set (zonotope of the dimension m of the columns of B; needs B)

@@ -5,7 +5,9 @@
 // batch drops what every member drops.
 //
 // Syntax:
-//           Zres = Z.compact();   Zres = Z.compact("all", tol);
+//           Zres = Z.compact();
+//           Zres = Z.compact("all");
+//           Zres = Z.compact("all", tol);
 //
 // Inputs:
 //           method - "zeros" (default), "all" or "aligned"
@@ -16,7 +18,7 @@
 //
 // See also: reduce, box
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
@@ -36,7 +38,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Zero generators ---------------------------------------------------------------------------------
 
 /// The generators of norm > tol (and not all zero), CORA's nonzeroFilter; of a batch, those that
@@ -60,6 +61,7 @@ Zonotope aux_compact_zeros(const Zonotope &Z, double tol) {
     shape[flat.size() - 2] = kept.size(-2);
     return Zonotope::matrix(Z.center(), kept.reshape(shape));
 }
+
 
 // Parallel generators -----------------------------------------------------------------------------
 
@@ -100,6 +102,7 @@ Tensor aux_delete_aligned(const Tensor &G_rows, double tol) {
     }
     return priv_select_generators(G, keep.nonzero(), -1);
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

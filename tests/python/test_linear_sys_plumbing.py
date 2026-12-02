@@ -63,7 +63,7 @@ class Plumbing(unittest.TestCase):
         self.assertEqual(nl.dim, 3)
         x = np.array([[1.0, 2.0, 3.0]])
         states = nl.simulate(initial_state=x, t_final=0.5, time_step=0.01)
-        np.testing.assert_allclose(states[-1], x @ expm(A * 0.5).T, rtol=1e-6)
+        np.testing.assert_allclose(states.points_at(states.num_steps - 1), x @ expm(A * 0.5).T, rtol=1e-6)
         with self.assertRaises(cora.errors.CORAError):
             cora.LinearSys(A, np.eye(3)).nonlinear_sys()
 
@@ -73,7 +73,7 @@ class Plumbing(unittest.TestCase):
         rng = cora.Rng(11)
         points = X0.rand_point(30, rng, "standard")
         inputs = U.rand_point(30, rng, "standard")
-        x = sys.simulate(points, time_step=0.25, t_final=3.0, input=inputs)
+        x = np.asarray(sys.simulate(points, time_step=0.25, t_final=3.0, input=inputs).points())
         for alg, options in (("from_start", {}), ("decomposition", {"partition": [[0, 1], [2, 2]]})):
             R = sys.reach(X0, t_final=3.0, input_set=U, alg=alg, time_step=0.5, taylor_terms=8, **options)
             self.assertEqual((len(R.time_interval), len(R.time_point)), (6, 7))

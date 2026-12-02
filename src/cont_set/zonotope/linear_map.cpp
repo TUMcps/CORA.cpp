@@ -1,7 +1,8 @@
 // linear_map - the linear map M * Z, as CORA's zonotope.mtimes
 //
 // Syntax:
-//           Zres = Z.linear_map(M);   Zres = Z.linear_map(I);
+//           Zres = Z.linear_map(M);
+//           Zres = Z.linear_map(I);
 //
 // Inputs:
 //           M - matrix (..., n, n)
@@ -17,7 +18,7 @@
 //        uncertain parameters and inputs", 46th IEEE CDC, 2007, pp. 726-732, Thm. 4 (the
 //        interval matrix times a zonotope).
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

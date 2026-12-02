@@ -35,15 +35,15 @@ namespace {
 /// The ball is exact.
 void the_ball_is_exact(const std::string &b) {
     const HybridAutomaton HA = test::hybrid::ball();
-    const HybridSimulation s = HA.simulate(
+    const Trajectory s = HA.simulate(
         {.initial_state = Tensor({{1.0, 0.0}, {1.5, 0.5}}), .t_final = 2.0, .time_step = 0.01});
-    const Tensor x = s.runs.x()->squeeze(1); // (2, 201, 2)
+    const Tensor x = s.x()->squeeze(1); // (2, 201, 2)
     const std::vector<double> e1 = test::hybrid::ball_run(1.0, 0.0, 0.01, 201);
     const std::vector<double> e2 = test::hybrid::ball_run(1.5, 0.5, 0.01, 201);
     check(test::close(x.slice(0, 0, 1).reshape(Shape{201, 2}), e1, 1e-7), b + ": run 1");
     check(test::close(x.slice(0, 1, 2).reshape(Shape{201, 2}), e2, 1e-7), b + ": run 2");
-    check(test::close(s.locations, std::vector<double>(402, 0.0), 0), b + ": one location");
-    check(s.runs.t().size() == 201 && std::abs(s.runs.t().back() - 2.0) < 1e-12, b + ": times");
+    check(test::close(*s.locations(), std::vector<double>(402, 0.0), 0), b + ": one location");
+    check(s.t().size() == 201 && std::abs(s.t().back() - 2.0) < 1e-12, b + ": times");
 }
 
 /// Random balls are exact.
@@ -58,20 +58,20 @@ void random_balls_are_exact(const std::string &b) {
         const std::vector<double> e = test::hybrid::ball_run(h[i], v[i], 0.01, 151);
         want.insert(want.end(), e.begin(), e.end());
     }
-    const HybridSimulation s = test::hybrid::ball().simulate(
+    const Trajectory s = test::hybrid::ball().simulate(
         {.initial_state = test::vec(x0).reshape(Shape{5, 2}), .t_final = 1.5, .time_step = 0.01});
-    check(test::close(s.runs.x()->reshape(Shape{5, 151, 2}), want, 1e-7), b + ": random runs");
+    check(test::close(s.x()->reshape(Shape{5, 151, 2}), want, 1e-7), b + ": random runs");
 }
 
 /// The room heating switches.
 void the_room_heating_switches(const std::string &b) {
     const HybridAutomaton HA = test::hybrid::room_heating();
-    const HybridSimulation s = HA.simulate({.initial_state = Tensor({{5.0, 19.0}, {18.0, 10.0}}),
-                                            .start_locations = {0, 0},
-                                            .t_final = 6,
-                                            .input = test::vec({20.0}),
-                                            .time_step = 0.01});
-    const std::vector<double> x = s.runs.x()->data(), loc = s.locations.data();
+    const Trajectory s = HA.simulate({.initial_state = Tensor({{5.0, 19.0}, {18.0, 10.0}}),
+                                      .start_locations = {0, 0},
+                                      .t_final = 6,
+                                      .input = test::vec({20.0}),
+                                      .time_step = 0.01});
+    const std::vector<double> x = s.x()->data(), loc = s.locations()->data();
     bool inside = true, switched = false, band = true;
     for (std::size_t i = 0; i < loc.size(); ++i) {
         const int64_t l = int64_t(loc[i]);
@@ -94,9 +94,9 @@ void a_run_without_a_guard_stops(const std::string &b) {
                         LinearSys(Tensor({{0.0, 1.0}, {0.0, 0.0}}), Tensor::zeros({2, 1})),
                         test::vec({0.0, -test::hybrid::kG}));
     const HybridAutomaton HA("drop", {fall});
-    const HybridSimulation s =
+    const Trajectory s =
         HA.simulate({.initial_state = test::vec({1.0, 0.0}), .t_final = 1, .time_step = 0.1});
-    const std::vector<double> x = s.runs.x()->data(), loc = s.locations.data();
+    const std::vector<double> x = s.x()->data(), loc = s.locations()->data();
     check(!std::isnan(x[8]) && std::isnan(x[10]), b + ": NaN after the floor");
     check(loc[4] == 0 && loc[5] == -1, b + ": the location -1 after it stops");
 }
@@ -106,14 +106,14 @@ void inputs_per_step_and_runs(const std::string &b) {
     // one input per step, the same for every run, against a constant input of the same value
     const HybridAutomaton HA = test::hybrid::room_heating();
     const Tensor x0 = Tensor({{19.0, 19.5}});
-    const HybridSimulation c = HA.simulate(
+    const Trajectory c = HA.simulate(
         {.initial_state = x0, .t_final = 1, .input = test::vec({19.0}), .time_step = 0.1});
-    const HybridSimulation p = HA.simulate({.initial_state = x0,
-                                            .t_final = 1,
-                                            .input = (Tensor::ones({10, 1}) * 19.0),
-                                            .time_step = 0.1});
-    check(test::close(*c.runs.x(), *p.runs.x(), 1e-14), b + ": the same run");
-    check(c.runs.u()->shape() == Shape{1, 10, 1}, b + ": the inputs of the steps");
+    const Trajectory p = HA.simulate({.initial_state = x0,
+                                      .t_final = 1,
+                                      .input = (Tensor::ones({10, 1}) * 19.0),
+                                      .time_step = 0.1});
+    check(test::close(*c.x(), *p.x(), 1e-14), b + ": the same run");
+    check(c.u()->shape() == Shape{1, 10, 1}, b + ": the inputs of the steps");
 }
 
 /// Wrong problems are refused.
@@ -133,9 +133,9 @@ void wrong_problems_are_refused(const std::string &b) {
                        Error::wrong_value),
           b + ": the horizon");
     const HybridSimulationProblem P{.initial_state = test::vec({1, 0}), .t_final = 1};
-    const Tensor on = *HA.simulate(P).runs.x();
+    const Tensor on = *HA.simulate(P).x();
     ChecksScope off(false);
-    check(test::close(*HA.simulate(P).runs.x(), on, 0), b + ": the checks off");
+    check(test::close(*HA.simulate(P).x(), on, 0), b + ": the checks off");
 }
 
 } // namespace

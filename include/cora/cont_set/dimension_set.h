@@ -8,7 +8,7 @@
 //
 // See also: cont_set/empty_set/empty_set.h, cont_set/fullspace/fullspace.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

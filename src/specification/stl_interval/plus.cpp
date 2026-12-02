@@ -1,7 +1,9 @@
 // plus - the sum of a time interval and another interval, an Interval or a number
 //
 // Syntax:
-//           K = I.plus(J);   K = I.plus(c);   K = I.plus(Interval)
+//           K = I.plus(J);
+//           K = I.plus(c);
+//           K = I.plus(Interval);
 //
 // Inputs:
 //           other - an interval, an Interval or a number

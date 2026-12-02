@@ -6,7 +6,9 @@
 // CORA.cpp lacks: Error::not_supported. An empty S2 gives the whole space.
 //
 // Syntax:
-//           Eres = E.mink_diff(v);   Eres = E.mink_diff(S2);   S = E.mink_diff(S2);
+//           Eres = E.mink_diff(v);
+//           Eres = E.mink_diff(S2);
+//           S = E.mink_diff(S2);
 //
 // Inputs:
 //           v - vector (..., n)

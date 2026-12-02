@@ -18,7 +18,7 @@
 //
 // See also: cora/cont_set/registry.h, cora/cont_set/polytope/polytope.h
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
@@ -49,6 +49,7 @@ using TimeSpan = std::pair<double, double>;
 class Specification {
   public:
     // Construction --------------------------------------------------------------------------------
+
     /// The reachable sets must lie in the set S (CORA's specification(S, 'safeSet')).
     static Specification safe_set(const Set &S);
 
@@ -66,7 +67,9 @@ class Specification {
     /// It has no set and no check on sets; the formula's own operations decide it.
     static Specification logic(const Stl &formula);
 
+
     // Queries -------------------------------------------------------------------------------------
+
     SpecType type() const { return type_; }
 
     /// The formula of a logic specification; Error::wrong_value for another type.
@@ -84,7 +87,9 @@ class Specification {
     /// The locations in which it is active; empty: everywhere.
     const std::vector<int64_t> &locations() const { return locations_; }
 
+
     // Checking ------------------------------------------------------------------------------------
+
     /// The set of a safe or unsafe specification; Error::wrong_value for a custom one.
     const Set &set() const;
 
@@ -102,7 +107,8 @@ class Specification {
     /// Whether the reachable sets satisfy it, as CORA's check on a reachSet: each step's
     /// time_interval set (the time_point sets where the window is one instant), against the window;
     /// no step in the window violates it. Tolerance of the time comparisons: tol.
-    bool check(const ReachSet &R, Tol tol = std::nullopt) const;
+    template <class S>
+    bool check(const ReachSet<S> &R, Tol tol = std::nullopt) const;
 
     /// Whether every set of a sequence (such as ReachSet::time_interval) does.
     template <class S>
@@ -141,6 +147,7 @@ class Specification {
     std::function<bool(const ContSet &)> custom_;
     std::optional<Stl> formula_;
 };
+
 
 // Lists of specifications -------------------------------------------------------------------------
 

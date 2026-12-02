@@ -10,7 +10,8 @@
 // invertible square matrices.
 //
 // Syntax:
-//           Pres = P.linear_map(M);   Pres = M * P;
+//           Pres = P.linear_map(M);
+//           Pres = M * P;
 //
 // Inputs:
 //           M - a matrix (..., m, n)
@@ -41,7 +42,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The images --------------------------------------------------------------------------------------
 
 /// The rows of the halfspaces mapped by the scalar c: the offsets scale, a negative c flips A.
@@ -64,6 +64,7 @@ Tensor aux_divide(const Tensor &A, const Tensor &M) {
     if (A.shape()[A.ndim() - 2] == 0) return A;
     return M.matrix_transpose().solve(A.matrix_transpose()).matrix_transpose();
 }
+
 
 // By the decomposition ----------------------------------------------------------------------------
 

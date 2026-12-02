@@ -7,7 +7,7 @@
 // outputs read the last block: C_k, D_kj, E_kj; for k < p, C_k selects y(k).
 //
 // Syntax:
-//           G = sys.compute_go(K, y0, u);
+//           G = sys.compute_go(steps, y0, u);
 //
 // Inputs:
 //           steps - K, y0 - the first p outputs (p, q), u - the inputs (K, m)
@@ -42,7 +42,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The recursion along the run --------------------------------------------------------------------
 
 /// The sizes of a run: the order p, the outputs q, the inputs m, the time points K, the window n.
@@ -115,9 +114,9 @@ void aux_linearized_point(Run &r, const NonlinearSys &f, const std::optional<Ten
     if (U) us = priv_arx_window(*U, k, s.p).reshape(Shape{(s.p + 1) * s.m});
     const Tensor y = f.dynamics(r.window, us);
     const Jacobians J = f.jacobian(r.window, us);
-    const Tensor At = Tensor::concat({r.shift, J.A}, 0);
+    const Tensor At = Tensor::concat({r.shift, J.x}, 0);
     r.Acoef = At.matmul(r.Acoef);
-    if (s.m > 0) r.Bcoef = aux_input_coefficient(r, At, J.B, k, s);
+    if (s.m > 0) r.Bcoef = aux_input_coefficient(r, At, J.u, k, s);
     r.Fcoef = aux_error_coefficient(r, At, k, s);
     // the next window, and the coefficients of the window and of the output (its last block)
     r.ys.push_back(y);
@@ -157,6 +156,7 @@ void aux_recursion(Run &r, const Tensor &Y0, const NonlinearSys &f, const std::o
             aux_linearized_point(r, f, U, k, s);
     }
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

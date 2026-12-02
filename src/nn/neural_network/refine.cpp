@@ -61,6 +61,7 @@ std::vector<int> aux_expand(const std::vector<int> &given, int64_t n) {
     return std::vector<int>(std::size_t(n), *std::max_element(given.begin(), given.end()));
 }
 
+
 // The candidates ----------------------------------------------------------------------------------
 
 /// One candidate of the neuron-wise refinement: the heuristic, the layer, the neuron.
@@ -96,6 +97,7 @@ std::vector<int64_t> NeuralNetwork::refinable_layers() const {
     return out;
 }
 
+
 // OrderPattern ------------------------------------------------------------------------------------
 
 std::vector<std::vector<int>>
@@ -111,6 +113,7 @@ NeuralNetwork::order_pattern(const std::vector<std::vector<int>> &orders) const 
                        layers_[std::size_t(k)].outputs()));
     return out;
 }
+
 
 // Refine ------------------------------------------------------------------------------------------
 

@@ -14,7 +14,7 @@
 //
 // See also: cont_set/empty_mask.h
 
-// Authors:       Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       22-November-2026
 // Last update:   ---
 // Reviewed:      ---

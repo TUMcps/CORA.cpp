@@ -2,7 +2,7 @@
 //
 // the output is the state
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -43,9 +43,9 @@ struct Setup {
 void maps_every_set_by_c(const std::string &b) {
     const Setup in;
     const LinearSys sys(in.A, in.B, in.C);
-    const ReachSet R = sys.reach({.initial_set = in.X0, .input_set = in.U, .t_final = 1.0},
-                                 alg::Standard{.time_step = 0.2, .taylor_terms = 6});
-    const ReachSet Y = sys.output_set(R);
+    const ReachSet<> R = sys.reach({.initial_set = in.X0, .input_set = in.U, .t_final = 1.0},
+                                   alg::Standard{.time_step = 0.2, .taylor_terms = 6});
+    const ReachSet<> Y = sys.output_set(R);
     check(Y.time_interval.size() == R.time_interval.size() &&
               Y.time_point.size() == R.time_point.size(),
           b + ": the number of sets");
@@ -70,9 +70,9 @@ void maps_every_set_by_c(const std::string &b) {
 void is_the_state_without_c(const std::string &b) {
     const Setup in;
     const LinearSys sys(in.A, in.B);
-    const ReachSet R = sys.reach({.initial_set = in.X0, .input_set = in.U, .t_final = 0.6},
-                                 alg::Standard{.time_step = 0.2, .taylor_terms = 6});
-    const ReachSet Y = sys.output_set(R);
+    const ReachSet<> R = sys.reach({.initial_set = in.X0, .input_set = in.U, .t_final = 0.6},
+                                   alg::Standard{.time_step = 0.2, .taylor_terms = 6});
+    const ReachSet<> Y = sys.output_set(R);
     check(close(Y.time_interval[1].center(), R.time_interval[1].center()) &&
               close(Y.time_point[2].generators(), R.time_point[2].generators()),
           b + ": without C the output is the state");
@@ -82,11 +82,11 @@ void is_the_state_without_c(const std::string &b) {
 void checks_and_their_switch() {
     const LinearSys sys(Tensor({{-1.0, 0.5}, {-0.5, -1.0}}), Tensor({{1.0}, {0.0}}),
                         Tensor({{1.0, 1.0}}));
-    const ReachSet R =
+    const ReachSet<> R =
         sys.reach({.initial_set = Zonotope(Tensor({1.0, 1.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}})),
                    .t_final = 0.5},
                   alg::Standard{.time_step = 0.1});
-    ReachSet wrong = R;
+    ReachSet<> wrong = R;
     wrong.time_point[0] =
         Zonotope(Tensor({1.0, 0.0, 0.0}), Tensor({{0.5, 0.0, 0.0}, {0.0, 0.5, 0.0}}));
     check(test::raises([&] { sys.output_set(wrong); }, Error::dimension_mismatch),

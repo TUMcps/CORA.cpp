@@ -12,7 +12,7 @@
 // reach does not verify (CORA's verify with splitR0, the pieces on a pool of threads).
 //
 // Syntax:
-//           NeurNetContrSys sys(plant, nn, dt);   ClosedLoopReach<PolyZonotope> R =
+//           NeurNetContrSys sys(plant, nn, dt);   ReachSet<PolyZonotope> R =
 //           sys.reach(PolyZonotope(X0), std::nullopt, 5.0, {.time_step = 0.1}, {}, spec);
 //
 // Operations:
@@ -35,6 +35,7 @@
 
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/interval/interval.h"
 #include "cora/global/rng.h"
 #include "cora/nn/neural_network/neural_network.h"
@@ -46,7 +47,6 @@
 #include <vector>
 
 namespace cora {
-
 // The problem and the results ---------------------------------------------------------------------
 
 /// A specification that holds on a time window (CORA's specification(S, type, time)); without a
@@ -59,28 +59,10 @@ struct TimedSpecification {
 /// The specifications of a problem: all of them must hold (CORA's add(spec1, spec2)).
 using TimedSpecifications = std::vector<TimedSpecification>;
 
-/// The reachable sets of the closed loop in the states of the plant, one entry per step of the
-/// plant's reach (CORA's reachSet): time_interval[k] over [time[k], time[k+1]], time_point[k] at
-/// time[k]. A run stops when a set violates the specification or the sets explode.
-template <class S>
-struct ClosedLoopReach {
-    std::vector<S> time_interval, time_point;
-    std::vector<double> time;
-    bool completed = true; ///< the horizon was reached
-    bool violated = false; ///< a set over a step violated the specification
-    bool exploded = false; ///< the sets of a step grew without bound (CORA's setexplosion)
-};
-
 /// The options of reach: the algorithm of the plant (CORA's alg "lin") and those of the network.
 struct ClosedLoopOptions {
     alg::Linearization plant;
     NnOptions nn;
-};
-
-/// The trajectories of simulate: x[k] holds the states (N, n) at time[k].
-struct ClosedLoopTrajectories {
-    std::vector<Tensor> x;
-    std::vector<double> time;
 };
 
 /// The verdict of verify (CORA's res): a violating simulation that the reach from its start
@@ -114,12 +96,27 @@ struct VerifySplit {
     Rule rule = Rule::sensitivity;
 };
 
+
 // The system --------------------------------------------------------------------------------------
 
 class NeurNetContrSys {
+  private:
+    // Data ----------------------------------------------------------------------------------------
+
+    NonlinearSys plant_;       ///< the plant x' = f(x, u)
+    NeuralNetwork nn_;         ///< the network that gives the first inputs of the plant
+    double dt_;                ///< the control period: the network output is held over it
+    NonlinearSys closed_loop_; ///< the plant extended by the held network outputs as states with
+                               ///< zero derivative
+
   public:
+    // Construction --------------------------------------------------------------------------------
+
     /// The plant, its first nn.output_dim() inputs controlled by the network, sampled every dt.
     NeurNetContrSys(NonlinearSys plant, NeuralNetwork nn, double dt);
+
+
+    // Basic ---------------------------------------------------------------------------------------
 
     int64_t dim() const { return plant_.dim(); }
     int64_t num_controls() const { return nn_.output_dim(); }
@@ -130,36 +127,44 @@ class NeurNetContrSys {
     /// The extended system (x, u_nn) with the external inputs (CORA's obj.sys).
     const NonlinearSys &closed_loop() const { return closed_loop_; }
 
+
+    // Simulation ----------------------------------------------------------------------------------
+
+    /// The runs from the points x0 (N, n) with a constant external input u (N, n_ext) or (n_ext)
+    /// per run, sampled every time_step (at most dt) with the network output held over a period.
+    Trajectory simulate(const Tensor &x0, const std::optional<Tensor> &u, double t_final,
+                        double time_step) const;
+
+    /// simulate from `points` random points of X0, the first fraction_vertices of them corners,
+    /// each with a constant random external input of U (CORA's simulateRandom, type standard).
+    Trajectory simulate_random(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
+                               double time_step, int64_t points, double fraction_vertices,
+                               Rng &rng) const;
+
+
+    // Reachability --------------------------------------------------------------------------------
+
     /// The reachable sets from X0 with the external input set U (none: no external input) up to
     /// t_final, on zonotopes or on polynomial zonotopes.
-    ClosedLoopReach<Zonotope>
-    reach(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
-          const ClosedLoopOptions &options,
-          const std::optional<TimedSpecification> &spec = std::nullopt) const;
-    ClosedLoopReach<PolyZonotope>
+    ReachSet<Zonotope> reach(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
+                             const ClosedLoopOptions &options,
+                             const std::optional<TimedSpecification> &spec = std::nullopt) const;
+    ReachSet<PolyZonotope>
     reach(const PolyZonotope &X0, const std::optional<Zonotope> &U, double t_final,
           const ClosedLoopOptions &options,
           const std::optional<TimedSpecification> &spec = std::nullopt) const;
 
     /// The same with several specifications, each on its own window; the run stops at the first
     /// step that violates one.
-    ClosedLoopReach<Zonotope> reach(const Zonotope &X0, const std::optional<Zonotope> &U,
-                                    double t_final, const ClosedLoopOptions &options,
-                                    const TimedSpecifications &specs) const;
-    ClosedLoopReach<PolyZonotope> reach(const PolyZonotope &X0, const std::optional<Zonotope> &U,
-                                        double t_final, const ClosedLoopOptions &options,
-                                        const TimedSpecifications &specs) const;
+    ReachSet<Zonotope> reach(const Zonotope &X0, const std::optional<Zonotope> &U, double t_final,
+                             const ClosedLoopOptions &options,
+                             const TimedSpecifications &specs) const;
+    ReachSet<PolyZonotope> reach(const PolyZonotope &X0, const std::optional<Zonotope> &U,
+                                 double t_final, const ClosedLoopOptions &options,
+                                 const TimedSpecifications &specs) const;
 
-    /// The runs from the points x0 (N, n) with a constant external input u (N, n_ext) or (n_ext)
-    /// per run, sampled every time_step (at most dt) with the network output held over a period.
-    ClosedLoopTrajectories simulate(const Tensor &x0, const std::optional<Tensor> &u,
-                                    double t_final, double time_step) const;
 
-    /// simulate from `points` random points of X0, the first fraction_vertices of them corners,
-    /// each with a constant random external input of U (CORA's simulateRandom, type standard).
-    ClosedLoopTrajectories simulate_random(const Zonotope &X0, const std::optional<Zonotope> &U,
-                                           double t_final, double time_step, int64_t points,
-                                           double fraction_vertices, Rng &rng) const;
+    // Verification --------------------------------------------------------------------------------
 
     /// CORA's verify: random simulations, a violating one is reached from its start (FALSIFIED if
     /// that reach does not verify), else the whole set is reached with the specifications, and
@@ -186,12 +191,6 @@ class NeurNetContrSys {
     /// The dimension verify cuts a box at: the largest radius times mean(abs(sensitivity), 1) at
     /// the center, the first on ties.
     int64_t split_dimension(const Interval &box) const;
-
-  private:
-    NonlinearSys plant_;
-    NeuralNetwork nn_;
-    double dt_;
-    NonlinearSys closed_loop_;
 };
 
 } // namespace cora

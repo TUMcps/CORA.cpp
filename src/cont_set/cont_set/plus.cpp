@@ -1,7 +1,8 @@
 // plus - the Minkowski sum of two sets of any classes, as CORA's contSet.plus
 //
 // Syntax:
-//           S = plus(S1, S2);   S = Set(S1) + Set(S2);
+//           S = plus(S1, S2);
+//           S = Set(S1) + Set(S2);
 //
 // Inputs:
 //           S1, S2 - sets of one dimension
@@ -11,7 +12,7 @@
 //
 // See also: registry, Zonotope::plus
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

@@ -7,7 +7,8 @@
 // batch.
 //
 // Syntax:
-//           Polytope::Constraints C = P.constraints();   C.A, C.b, C.Ae, C.be
+//           Polytope::Constraints C = P.constraints();
+//           C.A, C.b, C.Ae, C.be;
 //
 // Inputs:
 //           P - polytope

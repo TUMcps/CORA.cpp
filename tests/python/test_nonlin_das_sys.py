@@ -43,21 +43,25 @@ class NonlinDASys(unittest.TestCase):
         X0 = cora.Zonotope(np.array([1.0]), np.array([[0.1]]))
         U = cora.Zonotope(np.array([0.0]), np.array([[0.1]]))
         # the constant input 0.2 and the input set [-0.1, 0.1] around it
-        R = linear_system().reach(initial_set=X0, input_set=U, u_trans=np.array([0.2]),
+        R = linear_system().reach(initial_set=X0, input_set=U, input=np.array([0.2]),
                                   y0_guess=np.array([0.0]), t_final=1.0, time_step=0.05,
                                   taylor_terms=6)
         self.assertEqual(len(R.time_interval), 20)
+        # the algebraic variables are a field of the one ReachSet; a flow has no errors
+        self.assertEqual(len(R.algebraic), 20)
+        self.assertEqual(len(R.error), 0)
         for k in range(1, 21):
             t = 0.05 * k
             exact = np.exp(-t / 2) + 0.4 * (1 - np.exp(-t / 2))
             self.assertTrue(R.time_point[k].contains(np.array([exact])), k)
 
     def test_simulate_follows_the_reduced_system(self):
-        x, y = linear_system().simulate([1.0], [0.0], 1.0, 0.1, u=[0.2])
+        run = linear_system().simulate([1.0], [0.0], 1.0, 0.1, u=[0.2])
+        x, y = np.asarray(run.points()), np.asarray(run.points(outputs=True))
         exact = np.exp(-0.5) + 0.4 * (1 - np.exp(-0.5))
-        self.assertEqual(x.shape, (11, 1))
-        self.assertAlmostEqual(x[-1, 0], exact, places=6)
-        self.assertAlmostEqual(y[-1, 0], 0.5 * exact + 0.2, places=6)
+        self.assertEqual(x.shape, (11, 1, 1))
+        self.assertAlmostEqual(x[-1, 0, 0], exact, places=6)
+        self.assertAlmostEqual(y[-1, 0, 0], 0.5 * exact + 0.2, places=6)
 
     def test_wrong_input_is_refused(self):
         with self.assertRaises(cora.errors.WrongValue):

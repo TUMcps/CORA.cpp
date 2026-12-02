@@ -132,6 +132,7 @@ NeuralNetwork::input_neuron_order(const std::string &method, const Tensor &x,
     return order;
 }
 
+
 // The normal form ---------------------------------------------------------------------------------
 
 NeuralNetwork NeuralNetwork::normal_form() const {

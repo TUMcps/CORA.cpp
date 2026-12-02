@@ -36,7 +36,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if there is no point, or the fraction of vertices is not in [0, 1].
@@ -59,11 +58,9 @@ void aux_check_input_set(const std::optional<Zonotope> &U) {
 
 // ===========================================  MAIN  =========================================== //
 
-ClosedLoopTrajectories NeurNetContrSys::simulate_random(const Zonotope &X0,
-                                                        const std::optional<Zonotope> &U,
-                                                        double t_final, double time_step,
-                                                        int64_t points, double fraction_vertices,
-                                                        Rng &rng) const {
+Trajectory NeurNetContrSys::simulate_random(const Zonotope &X0, const std::optional<Zonotope> &U,
+                                            double t_final, double time_step, int64_t points,
+                                            double fraction_vertices, Rng &rng) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) aux_check_inputs(points, fraction_vertices);

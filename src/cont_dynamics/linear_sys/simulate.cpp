@@ -16,7 +16,7 @@
 //
 // See also: simulate_random, reach
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   21-November-2026
 // Reviewed:      ---
@@ -69,10 +69,18 @@ std::vector<Tensor> aux_with_input(const Tensor &A, const Tensor &B, const Tenso
     return trajectory;
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearSys::simulate are wrong.
-void aux_check_inputs(const LinearSys &self, const Tensor &points) {
+void aux_check_inputs(const LinearSys &self, const SimulationProblem &problem) {
+    // the other discrete-time fields have no meaning for a flow
+    if (!(!problem.input_signal && !problem.with_output))
+        CORA_FAIL(
+            Error::not_supported,
+            std::string("simulate: input_signal and with_output are for discrete-time systems"));
+    // the start points as rows of the system's dimension
+    const Tensor &points = problem.initial_state;
     if (!(points.defined() && points.shape().size() >= 2 && points.shape().back() == self.dim()))
         CORA_FAIL(Error::dimension_mismatch,
                   "simulate: the initial states must be rows (..., N, " +
@@ -109,15 +117,14 @@ void aux_check_late(const std::optional<Tensor> &B, const Tensor &u, const Tenso
 
 // The simulation ----------------------------------------------------------------------------------
 
-std::vector<Tensor> LinearSys::simulate(const SimulationProblem &problem,
-                                        const alg::LinearSimulate &alg) const {
+std::vector<Tensor> LinearSys::simulate_points(const SimulationProblem &problem,
+                                               const alg::LinearSimulate &alg) const {
     // check inputs
-    InputChecks checks;
+    Validation checks;
+    if (checks.on()) aux_check_inputs(*this, problem);
 
     // the start points, the horizon and the algorithm
     const Tensor &points = problem.initial_state;
-
-    if (checks.on()) aux_check_inputs(*this, points);
 
     // the recursion runs on the columns (..., n, N) of CORA, and gives rows back
     const Tensor x0 = points.matrix_transpose();
@@ -142,6 +149,18 @@ std::vector<Tensor> LinearSys::simulate(const SimulationProblem &problem,
     // one column per trajectory, or one for all
     const Tensor u_columns = u.shape().size() == 1 ? u.expand_dims(-1) : u.matrix_transpose();
     return rows(aux_with_input(A(), *B_, x0, u_columns, time_step, steps));
+}
+
+Trajectory LinearSys::simulate(const SimulationProblem &problem,
+                               const alg::LinearSimulate &alg) const {
+    // check inputs
+    InputChecks checks;
+
+    // 1. the points per time point
+    const std::vector<Tensor> points = simulate_points(problem, alg);
+
+    // 2. the points as the trajectories
+    return Trajectory::from_points(points, {}, std::get<alg::Exact>(alg).time_step);
 }
 
 } // namespace cora

@@ -44,7 +44,7 @@ void second_step() {
     const Zonotope U(vec({0.1}), Tensor({{0.2}}));
     alg::LinParamStandard a;
     a.time_step = 0.05;
-    const ReachSet R = sys.reach({R0, U, 0.15}, a);
+    const ReachSet<> R = sys.reach({R0, U, 0.15}, a);
     const LinParamStep second = sys.post(sys.init_reach(R0, U - U.center(), U.center(), a), a);
     check(close(R.time_interval[1].center(), second.time_interval.center(), 0) &&
               close(R.time_interval[1].generators(), second.time_interval.generators(), 0) &&
@@ -53,7 +53,7 @@ void second_step() {
           "post: the second sets of reach");
     // without the time-point sets
     a.comp_time_point = false;
-    const ReachSet ti = sys.reach({R0, U, 0.15}, a);
+    const ReachSet<> ti = sys.reach({R0, U, 0.15}, a);
     const LinParamStep next = sys.post(sys.init_reach(R0, U - U.center(), U.center(), a), a);
     check(ti.time_point.empty() && ti.time_interval.size() == 3 && !next.time_point,
           "post: no time-point sets if they are not computed");

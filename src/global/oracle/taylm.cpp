@@ -86,6 +86,7 @@ Taylm Taylm::from_model(const Reply &T) {
     return out;
 }
 
+
 // Sums ---------------------------------------------------------------------------------------
 
 Taylm Taylm::plus(const Taylm &Q) const {
@@ -103,6 +104,7 @@ Taylm Taylm::minus(double s) const {
 Taylm Taylm::uminus() const { return from_reply(ask("taylm.uminus", {{"T", aux_wire(*this)}})); }
 Taylm Taylm::uplus() const { return from_reply(ask("taylm.uplus", {{"T", aux_wire(*this)}})); }
 
+
 // Products -----------------------------------------------------------------------------------
 
 Taylm Taylm::times(const Taylm &Q, int max_order) const {
@@ -117,6 +119,7 @@ Taylm Taylm::power(int k) const {
     return from_reply(ask("taylm.power", {{"T", aux_wire(*this)}, {"k", int64_t(k)}}));
 }
 
+
 // The range ----------------------------------------------------------------------------------
 
 std::array<double, 2> Taylm::bounds() const {
@@ -124,6 +127,7 @@ std::array<double, 2> Taylm::bounds() const {
     const auto [lo, hi] = I.gather();
     return {lo.data()[0], hi.data()[0]};
 }
+
 
 // The constructors ---------------------------------------------------------------------------
 

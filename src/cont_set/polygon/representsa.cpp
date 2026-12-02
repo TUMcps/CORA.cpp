@@ -5,6 +5,7 @@
 //
 // Syntax:
 //           bool b = pgon.representsa("emptySet");
+//           bool b = pgon.representsa("emptySet", tol);
 //
 // Inputs:
 //           type - "emptySet" or "polygon"

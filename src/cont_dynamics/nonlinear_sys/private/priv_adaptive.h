@@ -43,7 +43,6 @@
 #include <vector>
 
 namespace cora {
-
 // The state ---------------------------------------------------------------------------------------
 
 using Vec = std::vector<double>;
@@ -140,6 +139,7 @@ Hessian priv_hessian(const NonlinearSys &sys, const Tensor &like, const Box &x,
 Box priv_hessian_remainder(const Hessian &H, const Vec &Hp, const Box &X,
                            const std::optional<Box> &U, const Vec &xs, const Vec &us, int64_t n);
 
+
 // The linearization -------------------------------------------------------------------------------
 
 /// The matrices 1/2 H_i of the Hessian at the point, (n + m, n + m) each (the quadratic maps of the
@@ -217,6 +217,7 @@ std::vector<int> priv_adaptive_orders(const Tensor &A, const std::vector<char> &
                                       const std::vector<std::optional<Range>> &H, int64_t n,
                                       int64_t m, int fuel, int shift = 0);
 
+
 // The steps ---------------------------------------------------------------------------------------
 
 /// VerrorDyn (CORA's priv_abstractionError_adaptive) for Rmax, absolute, at tensor order 2 or 3.
@@ -238,8 +239,8 @@ AdaptiveState priv_lin_reach_adaptive(const NonlinearSys &sys, const std::option
                                       const AdaptiveState &st);
 
 /// reach for alg "lin-adaptive".
-ReachSet priv_reach_adaptive(const NonlinearSys &sys, const ReachProblem &problem,
-                             const alg::LinearizationAdaptive &alg);
+ReachSet<> priv_reach_adaptive(const NonlinearSys &sys, const ReachProblem<> &problem,
+                               const alg::LinearizationAdaptive &alg);
 
 } // namespace cora
 

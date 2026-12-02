@@ -53,9 +53,9 @@ void bind_lin_param_sys(py::module_ &m) {
             "reach",
             [](const py::object &self, const py::args &args, const py::kwargs &kwargs) {
                 const LinParamSys &sys = py::cast<const LinParamSys &>(self);
-                return run_with_kwargs<ReachProblem, alg::LinParamReach>(
+                return run_with_kwargs<ReachProblem<>, alg::LinParamReach>(
                     self, "reach", args, kwargs, {},
-                    [&](const ReachProblem &p, const alg::LinParamReach &a) {
+                    [&](const ReachProblem<> &p, const alg::LinParamReach &a) {
                         // reach with the problem and the algorithm as keywords
                         return py::cast(sys.reach(p, a));
                     });

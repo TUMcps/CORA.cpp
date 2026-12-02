@@ -43,7 +43,6 @@
 #include <vector>
 
 namespace cora::lean {
-
 // Layers and their lines --------------------------------------------------------------------------
 
 /// One layer of the oracle: a kind and its weights.
@@ -120,6 +119,7 @@ struct CrownLayer {
 Tensor backward_bound(const std::vector<CrownLayer> &layers, const cora::Tensor &x,
                       const cora::Tensor &r, const cora::Tensor &C);
 
+
 // Networks on sets and Taylor models --------------------------------------------------------------
 
 /// The layers as the wire's list, and in `dtype` the scalar type of their weights.
@@ -182,6 +182,7 @@ struct NnGraphLayer {
 /// The graph network on the zonotope (neuralNetwork.evaluateGraph): the last layer's output, the
 /// radii of its interval center in the error box.
 Zonotope evaluate_graph(const std::vector<NnGraphLayer> &layers, const Zonotope &Z);
+
 
 // The forms and passes ----------------------------------------------------------------------------
 
@@ -275,6 +276,7 @@ struct ZonoBatchCount {
 /// activation layer's errors (at most num_approx_err; inf: all).
 ZonoBatchCount prepare_zono_batch_eval(const NeuralNetwork &nn, double num_init_gens,
                                        double num_approx_err);
+
 
 // The weights and the orders ----------------------------------------------------------------------
 

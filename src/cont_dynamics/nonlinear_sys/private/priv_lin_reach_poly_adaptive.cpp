@@ -52,7 +52,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The tuning --------------------------------------------------------------------------------------
 
 /// The tuning of poly-adaptive: the constants and the pass; with an empty third-order tensor the

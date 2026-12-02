@@ -4,6 +4,9 @@
 //
 // Syntax:
 //           Zonotope Z = Zonotope::generate_random(rng);
+//           Zonotope Z = Zonotope::generate_random(rng, dimension);
+//           Zonotope Z = Zonotope::generate_random(rng, dimension, center);
+//           Zonotope Z = Zonotope::generate_random(rng, dimension, center, nr_generators);
 //           Z = Zonotope::generate_random(rng, dimension, center, nr_generators, distribution);
 //
 // Inputs:
@@ -18,7 +21,7 @@
 //
 // See also: Interval::generate_random
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

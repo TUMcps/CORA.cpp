@@ -5,11 +5,13 @@
 // runs at once. The inputs are one per time point, or one per step when B_0 = 0 (CORA).
 //
 // Syntax:
+//           T = sys.simulate(y0, t_final);
 //           T = sys.simulate(y0, t_final, u);
 //
 // Inputs:
 //           y0 - the first p outputs (M, p, q), t_final - a multiple of the sampling time
 //           u - the inputs: (m), (K, m) or (M, K, m)
+//           t_final - a number
 //
 // Outputs:
 //           T - the runs: the inputs u (M, K, m) and the outputs y (M, 1, K, q)

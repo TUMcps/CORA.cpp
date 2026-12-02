@@ -11,7 +11,7 @@
 //
 // See also: example_plot_sets_01 of the Python examples, example_plot_tikz_01_group
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
@@ -36,6 +36,7 @@ int main() {
     const Interval I(Tensor::from_data({-1.5, -1, -0.5}, {3}),
                      Tensor::from_data({0.5, 1.5, 2}, {3}));
 
+
     // One Dimension ---------------------------------------------------------------------------
 
     Figure bars;
@@ -43,6 +44,7 @@ int main() {
     plot(bars, I, {0}, {.label = "interval", .line_width = 4});
     bars.legend();
     bars.save("example_plot_sets_01_1d.svg");
+
 
     // Two Dimensions --------------------------------------------------------------------------
 
@@ -52,6 +54,7 @@ int main() {
     polygons.title = "two dimensions";
     polygons.legend();
     polygons.save("example_plot_sets_01_2d.svg");
+
 
     // Three Dimensions ------------------------------------------------------------------------
 

@@ -4,7 +4,8 @@
 // in CORALean's order); the constraint is on the factors and stays.
 //
 // Syntax:
-//           S = cPZ.linear_map(M);   S = M * cPZ;
+//           S = cPZ.linear_map(M);
+//           S = M * cPZ;
 //
 // Inputs:
 //           M - (k, n) matrix

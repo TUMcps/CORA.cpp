@@ -4,7 +4,7 @@
 // machine's order at nearest; the oracles before batch 5 add a margin there that rounds away, and
 // read equal bounds as strictly inside, so with them the exact mode leaves it out.
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   04-November-2026
 // Reviewed:      ---

@@ -62,7 +62,8 @@ ctest --preset core
 
 - Eigen is downloaded if it is not installed.
 - The Python presets create `.venv` in the project folder and install into it only
-  (`scripts/requirements-python.txt`, or `scripts/requirements-python-torch.txt` for torch). They need Python 3.
+  (`scripts/requirements-python.txt`, or `scripts/requirements-python-torch.txt` for torch).
+  They need Python 3.10 or newer; CMake stops with an error on an older one.
 - Use the package with `.venv`'s Python and `PYTHONPATH=build/python` (Windows: `set PYTHONPATH=build\python`).
 - The nightly CI builds `core`, `python` on Linux, macOS and Windows, and `torch`, `python-torch` on Linux only;
   the CUDA presets (CUDA 12.6) are not built there.

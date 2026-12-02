@@ -3,7 +3,8 @@
 // Interval takes "inner" and "exact"; Zonotope "approx", "inner", "outer", ...
 //
 // Syntax:
-//           R = S.mink_diff(S2);   R = S.mink_diff(S2, method);
+//           R = S.mink_diff(S2);
+//           R = S.mink_diff(S2, method);
 //
 // Inputs:
 //           S, S2 - sets of one dimension
@@ -14,7 +15,7 @@
 //
 // See also: minus, Interval::mink_diff, Zonotope::mink_diff
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

@@ -42,7 +42,6 @@
 #include <vector>
 
 namespace cora {
-
 // The vectors and the windows ---------------------------------------------------------------------
 
 /// The vectors of the initial set <c, G> and of the input <uc, GU> in the state space (columns),
@@ -58,6 +57,7 @@ VerifyKrylovVectors priv_verify_krylov_vectors(std::vector<double> c,
                                                std::vector<std::vector<double>> G,
                                                std::vector<double> uc,
                                                std::vector<std::vector<double>> GU);
+
 
 // The bounds --------------------------------------------------------------------------------------
 
@@ -97,6 +97,7 @@ std::optional<std::vector<double>> priv_verify_krylov_bounds(const VerifyKrylovV
                                                              bool zero_direction,
                                                              const std::vector<KrylovWindow> &wins,
                                                              int64_t ratio, double dt, int64_t N);
+
 
 // The trace ---------------------------------------------------------------------------------------
 

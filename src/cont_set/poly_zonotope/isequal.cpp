@@ -7,11 +7,18 @@
 // zonotope.
 //
 // Syntax:
-//           res = pZ.isequal(S);   res = pZ.isequal(S, tol);
+//           res = pZ.isequal(S);
+//           res = pZ.isequal(S, tol);
+//           res = pZ.isequal(Z);
+//           res = pZ.isequal(Z, tol);
+//           res = pZ.isequal(I);
+//           res = pZ.isequal(I, tol);
 //
 // Inputs:
 //           S - a polynomial zonotope, a zonotope or a box
 //           tol - the tolerance of the comparison; default: the repository tolerance
+//           Z - a zonotope
+//           I - a box (an interval)
 //
 // Outputs:
 //           res - true if the data agree; a different dimension gives false
@@ -61,6 +68,7 @@ bool aux_same_rows(const std::vector<std::vector<double>> &A,
     return true;
 }
 
+
 // The generators ---------------------------------------------------------------------------------
 
 /// The rows of G with the exponents (reordered to the identifiers `position` of `rows`) appended.
@@ -92,6 +100,7 @@ std::vector<std::vector<double>> aux_independent(const PolyZonotope &P) {
                          g.begin() + std::ptrdiff_t((j + 1) * n));
     return out;
 }
+
 
 // The comparison ---------------------------------------------------------------------------------
 

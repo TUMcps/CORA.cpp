@@ -4,12 +4,26 @@
 // zonotope); "approx" tests the boxes around the sets, so it can say true for disjoint sets.
 //
 // Syntax:
-//           res = bundle.is_intersecting(S);   res = bundle.is_intersecting(S, "approx", tol);
+//           res = bundle.is_intersecting(S);
+//           res = bundle.is_intersecting(S, "approx");
+//           res = bundle.is_intersecting(S, "approx", tol);
+//           res = bundle.is_intersecting(Z);
+//           res = bundle.is_intersecting(Z, method);
+//           res = bundle.is_intersecting(Z, method, tol);
+//           res = bundle.is_intersecting(I);
+//           res = bundle.is_intersecting(I, method);
+//           res = bundle.is_intersecting(I, method, tol);
+//           res = bundle.is_intersecting(p);
+//           res = bundle.is_intersecting(p, method);
+//           res = bundle.is_intersecting(p, method, tol);
 //
 // Inputs:
 //           S - a bundle, a zonotope, a box, or points (..., n) of the dimension of bundle
 //           method - "exact" (default) or "approx"
 //           tol - points: the tolerance of contains; "approx": enlarges the box of S
+//           Z - a zonotope
+//           I - a box (an interval)
+//           p - a tensor
 //
 // Outputs:
 //           res - true if the sets intersect (all points must lie in the bundle); not for a batch

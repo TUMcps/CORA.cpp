@@ -6,7 +6,10 @@
 // gives the empty capsule.
 //
 // Syntax:
-//           Cres = C.plus(S);   Cres = C.plus(v);   Cres = C.plus(I);   Cres = C.plus(Z);
+//           Cres = C.plus(S);
+//           Cres = C.plus(v);
+//           Cres = C.plus(I);
+//           Cres = C.plus(Z);
 //
 // Inputs:
 //           S - capsule of the dimension of C

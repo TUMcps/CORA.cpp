@@ -2,9 +2,13 @@
 //
 // Syntax:
 //           Zres = Z.plus(Z2);
+//           Zres = Z.plus(I);
+//           Zres = Z.plus(v);
 //
 // Inputs:
 //           Z2 - zonotope of the same dimension
+//           I - a box (an interval)
+//           v - a tensor
 //
 // Outputs:
 //           Zres - Z + Z2: center c + c2, the generators of both
@@ -15,7 +19,7 @@
 //    [1] A. Girard. "Reachability of uncertain linear systems using zonotopes", HSCC 2005, LNCS
 //        3414, pp. 291-305.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

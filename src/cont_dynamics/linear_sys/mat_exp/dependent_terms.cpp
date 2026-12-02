@@ -7,9 +7,11 @@
 //
 // Syntax:
 //           auto [sq, H] = mat_exp::dependent_terms(A, r);
+//           auto [sq, H] = mat_exp::dependent_terms(A_zonotope, r);
 //
 // Inputs:
 //           r - the step;  A is square
+//           A_zonotope - a zonotope
 //
 // Outputs:
 //           sq - r^2 [A]^2, the exact square scaled by r^2
@@ -17,7 +19,7 @@
 //
 // See also: exact_square, expm
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

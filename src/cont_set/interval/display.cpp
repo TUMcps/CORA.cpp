@@ -1,7 +1,8 @@
 // display - the text that describes an interval, as CORA's interval.display
 //
 // Syntax:
-//           std::string text = I.display();   std::cout << I;
+//           std::string text = I.display();
+//           std::cout << I;
 //
 // Inputs:
 //           I - interval (a box, or an interval matrix)
@@ -11,7 +12,7 @@
 //
 // See also: zonotope display, src/global/format.h
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

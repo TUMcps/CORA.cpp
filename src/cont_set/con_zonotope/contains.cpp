@@ -8,7 +8,15 @@
 // outputs (the certificate and the scaling) are not returned.
 //
 // Syntax:
-//           res = cz.contains(p);   res = cz.contains(S, "exact", tol);
+//           res = cz.contains(p);
+//           res = cz.contains(p, method);
+//           res = cz.contains(p, method, tol);
+//           res = cz.contains(S);
+//           res = cz.contains(S, "exact");
+//           res = cz.contains(S, "exact", tol);
+//           res = cz.contains(I);
+//           res = cz.contains(I, method);
+//           res = cz.contains(I, method, tol);
 //
 // Inputs:
 //           p, S, I - points (..., n), one per row, a zonotope or a box of the dimension of cz
@@ -28,7 +36,7 @@
 //    [3] A. Kulmburg, I. Brkan, M. Althoff. "Search-based and stochastic solutions to the zonotope
 //        and ellipsotope containment problems", ECC 2024.
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
@@ -48,7 +56,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the method is refused: an unknown one, or one that is not ported.
@@ -102,6 +109,7 @@ void aux_check_zonotope(const ConZonotope &cz, const Zonotope &Z, const std::str
                       (std::string("a set of more than 12 generators has too many corners to "
                                    "test one by one")));
 }
+
 
 // Points ------------------------------------------------------------------------------------------
 

@@ -38,6 +38,7 @@ int main(int argc, char **argv) {
     const int64_t M = long_run ? 200 : 20, K = long_run ? 80 : 30;
     Rng rng(0);
 
+
     // System Dynamics -------------------------------------------------------------------------
 
     // two masses on springs, the position of the first one measured, sampled every 0.1
@@ -52,6 +53,7 @@ int main(int argc, char **argv) {
     std::cout << "equivalent ARX model: order " << equivalent.order() << ", inputs "
               << equivalent.input_dim() << " ([u; w; v])\n";
 
+
     // Data ------------------------------------------------------------------------------------
 
     const Tensor x0 = Zonotope(Tensor::zeros({4}), Tensor::eye(4)).rand_point(M, rng);
@@ -62,6 +64,7 @@ int main(int argc, char **argv) {
                              .rand_point(M * K, rng)
                              .reshape(Shape{M, 1, K, 1});
     const Trajectory data(u, std::nullopt, y + noise, {}, 0.1);
+
 
     // Identification --------------------------------------------------------------------------
 
@@ -75,20 +78,22 @@ int main(int argc, char **argv) {
     std::cout << "dmd: largest output error " << error(dmd) << "\n";
     std::cout << "opt: largest output error " << error(opt) << "\n";
 
+
     // Reachability ----------------------------------------------------------------------------
 
     // the first p outputs of a run known to 0.01, inputs in [-1, 1]
     const Tensor first = y.slice(0, 0, 1).reshape(Shape{K, 1}).slice(0, 0, p).reshape(Shape{p});
-    const DiscreteProblem problem{.initial_set = Zonotope(first, Tensor::eye(p) * 0.01),
-                                  .input_set = Zonotope(Tensor::zeros({1}), Tensor::eye(1)),
-                                  .t_final = double(K - 1) * 0.1};
-    const ReachSetDT R = opt.reach(problem);
-    std::cout << "the last output set has " << R.outputs.back().nr_generators()
-              << " generators, radius " << R.outputs.back().generators().abs().sum().item() << "\n";
+    const ReachProblem<> problem{.initial_set = Zonotope(first, Tensor::eye(p) * 0.01),
+                                 .input_set = Zonotope(Tensor::zeros({1}), Tensor::eye(1)),
+                                 .t_final = double(K - 1) * 0.1};
+    const ReachSet<> R = opt.reach(problem);
+    std::cout << "the last output set has " << R.time_point.back().nr_generators()
+              << " generators, radius " << R.time_point.back().generators().abs().sum().item()
+              << "\n";
     // the measured outputs of the first run lie in the sets
     int64_t inside = 0;
     for (int64_t k = 0; k < K; ++k)
-        inside += R.outputs[std::size_t(k)]
+        inside += R.time_point[std::size_t(k)]
                           .contains(y.slice(0, 0, 1).reshape(Shape{K, 1}).slice(0, k, k + 1),
                                     "exact", 1e-6)
                           .all()

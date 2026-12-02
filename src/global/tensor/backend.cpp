@@ -2,6 +2,7 @@
 //
 // Syntax:
 //           res = backend(spec);
+//           res = backend();
 //
 // Inputs:
 //           spec - a std::string

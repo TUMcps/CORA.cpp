@@ -75,11 +75,11 @@ DaeDecomposition coupled_decomposition() {
         test::vec({0.0})};
 }
 
-/// Whether the row j of the points (N, n) lies in the box of Z, up to `tol`.
-bool in_box(const Zonotope &Z, const Tensor &points, int64_t j, double tol) {
+/// Whether the sample j of the run T lies in the box of Z, up to `tol`.
+bool in_box(const Zonotope &Z, const Trajectory &T, int64_t j, double tol) {
     const Interval I = Z.interval();
     const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
-    const std::vector<double> p = points.slice(0, j, j + 1).data();
+    const std::vector<double> p = T.points_at(j).data();
     for (std::size_t i = 0; i < lo.size(); ++i)
         if (!(p[i] >= lo[i] - tol && p[i] <= hi[i] + tol)) return false; // a NaN is outside
     return true;
@@ -88,20 +88,19 @@ bool in_box(const Zonotope &Z, const Tensor &points, int64_t j, double tol) {
 /// The number of times trajectories of N random points of X0 (standard and extreme) leave the sets
 /// of R: at the time points, and at the middle of every step in the sets over the step.
 int escapes(const NonlinDASys &sys, const Zonotope &X0, const Tensor &y_guess, const Tensor &u,
-            const DaeReachSet &R, double t_final, int N) {
+            const ReachSet<> &R, double t_final, int N) {
     int outside = 0;
     cora::Rng rng(3);
     for (const std::string type : {"standard", "extreme"}) {
         const Tensor x0 = X0.rand_point(N, rng, type); // rows (N, n)
         for (int j = 0; j < N; ++j) {
             // sampled at half steps: the even samples are the time points
-            const DaeTrajectory T =
-                sys.simulate(x0.slice(0, j, j + 1).squeeze(0), y_guess, u, t_final,
-                             alg::RungeKutta4{.time_step = R.time_step / 2});
+            const Trajectory T = sys.simulate(x0.slice(0, j, j + 1).squeeze(0), y_guess, u, t_final,
+                                              alg::RungeKutta4{.time_step = R.time_step / 2});
             for (std::size_t k = 0; k < R.time_point.size(); ++k)
-                outside += !in_box(R.time_point[k], T.x, int64_t(2 * k), 1e-9);
+                outside += !in_box(R.time_point[k], T, int64_t(2 * k), 1e-9);
             for (std::size_t k = 0; k < R.time_interval.size(); ++k)
-                outside += !in_box(R.time_interval[k], T.x, int64_t(2 * k + 1), 1e-9);
+                outside += !in_box(R.time_interval[k], T, int64_t(2 * k + 1), 1e-9);
         }
     }
     return outside;
@@ -110,12 +109,12 @@ int escapes(const NonlinDASys &sys, const Zonotope &X0, const Tensor &y_guess, c
 /// A linear system gives the sets of the reduced linear system x' = -x/2 + u, u in [-0.1, 0.1].
 void a_linear_system_gives_the_linear_result(const std::string &b) {
     const Zonotope X0(test::vec({1.0}), Tensor({{0.1}})), U(test::vec({0.0}), Tensor({{0.1}}));
-    const DaeReachSet R = linear_system().reach(
-        {.initial_set = X0, .input_set = U, .y0_guess = test::vec({0.0}), .t_final = 1.0},
+    const ReachSet<> R = linear_system().reach(
+        {.initial_set = X0, .input_set = U, .t_final = 1.0, .y0_guess = test::vec({0.0})},
         alg::DaeLinearization{.time_step = 0.05, .taylor_terms = 8});
-    const ReachSet linear = LinearSys(Tensor({{-0.5}}), Tensor({{1.0}}))
-                                .reach({.initial_set = X0, .input_set = U, .t_final = 1.0},
-                                       alg::Standard{.time_step = 0.05, .taylor_terms = 8});
+    const ReachSet<> linear = LinearSys(Tensor({{-0.5}}), Tensor({{1.0}}))
+                                  .reach({.initial_set = X0, .input_set = U, .t_final = 1.0},
+                                         alg::Standard{.time_step = 0.05, .taylor_terms = 8});
     check(R.time_interval.size() == 20 && R.time_point.size() == 21 && R.algebraic.size() == 20,
           b + ": 20 steps");
     const Interval a = R.time_point.back().interval(), c = linear.time_point.back().interval();
@@ -128,8 +127,8 @@ void a_linear_system_gives_the_linear_result(const std::string &b) {
 void trajectories_stay_in_the_sets(const std::string &b) {
     const NonlinDASys sys = square_system();
     const Zonotope X0(test::vec({0.4}), Tensor({{0.2}}));
-    const DaeReachSet R =
-        sys.reach({.initial_set = X0, .y0_guess = test::vec({0.0}), .t_final = 1.0},
+    const ReachSet<> R =
+        sys.reach({.initial_set = X0, .t_final = 1.0, .y0_guess = test::vec({0.0})},
                   alg::DaeLinearization{.time_step = 0.01});
     check(escapes(sys, X0, test::vec({0.0}), Tensor::zeros({0}), R, 1.0, 20) == 0,
           b + ": x' = x^2 stays in the enclosures");
@@ -144,26 +143,26 @@ void a_decomposition_encloses_the_coupling(const std::string &b) {
     const alg::DaeLinearization a{.time_step = 0.01, .zonotope_order = 20};
     const Tensor y_guess = test::vec({0.0, 0.0});
     for (const bool composed : {false, true}) {
-        DaeReachProblem problem{
-            .initial_set = X0, .input_set = U, .y0_guess = y_guess, .t_final = 0.5};
-        if (composed) problem.decomposition = coupled_decomposition();
-        const DaeReachSet R = sys.reach(problem, a);
+        ReachProblem<> problem{
+            .initial_set = X0, .input_set = U, .t_final = 0.5, .y0_guess = y_guess};
+        const DaeDecomposition dec = coupled_decomposition();
+        const ReachSet<> R = sys.reach(problem, a, composed ? &dec : nullptr);
         check(escapes(sys, X0, y_guess, test::vec({0.0}), R, 0.5, 20) == 0,
               b + (composed ? ": a decomposition" : ": the whole system") + " encloses");
     }
 }
 
-/// init_reach and post are the steps of reach, and the piecewise constant input u_trans moves the
+/// init_reach and post are the steps of reach, and the piecewise constant input moves the
 /// sets.
 void the_steps_are_those_of_reach(const std::string &b) {
     const NonlinDASys sys = linear_system();
     const Zonotope X0(test::vec({1.0}), Tensor({{0.1}}));
     const alg::DaeLinearization a{.time_step = 0.05, .taylor_terms = 6};
-    const DaeReachProblem problem{.initial_set = X0,
-                                  .u_trans = Tensor({{0.0}, {1.0}}),
-                                  .y0_guess = test::vec({0.0}),
-                                  .t_final = 0.1};
-    const DaeReachSet R = sys.reach(problem, a);
+    const ReachProblem<> problem{.initial_set = X0,
+                                 .t_final = 0.1,
+                                 .input = Tensor({{0.0}, {1.0}}),
+                                 .y0_guess = test::vec({0.0})};
+    const ReachSet<> R = sys.reach(problem, a);
     const DaeStep first = sys.init_reach(problem, a);
     const DaeStep second = sys.post(first, problem, test::vec({1.0}), a);
     check(test::close(first.time_point.center(), R.time_point[1].center(), 1e-12) &&
@@ -188,7 +187,7 @@ void wrong_arguments_are_described(const std::string &b) {
           b + ": no y0_guess");
     check(test::raises(
               [&] {
-                  sys.reach({.initial_set = X0, .y0_guess = y_guess, .t_final = 1.0},
+                  sys.reach({.initial_set = X0, .t_final = 1.0, .y0_guess = y_guess},
                             alg::DaeLinearization{.time_step = 0.0});
               },
               Error::wrong_value),
@@ -196,7 +195,7 @@ void wrong_arguments_are_described(const std::string &b) {
     // only the second order is ported
     check(test::raises(
               [&] {
-                  sys.reach({.initial_set = X0, .y0_guess = y_guess, .t_final = 1.0},
+                  sys.reach({.initial_set = X0, .t_final = 1.0, .y0_guess = y_guess},
                             alg::DaeLinearization{.time_step = 0.01, .tensor_order = 3});
               },
               Error::not_supported),
@@ -204,14 +203,14 @@ void wrong_arguments_are_described(const std::string &b) {
     check(test::raises(
               [&] {
                   sys.reach(
-                      {.initial_set = X0, .input_set = X0, .y0_guess = y_guess, .t_final = 1.0}, a);
+                      {.initial_set = X0, .input_set = X0, .t_final = 1.0, .y0_guess = y_guess}, a);
               },
               Error::dimension_mismatch),
           b + ": an input set for a system without inputs");
     // a bound on the error that the step exceeds: CORA would split the set and aborts
     check(test::raises(
               [&] {
-                  sys.reach({.initial_set = X0, .y0_guess = y_guess, .t_final = 1.0},
+                  sys.reach({.initial_set = X0, .t_final = 1.0, .y0_guess = y_guess},
                             alg::DaeLinearization{
                                 .time_step = 0.01, .max_error_x = {1e-12}, .max_error_y = {1e-12}});
               },
@@ -223,16 +222,14 @@ void wrong_arguments_are_described(const std::string &b) {
     const Zonotope X2(test::vec({0.1, 0.3}), Tensor({{0.05, 0.0}, {0.0, 0.05}}));
     check(test::raises(
               [&] {
-                  coupled_system().reach({.initial_set = X2,
-                                          .y0_guess = test::vec({0.0, 0.0}),
-                                          .t_final = 0.1,
-                                          .decomposition = dec},
-                                         alg::DaeLinearization{.time_step = 0.01});
+                  coupled_system().reach(
+                      {.initial_set = X2, .t_final = 0.1, .y0_guess = test::vec({0.0, 0.0})},
+                      alg::DaeLinearization{.time_step = 0.01}, &dec);
               },
               Error::wrong_value),
           b + ": a state owned by no subsystem");
     // the same problem with the checks on, then off
-    const DaeReachProblem problem{.initial_set = X0, .y0_guess = y_guess, .t_final = 0.1};
+    const ReachProblem<> problem{.initial_set = X0, .t_final = 0.1, .y0_guess = y_guess};
     const Tensor on = (sys.reach(problem, a).time_point.back()).center();
     ChecksScope off(false);
     check(test::close((sys.reach(problem, a).time_point.back()).center(), on, 0),

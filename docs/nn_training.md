@@ -79,7 +79,10 @@ with the weights' gradients, as `custom_backward` of the matrix exponential in `
 Points, the attacks and the losses always use autograd. `evaluate_zonotope_batch_custom` and
 `evaluate_interval_batch_custom` (`custom_backward.h`, `cora.evaluate_*_custom`) use the passes outside
 the trainer. `exact_backprop = false` holds each activation's line (slope, offset, error) fixed in the
-gradient, which autograd cannot do; it exists only in the custom pass.
+gradient, in either pass: autograd then differentiates through the lines detached (the values are the
+same; `ZonotopeBatchOptions::hold_lines`, Python `evaluate_zonotope_batch(..., hold_lines=True)`). The
+exact gradient (the default) is the best with the bounded F-radius size of `method='set'`; the held lines
+are for an unbounded size such as the log of the diameter of the RL losses (docs/nn_rl.md).
 
 The custom passes were checked against autograd and float64 finite differences
 (`tests/nn/train/test_train_gradients_torch.cpp`) and against MATLAB CORA

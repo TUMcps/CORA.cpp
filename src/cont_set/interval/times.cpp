@@ -3,7 +3,8 @@
 // A corner 0 * Inf is taken as 0; nothing rounds outward.
 //
 // Syntax:
-//           Interval R = I.times(I2);   Interval R = I.times(F);
+//           Interval R = I.times(I2);
+//           Interval R = I.times(F);
 //
 // Inputs:
 //           I2 - a box
@@ -14,7 +15,7 @@
 //
 // See also: prod, rdivide, linear_map
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

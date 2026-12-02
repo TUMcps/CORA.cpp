@@ -32,6 +32,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/cont_set/registry.h"
 #include "cora/global/within_tol.h"
 #include "cora/specification/specification.h"
@@ -56,9 +57,11 @@ bool aux_contains(const TimeSpan &window, double t, double tol) {
 }
 
 /// The time of step j of a reach set (CORA's reachSet stores it with every set).
-double aux_step_time(const ReachSet &R, std::size_t j) {
+template <class S>
+double aux_step_time(const ReachSet<S> &R, std::size_t j) {
     return R.time.empty() ? static_cast<double>(j) * R.time_step : R.time[j];
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -88,7 +91,8 @@ void aux_check_late(const std::vector<double> &times, std::size_t N,
 void aux_check_inputs(const Tol &tol_arg) { check_tol(tol_arg, "check"); }
 
 /// Raises if the inputs of Specification::check are wrong.
-void aux_check_late(const ReachSet &R) {
+template <class S>
+void aux_check_late(const ReachSet<S> &R) {
     if (!(R.time_step > 0 || !R.time.empty()))
         CORA_FAIL(Error::special_error,
                   std::string("check: the times of the reach set are unknown (time_step is 0)"));
@@ -142,6 +146,7 @@ bool Specification::check(const ContSet &R, const TimeSpan &time) const {
     return check_in(R, time, resolve_tol(std::nullopt));
 }
 
+
 // Checking points and reachable sets --------------------------------------------------------------
 
 bool Specification::check_points(const Tensor &points, const std::vector<double> &times) const {
@@ -169,17 +174,18 @@ bool Specification::check_points(const Tensor &points, const std::vector<double>
     return true;
 }
 
-bool Specification::check(const ReachSet &R, Tol tol_arg) const {
+template <class S>
+bool Specification::check(const ReachSet<S> &R, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol_arg);
 
     const double tol = resolve_tol(tol_arg);
     const bool intervals = !R.time_interval.empty();
-    const std::vector<Zonotope> &sets = intervals ? R.time_interval : R.time_point;
+    const std::vector<S> &sets = intervals ? R.time_interval : R.time_point;
     if (!time_) {
-        for (const Zonotope &S : sets)
-            if (!check_in(S, std::nullopt, tol)) return false;
+        for (const S &set : sets)
+            if (!check_in(set, std::nullopt, tol)) return false;
         return true;
     }
 
@@ -194,7 +200,7 @@ bool Specification::check(const ReachSet &R, Tol tol_arg) const {
     for (std::size_t j = 0; j < K; ++j) {
         const TimeSpan step{time_at(j), intervals ? time_at(j + 1) : time_at(j)};
         if (!aux_overlap(*time_, step, tol)) continue;
-        const ContSet *set = &sets[j];
+        const ContSet *set = &static_cast<const ContSet &>(sets[j]);
         TimeSpan at = step;
         if (intervals &&
             time_->second <= time_->first) { // one instant: the time point on the border
@@ -202,7 +208,7 @@ bool Specification::check(const ReachSet &R, Tol tol_arg) const {
                                   : within_tol(time_->first, step.second, tol) ? j + 1
                                                                                : K + 1;
             if (k < R.time_point.size()) {
-                set = &R.time_point[k];
+                set = &static_cast<const ContSet &>(R.time_point[k]);
                 at = {time_at(k), time_at(k)};
             }
         }
@@ -210,6 +216,11 @@ bool Specification::check(const ReachSet &R, Tol tol_arg) const {
     }
     return true;
 }
+
+// The reachable sets of every representation that a system returns.
+template bool Specification::check(const ReachSet<Zonotope> &, Tol) const;
+template bool Specification::check(const ReachSet<PolyZonotope> &, Tol) const;
+template bool Specification::check(const ReachSet<Set> &, Tol) const;
 
 } // namespace cora
 

@@ -40,13 +40,13 @@ void a_linear_output_has_no_error(const std::string &b) {
         });
     const Zonotope X(test::vec({1.0, 0.5}), Tensor({{0.1, 0.0}, {0.0, 0.2}}));
     const Zonotope U(test::vec({0.0}), Tensor({{1.0}}));
-    const DiscreteStep Y = sys.output_set(X, U, alg::DiscreteLinearization{});
+    const auto [Y, Y_error] = sys.output_set(X, U, alg::DiscreteLinearization{});
     // 2 - 0.5 = 1.5 plus the radius 0.2 + 0.2 + 1
-    const Interval I = Y.set.interval();
+    const Interval I = Y.interval();
     check(sys.output_is_linear() && test::close(I.inf(), {1.5 - 1.4}, 1e-12) &&
               test::close(I.sup(), {1.5 + 1.4}, 1e-12),
           b + ": the linear image");
-    check(test::close(Y.error.interval().sup(), {0.0}, 1e-15), b + ": no error");
+    check(test::close(Y_error.interval().sup(), {0.0}, 1e-15), b + ": no error");
 }
 
 /// y = x0 x1 + u x0: points of X and U map into the set, for both tensor orders.
@@ -58,9 +58,9 @@ void a_nonlinear_output_encloses(const std::string &b) {
     const Zonotope X(test::vec({1.0, 0.5}), Tensor({{0.1, 0.0}, {0.0, 0.2}}));
     const Zonotope U(test::vec({0.2}), Tensor({{0.1}}));
     for (int order : {2, 3}) {
-        const DiscreteStep Y =
+        const auto [Y, Y_error] =
             sys.output_set(X, U, alg::DiscreteLinearization{.tensor_order_output = order});
-        const Interval I = Y.set.interval();
+        const Interval I = Y.interval();
         // 200 random points of the box of states and inputs, from a fixed seed
         bool inside = !sys.output_is_linear();
         Rng rng(4);
@@ -92,11 +92,12 @@ void wrong_arguments_and_checks_off(const std::string &b) {
               },
               Error::wrong_value),
           b + ": tensor_order_output 4");
-    const DiscreteStep on = sys.output_set(X, std::nullopt, alg::DiscreteLinearization{});
+    const auto on = sys.output_set(X, std::nullopt, alg::DiscreteLinearization{});
     ChecksScope off(false);
     // the same with the checks off
-    const DiscreteStep no = sys.output_set(X, std::nullopt, alg::DiscreteLinearization{});
-    check(test::close(on.set.center(), no.set.center(), 0), b + ": the same with the checks off");
+    const auto no = sys.output_set(X, std::nullopt, alg::DiscreteLinearization{});
+    check(test::close(on.first.center(), no.first.center(), 0),
+          b + ": the same with the checks off");
 }
 
 } // namespace

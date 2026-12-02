@@ -3,7 +3,7 @@
 // quad_map is polynomial in the center and the generators: differentiable (the generators that
 // are exactly zero are dropped on the values).
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

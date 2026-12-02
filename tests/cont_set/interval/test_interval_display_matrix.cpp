@@ -1,6 +1,6 @@
 // test_interval_display_matrix - Interval display: the text of a set
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

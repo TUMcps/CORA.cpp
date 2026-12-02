@@ -1,7 +1,9 @@
 // convex_hull - a zonotope that encloses the convex hull of a zonotope and another set
 //
 // Syntax:
-//           Zres = Z.convex_hull(Z2);   Zres = Z.convex_hull(I);   Zres = Z.convex_hull(p);
+//           Zres = Z.convex_hull(Z2);
+//           Zres = Z.convex_hull(I);
+//           Zres = Z.convex_hull(p);
 //
 // Inputs:
 //           Z2, I, p - a zonotope, a box or a point (n) of the dimension of Z
@@ -11,7 +13,7 @@
 //
 // See also: enclose, linear_combination
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

@@ -367,8 +367,10 @@ ROOT = Path(__file__).resolve().parents[2]
 
 sys.path.insert(0, str(ROOT / "scripts" / "ci"))
 
+import generate_syntax_forms  # noqa: E402
 import layout  # noqa: E402
 import main_steps  # noqa: E402
+import syntax_forms  # noqa: E402
 
 
 # shell, CMake and .def files
@@ -422,12 +424,103 @@ class References(unittest.TestCase):
                 layout.CORA_REFERENCES = saved
 
 
+class CoraReferencesList(unittest.TestCase):
+    def test_the_list_lists_the_files_with_entries_and_check_compares_it(self):
+        # a fake CORA with one file with an entry, one with only '-' and one unit test
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "cora_references", Path(layout.__file__).with_name("cora_references.py"))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            (folder / "a.m").write_text("% References:\n%    [1] A. B. \"T\", V 2000\n%\n")
+            (folder / "b.m").write_text("% References:\n%    -\n%\n")
+            (folder / "unitTests").mkdir()
+            (folder / "unitTests" / "c.m").write_text("% References:\n%    [1] X\n%\n")
+            self.assertEqual(module.references_of(str(folder / "a.m")), ['[1] A. B. "T", V 2000'])
+            self.assertEqual(module.references_of(str(folder / "b.m")), [])
+            # the stored list is not this fake's list
+            self.assertEqual(module.main(str(folder), check=True), 1)
+
+
 class PythonLoadTimeHelpers(unittest.TestCase):
     def test_a_helper_the_operation_needs_at_load_time_stands_above_it(self):
         helper = "def helper(a):\n    # the helper\n    return a\n\n"
         text = PY_MODULE.replace("import os\n\n\ndef plus", f"import os\n\n\n{helper}\ndef plus")
         text = text.replace(f"{PY_AUX}\n\n{helper}", "")
         self.assertEqual(check(text, "plus.py"), [])
+
+
+class SyntaxForms(unittest.TestCase):
+    """The Syntax block lists one form per overload and per trailing optional argument dropped in turn."""
+
+    def check(self, syntax, header=None, path="src/cont_set/zonotope/plus.cpp"):
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root, "src/cont_set/zonotope")
+            folder.mkdir(parents=True)
+            (folder / "zonotope.h").write_text(header or SYNTAX_HEADER)
+            lines = SYNTAX_CPP.replace("SYNTAX", syntax).split("\n")
+            return syntax_forms.check_file(path, lines, root)
+
+    def test_the_declared_forms_are_counted(self):
+        # plus(Z2) is one form, plus(I, tol = 0) two, the static plus(p, Z) one
+        rows = ["Zres = Z.plus(Z2);", "Zres = Z.plus(I);", "Zres = Z.plus(I, tol);", "Zres = Zonotope::plus(p, Z);"]
+        self.assertEqual(self.check("\n//           ".join(rows)), [])
+
+    def test_a_missing_form_is_reported(self):
+        # two of the four forms
+        found = self.check("Zres = Z.plus(Z2);\n//           Zres = Z.plus(I, tol);")
+        self.assertTrue(any("lists 2 call forms" in m and "have 4" in m for m in found), found)
+
+    def test_forms_on_one_line_are_reported(self):
+        # all four forms, two of them on one line
+        found = self.check("Zres = Z.plus(Z2);   Zres = Z.plus(I);\n//           Zres = Z.plus(I, tol);\n"
+                           "//           Zres = Zonotope::plus(p, Z);")
+        self.assertTrue(any("several call forms on one line" in m for m in found), found)
+
+    def test_a_form_can_continue_on_a_deeper_line(self):
+        block = ["Zres = Z.plus(I,", "           tol);", "Zres = Z.plus(Z2);"]
+        self.assertEqual(syntax_forms.listed_forms(block), ["Zres = Z.plus(I, tol)", "Zres = Z.plus(Z2)"])
+
+    def test_what_cannot_be_counted_is_skipped(self):
+        with tempfile.TemporaryDirectory() as root:
+            Path(root, "src/cont_set/zonotope").mkdir(parents=True)
+            header = SYNTAX_HEADER + "template <class T> void tmpl(T x);\n"
+            Path(root, "src/cont_set/zonotope/zonotope.h").write_text(header)
+            # a file name and why it is not counted
+            for path, reason in (("src/cont_set/zonotope/basic.cpp", "several operations"),
+                                 ("src/cont_set/zonotope/zonotope.cpp", "constructors"),
+                                 ("src/cont_set/zonotope/tmpl.cpp", "template"),
+                                 ("src/cont_set/zonotope/nothing.cpp", "no declaration"),
+                                 ("tests/cont_set/zonotope/plus.cpp", "not a library")):
+                found, why = syntax_forms.declared(path, SYNTAX_CPP.split("\n"), root)
+                self.assertEqual(found, [], path)
+                self.assertIn(reason, why)
+
+    def test_the_header_is_read_past_comments_bodies_and_defaults(self):
+        # a comment, an inline body and a default argument `= {}` do not disturb the reading
+        decls = syntax_forms.parse_header(SYNTAX_HEADER)
+        forms = {(d.name, len(d.forms)) for d in decls}
+        self.assertEqual({d.name for d in decls}, {"plus", "other"})
+        self.assertEqual(sum(len(d.forms) for d in decls if d.name == "plus"), 4)
+        self.assertIn(("other", 3), forms)
+
+    def test_the_generator_adds_the_missing_forms_and_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root, "src/cont_set/zonotope")
+            folder.mkdir(parents=True)
+            (folder / "zonotope.h").write_text(SYNTAX_HEADER)
+            # a block with two of the four forms, on one line
+            lines = SYNTAX_CPP.replace("SYNTAX", "Zres = Z.plus(Z2);   Zres = Z.plus(I, tol);").split("\n")
+            path = "src/cont_set/zonotope/plus.cpp"
+            new, added, _ = generate_syntax_forms.rewrite(path, lines, root)
+            self.assertEqual(added, 2)
+            self.assertEqual(syntax_forms.check_file(path, new, root), [])
+            self.assertIn("//           Zres = Z.plus(I);", new)
+            self.assertIn("//           Zres = Zonotope::plus(p, Z);", new)
+            again, _, _ = generate_syntax_forms.rewrite(path, new, root)
+            self.assertEqual(again, new)
 
 
 class OtherFiles(unittest.TestCase):
@@ -469,6 +562,127 @@ class OtherFiles(unittest.TestCase):
         self.assertEqual(layout.check_other_file("include/t.def", text.split("\n")), [])
 
 
+class Sections(unittest.TestCase):
+    def fails(self, text, message, name="test_plus.cpp"):
+        found = check(text, name)
+        self.assertTrue(any(message in issue for issue in found), found)
+
+    def test_two_empty_lines_above_and_one_below(self):
+        with_section = CPP_TEST.replace("    helper();\n", f"    helper();\n\n\n{SECTION_LINE}\n\n    return 1;\n")
+        self.assertEqual(check(with_section), [])
+        # one empty line above, three above, none below, two below
+        self.fails(with_section.replace(f"\n\n\n{SECTION_LINE}", f"\n\n{SECTION_LINE}"), "two empty lines above")
+        self.fails(with_section.replace(f"\n\n\n{SECTION_LINE}", f"\n\n\n\n{SECTION_LINE}"), "two empty lines above")
+        self.fails(with_section.replace(f"{SECTION_LINE}\n\n", f"{SECTION_LINE}\n"), "one empty line below")
+        self.fails(with_section.replace(f"{SECTION_LINE}\n\n", f"{SECTION_LINE}\n\n\n"), "one empty line below")
+
+    def test_the_start_of_a_block_has_none_above(self):
+        opening = CPP_TEST.replace("int main() {\n", f"int main() {{\n{SECTION_LINE}\n\n")
+        self.assertEqual(check(opening), [])
+        self.fails(opening.replace("{\n" + SECTION_LINE, "{\n\n" + SECTION_LINE), "no empty line above")
+        # a Python block: after the colon of its first line
+        module = PY_MODULE.replace("    # the sum\n", f"    {PY_SECTION}\n\n    # the sum\n")
+        self.assertEqual(check(module, "plus.py"), [])
+        self.fails(module.replace(f"\n    {PY_SECTION}", f"\n\n    {PY_SECTION}"), "no empty line above", "plus.py")
+
+    def test_after_a_marker_the_marker_rule_decides(self):
+        # the section line right under MAIN, one empty line between
+        after = CPP_TEST.replace(f"{MAIN}\n\n", f"{MAIN}\n\n{SECTION_LINE}\n\n")
+        self.assertEqual(check(after), [])
+        self.fails(after.replace(f"{SECTION_LINE}\n\n", f"{SECTION_LINE}\n"), "one empty line below")
+
+    def test_a_section_right_below_another_has_one_empty_line(self):
+        two = CPP_TEST.replace("    helper();\n", f"    helper();\n\n\n{SECTION_LINE}\n\n{SECTION_LINE}\n\n")
+        self.assertEqual(check(two), [])
+
+    def test_python_sections_follow_the_same_rule(self):
+        body = f"    x = 1\n\n\n    {PY_SECTION}\n\n    return helper(a) + b\n"
+        module = PY_MODULE.replace("    return helper(a) + b\n", body)
+        self.assertEqual(check(module, "plus.py"), [])
+        short = module.replace(f"\n\n\n    {PY_SECTION}", f"\n\n    {PY_SECTION}")
+        self.fails(short, "two empty lines above", "plus.py")
+
+    def test_a_shell_file_follows_the_rule(self):
+        # a section in a shell file, then without one of the empty lines above
+        text = SH.replace("echo hi\n", "echo hi\n\n\n# Steps " + "-" * 20 + "\n\necho ho\n")
+        self.assertEqual(layout.check_other_file("scripts/run.sh", text.split("\n")), [])
+        found = layout.check_other_file("scripts/run.sh", text.replace("\n\n\n# Steps", "\n\n# Steps").split("\n"))
+        self.assertTrue(any("two empty lines above" in issue for issue in found), found)
+
+
+class HeaderSections(unittest.TestCase):
+    """The sections of the header of a set or dynamics class (#400): data first, the fixed order, the file of
+    each declaration, the sorted sections, the empty line below a doc comment."""
+
+    def problems(self, text):
+        return layout.check_header_sections(HEADER_PATH, text.split("\n"), HEADER_DEFS)
+
+    def fails(self, text, message):
+        found = self.problems(text)
+        self.assertTrue(any(message in issue for issue in found), found)
+
+    def test_a_header_in_order_passes(self):
+        self.assertEqual(self.problems(HEADER), [])
+
+    def test_other_headers_are_not_covered(self):
+        self.assertEqual(layout.check_header_sections("include/cora/global/rng.h", HEADER.split("\n"), {}), [])
+
+    # the data members
+    def test_the_data_members_come_first(self):
+        member, ctor = "    Tensor c_; ///< the center\n", "    explicit Box(Tensor c, Tensor r);\n"
+        moved = HEADER.replace(member, "").replace(ctor, ctor + member)
+        self.fails(moved, "a data member after a function")
+
+    def test_a_data_member_needs_its_comment_and_its_line(self):
+        self.fails(HEADER.replace(" ///< the center", ""), "without a comment")
+        self.fails(HEADER.replace("    Tensor c_; ///< the center\n    Tensor r_;", "    Tensor c_, r_;"),
+                   "one data member per line")
+
+    # the sections and their files
+    def test_the_sections_are_in_order(self):
+        swapped = HEADER.replace("// Basic", "// Tmp").replace("// Operators", "// Basic")
+        swapped = swapped.replace("// Tmp", "// Operators")
+        self.fails(swapped, "stands after")
+
+    def test_a_declaration_stands_under_the_section_of_its_file(self):
+        self.fails(HEADER.replace("// Operators", "// Basic"), "belongs to the section 'Operators'")
+        self.fails(HEADER.replace("    Box abs() const;\n", "").replace(
+            "    explicit Box(Tensor c, Tensor r);\n", "    explicit Box(Tensor c, Tensor r);\n    Box abs() const;\n"),
+            "belongs to the section 'Operations'")
+
+    def test_the_operations_are_sorted_by_the_name_of_their_file(self):
+        absolute, plus = "    Box abs() const;\n", "    Box plus(const Box &B) const;\n"
+        flipped = HEADER.replace(absolute, "@A").replace(plus, absolute).replace("@A", plus)
+        self.fails(flipped, "sort 'Operations' by the file name")
+
+    def test_an_unknown_section_is_refused(self):
+        self.fails(HEADER.replace("// Operations", "// Arithmetic"), "is none of")
+
+    # the overrides, the sort and the doc comments
+    def test_the_overrides_have_their_section(self):
+        self.fails(HEADER.replace(marker("Implementation of ContSet") + "\n", ""), "'Implementation of <base>'")
+
+    def test_the_sort_puts_a_header_in_order_and_is_idempotent(self):
+        import header_sections
+        shuffled = HEADER.replace("    Box abs() const;\n", "").replace(
+            "    explicit Box(Tensor c, Tensor r);\n", "    explicit Box(Tensor c, Tensor r);\n    Box abs() const;\n")
+        once, notes = header_sections.sort_header(HEADER_PATH, shuffled, HEADER_DEFS)
+        self.assertEqual(self.problems(once), [])
+        self.assertEqual(notes, [])
+        self.assertEqual(header_sections.sort_header(HEADER_PATH, once, HEADER_DEFS)[0], once)
+        self.assertEqual(once.count("/// The sum of the boxes."), 1)
+
+    # the empty line below a doc comment
+    def test_a_doc_comment_stays_on_its_declaration(self):
+        found = []
+        layout.check_function_docs(["/// the sum", "", "Box plus();"], "cpp", found)
+        self.assertTrue(any("empty line between a doc comment" in x for x in found), found)
+        found = []
+        fine = ["/// the sum", "Box plus();", "", "// a comment", "int a_; ///< x", "", "/// end", "};"]
+        layout.check_function_docs(fine, "cpp", found)
+        self.assertEqual(found, [])
+
+
 class Waivers(unittest.TestCase):
     def test_a_waiver_needs_a_reason(self):
         # waivers need reasons
@@ -498,6 +712,46 @@ PY_MODULE = ('"""plus - the sum\n"""\n\n# Authors:       Claude Sonnet 5.5\n# Wr
              f"{PY_BEGIN}\n\nimport os\n\n\ndef plus(a, b):\n    # the sum\n    return helper(a) + b\n\n\n"
              f"{PY_AUX}\n\ndef helper(a):\n    # the helper\n    return a\n\n{PY_END}\n")
 
+HEADER_PATH = "include/cora/cont_set/box/box.h"
+HEADER_DEFS = {"Box": [("box", ("Tensor", "Tensor")), ("box", ("Tensor", "Tensor", "int"))],
+               "center": [("basic", ())], "operator+": [("operators", ("Box",))], "abs": [("abs", ())],
+               "plus": [("plus", ("Box",))], "dim_impl": [("basic", ())]}
+
+
+def marker(name):
+    import header_sections
+    return header_sections.marker_line(name)
+
+
+# a header in order: data first, the sections in their order, the overrides, the private members
+HEADER = "\n".join([
+    "class Box : public ContSet {", "  private:", marker("Data"), "    Tensor c_; ///< the center",
+    "    Tensor r_; ///< the radius", "", "  public:", "    static constexpr ClassId kClassId = ClassId::box;", "",
+    marker("Construction"), "", "    explicit Box(Tensor c, Tensor r);", "", marker("Basic"), "",
+    "    const Tensor &center() const { return c_; }", "", marker("Operators"), "",
+    "    Box operator+(const Box &B) const;", "", marker("Operations"), "", "    /// The absolute value.",
+    "    Box abs() const;", "", "    /// The sum of the boxes.", "    Box plus(const Box &B) const;", "",
+    "  protected:", marker("Implementation of ContSet"), "", "    int64_t dim_impl() const override;", "",
+    "  private:", "    Box(Tensor c, Tensor r, int k);", "};", ""])
+
+
+# a header with a documented overload, an inline definition, a static overload and defaults
+SYNTAX_HEADER = ("#pragma once\nclass Zonotope {\npublic:\n"
+          "    /// plus a zonotope (a comment with plus(Z, W) in it)\n"
+          "    Zonotope plus(const Zonotope &Z2) const;\n"
+          # an inline body and a default, a static overload, and a default `= {}` with braces
+          "    Zonotope plus(const Interval &I, Tol tol = std::nullopt) const { return {}; }\n"
+          "    static Zonotope plus(const Tensor &p, const Zonotope &Z);\n"
+          "    std::vector<int> other(const std::vector<int> &v = {}, int k = 1) const;\n};\n")
+
+SYNTAX_CPP = ("// plus - the sum\n//\n// Syntax:\n//           SYNTAX\n//\n// Inputs:\n"
+              "//           Z2, I, p - sets\n//           tol - tolerance\n\n"
+              '#include "cora/cont_set/zonotope/zonotope.h"\n')
+
+
+# a section line of a C++ function and of a Python one
+SECTION_LINE = "    // Parameters " + "-" * 40
+PY_SECTION = "# Parameters " + "-" * 40
 
 FIELDS = ("// Authors:       Claude Opus 5.5\n// Written:       02-November-2026\n// Last update:   ---\n"
           "// Reviewed:      ---\n")

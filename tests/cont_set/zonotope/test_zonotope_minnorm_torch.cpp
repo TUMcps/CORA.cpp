@@ -2,7 +2,7 @@
 //
 // minnorm is piecewise: the gradient follows the nearest facet, away from ties.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

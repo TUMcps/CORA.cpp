@@ -26,7 +26,7 @@
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and
 //        outer-approximations of reachable sets", IEEE TAC, 2023.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
@@ -76,6 +76,7 @@ struct SetState {
 struct Chosen {
     Tensor box_fc, box_fg, GuC, GuG, PUzero, PUinf, PUAsum;
 };
+
 
 // Vectors and matrices ----------------------------------------------------------------------------
 
@@ -230,6 +231,7 @@ bool aux_pu(TaylorLinSys &taylor, const Tensor &GU, double time_step, Tensor &G_
     return true;
 }
 
+
 // Reduction ---------------------------------------------------------------------------------------
 
 /// Propagates the particular solution of U by one step and reduces it (by the girard metric)
@@ -324,6 +326,7 @@ double aux_reduce(TaylorLinSys &taylor, double t, SetState &set, const Chosen &c
     set.girard_pu_total_zero = keep_girard;
     return err_red;
 }
+
 
 // Errors ------------------------------------------------------------------------------------------
 
@@ -455,6 +458,7 @@ bool aux_errors(const Problem &P, int k, int kIter, LinErrorBound &errs, bool fu
     return true;
 }
 
+
 // Step size ---------------------------------------------------------------------------------------
 
 /// The step size adjusted to one used before (to reuse what was computed for it): the largest
@@ -552,7 +556,9 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
     const int64_t n = A.shape()[0];
     auto column = [&](const std::vector<double> &v) { return Tensor::like(A, v, {n, 1}); };
 
+
     // Initialization ------------------------------------------------------------------------------
+
     Problem P{&taylor, params.GU, params.u_trans, params.GU.shape()[1] > 0,
               params.u_trans.abs().sum().item() != 0};
 
@@ -603,7 +609,9 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
     std::vector<char> fullcomp;
     std::vector<double> RcontError, RcontTpError;
 
+
     // Steps ---------------------------------------------------------------------------------------
+
     int k = -1;
     while (t_final - t > numerics::kStepCount) {
         ++k;
@@ -739,7 +747,9 @@ AdaptiveResult priv_reach_adaptive(TaylorLinSys &taylor, const AdaptiveParams &p
             set.Putotal = e_adtk.matmul(set.Putotal) + set.Pu;
         }
 
+
         // Propagation of the sets -----------------------------------------------------------
+
         if (!fc) {
             // No sets in a verified step; the time-point set is needed to restart the full one.
             RcontError.push_back(kNaN);

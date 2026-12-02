@@ -66,7 +66,7 @@ bool in_box(const PolyZonotope &Z, const std::vector<double> &points, int64_t j,
 }
 
 /// The times are 0 = t_0 < ... < t_K, t_K >= t_final, one set per step and one more at the points.
-void check_times(const PolyReachSet &R, double t_final, const std::string &b) {
+void check_times(const ReachSet<PolyZonotope> &R, double t_final, const std::string &b) {
     check(R.time.size() == R.time_point.size() && R.time_point.size() == R.time_interval.size() + 1,
           b + ": a time and a point set per step boundary");
     check(R.time.front() == 0.0 && R.time.back() >= t_final, b + ": from 0 to t_final or beyond");
@@ -78,14 +78,15 @@ void check_times(const PolyReachSet &R, double t_final, const std::string &b) {
 
 /// Trajectories from random points of the start set stay in the sets over the step they are in.
 int aux_outside(const NonlinearSys &sys, const Zonotope &X0, const std::optional<Zonotope> &U,
-                const PolyReachSet &R, double T) {
+                const ReachSet<PolyZonotope> &R, double T) {
     const double h = 1e-3;
     cora::Rng rng(3);
     const std::vector<Tensor> x =
         sys.simulate_random({.initial_set = Set(X0),
                              .input_set = U ? std::optional<Set>(Set(*U)) : std::nullopt,
                              .t_final = T},
-                            alg::RungeKutta4{.time_step = h}, 20, rng);
+                            alg::RungeKutta4{.time_step = h}, 20, rng)
+            .points();
     int outside = 0;
     std::size_t k = 0;
     for (std::size_t s = 0; s < x.size(); ++s) {
@@ -113,7 +114,7 @@ void van_der_pol_encloses_simulations(const std::string &b) {
     const Zonotope X0(Tensor({1.4, 2.3}), Tensor({{0.05, 0.0}, {0.0, 0.05}}));
     const Zonotope U(Tensor({0.0}), Tensor({{0.1}}));
     const double T = 0.5;
-    const PolyReachSet R =
+    const ReachSet<PolyZonotope> R =
         sys.reach({.initial_set = PolyZonotope(X0), .input_set = U, .t_final = T},
                   alg::PolynomializationAdaptive{});
     check_times(R, T, b + " van der Pol");
@@ -129,7 +130,7 @@ void quadratic_system_encloses_simulations(const std::string &b) {
                       Tensor({{0.05, 0.0, 0.0}, {0.0, 0.05, 0.0}, {0.0, 0.0, 0.05}}));
     const Zonotope U(Tensor({0.0}), Tensor::zeros({0, 1}));
     const double T = 0.6;
-    const PolyReachSet R =
+    const ReachSet<PolyZonotope> R =
         sys.reach({.initial_set = PolyZonotope(X0), .input_set = U, .t_final = T},
                   alg::PolynomializationAdaptive{});
     check_times(R, T, b + " quadratic");

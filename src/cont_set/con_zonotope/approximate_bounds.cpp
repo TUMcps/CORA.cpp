@@ -13,6 +13,8 @@
 //
 // Syntax:
 //           Bounds r = ConZonotope::approximate_bounds(c, G, A, b);
+//           Bounds r = ConZonotope::approximate_bounds(c, G, A, b, dr);
+//           Bounds r = ConZonotope::approximate_bounds(c, G, A, b, dr, num_union_const);
 //           Bounds r = ConZonotope::approximate_bounds(c, G, A, b, dr, num_union_const, options);
 //
 // Inputs:
@@ -30,7 +32,7 @@
 //    [1] L. Koller, T. Ladner, M. Althoff. "Out of the shadows: exploring a latent space for
 //        neural network verification", ICLR 2026 (arXiv:2505.17854).
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   21-November-2026
 // Reviewed:      ---
@@ -60,6 +62,7 @@ constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
 
 using Bounds = ConZonotope::Bounds;
 
+
 // Fourier Motzkin ---------------------------------------------------------------------------------
 
 /// Bounds of the factors of {|x|_inf <= 1, A x <= b} (A (B, p, q), b (B, p, 1)) as columns
@@ -73,6 +76,7 @@ std::pair<Tensor, Tensor> aux_fourier_motzkin(const Tensor &A, const Tensor &b, 
                              max_iter, fm, numerics::kBoundTighter);
     return {bl.expand_dims(-1), bu.expand_dims(-1)};
 }
+
 
 // Linear programs ---------------------------------------------------------------------------------
 
@@ -133,6 +137,7 @@ Bounds aux_exact(const Tensor &c, const Tensor &G, const Tensor &A, const Tensor
     return {lt - dr, ut + dr, Tensor::like(c, bl, {B, q, 1}), Tensor::like(c, bu, {B, q, 1})};
 }
 
+
 // The method --------------------------------------------------------------------------------------
 
 /// The bounds of one batch of sets by the method of the options.
@@ -148,6 +153,7 @@ Bounds aux_bound(const Tensor &c, const Tensor &G, const Tensor &dr, const Tenso
     const Tensor radius = dr + G.abs().matmul((bu - bl) * 0.5);
     return {center - radius, center + radius, bl, bu};
 }
+
 
 // Unions ------------------------------------------------------------------------------------------
 

@@ -5,7 +5,7 @@
 //
 // See also: cora/global/plot/figure.h, experiments/paper/latex/cora-macs.sty (CORA's colors)
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   03-November-2026
 // Reviewed:      ---

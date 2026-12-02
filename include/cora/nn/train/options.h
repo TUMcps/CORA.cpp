@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   01-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller
@@ -46,7 +46,6 @@
 #include <vector>
 
 namespace cora {
-
 // The objective -----------------------------------------------------------------------------------
 
 /// A loss of the targets t, the centers c (B, out) and the generators G (B, q, out) of the output
@@ -63,6 +62,7 @@ struct Objective {
     static Objective cross_entropy() { return {Kind::cross_entropy, nullptr}; }
     static Objective function(CustomLoss f) { return {Kind::custom, std::move(f)}; }
 };
+
 
 // The perturbation and the attack -----------------------------------------------------------------
 
@@ -81,6 +81,7 @@ struct Pgd {
     double decay = 1.0;
     std::vector<int64_t> decay_at = {};
 };
+
 
 // The methods -------------------------------------------------------------------------------------
 
@@ -116,6 +117,8 @@ struct SetOptions {
     /// CORA's backpropZonotopeBatch as the backward pass (a custom autograd function with the
     /// weights' gradients) instead of autograd's, with CORA's exact_backprop.
     bool custom_backward = false;
+    /// CORA's exact_backprop, in either backward pass: through the activations' lines (default,
+    /// the best with the F-radius size), or false: the lines held (detached for autograd).
     bool exact_backprop = true;
     uint64_t seed = 1; ///< the random generators
 };
@@ -172,6 +175,7 @@ Objective objective_of(const std::string &name);
 
 /// Raises CORA's error (CORA:wrongFieldValue, notSupported) for a value out of its range.
 void validate(const MethodOptions &options);
+
 
 // The optimizer and the trainer -------------------------------------------------------------------
 

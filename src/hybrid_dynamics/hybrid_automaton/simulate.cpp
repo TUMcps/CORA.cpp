@@ -8,7 +8,7 @@
 // constant (m), or one per step (K, m) or (M, K, m).
 //
 // Syntax:
-//           HybridSimulation s = HA.simulate({.initial_state = x0, .t_final = 3});
+//           Trajectory s = HA.simulate({.initial_state = x0, .t_final = 3});
 //
 // Inputs:
 //           problem - initial_state (n) or (M, n), start location(s), times, input and time_step
@@ -46,6 +46,7 @@ constexpr double kRegionTol = numerics::kInvariantSlack;
 constexpr double kGuardTol = numerics::kGuardSlack;
 constexpr int kBisections = 60;   ///< the halvings of the step that find that point
 constexpr int kJumpsPerStep = 20; ///< the most jumps in one step (a Zeno run stops)
+
 
 // The Step ----------------------------------------------------------------------------------------
 
@@ -89,6 +90,7 @@ bool aux_step(const HybridAutomaton &HA, Tensor &x, int64_t &loc, const std::opt
     return false;
 }
 
+
 // The Inputs --------------------------------------------------------------------------------------
 
 /// The input of run r at step k: none, one for all, one per step, or one per run and step.
@@ -98,6 +100,7 @@ std::optional<Tensor> aux_input(const std::optional<Tensor> &u, int64_t r, int64
     if (u->ndim() == 2) return u->slice(0, k, k + 1).squeeze(0);
     return u->slice(0, r, r + 1).slice(1, k, k + 1).reshape(Shape{u->shape()[2]});
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -126,6 +129,7 @@ void aux_check_late(const std::optional<Tensor> &u, int64_t K) {
         CORA_FAIL(Error::dimension_mismatch,
                   "simulate: the input needs one row per step (" + std::to_string(K) + ")");
 }
+
 
 // The steps ---------------------------------------------------------------------------------------
 
@@ -182,7 +186,7 @@ std::vector<double> aux_times(const HybridSimulationProblem &problem, int64_t K)
 
 // ===========================================  MAIN  =========================================== //
 
-HybridSimulation HybridAutomaton::simulate(const HybridSimulationProblem &problem) const {
+Trajectory HybridAutomaton::simulate(const HybridSimulationProblem &problem) const {
     // check inputs
     InputChecks checks;
 
@@ -203,11 +207,11 @@ HybridSimulation HybridAutomaton::simulate(const HybridSimulationProblem &proble
     // 3. the runs one after the other, each step by step
     const Runs runs = aux_runs(*this, X0, starts, problem, K);
 
-    // 4. the runs as a trajectory: the states (M, 1, K + 1, n) and the inputs of every step
-    return {Trajectory(aux_inputs(problem.input, M, K),
-                       Tensor::stack(runs.states, 0).expand_dims(1), std::nullopt,
-                       aux_times(problem, K)),
-            Tensor::like(X0, runs.locations, {M, K + 1})};
+    // 4. the runs as a trajectory: the states (M, 1, K + 1, n), the inputs of every step and the
+    // locations of every point
+    return Trajectory(aux_inputs(problem.input, M, K), Tensor::stack(runs.states, 0).expand_dims(1),
+                      std::nullopt, aux_times(problem, K))
+        .with_locations(Tensor::like(X0, runs.locations, {M, K + 1}));
 }
 
 } // namespace cora

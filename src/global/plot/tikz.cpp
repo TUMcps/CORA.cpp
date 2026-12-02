@@ -14,7 +14,7 @@
 //
 // See also: cora/global/plot/tikz.h, cora/global/plot/figure.h, src/global/plot/svg.cpp
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   03-November-2026
 // Reviewed:      ---
@@ -41,7 +41,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Colors ------------------------------------------------------------------------------------------
 
 // The colors cora-macs names (macro name, CORA identifier, r g b); a layer has one if it matches.
@@ -79,6 +78,7 @@ bool aux_same_color(const Color &a, const Color &b) {
            std::abs(a.g - b.g) < numerics::kColorEqual &&
            std::abs(a.b - b.b) < numerics::kColorEqual;
 }
+
 
 // Numbers -----------------------------------------------------------------------------------------
 
@@ -132,6 +132,7 @@ Axes aux_axes(const Figure::Limits &lim) {
     return {lim, aux_decimals(lim.x0, lim.x1), aux_decimals(lim.y0, lim.y1),
             aux_decimals(lim.z0, lim.z1)};
 }
+
 
 // Layers ------------------------------------------------------------------------------------------
 
@@ -323,6 +324,7 @@ void aux_layers(std::ostringstream &out, Writer &w, const Figure &fig, const Axe
     }
 }
 
+
 // Axes --------------------------------------------------------------------------------------------
 
 // The legend's corner of a two-dimensional axes (legend_corner, a legend of about 30% width).
@@ -376,6 +378,7 @@ std::string aux_preamble(const Writer &w, bool groups) {
                "opacity=0.2}}\n";
     return out.str() + "\\begin{document}\n";
 }
+
 
 // Documents ---------------------------------------------------------------------------------------
 

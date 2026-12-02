@@ -53,7 +53,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The flow ----------------------------------------------------------------------------------------
 
 /// The steps of the location, one stepper per zonotope of the initial set (a bundle propagates
@@ -210,6 +209,7 @@ class BundleSteps {
     std::vector<LinParamStep> param_;
 };
 
+
 // The sets of the location ------------------------------------------------------------------------
 
 /// Whether every specification holds for the set.
@@ -219,15 +219,17 @@ bool aux_specs_hold(const std::vector<Specification> &specs, const Set &S) {
     return true;
 }
 
+
 // The continuous part -----------------------------------------------------------------------------
 
 /// The continuous part: the sets from t0 until they leave the invariant or reach t_final; false
 /// in the second member if a specification is violated (the sets end with the violating one).
-std::pair<LocationReachSet, bool>
-aux_flow(const Location &loc, int64_t index, const Set &R0, double t0, double t_final,
-         const std::optional<Zonotope> &U, const Zonotope &U_state, double dt,
-         const alg::HybridStandard &alg, const std::vector<Specification> &specs) {
-    LocationReachSet R;
+std::pair<ReachSet<Set>, bool> aux_flow(const Location &loc, int64_t index, const Set &R0,
+                                        double t0, double t_final, const std::optional<Zonotope> &U,
+                                        const Zonotope &U_state, double dt,
+                                        const alg::HybridStandard &alg,
+                                        const std::vector<Specification> &specs) {
+    ReachSet<Set> R;
     R.location = index;
     R.time_point.push_back(R0);
     R.time_point_times.push_back({t0, t0});
@@ -252,6 +254,7 @@ aux_flow(const Location &loc, int64_t index, const Set &R0, double t0, double t_
     }
     return {R, true};
 }
+
 
 // The specifications ------------------------------------------------------------------------------
 
@@ -302,6 +305,7 @@ Zonotope priv_state_input(const Location &loc, const std::optional<Zonotope> &U)
     // B U, then the constant input c, as CORALean's inputSetFloat
     return U->linear_map(B) + loc.c();
 }
+
 
 // The reach ---------------------------------------------------------------------------------------
 

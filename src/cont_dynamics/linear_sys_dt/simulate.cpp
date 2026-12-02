@@ -7,11 +7,15 @@
 // the outputs, so it is a test suite of one realization per run.
 //
 // Syntax:
-//           T = sys.simulate(x0, t_final);   T = sys.simulate(x0, t_final, u, w, v);
+//           T = sys.simulate(x0, t_final);
+//           T = sys.simulate(x0, t_final, u);
+//           T = sys.simulate(x0, t_final, u, w);
+//           T = sys.simulate(x0, t_final, u, w, v);
 //
 // Inputs:
 //           x0 - the initial states (M, n), t_final - a multiple of the sampling time
 //           u, w, v - the signals: a vector, one row per time point, or (M, ., .)
+//           t_final - a number
 //
 // Outputs:
 //           T - u (M, K, m), x (M, 1, K, n) and y (M, 1, K, p) at the times k*dt

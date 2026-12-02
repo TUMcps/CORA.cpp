@@ -12,7 +12,7 @@
 //
 // See also: global/settings.h, global/within_tol.h
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   06-November-2026
 // Reviewed:      ---
@@ -28,7 +28,6 @@
 #include <string>
 
 namespace cora {
-
 // Errors ------------------------------------------------------------------------------------------
 
 /// An error of the library: one of CORA's identifiers and a message.
@@ -59,6 +58,7 @@ class Error : public std::runtime_error {
     Id id_;
 };
 
+
 // Warnings ----------------------------------------------------------------------------------------
 
 /// What receives a warning: CORA's identifier ("CORA:deprecated", ...) and the message.
@@ -71,6 +71,7 @@ WarningHandler set_warning_handler(WarningHandler handler);
 
 /// Hands a warning to the handler.
 void warn(const std::string &identifier, const std::string &message);
+
 
 // Checks ------------------------------------------------------------------------------------------
 

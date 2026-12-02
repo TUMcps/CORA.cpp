@@ -18,7 +18,7 @@
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner- and
 //        outer-approximations of reachable sets", IEEE TAC, 2023.
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
@@ -122,6 +122,7 @@ VerifyTime VerifyTime::unify(const std::vector<VerifyTime> &times) {
     }
     return out;
 }
+
 
 // The exact intervals -----------------------------------------------------------------------------
 

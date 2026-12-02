@@ -1,7 +1,7 @@
 """test_linear_learn - the system matrix of a reach computation is a parameter that gradient steps update
 """
 
-# Authors:       Claude Sonnet 5.5, Tobias Ladner
+# Authors:       Claude Sonnet 5.5
 # Written:       29-September-2026
 # Last update:   03-November-2026
 # Reviewed:      ---
@@ -26,8 +26,8 @@ if not cora.has_torch:  # torch is installed, but this build has no torch backen
 class LearnDynamics(unittest.TestCase):
     def setUp(self):
         self.enterContext(cora.backend("torch"))  # torch is never the default
-        self.measurements = cora.LinearSys(A_TRUE).simulate(X0.rand_point(10, cora.Rng(0)), time_step=0.1,
-                                                            t_final=1.0)
+        run = cora.LinearSys(A_TRUE).simulate(X0.rand_point(10, cora.Rng(0)), time_step=0.1, t_final=1.0)
+        self.measurements = torch.stack(run.points())
 
     def test_a_gradient_step_updates_the_matrix(self):
         A = torch.nn.Parameter(cora.Tensor([[0.0, 0.5], [-0.5, 0.0]]))

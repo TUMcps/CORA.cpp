@@ -21,7 +21,6 @@
 #include "cora/cont_set/zono_bundle/zono_bundle.h"
 
 namespace cora {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Why the list is no bundle, if it is none: it is empty, or the zonotopes differ in dimension or
@@ -37,6 +36,7 @@ void priv_check_operand(const ZonoBundle &bundle, int64_t n, const Tensor &like,
 /// Why a linear program per set cannot run on a set whose tensors are like `like` (a batch), if it
 /// cannot: Error::not_supported.
 void priv_check_batch(const Tensor &like, const char *who);
+
 
 // Linear programs ---------------------------------------------------------------------------------
 

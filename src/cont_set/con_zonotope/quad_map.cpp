@@ -7,7 +7,8 @@
 // of both on their own factors.
 //
 // Syntax:
-//           cZres = cz.quad_map(Q);   cZres = cz.quad_map(cz2, Q);
+//           cZres = cz.quad_map(Q);
+//           cZres = cz.quad_map(cz2, Q);
 //
 // Inputs:
 //           Q - the matrices of the outputs, Q[i] (n, n): output i is x' Q[i] x (or x1' Q[i] x2)
@@ -17,7 +18,7 @@
 //
 // See also: cubic_map, rescale, Zonotope::quad_map
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---

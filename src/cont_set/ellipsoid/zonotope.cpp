@@ -5,7 +5,9 @@
 // modes need the equal-area partition of the sphere and the zonotope norm: Error::not_supported.
 //
 // Syntax:
-//           Z = E.zonotope();   Z = E.zonotope(method, number_of_generators);
+//           Z = E.zonotope();
+//           Z = E.zonotope(method);
+//           Z = E.zonotope(method, number_of_generators);
 //
 // Inputs:
 //           method - "outer:box" (default), "inner:box", or a norm method (not supported)

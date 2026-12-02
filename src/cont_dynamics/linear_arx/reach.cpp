@@ -14,7 +14,7 @@
 //           problem - Y0 (the window of the first p outputs), U, V, u_nom ((m) or (K, m)), t_final
 //
 // Outputs:
-//           R - the output sets of the time points 0, dt, .., t_final (R.outputs)
+//           R - the output sets of the time points 0, dt, .., t_final (R.time_point)
 //
 // See also: compute_go, simulate
 //
@@ -41,11 +41,12 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearARX::reach are wrong.
-void aux_check_inputs(const DiscreteProblem &problem, int64_t p, int64_t q, int64_t m) {
+void aux_check_inputs(const ReachProblem<> &problem, int64_t p, int64_t q, int64_t m) {
+    // the fields the system uses, and the initial window
+    reject_unused("reach", problem, Uses::noise_set | Uses::input);
     if (!(problem.initial_set && problem.initial_set->dim() == p * q))
         CORA_FAIL(Error::dimension_mismatch,
                   "reach: the initial set is the window of the first p outputs (" +
@@ -62,7 +63,7 @@ void aux_check_inputs(const DiscreteProblem &problem, int64_t p, int64_t q, int6
 }
 
 /// Raises if the inputs of LinearARX::reach are wrong.
-void aux_check_late(int64_t K, int64_t p, const DiscreteProblem &problem, int64_t m) {
+void aux_check_late(int64_t K, int64_t p, const ReachProblem<> &problem, int64_t m) {
     if (!(K >= p))
         CORA_FAIL(Error::wrong_value,
                   std::string("reach: the horizon must hold the given outputs"));
@@ -77,7 +78,7 @@ void aux_check_late(int64_t K, int64_t p, const DiscreteProblem &problem, int64_
 
 // ===========================================  MAIN  =========================================== //
 
-ReachSetDT LinearARX::reach(const DiscreteProblem &problem) const {
+ReachSet<> LinearARX::reach(const ReachProblem<> &problem) const {
     // check inputs
     InputChecks checks;
 
@@ -121,7 +122,7 @@ ReachSetDT LinearARX::reach(const DiscreteProblem &problem) const {
                           .matmul(G.D.matrix_transpose())
                           .reshape( // (K, K gu, q)
                               Shape{K, K * gu, q});
-    ReachSetDT R;
+    ReachSet<> R;
     R.time_step = time_step_;
     for (int64_t k = 0; k < K; ++k) {
         // the inputs of the time points j <= k, none before the first computed output
@@ -129,7 +130,7 @@ ReachSetDT LinearARX::reach(const DiscreteProblem &problem) const {
         const Tensor gens = Tensor::concat({GY.slice(0, k, k + 1).squeeze(0),
                                             GU.slice(0, k, k + 1).squeeze(0).slice(0, 0, inputs)},
                                            0);
-        R.outputs.emplace_back(center.slice(0, k, k + 1).squeeze(0), gens);
+        R.time_point.emplace_back(center.slice(0, k, k + 1).squeeze(0), gens);
     }
     return R;
 }

@@ -2,7 +2,7 @@
 //
 // time-point sets, random points and the options of CORA's plot that the core knows
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -30,7 +30,7 @@ Zonotope box_set() {
     return Zonotope(test::vec({1, 0, 2}), Tensor({{1, 0, 0}, {0, 2, 0}, {0, 0, 3}}));
 }
 
-ReachSet oscillator() {
+ReachSet<> oscillator() {
     return LinearSys(Tensor({{-0.1, 1}, {-1, -0.1}}))
         .reach({.initial_set = Zonotope(test::vec({1, 0}), Tensor({{0.1, 0}, {0, 0.1}})),
                 .t_final = 1.0},
@@ -93,7 +93,7 @@ void colors_of_edge_and_face(const std::string &b) {
 // A reachable set over time is boxes over the time intervals, united; the time points are lines.
 void a_reach_set_over_time(const std::string &b) {
     use_cora_colors("CORA:default");
-    const ReachSet R = oscillator();
+    const ReachSet<> R = oscillator();
     check(close(R.time_step, 0.25), b + ": the algorithm records its step");
     Figure fig;
     plot_over_time(fig, R, 0, {.label = "x1"});
@@ -116,7 +116,7 @@ void a_reach_set_over_time(const std::string &b) {
     plot_over_time(steps, R, 0, {.unify = false, .step = 2});
     check(steps.layers()[0].polygons.size() == (R.time_interval.size() + 1) / 2,
           b + ": every second set, not united");
-    ReachSet unknown = R;
+    ReachSet<> unknown = R;
     unknown.time_step = 0;
     check(test::throws([&] { plot_over_time(fig, unknown, 0); }), b + ": without a time step");
     check(test::throws([&] { plot_over_time(fig, R, 5); }), b + ": a dimension that is not there");
@@ -126,8 +126,10 @@ void simulations_over_time(const std::string &b) {
     const LinearSys sys(Tensor({{-0.1, 1}, {-1, -0.1}}));
     cora::Rng rng(2);
     const Zonotope X0(test::vec({1, 0}), Tensor({{0.1, 0}, {0, 0.1}}));
+    // three random runs, one line each
     const std::vector<Tensor> x = sys.simulate_random({.initial_set = X0, .t_final = 1.0},
-                                                      alg::Exact{.time_step = 0.25}, 3, rng);
+                                                      alg::Exact{.time_step = 0.25}, 3, rng)
+                                      .points();
     Figure fig;
     plot_over_time(fig, x, 1, 0.25, {.label = "simulations"});
     check(fig.layers().size() == 3 && fig.layers()[0].kind == Figure::Kind::polyline,
@@ -141,7 +143,7 @@ void simulations_over_time(const std::string &b) {
 // CORA's `Set`: the time-point sets instead of the time-interval sets.
 void time_point_sets_instead(const std::string &b) {
     use_cora_colors("CORA:default");
-    const ReachSet R = oscillator();
+    const ReachSet<> R = oscillator();
     Figure fig;
     plot(fig, R, {0, 1}, {.set = "tp"});
     check(fig.layers()[0].polygons.size() <= R.time_point.size(), b + ": the time-point sets");

@@ -1,7 +1,8 @@
 // is_intersecting - whether two sets intersect, as CORA's contSet.isIntersecting
 //
 // Syntax:
-//           res = is_intersecting(S1, S2);   res = is_intersecting(S1, S2, tol);
+//           res = is_intersecting(S1, S2);
+//           res = is_intersecting(S1, S2, tol);
 //
 // Inputs:
 //           S1, S2 - sets of one dimension
@@ -12,7 +13,7 @@
 //
 // See also: registry, contains
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   03-November-2026
 // Reviewed:      ---

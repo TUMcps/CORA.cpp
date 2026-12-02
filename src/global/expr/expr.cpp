@@ -7,7 +7,7 @@
 //
 // See also: cora/cont_dynamics/nonlinear_sys/nonlinear_sys.h
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   24-November-2026
 // Reviewed:      ---

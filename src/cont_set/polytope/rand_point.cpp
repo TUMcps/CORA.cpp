@@ -8,7 +8,8 @@
 // a batch.
 //
 // Syntax:
-//           p = P.rand_point(N, rng);   p = P.rand_point(N, rng, "extreme");
+//           p = P.rand_point(N, rng);
+//           p = P.rand_point(N, rng, "extreme");
 //
 // Inputs:
 //           N - the number of points, a positive integer
@@ -44,6 +45,7 @@ namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
+
 // The host form -----------------------------------------------------------------------------------
 
 /// The set on the host: its halfspaces (a single set), and its vertices if it has the vertex form.
@@ -63,6 +65,7 @@ Row aux_support_point(const Host &host, const Row &d) {
     }
     return priv_support(host.H, d, true).x;
 }
+
 
 // The samplers ------------------------------------------------------------------------------------
 

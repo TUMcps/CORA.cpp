@@ -3,7 +3,7 @@
 // enclose_points in a given frame is piecewise: the box follows the points that attain the
 // extremes.
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

@@ -56,11 +56,12 @@ def certified(net, x, t, eps):
     return (Y.support_function(t.flip(1) - t) < 0).double().mean().item()
 
 
-
 # Data -------------------------------------------------------------------------------------------
 
 torch.manual_seed(1)
 x, t = problem(300)
+
+
 # Training -----------------------------------------------------------------------------------------
 
 net = new_network()

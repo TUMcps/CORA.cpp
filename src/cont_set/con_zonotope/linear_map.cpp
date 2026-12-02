@@ -3,7 +3,8 @@
 // The constraints stay (the factors are the same).
 //
 // Syntax:
-//           cZres = cz.linear_map(M);   cZres = M * cz;
+//           cZres = cz.linear_map(M);
+//           cZres = M * cz;
 //
 // Inputs:
 //           M - a matrix (..., m, n) with the dimension n of cz as its columns
@@ -13,7 +14,7 @@
 //
 // See also: plus, Zonotope::linear_map
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

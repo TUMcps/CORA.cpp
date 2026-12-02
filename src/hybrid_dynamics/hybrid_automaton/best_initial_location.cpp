@@ -5,7 +5,8 @@
 // the flow from the first state to the run, up to the time the flow leaves the invariant.
 //
 // Syntax:
-//           l = HA.best_initial_location(x, time_step);   l = HA.best_initial_location(x, dt, u);
+//           l = HA.best_initial_location(x, time_step);
+//           l = HA.best_initial_location(x, dt, u);
 //
 // Inputs:
 //           x - the states of the run (K, n) at the multiples of time_step

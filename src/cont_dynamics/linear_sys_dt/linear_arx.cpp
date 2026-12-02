@@ -9,7 +9,8 @@
 // polynomial (Faddeev-LeVerrier) give A_i = -a_i I and B_i = sum_j a_j C A^(i-j-1) B' (CORA).
 //
 // Syntax:
-//           arx = sys.linear_arx();   arx = sys.linear_arx("cayley_hamilton");
+//           arx = sys.linear_arx();
+//           arx = sys.linear_arx("cayley_hamilton");
 //
 // Inputs:
 //           method - "observer" or "cayley_hamilton"
@@ -63,6 +64,7 @@ std::vector<double> aux_characteristic(const Tensor &A) {
         if (std::abs(c) < numerics::kCharacteristicZero) c = 0;
     return a;
 }
+
 
 // The steps ---------------------------------------------------------------------------------------
 
@@ -166,6 +168,7 @@ LinearARX aux_deadbeat(const Tensor &A, const Extended &X, const std::vector<Ten
     }
     return LinearARX(Tensor::stack(Abar, 0), Tensor::stack(Bbar, 0), dt);
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

@@ -28,7 +28,6 @@
 #include <vector>
 
 namespace cora {
-
 // Signals and Steps -------------------------------------------------------------------------------
 
 /// A signal of M runs over `length` time points of `dim` components (M, length, dim), from one
@@ -39,6 +38,7 @@ Tensor priv_signal(const Tensor &a, int64_t M, int64_t length, int64_t dim, cons
 int64_t priv_steps(const LinearSysDT &sys, double t_final, const char *op);
 /// The same for the sampling time dt.
 int64_t priv_steps(double dt, double t_final, const char *op);
+
 
 // The Data of Conformance -------------------------------------------------------------------------
 
@@ -62,7 +62,7 @@ struct ConformSuite {
 
 /// The suite of a conformance problem (CORA's aux_preprocessTestSuite); x0 replaces the initial
 /// states of the test cases (the first window of an ARX model).
-ConformSuite priv_conform_suite(const Trajectory &suite, const DiscreteProblem &problem,
+ConformSuite priv_conform_suite(const Trajectory &suite, const ReachProblem<> &problem,
                                 const ConformDims &dims, const Tensor &like, const char *op,
                                 const std::optional<Tensor> &x0 = std::nullopt);
 
@@ -73,7 +73,7 @@ struct ConformSetup : ConformSuite {
 
 /// The setup of a linear system (CORA's aux_updateSys).
 ConformSetup priv_conform_setup(const LinearSysDT &sys, const Trajectory &suite,
-                                const DiscreteProblem &problem, const char *op);
+                                const ReachProblem<> &problem, const char *op);
 
 /// What the program needs (CORA's p_GO, union_y_a): the generators G (Mg, K, p, eta_x + K eta_u),
 /// Mg = 1 (shared) or M; the maps Q (Mg, K, p, n + m') of the center moves (none: they stay); the
@@ -92,6 +92,7 @@ ConformData priv_conform_data(const ConformSuite &s, const Tensor &C,
 
 /// The data of a linear system at the centers of its sets.
 ConformData priv_conform_data(const ConformSetup &s);
+
 
 // The Program -------------------------------------------------------------------------------------
 
@@ -131,10 +132,11 @@ struct ConformSolved {
 ConformSolved priv_conform_solve(const ConformData &data, const alg::ConformWhite &alg,
                                  const ConformRun &run, bool gradient);
 
+
 // The Results -------------------------------------------------------------------------------------
 
 /// The conformant sets from the factors and the moves: R0, then U, W and V from the parts of U'.
-ConformResult priv_conform_result(const DiscreteProblem &problem, const ConformSuite &s,
+ConformResult priv_conform_result(const ReachProblem<> &problem, const ConformSuite &s,
                                   const ConformData &data, const ConformSolution &solution);
 
 /// The flags (N) of the points (N, d) in Z; rows with a NaN count as inside.

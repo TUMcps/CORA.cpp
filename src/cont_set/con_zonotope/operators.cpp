@@ -17,7 +17,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 // ========================================  operator*  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
@@ -27,7 +27,7 @@ ConZonotope operator*(const Tensor &M, const ConZonotope &cz) { return cz.linear
 
 
 // ========================================  operator+  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
@@ -36,7 +36,7 @@ ConZonotope operator+(const ConZonotope &cz, const ConZonotope &S) { return cz.p
 
 
 // ========================================  operator+  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
@@ -45,7 +45,7 @@ ConZonotope operator+(const ConZonotope &cz, const Zonotope &Z) { return cz.plus
 
 
 // ========================================  operator+  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
@@ -54,7 +54,7 @@ ConZonotope operator+(const Zonotope &Z, const ConZonotope &cz) { return cz.plus
 
 
 // ========================================  operator+  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
@@ -63,7 +63,7 @@ ConZonotope operator+(const ConZonotope &cz, const Interval &I) { return cz.plus
 
 
 // ========================================  operator+  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
@@ -72,7 +72,7 @@ ConZonotope operator+(const Interval &I, const ConZonotope &cz) { return cz.plus
 
 
 // ========================================  operator+  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
@@ -81,7 +81,7 @@ ConZonotope operator+(const ConZonotope &cz, const Tensor &v) { return cz.plus(v
 
 
 // ========================================  operator+  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
@@ -90,7 +90,7 @@ ConZonotope operator+(const Tensor &v, const ConZonotope &cz) { return cz.plus(v
 
 
 // ========================================  operator-  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
@@ -99,7 +99,7 @@ ConZonotope operator-(const ConZonotope &cz, const Tensor &v) { return cz.plus(v
 
 
 // ========================================  operator*  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
@@ -111,7 +111,7 @@ ConZonotope operator*(double s, const ConZonotope &S) {
 
 
 // ========================================  operator*  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---

@@ -11,7 +11,7 @@
 //
 // See also: benchmark_data.h, the Python script of the same name
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   09-November-2026
 // Reviewed:      ---
@@ -28,6 +28,7 @@ int main(int argc, char **argv) {
 
     const std::vector<std::string> family = {"ISSC01_ISS02", "ISSC01_ISU02", "ISSF01_ISS01",
                                              "ISSF01_ISU01"};
+
 
     // Verification ----------------------------------------------------------------------------
 

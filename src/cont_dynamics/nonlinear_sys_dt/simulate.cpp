@@ -11,7 +11,7 @@
 //           problem - initial_state (N, n), input or input_signal, t_final (a multiple of dt)
 //
 // Outputs:
-//           T - x[k] (N, n) at time k*dt, and y[k] (N, r) if asked
+//           T - the Trajectory: x (N, 1, K, n) at time k*dt, and y (N, 1, K, r) if asked
 //
 // See also: reach
 
@@ -35,12 +35,11 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSysDT::simulate are wrong.
 void aux_check_inputs(const NonlinearSysDT &self, const Tensor &x0, int64_t m,
-                      const DiscreteSimulationProblem &problem) {
+                      const SimulationProblem &problem) {
     if (!(x0.defined() && x0.shape().size() == 2 && x0.shape()[1] == self.dim()))
         CORA_FAIL(Error::dimension_mismatch, "simulate: the start points must be rows (N, " +
                                                  std::to_string(self.dim()) + ")");
@@ -56,7 +55,7 @@ void aux_check_inputs(const NonlinearSysDT &self, const Tensor &x0, int64_t m,
 }
 
 /// Raises if the inputs of NonlinearSysDT::simulate are wrong.
-void aux_check_late(int steps, double time_step, const DiscreteSimulationProblem &problem) {
+void aux_check_late(int steps, double time_step, const SimulationProblem &problem) {
     if (!(std::abs(steps * time_step - problem.t_final) <= numerics::kStepCount * time_step))
         CORA_FAIL(Error::wrong_value,
                   std::string("simulate: the final time has to be a multiple of the "
@@ -74,7 +73,7 @@ void aux_check_late(int steps, double time_step, const DiscreteSimulationProblem
 
 // ===========================================  MAIN  =========================================== //
 
-DiscreteTrajectory NonlinearSysDT::simulate(const DiscreteSimulationProblem &problem) const {
+Trajectory NonlinearSysDT::simulate(const SimulationProblem &problem) const {
     // check inputs
     InputChecks checks;
 
@@ -96,16 +95,16 @@ DiscreteTrajectory NonlinearSysDT::simulate(const DiscreteSimulationProblem &pro
         if (problem.input) return problem.input;
         return x0.zeros_like({m});
     };
-    DiscreteTrajectory T;
+    std::vector<Tensor> xs, ys;
     Tensor x = x0;
-    T.x.push_back(x);
-    if (problem.with_output) T.y.push_back(output(x, input_at(0)));
+    xs.push_back(x);
+    if (problem.with_output) ys.push_back(output(x, input_at(0)));
     for (int k = 0; k < steps; ++k) {
         x = next_state(x, input_at(k));
-        T.x.push_back(x);
-        if (problem.with_output) T.y.push_back(output(x, input_at(k + 1)));
+        xs.push_back(x);
+        if (problem.with_output) ys.push_back(output(x, input_at(k + 1)));
     }
-    return T;
+    return Trajectory::from_points(xs, {}, time_step_, ys);
 }
 
 } // namespace cora

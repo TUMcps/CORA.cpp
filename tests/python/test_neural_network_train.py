@@ -1,7 +1,7 @@
 """test_neural_network_train - a loss over the output set of a network updates its weights
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Sonnet 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---

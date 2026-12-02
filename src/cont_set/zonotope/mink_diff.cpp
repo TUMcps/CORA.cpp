@@ -7,11 +7,18 @@
 // dimensional. Where CORA returns the empty set, CORA.cpp raises empty_set.
 //
 // Syntax:
-//           Zres = Z.mink_diff(S);   Zres = Z.mink_diff(S, "outer");
+//           Zres = Z.mink_diff(S);
+//           Zres = Z.mink_diff(S, "outer");
+//           Zres = Z.mink_diff(subtrahend_interval);
+//           Zres = Z.mink_diff(subtrahend_interval, method);
+//           Zres = Z.mink_diff(p);
+//           Zres = Z.mink_diff(p, method);
 //
 // Inputs:
 //           S - the subtrahend: a zonotope, a box (with a warning) or a point
 //           method - "approx" (default), "inner", "exact", "outer" or "outer:coarse"
+//           subtrahend_interval - a box (an interval)
+//           p - a tensor
 //
 // Outputs:
 //           Zres - the center c - c2 and the generators of Z scaled; not a batch
@@ -23,7 +30,7 @@
 //    [2] V. Raghuraman, J. P. Koeln. "Set operations and order reductions for constrained
 //        zonotopes", Automatica 139, 2022, 110204.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
@@ -63,6 +70,7 @@ bool aux_are_aligned(const Tensor &Gmin, const Tensor &Gsub) {
     if (within_tol(norm_min, 0) || within_tol(norm_sub, 0)) return false;
     return (Gmin / norm_min - Gsub / norm_sub).abs().max().item() <= machine_eps(Gmin.dtype());
 }
+
 
 // The programs ------------------------------------------------------------------------------------
 
@@ -145,6 +153,7 @@ Tensor aux_scalings(const std::string &method, const Zonotope &minuend, const Zo
     aux_empty("the outer approximation has no solution");
 }
 
+
 // The algorithms ----------------------------------------------------------------------------------
 
 /// CORA's aux_minkDiffZono: the generators of the minuend scaled so that the difference fits
@@ -174,6 +183,7 @@ Zonotope aux_mink_diff_zono(const Zonotope &minuend, const Zonotope &subtrahend,
     return Zonotope((cm - cs).squeeze(-1),
                     (priv_select_generators(scaled, kept.nonzero(), -1)).matrix_transpose());
 }
+
 
 // The options -------------------------------------------------------------------------------------
 

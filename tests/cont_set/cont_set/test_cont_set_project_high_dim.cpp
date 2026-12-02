@@ -1,6 +1,6 @@
 // test_cont_set_project_high_dim - ContSet::project_high_dim: a set embedded in more dimensions
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

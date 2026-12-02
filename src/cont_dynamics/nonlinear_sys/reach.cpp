@@ -28,7 +28,7 @@
 //
 // See also: linearize, simulate, LinearSys::reach
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -92,6 +92,7 @@ PolyNonlinearStep aux_poly_step(const NonlinearSys &sys, const PolyZonotope &R, 
     return priv_lin_reach_poly(sys, R, error, U, alg);
 }
 
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSys::validate_inputs are wrong.
@@ -116,16 +117,6 @@ void aux_check_inputs(const Zonotope &R, int64_t n, const char *op) {
                       "the dimension " + std::to_string(n) + "; batches are not supported");
 }
 
-/// Raises if the inputs of NonlinearSys::reach are wrong.
-void aux_check_inputs(const ReachProblem &problem) {
-    // one initial zonotope of the dimension, an input set of the inputs, a positive horizon
-    if (!(problem.initial_set.has_value()))
-        CORA_FAIL(Error::wrong_value, std::string("reach: the problem needs an initial_set"));
-    if (!(problem.t_final > 0 && problem.t_final < 1e300))
-        CORA_FAIL(Error::wrong_value, "reach: t_final must be positive and finite, got " +
-                                          std::to_string(problem.t_final));
-}
-
 /// Raises if the inputs of NonlinearSys::validate_poly_sets are wrong.
 void aux_check_inputs(const PolyZonotope &R, int64_t n, const char *op) {
     // the dimension of the set and the input set, as for a zonotope
@@ -135,18 +126,11 @@ void aux_check_inputs(const PolyZonotope &R, int64_t n, const char *op) {
                       std::to_string(R.dim()) + ", the system " + std::to_string(n));
 }
 
-/// Raises if the inputs of NonlinearSys::reach are wrong.
-void aux_check_inputs(const PolyReachProblem &problem) {
-    if (!(problem.initial_set.has_value()))
-        CORA_FAIL(Error::wrong_value, std::string("reach: the problem needs an initial_set"));
-    if (!(problem.t_final > 0 && problem.t_final < 1e300))
-        CORA_FAIL(Error::wrong_value, "reach: t_final must be positive and finite, got " +
-                                          std::to_string(problem.t_final));
-}
-
-/// Raises if the inputs of NonlinearSys::reach are wrong.
-void aux_check_poly_problem(const PolyReachProblem &problem) {
-    // as for the other algorithms: a start set and a positive finite horizon
+/// Raises if the problem of a reach is wrong: the fields of the problem the system uses, a start
+/// set, and a positive, finite horizon.
+template <class S>
+void aux_check_problem(const ReachProblem<S> &problem) {
+    reject_unused("reach", problem, Uses::nothing);
     if (!(problem.initial_set.has_value()))
         CORA_FAIL(Error::wrong_value, std::string("reach: the problem needs an initial_set"));
     if (!(problem.t_final > 0 && problem.t_final < 1e300))
@@ -184,6 +168,7 @@ void NonlinearSys::validate_sets(const char *op, const Zonotope &R,
     validate_inputs(op, U);
 }
 
+
 // The steps ---------------------------------------------------------------------------------------
 
 NonlinearStep NonlinearSys::init_reach(const Zonotope &R0, const std::optional<Zonotope> &U,
@@ -218,12 +203,14 @@ NonlinearStep NonlinearSys::post(const NonlinearStep &step, const std::optional<
     return next;
 }
 
+
 // The reachable sets ------------------------------------------------------------------------------
 
-ReachSet NonlinearSys::reach(const ReachProblem &problem, const alg::NonlinearReach &alg) const {
+ReachSet<> NonlinearSys::reach(const ReachProblem<> &problem,
+                               const alg::NonlinearReach &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(problem);
+    if (checks.on()) aux_check_problem(problem);
 
     if (checks.on()) {
         validate_sets("reach", *problem.initial_set, problem.input_set);
@@ -235,14 +222,14 @@ ReachSet NonlinearSys::reach(const ReachProblem &problem, const alg::NonlinearRe
         return priv_reach_adaptive(*this, problem, *adaptive);
     // the start set, the first step, then the step after each one
     const double time_step = std::get<alg::Linearization>(alg).time_step;
-    return aux_steps<ReachSet, NonlinearStep>(
+    return aux_steps<ReachSet<>, NonlinearStep>(
         *problem.initial_set, priv_num_steps(problem.t_final, time_step), time_step,
         [&] { return init_reach(*problem.initial_set, problem.input_set, alg); },
         [&](const NonlinearStep &step) { return post(step, problem.input_set, alg); });
 }
 
-// The reachable sets of polynomial zonotopes ------------------------------------------------------
 
+// The reachable sets of polynomial zonotopes ------------------------------------------------------
 
 void NonlinearSys::validate_poly_sets(const char *op, const PolyZonotope &R,
                                       const std::optional<Zonotope> &U) const {
@@ -319,11 +306,11 @@ PolyNonlinearStep NonlinearSys::post(const PolyNonlinearStep &step,
             next.time_point.reduce(alg.zonotope_order), next.error};
 }
 
-PolyReachSet NonlinearSys::reach(const PolyReachProblem &problem,
-                                 const alg::PolyNonlinearReach &alg) const {
+ReachSet<PolyZonotope> NonlinearSys::reach(const ReachProblem<PolyZonotope> &problem,
+                                           const alg::PolyNonlinearReach &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(problem);
+    if (checks.on()) aux_check_problem(problem);
 
     if (checks.on()) validate_poly_sets("reach", *problem.initial_set, problem.input_set);
 
@@ -331,7 +318,7 @@ PolyReachSet NonlinearSys::reach(const PolyReachProblem &problem,
     return std::visit(
         [&](const auto &options) {
             // init_reach from the start set, then post from each step
-            return aux_steps<PolyReachSet, PolyNonlinearStep>(
+            return aux_steps<ReachSet<PolyZonotope>, PolyNonlinearStep>(
                 *problem.initial_set, priv_num_steps(problem.t_final, options.time_step),
                 options.time_step,
                 [&] { return init_reach(*problem.initial_set, problem.input_set, options); },
@@ -342,11 +329,11 @@ PolyReachSet NonlinearSys::reach(const PolyReachProblem &problem,
         alg);
 }
 
-PolyReachSet NonlinearSys::reach(const PolyReachProblem &problem,
-                                 const alg::PolynomializationAdaptive &alg) const {
+ReachSet<PolyZonotope> NonlinearSys::reach(const ReachProblem<PolyZonotope> &problem,
+                                           const alg::PolynomializationAdaptive &alg) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_poly_problem(problem);
+    if (checks.on()) aux_check_problem(problem);
 
     if (checks.on()) {
         validate_poly_sets("reach", *problem.initial_set, problem.input_set);

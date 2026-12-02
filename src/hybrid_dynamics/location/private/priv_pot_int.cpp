@@ -11,6 +11,7 @@
 // and they do not, that set is taken instead.
 //
 // Syntax:
+//           GuardHits hits = priv_pot_int(loc, R, final_locations);
 //           GuardHits hits = priv_pot_int(loc, R, final_locations, time_point_swap);
 //
 // Inputs:
@@ -53,7 +54,7 @@ bool aux_on_guard(const Polytope &guard, const Set &S) {
 
 /// CORA's special case: the time-point set between the hit time-interval sets lies on the
 /// hyperplane of the guard and they do not.
-bool aux_time_triggered(const Location &loc, const LocationReachSet &R, const GuardHits &hits) {
+bool aux_time_triggered(const Location &loc, const ReachSet<Set> &R, const GuardHits &hits) {
     const std::size_t count = hits.transitions.size();
     const bool one = count == 1;
     const bool two = count == 2 && hits.transitions[0] == hits.transitions[1] &&
@@ -101,9 +102,10 @@ bool priv_may_meet(const Polytope::Constraints &C, const Set &S) {
     return true;
 }
 
+
 // The pairs ---------------------------------------------------------------------------------------
 
-GuardHits priv_pot_int(const Location &loc, const LocationReachSet &R,
+GuardHits priv_pot_int(const Location &loc, const ReachSet<Set> &R,
                        const std::vector<int64_t> &final_locations, bool time_point_swap) {
     GuardHits hits;
     const bool points = R.time_interval.empty();

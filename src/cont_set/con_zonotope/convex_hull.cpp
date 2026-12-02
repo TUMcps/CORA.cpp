@@ -5,19 +5,29 @@
 // the first operand out, docs/cora-differences.md).
 //
 // Syntax:
-//           cZres = cz.convex_hull(S);   cZres = cz.convex_hull(S, "exact:Kochdumper");
+//           cZres = cz.convex_hull(S);
+//           cZres = cz.convex_hull(S, "exact:Kochdumper");
 //           cZres = cz.convex_hull({cz2, cz3});
+//           cZres = cz.convex_hull({cz2, cz3}, method);
+//           cZres = cz.convex_hull(I);
+//           cZres = cz.convex_hull(I, method);
+//           cZres = cz.convex_hull(p);
+//           cZres = cz.convex_hull(p, method);
+//           cZres = cz.convex_hull(others);
 //
 // Inputs:
 //           S - a constrained zonotope, a zonotope, a box or a point (n) of the same dimension
 //           method - "exact" and "exact:Raghuraman" (default) or "exact:Kochdumper"
+//           I - a box (an interval)
+//           p - a tensor
+//           others - a list of ConZonotopes
 //
 // Outputs:
 //           cZres - exact: the convex hull as a constrained zonotope
 //
 // See also: enclose, Zonotope::convex_hull
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
@@ -38,7 +48,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Hulls of two sets -------------------------------------------------------------------------------
 
 /// The center and the generators of a set as CORA's columns, (n, 1) and (n, m): the hulls stack
@@ -111,6 +120,7 @@ ConZonotope aux_kochdumper(const ConZonotope &cz1, const ConZonotope &cz2) {
             F.select_rows({}, priv_nonzero_rows(F.Ae(), F.be().expand_dims(-1)))};
 }
 
+
 // Hull of many sets -------------------------------------------------------------------------------
 
 /// The hull of several sets: the weights of all sets add to one.
@@ -151,6 +161,8 @@ ConZonotope aux_many(const std::vector<ConZonotope> &sets) {
 }
 
 /// Raises if the hull is refused: the sets must have one dimension, and the method must be one.
+
+
 // Checks and dispatch -----------------------------------------------------------------------------
 
 void aux_check_inputs(const ConZonotope &cz, int64_t other_dim, const std::string &method) {
@@ -169,6 +181,7 @@ ConZonotope aux_hull(const ConZonotope &cz1, const ConZonotope &cz2, const std::
     if (method == "exact:Kochdumper") return aux_kochdumper(cz1, cz2);
     return aux_raghuraman(cz1, cz2);
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

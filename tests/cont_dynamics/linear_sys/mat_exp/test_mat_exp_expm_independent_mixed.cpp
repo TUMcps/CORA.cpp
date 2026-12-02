@@ -1,6 +1,6 @@
 // test_mat_exp_expm_independent_mixed - Interval expm_independent_mixed: two parts
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

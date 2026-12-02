@@ -4,7 +4,8 @@
 // holds there. Of a batch: every member.
 //
 // Syntax:
-//           res = C.isequal(S);   res = C.isequal(S, tol);
+//           res = C.isequal(S);
+//           res = C.isequal(S, tol);
 //
 // Inputs:
 //           S - capsule
@@ -15,7 +16,7 @@
 //
 // See also: contains, Interval::isequal
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

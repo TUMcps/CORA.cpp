@@ -34,11 +34,13 @@ torch::Tensor total_width(const torch::Tensor &A, bool custom_backward) {
 
     const Zonotope R0(Tensor({1.0, 0.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
 
+
     // Reachability Analysis ---------------------------------------------------------------
 
-    const ReachSet R = LinearSys(from_torch(A, custom_backward))
-                           .reach({.initial_set = R0, .t_final = 1.0},
-                                  alg::Standard{.time_step = 0.1, .taylor_terms = 8});
+    const ReachSet<> R = LinearSys(from_torch(A, custom_backward))
+                             .reach({.initial_set = R0, .t_final = 1.0},
+                                    alg::Standard{.time_step = 0.1, .taylor_terms = 8});
+
 
     // Width -------------------------------------------------------------------------------
 
@@ -53,16 +55,19 @@ torch::Tensor total_width(const torch::Tensor &A, bool custom_backward) {
 int main() {
     const BackendScope backend_scope("torch");
 
+
     // System Dynamics -------------------------------------------------------------------------
 
     torch::Tensor A =
         torch::tensor({{-0.1, 1.0}, {-1.0, -0.1}}, torch::kDouble).requires_grad_(true);
+
 
     // Gradient --------------------------------------------------------------------------------
 
     torch::Tensor width = total_width(A, /*custom_backward=*/false);
     width.backward();
     std::cout << "width " << width.item<double>() << ", d width / dA:\n" << A.grad() << "\n";
+
 
     // Custom Backward -------------------------------------------------------------------------
 

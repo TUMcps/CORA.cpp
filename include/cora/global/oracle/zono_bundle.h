@@ -47,6 +47,7 @@ class ZonoBundle {
     /// The nominal part of every member as a cora::ZonoBundle; throws if a value is not a double.
     cora::ZonoBundle nominal() const;
 
+
     // Operations ---------------------------------------------------------------------------------
 
     /// The image under M, the pairwise sum with a bundle, the projection onto dims, the quadratic

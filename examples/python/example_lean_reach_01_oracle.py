@@ -37,7 +37,6 @@ if not os.environ.get("CORACPP_ORACLE"):
 
 # Parameters --------------------------------------------------------------------------------
 
-
 # every value is a dyadic number, so it is exact in binary64 and in binary32
 A = np.array([[0.0, 1.0], [-1.0, -0.25]])
 c, G = np.array([1.0, 0.0]), 0.25 * np.eye(2)
@@ -48,6 +47,7 @@ taylor_terms, zonotope_order = 8, 10
 ref = LinearSys(Tensor(A)).reach(Zonotope(Tensor(c), Tensor(G)), time_step=time_step, t_final=t_final, taylor_terms=taylor_terms)
 last = ref.time_point[-1].interval()
 print(f"CORA.cpp:  x1 in [{float(last.inf[0]):.6f}, {float(last.sup[0]):.6f}]")
+
 
 # The Oracle --------------------------------------------------------------------------------
 
@@ -69,6 +69,7 @@ for dtype in ("binary64", "ieee:binary32"):
                          and np.all(np.asarray(box.sup) >= np.asarray(I.sup) - 1e-9))
     print(f"  encloses the CORA.cpp sets at all {len(R.time_point)} time points: "
           f"{'yes' if encloses else 'NO'}")
+
 
 # Rounding ----------------------------------------------------------------------------------
 

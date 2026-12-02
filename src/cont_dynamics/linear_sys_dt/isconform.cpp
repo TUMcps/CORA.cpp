@@ -9,7 +9,8 @@
 // of E W, and the first output by a point of F V, which needs the measured states.
 //
 // Syntax:
-//           c = sys.isconform(suite, problem);   c = sys.isconform(suite, problem, tol);
+//           c = sys.isconform(suite, problem);
+//           c = sys.isconform(suite, problem, tol);
 //
 // Inputs:
 //           suite - the test cases, problem - R0, U, W, V, t_final, tol - containment tolerance
@@ -49,12 +50,11 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The Infinite Horizon ----------------------------------------------------------------------------
 
 /// Corollary 1 of [1]: x(1) - (A x(0) + B u(0) + c) in E W and y(0) - (C x(0) + D u(0) + k) in F V.
 ConformCheck aux_infinite_horizon(const LinearSysDT &sys, const Trajectory &suite,
-                                  const DiscreteProblem &problem, Tol tol) {
+                                  const ReachProblem<> &problem, Tol tol) {
     if (!suite.x() || suite.x()->shape()[2] < 2 || !suite.y())
         CORA_FAIL(Error::wrong_value, "isconform: an infinite horizon needs the measured states "
                                       "at two time points and the outputs");
@@ -98,7 +98,7 @@ ConformCheck aux_infinite_horizon(const LinearSysDT &sys, const Trajectory &suit
 
 // ===========================================  MAIN  =========================================== //
 
-ConformCheck LinearSysDT::isconform(const Trajectory &test_suite, const DiscreteProblem &problem,
+ConformCheck LinearSysDT::isconform(const Trajectory &test_suite, const ReachProblem<> &problem,
                                     Tol tol) const {
     // check inputs
     InputChecks checks;

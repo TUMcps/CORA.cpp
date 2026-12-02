@@ -4,7 +4,8 @@
 // and one interval is itself. priv_join does not check the shapes.
 //
 // Syntax:
-//           bool ok = priv_joinable(I, I2, 1);   Interval J = priv_join({I1, I2}, 1);
+//           bool ok = priv_joinable(I, I2, 1);
+//           Interval J = priv_join({I1, I2}, 1);
 //
 // Inputs:
 //           I, I2, Is - intervals
@@ -16,7 +17,7 @@
 //
 // See also: cat, cart_prod
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

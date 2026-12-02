@@ -7,7 +7,9 @@
 // new ones.
 //
 // Syntax:
-//           cZres = cz.enclose(cz2);   cZres = cz.enclose(M, S);   cZres = cz.enclose(M, t);
+//           cZres = cz.enclose(cz2);
+//           cZres = cz.enclose(M, S);
+//           cZres = cz.enclose(M, t);
 //
 // Inputs:
 //           cz2 - the second set, a linear image of cz: its constraints are those of cz
@@ -18,7 +20,7 @@
 //
 // See also: convex_hull, Zonotope::enclose
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
@@ -118,6 +120,7 @@ ConZonotope ConZonotope::enclose(const ConZonotope &cz2) const {
 
     return aux_enclosure(*this, cz2);
 }
+
 
 // Linear image ------------------------------------------------------------------------------------
 

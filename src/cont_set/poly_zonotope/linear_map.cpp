@@ -6,7 +6,8 @@
 // (Mc is CORA's 0.5 (sup + inf), not Interval::center: it keeps an infinite entry).
 //
 // Syntax:
-//           S = pZ.linear_map(M);   S = pZ.linear_map(Mint);
+//           S = pZ.linear_map(M);
+//           S = pZ.linear_map(Mint);
 //
 // Inputs:
 //           M - a matrix (k, n), or an interval matrix with (k, n) bounds

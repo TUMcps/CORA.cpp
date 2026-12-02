@@ -52,7 +52,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Intervals of numbers ----------------------------------------------------------------------------
 
 using Bounds = detail::ScalarInterval;
@@ -68,6 +67,7 @@ Bounds aux_quad_eval(const std::vector<std::vector<Bounds>> &Q, const std::vecto
     }
     return res;
 }
+
 
 // The derivatives ---------------------------------------------------------------------------------
 
@@ -112,6 +112,7 @@ Derivatives aux_derivatives(const LevelSet &ls, const std::vector<double> &m,
         d.third[i / (n * n)][(i / n) % n][i % n] = {t[i].lo.item(), t[i].hi.item()};
     return d;
 }
+
 
 // The polynomial zonotope -------------------------------------------------------------------------
 

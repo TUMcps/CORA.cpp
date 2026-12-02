@@ -98,6 +98,7 @@ NonlinearSys aux_controlled_car(const std::vector<double> &K, const std::array<d
         10, 7);
 }
 
+
 // The occupancy sets ------------------------------------------------------------------------------
 
 /// The map (x, y, phi, z) -> the point z of the car's body in the plane, and its derivatives.
@@ -170,6 +171,7 @@ std::vector<Outline> aux_occupancy(const Body &body, const Zonotope &S, const Zo
     return res.vertices();
 }
 
+
 // The instance ------------------------------------------------------------------------------------
 
 /// The hull (lo0, hi0, lo1, hi1) of the inputs u_ref + K (x - x_ref) over every set.
@@ -217,7 +219,7 @@ bool aux_run(const std::string &name) {
     std::vector<std::vector<Zonotope>> R;
     for (std::size_t i = 0; i < c.u.size(); ++i) {
         const double T = c.t[i + 1] - c.t[i];
-        const ReachSet Ri =
+        const ReachSet<> Ri =
             aux_controlled_car(c.K[i], c.u[i])
                 .reach({.initial_set = X, .input_set = U, .t_final = T},
                        alg::Linearization{.time_step = T / 20,

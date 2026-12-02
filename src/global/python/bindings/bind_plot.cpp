@@ -178,7 +178,7 @@ void bind_plot(py::module_ &m) {
             "Draws a set, projected onto the one, two or three dimensions dims")
         .def(
             "plot",
-            [](Figure &fig, const ReachSet &R, const std::vector<int64_t> &dims,
+            [](Figure &fig, const ReachSet<> &R, const std::vector<int64_t> &dims,
                const py::kwargs &kwargs) { plot(fig, R, dims, options_of(kwargs)); },
             py::arg("obj"), py::arg("dims"), "Draws the reachable sets, projected onto dims")
         .def(
@@ -186,35 +186,33 @@ void bind_plot(py::module_ &m) {
             [](Figure &fig, const Specification &spec, const std::vector<int64_t> &dims,
                const py::kwargs &kwargs) { plot(fig, spec, dims, options_of(kwargs)); },
             py::arg("obj"), py::arg("dims"), "Draws the halfspaces of a specification onto dims")
+        // the trajectories of simulate, then points
+        .def(
+            "plot",
+            [](Figure &fig, const Trajectory &T, const std::vector<int64_t> &dims,
+               const py::kwargs &kwargs) { plot(fig, T, dims, options_of(kwargs)); },
+            py::arg("obj"), py::arg("dims"), "Draws the trajectories of simulate")
         .def(
             "plot",
             [](Figure &fig, const py::object &data, const std::vector<int64_t> &dims,
                const py::kwargs &kwargs) {
-                // Points (N, n) or the time points of a simulation (steps, N, n).
-                const py::ssize_t ndim = py::hasattr(data, "ndim")
-                                             ? py::cast<py::ssize_t>(data.attr("ndim"))
-                                             : py::cast<py::ssize_t>(data.attr("dim")());
-                if (ndim == 3)
-                    plot(fig, trajectories(data), dims, options_of(kwargs));
-                else
-                    plot(fig, tensor_of(data, "the points"), dims, options_of(kwargs));
+                // points (N, n)
+                plot(fig, tensor_of(data, "the points"), dims, options_of(kwargs));
             },
-            py::arg("obj"), py::arg("dims"), "Draws points (N, n) or simulations (steps, N, n)")
+            py::arg("obj"), py::arg("dims"), "Draws points (N, n)")
         .def(
             "plot_over_time",
-            [](Figure &fig, const ReachSet &R, int64_t dim, const py::kwargs &kwargs) {
+            [](Figure &fig, const ReachSet<> &R, int64_t dim, const py::kwargs &kwargs) {
                 plot_over_time(fig, R, dim, options_of(kwargs));
             },
             py::arg("obj"), py::arg("dim"), "Draws a dimension of a reachable set over time")
         .def(
             "plot_over_time",
-            [](Figure &fig, const py::object &x, int64_t dim, double time_step,
-               const py::kwargs &kwargs) {
-                // a dimension of simulations over time
-                plot_over_time(fig, trajectories(x), dim, time_step, options_of(kwargs));
+            [](Figure &fig, const Trajectory &T, int64_t dim, const py::kwargs &kwargs) {
+                // a dimension of the trajectories over time
+                plot_over_time(fig, T.points(), dim, T.time_step(), options_of(kwargs));
             },
-            py::arg("obj"), py::arg("dim"), py::arg("time_step"),
-            "Draws a dimension of simulations (steps, N, n) over time")
+            py::arg("obj"), py::arg("dim"), "Draws a dimension of trajectories over time")
         .def(
             "plot_rand_point",
             [](Figure &fig, const ContSet &S, const std::vector<int64_t> &dims, int64_t N, Rng &rng,

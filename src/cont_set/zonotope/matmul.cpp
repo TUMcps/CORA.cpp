@@ -8,7 +8,9 @@
 // linear_map, matmul_right and the scalar product.
 //
 // Syntax:
-//           Zonotope P = A.matmul(B);   Zonotope Z2 = A.matmul(Z);   P = A * B;
+//           Zonotope P = A.matmul(B);
+//           Zonotope Z2 = A.matmul(Z);
+//           P = A * B;
 //
 // Inputs:
 //           B - matrix zonotope (Zonotope::matrix)
@@ -20,7 +22,7 @@
 //
 // See also: linear_map, matmul_right, mat_exp::matrix_power
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

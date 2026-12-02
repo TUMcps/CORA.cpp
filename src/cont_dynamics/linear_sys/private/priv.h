@@ -7,7 +7,7 @@
 //
 // See also: linear_sys.h, reach.cpp
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   09-November-2026
 // Reviewed:      ---
@@ -44,8 +44,8 @@ inline Zonotope priv_box(const Tensor &radius) {
 bool priv_is_identity(const Tensor &M);
 
 /// The algorithm "standard" with inputs; reduces to zonotope_order after each step.
-ReachSet priv_reach_standard(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
-                             const InputSolution &in, int steps, int zonotope_order);
+ReachSet<> priv_reach_standard(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
+                               const InputSolution &in, int steps, int zonotope_order);
 
 /// The steps of "standard" with inputs one at a time, for callers that stop early (a location
 /// of a hybrid automaton stops once its sets leave the invariant); priv_reach_standard loops it.
@@ -69,23 +69,24 @@ class StandardSteps {
 };
 
 /// The algorithm "wrapping-free" with inputs; the time-varying part is kept as a box.
-ReachSet priv_reach_wrappingfree(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
-                                 const InputSolution &in, int steps);
+ReachSet<> priv_reach_wrappingfree(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
+                                   const InputSolution &in, int steps);
 
 /// The algorithm "standard". e_adt = e^{A time_step}, F the correction matrix.
-ReachSet priv_reach_standard(const Zonotope &X0, const Tensor &e_adt, const Interval &F, int steps);
+ReachSet<> priv_reach_standard(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
+                               int steps);
 
 /// The algorithm "wrapping-free".
-ReachSet priv_reach_wrappingfree(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
-                                 int steps);
+ReachSet<> priv_reach_wrappingfree(const Zonotope &X0, const Tensor &e_adt, const Interval &F,
+                                   int steps);
 
 /// The algorithms "from_start" and "decomposition": each step is the first one mapped forward by
 /// e^{A dt}^(k-1), per block of the partition `blocks` (one block: from_start). The input set,
 /// if any, is split by canonical_form into the constant input and the centered set.
-ReachSet priv_reach_from_start(const LinearSys &sys, const Zonotope &X0,
-                               const std::optional<Zonotope> &input_set, double time_step,
-                               int taylor_terms, int zonotope_order, const Blocks &blocks,
-                               int steps);
+ReachSet<> priv_reach_from_start(const LinearSys &sys, const Zonotope &X0,
+                                 const std::optional<Zonotope> &input_set, double time_step,
+                                 int taylor_terms, int zonotope_order, const Blocks &blocks,
+                                 int steps);
 
 } // namespace cora
 

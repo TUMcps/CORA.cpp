@@ -18,7 +18,7 @@
 //
 // See also: cora/cont_dynamics/linear_sys/linear_sys.h, cora/global/expr.h
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   30-November-2026
 // Reviewed:      ---
@@ -33,6 +33,7 @@
 #include "cora/cont_dynamics/algorithms.h"
 #include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_dynamics/linear_sys/linear_sys.h"
+#include "cora/cont_dynamics/trajectory/trajectory.h"
 #include "cora/cont_set/poly_zonotope/poly_zonotope.h"
 #include "cora/global/expr.h"
 
@@ -43,7 +44,6 @@
 #include <vector>
 
 namespace cora {
-
 // The dynamics and the results of its operations --------------------------------------------------
 
 /// The right-hand side of x' = f(x): the n components, given the states x[0], ..., x[n-1].
@@ -76,11 +76,6 @@ struct IdentifyBasis {
     }
 };
 
-/// The Jacobians of f at a point (CORA's [A, B] = jacobian(x, u)): A (n, n) and B (n, m).
-struct Jacobians {
-    Tensor A, B;
-};
-
 /// The affine system of a step (CORA's linearize: linsys, linParams and linError): x' = A x + u
 /// with u in U + u_const, expanded at (x_star, u_star).
 struct Linearized {
@@ -98,6 +93,7 @@ struct NonlinearStep {
     Tensor error;
 };
 
+
 // The polynomial zonotopes of alg poly ------------------------------------------------------------
 
 /// The sets of reach with alg::Polynomialization: the same fields as NonlinearStep.
@@ -106,26 +102,27 @@ struct PolyNonlinearStep {
     Tensor error;
 };
 
-/// What reach is asked with a polynomial zonotope as the initial set (CORA's params with R0 a
-/// polyZonotope).
-struct PolyReachProblem {
-    std::optional<PolyZonotope> initial_set = std::nullopt; ///< the initial set X0, required
-    std::optional<Zonotope> input_set = std::nullopt;       ///< the input set U; none: no input
-    double t_final = 0;                                     ///< the time horizon, positive
-};
-
-/// The reachable sets of PolyReachProblem: time_interval[k] encloses the states over
-/// [k*time_step, (k+1)*time_step], time_point[k] those at k*time_step.
-struct PolyReachSet {
-    std::vector<PolyZonotope> time_interval, time_point;
-    double time_step = 0;     ///< the fixed step size; 0 for an adaptive algorithm
-    std::vector<double> time; ///< the times of the time_point sets (the adaptive algorithms only)
-};
 
 // The System --------------------------------------------------------------------------------------
 
 class NonlinearSys {
+  private:
+    struct ThirdOrder; // the third-order tensor, derived once on first use (nonlinear_sys.cpp)
+
+
+    // Data ----------------------------------------------------------------------------------------
+
+    int64_t n_;                  ///< the number of states
+    int64_t m_;                  ///< the number of inputs
+    int64_t r_;                  ///< the number of components of f (the rows of the derivatives)
+    std::vector<Expr> f_;        ///< the dynamics, one expression per component
+    std::vector<Expr> jacobian_; ///< the Jacobian, row-major over (i, j)
+    std::vector<Expr> hessian_;  ///< the Hessians, row-major over (i, j, k)
+    std::shared_ptr<ThirdOrder> third_; ///< the third-order derivatives, derived on first use
+
   public:
+    // Construction --------------------------------------------------------------------------------
+
     /// The system x' = f(x) of dimension n; f is called once, here.
     NonlinearSys(const Dynamics &f, int64_t n);
 
@@ -136,6 +133,9 @@ class NonlinearSys {
     /// discrete-time system: the derivatives have r rows; f is called once, here.
     NonlinearSys(const InputDynamics &f, int64_t n, int64_t m, int64_t r);
 
+
+    // Basic ---------------------------------------------------------------------------------------
+
     int64_t dim() const { return n_; }
     /// The number of components of f (n, but the r of the output equation of a NonlinearSysDT).
     int64_t output_dim() const { return r_; }
@@ -145,44 +145,55 @@ class NonlinearSys {
     const std::vector<Expr> &expressions() const { return f_; }
     int64_t input_dim() const { return m_; }
 
+
+    // Operations ----------------------------------------------------------------------------------
+
     /// f at the rows of x (N, n) and u (N, m) or one vector (m) (none: no inputs): (N, n); a
     /// vector x (n) gives f (n).
     Tensor dynamics(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
-
-    /// The Jacobians at the point x (n) and the input u (m).
-    Jacobians jacobian(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
-
-    /// The system x' = Theta phi(x, u) fit to the states (and inputs) of trajectories (CORA's
-    /// identify): the template functions of basis, Theta by alg from the derivatives of the data.
-    static NonlinearSys identify(const Trajectory &trajectories,
-                                 const alg::NonlinearIdentify &alg = alg::Dmd{},
-                                 const IdentifyBasis &basis = {});
-
-    /// f over the box x (bounds (n, 1)) and u (bounds (m, 1)): a range of shape (n, 1).
-    Range enclosure(const Range &x, const std::optional<Range> &u = std::nullopt) const;
 
     /// The Hessians of the components over z = (x, u) at the point (CORA's hessian): n matrices
     /// (n + m, n + m); x (n) and u (m).
     std::vector<Tensor> hessian(const Tensor &x,
                                 const std::optional<Tensor> &u = std::nullopt) const;
 
+    /// The Jacobians at the point x (n) and the input u (m).
+    /// (CORA's [A, B] = jacobian(x, u): A = x, B = u; y is empty.)
+    Jacobians jacobian(const Tensor &x, const std::optional<Tensor> &u = std::nullopt) const;
+
+
+    // Simulation ----------------------------------------------------------------------------------
+
+    /// Trajectories from the points initial_state (N, n) at the times k*time_step, k = 0..steps,
+    /// with the constant input `input` (N, m) or (m); one trajectory per start point.
+    Trajectory simulate(const SimulationProblem &problem, const alg::NonlinearSimulate &alg) const;
+
+    /// simulate from `points` random points of initial_set (any set), each with a constant random
+    /// input of input_set; rng makes them repeatable.
+    Trajectory simulate_random(const RandomSimulationProblem &problem,
+                               const alg::NonlinearSimulate &alg, int64_t points, Rng &rng) const;
+
+
+    // Reachability --------------------------------------------------------------------------------
+
+    /// f over the box x (bounds (n, 1)) and u (bounds (m, 1)): a range of shape (n, 1).
+    Range enclosure(const Range &x, const std::optional<Range> &u = std::nullopt) const;
+
     /// The Hessian d2f_i/dz_j dz_k over the box, row-major (i, j, k), each a range of shape (1, 1);
     /// an entry that is identically 0 is empty (CORA's hessian on intervals).
-    std::vector<std::optional<Range>>
-    hessian_enclosure(const Range &x, const std::optional<Range> &u = std::nullopt) const;
-
-    /// The third derivatives d3f_i/dz_j dz_k dz_l over the box, row-major (i, j, k, l), empty where
-    /// identically 0 (CORA's thirdOrderTensor on intervals: T{i,j}(k,l)).
-    std::vector<std::optional<Range>>
-    third_order_enclosure(const Range &x, const std::optional<Range> &u = std::nullopt) const;
+    Hessians hessian_enclosure(const Range &x, const std::optional<Range> &u = std::nullopt) const;
 
     /// The affine system of a step from R with the input set U (CORA's linearize): expanded at
     /// the center of R moved by half a step of the flow, and at the center of U.
     Linearized linearize(const Zonotope &R, const std::optional<Zonotope> &U,
                          double time_step) const;
 
+    /// linearize from the center (n) of a set of any class, unchecked (the algorithms check).
+    Linearized linearize_impl(const Tensor &center, const std::optional<Zonotope> &U,
+                              double time_step) const;
+
     /// The reachable sets from problem.initial_set with the input set problem.input_set.
-    ReachSet reach(const ReachProblem &problem, const alg::NonlinearReach &alg) const;
+    ReachSet<> reach(const ReachProblem<> &problem, const alg::NonlinearReach &alg) const;
 
     /// The first step of reach from R0 (CORA's initReach); post continues from it.
     NonlinearStep init_reach(const Zonotope &R0, const std::optional<Zonotope> &U,
@@ -195,13 +206,14 @@ class NonlinearSys {
     /// The reachable sets from a polynomial zonotope with alg "poly" (CORA's reach with R0 a
     /// polyZonotope): tensor order 3, the Hessian at the expansion point as a polynomial zonotope;
     /// or with alg "lin", which keeps the dependency through the linear part only.
-    PolyReachSet reach(const PolyReachProblem &problem, const alg::PolyNonlinearReach &alg) const;
+    ReachSet<PolyZonotope> reach(const ReachProblem<PolyZonotope> &problem,
+                                 const alg::PolyNonlinearReach &alg) const;
 
     /// The same with CORA's alg "poly-adaptive" (CORALean's repaired version): the step size and
     /// the horizon are tuned from the abstraction error, the sets of the steps have the step times
     /// in `time`.
-    PolyReachSet reach(const PolyReachProblem &problem,
-                       const alg::PolynomializationAdaptive &alg) const;
+    ReachSet<PolyZonotope> reach(const ReachProblem<PolyZonotope> &problem,
+                                 const alg::PolynomializationAdaptive &alg) const;
 
     /// The first step of that reach (CORA's initReach); post continues from it.
     PolyNonlinearStep init_reach(const PolyZonotope &R0, const std::optional<Zonotope> &U,
@@ -217,22 +229,25 @@ class NonlinearSys {
     PolyNonlinearStep post(const PolyNonlinearStep &step, const std::optional<Zonotope> &U,
                            const alg::Linearization &alg) const;
 
-    /// linearize from the center (n) of a set of any class, unchecked (the algorithms check).
-    Linearized linearize_impl(const Tensor &center, const std::optional<Zonotope> &U,
-                              double time_step) const;
+    /// The third derivatives d3f_i/dz_j dz_k dz_l over the box, row-major (i, j, k, l), empty where
+    /// identically 0 (CORA's thirdOrderTensor on intervals: T{i,j}(k,l)).
+    std::vector<std::optional<Range>>
+    third_order_enclosure(const Range &x, const std::optional<Range> &u = std::nullopt) const;
 
-    /// Trajectories from the points initial_state (N, n) at the times k*time_step, k = 0..steps,
-    /// each (N, n), with the constant input `input` (N, m) or (m).
-    std::vector<Tensor> simulate(const SimulationProblem &problem,
-                                 const alg::NonlinearSimulate &alg) const;
 
-    /// simulate from `points` random points of initial_set (any set), each with a constant random
-    /// input of input_set; rng makes them repeatable.
-    std::vector<Tensor> simulate_random(const RandomSimulationProblem &problem,
-                                        const alg::NonlinearSimulate &alg, int64_t points,
-                                        Rng &rng) const;
+    // Conformance and identification --------------------------------------------------------------
+
+    /// The system x' = Theta phi(x, u) fit to the states (and inputs) of trajectories (CORA's
+    /// identify): the template functions of basis, Theta by alg from the derivatives of the data.
+    static NonlinearSys identify(const Trajectory &trajectories,
+                                 const alg::NonlinearIdentify &alg = alg::Dmd{},
+                                 const IdentifyBasis &basis = {});
 
   private:
+    /// The points of simulate per time point, each (N, n).
+    std::vector<Tensor> simulate_points(const SimulationProblem &problem,
+                                        const alg::NonlinearSimulate &alg) const;
+
     /// dynamics on the columns of CORA: x (n, N) and u (m, N) or (m, 1), giving (n, N).
     Tensor dynamics_columns(const Tensor &x, const std::optional<Tensor> &u) const;
 
@@ -263,12 +278,6 @@ class NonlinearSys {
 
     /// The checks of the boxes (n, 1) and (m, 1) of the ranges.
     void validate_point(const char *op, const Tensor &x, const std::optional<Tensor> &u) const;
-
-    struct ThirdOrder; // the third-order tensor, derived once on first use (nonlinear_sys.cpp)
-
-    int64_t n_, m_, r_;
-    std::vector<Expr> f_, jacobian_, hessian_; ///< row-major over (i, j) and (i, j, k)
-    std::shared_ptr<ThirdOrder> third_;
 };
 
 } // namespace cora

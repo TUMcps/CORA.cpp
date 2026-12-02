@@ -65,10 +65,10 @@ BlockSets aux_reduce(const BlockSets &PU, const Blocks &blocks, int order) {
 
 // ===========================================  MAIN  =========================================== //
 
-ReachSet priv_reach_from_start(const LinearSys &sys, const Zonotope &X0,
-                               const std::optional<Zonotope> &input_set, double time_step,
-                               int taylor_terms, int zonotope_order, const Blocks &blocks,
-                               int steps) {
+ReachSet<> priv_reach_from_start(const LinearSys &sys, const Zonotope &X0,
+                                 const std::optional<Zonotope> &input_set, double time_step,
+                                 int taylor_terms, int zonotope_order, const Blocks &blocks,
+                                 int steps) {
     // the constant input comes from the center of the input set, as in canonical_form
     const Zonotope origin(X0.center().zeros_like(), X0.center().zeros_like({0, sys.dim()}));
     const bool has_input = input_set.has_value();
@@ -83,7 +83,7 @@ ReachSet priv_reach_from_start(const LinearSys &sys, const Zonotope &X0,
     if (steps < 1) return {{}, {X}};
     BlockStep first = priv_one_step(sys, taylor, blocks, X, U, u, time_step, taylor_terms);
 
-    ReachSet R;
+    ReachSet<> R;
     R.time_point.push_back(X);
     R.time_interval.push_back(priv_recompose(first.time_interval));
     R.time_point.push_back(priv_recompose(first.time_point));

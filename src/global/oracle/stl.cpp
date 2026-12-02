@@ -26,7 +26,6 @@ namespace cora::lean {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The nodes ---------------------------------------------------------------------------------------
 
 /// A node {"op", "args", more...} with the members in alphabetical order, as the oracle writes it.
@@ -138,6 +137,7 @@ Json stl_json(const Stl &phi) {
     CORA_FAIL(Error::report_to_dev, "stl_json: unknown formula kind");
 }
 
+
 // The intervals -----------------------------------------------------------------------------------
 
 Json stl_json(const StlInterval &I) {
@@ -148,6 +148,7 @@ Json stl_json(const StlInterval &I) {
 }
 
 int64_t stl_variables(const Stl &phi) { return std::max<int64_t>(1, aux_top(phi) + 1); }
+
 
 // The requests ------------------------------------------------------------------------------------
 

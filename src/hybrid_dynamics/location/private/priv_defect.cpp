@@ -37,7 +37,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The hull of the sets ----------------------------------------------------------------------------
 
 /// The box of a zonotope, c -/+ the sum of the absolute generators (summed from the last one)
@@ -78,6 +77,7 @@ Box aux_hull(const std::vector<Set> &R) {
     }
     return hull;
 }
+
 
 // The defect --------------------------------------------------------------------------------------
 

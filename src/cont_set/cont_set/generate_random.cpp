@@ -4,6 +4,7 @@
 //
 // Syntax:
 //           Set S = ContSet::generate_random(rng);
+//           Set S = ContSet::generate_random(rng, 3);
 //           Set S = ContSet::generate_random(rng, 3, {"interval"});
 //
 // Inputs:
@@ -16,7 +17,7 @@
 //
 // See also: Interval::generate_random, Zonotope::generate_random
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   04-November-2026
 // Reviewed:      ---

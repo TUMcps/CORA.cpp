@@ -1,6 +1,6 @@
 // test_lean_interval_less_equal - Interval::less_equal against the CORALean oracle (its `le`)
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

@@ -13,7 +13,7 @@ Outputs:
 See also: example_plot_tikz_01_group of the C++ examples, example_plot_reach_01_over_time
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Opus 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---
@@ -47,10 +47,10 @@ import matplotlib.pyplot as plt
 
 # Reachability Analysis ---------------------------------------------------------------------
 
-
 X0 = Zonotope(Tensor([1, 0]), 0.1 * eye(2))
 sys = LinearSys(Tensor([[-0.1, 1], [-1, -0.1]]))
 R = sys.reach(X0, time_step=0.1, t_final=3.0, taylor_terms=6)
+
 
 # Figures -----------------------------------------------------------------------------------
 
@@ -74,6 +74,7 @@ plot(Z, (0, 1, 2), ax=fig[1, 1], face_color="CORA:blue")
 fig[1, 1].set_xlabel("$x_1$")
 fig[1, 1].set_ylabel("$x_2$")
 fig[1, 1].set_zlabel("$x_3$")
+
 
 # TikZ Export -------------------------------------------------------------------------------
 

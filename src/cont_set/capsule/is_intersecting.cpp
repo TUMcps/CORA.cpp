@@ -5,13 +5,20 @@
 // (docs/cora-differences.md). An empty capsule meets nothing. Of a batch: every member.
 //
 // Syntax:
-//           res = C.is_intersecting(S);   res = C.is_intersecting(S, tol);
-//           mask = C.is_intersecting(p)
+//           mask = C.is_intersecting(p);
+//           mask = C.is_intersecting(p, tol);
+//           mask = C.is_intersecting(p, method);
+//           mask = C.is_intersecting(p, method, tol);
+//           res = C.is_intersecting(S);
+//           res = C.is_intersecting(S, tol);
+//           res = C.is_intersecting(S, method);
+//           res = C.is_intersecting(S, method, tol);
 //
 // Inputs:
 //           S - capsule of the dimension of C
 //           p - points (..., N, n), or one point (n)
 //           tol - slack on the sum of the radii; default: the repository tolerance
+//           method - a string
 //
 // Outputs:
 //           res - true if the axes' distance is at most r + S.r
@@ -19,7 +26,7 @@
 //
 // See also: contains
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

@@ -2,7 +2,7 @@
 //
 // Built by the ctest install/consumer with find_package(CORA) from the install tree only.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
@@ -21,7 +21,7 @@ int main() {
     // a reachable set of x' = A x from a box
     const LinearSys sys(Tensor({{-1.0, 2.0}, {-2.0, -1.0}}));
     const Zonotope X0(Tensor({1.0, 0.0}), Tensor({{0.1, 0.0}, {0.0, 0.1}}));
-    const ReachSet R =
+    const ReachSet<> R =
         sys.reach({.initial_set = X0, .t_final = 1.0}, alg::Standard{.time_step = 0.1});
     std::cout << "consumer: " << R.time_point.size() << " time points, checks " << CORACPP_CHECKS
               << "\n";

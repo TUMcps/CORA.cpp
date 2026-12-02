@@ -2,7 +2,7 @@
 //
 // The power of order initial_order + k is the oracle's powers at offset k from the initial power.
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

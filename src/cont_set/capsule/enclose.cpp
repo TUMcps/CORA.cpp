@@ -4,7 +4,8 @@
 // C + Cplus (CORALean's enclose_cora_counterexample); the sum waits for capsule plus.
 //
 // Syntax:
-//           Cres = C.enclose(S);   Cres = C.enclose(M, Cplus);
+//           Cres = C.enclose(S);
+//           Cres = C.enclose(M, Cplus);
 //
 // Inputs:
 //           S - capsule of the dimension of C
@@ -15,7 +16,7 @@
 //
 // See also: convex_hull
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

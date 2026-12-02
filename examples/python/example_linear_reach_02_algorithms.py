@@ -25,24 +25,27 @@ from cora import LinearSys, Tensor, Zonotope
 
 # Parameters --------------------------------------------------------------------------------
 
-
 t_final = 2.4
 R0 = Zonotope(Tensor([1.0, 0.5]),
                    Tensor([[0.15, -0.05], [0.05, 0.1]]))
+
 
 # Reachability Settings ---------------------------------------------------------------------
 
 time_step = 0.3
 taylor_terms = 8
 
+
 # System Dynamics ---------------------------------------------------------------------------
 
 sys = LinearSys(Tensor([[-0.1, 3.0], [-3.0, -0.1]]))
+
 
 # Reachability Analysis ---------------------------------------------------------------------
 
 Rstandard = sys.reach(R0, time_step=time_step, t_final=t_final, taylor_terms=taylor_terms, alg="standard")
 RwrappingFree = sys.reach(R0, time_step=time_step, t_final=t_final, taylor_terms=taylor_terms, alg="wrapping_free")
+
 
 # Evaluation --------------------------------------------------------------------------------
 

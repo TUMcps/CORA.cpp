@@ -1,7 +1,8 @@
 // display - the text that describes a constrained zonotope, as CORA's conZonotope.display
 //
 // Syntax:
-//           std::string text = cz.display();   std::cout << cz;
+//           std::string text = cz.display();
+//           std::cout << cz;
 //
 // Inputs:
 //           cz - constrained zonotope
@@ -11,7 +12,7 @@
 //
 // See also: Zonotope display, src/global/format.h
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

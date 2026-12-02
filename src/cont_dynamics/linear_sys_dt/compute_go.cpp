@@ -10,7 +10,9 @@
 // D (K, K, p, m) = C A^(k-1-j) B for j < k and D for j = k, zero for j > k.
 //
 // Syntax:
-//           G = sys.compute_go(K);   G = sys.compute_go(K, x0, u);
+//           G = sys.compute_go(steps);
+//           G = sys.compute_go(steps, x0);
+//           G = sys.compute_go(steps, x0, u);
 //
 // Inputs:
 //           steps - the number K of time points

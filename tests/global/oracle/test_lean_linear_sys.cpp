@@ -1,6 +1,6 @@
 // test_lean_linear_sys - lean::LinearSys::reach: the argument checks, which need no oracle
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---

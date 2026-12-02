@@ -1,6 +1,7 @@
 // disjunctive_normal_form - the disjunctive normal form of a formula
 //
 // Syntax:
+//           res = phi.disjunctive_normal_form();
 //           res = phi.disjunctive_normal_form(nnf);
 //
 // Inputs:

@@ -7,12 +7,18 @@
 // radius is zero).
 //
 // Syntax:
-//           Ellipsoid R = E.cart_prod(S);   Ellipsoid R = E.cart_prod(p);
+//           Ellipsoid R = E.cart_prod(S);
+//           Ellipsoid R = E.cart_prod(S, method);
+//           Ellipsoid R = E.cart_prod(p);
+//           Ellipsoid R = E.cart_prod(p, method);
 //           Ellipsoid R = Ellipsoid::cart_prod(p, E);
+//           Ellipsoid R = Ellipsoid::cart_prod(p, E, method);
 //
 // Inputs:
 //           S - an ellipsoid, or a point p (..., n2); as the first operand, the point p (..., n1)
 //           method - "outer" (default); "inner" and "exact" are Error::not_supported, as in CORA
+//           p - a tensor
+//           E - an ellipsoid
 //
 // Outputs:
 //           R - of dimension n1 + n2, in the order of the operands
@@ -38,7 +44,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// The refusal of method: only "outer" is computed.
@@ -107,6 +112,7 @@ Interval aux_boxes(const Ellipsoid &E1, const Ellipsoid &E2) {
     const Interval I1 = E1.interval(), I2 = E2.interval();
     return {Tensor::concat({I1.inf(), I2.inf()}, -1), Tensor::concat({I1.sup(), I2.sup()}, -1)};
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

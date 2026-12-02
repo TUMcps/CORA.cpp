@@ -1,6 +1,6 @@
 // test_con_zonotope_convex_hull - ConZonotope::convex_hull: the exact hull with other sets
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

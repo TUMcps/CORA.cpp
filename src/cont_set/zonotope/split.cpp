@@ -10,8 +10,11 @@
 // supported.
 //
 // Syntax:
-//           pieces = Z.split();   [Z1, Z2] = Z.split(N);   [Z1, Z2] = Z.split(N, max_order);
-//           [Z1, Z2] = Z.split(dir);   [Z1, Z2] = Z.split(orig_dir, aux_dir);
+//           pieces = Z.split();
+//           [Z1, Z2] = Z.split(N);
+//           [Z1, Z2] = Z.split(N, max_order);
+//           [Z1, Z2] = Z.split(dir);
+//           [Z1, Z2] = Z.split(orig_dir, aux_dir);
 //           pieces = Z.split(a, d);
 //
 // Inputs:
@@ -25,7 +28,7 @@
 //
 // See also: split_first_gen, split_longest_gen, reduce
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
@@ -46,7 +49,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Boxes and cuts ----------------------------------------------------------------------------------
 
 /// The box around Z as a zonotope with a generator for every coordinate, even a flat one.
@@ -205,6 +207,7 @@ std::pair<Zonotope, Zonotope> Zonotope::split(int64_t N, int max_order) const {
     // 2. halves
     return priv_split_generator(reduced, N);
 }
+
 
 // By a plane --------------------------------------------------------------------------------------
 

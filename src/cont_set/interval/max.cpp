@@ -3,17 +3,20 @@
 // Without Y, the upper bound sup. MATLAB's dim and nanflag options are not offered.
 //
 // Syntax:
-//           Interval R = I.max(Y);   Tensor ub = I.max();
+//           Interval R = I.max(Y);
+//           Interval R = I.max(Y_tensor);
+//           Tensor ub = I.max();
 //
 // Inputs:
 //           Y - a set (its interval hull is used) or a number or array of the shape of the bounds
+//           Y_tensor - a tensor
 //
 // Outputs:
 //           R - [max(inf, inf_Y), max(sup, sup_Y)]: exactly the entrywise maxima of members
 //
 // See also: min, unite
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

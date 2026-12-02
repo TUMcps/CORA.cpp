@@ -5,7 +5,10 @@
 // the empty set is EmptySet::linear_map(A).
 //
 // Syntax:
-//           Interval C = A.matmul(B);   C = A.matmul(M);   C = A * B;   C = A * M;
+//           Interval C = A.matmul(B);
+//           C = A.matmul(M);
+//           C = A * B;
+//           C = A * M;
 //
 // Inputs:
 //           B - interval matrix, its rows the columns of A
@@ -18,7 +21,7 @@
 //
 // References: none (CORA cites only a thesis, for the product with a zonotope)
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

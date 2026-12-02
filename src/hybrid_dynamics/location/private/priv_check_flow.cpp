@@ -12,7 +12,9 @@
 // drops at sup <= 0, which loses a run tangential to the guard).
 //
 // Syntax:
+//           std::vector<Set> P = priv_check_flow(loc, guard, R, U);
 //           std::vector<Set> P = priv_check_flow(loc, guard, R, U, certified);
+//           std::vector<Set> P = priv_check_flow(loc, guard, R, U_state);
 //
 // Inputs:
 //           loc - the location
@@ -20,6 +22,7 @@
 //           R - the sets that meet it
 //           U - the input set in the state space (B U + c), or that of f
 //           certified - a linear flow: orientation by an invariant row, strict drop
+//           U_state - a zonotope
 //
 // Outputs:
 //           P - the sets of R that the flow may carry through the guard, in their order
@@ -93,6 +96,7 @@ std::optional<std::pair<Tensor, double>> aux_oriented_by_row(const Location &loc
     return std::nullopt;
 }
 
+
 // The flow over a set -----------------------------------------------------------------------------
 
 /// An upper bound of a' f(z) over z in R x box(U): the second-order Taylor form at the center,
@@ -108,7 +112,7 @@ double aux_nonlinear_flow_bound(const NonlinearSys &sys, const Tensor &a, const 
     // the value and the linear part at the center
     const Tensor a_t = a.matrix_transpose();
     const Jacobians J = sys.jacobian(R.center(), Ubox_center);
-    const Tensor AB = inputs ? Tensor::concat({J.A, J.B}, -1) : J.A;
+    const Tensor AB = inputs ? Tensor::concat({J.x, J.u}, -1) : J.x;
     double bound = a_t.matmul(sys.dynamics(R.center(), Ubox_center).expand_dims(-1)).item() +
                    a_t.matmul(AB).matmul(Z.generators().matrix_transpose()).abs().sum().item();
     // the remainder by the Hessian over the box of Z
@@ -131,6 +135,7 @@ double aux_nonlinear_flow_bound(const NonlinearSys &sys, const Tensor &a, const 
                              std::max(std::abs(h->lo.item()), std::abs(h->hi.item()));
     return bound;
 }
+
 
 // The test of a set -------------------------------------------------------------------------------
 
@@ -175,6 +180,7 @@ bool aux_flow_along(const Location &loc, const Tensor &a, double d, const Set &S
     }
     return true;
 }
+
 
 // The flow along a level set ----------------------------------------------------------------------
 

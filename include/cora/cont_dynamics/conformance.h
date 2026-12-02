@@ -1,11 +1,11 @@
 // conformance - the problems and the results of reachset conformance and of the GO model
 //
 // The discrete-time systems share them: LinearSysDT, NonlinearSysDT, LinearARX and NonlinearARX
-// take a DiscreteProblem, return the GOModel of a run, and conform and isconform return a
+// take a ReachProblem, return the GOModel of a run, and conform and isconform return a
 // ConformResult and a ConformCheck.
 //
 // Syntax:
-//           DiscreteProblem P{.initial_set = R0, .input_set = U};
+//           ReachProblem<> P{.initial_set = R0, .input_set = U};
 //
 // See also: cora/cont_dynamics/linear_sys_dt/linear_sys_dt.h
 
@@ -20,6 +20,7 @@
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
 
+#include "cora/cont_dynamics/cont_dynamics.h"
 #include "cora/cont_set/zonotope/zonotope.h"
 #include "cora/global/options.h"
 #include "cora/global/tensor/tensor.h"
@@ -29,28 +30,7 @@
 #include <vector>
 
 namespace cora {
-
 // Problems and Results ----------------------------------------------------------------------------
-
-/// The uncertain sets of a discrete-time linear system (CORA's params), the nominal input of reach
-/// and the horizon (conformance: 0 is the whole suite, infinity asks isconform for every horizon).
-struct DiscreteProblem {
-    std::optional<Zonotope> initial_set = std::nullopt;     ///< R0 (CORA's R0), required
-    std::optional<Zonotope> input_set = std::nullopt;       ///< U (CORA's U)
-    std::optional<Zonotope> disturbance_set = std::nullopt; ///< W (CORA's W)
-    std::optional<Zonotope> noise_set = std::nullopt;       ///< V (CORA's V)
-    std::optional<Tensor> input = std::nullopt;             ///< u_nom of reach (CORA's uTransVec)
-    double t_final = 0;                                     ///< the horizon (CORA's tFinal)
-
-    static constexpr auto fields() {
-        return std::make_tuple(field("initial_set", &DiscreteProblem::initial_set),
-                               field("input_set", &DiscreteProblem::input_set),
-                               field("disturbance_set", &DiscreteProblem::disturbance_set),
-                               field("noise_set", &DiscreteProblem::noise_set),
-                               field("input", &DiscreteProblem::input),
-                               field("t_final", &DiscreteProblem::t_final));
-    }
-};
 
 /// The GO model (CORA's p_GO) of K time points: A (K, n, n), B (K, K, n, m), C (K, p, n) and
 /// D (K, K, p, m) as compute_go.cpp states them, and the nominal run x (M, K + 1, n), y (M, K, p).
@@ -66,7 +46,7 @@ struct GOModel {
 /// torch), the scaling factors, the deviations y - y_nom (M, S, K, p) of the new centers, whether
 /// a solution exists, and the outliers.
 struct ConformResult {
-    DiscreteProblem sets;
+    ReachProblem<> sets;
     Tensor cost, scaling, deviations;
     bool feasible = false;
     std::vector<int64_t> outliers = {}; ///< the test cases left outside (num_outliers)

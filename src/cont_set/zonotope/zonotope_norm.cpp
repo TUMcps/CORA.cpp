@@ -4,7 +4,8 @@
 // valid minimizer and a warning says so. Not a batch.
 //
 // Syntax:
-//           s = Z.zonotope_norm(p);   [s, beta] = Z.zonotope_norm_minimizer(p);
+//           s = Z.zonotope_norm(p);
+//           [s, beta] = Z.zonotope_norm_minimizer(p);
 //
 // Inputs:
 //           p - a point (n)
@@ -19,7 +20,7 @@
 //    [1] A. Kulmburg, M. Althoff. "On the co-NP-completeness of the zonotope containment problem",
 //        European Journal of Control, 2021.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---

@@ -7,6 +7,8 @@
 //
 // Syntax:
 //           S = cPZ.compact();
+//           S = cPZ.compact(method);
+//           S = cPZ.compact(method, tol);
 //
 // Inputs:
 //           method - "all" (default)

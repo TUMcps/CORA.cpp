@@ -1,6 +1,6 @@
 // test_fullspace_vertices_3d - fullspace vertices_3d: the eight corners of the unbounded box
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

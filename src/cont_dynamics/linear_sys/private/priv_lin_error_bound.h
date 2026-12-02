@@ -23,7 +23,7 @@
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using inner-
 //        and outer-approximations of reachable sets", TAC, 2023.
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
@@ -44,6 +44,7 @@ class LinErrorBound {
     using PerStep = std::vector<std::vector<double>>; ///< [k][kIter]
 
     LinErrorBound(double emax, double t_final);
+
 
     // Errors and bounds ---------------------------------------------------------------------------
 
@@ -69,6 +70,7 @@ class LinErrorBound {
     double bisect_ub_time_step_nonacc = 0, bisect_ub_nonacc = 0, bisect_ub_nonacc_perc = 0;
     bool bisect_lb_accok = true, bisect_lb_nonaccok = true;
     bool bisect_ub_accok = true, bisect_ub_nonaccok = true;
+
 
     // Operations ----------------------------------------------------------------------------------
 

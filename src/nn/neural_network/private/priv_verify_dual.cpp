@@ -189,6 +189,7 @@ std::pair<Tensor, Tensor> priv_dual_rows(const ZonoPropagation &out, const ZonoN
     return {Tensor::concat(Cs, 1), Tensor::concat(ds, 1)};
 }
 
+
 // The table of the splits -------------------------------------------------------------------------
 
 PrivSplitTable priv_split_table(const ZonoPropagation &out, const ZonoNet &net) {
@@ -258,6 +259,7 @@ PrivSplitTable priv_split_table(const ZonoPropagation &out, const ZonoNet &net) 
     return t;
 }
 
+
 // The bound of the nodes of one depth -------------------------------------------------------------
 
 // node n: s_j G_j beta <= -s_j c_j + dr_j, so lambda C is (lambda * s) R (nn_verification.md)
@@ -304,6 +306,7 @@ Tensor priv_dual_lower_signs(const Tensor &w, const Tensor &R_, const Tensor &c_
         Tensor::concat({lam.multiply(pos.expand_dims(1)), lam.multiply(neg.expand_dims(1))}, 2);
     return priv_dual_certificate(w, C, d_, l);
 }
+
 
 // The bound of the nodes with the phases of their splits ------------------------------------------
 
@@ -440,6 +443,7 @@ Tensor priv_dual_lower_phases(const Tensor &w, const PrivSplitTable &t, const Te
     return at_best;
 }
 
+
 // The bound ---------------------------------------------------------------------------------------
 
 Tensor priv_dual_lower(const Tensor &w, const Tensor &C_, const Tensor &d_, int64_t iterations,
@@ -465,6 +469,7 @@ Tensor priv_dual_lower(const Tensor &w, const Tensor &C_, const Tensor &d_, int6
     // the certificate on the unscaled rows (the scaled ones are rounded): lambda / scale
     return priv_dual_certificate(w, C_, d_, best.to(w.dtype()).divide(scale.expand_dims(1)));
 }
+
 
 // The certificate ---------------------------------------------------------------------------------
 

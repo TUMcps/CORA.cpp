@@ -20,7 +20,7 @@
 //
 // See also: empty, origin, Zonotope::Zonotope
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
@@ -127,6 +127,7 @@ Capsule::Capsule(const Tensor &c, const Tensor &g, double r)
 Capsule::Capsule(const Tensor &c, const Tensor &g) : Capsule(c, g, 0.0) {}
 
 Capsule::Capsule(const Tensor &c) : Capsule(c, c.defined() ? c.zeros_like() : Tensor(), 0.0) {}
+
 
 // From the other sets -----------------------------------------------------------------------------
 

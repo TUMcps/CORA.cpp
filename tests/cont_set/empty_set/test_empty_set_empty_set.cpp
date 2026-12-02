@@ -1,6 +1,6 @@
 // test_empty_set_empty_set - the EmptySet constructor: the dimension, and what it refuses
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

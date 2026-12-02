@@ -40,7 +40,7 @@ bool has(const std::string &text, const std::string &what) {
 // The initial set, made on the backend that is current.
 Zonotope initial_set() { return Zonotope(test::vec({1, 0}), Tensor({{0.1, 0}, {0, 0.1}})); }
 
-ReachSet oscillator() {
+ReachSet<> oscillator() {
     return LinearSys(Tensor({{-0.1, 1}, {-1, -0.1}}))
         .reach({.initial_set = initial_set(), .t_final = 2.0},
                alg::Standard{.time_step = 0.1, .taylor_terms = 6});
@@ -116,7 +116,7 @@ void the_dynamics_scheme_draws_initial_sets_and_blue_reach_sets(const std::strin
 void a_reach_set_is_drawn_as_one_union(const std::string &b) {
     use_cora_colors("CORA:default");
     figure().clear();
-    const ReachSet R = oscillator();
+    const ReachSet<> R = oscillator();
     // one region for all intervals
     plot(R, {0, 1}, {.label = "reachable set"});
     // The core has united the sets: one loop and one path, however many intervals there are.
@@ -133,7 +133,7 @@ void a_reach_set_is_drawn_as_one_union(const std::string &b) {
 
 void reach_options_choose_what_is_drawn(const std::string &b) {
     use_cora_colors("CORA:default");
-    const ReachSet R = oscillator();
+    const ReachSet<> R = oscillator();
     figure().clear();
     plot(R, {0, 1}, {.time_points = true});
     check(figure().layers().size() == 2 && figure().layers()[1].dashed,

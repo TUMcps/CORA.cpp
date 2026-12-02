@@ -5,7 +5,8 @@
 // -dir for dir < 0, as CORALean evaluates it.
 //
 // Syntax:
-//           Tensor x = I.boundary_point(dir);   Tensor x = I.boundary_point(dir, start);
+//           Tensor x = I.boundary_point(dir);
+//           Tensor x = I.boundary_point(dir, start);
 //
 // Inputs:
 //           dir - direction (..., n), not zero
@@ -16,7 +17,7 @@
 //
 // See also: contains, center
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

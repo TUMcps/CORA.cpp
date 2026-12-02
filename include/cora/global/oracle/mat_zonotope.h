@@ -18,7 +18,7 @@
 //
 // See also: lean/zonotope.h, lean/interval_matrix.h, lean/request.h, zonotope/zonotope.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   20-November-2026
 // Reviewed:      ---

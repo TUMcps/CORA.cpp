@@ -7,10 +7,12 @@
 //
 // Syntax:
 //           auto R = mat_exp::expm_independent_mixed(A, intermediate_order, max_order);
+//           auto R = mat_exp::expm_independent_mixed(A_zonotope, intermediate_order, max_order);
 //
 // Inputs:
 //           intermediate_order - where the first part ends, at least 1
 //           max_order - the order of the series, nonnegative;  A is square
+//           A_zonotope - a zonotope
 //
 // Outputs:
 //           R - enclosure: the first part; enclosure_rest: the rest to max_order; powers and

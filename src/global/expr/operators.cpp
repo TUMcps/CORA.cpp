@@ -24,7 +24,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 // ========================================  operator+  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
@@ -33,7 +33,7 @@ Range operator+(const Range &a, const Range &b) { return {a.lo + b.lo, a.hi + b.
 
 
 // ========================================  operator-  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
@@ -42,7 +42,7 @@ Range operator-(const Range &a, const Range &b) { return {a.lo - b.hi, a.hi - b.
 
 
 // ========================================  operator*  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
@@ -56,7 +56,7 @@ Range operator*(const Range &a, const Range &b) {
 
 
 // ========================================  operator*  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
@@ -67,7 +67,7 @@ Range operator*(const Range &a, double s) {
 
 
 // ========================================  operator+  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
@@ -78,7 +78,7 @@ Expr operator+(const Expr &a, const Expr &b) { return plus(a, b); }
 
 
 // ========================================  operator-  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
@@ -92,7 +92,7 @@ Expr operator-(const Expr &a, const Expr &b) {
 
 
 // ========================================  operator*  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
@@ -102,7 +102,7 @@ Expr operator*(const Expr &a, const Expr &b) { return times(a, b); }
 
 
 // ========================================  operator/  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   24-November-2026
 // Reviewed:      ---
@@ -113,7 +113,7 @@ Expr operator/(const Expr &a, const Expr &b) { return rdivide(a, b); }
 
 
 // ========================================  operator-  ======================================= //
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
 // Last update:   24-November-2026
 // Reviewed:      ---

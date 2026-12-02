@@ -4,7 +4,10 @@
 // zonotope frees to [-1, 1]; (N+1)(N+2)(N+3)/6 - 1 of them for N generators.
 //
 // Syntax:
-//           Zres = Z.cubic_map(T);   Zres = Z.cubic_map(T, ind);   Zres = Z.cubic_map(Z2, Z3, T);
+//           Zres = Z.cubic_map(T);
+//           Zres = Z.cubic_map(T, ind);
+//           Zres = Z.cubic_map(Z2, Z3, T);
+//           Zres = Z.cubic_map(Z2, Z3, T, ind);
 //
 // Inputs:
 //           T - cubic map: T[i][k] is an (n, n) matrix, output i is z_i = sum_k x_k (x' T[i][k] x)
@@ -16,7 +19,7 @@
 //
 // See also: linear_map, plus
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
@@ -38,7 +41,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Shapes and indices ------------------------------------------------------------------------------
 
 /// The shape of the batch of `like` followed by `tail`.
@@ -89,6 +91,7 @@ std::vector<int> aux_axes(int64_t batch, std::array<int, 3> order) {
     for (int k = 0; k < 3; ++k) axes[batch + k] = int(batch) + order[k];
     return axes;
 }
+
 
 // The Two Maps -----------------------------------------------------------------------------------
 

@@ -1,7 +1,8 @@
 // to_string - the text of a time interval, as CORA's display
 //
 // Syntax:
-//           text = I.to_string();   std::cout << I;
+//           text = I.to_string();
+//           std::cout << I;
 //
 // Inputs:
 //           (none)

@@ -6,7 +6,7 @@
 //
 // See also: cora/global/plot/figure.h, cora/global/plot/plot.h
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   03-November-2026
 // Reviewed:      ---

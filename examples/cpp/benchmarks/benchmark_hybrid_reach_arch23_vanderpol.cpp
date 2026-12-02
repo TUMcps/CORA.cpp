@@ -114,7 +114,7 @@ bool aux_reach_box(const HybridAutomaton &HA, const alg::HybridStandard &a,
     problem.t_final = 7;
     const HybridReachSet R = HA.reach(problem, a, specs);
     if (cora::bench::env_flag("CORACPP_BENCHMARK_VERBOSE"))
-        for (const LocationReachSet &b : R.branches)
+        for (const ReachSet<Set> &b : R.branches)
             std::cerr << "    location " << b.location << ": " << b.time_interval.size()
                       << " sets from " << b.time_point_times.front()[0] << " to "
                       << b.time_point_times.back()[1] << '\n';

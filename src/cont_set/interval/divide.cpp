@@ -3,7 +3,8 @@
 // Error::out_of_domain if a quotient is NaN (0/0 or Inf/Inf).
 //
 // Syntax:
-//           Interval R = I.divide(d);   Interval R = I / d;
+//           Interval R = I.divide(d);
+//           Interval R = I / d;
 //
 // Inputs:
 //           d - the denominator, a number
@@ -13,7 +14,7 @@
 //
 // See also: times, Tensor::divide
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

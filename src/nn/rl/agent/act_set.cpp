@@ -1,0 +1,51 @@
+// act_set - the action sets of a set-based actor
+//
+// The output set of the actor over the noise ball of the observations, propagated as a batch
+// of zonotopes: what a set-based critic stores and is trained on.
+//
+// Syntax:
+//           SetValue A = agent.act_set(observation);
+//
+// Inputs:
+//           observation - the observations (N, n)
+//
+// Outputs:
+//           A - the centers (N, m) and generators (N, q, m)
+//
+// See also: observe, cora/nn/rl/agent.h
+//
+// References: none (the plumbing of reinforcement learning, see cora/nn/rl/options.h)
+
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
+// Written:       30-November-2026
+// Last update:   01-December-2026
+// Reviewed:      ---
+
+// CORA.cpp only: CORA propagates the action set in place where it stores a transition
+
+// ----------------------------------------  BEGIN CODE  ---------------------------------------- //
+
+#include "cora/nn/rl/agent.h"
+
+#include "cora/global/error.h"
+
+namespace cora {
+
+
+// ===========================================  MAIN  =========================================== //
+
+SetValue Agent::act_set(const torch::Tensor &observation) const {
+    const auto *set = std::get_if<SetActor>(&options_.actor.method);
+    if (!(set))
+        CORA_FAIL(Error::wrong_field_value,
+                  std::string("Agent::act_set: the actor is not set-based"));
+    torch::NoGradGuard no_grad;
+    const torch::Tensor x = observation.to(tensor_options_);
+    return evaluate_set(actor_->network(), x,
+                        noise_generators(options_.noise, x.size(1), x.size(0), tensor_options_),
+                        set->propagation);
+}
+
+} // namespace cora
+
+// ---------------------------------------  END OF CODE  ---------------------------------------- //

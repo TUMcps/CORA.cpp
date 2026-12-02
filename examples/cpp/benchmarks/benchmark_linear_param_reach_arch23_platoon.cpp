@@ -40,6 +40,7 @@ using cora::bench::column;
 using cora::bench::matrix;
 using cora::bench::vec;
 
+
 // The model ---------------------------------------------------------------------------------------
 
 /// The controlled system A_c of the scripts.
@@ -81,6 +82,7 @@ LinParamSys aux_switching(ParamType type) {
     return LinParamSys(Zonotope::matrix(A_mid, A_gen.expand_dims(0)), aux_B(), std::nullopt, type);
 }
 
+
 // The checks --------------------------------------------------------------------------------------
 
 /// The lowest bound of x1, x4 and x7 over the sets.
@@ -96,6 +98,7 @@ bool aux_above(const std::vector<Zonotope> &sets, double bound) {
     return aux_lowest(sets) >= -bound;
 }
 
+
 // The instances -----------------------------------------------------------------------------------
 
 /// PLAA01: the switching system with constant parameters over 20 s.
@@ -106,7 +109,7 @@ bool aux_plaa(bool bnd42) {
     a.zonotope_order = bnd42 ? 800 : 400;
     a.taylor_terms = bnd42 ? 3 : 4;
     a.comp_time_point = false;
-    const ReachSet R = aux_switching(ParamType::constant).reach({aux_R0(), aux_U(), 20}, a);
+    const ReachSet<> R = aux_switching(ParamType::constant).reach({aux_R0(), aux_U(), 20}, a);
     return aux_above(R.time_interval, bnd42 ? 42 : 50);
 }
 
@@ -114,10 +117,10 @@ bool aux_plaa(bool bnd42) {
 bool aux_plad(bool bnd42) {
     const LinearSys sys_c(aux_controlled(), aux_B()), sys_n(aux_uncontrolled(), aux_B());
     const alg::Standard a{0.02, 4, bnd42 ? 20 : 200};
-    ReachProblem problem{aux_R0(), aux_U(), 5};
+    ReachProblem<> problem{aux_R0(), aux_U(), 5};
     std::vector<Zonotope> checked;
     for (int i = 0; i < 4; ++i) {
-        const ReachSet R = (i % 2 == 0 ? sys_c : sys_n).reach(problem, a);
+        const ReachSet<> R = (i % 2 == 0 ? sys_c : sys_n).reach(problem, a);
         // BND42 checks every set, BND30 the first of each call (the script's length(R(i)))
         if (bnd42)
             checked.insert(checked.end(), R.time_interval.begin(), R.time_interval.end());
@@ -149,7 +152,7 @@ bool aux_plan() {
     a.zonotope_order = 400;
     a.taylor_terms = 3;
     a.comp_time_point = false;
-    const ReachSet R = sys.reach({aux_R0(), aux_U(), 50}, a);
+    const ReachSet<> R = sys.reach({aux_R0(), aux_U(), 50}, a);
     double low = aux_lowest(R.time_interval);
     std::cerr << "  reach: lowest x1, x4, x7 " << low << '\n';
     // the invariant: the steps from the enlarged last set, the input without its center

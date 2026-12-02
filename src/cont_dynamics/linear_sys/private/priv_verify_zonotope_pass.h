@@ -88,6 +88,7 @@ struct VerifyZonoStep {
     std::vector<char> flags;
 };
 
+
 // The pass ----------------------------------------------------------------------------------------
 
 /// CORALean's LinearSys.verifySpecHoldsFloat: whether S is shown to hold on Z.
@@ -143,6 +144,7 @@ class VerifyZonotopePass {
     LyapunovWeight weight_;
     std::optional<LyapunovCertificate> cert_;
 };
+
 
 // The trace ---------------------------------------------------------------------------------------
 

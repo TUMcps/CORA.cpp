@@ -2,7 +2,7 @@
 //
 // See also: lean/zonotope.h, lean/request.h
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
@@ -122,6 +122,7 @@ Json ConZonotope::to_json() const { return json_; }
 
 ConZonotope ConZonotope::from_json(const std::string &dtype, const Json &j) { return {dtype, j}; }
 
+
 // Operations ---------------------------------------------------------------------------------
 
 Interval ConZonotope::interval() const {
@@ -147,6 +148,7 @@ ConZonotope::Cert ConZonotope::interval_cert(const cora::ConZonotope::Certificat
 ConZonotope::Cert ConZonotope::interval_cert() const {
     return aux_cert(ask("conZonotope.intervalCert", {{"cZ", *this}}));
 }
+
 
 // The bounds and predicates --------------------------------------------------------------------
 
@@ -213,6 +215,7 @@ ConZonotope ConZonotope::empty(int64_t n) { return aux_set(ask("conZonotope.empt
 ConZonotope ConZonotope::origin(int64_t n) {
     return aux_set(ask("conZonotope.origin", {{"n", n}}));
 }
+
 
 // Maps and predicates ------------------------------------------------------------------------
 

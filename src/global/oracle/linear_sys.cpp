@@ -2,7 +2,7 @@
 //
 // See also: lean/zonotope.h
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -175,6 +175,7 @@ ReachSet LinearSys::reach(const Zonotope &X0, const Zonotope &U, double t_final,
             r.get<std::vector<Zonotope>>("timeInterval")};
 }
 
+
 // Operations --------------------------------------------------------------------------------------
 
 CanonicalForm LinearSys::canonical_form(const Zonotope &U, const cora::Tensor &u_vec) const {
@@ -229,6 +230,7 @@ Zonotope LinearSys::affine_solution(const Zonotope &V, double time_step, int tay
                       {{"V", V}, {"r", time_step}, {"taylorTerms", taylor_terms}})
         .get<Zonotope>("Z");
 }
+
 
 // The steps ---------------------------------------------------------------------------------------
 
@@ -366,6 +368,7 @@ Zonotope LinearSys::error_solution_adaptive(const Zonotope &Vdyn,
         .get<Zonotope>("Z");
 }
 
+
 // The zonotope verification ----------------------------------------------------------------------
 
 std::optional<std::vector<std::optional<VerifyZonotopeStep>>> LinearSys::verify_zonotope_pass(
@@ -393,6 +396,7 @@ std::optional<std::vector<std::optional<VerifyZonotopeStep>>> LinearSys::verify_
     }
     return out;
 }
+
 
 // The zonotope verification run -------------------------------------------------------------------
 
@@ -424,6 +428,7 @@ LinearSys::verify_zonotope_run(const cora::Tensor &x0, const cora::Tensor &G0,
     if (v.is_null()) return std::nullopt;
     return r.get<bool>("verdict");
 }
+
 
 // The Krylov verification ------------------------------------------------------------------------
 

@@ -2,7 +2,7 @@
 //
 // and a system that does not move
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -33,9 +33,9 @@ void time_points_are_exact(const std::string &b) {
     const Eigen::MatrixXd A = host_matrix(s.A, 3, 3), G = host_matrix(s.G, 3, 3);
     const Eigen::VectorXd c = Eigen::Map<const Eigen::VectorXd>(s.c.data(), 3);
     const Eigen::VectorXd d = (Eigen::VectorXd(3) << 0.3, -1.0, 0.7).finished();
-    const ReachSet r = LinearSys(system_matrix(s))
-                           .reach({.initial_set = set_of(s), .t_final = 1.0},
-                                  alg::Standard{.time_step = 0.2, .taylor_terms = 6});
+    const ReachSet<> r = LinearSys(system_matrix(s))
+                             .reach({.initial_set = set_of(s), .t_final = 1.0},
+                                    alg::Standard{.time_step = 0.2, .taylor_terms = 6});
     for (std::size_t k = 0; k < r.time_point.size(); ++k) {
         const Eigen::MatrixXd flow = (A * 0.2 * double(k)).exp();
         const Eigen::VectorXd back = flow.transpose() * d;
@@ -51,9 +51,9 @@ void a_zero_system_stays_put(const std::string &b) {
     const Zonotope X0 = Zonotope::generate_random(rng, 2, std::nullopt, 3);
     const Eigen::VectorXd d = Eigen::VectorXd::Ones(2);
     for (const std::string &algorithm : kAlgorithms) {
-        const ReachSet r = LinearSys(Tensor::zeros({2, 2}))
-                               .reach({.initial_set = X0, .t_final = 2.0},
-                                      test::lin::algorithm(algorithm, 0.5, 5));
+        const ReachSet<> r = LinearSys(Tensor::zeros({2, 2}))
+                                 .reach({.initial_set = X0, .t_final = 2.0},
+                                        test::lin::algorithm(algorithm, 0.5, 5));
         for (const Zonotope &Z : r.time_interval)
             check(close(support(Z, d), support(X0, d), 1e-12),
                   b + ": a zero system's enclosure grew");
@@ -91,7 +91,7 @@ void checks_and_their_switch() {
               [&] { sys.reach({.initial_set = X0, .t_final = 1}, alg::Standard{.time_step = 0}); },
               Error::wrong_value),
           "reach: time_step 0");
-    const ReachProblem problem{.initial_set = X0, .t_final = 1};
+    const ReachProblem<> problem{.initial_set = X0, .t_final = 1};
     const Tensor on =
         (sys.reach(problem, alg::Standard{.time_step = 0.1}).time_point.back()).center();
     ChecksScope off(false);

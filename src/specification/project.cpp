@@ -1,7 +1,8 @@
 // project - the specification on some dimensions, as CORA's project
 //
 // Syntax:
-//           spec2 = spec.project(dims);   specs2 = project(specs, dims);
+//           spec2 = spec.project(dims);
+//           specs2 = project(specs, dims);
 //
 // Inputs:
 //           dims - the dimensions to keep, 0-based

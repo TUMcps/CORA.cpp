@@ -47,7 +47,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The regions of a predicate ----------------------------------------------------------------------
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
@@ -194,6 +193,7 @@ std::vector<Region> aux_unsafe(const Stl &pred, const std::vector<std::string> &
     return list;
 }
 
+
 // The robustness of a point -----------------------------------------------------------------------
 
 /// The robustness of a point for one unsafe region (CORA's aux_robustnessPoint).
@@ -251,6 +251,7 @@ double aux_point(const Region &R, const std::vector<std::string> &names, const d
     return std::sqrt(sum);
 }
 
+
 // The trace on a grid -----------------------------------------------------------------------------
 
 /// The trace on a uniform grid of the mean step (CORA's aux_robustnessTrace interpolation).
@@ -295,6 +296,7 @@ StlTrace aux_resample(const StlTrace &tr) {
     }
     return out;
 }
+
 
 // The temporal operators --------------------------------------------------------------------------
 

@@ -11,7 +11,8 @@
 // exact for a last layer with an activation (CORA appends an identity).
 //
 // Syntax:
-//           NetworkSystemDT sys = nn.nonlinear_sys_dt();   Tensor y = sys.output(x, u);
+//           NetworkSystemDT sys = nn.nonlinear_sys_dt();
+//           Tensor y = sys.output(x, u);
 //
 // Inputs:
 //           the network; x (in) and u (inputs) for the output
@@ -128,6 +129,7 @@ Tensor NetworkSystemDT::next_state(const Tensor &x, const Tensor &u) const {
 
     return x;
 }
+
 
 // The output and its Jacobians --------------------------------------------------------------------
 

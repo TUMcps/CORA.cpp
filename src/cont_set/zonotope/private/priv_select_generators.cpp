@@ -2,17 +2,19 @@
 //
 // Syntax:
 //           Tensor Gs = priv_select_generators(G, columns);
+//           Tensor Gs = priv_select_generators(G, columns, axis);
 //
 // Inputs:
 //           G - generators (..., n, m)
 //           columns - indices in [0, m), a host list
+//           axis - an integer
 //
 // Outputs:
 //           Gs - (..., n, k): those columns, also none (k = 0)
 //
 // See also: Zonotope::compact
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

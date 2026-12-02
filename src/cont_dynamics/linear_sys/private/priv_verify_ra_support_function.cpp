@@ -30,7 +30,7 @@
 //    [1] M. Wetzlinger et al. "Fully automated verification of linear systems using reachability
 //        analysis with support functions", HSCC 2023.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---
@@ -72,6 +72,7 @@ namespace {
 /// bounds of the initial set are written; each is taken once per verification.
 Tensor aux_center_column(const Zonotope &Z) { return Z.center().expand_dims(-1); }
 Tensor aux_generator_columns(const Zonotope &Z) { return Z.generators().matrix_transpose(); }
+
 
 // Constants and types -----------------------------------------------------------------------------
 
@@ -123,6 +124,7 @@ struct Pass {
     std::vector<double> ltg, affine_tp, Cbloat;
 };
 
+
 // Linear algebra ----------------------------------------------------------------------------------
 
 /// The largest entry of t.
@@ -134,6 +136,7 @@ double aux_max_all(const Tensor &t) {
 
 /// Whether a <= b holds for every entry.
 bool aux_all_le(const Tensor &a, const Tensor &b) { return aux_max_all(a - b) <= 0; }
+
 
 // Sparse products ---------------------------------------------------------------------------------
 
@@ -244,6 +247,7 @@ bool aux_sparse_square_wins(const std::vector<double> &m, int64_t n) {
     for (int64_t k = 0; k < n; ++k) flops += col_count[k] * row_count[k];
     return flops < 0.1 * double(n) * double(n) * double(n);
 }
+
 
 // The exponential and the Taylor sums -------------------------------------------------------------
 
@@ -362,6 +366,7 @@ std::optional<Tensor> aux_over_pu(const Tensor &A, const Tensor &GU, Expmat &E, 
     return Tensor::concat(parts, -1);
 }
 
+
 // Specifications ----------------------------------------------------------------------------------
 
 /// The halfspaces of the specifications as safe sets C y <= d, with unit normals if normalize (the
@@ -420,6 +425,7 @@ Tensor aux_extreme_x0(const Zonotope &R0, const std::vector<double> &ltg, std::s
            aux_generator_columns(R0).matmul(Tensor::like(aux_center_column(R0), sgn, {m0, 1}));
 }
 
+
 // Propagation of the directions -------------------------------------------------------------------
 
 /// The rows l_0 = l0, l_{k+1} = l_k D for k < N of one direction, row-major (N + 1, n), each
@@ -465,6 +471,7 @@ std::vector<double> aux_propagate(const std::vector<double> &l0, const Banded &D
     }
     return lt;
 }
+
 
 // Propagation -------------------------------------------------------------------------------------
 
@@ -542,7 +549,9 @@ Pass aux_pass(const Zonotope &R0, const Tensor &l_t, const std::vector<double> &
     return pass;
 }
 
+
 // The sound pass ----------------------------------------------------------------------------------
+
 // Sound in the nearest model, as the oracle's `nearest`: no rounding terms, so FTZ is no loss.
 
 constexpr int kStepsDiv = 100; // the first step size is t_final / ceil(t_final / (t_final/100))
@@ -585,6 +594,7 @@ struct SoundInputBoxes {
     std::vector<std::vector<double>> V;
     double beta_w = 0, beta_g = 0, beta_u = 0;
 };
+
 
 // The support bounds ------------------------------------------------------------------------------
 
@@ -708,6 +718,7 @@ std::array<double, 2> aux_box_dot(const double *x, const std::vector<double> &lo
     }
     return {up, dn};
 }
+
 
 // One sound pass ----------------------------------------------------------------------------------
 
@@ -910,6 +921,7 @@ SoundPass aux_sound_pass(const Tensor &A, Expmat &E, const SoundRun &run, const 
     return out;
 }
 
+
 // The passes --------------------------------------------------------------------------------------
 
 /// B u_c and B G_U, each entry summed from the last index down (CORALean's brackets at nearest),
@@ -934,6 +946,7 @@ SoundInput aux_sound_input(const LinearSys &sys, const Zonotope &U, int64_t n) {
     for (double v : in.M) in.has_m = in.has_m || v != 0;
     return in;
 }
+
 
 // The sound run -----------------------------------------------------------------------------------
 
@@ -1075,7 +1088,9 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotop
     [[maybe_unused]] const VerifyFlushDenormals flush; // a no-op off x86
     if (isu || is_u) E.Ainv = priv_inverse(A);
 
+
     // Initial set ---------------------------------------------------------------------------------
+
     // Distance of the initial output set to each halfspace; > 0 means it is already violated.
     {
         const std::vector<double> lc = l_t.matmul(aux_center_column(R0)).data();
@@ -1091,7 +1106,9 @@ VerifyResult priv_verify_ra_support_function(const LinearSys &sys, const Zonotop
         }
     }
 
+
     // Adaptive loop -------------------------------------------------------------------------------
+
     double time_step = aux_time_step(t_final / kStepsStart, t_final);
     std::vector<Intervals> unsat(S, Intervals{{0.0, t_final}});
     while (true) {

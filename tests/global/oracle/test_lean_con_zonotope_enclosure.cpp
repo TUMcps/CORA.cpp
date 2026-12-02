@@ -10,7 +10,7 @@
 // relative 1e-10. None of these is bit-exact, so there is no ORACLE tag; intersectStrip at a given
 // gain, reduce and split at CORA.cpp's box are, in test_lean_con_zonotope_rescale_split.
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---

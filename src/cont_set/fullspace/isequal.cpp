@@ -4,7 +4,8 @@
 // (CORA says it is).
 //
 // Syntax:
-//           bool b = F.isequal(S);   bool b = F.isequal(S, tol);
+//           bool b = F.isequal(S);
+//           bool b = F.isequal(S, tol);
 //
 // Inputs:
 //           S - a set (a point p: the interval [p, p])
@@ -15,7 +16,7 @@
 //
 // See also: Interval::isequal
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   ---
 // Reviewed:      ---

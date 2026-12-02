@@ -1,6 +1,6 @@
 // test_nonlinear_sys_simulate - nonlinearSys simulate: exact on a linear system, and its limits
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   ---
 // Reviewed:      ---
@@ -28,7 +28,8 @@ void follows_the_harmonic_oscillator(const std::string &b) {
         [](const std::vector<Expr> &x) { return std::vector<Expr>{x[1], -x[0]}; }, 2);
     const std::vector<Tensor> x =
         sys.simulate({.initial_state = Tensor({{1.0, 0.0}, {0.0, 1.0}}), .t_final = 2.0},
-                     alg::RungeKutta4{.time_step = 0.1});
+                     alg::RungeKutta4{.time_step = 0.1})
+            .points();
     check(x.size() == 21, b + ": ceil(2.0 / 0.1) + 1 time points");
     double worst = 0;
     for (std::size_t k = 0; k < x.size(); ++k) {
@@ -49,7 +50,8 @@ void van_der_pol_stays_on_its_limit_cycle(const std::string &b) {
         2);
     const std::vector<Tensor> x =
         sys.simulate({.initial_state = Tensor({{1.4, 2.3}}), .t_final = 20.0},
-                     alg::RungeKutta4{.time_step = 0.05});
+                     alg::RungeKutta4{.time_step = 0.05})
+            .points();
     double amplitude = 0;
     for (std::size_t k = x.size() / 2; k < x.size(); ++k)
         amplitude = std::max(amplitude, std::abs(x[k].data()[0]));
@@ -98,10 +100,11 @@ void checks_and_their_switch() {
               Error::not_supported),
           "simulate: an input");
     const SimulationProblem problem{.initial_state = x0, .t_final = 1};
-    const Tensor on = sys.simulate(problem, alg::RungeKutta4{.time_step = 0.1}).back();
+    const Tensor on = sys.simulate(problem, alg::RungeKutta4{.time_step = 0.1}).points().back();
     ChecksScope off(false);
     // the same with the checks off
-    check(test::close(sys.simulate(problem, alg::RungeKutta4{.time_step = 0.1}).back(), on, 0),
+    check(test::close(sys.simulate(problem, alg::RungeKutta4{.time_step = 0.1}).points().back(), on,
+                      0),
           "simulate: the same with the checks off");
 }
 

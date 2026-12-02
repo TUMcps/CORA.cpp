@@ -45,6 +45,7 @@ with backend("torch"):
     B = torch.tensor([[[0.0], [0.0]], [[0.3], [-0.7]], [[0.1], [0.0]]], **gpu)
     truth = LinearARX(A, B, 0.1)
 
+
     # Data -----------------------------------------------------------------------------------
 
     torch.manual_seed(0)
@@ -53,12 +54,14 @@ with backend("torch"):
     data = Trajectory(u=u, y=y + 1e-3 * torch.randn(M, 1, K, 2, **gpu), time_step=0.1)
     print("the runs live on", torch.as_tensor(data.y).device)
 
+
     # Identification -------------------------------------------------------------------------
 
     start = time.perf_counter()
     fit = LinearARX.identify(data, "opt", order=2)
     error = (torch.as_tensor(fit.A_bar) - A).abs().max().item()
     print(f"opt: largest error of A_bar {error:.3g} ({time.perf_counter() - start:.2f} s)")
+
 
     # Reachability and its gradient ----------------------------------------------------------
 
@@ -68,7 +71,7 @@ with backend("torch"):
     Y0 = Zonotope(torch.tensor([1.0, 2.0, -1.0, 0.5], **gpu), 0.1 * torch.eye(4, **gpu))
     U = Zonotope(torch.zeros(1, **gpu), torch.ones(1, 1, **gpu))
     R = model.reach(Y0, (K - 1) * 0.1, input_set=U)
-    size = sum(torch.as_tensor(Y.generators).abs().sum() for Y in R.outputs)
+    size = sum(torch.as_tensor(Y.generators).abs().sum() for Y in R.time_point)
     size.backward()
     print(f"size of the sets {size.item():.4g}, its gradient by A_1 {Ag.grad[0].cpu().numpy()} "
           f"({time.perf_counter() - start:.2f} s)")

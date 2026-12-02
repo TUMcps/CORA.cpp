@@ -11,7 +11,7 @@
 //
 // See also: cora/global/plot/geometry.h, cora/global/plot/figure.h
 
-// Authors:       Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   03-November-2026
 // Reviewed:      ---
@@ -61,6 +61,7 @@ void aux_simplify(const std::vector<Point> &pts, const std::vector<std::size_t> 
         stack.emplace_back(at, hi);
     }
 }
+
 
 // The faces of a convex hull ---------------------------------------------------------------------
 
@@ -268,6 +269,7 @@ Outline thin_polygon(const Outline &polygon, Point resolution, bool closed) {
     return closed && out.size() < 3 ? polygon : out;
 }
 
+
 // Hull --------------------------------------------------------------------------------------------
 
 std::vector<std::vector<Point3>> hull_faces(const std::vector<Point3> &p) {
@@ -282,6 +284,7 @@ std::vector<std::vector<Point3>> hull_faces(const std::vector<Point3> &p) {
     // 3. the triangles of the hull, merged into one face per plane
     return aux_faces(p, aux_grow(p, simplex, eps), eps);
 }
+
 
 // Legend ------------------------------------------------------------------------------------------
 

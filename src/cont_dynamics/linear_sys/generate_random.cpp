@@ -6,7 +6,12 @@
 //
 // Syntax:
 //           LinearSys sys = LinearSys::generate_random(rng);
+//           LinearSys sys = LinearSys::generate_random(rng, 5);
+//           LinearSys sys = LinearSys::generate_random(rng, 5, 2);
 //           LinearSys::generate_random(rng, 5, 2, 1);
+//           LinearSys sys = LinearSys::generate_random(rng, 5, 2, 1, real_interval);
+//           LinearSys sys = LinearSys::generate_random(rng, 5, 2, 1, real_interval,
+//             imaginary_interval);
 //
 // Inputs:
 //           rng - random generator
@@ -40,7 +45,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Draws -------------------------------------------------------------------------------------------
 
 /// A uniform number in [low, high].

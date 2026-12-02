@@ -6,7 +6,8 @@
 // the radius (the sign of W), or CORA's backpropIntervalBatch (custom_backward).
 //
 // Syntax:
-//           auto loss = priv_gowal_loss(GowalOptions{});   LossValue v = (*loss)(net, x, t);
+//           auto loss = priv_gowal_loss(GowalOptions{});
+//           LossValue v = (*loss)(net, x, t);
 //
 // See also: cora/nn/train/loss.h, priv_loss_common.h
 //

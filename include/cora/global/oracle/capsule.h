@@ -17,7 +17,7 @@
 //
 // See also: lean/request.h, lean/interval.h, cora/cont_set/capsule/capsule.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
 // Last update:   ---
 // Reviewed:      ---
@@ -54,6 +54,7 @@ class Capsule {
 
     /// nominal() when the error box is empty, else it throws.
     cora::Capsule gather() const;
+
 
     // Operations -------------------------------------------------------------------------------
 

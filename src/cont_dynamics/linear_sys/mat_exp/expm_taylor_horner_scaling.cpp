@@ -20,7 +20,7 @@
 //
 // See also: expm_different_algorithms, expm, expm_independent
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
@@ -45,7 +45,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Helpers -----------------------------------------------------------------------------------------
 
 /// Whether the series of order N converges for the norm bound a (CORA: a < N + 2) in every member.

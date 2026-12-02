@@ -12,7 +12,7 @@
 //
 // See also: tests/global/tensor/test_tensor_gradcheck_torch.cpp
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
@@ -100,7 +100,6 @@ inline std::vector<torch::Tensor> random_zonotope_rows(int64_t n, int64_t m) {
 }
 
 /// The center and generators of a zonotope, as the outputs of a function.
-
 inline Inputs parts(const cora::Zonotope &Z) { return {Z.center(), Z.generators()}; }
 
 } // namespace test

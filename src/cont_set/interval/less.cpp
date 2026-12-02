@@ -3,7 +3,8 @@
 // For a batch, true if all members do.
 //
 // Syntax:
-//           bool b = I.less(I2);   bool b = I < I2;
+//           bool b = I.less(I2);
+//           bool b = I < I2;
 //
 // Inputs:
 //           I2 - interval of the dimension of I
@@ -13,7 +14,7 @@
 //
 // See also: less_equal, isequal, contains
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

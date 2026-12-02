@@ -7,7 +7,9 @@
 // Error::no_exact_alg for method "exact" and another set.
 //
 // Syntax:
-//           Interval R = I.mink_diff(S);   Interval R = I.mink_diff(p);
+//           Interval R = I.mink_diff(S);
+//           Interval R = I.mink_diff(p);
+//           Interval R = I.mink_diff(S);
 //           Interval R = I.mink_diff(S, "inner");
 //
 // Inputs:
@@ -19,7 +21,7 @@
 //
 // See also: minus, plus
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

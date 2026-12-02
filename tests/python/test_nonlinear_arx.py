@@ -42,7 +42,7 @@ class NonlinearArx(unittest.TestCase):
         Y0 = cora.Zonotope(cora.Tensor(y0.ravel()), 0.05 * cora.eye(6))
         U = cora.Zonotope(cora.Tensor([0.0, 0.05]), 0.02 * cora.eye(2))
         R = sys.reach(Y0, 1.25, input_set=U, input=u, zonotope_order=50)
-        self.assertTrue(np.all(R.outputs[5].contains(y[5][None], tol=1e-9)))
+        self.assertTrue(np.all(R.time_point[5].contains(y[5][None], tol=1e-9)))
         S = sys.nonlinear_sys_dt()
         self.assertEqual((S.dim, S.input_dim), (6, 6))
 

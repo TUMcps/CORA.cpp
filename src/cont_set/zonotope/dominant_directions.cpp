@@ -5,7 +5,9 @@
 // batch; fewer than n nonzero generators raise degenerate_set.
 //
 // Syntax:
-//           S = Z.dominant_directions();   S = Z.dominant_directions(length1, length2);
+//           S = Z.dominant_directions();
+//           S = Z.dominant_directions(filter_length1);
+//           S = Z.dominant_directions(filter_length1, filter_length2);
 //
 // Inputs:
 //           filter_length1 - how many of the longest generators are considered (CORA: n + 5)
@@ -16,7 +18,7 @@
 //
 // See also: reduce, box
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   02-December-2026
 // Reviewed:      ---
@@ -64,6 +66,7 @@ Tensor aux_spanning_generators(const Tensor &G_rows, int64_t n) {
     return G;
 }
 
+
 // Volumes -----------------------------------------------------------------------------------------
 
 /// The volume of P box(P^-1 Z) up to the factor 2^n, for the matrices P (B, n, n): infinity if P is
@@ -79,6 +82,7 @@ Tensor aux_volumes(const Tensor &P, const Tensor &G) {
                          volume.full_like(volume.shape(), std::numeric_limits<double>::infinity()),
                          volume);
 }
+
 
 // Steps -------------------------------------------------------------------------------------------
 
@@ -116,6 +120,7 @@ Tensor aux_least_volume(const Tensor &members, const Tensor &candidates, const T
     const Tensor scores = aux_volumes(candidates.take(best, 0), G).reshape({best.size(0)});
     return members.take(best, 0).take(scores.argmin(0, true), 0).reshape({members.shape()[1]});
 }
+
 
 // Checks ------------------------------------------------------------------------------------------
 

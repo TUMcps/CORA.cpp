@@ -14,6 +14,7 @@
 //
 // Syntax:
 //           res = priv_verify_ra_krylov(sys, R0, U, t_final, specs, alg);
+//           res = priv_verify_ra_krylov(sys, R0, U, t_final, specs, alg, trace);
 //
 // Inputs:
 //           sys - the system, A dense or sparse
@@ -22,6 +23,7 @@
 //           t_final - the final time
 //           specs - safe sets and unsafe sets
 //           alg - the options
+//           trace - a VerifyKrylovTrace
 //
 // Outputs:
 //           res - verified (false if undecided at min_time_step), the passes, last step size, steps
@@ -60,7 +62,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Directions --------------------------------------------------------------------------------------
 
 /// One direction l = C' (normal) with the support value its set must stay below.
@@ -72,6 +73,7 @@ struct Direction {
     bool zero = false;                 ///< the direction is zero: the support function is 0
     size_t group = 0; ///< the specification of the direction: one of its rows must hold per step
 };
+
 
 // The pass ----------------------------------------------------------------------------------------
 
@@ -111,6 +113,7 @@ Pass aux_pass(const std::vector<Direction> &dirs, size_t groups, const VerifyKry
     }
     return Pass::holds;
 }
+
 
 // The halving -------------------------------------------------------------------------------------
 

@@ -4,6 +4,7 @@
 //
 // Syntax:
 //           Polygon pgon = Polygon::empty();
+//           Polygon pgon = Polygon::empty(n);
 //
 // Inputs:
 //           n - the dimension, 2 (default)

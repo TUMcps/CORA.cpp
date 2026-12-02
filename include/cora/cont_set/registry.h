@@ -21,7 +21,7 @@
 //
 // See also: cont_set/set.h, cont_set/cont_set.h
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5
+// Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
 // Last update:   03-November-2026
 // Reviewed:      ---
@@ -42,7 +42,6 @@
 #include <vector>
 
 namespace cora {
-
 // The Table ---------------------------------------------------------------------------------------
 
 /// The binary operations of the table.
@@ -87,6 +86,7 @@ using PredicateFunction = std::function<bool(const ContSet &S1, const ContSet &S
 void register_binary(BinaryOp op, const std::string &left, const std::string &right, SetFunction f);
 void register_binary(BinaryOp op, const std::string &left, const std::string &right,
                      PredicateFunction f);
+
 
 // The Operations ----------------------------------------------------------------------------------
 

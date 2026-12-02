@@ -7,7 +7,8 @@
 // program per axis and step, as CORA does. Not a batch.
 //
 // Syntax:
-//           bool res = P.is_full_dim();   auto [res, X] = P.is_full_dim_subspace(tol);
+//           bool res = P.is_full_dim();
+//           auto [res, X] = P.is_full_dim_subspace(tol);
 //
 // Inputs:
 //           tol - the rank tolerance and that of flat opposite rows (default: repository's)
@@ -45,6 +46,7 @@ namespace cora {
 namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
+
 
 // The halfspace tests -----------------------------------------------------------------------------
 
@@ -87,6 +89,7 @@ bool aux_slack_positive(const HostH &H) {
     if (r.status == LinProgResult::Status::unbounded) return true;
     return !within_tol(0.0, r.fval, numerics::kPolytopeFullDim);
 }
+
 
 // The subspace ------------------------------------------------------------------------------------
 
@@ -154,6 +157,7 @@ Rows aux_halfspace_span(const Polytope &P) {
     }
     return span;
 }
+
 
 // The vertex form ---------------------------------------------------------------------------------
 

@@ -1,7 +1,7 @@
 """test_tikz - the TikZ export the C++ core writes for Python figures, and that LaTeX reads it
 """
 
-# Authors:       Tobias Ladner
+# Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       02-November-2026
 # Last update:   ---
 # Reviewed:      ---

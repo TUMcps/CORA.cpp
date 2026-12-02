@@ -6,10 +6,14 @@
 // is only checked.
 //
 // Syntax:
-//           Tensor v = I.norm();   Tensor v = I.norm(type)   with type one, two, inf or fro
+//           Tensor v = I.norm();
+//           Tensor v = I.norm(type);
+//           Tensor v = I.norm(type, method);
+//           Tensor v = I.norm(type) with type one, two, inf or fro;
 //
 // Inputs:
-//           -
+//           type - a norm
+//           method - a string
 //
 // Outputs:
 //           v - (...); -Inf for an empty interval
@@ -20,7 +24,7 @@
 //    [1] R. Farhadsefat, J. Rohn, T. Lotfi. "Norms of interval matrices", Institute of Computer
 //        Science, Czech Academy of Sciences.
 
-// Authors:       Tobias Ladner, Claude Sonnet 5.5, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

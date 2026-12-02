@@ -7,7 +7,8 @@
 // the constants to the center and drops the zero columns (same point).
 //
 // Syntax:
-//           D = pZ.jacobian();   D = pZ.jacobian(ids);
+//           D = pZ.jacobian();
+//           D = pZ.jacobian(ids);
 //
 // Inputs:
 //           ids - the identifiers of the factors (default: all, in the order of the set)

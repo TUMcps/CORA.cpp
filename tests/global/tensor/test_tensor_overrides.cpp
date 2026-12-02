@@ -9,7 +9,7 @@
 // row that starts off a packet boundary, but not of the expression |x|. So an eigen row sum
 // depends on where the row lies in memory: the same row at another offset may sum to other bits.
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   18-November-2026
 // Reviewed:      ---

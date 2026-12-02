@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   23-November-2026
+// Last update:   01-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller, Tobias Ladner
@@ -42,6 +42,7 @@ namespace cora {
 namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
+
 
 // Slots and indices -------------------------------------------------------------------------------
 
@@ -75,6 +76,7 @@ Tensor aux_onehot(const Tensor &idx, int64_t n) {
     return idx.expand_dims(-1).equal(idx.arange_like(n).reshape({1, 1, n}));
 }
 
+
 // The activations ---------------------------------------------------------------------------------
 
 /// The activation at the points (evaluate.cpp's).
@@ -94,6 +96,7 @@ Tensor aux_extreme_point(Activation activation, const Tensor &m) {
     return (1.0 - m.maximum(eps).minimum(1.0)).maximum(0.0).sqrt().atanh();
 }
 
+
 // The lines ---------------------------------------------------------------------------------------
 
 /// CORA's poly_method "bounds" (aux_imgEncBatch): the secant slope and the least and largest
@@ -106,17 +109,17 @@ PrivLine aux_bounds_line(Activation activation, const Tensor &l, const Tensor &u
     const Tensor one = l.ones_like();
     const Tensor m = Tensor::where(equal, aux_derivative(activation, center),
                                    (f(u) - f(l)).divide(Tensor::where(equal, one, width)));
-    const Tensor xu = aux_extreme_point(activation, m);
-    // the least and the largest f(x) - m x over the candidates inside [l, u]
-    Tensor lo = l.full_like(l.shape(), kInf), hi = l.full_like(l.shape(), -kInf);
-    for (const Tensor &x : {xu.negative(), xu, l, u}) {
-        const Tensor d = f(x) - m.multiply(x);
-        const Tensor inside = x.greater_equal(l).multiply(x.less_equal(u));
-        lo = Tensor::where(inside, lo.minimum(d), lo);
-        hi = Tensor::where(inside, hi.maximum(d), hi);
-    }
+    // f(x) - m x is stationary in xu: its root stays out of autograd
+    const Tensor xu = aux_extreme_point(activation, m).detach();
+    // the least and the largest f(x) - m x over the candidates inside [l, u], the four at once
+    const Tensor X = Tensor::stack({xu.negative(), xu, l, u}, 0);
+    const Tensor D = f(X) - m.multiply(X);
+    const Tensor inside = X.greater_equal(l).multiply(X.less_equal(u));
+    const Tensor lo = Tensor::where(inside, D, D.full_like(D.shape(), kInf)).min(0);
+    const Tensor hi = Tensor::where(inside, D, D.full_like(D.shape(), -kInf)).max(0);
     return {m, (hi + lo) * 0.5, (hi - lo) * 0.5};
 }
+
 
 // The reverse pass --------------------------------------------------------------------------------
 
@@ -166,16 +169,18 @@ struct LineJacobian {
     Tensor m_l, m_u, o_l, o_u, r_l, r_u;
 };
 
-/// A ReLU's line (both methods): exact outside the crossing, else m = u / (u - l) and the offset
-/// and radius -u l / (2 (u - l)).
+/// A ReLU's line: m = u / w, offset and radius -u l / (2 w), w = u - l; derivatives in p = u / w,
+/// n = -l / w (dm/dl = p / w, do/dl = -p^2 / 2, ...) avoid w^2, which underflows in float32;
+/// w is floored at the dtype's least normal so that 1 / w stays finite.
 LineJacobian aux_relu_jacobian(const Tensor &l, const Tensor &u) {
     const Tensor zero = l.zeros_like();
     const Tensor cross = u.greater(zero).multiply(l.less(zero));
-    const Tensor w2 = (u - l).maximum(numerics::kTiny).square();
-    const Tensor m_l = Tensor::where(cross, u.divide(w2), zero);
-    const Tensor m_u = Tensor::where(cross, l.negative().divide(w2), zero);
-    const Tensor o_l = Tensor::where(cross, u.square().divide(w2) * -0.5, zero);
-    const Tensor o_u = Tensor::where(cross, l.square().divide(w2) * 0.5, zero);
+    const Tensor w = Tensor::where(cross, u - l, l.ones_like()).maximum(least_normal(l.dtype()));
+    const Tensor p = u.divide(w), n = l.negative().divide(w);
+    const Tensor m_l = Tensor::where(cross, p.divide(w), zero);
+    const Tensor m_u = Tensor::where(cross, n.divide(w), zero);
+    const Tensor o_l = Tensor::where(cross, p.square() * -0.5, zero);
+    const Tensor o_u = Tensor::where(cross, n.square() * 0.5, zero);
     return {m_l, m_u, o_l, o_u, o_l, o_u};
 }
 
@@ -294,6 +299,7 @@ PrivLine aux_layer_line(const ZonoNet &net, std::size_t k, const Tensor &c, cons
     return priv_verify_line(net.activations[k], lc, uc, net.poly_method);
 }
 
+
 // The boxes of the sources ------------------------------------------------------------------------
 
 /// Whether layer k's bounds take the box of the layer it reads alone: a reciprocal (a softmax's
@@ -393,6 +399,7 @@ Tensor aux_held_gradients(ZonoPropagation &out, const ZonoInput &in) {
     }
     return gradient(0, in.values);
 }
+
 
 // The optimized slopes ----------------------------------------------------------------------------
 
@@ -683,6 +690,7 @@ PrivLine priv_verify_line(Activation activation, const Tensor &l, const Tensor &
               "verify: the poly_method '" + poly_method + "' is unknown; use 'bounds' or 'singh'");
 }
 
+
 // The network -------------------------------------------------------------------------------------
 
 ZonoNet::ZonoNet(const NeuralNetwork &net, double num_init_gens, double num_approx_err,
@@ -739,6 +747,7 @@ ZonoNet::ZonoNet(const NeuralNetwork &net, double num_init_gens, double num_appr
     interval_center = q0 < n0 || aux_count(num_approx_err, widest) < widest;
 }
 
+
 // The linear maps ---------------------------------------------------------------------------------
 
 Tensor ZonoNet::map(std::size_t k, const Tensor &x) const {
@@ -761,6 +770,7 @@ Tensor ZonoNet::map_abs_t(std::size_t k, const Tensor &y) const {
     if (!W[k].defined()) return maps[k].abs_rows_t(y);
     return y.shape().size() == 3 ? aux_rows_times(y, abs_wT[k]) : y.matmul(abs_wT[k]);
 }
+
 
 // The graph ---------------------------------------------------------------------------------------
 
@@ -806,6 +816,7 @@ Tensor ZonoNet::evaluate(const Tensor &x) const {
     return outs.back();
 }
 
+
 // Points ------------------------------------------------------------------------------------------
 
 ZonoSensitivity ZonoNet::sensitivity(const Tensor &x) const {
@@ -841,6 +852,7 @@ ZonoSensitivity ZonoNet::sensitivity(const Tensor &x) const {
     return out;
 }
 
+
 // Sets --------------------------------------------------------------------------------------------
 
 ZonoInput ZonoNet::input_zonotope(const Tensor &x, const Tensor &r, const Tensor &dims_) const {
@@ -870,6 +882,7 @@ std::pair<Tensor, Tensor> ZonoNet::clamp(int64_t first_id, const Tensor &l, cons
     const Tensor uc = Tensor::where(upper, u.minimum(lc.maximum(zero)), u);
     return {lc, uc};
 }
+
 
 // The propagation ---------------------------------------------------------------------------------
 
@@ -989,6 +1002,11 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
         PrivLine line = aux_layer_line(*this, k, c, G, dr, lc, uc);
         if (const Tensor *a = aux_alpha_of(*this, alpha, k))
             line = aux_alpha_line(line, lc, uc, *a);
+        // held lines: constants for autograd (CORA's exact_backprop false), the same values
+        if (hold_lines) {
+            const auto held = [](const Tensor &t) { return t.defined() ? t.detach() : t; };
+            line = {held(line.slope), held(line.offset), held(line.radius)};
+        }
         // CORALean's Layer.activation: the slope map and the box of the offset and the error
         const Tensor lo = line.offset - line.radius, hi = line.offset + line.radius;
         const Tensor middle = (lo + hi) * 0.5, reach = (hi - middle).maximum(middle - lo);
@@ -1071,6 +1089,7 @@ ZonoPropagation ZonoNet::forward(const Tensor &c_, const Tensor &dr_, const Tens
     return out;
 }
 
+
 // Gradients ---------------------------------------------------------------------------------------
 
 Tensor priv_frad_gradients(ZonoPropagation &out, const ZonoInput &in, const ZonoNet &net,
@@ -1112,6 +1131,7 @@ ZonoNet priv_batch_net(const NeuralNetwork &nn, int64_t q, const ZonotopeBatchOp
     // an error without a generator goes to the interval center
     zono.interval_center =
         std::isfinite(options.num_approx_err) && int64_t(options.num_approx_err) < widest;
+    zono.hold_lines = options.hold_lines;
     return zono;
 }
 
@@ -1141,6 +1161,7 @@ std::vector<Tensor> priv_alpha_start(const ZonoPropagation &out, const ZonoNet &
     }
     return alpha;
 }
+
 
 // The backward pass -------------------------------------------------------------------------------
 
@@ -1393,6 +1414,7 @@ Tensor priv_backward_lower(const ZonoPropagation &out, const ZonoNet &net, const
     }
     return value;
 }
+
 
 // The slopes of the lines -------------------------------------------------------------------------
 

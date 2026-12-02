@@ -1,7 +1,8 @@
 // minus - a set shifted by a vector, as CORA's contSet.minus
 //
 // Syntax:
-//           R = S.minus(p);   R = ContSet::minus(p, S);
+//           R = S.minus(p);
+//           R = ContSet::minus(p, S);
 //
 // Inputs:
 //           S - set of dimension n
@@ -12,7 +13,7 @@
 //
 // See also: mink_diff, Interval::minus
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

@@ -18,7 +18,7 @@
 //
 // See also: lean/zonotope.h, lean/request.h, cora/cont_set/con_zonotope/con_zonotope.h
 
-// Authors:       Claude Sonnet 5.5, Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
 // Last update:   25-November-2026
 // Reviewed:      ---
@@ -45,6 +45,7 @@ class ConZonotope {
 
     /// The dtype of the values.
     const std::string &dtype() const noexcept { return dtype_; }
+
 
     // Crossing ------------------------------------------------------------------------------------
 
@@ -80,6 +81,7 @@ class ConZonotope {
 
     /// The box at the multipliers of the oracle's own exact simplex, which it returns.
     Cert interval_cert() const;
+
 
     // Set operations ---------------------------------------------------------------------------
 

@@ -7,6 +7,7 @@
 //
 // Syntax:
 //           c = sys.isconform(suite, problem);
+//           c = sys.isconform(suite, problem, tol);
 //
 // Inputs:
 //           suite - the test cases (u, outputs y)
@@ -42,11 +43,10 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearARX::isconform are wrong.
-void aux_check_inputs(const DiscreteProblem &problem) {
+void aux_check_inputs(const ReachProblem<> &problem) {
     if (!(!std::isinf(problem.t_final)))
         CORA_FAIL(Error::not_supported,
                   std::string("isconform: the infinite horizon needs states (LinearSysDT)"));
@@ -57,7 +57,7 @@ void aux_check_inputs(const DiscreteProblem &problem) {
 
 // ===========================================  MAIN  =========================================== //
 
-ConformCheck LinearARX::isconform(const Trajectory &test_suite, const DiscreteProblem &problem,
+ConformCheck LinearARX::isconform(const Trajectory &test_suite, const ReachProblem<> &problem,
                                   Tol tol) const {
     // check inputs
     InputChecks checks;

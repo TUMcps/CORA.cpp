@@ -3,7 +3,7 @@
 // uminus, uplus, transpose, supremum, sum, tril, triu, vertcat, volume, split and zonotope: each
 // result equals the oracle's bit for bit at nearest.
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---

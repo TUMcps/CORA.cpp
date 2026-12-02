@@ -6,7 +6,8 @@
 // not supported; a tracked input trajectory is the input set of the problem.
 //
 // Syntax:
-//           R = sys.reach(problem, alg);   R = sys.reach({.initial_set = X0, .t_final = 1}, alg);
+//           R = sys.reach(problem, alg);
+//           R = sys.reach({.initial_set = X0, .t_final = 1}, alg);
 //
 // Inputs:
 //           problem - initial_set (one zonotope), input_set (of the m inputs, optional), t_final
@@ -38,7 +39,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NonlinearSysDT::validate_sets are wrong.
@@ -61,13 +61,15 @@ void aux_check_inputs(const NonlinearSysDT &self, const Zonotope &R, const char 
 }
 
 /// Raises if the inputs of NonlinearSysDT::reach are wrong.
-void aux_check_inputs(const ReachProblem &problem) {
+void aux_check_inputs(const ReachProblem<> &problem) {
+    // the fields the system uses, and the start set
+    reject_unused("reach", problem, Uses::nothing);
     if (!(problem.initial_set.has_value()))
         CORA_FAIL(Error::wrong_value, std::string("reach: the initial set is required"));
 }
 
 /// Raises if the inputs of NonlinearSysDT::reach are wrong.
-void aux_check_late(const ReachProblem &problem) {
+void aux_check_late(const ReachProblem<> &problem) {
     if (!(problem.t_final > 0 && problem.t_final < 1e300))
         CORA_FAIL(Error::wrong_value, "reach: t_final must be positive and finite, got " +
                                           std::to_string(problem.t_final));
@@ -85,8 +87,9 @@ void NonlinearSysDT::validate_sets(const char *op, const Zonotope &R,
     if (checks.on()) aux_check_inputs(*this, R, op, U);
 }
 
-DiscreteStep NonlinearSysDT::post(const Zonotope &R, const std::optional<Zonotope> &U,
-                                  const alg::DiscreteLinearization &alg) const {
+std::pair<Zonotope, Zonotope> NonlinearSysDT::post(const Zonotope &R,
+                                                   const std::optional<Zonotope> &U,
+                                                   const alg::DiscreteLinearization &alg) const {
     // check inputs
     InputChecks checks;
     if (checks.on()) {
@@ -97,7 +100,7 @@ DiscreteStep NonlinearSysDT::post(const Zonotope &R, const std::optional<Zonotop
     return priv_lin_reach(*this, R, U, alg);
 }
 
-ReachSetDT NonlinearSysDT::reach(const ReachProblem &problem,
+ReachSet<> NonlinearSysDT::reach(const ReachProblem<> &problem,
                                  const alg::DiscreteLinearization &alg) const {
     // check inputs
     InputChecks checks;
@@ -118,23 +121,16 @@ ReachSetDT NonlinearSysDT::reach(const ReachProblem &problem,
     const auto zero = [&](int64_t d) {
         return Zonotope(X0.center().zeros_like({d}), X0.center().zeros_like({0, d}));
     };
-    ReachSetDT R;
+    ReachSet<> R;
     R.time_step = time_step_;
-    // the output set of a state set, or the states themselves
-    const auto record = [&](const Zonotope &X, const Zonotope &error_x, bool first) {
-        R.states.push_back(X);
-        R.error_states.push_back(first ? zero(dim()) : error_x);
-        DiscreteStep Y{X, zero(dim())};
-        if (alg.compute_output_set) Y = output_set(X, U, alg);
-        R.outputs.push_back(Y.set);
-        R.error_outputs.push_back(Y.error);
-    };
-    record(X0, X0, true);
+    R.time_point.push_back(X0);
+    R.error.push_back(zero(dim()));
     Zonotope X = X0;
     for (int k = 0; k < steps; ++k) {
-        const DiscreteStep next = priv_lin_reach(*this, X, U, alg);
-        X = next.set;
-        record(X, next.error, false);
+        auto [next, error] = priv_lin_reach(*this, X, U, alg);
+        X = std::move(next);
+        R.time_point.push_back(X);
+        R.error.push_back(std::move(error));
     }
     return R;
 }

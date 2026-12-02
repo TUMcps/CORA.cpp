@@ -4,7 +4,8 @@
 // factor, whose exponents are the sums of the merged ones (in the order of first occurrence).
 //
 // Syntax:
-//           S = pZ.replace_id(old_ids, new_ids);   S = pZ.replace_id(new_ids);
+//           S = pZ.replace_id(old_ids, new_ids);
+//           S = pZ.replace_id(new_ids);
 //
 // Inputs:
 //           old_ids - identifiers of the set (default: all of them, in order)

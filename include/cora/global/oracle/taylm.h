@@ -50,6 +50,7 @@ class Taylm {
     /// The error box: what the roundings of the sound operations cost.
     std::array<double, 2> error() const noexcept { return err_; }
 
+
     // Operations -------------------------------------------------------------------------------
 
     /// The sum and the difference with a model of the same variables, and with a number.

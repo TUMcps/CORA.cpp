@@ -14,6 +14,7 @@
 //
 // Syntax:
 //           ReachSet R = priv_reach_krylov(sys, R0, U, alg, t_final);
+//           ReachSet R = priv_reach_krylov(sys, R0, U, alg, t_final, on_time_interval);
 //
 // Inputs:
 //           sys - the system
@@ -21,6 +22,7 @@
 //           U - the input set (in the input space of B) or none
 //           alg - the options
 //           t_final - the final time
+//           on_time_interval - a callback
 //
 // Outputs:
 //           R - the output sets of each step
@@ -57,7 +59,6 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
-
 // The subspaces -----------------------------------------------------------------------------------
 
 /// The center and the generators of the zonotope as host vectors; none for a zero vector.
@@ -124,6 +125,7 @@ Zonotope aux_with_error(const Tensor &points, const Tensor &radius) {
     if (!(radius.max().item() > 0)) return {c.squeeze(-1), rows};
     return {c.squeeze(-1), Tensor::concat({rows, radius.diag()}, -2)};
 }
+
 
 // The homogeneous solution ------------------------------------------------------------------------
 
@@ -212,6 +214,7 @@ class Homogeneous {
     std::vector<std::optional<Vector>> vectors_;
 };
 
+
 // The input solution ------------------------------------------------------------------------------
 
 /// |v| C V e^{H t} e_1 of each vector (zero for none), as columns (CORA's
@@ -231,10 +234,10 @@ Tensor aux_at_time(const std::vector<std::optional<Projected>> &spaces, double t
 
 // ===========================================  MAIN  =========================================== //
 
-ReachSet priv_reach_krylov(const LinearSys &sys, const Zonotope &R0,
-                           const std::optional<Zonotope> &input_set, const alg::Krylov &alg,
-                           double t_final,
-                           const std::function<void(const Zonotope &)> &on_time_interval) {
+ReachSet<> priv_reach_krylov(const LinearSys &sys, const Zonotope &R0,
+                             const std::optional<Zonotope> &input_set, const alg::Krylov &alg,
+                             double t_final,
+                             const std::function<void(const Zonotope &)> &on_time_interval) {
     const int64_t n = sys.dim();
     const Tensor &like = R0.center(); // the backend and the dtype
     const Tensor C = sys.C() ? *sys.C() : like.eye_like(n);
@@ -259,7 +262,7 @@ ReachSet priv_reach_krylov(const LinearSys &sys, const Zonotope &R0,
     const Projected u_space{constant.proj, constant.H};
     const Tensor error_rv = rows * bound_rv, error_trans = rows * constant.bound;
 
-    ReachSet R;
+    ReachSet<> R;
     Zonotope previous = R0.linear_map(C);
     if (!on_time_interval) R.time_point.push_back(previous);
     std::optional<Interval> U0;

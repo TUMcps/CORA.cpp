@@ -1,6 +1,7 @@
 // conjunctive_normal_form - the conjunctive normal form of a formula
 //
 // Syntax:
+//           res = phi.conjunctive_normal_form();
 //           res = phi.conjunctive_normal_form(nnf);
 //
 // Inputs:

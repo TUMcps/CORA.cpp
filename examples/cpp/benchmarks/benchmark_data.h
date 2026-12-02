@@ -10,7 +10,7 @@
 //
 // See also: contDynamics/linear_sys/linear_sys.h, cora/specification/specification.h
 
-// Authors:       Tobias Ladner, Claude Opus 5.5
+// Authors:       Claude Opus 5.5
 // Written:       02-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
@@ -152,10 +152,11 @@ struct Instance {
     std::string benchmark, label;
     alg::LinearVerify alg;
     std::unique_ptr<LinearSys> sys;
-    std::unique_ptr<ReachProblem> params;
+    std::unique_ptr<ReachProblem<>> params;
     std::vector<Specification> specs;
     Json expected;
 };
+
 
 // Loading ---------------------------------------------------------------------------------------
 
@@ -214,6 +215,7 @@ inline Tensor read_tensor(const Json &matrices, const std::string &bin, const st
                              {entry["shape"][0].integer(), entry["shape"][1].integer()});
 }
 
+
 // Specifications --------------------------------------------------------------------------------
 
 /// One specification: a polytope {y | A y <= b} that a safe set holds the reachable sets in, and
@@ -268,13 +270,14 @@ inline Instance load_instance(const std::string &name) {
         throw std::runtime_error("benchmark data: unknown verifyAlg " + verify_alg);
     inst.sys = std::make_unique<LinearSys>(read_tensor(mat, bin, "A"), read_tensor(mat, bin, "B"),
                                            read_tensor(mat, bin, "C"));
-    inst.params = std::make_unique<ReachProblem>(ReachProblem{read_zonotope(mat, bin, "R0c", "R0G"),
-                                                              read_zonotope(mat, bin, "Uc", "UG"),
-                                                              meta["tFinal"].number});
+    inst.params = std::make_unique<ReachProblem<>>(
+        ReachProblem<>{read_zonotope(mat, bin, "R0c", "R0G"), read_zonotope(mat, bin, "Uc", "UG"),
+                       meta["tFinal"].number});
     for (const Json &spec : meta["specs"].array) inst.specs.push_back(read_spec(spec));
     inst.expected = meta["expected"];
     return inst;
 }
+
 
 // Running ---------------------------------------------------------------------------------------
 

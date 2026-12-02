@@ -4,7 +4,8 @@
 // members; the set is the same. Not a batch.
 //
 // Syntax:
-//           std::vector<Outline> V = bundle.vertices();   auto V3 = bundle.vertices_3d();
+//           std::vector<Outline> V = bundle.vertices();
+//           auto V3 = bundle.vertices_3d();
 //
 // Inputs:
 //           -

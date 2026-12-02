@@ -5,7 +5,10 @@
 // proper ones is an SDP, which CORA.cpp lacks: Error::not_supported.
 //
 // Syntax:
-//           Eres = E.unite(S);   Eres = E.unite(S, method);   Eres = E.unite(p, method);
+//           Eres = E.unite(S);
+//           Eres = E.unite(S, method);
+//           Eres = E.unite(p);
+//           Eres = E.unite(p, method);
 //
 // Inputs:
 //           S - ellipsoid

@@ -2,7 +2,7 @@
 //
 // See also: lean/empty_set.h, lean/request.h
 
-// Authors:       Claude Sonnet 5.5, Claude Opus 5.5, Tobias Ladner
+// Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
 // Last update:   19-November-2026
 // Reviewed:      ---
@@ -80,6 +80,7 @@ bool EmptySet::is_intersecting(const cora::ContSet &S, double tol) const {
 bool EmptySet::isequal(const cora::ContSet &S, double tol) const {
     return aux_bool("emptySet.isequal", {{"n", n_}, {"S", aux_other(S)}, {"tol", number(tol)}});
 }
+
 
 // Maps and support -------------------------------------------------------------------------------
 
