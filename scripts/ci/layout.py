@@ -877,13 +877,23 @@ def small_statements(code):
     return code.count(";") - 2 * len(re.findall(r"\bfor\s*\(", code)) + loops
 
 
+# the files outside the step rules: one request or reply per function, one kernel per function
+STEPS_EXEMPT = ("src/global/oracle/", "src/global/backend/")
+
+
 def is_steps_file(path):
     """Whether the main functions of the file have the statement limit and the numbered steps: a file of
     src/ outside private/, the bindings, the oracle's translation and the tensor backends, and not
     basic.cpp or operators.cpp (which have a stricter limit of their own)."""
     return (path.startswith("src/") and path.endswith(".cpp") and "/private/" not in path
-            and "/python/" not in path and not path.startswith(("src/global/oracle/", "src/global/backend/"))
+            and "/python/" not in path and not path.startswith(STEPS_EXEMPT)
             and not is_per_function_file(path))
+
+
+def one_line_body(text):
+    """Whether a code line ends its function with a body written on it: `... ) { ... }`."""
+    text = text.rstrip()
+    return text.endswith("}") and "{" in text and text.count("{") == text.count("}")
 
 
 def main_functions(lines):
@@ -901,18 +911,20 @@ def main_functions(lines):
             continue
         # the signature runs to the line that ends with the opening brace
         j = i
-        while j < at["END"][0] and not code[j][0].rstrip().endswith(("{", ";")):
+        while j < at["END"][0] and not code[j][0].rstrip().endswith(("{", ";")) and not one_line_body(code[j][0]):
             j += 1
         if j >= at["END"][0] or code[j][0].rstrip().endswith(";"):
             i = j + 1
             continue
-        end = next((k for k in range(j + 1, at["END"][0]) if lines[k].startswith("}")), None)
+        # a body on one line `{ ... }` ends there and has no lines of its own
+        end = j if one_line_body(code[j][0]) else next(
+            (k for k in range(j + 1, at["END"][0]) if lines[k].startswith("}")), None)
         if end is None:
             break
         signature = " ".join(code[k][0].strip() for k in range(i, j + 1))
         found = re.search(r"((?:[~\w]+::)*(?:operator\s*[^\s(]+|~?\w+))\s*\(", signature)
         if found and not re.match(r"(?:struct|class|enum|union)\b", signature):
-            out.append((found.group(1), i, j, list(range(j + 1, end))))
+            out.append((found.group(1), i, j, list(range(j + 1, end)) if end > j else []))
         i = end + 1
     return out
 
@@ -982,7 +994,7 @@ def uncommented_steps(lines, body):
         return []
     found = []
     for start, _, code in units(lines, body[0], body[-1] + 1, 4):
-        if not code or code.startswith(("InputChecks checks", "if (checks.on())")):
+        if not code or code.startswith(("InputChecks checks", "Validation checks", "if (checks.on())")):
             continue
         if not STEP.match(lines[start]):
             found.append(start)
@@ -1218,9 +1230,12 @@ def check_file(path, lines):
     issues = []
     if lang == "cpp" and not path.startswith("tests/"):  # a test builds guards of its own
         check_input_checks(lines, issues)
-        check_late_checks(path, lines, issues)
+        # the oracle's translation and the backends are outside the step rules
+        if not path.startswith(STEPS_EXEMPT):
+            check_late_checks(path, lines, issues)
     if lang == "cpp":
         check_main_steps(path, lines, issues)
+    # the header, the markers and the layout of the sections
     check_docstring(path, lines, style_of(path), issues)
     check_markers(path, lines, lang, issues)
     if is_per_function_file(path) and lang == "cpp":

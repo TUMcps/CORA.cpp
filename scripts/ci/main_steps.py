@@ -101,6 +101,8 @@ def write_late_owed():
     for full in sorted(glob.glob(os.path.join(ROOT, "src/**/*.cpp"), recursive=True)) + sorted(
             glob.glob(os.path.join(ROOT, "include/**/*.h"), recursive=True)):
         path = os.path.relpath(full, ROOT)
+        if path.startswith(layout.STEPS_EXEMPT):
+            continue
         n = len(layout.late_checks(read(path)))
         if n and not first and path not in old:
             print(f"{path} has late input checks and is not owed: move them under the guard")

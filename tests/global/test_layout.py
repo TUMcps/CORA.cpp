@@ -309,6 +309,22 @@ class MainSteps(unittest.TestCase):
             layout.check_main_steps(path, self.file("    a();\n" * 30).split("\n"), issues)
             self.assertEqual(issues, [])
 
+    def test_a_one_line_body_ends_on_its_line(self):
+        # the function after a `{ ... }` body is found, and the one-liner has no steps of its own
+        text = self.file("    // 1. a\n    a();\n").replace(
+            "}\n\n} // namespace", "}\n\nint Zonotope::dim() const { return n_; }\n\n} // namespace")
+        found = layout.main_functions(text.split("\n"))
+        self.assertEqual([(name, body == []) for name, _, _, body in found],
+                         [("Zonotope::plus", False), ("Zonotope::dim", True)])
+
+    def test_oracle_and_backend_files_have_no_step_rules(self):
+        for path in ("src/global/oracle/linear_sys.cpp", "src/global/backend/x.cpp"):
+            self.assertFalse(layout.is_steps_file(path))
+        # a late input check in the oracle's translation is no issue
+        late = "    // check inputs\n    InputChecks checks;\n    if (checks.on()) aux_check_late(x);\n"
+        found = layout.check_file("src/global/oracle/x.cpp", self.file(late).split("\n"))
+        self.assertFalse([i for i in found if "late input" in i])
+
     def test_the_step_numbers_run_in_order(self):
         good = "    // 1. a\n    a();\n\n    // 2.a b\n    b();\n    // 2.b c\n    c();\n\n    // 3. d\n    d();\n"
         self.assertEqual(self.issues(good), [])

@@ -1,18 +1,2 @@
 # The main functions with steps without a comment above them: path::name count.
 # The list may only shrink: a function leaves it once every step has a comment; none is added. Reason for all: not commented yet (#404).
-src/cont_dynamics/linear_sys/mat_exp/expm.cpp::mat_exp::check_square_order 1
-src/cont_dynamics/linear_sys/mat_exp/expm.cpp::mat_exp::check_continued_input 1
-src/cont_dynamics/linear_sys/mat_exp/expm_taylor_horner_scaling.cpp::mat_exp::check_series_input 1
-src/cont_dynamics/linear_sys/simulate.cpp::LinearSys::simulate_points 10
-src/cont_dynamics/linear_sys/validate.cpp::LinearSys::validate 3
-src/cont_dynamics/linear_sys/validate_step.cpp::LinearSys::validate_step 1
-src/cont_dynamics/nonlin_das_sys/priv_validate_points.cpp::priv_validate_points 1
-src/cont_dynamics/nonlin_das_sys/validate_state.cpp::NonlinDASys::validate_state 1
-src/cont_dynamics/nonlinear_sys/reach.cpp::NonlinearSys::validate_inputs 1
-src/cont_dynamics/nonlinear_sys/reach.cpp::NonlinearSys::validate_sets 2
-src/cont_dynamics/nonlinear_sys/reach.cpp::NonlinearSys::validate_poly_sets 2
-src/cont_dynamics/nonlinear_sys/reach.cpp::NonlinearSys::validate_poly_step 1
-src/cont_dynamics/nonlinear_sys/simulate.cpp::NonlinearSys::simulate_points 15
-src/cont_dynamics/nonlinear_sys/validate_point.cpp::NonlinearSys::validate_point 1
-src/cont_dynamics/nonlinear_sys/validate_vectors.cpp::NonlinearSys::validate_vectors 1
-src/cont_dynamics/nonlinear_sys_dt/reach.cpp::NonlinearSysDT::validate_sets 1
