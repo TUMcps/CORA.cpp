@@ -30,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -337,14 +337,17 @@ ConZonotope NeuralNetwork::evaluate_con_zonotope(const ConZonotope &X,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, X, activations_);
 
-    // the star set through the layers, each ReLU neuron by neuron
+    // 1. the star set through the layers, each ReLU neuron by neuron
     Star S;
+    // 2. an empty input has an empty image
     if (!aux_star(X, S)) return ConZonotope::empty(output_dim());
+    // 3. the layers in turn
     for (std::size_t k = 0; k < layers_.size(); ++k) {
         S = aux_affine(layers_[k], S);
         if (activations_[k] == Activation::relu)
             for (std::size_t j = 0; j < S.n; ++j) aux_relu(S, j, options.bound_approx);
     }
+    // 4. the image of the star set
     return aux_con_zonotope(S, X.c());
 }
 

@@ -30,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -47,6 +47,7 @@
 #include "global/format.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 namespace cora {
@@ -77,6 +78,60 @@ CORA_FROM_NUMBERS Tensor aux_draw(Rng &rng, const std::vector<int64_t> &shape, b
     } else
         rng.uniform(v.data(), v.size(), lo, hi);
     return Tensor::from_data(v, shape);
+}
+
+
+// The steps ---------------------------------------------------------------------------------------
+
+/// The sizes (inputs, outputs, layers, hidden neurons), those not given drawn in CORA's order.
+std::array<int64_t, 4> aux_draw_sizes(Rng &rng, const RandomOptions &options) {
+    const int64_t inputs = options.inputs ? options.inputs : aux_randi(rng, 1, 5);
+    const int64_t outputs = options.outputs ? options.outputs : aux_randi(rng, 1, 5);
+    const int64_t depth = options.layers ? options.layers : aux_randi(rng, 1, 5);
+    const int64_t hidden = options.hidden ? options.hidden : aux_randi(rng, 2, 20);
+    return {inputs, outputs, depth, hidden};
+}
+
+/// The neurons per layer boundary: the inputs, the hidden ones, the outputs.
+std::vector<int64_t> aux_neurons(int64_t inputs, int64_t outputs, int64_t depth, int64_t hidden) {
+    std::vector<int64_t> neurons(std::size_t(depth) + 1, hidden);
+    neurons.front() = inputs;
+    neurons.back() = outputs;
+    return neurons;
+}
+
+/// A random affine map between each two neighbouring sizes.
+std::vector<NeuralNetwork::Layer> aux_random_layers(Rng &rng, const std::vector<int64_t> &neurons) {
+    std::vector<NeuralNetwork::Layer> layers;
+    for (std::size_t i = 0; i + 1 < neurons.size(); ++i) {
+        const Tensor W = aux_draw(rng, {neurons[i + 1], neurons[i]}, false, -1.0, 1.0);
+        layers.push_back({W, aux_draw(rng, {neurons[i + 1]}, false, -1.0, 1.0)});
+    }
+    return layers;
+}
+
+/// Which layers to draw again: all if none are named.
+std::vector<bool> aux_redraw_flags(std::size_t num_layers, const std::vector<int64_t> &which) {
+    std::vector<bool> redraw(num_layers, which.empty());
+    for (const int64_t k : which) redraw[std::size_t(k)] = true;
+    return redraw;
+}
+
+/// The layers with the weights of a dense layer drawn again by the method, its biases 0.
+std::vector<NeuralNetwork::Layer> aux_redrawn_layers(std::vector<NeuralNetwork::Layer> layers,
+                                                     const std::vector<bool> &redraw,
+                                                     const std::string &method, Rng &rng) {
+    for (std::size_t k = 0; k < layers.size(); ++k) {
+        NeuralNetwork::Layer &layer = layers[k];
+        if (!redraw[k] || layer.plan || !layer.W.defined()) continue;
+        const double n_in = double(layer.inputs());
+        layer.W = method == "glorot"
+                      ? aux_draw(rng, layer.W.shape(), false, -1.0 / std::sqrt(n_in),
+                                 1.0 / std::sqrt(n_in))
+                      : aux_draw(rng, layer.W.shape(), true, 0.0, std::sqrt(2.0 * kPi) / n_in);
+        layer.b = layer.b.zeros_like();
+    }
+    return layers;
 }
 
 
@@ -114,22 +169,17 @@ NeuralNetwork NeuralNetwork::random(const RandomOptions &options) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(options);
 
-    // the sizes not given, drawn in CORA's order
+    // 1. the random stream
     Rng rng(options.seed);
-    const int64_t inputs = options.inputs ? options.inputs : aux_randi(rng, 1, 5);
-    const int64_t outputs = options.outputs ? options.outputs : aux_randi(rng, 1, 5);
-    const int64_t depth = options.layers ? options.layers : aux_randi(rng, 1, 5);
-    const int64_t hidden = options.hidden ? options.hidden : aux_randi(rng, 2, 20);
-    // the neurons per layer, and a random affine map and the activation for each
-    std::vector<int64_t> neurons(std::size_t(depth) + 1, hidden);
-    neurons.front() = inputs;
-    neurons.back() = outputs;
-    std::vector<Layer> layers;
-    for (std::size_t i = 0; i + 1 < neurons.size(); ++i) {
-        const Tensor W = aux_draw(rng, {neurons[i + 1], neurons[i]}, false, -1.0, 1.0);
-        layers.push_back({W, aux_draw(rng, {neurons[i + 1]}, false, -1.0, 1.0)});
-    }
+    // 2. the sizes not given, drawn in CORA's order
+    const auto [inputs, outputs, depth, hidden] = aux_draw_sizes(rng, options);
+    // 3. the neurons per layer
+    const std::vector<int64_t> neurons = aux_neurons(inputs, outputs, depth, hidden);
+    // 4. a random affine map for each layer
+    std::vector<Layer> layers = aux_random_layers(rng, neurons);
+    // 5. the activation of every layer
     const std::vector<Activation> activations(layers.size(), options.activation);
+    // 6. the network
     return NeuralNetwork(std::move(layers), activations);
 }
 
@@ -142,23 +192,13 @@ NeuralNetwork NeuralNetwork::init_weights(const std::string &method, uint64_t se
     InputChecks checks;
     if (checks.on()) aux_check_inputs(method, which, num_layers());
 
-    // the layers to draw again
-    std::vector<bool> redraw(layers_.size(), which.empty());
-    for (const int64_t k : which) redraw[std::size_t(k)] = true;
-
-    // a dense layer's weights by the method, its biases 0
+    // 1. the layers to draw again
+    const std::vector<bool> redraw = aux_redraw_flags(layers_.size(), which);
+    // 2. the random stream
     Rng rng(seed);
-    std::vector<Layer> layers = layers_;
-    for (std::size_t k = 0; k < layers.size(); ++k) {
-        Layer &layer = layers[k];
-        if (!redraw[k] || layer.plan || !layer.W.defined()) continue;
-        const double n_in = double(layer.inputs());
-        layer.W = method == "glorot"
-                      ? aux_draw(rng, layer.W.shape(), false, -1.0 / std::sqrt(n_in),
-                                 1.0 / std::sqrt(n_in))
-                      : aux_draw(rng, layer.W.shape(), true, 0.0, std::sqrt(2.0 * kPi) / n_in);
-        layer.b = layer.b.zeros_like();
-    }
+    // 3. a dense layer's weights by the method, its biases 0
+    std::vector<Layer> layers = aux_redrawn_layers(layers_, redraw, method, rng);
+    // 4. the network
     return NeuralNetwork(std::move(layers), activations_);
 }
 
@@ -169,10 +209,13 @@ NeuralNetwork NeuralNetwork::to(DType dtype, const std::string &device) const {
     // check inputs
     InputChecks checks;
 
-    // every layer's weights, the activations stay
+    // 1. every layer's weights, the activations stay
     std::vector<Layer> layers;
+    // 2. room for the layers
     layers.reserve(layers_.size());
+    // 3. the layers cast
     for (const Layer &layer : layers_) layers.push_back(layer.to(dtype, device));
+    // 4. the cast network
     return NeuralNetwork(std::move(layers), activations_);
 }
 

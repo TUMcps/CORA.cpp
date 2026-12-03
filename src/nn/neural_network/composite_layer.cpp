@@ -36,7 +36,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -96,19 +96,82 @@ std::vector<int64_t> aux_embedding(const std::vector<int64_t> &shape,
 }
 
 
-// Checks ------------------------------------------------------------------------------------------
+// The steps ---------------------------------------------------------------------------------------
 
-/// Raises if there is no branch, the input size is below 1, or the output shapes are not one per
-/// branch.
-void aux_check_inputs(const std::vector<NeuralNetwork::Block> &branches, int64_t input_size,
-                      const std::vector<std::vector<int64_t>> &output_shapes) {
-    if (!(!branches.empty() && input_size >= 1 &&
-          (output_shapes.empty() || output_shapes.size() == branches.size())))
-        CORA_FAIL(Error::wrong_input_in_constructor,
-                  "composite_layer: branches, an input size >= 1 and one output shape per "
-                  "branch (or none), got " +
-                      std::to_string(branches.size()) + " branches");
+/// The output size of each branch: that of its last layer, the input size for an empty branch.
+std::vector<int64_t> aux_branch_sizes(const std::vector<NeuralNetwork::Block> &branches,
+                                      int64_t input_size) {
+    std::vector<int64_t> sizes;
+    for (const NeuralNetwork::Block &branch : branches)
+        sizes.push_back(branch.layers.empty() ? input_size : branch.layers.back().outputs());
+    return sizes;
 }
+
+/// The output shapes of the branches: flat vectors if none are given.
+std::vector<std::vector<int64_t>> aux_output_shapes(const std::vector<std::vector<int64_t>> &given,
+                                                    const std::vector<int64_t> &sizes) {
+    std::vector<std::vector<int64_t>> shapes = given;
+    if (shapes.empty())
+        for (const int64_t size : sizes) shapes.push_back({size});
+    return shapes;
+}
+
+/// Appends the layers of the branch to the block, from their local sources (-1: the input) to
+/// absolute ones; returns the branch's last layer (the input for an empty branch).
+int64_t aux_append_branch(NeuralNetwork::Block &block, const NeuralNetwork::Block &branch,
+                          int64_t previous) {
+    const int64_t offset = previous + 1 + int64_t(block.layers.size());
+    const auto absolute = [&](int64_t source) { return source < 0 ? previous : offset + source; };
+    for (std::size_t j = 0; j < branch.layers.size(); ++j) {
+        Layer layer = branch.layers[j];
+        layer.source = layer.source == NeuralNetwork::kPrevious
+                           ? (j == 0 ? previous : offset + int64_t(j) - 1)
+                           : absolute(layer.source);
+        for (NeuralNetwork::Residual &r : layer.residuals) r.source = absolute(r.source);
+        block.layers.push_back(layer);
+        block.activations.push_back(branch.activations[j]);
+    }
+    // an empty branch is the input itself
+    return branch.layers.empty() ? previous : offset + int64_t(branch.layers.size()) - 1;
+}
+
+/// The sum of the branches: the first is the layer's source, the others its residuals.
+Layer aux_add_layer(const std::vector<int64_t> &tails, const std::vector<int64_t> &sizes) {
+    Layer join = Layer::identity(sizes[0]);
+    join.source = tails[0];
+    for (std::size_t i = 1; i < tails.size(); ++i) join.residuals.push_back({tails[i], nullptr});
+    return join;
+}
+
+/// The concatenation of the branches along concat_dim: each branch embedded at its place in the
+/// joined vector, the first as the layer's source, the others as residuals.
+CORA_FROM_NUMBERS Layer aux_concat_layer(const std::vector<int64_t> &tails,
+                                         const std::vector<int64_t> &sizes,
+                                         const std::vector<std::vector<int64_t>> &output_shapes,
+                                         int64_t concat_dim) {
+    // the shapes of the branches and the joined shape
+    const std::vector<std::vector<int64_t>> shapes = aux_output_shapes(output_shapes, sizes);
+    const std::vector<int64_t> joined = aux_joined(shapes, concat_dim);
+    const Tensor zeros = Tensor::zeros({aux_count(joined)});
+    Layer join;
+    // each branch embedded at its place along concat_dim
+    int64_t shift = 0;
+    for (std::size_t i = 0; i < shapes.size(); ++i) {
+        const Layer embed =
+            Layer::gather(aux_embedding(shapes[i], joined, concat_dim, shift), sizes[i], zeros);
+        shift += shapes[i][std::size_t(concat_dim)];
+        if (i == 0) {
+            join = embed;
+            join.source = tails[0];
+        } else {
+            join.residuals.push_back({tails[i], std::make_shared<Layer>(embed)});
+        }
+    }
+    return join;
+}
+
+
+// Checks ------------------------------------------------------------------------------------------
 
 /// Raises if a branch has no activation for a layer or the other way round.
 void aux_check_branch(const NeuralNetwork::Block &branch) {
@@ -157,6 +220,26 @@ void aux_check_shapes(const std::vector<std::vector<int64_t>> &shapes,
     }
 }
 
+/// Raises if the inputs of NeuralNetwork::composite_layer are wrong: no branch, an input size below
+/// 1, output shapes that are not one per branch, a branch without an activation for a layer or the
+/// other way round, and the sizes and shapes of the branches.
+void aux_check_inputs(const std::vector<NeuralNetwork::Block> &branches, int64_t input_size,
+                      const std::vector<std::vector<int64_t>> &output_shapes,
+                      Aggregation aggregation, int64_t concat_dim) {
+    if (!(!branches.empty() && input_size >= 1 &&
+          (output_shapes.empty() || output_shapes.size() == branches.size())))
+        CORA_FAIL(Error::wrong_input_in_constructor,
+                  "composite_layer: branches, an input size >= 1 and one output shape per "
+                  "branch (or none), got " +
+                      std::to_string(branches.size()) + " branches");
+    for (const NeuralNetwork::Block &branch : branches) aux_check_branch(branch);
+    const std::vector<int64_t> sizes = aux_branch_sizes(branches, input_size);
+    if (aggregation == Aggregation::add)
+        aux_check_sizes(sizes);
+    else
+        aux_check_shapes(aux_output_shapes(output_shapes, sizes), sizes, concat_dim);
+}
+
 } // namespace
 
 
@@ -169,66 +252,24 @@ CORA_FROM_NUMBERS NeuralNetwork::Block NeuralNetwork::composite_layer(
     const std::vector<std::vector<int64_t>> &output_shapes, int64_t concat_dim, int64_t previous) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(branches, input_size, output_shapes);
+    if (checks.on()) aux_check_inputs(branches, input_size, output_shapes, aggregation, concat_dim);
 
+    // 1. the block of the branches' layers
     Block block;
-    std::vector<int64_t> tails, sizes;
-    for (const Block &branch : branches) {
-        if (checks.on()) aux_check_branch(branch);
-
-        // the layers of the branch from their local sources (-1: the input) to absolute ones
-        const int64_t offset = previous + 1 + int64_t(block.layers.size());
-        const auto absolute = [&](int64_t source) {
-            return source < 0 ? previous : offset + source;
-        };
-        for (std::size_t j = 0; j < branch.layers.size(); ++j) {
-            Layer layer = branch.layers[j];
-            layer.source = layer.source == kPrevious ? (j == 0 ? previous : offset + int64_t(j) - 1)
-                                                     : absolute(layer.source);
-            for (Residual &r : layer.residuals) r.source = absolute(r.source);
-            block.layers.push_back(layer);
-            block.activations.push_back(branch.activations[j]);
-        }
-        // an empty branch is the input itself
-        tails.push_back(branch.layers.empty() ? previous
-                                              : offset + int64_t(branch.layers.size()) - 1);
-        sizes.push_back(branch.layers.empty() ? input_size : branch.layers.back().outputs());
-    }
-    // the aggregation layer: the first branch is its source, the others its residuals
-    Layer join;
-    if (aggregation == Aggregation::add) {
-        if (checks.on()) aux_check_sizes(sizes);
-        join = Layer::identity(sizes[0]);
-        join.source = tails[0];
-        for (std::size_t i = 1; i < tails.size(); ++i)
-            join.residuals.push_back({tails[i], nullptr});
-    } else {
-        // the shapes: flat vectors if none are given
-        std::vector<std::vector<int64_t>> shapes = output_shapes;
-        if (shapes.empty())
-            for (const int64_t size : sizes) shapes.push_back({size});
-        if (checks.on()) aux_check_shapes(shapes, sizes, concat_dim);
-
-        const std::vector<int64_t> joined = aux_joined(shapes, concat_dim);
-        // each branch embedded at its place in the joined vector
-        const Tensor zeros = Tensor::zeros({aux_count(joined)});
-        int64_t shift = 0;
-        for (std::size_t i = 0; i < shapes.size(); ++i) {
-            const Layer embed =
-                Layer::gather(aux_embedding(shapes[i], joined, concat_dim, shift), sizes[i], zeros);
-            shift += shapes[i][std::size_t(concat_dim)];
-            if (i == 0) {
-                join = embed;
-                join.source = tails[0];
-            } else {
-                join.residuals.push_back({tails[i], std::make_shared<Layer>(embed)});
-            }
-        }
-    }
-
-    // the aggregation is the last layer, with the identity as activation
-    block.layers.push_back(join);
+    // 2. the last layer of each branch
+    std::vector<int64_t> tails;
+    // 3. the layers of each branch on absolute sources
+    for (const Block &branch : branches)
+        tails.push_back(aux_append_branch(block, branch, previous));
+    // 4. the output size of each branch
+    const std::vector<int64_t> sizes = aux_branch_sizes(branches, input_size);
+    // 5. the aggregation layer: the first branch is its source, the others its residuals
+    block.layers.push_back(aggregation == Aggregation::add
+                               ? aux_add_layer(tails, sizes)
+                               : aux_concat_layer(tails, sizes, output_shapes, concat_dim));
+    // 6. the identity as its activation
     block.activations.push_back(Activation::identity);
+    // 7. the block
     return block;
 }
 

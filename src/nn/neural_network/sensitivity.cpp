@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   24-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -42,6 +42,25 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// The steps ---------------------------------------------------------------------------------------
+
+/// The forward pass at the point: each layer's slope, the derivative of its activation at its
+/// pre-activation z_k = W_k h + b_k, transposed to a row.
+std::vector<Tensor> aux_slopes(const std::vector<NeuralNetwork::Layer> &layers,
+                               const std::vector<Activation> &activations, const Tensor &x) {
+    std::vector<Tensor> slopes;
+    slopes.reserve(layers.size());
+    Tensor h = x.expand_dims(-1);
+    for (std::size_t k = 0; k < layers.size(); ++k) {
+        const Tensor z = layers[k].W.matmul(h) + layers[k].b.expand_dims(-1);
+        const PrivDerivative d = priv_activation_derivative(activations[k], z);
+        h = d.value;
+        slopes.push_back(d.derivative.matrix_transpose());
+    }
+    return slopes;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NeuralNetwork::sensitivity are wrong.
@@ -68,23 +87,13 @@ Tensor NeuralNetwork::sensitivity(const Tensor &x) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, x);
 
-    // the forward pass: each layer's pre-activation z_k and the derivative of its activation there
-    std::vector<Tensor> slopes;
-    slopes.reserve(layers_.size());
-    Tensor h = x.expand_dims(-1);
-    for (std::size_t k = 0; k < layers_.size(); ++k) {
-        const Tensor z = layers_[k].W.matmul(h) + layers_[k].b.expand_dims(-1);
-        const PrivDerivative d = priv_activation_derivative(activations_[k], z);
-        h = d.value;
-        slopes.push_back(d.derivative.matrix_transpose());
-    }
-
-
-    // The reverse pass ----------------------------------------------------------------------------
-
-    // from the output back, J diag(a_k'(z_k)) W_k (CORALean's IntervalChain.sensitivity)
+    // 1. the forward pass: the derivative of each layer's activation
+    const std::vector<Tensor> slopes = aux_slopes(layers_, activations_, x);
+    // 2. from the output back, J diag(a_k'(z_k)) W_k (CORALean's IntervalChain.sensitivity)
     Tensor J = x.eye_like(output_dim());
+    // 3. the layers in reverse
     for (std::size_t k = layers_.size(); k-- > 0;) J = J.multiply(slopes[k]).matmul(layers_[k].W);
+    // 4. the Jacobian
     return J;
 }
 

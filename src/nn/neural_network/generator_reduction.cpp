@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -45,17 +45,14 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NeuralNetwork::reduce_generators are wrong.
-void aux_check_inputs(const ZonotopeBatch &Z) {
+void aux_check_inputs(const ZonotopeBatch &Z, int64_t max_gens) {
     if (!(Z.c.ndim() == 2 && Z.G.ndim() == 3 && Z.G.shape()[0] == Z.c.shape()[0] &&
           Z.G.shape()[2] == Z.c.shape()[1]))
         CORA_FAIL(Error::dimension_mismatch,
                   "reduce_generators: the centers are (B, n) and the generators (B, q, "
                   "n), got " +
                       shape_text(Z.c.shape()) + " and " + shape_text(Z.G.shape()));
-}
-
-/// Raises if the inputs of NeuralNetwork::reduce_generators are wrong.
-void aux_check_late(int64_t max_gens, int64_t n) {
+    const int64_t n = Z.c.shape()[1];
     if (!(max_gens >= n))
         CORA_FAIL(Error::wrong_value,
                   "reduce_generators: max_gens must be at least the dimension " +
@@ -70,20 +67,26 @@ void aux_check_late(int64_t max_gens, int64_t n) {
 ZonotopeBatch NeuralNetwork::reduce_generators(const ZonotopeBatch &Z, int64_t max_gens) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(Z);
+    if (checks.on()) aux_check_inputs(Z, max_gens);
 
+    // 1. the number of dimensions and generators
     const int64_t n = Z.c.shape()[1], q = Z.G.shape()[1];
 
-    if (checks.on()) aux_check_late(max_gens, n);
-
+    // 2. the number of generators to keep
     const int64_t keep = max_gens - n;
+    // 3. nothing to reduce
     if (q <= keep) return Z;
-    // the generators by ascending length: the first `keep` stay, the rest become a box
+    // 4. the generators by ascending length: the first `keep` stay, the rest become a box
     const Tensor order = Z.G.abs().sum(-1).argsort(1);
+    // 5. the generators in that order
     const Tensor rows = order.expand_dims(-1).broadcast_to({Z.G.shape()[0], q, n});
+    // 6. the sorted generators
     const Tensor sorted = Z.G.take_along_axis(rows, 1);
+    // 7. the box of the rest
     const Tensor box = sorted.slice(1, keep, q).abs().sum(1);
+    // 8. the box as diagonal generators
     const Tensor diagonal = box.expand_dims(-1).multiply(box.eye_like(n).expand_dims(0));
+    // 9. the reduced batch
     return {Z.c, Tensor::concat({sorted.slice(1, 0, keep), diagonal}, 1), Z.dr};
 }
 

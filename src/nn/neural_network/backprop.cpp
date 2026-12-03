@@ -28,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -130,6 +130,39 @@ std::pair<Tensor, Tensor> aux_backprop_interval_batch(const NeuralNetwork &nn, c
 }
 
 
+// The bounds of a layer's input -------------------------------------------------------------------
+
+/// Whether the bounds count: they are set and without a NaN (CORA's isempty and isnan).
+bool aux_has_bounds(const NnBounds &b) {
+    return b.l.defined() && b.u.defined() && !b.l.isnan().any(0).item() &&
+           !b.u.isnan().any(0).item();
+}
+
+/// The bounds after the activation of layer `first`, through the layers up to the next activation,
+/// whose bounds are these or their intersection with the stored ones.
+std::vector<NnBounds> aux_propagate(const std::vector<NeuralNetwork::Layer> &layers,
+                                    const std::vector<Activation> &activations,
+                                    std::vector<NnBounds> bounds, std::size_t first) {
+    auto [lo, hi] = priv_activation_box(activations[first], bounds[first].l.expand_dims(0),
+                                        bounds[first].u.expand_dims(0));
+    for (std::size_t j = first + 1; j < layers.size(); ++j) {
+        const Tensor mid = (lo + hi) * 0.5, rad = (hi - lo) * 0.5;
+        const Tensor c = layers[j].rows(mid) + layers[j].b, r = layers[j].abs_rows(rad);
+        lo = c - r;
+        hi = c + r;
+        if (activations[j] == Activation::identity) continue;
+        // an activation layer: its bounds are these, or the intersection with the stored ones
+        if (aux_has_bounds(bounds[j])) {
+            lo = lo.maximum(bounds[j].l.expand_dims(0));
+            hi = hi.minimum(bounds[j].u.expand_dims(0));
+        }
+        bounds[j] = {lo.squeeze(0), hi.squeeze(0)};
+        return bounds;
+    }
+    return bounds;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of NeuralNetwork::backprop are wrong.
@@ -171,23 +204,27 @@ Tensor NeuralNetwork::backprop(const Tensor &x, const Tensor &grad_out) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, x, grad_out);
 
-    // the forward pass: the input of each activation
+    // 1. the forward pass: the input of each activation
     std::vector<Tensor> pre;
+    // 2. the input of the first layer
     Tensor h = x;
+    // 3. the layers in turn
     for (std::size_t k = 0; k < layers_.size(); ++k) {
         pre.push_back(layers_[k].rows(h) + layers_[k].b);
         h = activations_[k] == Activation::group_sort
                 ? priv_group_sort(pre.back(), layers_[k].group_size)
                 : priv_apply(activations_[k], pre.back());
     }
-    // the reverse pass: the derivative of the activation, then W^T
+    // 4. the reverse pass: the derivative of the activation, then W^T
     Tensor g = grad_out;
+    // 5. the layers in reverse
     for (std::size_t k = layers_.size(); k-- > 0;) {
         g = activations_[k] == Activation::group_sort
                 ? priv_group_sort_t(pre[k], g, layers_[k].group_size)
                 : priv_slope_times_t(activations_[k], priv_derivative(activations_[k], pre[k]), g);
         g = layers_[k].rows_t(g);
     }
+    // 6. the gradient at the input
     return g;
 }
 
@@ -197,12 +234,14 @@ Tensor NeuralNetwork::backprop(const Tensor &x, const Tensor &grad_out) const {
 std::pair<Tensor, Tensor> NeuralNetwork::backprop_interval_batch(const Tensor &l, const Tensor &u,
                                                                  const Tensor &gl,
                                                                  const Tensor &gu) const {
+    // 1. the gradients of the interval batch
     return aux_backprop_interval_batch(*this, l, u, gl, gu, nullptr);
 }
 
 std::pair<Tensor, Tensor> NeuralNetwork::backprop_interval_batch(const Tensor &l, const Tensor &u,
                                                                  const Tensor &gl, const Tensor &gu,
                                                                  WeightGradients &weights) const {
+    // 1. the gradients of the interval batch and the weights
     return aux_backprop_interval_batch(*this, l, u, gl, gu, &weights);
 }
 
@@ -214,31 +253,13 @@ std::vector<NnBounds> NeuralNetwork::propagate_bounds(std::vector<NnBounds> boun
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, layers_, i, bounds);
 
-    // the bounds count when they are set and without a NaN (CORA's isempty and isnan)
-    const auto has = [](const NnBounds &b) {
-        return b.l.defined() && b.u.defined() && !b.l.isnan().any(0).item() &&
-               !b.u.isnan().any(0).item();
-    };
+    // 1. the layer, as an index
     const std::size_t first = std::size_t(i);
-    if (activations_[first] == Activation::identity || !has(bounds[first])) return bounds;
-    // the bounds after layer i's activation, through the layers up to the next activation
-    auto [lo, hi] = priv_activation_box(activations_[first], bounds[first].l.expand_dims(0),
-                                        bounds[first].u.expand_dims(0));
-    for (std::size_t j = first + 1; j < layers_.size(); ++j) {
-        const Tensor mid = (lo + hi) * 0.5, rad = (hi - lo) * 0.5;
-        const Tensor c = layers_[j].rows(mid) + layers_[j].b, r = layers_[j].abs_rows(rad);
-        lo = c - r;
-        hi = c + r;
-        if (activations_[j] == Activation::identity) continue;
-        // an activation layer: its bounds are these, or the intersection with the stored ones
-        if (has(bounds[j])) {
-            lo = lo.maximum(bounds[j].l.expand_dims(0));
-            hi = hi.minimum(bounds[j].u.expand_dims(0));
-        }
-        bounds[j] = {lo.squeeze(0), hi.squeeze(0)};
+    // 2. no activation or no bounds: nothing to propagate
+    if (activations_[first] == Activation::identity || !aux_has_bounds(bounds[first]))
         return bounds;
-    }
-    return bounds;
+    // 3. the bounds after the activation, through the layers up to the next activation
+    return aux_propagate(layers_, activations_, std::move(bounds), first);
 }
 
 } // namespace cora

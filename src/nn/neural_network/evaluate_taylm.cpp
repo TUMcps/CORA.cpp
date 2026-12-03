@@ -27,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       23-November-2026
-// Last update:   24-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -127,8 +127,9 @@ std::vector<Taylm> NeuralNetwork::evaluate_taylm(const std::vector<Taylm> &x,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, x);
 
-    // the layers in turn: the map, then the activation of each neuron
+    // 1. the layers in turn: the map, then the activation of each neuron
     std::vector<Taylm> h = x;
+    // 2. the layers in turn
     for (std::size_t k = 0; k < layers_.size(); ++k) {
         h = aux_affine(layers_[k], h);
         if (activations_[k] == Activation::identity) continue;
@@ -136,6 +137,7 @@ std::vector<Taylm> NeuralNetwork::evaluate_taylm(const std::vector<Taylm> &x,
         for (std::size_t j = 0; j < h.size(); ++j)
             h[j] = aux_neuron(activations_[k], h[j], orders[j], options);
     }
+    // 3. the outputs
     return h;
 }
 

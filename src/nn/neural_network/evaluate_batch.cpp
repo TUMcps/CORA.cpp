@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Lukas Koller
@@ -70,8 +70,11 @@ ZonotopeBatch NeuralNetwork::evaluate_zonotope_batch(const Tensor &c, const Tens
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, c, G);
 
+    // 1. the network on the batch
     const ZonoNet zono = priv_batch_net(*this, G.shape()[1], options);
+    // 2. the forward pass
     const ZonoPropagation out = zono.forward(c, Tensor(), G, Tensor(), nullptr, false);
+    // 3. the image of the batch
     return {out.c, out.G, out.dr};
 }
 

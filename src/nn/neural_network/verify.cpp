@@ -31,7 +31,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       21-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Lukas Koller, Tobias Ladner
@@ -272,13 +272,16 @@ NnVerifyResult NeuralNetwork::verify(const NnProperty &property, double timeout,
                                      const ConfirmFn &confirm) const {
     // check inputs
     InputChecks checks;
-
-    const double start = now_seconds();
-
     if (checks.on()) aux_check_inputs(activations_, property, timeout, input_dim(), output_dim());
 
+    // 1. the start time
+    const double start = now_seconds();
+
+    // 2. validate the options
     options.validate();
+    // 3. the problem
     NnProblem problem(*this, property, options, confirm);
+    // 4. the verification
     return aux_verify(problem, start, timeout);
 }
 
