@@ -1,9 +1,12 @@
-"""benchmarks - which CORA rows each ARCH-COMP benchmark instance executes, and how many are bit-exact
+"""benchmarks - which CORA rows and source lines each ARCH-COMP benchmark instance executes, and how many are bit-exact
 
 The coverage build (GCC --coverage) runs every instance of the label `benchmark` on its own, and
-gcov says which library files (src/, include/) executed a line. The `// CORA: <path>.m[:method]`
+gcov says which lines of which library files (src/, include/) it executed. The `// CORA: <path>.m[:method]`
 tags of such a file name its rows; their status comes from coverage/status.json, never re-derived.
 `oracle` is bit-exact on the inputs of the row's test, not on this benchmark's path.
+The README table counts rows per instance (file-level). `line_counts` counts the executed source lines of a
+set of instances (the union, keyed by file and line number) by the status of their file: certified lines
+are those of a file all of whose rows are `oracle` (the figure of the paper, panel b).
 
 Syntax:
           python scripts/coverage/benchmarks.py [--check [--remeasure] | --files | --render-only] [--only NAME]
@@ -13,7 +16,7 @@ Reads:
           coverage/status.json, coverage/cora-inventory.json, the tags of the sources, the preset `coverage`
 
 Writes:
-          coverage/benchmarks.json (the files each instance executed), coverage/benchmarks.md and the
+          coverage/benchmarks.json (the lines of each file each instance executed), coverage/benchmarks.md and the
           table between the markers `<!-- BEGIN bit-exact -->` and `<!-- END bit-exact -->` of
           examples/benchmarks/README.md
 
@@ -28,7 +31,7 @@ Exit code:
 
 # Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 # Written:       09-November-2026
-# Last update:   19-November-2026
+# Last update:   02-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -89,7 +92,7 @@ def main():
     summary = summarize(measured, status, inventory["groups"], root, lean, apart)
     # the files to write, by path
     expected = {
-        data: json.dumps({"instances": measured}, indent=1, sort_keys=True) + "\n",
+        data: dump(measured),
         root / "coverage" / "benchmarks.md": render_markdown(summary, lean),
         root / "examples" / "benchmarks" / "README.md": splice(splice(fill_main_tables(
             (root / "examples" / "benchmarks" / "README.md").read_text(encoding="utf-8"), summary),
@@ -172,13 +175,14 @@ def is_plumbing(key):
 
 
 def parse_gcov(text, root):
-    """The files of `gcov --json-format --stdout` output with an executed line, relative to `root`."""
-    decoder, position, executed = json.JSONDecoder(), 0, set()
+    """`{file: [line numbers]}` of `gcov --json-format --stdout` output: the lines executed at least
+    once, of the files (relative to `root`) under src/ and include/ with such a line."""
+    decoder, position, executed = json.JSONDecoder(), 0, {}
     root = Path(root).resolve()
     while True:
         position = text.find("{", position)
         if position < 0:
-            return sorted(executed)
+            return {name: sorted(lines) for name, lines in sorted(executed.items())}
         document, position = decoder.raw_decode(text, position)
         base = Path(document.get("current_working_directory", "."))
         for entry in document.get("files", []):
@@ -188,9 +192,14 @@ def parse_gcov(text, root):
                 relative = path.relative_to(root).as_posix()
             except ValueError:
                 continue
-            if relative.startswith(("src/", "include/")) and any(
-                    line.get("count", 0) > 0 for line in entry.get("lines", [])):
-                executed.add(relative)
+            lines = {line["line_number"] for line in entry.get("lines", []) if line.get("count", 0) > 0}
+            if relative.startswith(("src/", "include/")) and lines:
+                executed.setdefault(relative, set()).update(lines)
+
+
+def files_of(entry):
+    """The files of one measured instance that executed a line."""
+    return sorted(entry.get("lines", {}))
 
 
 def file_rows(root, name, groups):
@@ -239,17 +248,17 @@ def summarize(measured, status, groups, root, lean=None, apart=None):
     out, lean, apart = {}, lean or {}, apart or {}
     # an instance that was not measured says why
     for name, entry in measured.items():
-        if "files" not in entry:
+        if "lines" not in entry:
             out[name] = {"skipped": entry.get("skipped", "not measured")}
             continue
-        rows, only = rows_of_files(root, entry["files"], groups)
+        rows, only = rows_of_files(root, files_of(entry), groups)
         states = {key: status.get(key, "todo") for key in rows}
         counts = {s: sum(v == s for v in states.values()) for s in STATUSES}
         beyond = [key for key, v in states.items() if v != cov.OUT and
                   (key in apart or lean.get(key, {}).get("status") == "out-of-scope")]
         plumbing = [key for key, v in states.items()
                     if is_plumbing(key) and v != cov.OUT and key not in beyond]
-        steps = sorted({tag for file in entry["files"] if file.endswith(".cpp")
+        steps = sorted({tag for file in files_of(entry) if file.endswith(".cpp")
                         for tag in private_steps(root, file)})
         # the bit-exact rows and those that only a property test backs, of those that can be bit-exact
         excluded = set(plumbing) | set(beyond)
@@ -259,6 +268,39 @@ def summarize(measured, status, groups, root, lean=None, apart=None):
                      "oracle": exact, "lean_out": len(beyond), "steps": steps,
                      "plumbing": len(plumbing), "property": weaker,
                      "eligible": len(rows) - counts[cov.OUT] - len(beyond) - len(plumbing)}
+    return out
+
+
+def line_counts(measured, status, groups, root, lean=None, apart=None):
+    """`{status: lines, "untagged": n, "left_out": n}`: the executed lines of `measured` (a line once) by
+    the worst status of their file's rows; `untagged` files have no CORA tag, `left_out` files only
+    excluded rows (out of scope, plumbing, `apart`, CORALean out of scope)."""
+    lean, apart = lean or {}, apart or {}
+    union = {}
+    for entry in measured.values():
+        for name, numbers in entry.get("lines", {}).items():
+            union.setdefault(name, set()).update(numbers)
+    implemented = implemented_rows(root, groups)
+    executed = {key for name in union if name.endswith(".cpp") for key in file_rows(root, name, groups)}
+    out = {s: 0 for s in cov.STATUSES}
+    out.update({"untagged": 0, "left_out": 0})
+    for name, numbers in union.items():
+        # a header counts a row that a .cpp file implements only if that file executed a line
+        keys = file_rows(root, name, groups)
+        if not keys:
+            out["untagged"] += len(numbers)
+            continue
+        if name.endswith(".h"):
+            keys = [key for key in keys if key not in implemented or key in executed]
+        states = [status.get(key, "todo") for key in keys
+                  if status.get(key, "todo") != cov.OUT and not is_plumbing(key) and key not in apart
+                  and lean.get(key, {}).get("status") != "out-of-scope"]
+        if not states:
+            out["left_out"] += len(numbers)
+            continue
+        # the worst status: the first of `cov.STATUSES` (todo, ..., oracle)
+        worst = min(states, key=cov.STATUSES.index)
+        out[worst] += len(numbers)
     return out
 
 
@@ -389,19 +431,26 @@ def instances(build):
     return re.findall(r"Test\s+#\d+: benchmark/(\S+)", listing)
 
 
-def gcov_files(build, root):
-    """The files that the counters of the build say executed a line."""
+def gcov_lines(build, root):
+    """`{file: [line numbers]}` that the counters of the build say executed."""
     notes = sorted(Path(build).rglob("*.gcda"))
-    executed = set()
+    executed = {}
     for start in range(0, len(notes), 100):
         out = subprocess.run(["gcov", "--json-format", "--stdout", *map(str, notes[start:start + 100])],
                              text=True, capture_output=True, cwd=build).stdout
-        executed.update(parse_gcov(out, root))
-    return sorted(executed)
+        for name, numbers in parse_gcov(out, root).items():
+            executed.setdefault(name, set()).update(numbers)
+    return {name: sorted(numbers) for name, numbers in sorted(executed.items())}
+
+
+def dump(instances):
+    """The text of a measurement file: one line per file, its line numbers on it."""
+    text = json.dumps({"instances": instances}, indent=1, sort_keys=True)
+    return re.sub(r"\[\s*(\d[\d,\s]*?)\s*\]", lambda m: "[" + re.sub(r"\s+", " ", m.group(1)) + "]", text) + "\n"
 
 
 def measure(root, build, names, timeout, committed):
-    """`{instance: {"files": [...]}}` or `{"skipped": reason}` from running each on its own. An
+    """`{instance: {"lines": {file: [...]}}}` or `{"skipped": reason}` from running each on its own. An
     instance that the machine is too small for (ctest: Skipped) keeps its committed measurement."""
     measured = {}
     for name in names:
@@ -424,10 +473,10 @@ def measure(root, build, names, timeout, committed):
         if code != 0:
             measured[name] = {"skipped": f"failed or over {timeout} s"}
             continue
-        measured[name] = {"files": gcov_files(build, root)}
-        print(f"{name}: {len(measured[name]['files'])} files", flush=True)
+        measured[name] = {"lines": gcov_lines(build, root)}
+        print(f"{name}: {len(measured[name]['lines'])} files", flush=True)
         # what differs from the committed measurement, to find a machine-dependent instance
-        old, new = set(committed.get(name, {}).get("files", [])), set(measured[name]["files"])
+        old, new = set(files_of(committed.get(name, {}))), set(files_of(measured[name]))
         if old and old != new:
             print(f"  {name}: only committed {sorted(old - new)}, only measured {sorted(new - old)}")
     return measured
@@ -444,7 +493,7 @@ def build_programs(root, preset):
 
 def missing_files(root, measured):
     """The lines that say which instances list a file that is gone, and how to measure them again."""
-    gone = {name: [f for f in entry.get("files", []) if not (Path(root) / f).exists()]
+    gone = {name: [f for f in files_of(entry) if not (Path(root) / f).exists()]
             for name, entry in measured.items()}
     gone = {name: files for name, files in gone.items() if files}
     lines = [f"  {name}: {file} no longer exists" for name, files in gone.items() for file in files]

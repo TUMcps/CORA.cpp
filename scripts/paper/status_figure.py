@@ -2,8 +2,11 @@
 
 The overview (a) has a bar per CORA group, split by status (bit-identical to CORALean, property
 tests, ported, not ported), with the bit-identical share and "+n" out of scope after
-it; (b) has the rows the ARCH-COMP instances execute, summed per instance, per category, and the
-same for one VNN-COMP instance per benchmark (`vnncomp.py`). The
+it; (b) has the source lines (src/, include/) that the ARCH-COMP instances execute, per category (a line
+counts once: the union over the instances), and the same for one VNN-COMP instance per benchmark
+(`vnncomp.py`); a line is certified if its file's rows are all bit-identical (`benchmarks.line_counts`:
+the other lines are split by the worst status of their file; files with no CORA tag, plumbing, rows out
+of scope or not comparable are left out). The
 appendix has the same bars per CORA class. The numbers are those of coverage/ (`benchmarks.py`'s
 own summary), never re-derived; the colours are those of the paper's `cora-macs.sty`.
 
@@ -27,7 +30,7 @@ Exit code:
 
 # Authors:       Claude Opus 5.5
 # Written:       24-November-2026
-# Last update:   27-November-2026
+# Last update:   02-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -110,7 +113,7 @@ def main():
 
 def load():
     """The data of every figure: per group and class the counts by status, and per ARCH category
-    the executed rows that can be bit-exact, by status."""
+    (and VNN-COMP) the executed source lines by the status of their file."""
     inventory = cov.load_json(REPO / "coverage" / "cora-inventory.json")
     groups = inventory["groups"]
     status = cov.load_json(REPO / "coverage" / "status.json")["rows"]
@@ -120,13 +123,12 @@ def load():
                    for c, ms in groups[g].items()} for g in cov.GROUP_ORDER}
     totals = {g: count([k for k in status if k.split("/")[0] == g], status) for g in cov.GROUP_ORDER}
     measured = dict(sorted(cov.load_json(REPO / "coverage" / "benchmarks.json")["instances"].items()))
-    summary = bm.summarize(measured, status, groups, REPO, lean, apart)
-    rows = arch(summary, lean, apart)
+    rows = arch(measured, status, groups, lean, apart)
     # the VNN-COMP instances, one per benchmark, counted as one more category
     vnn_file = REPO / "coverage" / "vnncomp.json"
     if vnn_file.exists():
-        vnn = bm.summarize(cov.load_json(vnn_file)["instances"], status, groups, REPO, lean, apart)
-        rows[VNN] = tally({k: s for k, s in vnn.items() if "rows" in s}, lean, apart)
+        vnn = cov.load_json(vnn_file)["instances"]
+        rows[VNN] = tally(vnn, status, groups, lean, apart)
     return {"classes": classes, "totals": totals, "arch": rows}
 
 
@@ -164,26 +166,21 @@ def categories(names):
     return found
 
 
-def arch(summary, lean, apart):
-    """Per category: the instances and, summed per instance, the rows that can be bit-exact by status.
-    The rows left out are `summarize`'s (plumbing, out of scope here or in CORALean); its counts of
-    bit-exact and eligible rows must come out the same, else the rule here drifted from it."""
-    done = {k: s for k, s in summary.items() if "rows" in s}
-    which = categories(list(summary))
-    return {c: tally({k: s for k, s in done.items() if which[k] == c}, lean, apart) for c in CATEGORIES}
+def arch(measured, status, groups, lean, apart):
+    """Per category: the executed lines of its instances by the status of their file."""
+    which = categories(list(measured))
+    return {c: tally({k: m for k, m in measured.items() if which[k] == c}, status, groups, lean, apart)
+            for c in CATEGORIES}
 
 
-def tally(done, lean, apart):
-    """The instances and, summed over them, the rows that can be bit-exact by status."""
-    entry = {"instances": 0, **{s: 0 for s, *_ in SEGMENTS}}
-    for name, s in done.items():
-        rows = {k: v for k, v in s["rows"].items() if v != cov.OUT and not bm.is_plumbing(k)
-                and k not in apart and lean.get(k, {}).get("status") != "out-of-scope"}
-        if sum(v == "oracle" for v in rows.values()) != s["oracle"] or len(rows) != s["eligible"]:
-            sys.exit(f"status_figure: the eligible rows of {name} differ from benchmarks.py's")
-        entry["instances"] += 1
-        for v in rows.values():
-            entry[MERGED.get(v, v)] += 1
+def tally(measured, status, groups, lean, apart):
+    """The instances and the lines they execute (the union, `benchmarks.line_counts`) by status."""
+    done = {k: m for k, m in measured.items() if "lines" in m}
+    counts = bm.line_counts(done, status, groups, REPO, lean, apart)
+    entry = {"instances": len(done), **{s: 0 for s, *_ in SEGMENTS}}
+    for s in cov.STATUSES:
+        entry[MERGED.get(s, s)] += counts[s]
+    entry["untagged"], entry["left_out"] = counts["untagged"], counts["left_out"]
     return entry
 
 
@@ -307,10 +304,11 @@ def overview(data):
     # the picture: (a), (b) and the legend under (b)
     return f"""{SOURCE}
 % (a) CORA functions per group by how CORA.cpp tests them, with the bit-identical share and "+n" out of
-% scope after each bar; (b) the rows the ARCH-COMP instances (and one VNN-COMP instance per benchmark)
-% execute (summed per instance, constructors,
-% accessors and the rows CORALean does not formalize left out), in percent, with "bit-identical/all"
-% after each bar. Sized in \\linewidth; no \\resizebox.
+% scope after each bar; (b) the source lines (src/, include/) that the ARCH-COMP instances (and one VNN-COMP
+% instance per benchmark) execute, per category (the union over its instances), in percent, with
+% "certified/all" lines after each bar; a line is certified if all rows of its file are bit-identical (files
+% of constructors, accessors, rows out of scope and files with no CORA tag left out).
+% Sized in \\linewidth; no \\resizebox.
 {PREAMBLE}
 {a}
 

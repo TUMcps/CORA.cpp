@@ -1,8 +1,8 @@
-"""vnncomp - which CORA rows a VNN-COMP instance of each benchmark executes, as benchmarks.py for ARCH
+"""vnncomp - which source lines a VNN-COMP instance of each benchmark executes, as benchmarks.py for ARCH
 
 The coverage build of the Python package (GCC --coverage, -O0, the C++ on Eigen, the CPU) runs one
 instance per benchmark through scripts/vnncomp/run_instance.py, each on its own, and gcov says which
-library files (src/, include/) executed a line. The rows and their status follow benchmarks.py: the
+library lines (src/, include/) it executed. The rows and their status follow benchmarks.py: the
 `// CORA:` tags of the files, the status of coverage/status.json. The instance of a benchmark is the
 first row of its instances.csv (VNN-LIB 1.0, else 2.0), its timeout at most --timeout seconds.
 
@@ -15,7 +15,7 @@ Reads:
           package (its module, and the repository's .venv), the tags of the sources
 
 Writes:
-          coverage/vnncomp.json (per benchmark: the instance, its verdict and the files it executed)
+          coverage/vnncomp.json (per benchmark: the instance, its verdict and, per file, the lines it executed)
 
 Checks:
           --files: every measured file exists (pull request CI)
@@ -26,7 +26,7 @@ Exit code:
 
 # Authors:       Claude Opus 5.5
 # Written:       27-November-2026
-# Last update:   ---
+# Last update:   02-December-2026
 # Reviewed:      ---
 
 # -----------------------------------------  BEGIN CODE  ----------------------------------------- #
@@ -63,7 +63,7 @@ def main():
     # --files: the check of pull requests, no build
     if args.files:
         gone = [f"  {name}: {f} no longer exists" for name, entry in committed.items()
-                for f in entry.get("files", []) if not (REPO / f).exists()]
+                for f in bm.files_of(entry) if not (REPO / f).exists()]
         if gone:
             print("coverage/vnncomp.json lists files that a change deleted or renamed; measure again:\n"
                   + "\n".join(gone))
@@ -81,9 +81,8 @@ def main():
             continue
         measured[name] = measure(Path(args.build).resolve(), name, *found, args.timeout)
         print(f"{name}: {measured[name].get('result', measured[name].get('skipped'))}, "
-              f"{len(measured[name].get('files', []))} files", flush=True)
-    OUT.write_text(json.dumps({"instances": dict(sorted(measured.items()))}, indent=1) + "\n",
-                   encoding="utf-8")
+              f"{len(measured[name].get('lines', {}))} files", flush=True)
+    OUT.write_text(bm.dump(dict(sorted(measured.items()))), encoding="utf-8")
     print(f"vnncomp: wrote {OUT.relative_to(REPO)}")
     return 0
 
@@ -104,7 +103,7 @@ def first_instance(bench):
 
 
 def measure(build, name, base, onnx, vnnlib, timeout, cap):
-    """`{"instance", "timeout", "result", "files"}`, or `{"instance", "skipped"}` if it failed."""
+    """`{"instance", "timeout", "result", "lines"}`, or `{"instance", "skipped"}` if it failed."""
     for counter in build.rglob("*.gcda"):
         counter.unlink()
     limit = min(timeout, cap)
@@ -127,7 +126,7 @@ def measure(build, name, base, onnx, vnnlib, timeout, cap):
         if process.returncode != 0 or not result.exists():
             return {**instance, "skipped": (err.strip().splitlines() or ["failed"])[-1][:200]}
         verdict = result.read_text(encoding="utf-8").split("\n")[0].strip()
-    return {**instance, "result": verdict, "files": bm.gcov_files(build, REPO)}
+    return {**instance, "result": verdict, "lines": bm.gcov_lines(build, REPO)}
 
 
 def network_field(base, field):

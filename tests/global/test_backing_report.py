@@ -50,7 +50,20 @@ class BackingReport(unittest.TestCase):
         text = GCOV.replace("ROOT", self.root.as_posix())
         # two documents in a row, as `gcov --stdout` prints them; outside src/ and include/ is ignored
         files = bench.parse_gcov(text + "\n" + text, self.root)
-        self.assertEqual(files, ["src/center.cpp", "src/helper.cpp", "src/plus.cpp"])
+        self.assertEqual(files, {"src/center.cpp": [3], "src/helper.cpp": [3], "src/plus.cpp": [4]})
+
+    def test_lines_count_once_by_the_worst_status_of_their_file(self):
+        # plus is oracle, center is property, plain has no tag; a line of two instances counts once
+        (self.root / "src" / "plain.cpp").write_text("int y;\n", encoding="utf-8")
+        measured = {"A": {"lines": {"src/plus.cpp": [3, 4], "src/center.cpp": [3], "src/plain.cpp": [1]}},
+                    "B": {"lines": {"src/plus.cpp": [4, 5], "src/helper.cpp": [3]}}, "C": {"skipped": "x"}}
+        counts = bench.line_counts(measured, STATUS, GROUPS, self.root)
+        self.assertEqual((counts["oracle"], counts["property"], counts["untagged"], counts["left_out"]),
+                         (3, 1, 2, 0))
+        # the rows of a file that CORALean marks out of scope are left out
+        lean = {"contSet/zonotope/center": {"status": "out-of-scope"}}
+        counts = bench.line_counts(measured, STATUS, GROUPS, self.root, lean)
+        self.assertEqual((counts["oracle"], counts["property"], counts["left_out"]), (3, 0, 1))
 
     def test_tags_give_rows_and_only_files(self):
         rows, only = bench.rows_of_files(self.root, ["src/plus.cpp", "src/center.cpp", "src/helper.cpp"], GROUPS)
@@ -58,7 +71,7 @@ class BackingReport(unittest.TestCase):
         self.assertEqual(only, ["src/helper.cpp"])
 
     def test_counts_use_the_committed_status(self):
-        measured = {"A": {"files": ["src/plus.cpp", "src/center.cpp", "src/helper.cpp"]},
+        measured = {"A": {"lines": {"src/plus.cpp": [3], "src/center.cpp": [3], "src/helper.cpp": [3]}},
                     "B": {"skipped": "over 9 s"}}
         summary = bench.summarize(measured, STATUS, GROUPS, self.root)
         self.assertEqual((summary["A"]["oracle"], summary["A"]["total"]), (1, 2))
@@ -77,7 +90,7 @@ class BackingReport(unittest.TestCase):
 
     # the denominator of the bit-exact count
     def test_rows_out_of_scope_in_CORALean_leave_the_denominator(self):
-        measured = {"A": {"files": ["src/plus.cpp", "src/center.cpp"]}}
+        measured = {"A": {"lines": {"src/plus.cpp": [3], "src/center.cpp": [3]}}}
         lean = {"contSet/zonotope/center": {"status": "out-of-scope"}}
         s = bench.summarize(measured, STATUS, GROUPS, self.root, lean)["A"]
         self.assertEqual((s["oracle"], s["total"], s["lean_out"], s["eligible"]), (1, 2, 1, 1))
@@ -85,7 +98,7 @@ class BackingReport(unittest.TestCase):
 
     # a bit-exact row that CORALean marks out of scope is in neither the numerator nor the denominator
     def test_a_bit_exact_row_out_of_scope_in_CORALean_leaves_the_numerator(self):
-        measured = {"A": {"files": ["src/plus.cpp", "src/center.cpp"]}}
+        measured = {"A": {"lines": {"src/plus.cpp": [3], "src/center.cpp": [3]}}}
         lean = {"contSet/zonotope/plus": {"status": "out-of-scope"}}
         s = bench.summarize(measured, STATUS, GROUPS, self.root, lean)["A"]
         self.assertEqual((s["oracle"], s["lean_out"], s["eligible"]), (0, 1, 1))
@@ -95,13 +108,13 @@ class BackingReport(unittest.TestCase):
         (self.root / "src" / "dim.cpp").write_text(
             "// dim - x\n//\n// CORA: contSet/@zonotope/dim.m\n\nint x;\n", encoding="utf-8")
         lean = {"contSet/zonotope/dim": {"status": "out-of-scope"}}
-        s = bench.summarize({"A": {"files": ["src/center.cpp", "src/dim.cpp"]}}, status, groups,
+        s = bench.summarize({"A": {"lines": {"src/center.cpp": [3], "src/dim.cpp": [3]}}}, status, groups,
                             self.root, lean)["A"]
         self.assertEqual((s["oracle"], s["plumbing"], s["lean_out"], s["eligible"]), (0, 0, 1, 1))
 
     # a row of CORA.cpp's ledger that is not comparable with CORALean counts as one out of scope there
     def test_rows_not_comparable_with_CORALean_leave_the_denominator(self):
-        measured = {"A": {"files": ["src/plus.cpp", "src/center.cpp"]}}
+        measured = {"A": {"lines": {"src/plus.cpp": [3], "src/center.cpp": [3]}}}
         apart = {"contSet/zonotope/plus": "no solver"}
         s = bench.summarize(measured, STATUS, GROUPS, self.root, {}, apart)["A"]
         self.assertEqual((s["oracle"], s["lean_out"], s["eligible"], s["property"]), (0, 1, 1, 1))
@@ -119,12 +132,13 @@ class BackingReport(unittest.TestCase):
         groups = {**GROUPS, "contSet": {"zonotope": ["center", "plus", "zonotope"]}}
         (self.root / "src" / "ctor.cpp").write_text(
             "// ctor - x\n//\n// CORA: contSet/@zonotope/zonotope.m\n\nint x;\n", encoding="utf-8")
-        s = bench.summarize({"A": {"files": ["src/plus.cpp", "src/ctor.cpp"]}}, status, groups, self.root)["A"]
+        measured = {"A": {"lines": {"src/plus.cpp": [3], "src/ctor.cpp": [3]}}}
+        s = bench.summarize(measured, status, groups, self.root)["A"]
         self.assertEqual((s["total"], s["plumbing"], s["eligible"], s["oracle"]), (2, 1, 1, 1))
 
     # the column of the main tables is the summary, cell by cell
     def test_the_main_tables_are_filled_from_the_summary(self):
-        measured = {"A": {"files": ["src/plus.cpp", "src/center.cpp"]}, "B-c": {"skipped": "x"}}
+        measured = {"A": {"lines": {"src/plus.cpp": [3], "src/center.cpp": [3]}}, "B-c": {"skipped": "x"}}
         summary = bench.summarize(measured, STATUS, GROUPS, self.root)
         readme = ("| instance | expected | oracle check (rows) | CORA [s] |\n|---|---|---|---|\n"
                   "| A | 1 | 9/9 bit-exact, 9 property | 5 |\n| B c | 1 | old | 6 |\n\ntext | x | y |\n")
@@ -138,13 +152,13 @@ class BackingReport(unittest.TestCase):
     def test_private_steps_are_listed(self):
         (self.root / "src" / "priv_x.cpp").write_text(
             "// priv_x - x\n//\n// CORA: contDynamics/@linearSys/private/priv_x.m\n\nint x;\n", encoding="utf-8")
-        s = bench.summarize({"A": {"files": ["src/priv_x.cpp"]}}, STATUS, GROUPS, self.root)["A"]
+        s = bench.summarize({"A": {"lines": {"src/priv_x.cpp": [3]}}}, STATUS, GROUPS, self.root)["A"]
         self.assertEqual(s["steps"], ["contDynamics/@linearSys/private/priv_x.m"])
 
     # a PR that deletes or renames a measured source must say which instances to measure again
     def test_a_missing_file_names_the_instances_to_measure_again(self):
-        measured = {"A": {"files": ["src/plus.cpp", "src/gone.cpp"]}, "B": {"files": ["src/center.cpp"]},
-                    "C": {"skipped": "x"}, "D": {"files": ["src/old.cpp", "src/gone.cpp"]}}
+        measured = {"A": {"lines": {"src/plus.cpp": [3], "src/gone.cpp": [3]}}, "B": {"lines": {"src/center.cpp": [3]}},
+                    "C": {"skipped": "x"}, "D": {"lines": {"src/old.cpp": [3], "src/gone.cpp": [3]}}}
         text = "\n".join(bench.missing_files(self.root, measured))
         self.assertIn("A: src/gone.cpp no longer exists", text)
         self.assertIn("D: src/old.cpp no longer exists", text)
@@ -155,7 +169,7 @@ class BackingReport(unittest.TestCase):
     def test_files_flag_fails_on_a_benchmarks_json_with_a_missing_file(self):
         (self.root / "coverage").mkdir()
         (self.root / "coverage" / "benchmarks.json").write_text(
-            json.dumps({"instances": {"A": {"files": ["src/gone.cpp"]}}}), encoding="utf-8")
+            json.dumps({"instances": {"A": {"lines": {"src/gone.cpp": [3]}}}}), encoding="utf-8")
         script = ROOT / "scripts" / "coverage" / "benchmarks.py"
         # a copy of the script under the fake root: REPO is the root two levels above it
         (self.root / "scripts" / "coverage").mkdir(parents=True)
@@ -169,7 +183,7 @@ class BackingReport(unittest.TestCase):
         self.assertIn("benchmarks.py --only A", run.stdout)
 
     def test_report_and_table_are_rendered_and_spliced(self):
-        measured = {"A": {"files": ["src/plus.cpp", "src/center.cpp"]}}
+        measured = {"A": {"lines": {"src/plus.cpp": [3], "src/center.cpp": [3]}}}
         summary = bench.summarize(measured, STATUS, GROUPS, self.root)
         markdown = bench.render_markdown(summary, {"contSet/zonotope/center": {"status": "float"}})
         self.assertIn("| A | 2 | 1 | 1 |", markdown)
