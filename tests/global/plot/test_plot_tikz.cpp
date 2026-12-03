@@ -241,6 +241,7 @@ void points_are_not_thinned() {
     // collinear marks are data, not a path: all of them stay
     Figure fig;
     std::vector<Point> dots;
+    dots.reserve(20);
     for (int i = 0; i < 20; ++i) dots.push_back({i * 0.05, 0});
     fig.add_points(dots, Color(0, 0, 0), 2, "");
     check(count(fig.tikz(), "(") == 20, "twenty collinear points are twenty marks");
