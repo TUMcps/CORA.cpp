@@ -28,6 +28,7 @@
   ymin=-0.95818, ymax=0.17148,
   axis equal image,
   legend pos=north west,
+  legend cell align=left,
 ]
   \addplot[draw=CORAcolorUnsafe, fill=CORAcolorUnsafeLight, area legend] coordinates {
     (1.1,-0.95818) (1.16399,-0.95818) (1.16399,0.17148) (1.1,0.17148)
@@ -82,6 +83,7 @@
   ylabel={$x_1$},
   xmin=-0.05, xmax=1.16399,
   ymin=0.46333, ymax=1.025556,
+  legend cell align=left,
 ]
   \addplot[draw=CORAcolorSimulations, line width=0.32pt] coordinates {
     (0,1) (0.2,0.96066) (0.4,0.884946) (0.6,0.777272)
