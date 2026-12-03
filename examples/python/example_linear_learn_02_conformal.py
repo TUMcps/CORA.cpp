@@ -146,7 +146,7 @@ plot(R, label="Reachable set of the learned model")
 plot(X0, label="Initial set")
 phase.set_xlabel("angle")
 phase.set_ylabel("angular velocity")
-phase.legend(loc="lower left", fontsize=8)
+phase.legend(loc="upper center", fontsize=8)
 
 histogram.hist(scores(calibration).cpu().numpy(), bins=30, color="0.7", label="Calibration scores")
 histogram.axvline(radius, color="tab:red", label=f"Quantile at {1 - alpha:.0%}: {radius:.3f}")
