@@ -28,6 +28,8 @@
 
 #include "cont_set/con_poly_zono/private/priv.h"
 
+#include <algorithm>
+
 namespace cora {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
