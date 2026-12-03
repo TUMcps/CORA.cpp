@@ -36,7 +36,8 @@ class Simulate(unittest.TestCase):
         run = cora.LinearSys(A).simulate(x0, time_step=0.1, t_final=1.0)
         self.assertEqual(tuple(run.x.shape), (5, 1, 11, 3))
         for k in range(11):
-            torch.testing.assert_close(run.points_at(k), x0 @ torch.matrix_exp(A * 0.1 * k).T, atol=1e-12, rtol=1e-12)
+            expected = x0 @ torch.matrix_exp(A * 0.1 * k).T
+            torch.testing.assert_close(run.points_at(k), expected, atol=1e-12, rtol=1e-12)
 
     def test_numpy_agrees_with_torch(self):
         A, c, G = system()
