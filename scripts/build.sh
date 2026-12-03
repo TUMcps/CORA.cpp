@@ -59,8 +59,26 @@ if [ ${#CONFIGURE[@]} -gt 0 ] || [ ${#ARGS[@]} -gt 0 ]; then
         exit 1
     fi
 fi
-# a number of jobs: a bare --parallel means unlimited with make, and libtorch compiles run out of memory
-JOBS="${CORACPP_JOBS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)}"
+# a number of jobs: a bare --parallel means unlimited with make, and libtorch compiles run out of memory;
+# nproc reports the host's CPUs inside a container, so cap it by the cgroup's CPU quota and by its
+# memory limit (about 2 GiB per libtorch compile)
+JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)"
+for CG in /sys/fs/cgroup/cpu.max /sys/fs/cgroup/cpu/cpu.cfs_quota_us; do
+    [ -r "$CG" ] || continue
+    read -r QUOTA PERIOD < "$CG"
+    [ -z "${PERIOD:-}" ] && PERIOD="$(cat /sys/fs/cgroup/cpu/cpu.cfs_period_us 2>/dev/null || echo 100000)"
+    if [ "$QUOTA" != "max" ] && [ "$QUOTA" -gt 0 ] 2>/dev/null; then
+        JOBS=$((JOBS < QUOTA / PERIOD ? JOBS : (QUOTA / PERIOD > 0 ? QUOTA / PERIOD : 1)))
+    fi
+done
+for CG in /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory/memory.limit_in_bytes; do
+    [ -r "$CG" ] || continue
+    MEM="$(cat "$CG")"
+    if [ "$MEM" != "max" ] && [ "$MEM" -lt $((1 << 50)) ] 2>/dev/null; then
+        JOBS=$((JOBS < MEM / (2 << 30) ? JOBS : (MEM / (2 << 30) > 0 ? MEM / (2 << 30) : 1)))
+    fi
+done
+JOBS="${CORACPP_JOBS:-$JOBS}"
 if [ ${#TARGETS[@]} -gt 0 ]; then
     cmake --build "$BUILD" --parallel "$JOBS" --target "${TARGETS[@]}"
 else
