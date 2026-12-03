@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Adrian Kulmburg
@@ -62,9 +62,12 @@ bool ZonoBundle::isequal(const ZonoBundle &S, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol_arg, Z_, S);
 
+    // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
+    // 2. bundles of different dimensions differ
     if (S.dim() != dim()) return false;
+    // 3. the members agree, in this order or in the other
     return aux_members_equal(*this, S, tol) ||
            (contains(S, "exact", tol) && S.contains(*this, "exact", tol));
 }

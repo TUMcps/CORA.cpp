@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -42,11 +42,13 @@ void aux_check_inputs(const ContSet &S) {
                       std::to_string(S.dim()));
 }
 
-/// Raises if the inputs of Polygon::from are wrong.
-void aux_check_late(const std::vector<Outline> &outlines) {
+/// The outlines of the set; a batch of sets fails, checks or not, as the algorithm cannot go on.
+std::vector<Outline> aux_single_outlines(const ContSet &S) {
+    std::vector<Outline> outlines = S.vertices();
     if (!(outlines.size() <= 1))
         CORA_FAIL(Error::not_supported,
                   std::string("from: the set must be a single set, not a batch"));
+    return outlines;
 }
 
 } // namespace
@@ -59,16 +61,19 @@ Polygon Polygon::from(const ContSet &S) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(S);
 
+    // 1. a polygon already
     if (S.class_id() == kClassId) return static_cast<const Polygon &>(S);
-    const std::vector<Outline> outlines = S.vertices();
+    // 2. the outlines
+    const std::vector<Outline> outlines = aux_single_outlines(S);
 
-    if (checks.on()) aux_check_late(outlines);
-
-    // the outline as a boundary
+    // 3. the outline as a boundary
     const Tensor like = S.interval().inf().zeros_like({0, 2});
+    // 4. the pieces
     std::vector<Piece> pieces;
+    // 5. each outline
     if (!outlines.empty())
         pieces = priv_convex_split(Piece(outlines.front().begin(), outlines.front().end()));
+    // 6. the polygon
     return priv_polygon_of(pieces, like);
 }
 

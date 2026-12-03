@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
@@ -79,6 +79,7 @@ ConZonotope ConZonotope::plus(const Tensor &v) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, v);
 
+    // 1. the sum
     return {c_ + v, G_, F_};
 }
 

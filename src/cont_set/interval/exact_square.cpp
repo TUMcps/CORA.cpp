@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -49,6 +49,22 @@ void aux_check_inputs(const Interval &self, const Tensor &inf) {
                       shape_text(inf.shape()));
 }
 
+/// The entries of the square without the dependent sums: off the diagonal A(i, j) (A(i, i) +
+/// A(j, j)) plus the terms that occur once (the pair sums), on it the square of the diagonal entry,
+/// 0 at the lower end if the entry straddles 0.
+std::pair<Tensor, Tensor> aux_square_heads(const Tensor &lo, const Tensor &hi,
+                                           const std::pair<Tensor, Tensor> &pairs) {
+    const auto [off_lo, off_hi] = priv_times(lo, hi, pairs.first, pairs.second);
+    const Tensor a = lo.diagonal(), b = hi.diagonal(), zero = a.zeros_like();
+    const Tensor aa = a.multiply(a), bb = b.multiply(b);
+    // a sign-definite entry
+    const Tensor one_sided = a.greater_equal(zero).maximum(b.less_equal(zero));
+    const Tensor diagonal_lo = Tensor::where(one_sided, aa.minimum(bb), zero);
+    const Tensor identity = lo.eye_like(lo.size(-1));
+    return {Tensor::where(identity, diagonal_lo, off_lo),
+            Tensor::where(identity, aa.maximum(bb), off_hi)};
+}
+
 } // namespace
 
 
@@ -59,24 +75,18 @@ Interval Interval::exact_square() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, inf_);
 
-    // a box of one coordinate is the 1 x 1 matrix
+    // 1. a box of one coordinate is the 1 x 1 matrix
     if (elem_rank_ == 1) {
         const Interval square = matrix(inf_matrix(), sup_matrix()).exact_square();
         return from_matrix(square.inf_, square.sup_);
     }
-    const Tensor &lo = inf_, &hi = sup_;
-    const auto [pair_lo, pair_hi] = priv_diagonal_pair_sums(*this);
+    // 2. pair sums of the diagonal
+    const auto pairs = priv_diagonal_pair_sums(*this);
+    // 3. dependent sums
     const auto [sum_lo, sum_hi] = priv_dependent_sums(*this);
-    // off the diagonal: A(i, j) (A(i, i) + A(j, j)) plus the terms that occur once
-    const auto [off_lo, off_hi] = priv_times(lo, hi, pair_lo, pair_hi);
-    // on it: the square of the diagonal entry, 0 at the lower end if the entry straddles 0
-    const Tensor a = lo.diagonal(), b = hi.diagonal(), zero = a.zeros_like();
-    const Tensor aa = a.multiply(a), bb = b.multiply(b);
-    const Tensor one_sided = a.greater_equal(zero).maximum(b.less_equal(zero));
-    const Tensor diagonal_lo = Tensor::where(one_sided, aa.minimum(bb), zero);
-    const Tensor identity = lo.eye_like(lo.size(-1));
-    const Tensor head_lo = Tensor::where(identity, diagonal_lo, off_lo);
-    const Tensor head_hi = Tensor::where(identity, aa.maximum(bb), off_hi);
+    // 4. the entries without the dependent sums
+    const auto [head_lo, head_hi] = aux_square_heads(inf_, sup_, pairs);
+    // 5. the square
     return with(head_lo + sum_lo, head_hi + sum_hi);
 }
 

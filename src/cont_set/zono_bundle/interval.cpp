@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -35,8 +35,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Interval ZonoBundle::interval_impl() const {
+    // 1. the box of the first member
     Interval I = Z_.front().interval();
+    // 2. intersect it with the box of each further member
     for (std::size_t i = 1; i < Z_.size(); ++i) I = I.intersect(Z_[i].interval());
+    // 3. the box
     return I;
 }
 

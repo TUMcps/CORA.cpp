@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
@@ -58,10 +58,12 @@ bool PolyLevelSet::contains(const Tensor &x, Tol tol) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol, x, p_);
 
-    // the box [-1, 1]^p, then the rows
+    // 1. the box [-1, 1]^p, then the rows
     const double t = resolve_tol(tol, x.dtype());
 
+    // 2. outside the box
     if (x.numel() > 0 && x.abs().max().item() > 1.0 + t) return false;
+    // 3. the rows
     return num_rows() == 0 || level_set().contains(x, tol);
 }
 

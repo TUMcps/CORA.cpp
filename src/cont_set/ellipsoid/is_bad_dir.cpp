@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -55,17 +55,25 @@ std::vector<bool> Ellipsoid::is_bad_dir(const Ellipsoid &E2, const Tensor &L) co
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, E2, L);
 
+    // 1. tolerance
     const double tol = std::min(tol_, E2.tol());
-    // 1 / the largest generalized eigenvalue
+    // 2. 1 / the largest generalized eigenvalue
     const double r = 1.0 / priv_simdiag(Q_, E2.Q(), tol).second.diagonal().max().item();
-    // the directions as CORA's columns (n, k)
+    // 3. the directions as CORA's columns (n, k)
     const Tensor Lc = L.matrix_transpose();
+    // 4. the first form
     const Tensor q1 = Lc.multiply(Q_.matmul(Lc)).sum(0, true);
+    // 5. the second form
     const Tensor q2 = Lc.multiply(E2.Q().matmul(Lc)).sum(0, true);
+    // 6. their ratios
     const std::vector<double> ratio = q1.sqrt().divide(q2.sqrt()).data();
+    // 7. the flags
     std::vector<bool> bad;
+    // 8. room
     bad.reserve(ratio.size());
+    // 9. a direction is bad if too large
     for (const double x : ratio) bad.push_back(x > r + tol);
+    // 10. the flags
     return bad;
 }
 

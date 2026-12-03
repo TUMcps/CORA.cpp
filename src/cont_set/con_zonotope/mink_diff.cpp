@@ -28,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -134,11 +134,15 @@ ConZonotope ConZonotope::mink_diff(const Tensor &p) const { return plus(p * -1.0
 
 Set ConZonotope::mink_diff_impl(const ContSet &S2,
                                 const std::optional<std::string> &method_arg) const {
+    // 1. method
     const std::string method = method_arg.value_or("exact");
+    // 2. a zonotope
     if (S2.class_id() == ClassId::zonotope)
         return aux_difference(*this, static_cast<const Zonotope &>(S2), method);
+    // 3. a box
     if (S2.class_id() == ClassId::interval)
         return aux_difference(*this, static_cast<const Interval &>(S2).zonotope(), method);
+    // 4. not implemented
     CORA_FAIL(Error::noops, "mink_diff is not implemented for ConZonotope and " + S2.class_name());
 }
 

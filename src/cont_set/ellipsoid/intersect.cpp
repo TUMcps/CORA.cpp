@@ -27,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -84,8 +84,9 @@ Ellipsoid Ellipsoid::intersect(const Tensor &p) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, p);
 
-    // the machine epsilon is CORA's tolerance of this test
+    // 1. the machine epsilon is CORA's tolerance of this test
     if (contains(p, "exact", machine_eps(Q_.dtype())).all()) return aux_point(*this, p);
+    // 2. empty
     return empty(dim());
 }
 
@@ -94,14 +95,17 @@ Ellipsoid Ellipsoid::intersect(const Ellipsoid &S, const std::string &method) co
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S, method);
 
+    // 1. an empty operand
     if (priv_is_empty(*this) || priv_is_empty(S)) return empty(dim());
+    // 2. eps
     const double eps = machine_eps(Q_.dtype());
-    // a point intersects an ellipsoid in itself or in nothing
+    // 3. a point intersects an ellipsoid in itself or in nothing
     if (priv_is_point(*this))
         return S.contains(q_, "exact", eps).all() ? aux_point(*this, q_) : empty(dim());
+    // 4. a point
     if (priv_is_point(S))
         return contains(S.q(), "exact", eps).all() ? aux_point(S, S.q()) : empty(dim());
-    // the other cases need a solver
+    // 5. the other cases need a solver
     CORA_FAIL(Error::not_supported,
               "intersect: two ellipsoids that are no points are intersected by SDP solvers, which "
               "are not available");

@@ -17,7 +17,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -52,6 +52,7 @@ ConPolyZono ConPolyZono::linear_combination(const ConPolyZono &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
+    // 1. the polynomial parts combined, the constraints of both over one more factor
     return {poly_.linear_combination(S.poly_), cons_.cart_prod(S.cons_).pad_vars(1)};
 }
 

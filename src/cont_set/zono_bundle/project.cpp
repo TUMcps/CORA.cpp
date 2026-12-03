@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -31,9 +31,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set ZonoBundle::project_impl(const std::vector<int64_t> &dims) const {
+    // 1. the projected members
     std::vector<Zonotope> projected;
+    // 2. room for one result per member
     projected.reserve(Z_.size());
+    // 3. each member projected
     for (const Zonotope &Z : Z_) projected.push_back(Z.project(dims).as<Zonotope>());
+    // 4. the bundle
     return ZonoBundle(std::move(projected));
 }
 

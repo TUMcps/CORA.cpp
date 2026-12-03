@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   04-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -80,10 +80,14 @@ CORA_FROM_NUMBERS Set ContSet::generate_random(Rng &rng, std::optional<int64_t> 
     InputChecks checks;
     if (checks.on()) aux_check_inputs(admissible, dimension);
 
+    // 1. a class of the admissible ones
     const std::string &name = admissible[static_cast<std::size_t>(
         aux_uniform_index(rng, static_cast<int64_t>(admissible.size())))];
+    // 2. the dimension
     const int64_t dim = dimension ? *dimension : priv_random_dimension(rng);
+    // 3. an interval
     if (name == "interval") return Interval::generate_random(rng, dim);
+    // 4. else a zonotope
     return Zonotope::generate_random(rng, dim);
 }
 

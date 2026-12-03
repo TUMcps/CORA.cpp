@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -49,7 +49,9 @@ CORA_FROM_NUMBERS Polytope Polytope::empty(int64_t n) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(n);
 
+    // 1. number of rows
     const int64_t rows = std::min<int64_t>(n, 1);
+    // 2. the contradiction 0 <= -1
     return Polytope(Parts{Tensor::zeros({rows, n}), Tensor::zeros({rows}) - 1.0,
                           Tensor::zeros({0, n}), Tensor::zeros({0}), Tensor::zeros({0, n}),
                           EmptyMask::all_members()});

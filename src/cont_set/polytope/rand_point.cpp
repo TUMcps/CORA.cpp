@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Adrian Kulmburg
@@ -139,6 +139,47 @@ Tensor aux_matrix(const Tensor &like, int64_t n, const Rows &points) {
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// Fails if the hit-and-run walk has no bounded polytope with an interior.
+void aux_require_walkable(bool full_dim, bool bounded) {
+    if (!(full_dim && bounded))
+        CORA_FAIL(Error::special_error,
+                  std::string("The hit-and-run walk needs a bounded polytope with an interior."));
+}
+
+/// N Gaussian points (N, n) on the backend of `like`.
+Tensor aux_gaussian(const Tensor &like, int64_t n, int64_t N, Rng &rng) {
+    std::vector<double> flat(std::size_t(n * N));
+    rng.normal(flat.data(), flat.size(), 1.0);
+    return Tensor::like(like, flat, {n, N}).matrix_transpose();
+}
+
+/// The set on the host: its halfspaces, and its vertices if it has the vertex form.
+Host aux_host(const Polytope &P) {
+    Host host;
+    host.H = priv_host_h(P.constraints());
+    host.vertex_form = P.is_v_rep();
+    if (host.vertex_form) host.vertices = priv_polytope_vertices(P);
+    return host;
+}
+
+/// N points of the polytope of the type "standard" or "extreme", one sampler call each.
+Rows aux_samples(const Host &host, const std::string &type, bool bounded, int64_t N, Rng &rng) {
+    Rows points;
+    for (int64_t k = 0; k < N; ++k)
+        points.push_back(type == "standard" ? aux_standard(host, bounded, rng)
+                                            : aux_extreme(host, bounded, rng));
+    return points;
+}
+
+/// N points of the hit-and-run walk; the polytope must be bounded with an interior.
+Rows aux_walk(const Polytope &P, const Host &host, bool bounded, int64_t N, Rng &rng) {
+    aux_require_walkable(P.is_full_dim(), bounded);
+    return aux_hit_and_run(host, N, rng);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the number of points is not positive, the type is unknown or not ported, or the
@@ -160,53 +201,36 @@ void aux_check_inputs(int64_t N, const std::string &type, const Tensor &like) {
                   std::string("rand_point: it supports a single polytope, not a batch"));
 }
 
-/// Raises if the hit-and-run walk has no bounded polytope with an interior.
-void aux_check_walk(bool full_dim, bool bounded) {
-    if (!(full_dim && bounded))
-        CORA_FAIL(Error::special_error,
-                  std::string("The hit-and-run walk needs a bounded polytope with an interior."));
-}
-
 } // namespace
 
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor Polytope::rand_point_impl(int64_t N, Rng &rng) const {
+    // 1. standard points
     return rand_point(N, rng, "standard");
 }
 
 Tensor Polytope::rand_point(int64_t N, Rng &rng, const std::string &type) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(N, type, is_h_rep() ? A_ : V_);
 
+    // 1. the backend of the points
     const Tensor &like = is_h_rep() ? A_ : V_;
-    if (checks.on()) aux_check_inputs(N, type, like);
-
-    const int64_t n = dim();
-    // R^n: Gaussian points; the empty set: none
-    if (priv_is_fullspace(*this)) {
-        std::vector<double> flat(std::size_t(n * N));
-        rng.normal(flat.data(), flat.size(), 1.0);
-        return Tensor::like(like, flat, {n, N}).matrix_transpose();
-    }
-    if (priv_polytope_is_empty(*this)) return like.zeros_like({0, n});
-    // the host form of the set, then the sampler of the type
-    Host host;
-    host.H = priv_host_h(constraints());
-    host.vertex_form = is_v_rep();
-    if (host.vertex_form) host.vertices = priv_polytope_vertices(*this);
+    // 2. R^n: Gaussian points
+    if (priv_is_fullspace(*this)) return aux_gaussian(like, dim(), N, rng);
+    // 3. the empty set: none
+    if (priv_polytope_is_empty(*this)) return like.zeros_like({0, dim()});
+    // 4. the set on the host
+    const Host host = aux_host(*this);
+    // 5. whether it is bounded
     const bool bounded = priv_polytope_is_bounded(*this);
-    if (type == "uniform:hitAndRun") {
-        if (checks.on()) aux_check_walk(is_full_dim(), bounded);
-        return aux_matrix(like, n, aux_hit_and_run(host, N, rng));
-    }
-
-    Rows points;
-    for (int64_t k = 0; k < N; ++k)
-        points.push_back(type == "standard" ? aux_standard(host, bounded, rng)
-                                            : aux_extreme(host, bounded, rng));
-    return aux_matrix(like, n, points);
+    // 6. the walk of hit and run
+    if (type == "uniform:hitAndRun")
+        return aux_matrix(like, dim(), aux_walk(*this, host, bounded, N, rng));
+    // 7. else a sampler call per point
+    return aux_matrix(like, dim(), aux_samples(host, type, bounded, N, rng));
 }
 
 } // namespace cora

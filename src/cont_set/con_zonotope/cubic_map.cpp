@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -88,8 +88,9 @@ ConZonotope ConZonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, T, ind);
 
+    // 1. the map of the set without its constraints
     const Zonotope Z = Zonotope(c_, G_).cubic_map(T, ind);
-    // the monomials of the factors alone are the first generators, the others are free
+    // 2. the monomials of the factors alone are the first generators, the others are free
     return {Z.center(), Z.generators(), F_.pad_left(Z.nr_generators() - G_.size(-2))};
 }
 
@@ -100,17 +101,21 @@ ConZonotope ConZonotope::cubic_map(const ConZonotope &cz2, const ConZonotope &cz
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, T, ind, cz2, cz3);
 
-    // the map of the three sets without their constraints
+    // 1. the map of the three sets without their constraints
     const Zonotope Z = Zonotope(c_, G_).cubic_map(Zonotope(cz2.c(), cz2.generators()),
                                                   Zonotope(cz3.c(), cz3.generators()), T, ind);
+    // 2. the number of generators
     const int64_t total = Z.nr_generators();
+    // 3. the three sets
     const std::array<const ConZonotope *, 3> sets{this, &cz2, &cz3};
-    // the factors of the three sets are stacked
+    // 4. the factors of the three sets are stacked
     const std::array<int64_t, 3> sizes{G_.size(-2), cz2.nr_generators(), cz3.nr_generators()};
-    // the rows of each set, on its own factors (lifted to the columns of its linear monomials)
+    // 5. the rows of each set, on its own factors (lifted to the columns of its linear monomials)
     Polytope F = sets[0]->factor_polytope().lift(total, aux_linear_positions(sizes, 0));
+    // 6. stack the rows
     for (int s = 1; s < 3; ++s)
         F = F.stack_rows(sets[s]->factor_polytope().lift(total, aux_linear_positions(sizes, s)));
+    // 7. the set
     return {Z.center(), Z.generators(), F};
 }
 

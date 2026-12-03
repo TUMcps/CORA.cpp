@@ -29,7 +29,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper, Viktor Kotsev, Mark Wetzlinger
@@ -131,6 +131,7 @@ ConZonotope ConZonotope::intersect(const ConZonotope &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
+    // 1. the intersection
     return aux_intersection(*this, S);
 }
 
@@ -138,22 +139,22 @@ ConZonotope ConZonotope::intersect(const ConZonotope &S) const {
 ConZonotope ConZonotope::intersect(const Zonotope &Z) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, ConZonotope(Z));
 
+    // 1. a zonotope is a set without constraints
     const ConZonotope S(Z);
-
-    if (checks.on()) aux_check_inputs(*this, S);
-
+    // 2. the intersection
     return aux_intersection(*this, S);
 }
 
 ConZonotope ConZonotope::intersect(const Interval &I) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, ConZonotope(I));
 
+    // 1. a box is a set without constraints
     const ConZonotope S(I);
-
-    if (checks.on()) aux_check_inputs(*this, S);
-
+    // 2. the intersection
     return aux_intersection(*this, S);
 }
 
@@ -163,6 +164,7 @@ ConZonotope ConZonotope::intersect(const Polytope &P) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, P, c_);
 
+    // 1. the intersection
     return aux_intersection(*this, P);
 }
 

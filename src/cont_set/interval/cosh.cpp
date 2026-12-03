@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -34,13 +34,19 @@ Interval Interval::cosh() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the left of 0
     const Tensor left = sup_.less_equal(sup_.zeros_like()),
                  right = inf_.greater_equal(inf_.zeros_like());
+    // 2. cosh at the ends
     const Tensor at_inf = inf_.cosh(), at_sup = sup_.cosh();
+    // 3. the lower bound
     const Tensor lower =
         Tensor::where(left, at_sup, Tensor::where(right, at_inf, inf_.ones_like()));
+    // 4. the larger end
     const Tensor larger = inf_.abs().maximum(sup_.abs()).cosh();
+    // 5. the upper bound
     const Tensor upper = Tensor::where(left, at_inf, Tensor::where(right, at_sup, larger));
+    // 6. the bounds
     return with(lower, upper);
 }
 

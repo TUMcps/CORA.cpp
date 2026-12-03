@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk
@@ -69,11 +69,12 @@ void aux_check_inputs(const Tensor &inf, const Tensor &denominator) {
 }
 
 /// Raises if the inputs of Interval::rdivide are wrong.
-void aux_check_inputs(const Tensor &numerator, const Interval &denominator, const Tensor &a) {
+void aux_check_numerator(const Tensor &numerator, const Interval &denominator) {
     if (!(aux_fits(numerator, denominator)))
         CORA_FAIL(Error::special_error, "rdivide: the input size is wrong, got the numerator " +
                                             shape_text(numerator.shape()) +
-                                            " and the denominator " + shape_text(a.shape()));
+                                            " and the denominator " +
+                                            shape_text(denominator.inf().shape()));
 }
 
 /// Raises if the inputs of Interval::rdivide are wrong.
@@ -82,6 +83,40 @@ void aux_check_inputs(const Tensor &inf, const Interval &denominator) {
         CORA_FAIL(Error::special_error, "rdivide: the input size is wrong, got " +
                                             shape_text(inf.shape()) + " and " +
                                             shape_text(denominator.inf().shape()));
+}
+
+
+// Quotients ---------------------------------------------------------------------------------------
+
+/// The bounds of n / [a, b] for the numbers n: the quotients at the ends, ordered, with the poles
+/// of a denominator that touches or crosses 0. A denominator [0, 0] has no quotient (CORA's NaN,
+/// which it then overwrites); an algorithm that cannot go on fails, checks or not.
+std::pair<Tensor, Tensor> aux_quotient_bounds(const Tensor &numerator, const Tensor &a,
+                                              const Tensor &b) {
+    if (aux_compare(a, Tensor::Binary::equal, 0)
+            .multiply(aux_compare(b, Tensor::Binary::equal, 0))
+            .max()
+            .item() != 0)
+        CORA_FAIL(Error::out_of_domain, "rdivide: the denominator [0, 0] has no quotient");
+    const Tensor q1 = numerator.divide(b), q2 = numerator.divide(a);
+    const Tensor positive = aux_compare(numerator, Tensor::Binary::greater, 0);
+    const Tensor negative = aux_compare(numerator, Tensor::Binary::less, 0);
+    const Tensor zero = aux_compare(numerator, Tensor::Binary::equal, 0);
+    // a denominator across 0
+    const Tensor crossing = aux_compare(a, Tensor::Binary::less, 0)
+                                .multiply(aux_compare(b, Tensor::Binary::greater, 0));
+    // sup = 0: n/x runs from n/inf to the infinity of the sign of -n
+    const Tensor ends_at_zero = aux_compare(b, Tensor::Binary::equal, 0);
+    Tensor lo = q1.minimum(q2), hi = q1.maximum(q2);
+    lo = Tensor::where(ends_at_zero, Tensor::where(positive, aux_fill(lo, -kInf), q2), lo);
+    hi = Tensor::where(ends_at_zero, Tensor::where(negative, aux_fill(hi, kInf), q2), hi);
+    // 0 / x is 0 off the pole
+    lo = Tensor::where(zero, aux_fill(lo, 0), lo);
+    hi = Tensor::where(zero, aux_fill(hi, 0), hi);
+    // a denominator across 0 gives the whole line
+    lo = Tensor::where(crossing, aux_fill(lo, -kInf), lo);
+    hi = Tensor::where(crossing, aux_fill(hi, kInf), hi);
+    return {lo, hi};
 }
 
 } // namespace
@@ -96,12 +131,19 @@ Interval Interval::rdivide(const Tensor &denominator) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(inf_, denominator);
 
+    // 1. empty
     if (is_empty()) return *this;
+    // 2. the quotients
     const Tensor q1 = inf_.divide(denominator), q2 = sup_.divide(denominator);
+    // 3. a zero denominator
     const Tensor zero = aux_compare(denominator, Tensor::Binary::equal, 0);
+    // 4. lower bound
     const Tensor lo = Tensor::where(zero, aux_fill(q1, -kInf), q1.minimum(q2));
+    // 5. upper bound
     const Tensor hi = Tensor::where(zero, aux_fill(q1, kInf), q1.maximum(q2));
+    // 6. nan
     priv_check_nan("rdivide", lo, hi, "inf ~= 0 && sup ~= 0");
+    // 7. the quotient
     return with(lo, hi);
 }
 
@@ -112,35 +154,17 @@ Interval Interval::rdivide(const Tensor &numerator, const Interval &denominator)
     // check inputs
     InputChecks checks;
 
+    if (checks.on()) aux_check_numerator(numerator, denominator);
+
+    // 1. the ends of the denominator
     const Tensor &a = denominator.inf(), &b = denominator.sup();
-
-    if (checks.on()) aux_check_inputs(numerator, denominator, a);
-
+    // 2. empty
     if (denominator.is_empty()) return denominator;
-    // a denominator [0, 0] has no quotient (CORA's NaN, which it then overwrites)
-    if (aux_compare(a, Tensor::Binary::equal, 0)
-            .multiply(aux_compare(b, Tensor::Binary::equal, 0))
-            .max()
-            .item() != 0)
-        CORA_FAIL(Error::out_of_domain, "rdivide: the denominator [0, 0] has no quotient");
-    const Tensor q1 = numerator.divide(b), q2 = numerator.divide(a);
-    const Tensor positive = aux_compare(numerator, Tensor::Binary::greater, 0);
-    const Tensor negative = aux_compare(numerator, Tensor::Binary::less, 0);
-    const Tensor zero = aux_compare(numerator, Tensor::Binary::equal, 0);
-    const Tensor crossing = aux_compare(a, Tensor::Binary::less, 0)
-                                .multiply(aux_compare(b, Tensor::Binary::greater, 0));
-    // sup = 0: n/x runs from n/inf to the infinity of the sign of -n
-    const Tensor ends_at_zero = aux_compare(b, Tensor::Binary::equal, 0);
-    Tensor lo = q1.minimum(q2), hi = q1.maximum(q2);
-    lo = Tensor::where(ends_at_zero, Tensor::where(positive, aux_fill(lo, -kInf), q2), lo);
-    hi = Tensor::where(ends_at_zero, Tensor::where(negative, aux_fill(hi, kInf), q2), hi);
-    // 0 / x is 0 off the pole
-    lo = Tensor::where(zero, aux_fill(lo, 0), lo);
-    hi = Tensor::where(zero, aux_fill(hi, 0), hi);
-    // a denominator across 0 gives the whole line
-    lo = Tensor::where(crossing, aux_fill(lo, -kInf), lo);
-    hi = Tensor::where(crossing, aux_fill(hi, kInf), hi);
+    // 3. the quotient bounds
+    const auto [lo, hi] = aux_quotient_bounds(numerator, a, b);
+    // 4. nan
     priv_check_nan("rdivide", lo, hi, "inf ~= 0 && sup ~= 0");
+    // 5. the quotient
     return denominator.with(lo, hi);
 }
 
@@ -149,11 +173,17 @@ Interval Interval::rdivide(const Interval &denominator) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(inf_, denominator);
 
+    // 1. empty
     if (is_empty()) return *this;
+    // 2. an empty denominator
     if (denominator.is_empty()) return denominator;
+    // 3. the reciprocal
     const Interval y = rdivide(denominator.inf().ones_like(), denominator);
+    // 4. its product
     const auto [lo, hi] = priv_times(inf_, sup_, y.inf(), y.sup());
+    // 5. nan
     priv_check_nan("rdivide", lo, hi, "inf ~= 0 && sup ~= 0");
+    // 6. the quotient
     return with(lo, hi);
 }
 

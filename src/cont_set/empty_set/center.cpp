@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -33,7 +33,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS Tensor EmptySet::center_impl() const {
+    // 1. dimension
     const std::size_t n = static_cast<std::size_t>(n_);
+    // 2. NaN, no center
     return Tensor::from_data(std::vector<double>(n, std::numeric_limits<double>::quiet_NaN()),
                              {n_});
 }

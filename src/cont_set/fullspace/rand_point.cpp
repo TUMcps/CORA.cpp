@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -34,9 +34,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 CORA_FROM_NUMBERS Tensor Fullspace::rand_point_impl(int64_t N, Rng &rng) const {
+    // 1. R^0 has no points
     if (n_ == 0) CORA_FAIL(Error::not_supported, "rand_point: sampling of R^0 is not supported");
+    // 2. room for the points
     std::vector<double> points(n_ * N);
+    // 3. Gaussian
     rng.normal(points.data(), points.size(), 1.0);
+    // 4. the points
     return Tensor::from_data(points, {n_, N}).matrix_transpose();
 }
 

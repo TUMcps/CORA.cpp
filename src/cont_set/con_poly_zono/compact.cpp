@@ -21,7 +21,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -48,6 +48,35 @@ void aux_check_inputs(const ConPolyZono &self, const Tol &tol,
                   "compact: the method must be \"all\", got \"" + *method + "\"");
 }
 
+/// The factors (positions and ids) that some generator or monomial of P or C reads, in their
+/// order.
+std::pair<std::vector<int64_t>, std::vector<int64_t>>
+aux_used_factors(const PolyZonotope &P, const PolyLevelSet &C, const std::vector<int64_t> &ids) {
+    std::vector<int64_t> kept, id;
+    for (std::size_t k = 0; k < ids.size(); ++k) {
+        bool used = false;
+        for (const std::vector<int> &col : P.exponents()) used = used || col[k] != 0;
+        for (const std::vector<int> &col : C.exponents()) used = used || col[k] != 0;
+        if (used) {
+            kept.push_back(int64_t(k));
+            id.push_back(ids[k]);
+        }
+    }
+    return {kept, id};
+}
+
+/// The exponent columns of P on the kept factors.
+Exponents aux_exponents_on(const PolyZonotope &P, const std::vector<int64_t> &kept) {
+    Exponents E;
+    for (const std::vector<int> &col : P.exponents()) {
+        std::vector<int> e;
+        e.reserve(kept.size());
+        for (const int64_t k : kept) e.push_back(col[std::size_t(k)]);
+        E.push_back(std::move(e));
+    }
+    return E;
+}
+
 } // namespace
 
 
@@ -58,29 +87,17 @@ ConPolyZono ConPolyZono::compact(const std::optional<std::string> &method, Tol t
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol, method);
 
+    // 1. the tolerance is resolved
     (void)resolve_tol(tol, c().dtype());
-
+    // 2. the polynomial zonotope without unused generators
     const PolyZonotope P = poly_.compact_gens();
+    // 3. the constraints without unused rows
     const PolyLevelSet C = cons_.compact();
-    // the factors some generator or monomial reads, in their order
-    std::vector<int64_t> kept, id;
-    for (std::size_t k = 0; k < ids().size(); ++k) {
-        bool used = false;
-        for (const std::vector<int> &col : P.exponents()) used = used || col[k] != 0;
-        for (const std::vector<int> &col : C.exponents()) used = used || col[k] != 0;
-        if (used) {
-            kept.push_back(int64_t(k));
-            id.push_back(ids()[k]);
-        }
-    }
-    // the exponent columns on the kept factors
-    Exponents E;
-    for (const std::vector<int> &col : P.exponents()) {
-        std::vector<int> e;
-        e.reserve(kept.size());
-        for (const int64_t k : kept) e.push_back(col[std::size_t(k)]);
-        E.push_back(std::move(e));
-    }
+    // 4. the factors some generator or monomial reads
+    auto [kept, id] = aux_used_factors(P, C, ids());
+    // 5. the exponents on the kept factors
+    Exponents E = aux_exponents_on(P, kept);
+    // 6. the compact set
     return {PolyZonotope(P.center(), P.generators(), P.independent_generators(), std::move(E),
                          std::move(id), detail::Verbatim{}),
             C.reindex_vars(kept)};

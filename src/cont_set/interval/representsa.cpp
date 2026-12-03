@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -65,6 +65,36 @@ bool aux_count_is(const Tensor &mask, Tensor::Binary op, double s) {
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// Whether the nonempty box represents the type, by its widths and its infinite bounds.
+bool aux_by_type(const Interval &box, const std::string &type, double tol) {
+    const double kInf = std::numeric_limits<double>::infinity();
+    const Tensor &inf = box.inf(), &sup = box.sup();
+    const Tensor zero = inf.zeros_like();
+    const Tensor flat = within_tol(box.half_width(), zero, tol); // the coordinates of width zero
+    const Tensor sloped = flat.scalar_op(Tensor::Binary::equal, 0);
+    const bool is_point = aux_all(flat), one_dim = box.dim() == 1;
+    if (type == "origin")
+        return aux_all(within_tol(inf, zero, tol)) && aux_all(within_tol(sup, zero, tol));
+    if (type == "point") return is_point;
+    if (type == "capsule" || type == "ellipsoid")
+        return one_dim || is_point || aux_count_is(sloped, Tensor::Binary::less_equal, 1);
+    if (type == "conHyperplane")
+        return one_dim || is_point || aux_count_is(flat, Tensor::Binary::greater_equal, 1);
+    if (type == "halfspace") {
+        const Tensor infinite = inf.isinf().sum(-1) + sup.isinf().sum(-1);
+        return aux_all(infinite.scalar_op(Tensor::Binary::equal, 2.0 * double(box.dim()) - 1));
+    }
+    if (type == "hyperplane") return aux_count_is(flat, Tensor::Binary::equal, 1);
+    if (type == "fullspace")
+        return aux_all(inf.equal(inf.full_like(inf.shape(), -kInf))) &&
+               aux_all(sup.equal(sup.full_like(sup.shape(), kInf)));
+    // the sets that every box is, and the one that none is
+    return type != "probZonotope" && type != "emptySet";
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::representsa are wrong.
@@ -88,33 +118,15 @@ bool Interval::representsa(const std::string &type, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(type, tol_arg, inf_);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, inf_.dtype());
 
+    // 2. an empty box represents the types that every empty set does
     if (is_empty()) return !aux_empty_is_not(type);
-    // an interval matrix is the box of its entries
+    // 3. an interval matrix is the box of its entries
     if (elem_rank_ == 2) return priv_vec(*this).representsa(type, tol);
-    const double kInf = std::numeric_limits<double>::infinity();
-    const Tensor zero = inf_.zeros_like();
-    const Tensor flat = within_tol(half_width(), zero, tol); // the coordinates of width zero
-    const Tensor sloped = flat.scalar_op(Tensor::Binary::equal, 0);
-    const bool is_point = aux_all(flat), one_dim = dim() == 1;
-    if (type == "origin")
-        return aux_all(within_tol(inf_, zero, tol)) && aux_all(within_tol(sup_, zero, tol));
-    if (type == "point") return is_point;
-    if (type == "capsule" || type == "ellipsoid")
-        return one_dim || is_point || aux_count_is(sloped, Tensor::Binary::less_equal, 1);
-    if (type == "conHyperplane")
-        return one_dim || is_point || aux_count_is(flat, Tensor::Binary::greater_equal, 1);
-    if (type == "halfspace") {
-        const Tensor infinite = inf_.isinf().sum(-1) + sup_.isinf().sum(-1);
-        return aux_all(infinite.scalar_op(Tensor::Binary::equal, 2.0 * double(dim()) - 1));
-    }
-    if (type == "hyperplane") return aux_count_is(flat, Tensor::Binary::equal, 1);
-    if (type == "fullspace")
-        return aux_all(inf_.equal(inf_.full_like(inf_.shape(), -kInf))) &&
-               aux_all(sup_.equal(sup_.full_like(sup_.shape(), kInf)));
-    // the sets that every box is, and the one that none is
-    return type != "probZonotope" && type != "emptySet";
+    // 4. the type decided by widths and infinite bounds
+    return aux_by_type(*this, type, tol);
 }
 
 } // namespace cora

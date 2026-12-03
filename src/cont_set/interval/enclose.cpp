@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Maximilian Perschl
@@ -50,11 +50,14 @@ Interval Interval::enclose(const Interval &I2) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I2);
 
+    // 1. the hull
     return convex_hull(I2);
 }
 
 Set Interval::enclose_impl(const ContSet &S2) const {
+    // 1. only intervals
     if (S2.class_id() != ClassId::interval) priv_noops("enclose", *this, &S2);
+    // 2. the hull
     return enclose(static_cast<const Interval &>(S2));
 }
 

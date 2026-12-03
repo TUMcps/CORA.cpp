@@ -27,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
@@ -47,7 +47,9 @@ std::array<double, 2> Taylm::bounds() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the bounds of the polynomial part
     const std::array<double, 2> p = polynomial_bounds();
+    // 2. the remainder widens them
     return {rem_lo_ + p[0], rem_hi_ + p[1]};
 }
 
@@ -55,7 +57,9 @@ CORA_FROM_NUMBERS Interval Taylm::interval() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the bounds of the model
     const std::array<double, 2> b = bounds();
+    // 2. the box of the bounds
     return {Tensor::from_data({b[0]}, {1}), Tensor::from_data({b[1]}, {1})};
 }
 

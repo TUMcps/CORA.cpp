@@ -19,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -81,6 +81,7 @@ Interval Interval::minus(const Interval &I2) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I2);
 
+    // 1. the difference
     return {inf_ - I2.sup(), sup_ - I2.inf(), std::max(elem_rank_, I2.elem_rank_),
             empty_.either(I2.empty_)};
 }
@@ -90,6 +91,7 @@ Interval Interval::minus(const Tensor &v) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, v);
 
+    // 1. shifted
     return with(inf_ - v, sup_ - v);
 }
 
@@ -98,6 +100,7 @@ Interval Interval::minus(const Tensor &v, const Interval &I) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(v, I);
 
+    // 1. reversed
     return I.with(v - I.sup(), v - I.inf());
 }
 

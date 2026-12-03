@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -50,9 +50,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::array<Tensor, 3> Tensor::svd() const {
+    // 1. a matrix is needed
     priv_require_matrix(*this, "svd");
+    // 2. the backend factors
     const auto [u, s, v] = impl_->svd();
+    // 3. the signs of the singular vectors fixed
     const auto [U, V] = priv_fix_columns(Tensor(u), Tensor(v));
+    // 4. result
     return {U, Tensor(s), V};
 }
 

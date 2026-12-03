@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -50,10 +50,15 @@ namespace cora {
 
 // The backend's factors, with the signs that make diag(R) nonnegative.
 std::pair<Tensor, Tensor> Tensor::qr() const {
+    // 1. a matrix is needed
     priv_require_matrix(*this, "qr");
+    // 2. the backend factors
     const auto [q, r] = impl_->qr();
+    // 3. the factors as tensors
     const Tensor Q(q), R(r);
+    // 4. the signs that make the diagonal of R nonnegative
     const Tensor s = priv_flip_signs(R.detach().diagonal()); // (..., k, 1)
+    // 5. the factors with the signs applied
     return {Q.multiply(s.matrix_transpose()), R.multiply(s)};
 }
 

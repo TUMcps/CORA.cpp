@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -83,6 +83,62 @@ CORA_FROM_NUMBERS PolyZonotope aux_assemble(const PolyZonotope &base, const Colu
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// The generators (rows (h, n) in G) as columns of n numbers.
+std::vector<std::vector<double>> aux_columns(const std::vector<double> &G, int64_t n, int64_t h) {
+    std::vector<std::vector<double>> columns;
+    for (int64_t j = 0; j < h; ++j) {
+        std::vector<double> col(static_cast<std::size_t>(n));
+        for (int64_t r = 0; r < n; ++r) col[std::size_t(r)] = G[std::size_t(j * n + r)];
+        columns.push_back(std::move(col));
+    }
+    return columns;
+}
+
+/// The generators whose exponent of the factor `row` is 0.
+Columns aux_without_factor(const std::vector<std::vector<double>> &columns, const Exponents &E,
+                           std::size_t row) {
+    Columns kept;
+    for (std::size_t j = 0; j < columns.size(); ++j)
+        if (E[j][row] == 0) {
+            kept.g.push_back(columns[j]);
+            kept.E.push_back(E[j]);
+        }
+    return kept;
+}
+
+/// Appends to both halves the generators with the factor `row`: exponent i of the factor becomes
+/// the i + 1 powers of (alpha +- 1) / 2, block by block.
+void aux_expand_powers(const std::vector<std::vector<double>> &columns, const Exponents &E,
+                       std::size_t row, Columns &first, Columns &second) {
+    int order = 0;
+    for (const std::vector<int> &e : E) order = std::max(order, e[row]);
+    for (int i = 1; i <= order; ++i) {
+        const std::vector<double> binom = aux_pascal(i);
+        for (int m = 0; m <= i; ++m) {
+            const double c1 = std::pow(0.5, i) * binom[std::size_t(m)];
+            const double c2 = c1 * ((i - m) % 2 == 0 ? 1.0 : -1.0);
+            for (std::size_t j = 0; j < columns.size(); ++j) {
+                if (E[j][row] != i) continue;
+                // the generator scaled for each half, with the exponent m of the factor
+                std::vector<double> g1 = columns[j], g2 = columns[j];
+                for (std::size_t r = 0; r < g1.size(); ++r) {
+                    g1[r] *= c1;
+                    g2[r] *= c2;
+                }
+                std::vector<int> e = E[j];
+                e[row] = m;
+                first.g.push_back(std::move(g1));
+                second.g.push_back(std::move(g2));
+                first.E.push_back(e);
+                second.E.push_back(e);
+            }
+        }
+    }
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the identifier is not a factor of the set.
@@ -104,52 +160,17 @@ std::pair<PolyZonotope, PolyZonotope> PolyZonotope::split_dep_factor(int64_t id)
     InputChecks checks;
     if (checks.on()) aux_check_inputs(id_, id);
 
-    // the position of the factor
+    // 1. the position of the factor
     const auto row = std::size_t(std::find(id_.begin(), id_.end(), id) - id_.begin());
-    // the generators as columns of n numbers
-    const int64_t n = dim(), h = num_dependent();
-    const std::vector<double> G = G_.data();
-    const auto column = [&](int64_t j) {
-        std::vector<double> col(static_cast<std::size_t>(n));
-        for (int64_t r = 0; r < n; ++r) col[std::size_t(r)] = G[std::size_t(j * n + r)];
-        return col;
-    };
-    // the highest exponent of the factor
-    int order = 0;
-    for (const std::vector<int> &e : E_) order = std::max(order, e[row]);
-    // the generators without the factor stay in both halves
-    Columns first, second;
-    for (int64_t j = 0; j < h; ++j)
-        if (E_[std::size_t(j)][row] == 0) {
-            first.g.push_back(column(j));
-            first.E.push_back(E_[std::size_t(j)]);
-        }
-    second = first;
-
-    // exponent i of the factor: the i + 1 powers of (alpha +- 1) / 2, block by block
-    for (int i = 1; i <= order; ++i) {
-        const std::vector<double> binom = aux_pascal(i);
-        for (int m = 0; m <= i; ++m) {
-            const double c1 = std::pow(0.5, i) * binom[std::size_t(m)];
-            const double c2 = c1 * ((i - m) % 2 == 0 ? 1.0 : -1.0);
-            for (int64_t j = 0; j < h; ++j) {
-                if (E_[std::size_t(j)][row] != i) continue;
-                // the generator scaled for each half, with the exponent m of the factor
-                std::vector<double> g1 = column(j), g2 = column(j);
-                for (std::size_t r = 0; r < g1.size(); ++r) {
-                    g1[r] *= c1;
-                    g2[r] *= c2;
-                }
-                std::vector<int> e = E_[std::size_t(j)];
-                e[row] = m;
-                first.g.push_back(std::move(g1));
-                second.g.push_back(std::move(g2));
-                first.E.push_back(e);
-                second.E.push_back(e);
-            }
-        }
-    }
-    // the generators without any exponent left have moved to the centers
+    // 2. the generators as columns of n numbers
+    const std::vector<std::vector<double>> columns = aux_columns(G_.data(), dim(), num_dependent());
+    // 3. the generators without the factor stay in both halves
+    Columns first = aux_without_factor(columns, E_, row);
+    // 4. the second half starts like the first
+    Columns second = first;
+    // 5. the generators with the factor: the powers of (alpha +- 1) / 2
+    aux_expand_powers(columns, E_, row, first, second);
+    // 6. the generators without any exponent left have moved to the centers
     return {aux_assemble(*this, first), aux_assemble(*this, second)};
 }
 

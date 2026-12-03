@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -53,10 +53,12 @@ ConZonotope ConZonotope::linear_map(const Tensor &M) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, M);
 
+    // 1. the image
     return priv_affine_image(*this, M, std::nullopt);
 }
 
 Set ConZonotope::linear_map_impl(const Tensor &M) const {
+    // 1. the image
     return priv_affine_image(*this, M, std::nullopt);
 }
 

@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -33,8 +33,10 @@ Interval Interval::asin() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the domain
     priv_check_domain("asin", *this, -1, 1);
 
+    // 2. increasing
     return with(inf_.asin(), sup_.asin());
 }
 

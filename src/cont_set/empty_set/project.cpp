@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -29,6 +29,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set EmptySet::project_impl(const std::vector<int64_t> &dims) const {
+    // 1. fewer dimensions
     return EmptySet(static_cast<int64_t>(dims.size()));
 }
 

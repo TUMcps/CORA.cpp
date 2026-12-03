@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -36,10 +36,13 @@ std::vector<Polytope> Polygon::triangulation() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the triangles
     std::vector<Polytope> triangles;
+    // 2. of every part
     for (const Piece &part : priv_disjoint(priv_hosts(*this)))
         for (std::size_t i = 1; i + 1 < part.size(); ++i)
             triangles.push_back(priv_piece({part[0], part[i], part[i + 1]}, like_));
+    // 3. the triangles
     return triangles;
 }
 

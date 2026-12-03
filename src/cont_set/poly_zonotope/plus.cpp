@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -74,6 +74,7 @@ PolyZonotope PolyZonotope::plus(const Zonotope &Z) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, Z);
 
+    // 1. the sum
     return {c_ + Z.center(),     G_, Tensor::concat({GI_, Z.generators()}, -2), E_, id_,
             detail::Normalized{}};
 }
@@ -86,6 +87,7 @@ PolyZonotope PolyZonotope::plus(const Tensor &v) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, v);
 
+    // 1. the sum
     return {c_ + v, G_, GI_, E_, id_, detail::Normalized{}};
 }
 
@@ -94,23 +96,27 @@ PolyZonotope PolyZonotope::plus(const PolyZonotope &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
-    // the factors of S get the identifiers above those of this set, as blkdiag of the exponents
+    // 1. the factors of S get the identifiers above those of this set, as blkdiag of the exponents
     const int64_t shift = id_.empty() ? 0 : *std::max_element(id_.begin(), id_.end());
+    // 2. identifiers
     std::vector<int64_t> id = id_;
+    // 3. shifted identifiers of the other set
     for (const int64_t v : S.id_) id.push_back(shift + v);
-    // the exponents of this set, then of S, each over all identifiers (0 for those of the other)
+    // 4. the exponents of this set, then of S, each over all identifiers (0 for those of the other)
     Exponents E;
+    // 5. exponents of this set
     for (const std::vector<int> &col : E_) {
         std::vector<int> c = col;
         c.resize(id.size(), 0);
         E.push_back(std::move(c));
     }
+    // 6. exponents of the other set
     for (const std::vector<int> &col : S.E_) {
         std::vector<int> c(id_.size(), 0);
         c.insert(c.end(), col.begin(), col.end());
         E.push_back(std::move(c));
     }
-    // the generators side by side, the exponents of the two sets stay distinct
+    // 7. the generators side by side, the exponents of the two sets stay distinct
     return {c_ + S.c_,
             Tensor::concat({G_, S.G_}, -2),
             Tensor::concat({GI_, S.GI_}, -2),

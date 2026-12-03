@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Adrian Kulmburg
@@ -63,15 +63,23 @@ Interval Interval::dirac(int64_t n) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(n);
 
+    // 1. infinity
     const double kInf = std::numeric_limits<double>::infinity();
+    // 2. signs of the bounds
     const Tensor s = inf_.sign() + sup_.sign();
+    // 3. zero
     const Tensor zero = s.zeros_like();
+    // 4. the cases of 0 inside
     const Tensor contains_zero = s.abs().less_equal(s.ones_like()), mid = s.equal(zero);
+    // 5. and at an end
     const Tensor lower_end = s.equal(s.ones_like()), upper_end = s.equal(-s.ones_like());
+    // 6. order 0
     if (n == 0) return with(zero, aux_where(contains_zero, kInf));
+    // 7. order 1
     if (n == 1)
         return with(aux_where(mid.maximum(lower_end), -kInf),
                     aux_where(mid.maximum(upper_end), kInf));
+    // 8. higher orders
     return with(aux_where(contains_zero, -kInf), aux_where(contains_zero, kInf));
 }
 

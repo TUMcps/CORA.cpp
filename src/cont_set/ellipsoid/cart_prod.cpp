@@ -27,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -124,9 +124,17 @@ void aux_check_inputs(const Ellipsoid &self, const std::string &method, const El
 }
 
 /// Raises if the inputs of Ellipsoid::cart_prod are wrong.
-void aux_check_inputs(const std::string &method, const Tensor &p) {
+void aux_check_inputs(const Ellipsoid &self, const std::string &method, const Tensor &p) {
     aux_check_mode(method);
     aux_check_point(p);
+    aux_check_operand(self, aux_point(p));
+}
+
+/// Raises if the inputs of Ellipsoid::cart_prod are wrong.
+void aux_check_inputs(const std::string &method, const Tensor &p, const Ellipsoid &E) {
+    aux_check_mode(method);
+    aux_check_point(p);
+    aux_check_operand(aux_point(p), E);
 }
 
 } // namespace
@@ -141,32 +149,30 @@ Ellipsoid Ellipsoid::cart_prod(const Ellipsoid &S, const std::string &method) co
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, method, S);
 
+    // 1. the product
     return aux_of_box(aux_boxes(*this, S));
 }
 
 Ellipsoid Ellipsoid::cart_prod(const Tensor &p, const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, p);
+    if (checks.on()) aux_check_inputs(*this, method, p);
 
-    // a point is an ellipsoid without extent
+    // 1. a point is an ellipsoid without extent
     const Ellipsoid point = aux_point(p);
-
-    if (checks.on()) aux_check_operand(*this, point);
-
+    // 2. the product with a point
     return aux_with_point(*this, point, false);
 }
 
 Ellipsoid Ellipsoid::cart_prod(const Tensor &p, const Ellipsoid &E, const std::string &method) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, p);
+    if (checks.on()) aux_check_inputs(method, p, E);
 
-    // the point comes first in the product
+    // 1. the point comes first in the product
     const Ellipsoid point = aux_point(p);
 
-    if (checks.on()) aux_check_operand(point, E);
-
+    // 2. the product with the point first
     return aux_with_point(E, point, true);
 }
 

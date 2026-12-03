@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -80,6 +80,18 @@ Polytope aux_point(const Tensor &p) {
             identity_block(column, n), p};
 }
 
+/// Raises if the product with a point is refused.
+void aux_check_inputs(const Polytope &P, const Tensor &p) {
+    aux_check_point(p);
+    aux_check_inputs(P, aux_point(p));
+}
+
+/// Raises if the product of a point with a polytope is refused.
+void aux_check_inputs(const Tensor &p, const Polytope &P) {
+    aux_check_point(p);
+    aux_check_inputs(aux_point(p), P);
+}
+
 /// The product: the pairs of vertices if no operand has halfspaces, else the block diagonal.
 Polytope aux_product(const Polytope &P1, const Polytope &P2) {
     if (!P1.is_h_rep() && !P2.is_h_rep()) {
@@ -110,18 +122,18 @@ Polytope Polytope::cart_prod(const Polytope &P2) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, P2);
 
+    // 1. the product
     return aux_product(*this, P2);
 }
 
 Polytope Polytope::cart_prod(const Interval &I) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, priv_polytope_of_interval(I));
 
-    // a box is the polytope of its bounds
+    // 1. a box is the polytope of its bounds
     const Polytope P2 = priv_polytope_of_interval(I);
-
-    if (checks.on()) aux_check_inputs(*this, P2);
-
+    // 2. the product
     return aux_product(*this, P2);
 }
 
@@ -131,24 +143,22 @@ Polytope Polytope::cart_prod(const Interval &I) const {
 Polytope Polytope::cart_prod(const Tensor &p) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_point(p);
+    if (checks.on()) aux_check_inputs(*this, p);
 
+    // 1. a point is a polytope of one vertex
     const Polytope P2 = aux_point(p);
-
-    if (checks.on()) aux_check_inputs(*this, P2);
-
+    // 2. the product
     return aux_product(*this, P2);
 }
 
 Polytope Polytope::cart_prod(const Tensor &p, const Polytope &P) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_point(p);
+    if (checks.on()) aux_check_inputs(p, P);
 
+    // 1. a point is a polytope of one vertex
     const Polytope P1 = aux_point(p);
-
-    if (checks.on()) aux_check_inputs(P1, P);
-
+    // 2. the product
     return aux_product(P1, P);
 }
 

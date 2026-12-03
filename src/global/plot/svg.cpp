@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   03-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: SVG output has no CORA counterpart.
@@ -396,56 +396,79 @@ std::string aux_root(double width, double height) {
     return out.str();
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-std::string Figure::svg() const {
-    const double top = title.empty() ? 20 : 40;
-    const Limits lim = limits(width - 90, height - top - 55);
-    return aux_root(width, height) + aux_figure(*this, 0, 0, width, height, lim, true, true) +
-           "</svg>\n";
-}
-
-void Figure::save(const std::string &path) const { write_text_file(path, svg(), "Figure::save"); }
-
-// The cells side by side; a shared axis has the union of its cells' limits, labels on the last row.
-std::string FigureGrid::svg() const {
-    const double cw = width / cols_, ch = height / rows_;
-    Figure::Limits shared = at(0, 0).limits();
-    for (const Figure &f : cells_) {
+// The union of the limits of the cells.
+Figure::Limits aux_shared_limits(const std::vector<Figure> &cells) {
+    Figure::Limits shared = cells[0].limits();
+    for (const Figure &f : cells) {
         const Figure::Limits l = f.limits();
         shared.x0 = std::min(shared.x0, l.x0);
         shared.x1 = std::max(shared.x1, l.x1);
         shared.y0 = std::min(shared.y0, l.y0);
         shared.y1 = std::max(shared.y1, l.y1);
     }
+    return shared;
+}
+
+/// A cell with its own limits unless the axis is shared; the numbers of a shared axis are written
+/// at the last row and the first column.
+std::string aux_grid_cell(const FigureGrid &grid, int r, int c, const Figure::Limits &shared,
+                          double cw, double ch) {
+    const Figure &f = grid.at(r, c);
+    const double top = f.title.empty() ? 20 : 40;
+    Figure::Limits lim = f.limits(cw - 90, ch - top - 55);
+    if (grid.share_x) {
+        lim.x0 = shared.x0;
+        lim.x1 = shared.x1;
+    }
+    if (grid.share_y) {
+        lim.y0 = shared.y0;
+        lim.y1 = shared.y1;
+    }
+    return aux_figure(f, c * cw, r * ch, cw, ch, lim, !grid.share_x || r == grid.rows() - 1,
+                      !grid.share_y || c == 0);
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+std::string Figure::svg() const {
+    // 1. room for the title
+    const double top = title.empty() ? 20 : 40;
+    // 2. the limits of the axes in the drawing area
+    const Limits lim = limits(width - 90, height - top - 55);
+    // 3. the picture
+    return aux_root(width, height) + aux_figure(*this, 0, 0, width, height, lim, true, true) +
+           "</svg>\n";
+}
+
+void Figure::save(const std::string &path) const {
+    // 1. the picture in a file
+    write_text_file(path, svg(), "Figure::save");
+}
+
+// The cells side by side; a shared axis has the union of its cells' limits, labels on the last row.
+std::string FigureGrid::svg() const {
+    // 1. the size of a cell
+    const double cw = width / cols_, ch = height / rows_;
+    // 2. the limits of the shared axes
+    const Figure::Limits shared = aux_shared_limits(cells_);
+    // 3. the picture
     std::ostringstream out;
+    // 4. the frame
     out << aux_root(width, height);
-    // Cell by cell, each with its own limits unless the axis is shared.
+    // 5. cell by cell
     for (int r = 0; r < rows_; ++r)
-        for (int c = 0; c < cols_; ++c) {
-            const Figure &f = at(r, c);
-            const double top = f.title.empty() ? 20 : 40;
-            Figure::Limits lim = f.limits(cw - 90, ch - top - 55);
-            if (share_x) {
-                lim.x0 = shared.x0;
-                lim.x1 = shared.x1;
-            }
-            if (share_y) {
-                lim.y0 = shared.y0;
-                lim.y1 = shared.y1;
-            }
-            // The numbers of a shared axis are written at the last row and the first column.
-            out << aux_figure(f, c * cw, r * ch, cw, ch, lim, !share_x || r == rows_ - 1,
-                              !share_y || c == 0);
-        }
+        for (int c = 0; c < cols_; ++c) out << aux_grid_cell(*this, r, c, shared, cw, ch);
+    // 6. the end of the picture
     out << "</svg>\n";
+    // 7. result
     return out.str();
 }
 
 void FigureGrid::save(const std::string &path) const {
+    // 1. the picture in a file
     write_text_file(path, svg(), "FigureGrid::save");
 }
 

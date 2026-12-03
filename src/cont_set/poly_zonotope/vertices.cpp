@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -34,12 +34,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Outline> PolyZonotope::vertices_impl() const {
+    // 1. not supported
     CORA_FAIL(
         Error::not_supported,
         "vertices: a polynomial zonotope has no vertices; use zonotope() to plot an enclosure");
 }
 
 std::vector<std::vector<Point3>> PolyZonotope::vertices_3d_impl() const {
+    // 1. not supported
     CORA_FAIL(
         Error::not_supported,
         "vertices_3d: a polynomial zonotope has no vertices; use zonotope() for an enclosure");

@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -40,6 +40,35 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The range of every row a'x over the zonotope Z: the box of its image A Z.
+std::pair<std::vector<double>, std::vector<double>> aux_range(const Zonotope &Z, const Tensor &A) {
+    const Interval box = Z.linear_map(A).interval();
+    return {box.inf().data(), box.sup().data()};
+}
+
+/// Whether the zonotope can satisfy every inequality A x <= b of the polytope.
+bool aux_inequalities_hold(const Zonotope &Z, const Polytope &P) {
+    if (P.A().shape()[0] == 0) return true;
+    const auto [lo, hi] = aux_range(Z, P.A());
+    const std::vector<double> b = P.b().data();
+    for (std::size_t i = 0; i < b.size(); ++i)
+        if (b[i] < lo[i]) return false;
+    return true;
+}
+
+/// Whether the zonotope can satisfy every equality Ae x = be of the polytope, up to tol.
+bool aux_equalities_hold(const Zonotope &Z, const Polytope &P, double tol) {
+    if (P.Ae().shape()[0] == 0) return true;
+    const auto [lo, hi] = aux_range(Z, P.Ae());
+    const std::vector<double> be = P.be().data();
+    for (std::size_t i = 0; i < be.size(); ++i)
+        if (be[i] < lo[i] - tol || be[i] > hi[i] + tol) return false;
+    return true;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::is_intersecting are wrong.
@@ -62,27 +91,14 @@ bool PolyZonotope::is_intersecting(const Polytope &P, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, c_, P);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-
-    // the range of every row a'x over the enclosing zonotope: the box of its image A Z
+    // 2. the enclosing zonotope
     const Zonotope Z = zonotope();
-    const auto range = [&](const Tensor &A) {
-        const Interval box = Z.linear_map(A).interval();
-        return std::pair{box.inf().data(), box.sup().data()};
-    };
-    if (P.A().shape()[0] > 0) {
-        const auto [lo, hi] = range(P.A());
-        const std::vector<double> b = P.b().data();
-        for (std::size_t i = 0; i < b.size(); ++i)
-            if (b[i] < lo[i]) return false;
-    }
-    if (P.Ae().shape()[0] > 0) {
-        const auto [lo, hi] = range(P.Ae());
-        const std::vector<double> be = P.be().data();
-        for (std::size_t i = 0; i < be.size(); ++i)
-            if (be[i] < lo[i] - tol || be[i] > hi[i] + tol) return false;
-    }
-    return true;
+    // 3. the inequalities
+    if (!aux_inequalities_hold(Z, P)) return false;
+    // 4. the equalities
+    return aux_equalities_hold(Z, P, tol);
 }
 
 } // namespace cora

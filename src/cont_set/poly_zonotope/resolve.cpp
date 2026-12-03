@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -40,6 +40,31 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The identifiers in ascending order and the matching entries of x (undefined if there are none).
+struct Ascending {
+    std::vector<int64_t> id;
+    Tensor x;
+};
+
+/// The factors in ascending order of their identifier, each value with its identifier.
+Ascending aux_ascending(const std::vector<int64_t> &id, const Tensor &x) {
+    std::vector<std::size_t> order(id.size());
+    for (std::size_t k = 0; k < order.size(); ++k) order[k] = k;
+    std::sort(order.begin(), order.end(),
+              [&](std::size_t a, std::size_t b) { return id[a] < id[b]; });
+    Ascending out;
+    std::vector<Tensor> sorted_x;
+    for (const std::size_t k : order) {
+        out.id.push_back(id[k]);
+        sorted_x.push_back(x.slice(-1, int64_t(k), int64_t(k) + 1));
+    }
+    if (!sorted_x.empty()) out.x = Tensor::concat(sorted_x, -1);
+    return out;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::resolve are wrong.
@@ -62,24 +87,16 @@ PolyZonotope PolyZonotope::resolve(const Tensor &x,
                                    const std::optional<std::vector<int64_t>> &ids) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(x, ids ? *ids : id_, id_);
 
+    // 1. the identifiers to resolve
     const std::vector<int64_t> id = ids ? *ids : id_;
-
-    if (checks.on()) aux_check_inputs(x, id, id_);
-
-    // the factors in ascending order of their identifier, each scaled in turn as get_subset does
-    std::vector<std::size_t> order(id.size());
-    for (std::size_t k = 0; k < order.size(); ++k) order[k] = k;
-    std::sort(order.begin(), order.end(),
-              [&](std::size_t a, std::size_t b) { return id[a] < id[b]; });
-    std::vector<int64_t> sorted_id;
-    std::vector<Tensor> sorted_x;
-    for (const std::size_t k : order) {
-        sorted_id.push_back(id[k]);
-        sorted_x.push_back(x.slice(-1, int64_t(k), int64_t(k) + 1));
-    }
-    if (sorted_id.empty()) return get_subset({}, x);
-    return get_subset(sorted_id, Tensor::concat(sorted_x, -1));
+    // 2. the factors in ascending order of their identifier
+    const Ascending sorted = aux_ascending(id, x);
+    // 3. no factor: the set as it is
+    if (sorted.id.empty()) return get_subset({}, x);
+    // 4. each factor scaled in turn as get_subset does
+    return get_subset(sorted.id, sorted.x);
 }
 
 } // namespace cora

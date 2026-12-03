@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Adrian Kulmburg
@@ -35,6 +35,21 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+
+/// The pieces of the difference: piece i is beyond row i of S, inside rows 0..i-1 of S and the rows
+/// of P; the full-dimensional ones.
+std::vector<Polytope> aux_pieces(const Polytope::Constraints &C1, const Polytope::Constraints &C2) {
+    std::vector<Polytope> pieces;
+    for (int64_t i = 0; i < C2.A.shape()[0]; ++i) {
+        const Tensor beyond_A = -C2.A.slice(-2, i, i + 1), beyond_b = -C2.b.slice(-1, i, i + 1);
+        const Polytope piece(Tensor::concat({beyond_A, C2.A.slice(-2, 0, i), C1.A}, -2),
+                             Tensor::concat({beyond_b, C2.b.slice(-1, 0, i), C1.b}, -1));
+        if (piece.is_full_dim()) pieces.push_back(piece);
+    }
+    return pieces;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::set_difference are wrong.
@@ -48,8 +63,9 @@ void aux_check_inputs(const Polytope &self, const Polytope &S, const Tensor &A, 
                   std::string("set_difference: it supports single polytopes, not a batch"));
 }
 
-/// Raises if the inputs of Polytope::set_difference are wrong.
-void aux_check_late(const Polytope &P1, const Polytope &P2) {
+/// Fails unless both operands are full-dimensional (CORA's lower-dimensional branches are not
+/// ported).
+void aux_require_full_dim(const Polytope &P1, const Polytope &P2) {
     if (!(P1.is_full_dim() && P2.is_full_dim()))
         CORA_FAIL(
             Error::not_supported,
@@ -67,23 +83,18 @@ std::vector<Polytope> Polytope::set_difference(const Polytope &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S, A_, V_);
 
+    // 1. the empty set stays empty
     if (priv_polytope_is_empty(*this)) return {empty(dim())};
+    // 2. nothing to remove
     if (priv_polytope_is_empty(S)) return {*this};
+    // 3. the compact set
     const Polytope P1 = compact("all", numerics::kPolytopeCompact);
+    // 4. the compact subtrahend
     const Polytope P2 = S.compact("all", numerics::kPolytopeCompact);
-
-    if (checks.on()) aux_check_late(P1, P2);
-
-    const Constraints C1 = P1.constraints(), C2 = P2.constraints();
-    std::vector<Polytope> pieces;
-    // piece i: beyond row i of S, inside rows 0..i-1 of S and the rows of P
-    for (int64_t i = 0; i < C2.A.shape()[0]; ++i) {
-        const Tensor beyond_A = -C2.A.slice(-2, i, i + 1), beyond_b = -C2.b.slice(-1, i, i + 1);
-        const Polytope piece(Tensor::concat({beyond_A, C2.A.slice(-2, 0, i), C1.A}, -2),
-                             Tensor::concat({beyond_b, C2.b.slice(-1, 0, i), C1.b}, -1));
-        if (piece.is_full_dim()) pieces.push_back(piece);
-    }
-    return pieces;
+    // 5. only full-dimensional operands
+    aux_require_full_dim(P1, P2);
+    // 6. one piece beyond each row of the subtrahend
+    return aux_pieces(P1.constraints(), P2.constraints());
 }
 
 } // namespace cora

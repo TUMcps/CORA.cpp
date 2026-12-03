@@ -17,7 +17,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORALean's HPolytope.stackRows, the factor rows of a constrained zonotope
@@ -36,12 +36,13 @@ namespace cora {
 namespace {
 
 /// Why the rows do not stack, if they do not: one dimension and one batch shape.
-void aux_check_inputs(const Polytope::Constraints &C1, const Polytope::Constraints &C2) {
-    const Shape a = C1.A.shape(), b = C2.A.shape();
-    if (a.back() != b.back())
+void aux_check_inputs(const Polytope &P1, const Polytope &P2) {
+    const Shape a = (P1.is_h_rep() ? P1.A() : P1.V()).shape(),
+                b = (P2.is_h_rep() ? P2.A() : P2.V()).shape();
+    if (P1.dim() != P2.dim())
         CORA_FAIL(Error::dimension_mismatch, "stack_rows: the sets differ in dimension, " +
-                                                 std::to_string(a.back()) + " and " +
-                                                 std::to_string(b.back()));
+                                                 std::to_string(P1.dim()) + " and " +
+                                                 std::to_string(P2.dim()));
     if (a.size() != b.size() || !std::equal(a.begin(), a.end() - 2, b.begin()))
         CORA_FAIL(Error::dimension_mismatch,
                   "stack_rows: the sets must have the same batch shape, got " + shape_text(a) +
@@ -56,11 +57,11 @@ void aux_check_inputs(const Polytope::Constraints &C1, const Polytope::Constrain
 Polytope Polytope::stack_rows(const Polytope &P2) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, P2);
 
+    // 1. the halfspaces of both
     const Constraints C1 = constraints(), C2 = P2.constraints();
-
-    if (checks.on()) aux_check_inputs(C1, C2);
-
+    // 2. the rows of both
     return Polytope(Parts{Tensor::concat({C1.A, C2.A}, -2), Tensor::concat({C1.b, C2.b}, -1),
                           Tensor::concat({C1.Ae, C2.Ae}, -2), Tensor::concat({C1.be, C2.be}, -1),
                           Tensor(), empty_.either(P2.empty_mask())});

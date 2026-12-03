@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Adrian Kulmburg
@@ -39,6 +39,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <optional>
 
 namespace cora {
 
@@ -168,6 +169,35 @@ bool aux_is_origin(const Polytope &P, double tol) {
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// The types that every set answers alike; nothing for the others.
+std::optional<bool> aux_same_for_all(const std::string &type) {
+    if (type == "polytope" || type == "convexSet" || type == "levelSet") return true;
+    if (type == "probZonotope") return false;
+    return std::nullopt;
+}
+
+/// Whether the polytope represents the type, by the test of that type.
+bool aux_by_type(const Polytope &P, const std::string &type, double tol, const Tol &tol_arg) {
+    if (type == "origin") return aux_is_origin(P, tol);
+    if (type == "point") return aux_is_point(P, tol_arg);
+    if (type == "fullspace") return priv_is_fullspace(P, tol);
+    if (type == "emptySet") return priv_polytope_is_empty(P);
+    if (type == "conHyperplane") return aux_is_con_hyperplane(P, tol);
+    if (type == "halfspace") return aux_is_halfspace(P, tol);
+    if (type == "interval") return aux_is_interval(P, tol);
+    if (type == "hyperplane")
+        return P.is_h_rep() && P.A().shape()[P.A().ndim() - 2] == 0 && P.Ae().shape()[0] == 1;
+    if (type == "ellipsoid")
+        return (P.dim() == 1 && P.is_bounded() && !priv_polytope_is_empty(P)) ||
+               aux_is_point(P, tol_arg);
+    // a capsule is a bounded segment in 1D; the other types are the bounded sets
+    if (type == "capsule") return P.dim() == 1 && P.is_bounded();
+    return P.is_bounded();
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::representsa are wrong.
@@ -192,27 +222,16 @@ bool Polytope::representsa(const std::string &type, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, type, tol_arg, A_, V_);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, (is_h_rep() ? A_ : V_).dtype());
-
+    // 2. an empty object: the table of CORA
     if (aux_empty_object(*this)) return aux_empty_object_answer(*this, type);
-    // the types that every set answers alike
-    if (type == "polytope" || type == "convexSet" || type == "levelSet") return true;
-    if (type == "probZonotope") return false;
-    if (type == "origin") return aux_is_origin(*this, tol);
-    if (type == "point") return aux_is_point(*this, tol_arg);
-    if (type == "fullspace") return priv_is_fullspace(*this, tol);
-    if (type == "emptySet") return priv_polytope_is_empty(*this);
-    if (type == "conHyperplane") return aux_is_con_hyperplane(*this, tol);
-    if (type == "halfspace") return aux_is_halfspace(*this, tol);
-    if (type == "interval") return aux_is_interval(*this, tol);
-    if (type == "hyperplane")
-        return is_h_rep() && A_.shape()[A_.ndim() - 2] == 0 && Ae_.shape()[0] == 1;
-    if (type == "ellipsoid")
-        return (dim() == 1 && is_bounded() && !priv_polytope_is_empty(*this)) ||
-               aux_is_point(*this, tol_arg);
-    // a capsule is a bounded segment in 1D; the other types are the bounded sets
-    if (type == "capsule") return dim() == 1 && is_bounded();
-    return is_bounded();
+    // 3. the types that every set answers alike
+    const std::optional<bool> same = aux_same_for_all(type);
+    // 4. the answer, if there is one
+    if (same) return *same;
+    // 5. the test of the type
+    return aux_by_type(*this, type, tol, tol_arg);
 }
 
 } // namespace cora

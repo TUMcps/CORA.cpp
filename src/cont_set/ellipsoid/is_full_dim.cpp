@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -47,10 +47,14 @@ bool Ellipsoid::is_full_dim(Tol tol) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol, Q_);
 
+    // 1. tolerance
     const double t = tol ? resolve_tol(tol, Q_.dtype()) : tol_;
 
+    // 2. empty: no
     if (priv_is_empty(*this)) return false;
+    // 3. full rank
     const Tensor full = priv_rank(Q_, t).equal(Q_.ones_like({1, 1}) * double(dim()));
+    // 4. all members
     return full.reshape({full.numel()}).all(0).item() != 0.0;
 }
 

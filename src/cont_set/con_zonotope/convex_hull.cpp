@@ -29,7 +29,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -215,6 +215,7 @@ ConZonotope ConZonotope::convex_hull(const ConZonotope &S, const std::string &me
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S.dim(), method);
 
+    // 1. the hull
     return aux_hull(*this, S, method);
 }
 
@@ -223,6 +224,7 @@ ConZonotope ConZonotope::convex_hull(const Zonotope &Z, const std::string &metho
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, Z.dim(), method);
 
+    // 1. the hull with the zonotope
     return aux_hull(*this, ConZonotope(Z), method);
 }
 
@@ -231,6 +233,7 @@ ConZonotope ConZonotope::convex_hull(const Interval &I, const std::string &metho
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I.dim(), method);
 
+    // 1. the hull with the box
     return aux_hull(*this, ConZonotope(I), method);
 }
 
@@ -239,6 +242,7 @@ ConZonotope ConZonotope::convex_hull(const Tensor &p, const std::string &method)
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, p, method);
 
+    // 1. the hull with the point
     return aux_hull(*this, ConZonotope(p, zeros_block(p.expand_dims(-1), 0, dim())), method);
 }
 
@@ -247,8 +251,11 @@ ConZonotope ConZonotope::convex_hull(const std::vector<ConZonotope> &others) con
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, others);
 
+    // 1. the sets
     std::vector<ConZonotope> sets{*this};
+    // 2. all sets
     sets.insert(sets.end(), others.begin(), others.end());
+    // 3. their hull
     return aux_many(sets);
 }
 

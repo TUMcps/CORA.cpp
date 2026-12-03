@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -134,9 +134,11 @@ Polytope Polytope::convex_hull(const Polytope &P2) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, P2.dim());
 
+    // 1. the operand
     Operand S{priv_polytope_is_empty(P2), priv_is_fullspace(P2), P2,
               [&] { return priv_polytope_vertices(P2); },
               P2.is_v_rep() ? std::optional<Tensor>(P2.V()) : std::nullopt};
+    // 2. the hull
     return aux_hull(*this, S);
 }
 
@@ -145,8 +147,10 @@ Polytope Polytope::convex_hull(const Interval &I) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I.dim());
 
+    // 1. the operand
     Operand S{I.is_empty(), aux_interval_fullspace(I), priv_polytope_of_interval(I),
               [&] { return aux_corners(I); }, std::nullopt};
+    // 2. the hull
     return aux_hull(*this, S);
 }
 
@@ -155,9 +159,11 @@ Polytope Polytope::convex_hull(const Tensor &p) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, p);
 
-    // a point is the polytope of one vertex, the row (1, n)
+    // 1. a point is the polytope of one vertex, the row (1, n)
     const Tensor row = p.expand_dims(0);
+    // 2. the operand
     Operand S{false, false, Polytope(row), [&] { return priv_host_points(row); }, row};
+    // 3. the hull
     return aux_hull(*this, S);
 }
 

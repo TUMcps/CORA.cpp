@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -32,8 +32,10 @@ Tensor ContSet::center() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the class checks the rest
     checks.hand_over();
 
+    // 2. the class operation
     return center_impl();
 }
 

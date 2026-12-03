@@ -28,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Mark Wetzlinger
@@ -70,70 +70,29 @@ void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const std::stri
                                                  std::to_string(S.dim()));
 }
 
-/// Raises if one of the ellipsoids is a batch.
-void aux_check_single(const Tensor &Q, const Tensor &Q2) {
-    if (!(Q.ndim() == 2 && Q2.ndim() == 2))
+/// Raises if the inputs of Ellipsoid::plus are wrong: a batch of ellipsoids.
+void aux_check_inputs(const Ellipsoid &self, const Ellipsoid &S, const std::string &method,
+                      bool single) {
+    aux_check_inputs(self, S, method);
+    if (!(single))
         CORA_FAIL(Error::not_supported,
                   std::string("plus: it supports single ellipsoids, not a batch"));
 }
 
-/// Raises if the enclosure by Halder's weight is not available: another method, or degenerate sets.
-void aux_check_halder(const Ellipsoid &self, const Ellipsoid &S, const std::string &method) {
+/// The weight beta of Halder's enclosure: the fixed point of the eigenvalues l of Q1^-1 Q2. It
+/// needs the method 'outer:halder' and full-dimensional ellipsoids; an algorithm that cannot go on
+/// fails, checks or not.
+double aux_halder_weight(const Ellipsoid &self, const Ellipsoid &S, const std::string &method,
+                         double tol) {
     if (!(method == "outer:halder"))
         CORA_FAIL(Error::not_supported,
                   "plus: the method '" + method + "' needs an SDP solver; use 'outer:halder'");
     if (!(self.is_full_dim() && S.is_full_dim()))
         CORA_FAIL(Error::not_supported,
                   std::string("plus: the enclosure of two degenerate ellipsoids is not supported"));
-}
-
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-// The sum -----------------------------------------------------------------------------------------
-
-Ellipsoid Ellipsoid::plus(const Tensor &v) const {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, v);
-
-    // the sum with an empty set is empty
-    if (priv_is_empty(*this)) return *this;
-    return {q_ + v, Q_, tol_};
-}
-
-Ellipsoid Ellipsoid::plus(const Ellipsoid &S, const std::string &method) const {
-    // check inputs
-    InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, S, method);
-
-    // the sum with an empty set is empty
-    if (priv_is_empty(*this) || priv_is_empty(S)) return Ellipsoid::empty(dim());
-
-    // the sum of single ellipsoids
-    if (checks.on()) aux_check_single(Q_, S.Q());
-
-    // points add exactly: the sum with a point is a shift, with the origin the ellipsoid itself
-    if (priv_is_point(S)) return {q_ + S.q_, Q_, tol_};
-    if (priv_is_point(*this)) return {q_ + S.q_, S.Q_, S.tol_};
-
-    // in one dimension the sum of the intervals is the sum of the radii
-    if (dim() == 1) {
-        const Tensor radius = Q_.sqrt() + S.Q_.sqrt();
-        return {q_ + S.q_, radius.square(), std::min(tol_, S.tol_)};
-    }
-
-    // the enclosure by Halder's weight: the method and full dimensions
-    if (checks.on()) aux_check_halder(*this, S, method);
-
-    const double tol = std::min(tol_, S.tol_);
-
     // the eigenvalues l of Q1^-1 Q2, from the simultaneous diagonalization
-    const std::vector<double> l = priv_simdiag(Q_, S.Q_, tol).second.diagonal().data();
-
-    // the fixed point of the weight beta; an algorithm that cannot go on fails, checks or not
+    const std::vector<double> l = priv_simdiag(self.Q(), S.Q(), tol).second.diagonal().data();
+    // the fixed point of the weight
     double beta = 0.5, next = beta;
     for (int step = 0;; ++step) {
         double numerator = 0.0, denominator = 0.0;
@@ -150,8 +109,49 @@ Ellipsoid Ellipsoid::plus(const Ellipsoid &S, const std::string &method) const {
     }
     if (!(next > 0.0 && !within_tol(next, 0.0, tol)))
         CORA_FAIL(Error::special_error, std::string("plus: the weight of Halder is almost zero"));
+    return next;
+}
 
-    return {q_ + S.q_, Q_ * (1.0 + 1.0 / next) + S.Q_ * (1.0 + next), tol};
+/// The enclosure of the sum of two ellipsoids by Halder's weight.
+Ellipsoid aux_enclosure(const Ellipsoid &self, const Ellipsoid &S, const std::string &method) {
+    const double tol = std::min(self.tol(), S.tol());
+    const double beta = aux_halder_weight(self, S, method, tol);
+    return {self.q() + S.q(), self.Q() * (1.0 + 1.0 / beta) + S.Q() * (1.0 + beta), tol};
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// The sum -----------------------------------------------------------------------------------------
+
+Ellipsoid Ellipsoid::plus(const Tensor &v) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, v);
+
+    // 1. the sum with an empty set is empty
+    if (priv_is_empty(*this)) return *this;
+    // 2. shifted
+    return {q_ + v, Q_, tol_};
+}
+
+Ellipsoid Ellipsoid::plus(const Ellipsoid &S, const std::string &method) const {
+    // check inputs
+    InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, S, method, Q_.ndim() == 2 && S.Q().ndim() == 2);
+
+    // 1. the sum with an empty set is empty
+    if (priv_is_empty(*this) || priv_is_empty(S)) return Ellipsoid::empty(dim());
+    // 2. points add exactly: the sum with a point is a shift, with the origin the ellipsoid itself
+    if (priv_is_point(S)) return {q_ + S.q_, Q_, tol_};
+    // 3. a point
+    if (priv_is_point(*this)) return {q_ + S.q_, S.Q_, S.tol_};
+    // 4. in one dimension the sum of the intervals is the sum of the radii
+    if (dim() == 1) return {q_ + S.q_, (Q_.sqrt() + S.Q_.sqrt()).square(), std::min(tol_, S.tol_)};
+    // 5. otherwise the enclosure of the sum
+    return aux_enclosure(*this, S, method);
 }
 
 Set Ellipsoid::translate_impl(const Tensor &v) const { return plus(v); }

@@ -17,7 +17,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -31,34 +31,64 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The triangles of the polygon's disjoint parts, with the running total of their areas.
+struct Triangles {
+    std::vector<std::array<Point, 3>> corners;
+    std::vector<double> cumulative;
+    double total = 0;
+};
+
+/// The triangles that cover the polygon; a polygon without area has none to sample.
+Triangles aux_triangles(const Polygon &P) {
+    Triangles triangles;
+    for (const Piece &part : priv_disjoint(priv_hosts(P)))
+        for (std::size_t i = 1; i + 1 < part.size(); ++i) {
+            triangles.corners.push_back({part[0], part[i], part[i + 1]});
+            triangles.total += priv_area({part[0], part[i], part[i + 1]});
+            triangles.cumulative.push_back(triangles.total);
+        }
+    if (triangles.corners.empty())
+        CORA_FAIL(Error::empty_set, "rand_point: the polygon has no area to sample");
+    return triangles;
+}
+
+/// The points (x, y per point) from the uniform draws u: a triangle by its area, then a point of
+/// the unit square folded into it.
+std::vector<double> aux_fold_into_triangles(const Triangles &T, const std::vector<double> &u,
+                                            int64_t N) {
+    std::vector<double> out;
+    for (int64_t k = 0; k < N; ++k) {
+        const double pick = u[3 * k] * T.total;
+        std::size_t t = 0;
+        while (t + 1 < T.cumulative.size() && T.cumulative[t] < pick) ++t;
+        double s = u[3 * k + 1], r = u[3 * k + 2];
+        if (s + r > 1) s = 1 - s, r = 1 - r;
+        const auto &[a, b, c] = T.corners[t];
+        out.insert(out.end(), {a[0] + s * (b[0] - a[0]) + r * (c[0] - a[0]),
+                               a[1] + s * (b[1] - a[1]) + r * (c[1] - a[1])});
+    }
+    return out;
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
 Tensor Polygon::rand_point_impl(int64_t N, Rng &rng) const {
-    std::vector<std::array<Point, 3>> triangles;
-    std::vector<double> cumulative;
-    double total = 0;
-    for (const Piece &part : priv_disjoint(priv_hosts(*this)))
-        for (std::size_t i = 1; i + 1 < part.size(); ++i) {
-            triangles.push_back({part[0], part[i], part[i + 1]});
-            total += priv_area({part[0], part[i], part[i + 1]});
-            cumulative.push_back(total);
-        }
-    if (triangles.empty())
-        CORA_FAIL(Error::empty_set, "rand_point: the polygon has no area to sample");
-    std::vector<double> u(3 * std::size_t(N)), out;
+    // 1. the triangles that cover the polygon
+    const Triangles triangles = aux_triangles(*this);
+    // 2. the draws
+    std::vector<double> u(3 * std::size_t(N));
+    // 3. uniform
     rng.uniform(u.data(), u.size(), 0, 1);
-    // a triangle by its area, then a point of the unit square folded into it
-    for (int64_t k = 0; k < N; ++k) {
-        const double pick = u[3 * k] * total;
-        std::size_t t = 0;
-        while (t + 1 < cumulative.size() && cumulative[t] < pick) ++t;
-        double s = u[3 * k + 1], r = u[3 * k + 2];
-        if (s + r > 1) s = 1 - s, r = 1 - r;
-        const auto &[a, b, c] = triangles[t];
-        out.insert(out.end(), {a[0] + s * (b[0] - a[0]) + r * (c[0] - a[0]),
-                               a[1] + s * (b[1] - a[1]) + r * (c[1] - a[1])});
-    }
+    // 4. the points
+    const std::vector<double> out = aux_fold_into_triangles(triangles, u, N);
+    // 5. as a tensor
     return Tensor::like(like_, out, {N, 2});
 }
 

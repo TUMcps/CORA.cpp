@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -52,6 +52,24 @@ double aux_farthest(const HostH &H, const Rows &points) {
     double value = 0.0;
     for (const Row &x : points) value = std::max(value, priv_distance_to_polytope(H, x));
     return value;
+}
+
+
+// Steps -------------------------------------------------------------------------------------------
+
+/// The distance of two unbounded nonempty sets: 0 if they are the same, else infinite.
+double aux_unbounded_distance(const Polytope &P1, const Polytope &P2) {
+    return P1.contains(P2, "exact", numerics::kPolytopeHausdorff) &&
+                   P2.contains(P1, "exact", numerics::kPolytopeHausdorff)
+               ? 0.0
+               : kInf;
+}
+
+/// The distance of two bounded nonempty sets: the farthest vertex of each from the other.
+double aux_bounded_distance(const Polytope &P1, const Polytope &P2) {
+    const HostH H1 = priv_host_h(P1.constraints()), H2 = priv_host_h(P2.constraints());
+    return std::max(aux_farthest(H2, priv_polytope_vertices(P1)),
+                    aux_farthest(H1, priv_polytope_vertices(P2)));
 }
 
 
@@ -92,8 +110,11 @@ double Polytope::hausdorff_distance(const Tensor &points) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, points);
 
+    // 1. unbounded: infinite
     if (!priv_polytope_is_bounded(*this)) return kInf;
+    // 2. empty
     if (priv_polytope_is_empty(*this)) return points.shape()[0] == 0 ? 0.0 : kInf;
+    // 3. the farthest point
     return aux_farthest(priv_host_h(constraints()), priv_host_points(points));
 }
 
@@ -102,23 +123,19 @@ double Polytope::hausdorff_distance(const Polytope &P2) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, P2);
 
+    // 1. whether the sets are empty
     const bool empty = priv_polytope_is_empty(*this), other_empty = priv_polytope_is_empty(P2);
-    if (empty) return other_empty ? 0.0 : kInf;
-    // two nonempty sets: the distance is finite only if both are bounded
-    if (other_empty) return kInf;
-    if (!priv_polytope_is_bounded(*this)) {
-        if (priv_polytope_is_bounded(P2)) return kInf;
-        // two unbounded sets: 0 if they are the same
-        return contains(P2, "exact", numerics::kPolytopeHausdorff) &&
-                       P2.contains(*this, "exact", numerics::kPolytopeHausdorff)
-                   ? 0.0
-                   : kInf;
-    }
-    if (!priv_polytope_is_bounded(P2)) return kInf;
-    // the farthest vertex of each set from the other
-    const HostH H1 = priv_host_h(constraints()), H2 = priv_host_h(P2.constraints());
-    return std::max(aux_farthest(H2, priv_polytope_vertices(*this)),
-                    aux_farthest(H1, priv_polytope_vertices(P2)));
+    // 2. an empty set is at distance 0 from an empty one only
+    if (empty || other_empty) return empty && other_empty ? 0.0 : kInf;
+    // 3. the distance of two nonempty sets is finite only if both are bounded
+    const bool bounded = priv_polytope_is_bounded(*this),
+               other_bounded = priv_polytope_is_bounded(P2);
+    // 4. two unbounded sets: 0 if they are the same
+    if (!bounded && !other_bounded) return aux_unbounded_distance(*this, P2);
+    // 5. one unbounded set
+    if (!bounded || !other_bounded) return kInf;
+    // 6. the farthest vertex of each set from the other
+    return aux_bounded_distance(*this, P2);
 }
 
 double Polytope::hausdorff_distance(const Interval &I) const {
@@ -126,6 +143,7 @@ double Polytope::hausdorff_distance(const Interval &I) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I);
 
+    // 1. as a polytope
     return hausdorff_distance(priv_polytope_of_interval(I));
 }
 

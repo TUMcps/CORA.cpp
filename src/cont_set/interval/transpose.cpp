@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk
@@ -32,7 +32,7 @@ Interval Interval::transpose() const {
     // check inputs
     InputChecks checks;
 
-    // a box is a column, its transpose a row
+    // 1. a box is a column, its transpose a row
     return {inf_matrix().matrix_transpose(), sup_matrix().matrix_transpose(), 2, empty_};
 }
 

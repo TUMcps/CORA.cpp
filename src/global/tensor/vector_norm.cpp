@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   23-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -50,10 +50,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Tensor::vector_norm(Norm ord, int axis, bool keepdims) const {
+    // 1. the backend takes the norm along the axis
     return Tensor(impl_->vector_norm(ord, detail::axis_of(axis, ndim(), "vector_norm"), keepdims));
 }
 
 Tensor::Ptr Tensor::Impl::vector_norm(Tensor::Norm ord, int axis, bool keepdims) const {
+    // 1. the norm from the derived operations
     return derived::vector_norm(Tensor(self()), ord, axis, keepdims).ptr();
 }
 

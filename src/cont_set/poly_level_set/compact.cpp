@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
@@ -46,9 +46,11 @@ PolyLevelSet aux_of_lhs(const PolyZonotope &L, const Tensor &b, int64_t p) {
 // ===========================================  MAIN  =========================================== //
 
 PolyLevelSet PolyLevelSet::compact() const {
-    // the merge of the monomials as the merge of the generators of lhs
+    // 1. the merge of the monomials as the merge of the generators of lhs
     std::vector<int64_t> factors(static_cast<std::size_t>(p_));
+    // 2. the factors
     for (int64_t i = 0; i < p_; ++i) factors[std::size_t(i)] = i + 1;
+    // 3. the compact system
     return aux_of_lhs(lhs(factors).compact_gens(), b_, p_);
 }
 

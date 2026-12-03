@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -34,6 +34,7 @@ PolyZonotope PolyZonotope::no_indep() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the dependent part
     return {c_, G_, GI_.zeros_like({0, dim()}), E_, id_, detail::Verbatim{}};
 }
 

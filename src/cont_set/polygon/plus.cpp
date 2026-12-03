@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -64,7 +64,9 @@ Polygon Polygon::plus(const Polygon &S) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the pieces
     std::vector<Polytope> pieces;
+    // 2. every pair of pieces
     for (const Polytope &P : pieces_)
         for (const Polytope &Q : S.pieces_) {
             // the vertex l = i k2 + j is p_i + q_j
@@ -72,6 +74,7 @@ Polygon Polygon::plus(const Polygon &S) const {
             const Tensor sums = P.V().reshape({k1, 1, 2}) + Q.V().reshape({1, k2, 2});
             pieces.emplace_back(sums.reshape({k1 * k2, 2}));
         }
+    // 3. the polygon
     return priv_polygon(std::move(pieces), like_);
 }
 
@@ -80,10 +83,12 @@ Polygon Polygon::plus(const Tensor &p) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(p);
 
+    // 1. shifted
     return priv_polygon(aux_shifted(pieces_, p), like_);
 }
 
 Set Polygon::translate_impl(const Tensor &v) const {
+    // 1. shifted
     return priv_polygon(aux_shifted(pieces_, v), like_);
 }
 

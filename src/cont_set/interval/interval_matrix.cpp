@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -35,9 +35,10 @@ Interval Interval::interval_matrix() const {
     // check inputs
     InputChecks checks;
 
-    // a box is the matrix of one column
+    // 1. a box is the matrix of one column
     const Tensor c = elem_rank_ == 1 ? center().expand_dims(-1) : center(),
                  r = elem_rank_ == 1 ? half_width().expand_dims(-1) : half_width();
+    // 2. the matrix
     return {c - r, c + r, 2, empty_};
 }
 

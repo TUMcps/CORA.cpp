@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORALean's HPolytope.rescaleCols, the factor rows of a constrained zonotope
@@ -65,8 +65,11 @@ Polytope Polytope::rescale_cols(const Tensor &mid, const Tensor &rad) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, mid, rad);
 
+    // 1. the halfspaces
     const Constraints C = constraints();
+    // 2. the scaled set
     const Polytope scaled = scale_cols(rad);
+    // 3. the rescaled set
     return Polytope(Parts{scaled.A_, aux_offsets(C.A, C.b, mid), scaled.Ae_,
                           aux_offsets(C.Ae, C.be, mid), Tensor(), empty_});
 }

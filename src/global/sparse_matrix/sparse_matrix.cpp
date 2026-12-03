@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       09-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's sparse matrices, as compressed rows.
@@ -32,6 +32,7 @@
 #include <algorithm>
 #include <numeric>
 #include <string>
+#include <tuple>
 
 namespace cora {
 
@@ -67,6 +68,55 @@ void aux_check_inputs(const Tensor &M) {
                       std::to_string(M.ndim()) + " dimensions");
 }
 
+
+// Steps -------------------------------------------------------------------------------------------
+
+/// The entries by row, then column; equal coordinates keep their order.
+std::vector<size_t> aux_sorted_order(const std::vector<int64_t> &i, const std::vector<int64_t> &j) {
+    std::vector<size_t> order(i.size());
+    std::iota(order.begin(), order.end(), size_t{0});
+    std::stable_sort(order.begin(), order.end(),
+                     [&](size_t a, size_t b) { return i[a] != i[b] ? i[a] < i[b] : j[a] < j[b]; });
+    return order;
+}
+
+/// The compressed rows (row_start, columns, values) of the entries in the given order; equal
+/// coordinates are summed.
+std::tuple<std::vector<int64_t>, std::vector<int64_t>, std::vector<double>>
+aux_compress(int64_t rows, const std::vector<int64_t> &i, const std::vector<int64_t> &j,
+             const std::vector<double> &v, const std::vector<size_t> &order) {
+    std::vector<int64_t> row_start(size_t(rows) + 1, 0), columns;
+    std::vector<double> values;
+    for (size_t k = 0; k < order.size(); ++k) {
+        const size_t e = order[k];
+        if (k > 0 && i[e] == i[order[k - 1]] && j[e] == j[order[k - 1]]) {
+            values.back() += v[e];
+            continue;
+        }
+        columns.push_back(j[e]);
+        values.push_back(v[e]);
+        ++row_start[size_t(i[e]) + 1];
+    }
+    std::partial_sum(row_start.begin(), row_start.end(), row_start.begin());
+    return {std::move(row_start), std::move(columns), std::move(values)};
+}
+
+/// The coordinates and values of the entries of the dense matrix that are not zero.
+std::tuple<std::vector<int64_t>, std::vector<int64_t>, std::vector<double>>
+aux_nonzeros(const Tensor &M, int64_t rows, int64_t cols) {
+    const std::vector<double> data = M.data();
+    std::vector<int64_t> i, j;
+    std::vector<double> v;
+    for (int64_t r = 0; r < rows; ++r)
+        for (int64_t c = 0; c < cols; ++c)
+            if (data[size_t(r * cols + c)] != 0.0) {
+                i.push_back(r);
+                j.push_back(c);
+                v.push_back(data[size_t(r * cols + c)]);
+            }
+    return {std::move(i), std::move(j), std::move(v)};
+}
+
 } // namespace
 
 
@@ -79,23 +129,10 @@ SparseMatrix::SparseMatrix(int64_t rows, int64_t cols, const std::vector<int64_t
     InputChecks checks;
     if (checks.on()) aux_check_inputs(rows, cols, i, j, v);
 
-    // the entries by row, then column; equal coordinates keep their order and are summed
-    std::vector<size_t> order(i.size());
-    std::iota(order.begin(), order.end(), size_t{0});
-    std::stable_sort(order.begin(), order.end(),
-                     [&](size_t a, size_t b) { return i[a] != i[b] ? i[a] < i[b] : j[a] < j[b]; });
-    row_start_.assign(size_t(rows) + 1, 0);
-    for (size_t k = 0; k < order.size(); ++k) {
-        const size_t e = order[k];
-        if (k > 0 && i[e] == i[order[k - 1]] && j[e] == j[order[k - 1]]) {
-            values_.back() += v[e];
-            continue;
-        }
-        columns_.push_back(j[e]);
-        values_.push_back(v[e]);
-        ++row_start_[size_t(i[e]) + 1];
-    }
-    std::partial_sum(row_start_.begin(), row_start_.end(), row_start_.begin());
+    // 1. the entries by row, then column; equal coordinates keep their order
+    const std::vector<size_t> order = aux_sorted_order(i, j);
+    // 2. equal coordinates are summed
+    std::tie(row_start_, columns_, values_) = aux_compress(rows, i, j, v, order);
 }
 
 SparseMatrix SparseMatrix::from_dense(const Tensor &M) {
@@ -103,17 +140,11 @@ SparseMatrix SparseMatrix::from_dense(const Tensor &M) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(M);
 
+    // 1. the size
     const int64_t rows = M.shape()[0], cols = M.shape()[1];
-    const std::vector<double> data = M.data();
-    std::vector<int64_t> i, j;
-    std::vector<double> v;
-    for (int64_t r = 0; r < rows; ++r)
-        for (int64_t c = 0; c < cols; ++c)
-            if (data[size_t(r * cols + c)] != 0.0) {
-                i.push_back(r);
-                j.push_back(c);
-                v.push_back(data[size_t(r * cols + c)]);
-            }
+    // 2. the nonzero entries
+    const auto [i, j, v] = aux_nonzeros(M, rows, cols);
+    // 3. the matrix of the entries
     return {rows, cols, i, j, v};
 }
 

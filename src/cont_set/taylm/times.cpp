@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   17-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
@@ -61,6 +61,35 @@ Bounds aux_monomial_range(const Taylm::Monomial &m) {
     return {0.0, 1.0};
 }
 
+/// The remainder that the cross terms of the remainders r and s with the bounds p and q of the
+/// polynomial parts add to a product.
+Bounds aux_cross_remainder(const std::array<double, 2> &p_bounds,
+                           const std::array<double, 2> &q_bounds, const Bounds &r,
+                           const Bounds &s) {
+    const Bounds p = {p_bounds[0], p_bounds[1]}, q = {q_bounds[0], q_bounds[1]};
+    Bounds rest = detail::times_zero_inf(p, s);
+    for (const Bounds &b : {detail::times_zero_inf(q, r), detail::times_zero_inf(r, s)})
+        rest = rest + b;
+    return rest;
+}
+
+/// The polynomial product of the terms t1 and t2 into `out`; the terms above max_order are bounded
+/// and moved to the remainder `rest`.
+void aux_multiply_terms(std::map<Taylm::Monomial, double> &out,
+                        const std::map<Taylm::Monomial, double> &t1,
+                        const std::map<Taylm::Monomial, double> &t2, int max_order, Bounds &rest) {
+    for (const auto &[m1, c1] : t1)
+        for (const auto &[m2, c2] : t2) {
+            Taylm::Monomial m(m1);
+            for (std::size_t i = 0; i < m.size(); ++i) m[i] += m2[i];
+            if (aux_degree(m) <= max_order) {
+                out[m] += c1 * c2;
+            } else {
+                rest = rest + detail::times_zero_inf(aux_monomial_range(m), {c1 * c2, c1 * c2});
+            }
+        }
+}
+
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -84,28 +113,18 @@ Taylm Taylm::times(const Taylm &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(vars_, S);
 
+    // 1. the product
     Taylm out(vars_, max_order_);
-    // the cross terms of the remainders with the bounds of the other polynomial part
-    const auto [p_lo, p_hi] = polynomial_bounds();
-    const auto [q_lo, q_hi] = S.polynomial_bounds();
-    const Bounds p = {p_lo, p_hi}, q = {q_lo, q_hi};
-    const Bounds r = {rem_lo_, rem_hi_}, s = {S.rem_lo_, S.rem_hi_};
-    Bounds rest = detail::times_zero_inf(p, s);
-    for (const Bounds &b : {detail::times_zero_inf(q, r), detail::times_zero_inf(r, s)})
-        rest = rest + b;
-    // the polynomial product, with the terms above max_order bounded and moved to the remainder
-    for (const auto &[m1, c1] : terms_)
-        for (const auto &[m2, c2] : S.terms_) {
-            Monomial m(m1);
-            for (std::size_t i = 0; i < m.size(); ++i) m[i] += m2[i];
-            if (aux_degree(m) <= max_order_) {
-                out.terms_[m] += c1 * c2;
-            } else {
-                rest = rest + detail::times_zero_inf(aux_monomial_range(m), {c1 * c2, c1 * c2});
-            }
-        }
+    // 2. the cross terms of the remainders with the bounds of the other polynomial part
+    Bounds rest = aux_cross_remainder(polynomial_bounds(), S.polynomial_bounds(),
+                                      {rem_lo_, rem_hi_}, {S.rem_lo_, S.rem_hi_});
+    // 3. the polynomial product, the terms above max_order moved to the remainder
+    aux_multiply_terms(out.terms_, terms_, S.terms_, max_order_, rest);
+    // 4. lower end of the remainder
     out.rem_lo_ = rest.lo;
+    // 5. upper end
     out.rem_hi_ = rest.hi;
+    // 6. the product
     return out;
 }
 
@@ -113,12 +132,17 @@ Taylm Taylm::times(double s) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the scaled model starts as this model
     Taylm out = *this;
+    // 2. every coefficient scales
     for (auto &term : out.terms_) term.second *= s;
-    // s [lo, hi] is [s lo, s hi] or its swap
+    // 3. the remainder scales: its ends swap for a negative number
     const Bounds b = detail::times_zero_inf({rem_lo_, rem_hi_}, {s, s});
+    // 4. the lower end of the remainder
     out.rem_lo_ = b.lo;
+    // 5. the upper end
     out.rem_hi_ = b.hi;
+    // 6. the scaled model
     return out;
 }
 
@@ -129,10 +153,13 @@ std::array<double, 2> Taylm::polynomial_bounds() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the sum of the ranges of the terms
     Bounds sum = {0.0, 0.0};
+    // 2. each term adds its range
     for (const auto &[m, c] : terms_) {
         sum = sum + detail::times_zero_inf(aux_monomial_range(m), {c, c});
     }
+    // 3. the bounds of the polynomial part
     return {sum.lo, sum.hi};
 }
 

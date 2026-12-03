@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -57,8 +57,9 @@ Interval Interval::from_center_delta(const Tensor &center, const Tensor &delta) 
     InputChecks checks;
     if (checks.on()) aux_check_inputs(center, delta);
 
-    // the delta is a radius up to its sign
+    // 1. the delta is a radius up to its sign
     const Tensor R = delta.abs();
+    // 2. the matrix
     return matrix(center - R, center + R);
 }
 

@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -58,9 +58,11 @@ Polytope Polytope::lift(int64_t N, const std::vector<int64_t> &dims) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(dim(), N, dims, "lift");
 
-    // the vertices of a set that does not grow are permuted
+    // 1. the vertices of a set that does not grow are permuted
     if (is_v_rep() && N == dim()) return Polytope(priv_place(V_, N, dims, -1));
+    // 2. the halfspaces
     const Constraints C = constraints();
+    // 3. the lifted rows
     return {priv_place(C.A, N, dims, -1), C.b, priv_place(C.Ae, N, dims, -1), C.be};
 }
 

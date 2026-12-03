@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -86,9 +86,12 @@ ZonoBundle ZonoBundle::cart_prod(const ZonoBundle &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
+    // 1. the products
     std::vector<Zonotope> pairs;
+    // 2. every member with every member of the other bundle
     for (const Zonotope &A : Z_)
         for (const Zonotope &B : S.zonotopes()) pairs.push_back(A.cart_prod(B));
+    // 3. the bundle of the products
     return ZonoBundle(std::move(pairs));
 }
 
@@ -97,7 +100,7 @@ ZonoBundle ZonoBundle::cart_prod(const Zonotope &Z) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, Z);
 
-    // the zonotope goes behind every member
+    // 1. the zonotope goes behind every member
     return aux_map(*this, [&](const Zonotope &A) { return A.cart_prod(Z); });
 }
 
@@ -106,7 +109,7 @@ ZonoBundle ZonoBundle::cart_prod(const Interval &I) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I);
 
-    // so does the box, as its zonotope
+    // 1. so does the box, as its zonotope
     return aux_map(*this, [&](const Zonotope &A) { return A.cart_prod(I); });
 }
 
@@ -115,7 +118,7 @@ ZonoBundle ZonoBundle::cart_prod(const Tensor &p) const {
     InputChecks checks;
     if (checks.on()) aux_check_point(p);
 
-    // a point adds rows of zeros to the generators of every member
+    // 1. a point adds rows of zeros to the generators of every member
     return aux_map(*this, [&](const Zonotope &A) { return A.cart_prod(p); });
 }
 
@@ -124,7 +127,7 @@ ZonoBundle ZonoBundle::cart_prod(const Tensor &p, const ZonoBundle &bundle) {
     InputChecks checks;
     if (checks.on()) aux_check_point(p);
 
-    // the point goes in front of every member
+    // 1. the point goes in front of every member
     return aux_map(bundle, [&](const Zonotope &A) { return Zonotope::cart_prod(p, A); });
 }
 

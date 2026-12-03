@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   24-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -110,10 +110,15 @@ Expr aux_rename(const Expr &e, const std::vector<int64_t> &dims, Memo &memo) {
 // The lift ----------------------------------------------------------------------------------------
 
 Set LevelSet::lift_impl(int64_t N, const std::vector<int64_t> &proj) const {
+    // 1. the renamed variables
     Memo memo;
+    // 2. the constraints
     std::vector<Expr> eq;
+    // 3. room
     eq.reserve(eq_.size());
+    // 4. each renamed
     for (const Expr &f : eq_) eq.push_back(aux_rename(f, proj, memo));
+    // 5. the lifted set
     return LevelSet(std::move(eq), N, ops_);
 }
 

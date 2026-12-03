@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -54,12 +54,15 @@ Set ContSet::mink_diff(const ContSet &S2, const std::optional<std::string> &meth
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S2);
 
+    // 1. the class checks the rest
     checks.hand_over();
 
+    // 2. the class operation
     return mink_diff_impl(S2, method);
 }
 
 Set ContSet::mink_diff_impl(const ContSet &, const std::optional<std::string> &) const {
+    // 1. not implemented
     priv_noops("mink_diff", *this);
 }
 

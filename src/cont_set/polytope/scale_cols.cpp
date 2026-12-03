@@ -17,7 +17,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the scaling step of CORALean's HPolytope.rescaleCols
@@ -53,9 +53,11 @@ Polytope Polytope::scale_cols(const Tensor &d) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, d);
 
+    // 1. the halfspaces
     const Constraints C = constraints();
-    // the scales as a row, one per column
+    // 2. the scales as a row, one per column
     const Tensor row = d.expand_dims(-2);
+    // 3. the scaled set
     return Polytope(Parts{C.A.multiply(row), C.b, C.Ae.multiply(row), C.be, Tensor(), empty_});
 }
 

@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORALean's float definition replaces CORA's linear programs
@@ -111,6 +111,53 @@ bool aux_same(const Vec &a, const Vec &b) {
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// The ranges [lo, hi] of the factors.
+struct FactorBox {
+    Vec lo, hi;
+};
+
+/// The passes from the unit box of h factors; a pass that changes nothing is the last.
+FactorBox aux_contract(const Rows &rows, int passes) {
+    FactorBox box{Vec(std::size_t(rows.h), -1.0), Vec(std::size_t(rows.h), 1.0)};
+    for (int k = 0; k < passes; ++k) {
+        const Vec before_lo = box.lo, before_hi = box.hi;
+        aux_pass(rows, box.lo, box.hi);
+        if (aux_same(box.lo, before_lo) && aux_same(box.hi, before_hi)) break;
+    }
+    return box;
+}
+
+/// Whether a factor has no value: the constraints have no point.
+bool aux_has_empty_range(const FactorBox &box) {
+    for (std::size_t j = 0; j < box.lo.size(); ++j)
+        if (box.lo[j] > box.hi[j]) return true;
+    return false;
+}
+
+/// The box of the image: the center and the error box (zero), plus the box of G J.
+Interval aux_image_box(const Tensor &c, const Tensor &G, const FactorBox &box) {
+    const int64_t n = c.shape()[0], h = G.shape()[0];
+    Vec inf(std::size_t(n), 0.0), sup(std::size_t(n), 0.0);
+    if (h > 0) {
+        const Interval GJ = Interval(Tensor::like(c, box.lo, {h}), Tensor::like(c, box.hi, {h}))
+                                .zonotope()
+                                .linear_map(G.matrix_transpose())
+                                .interval();
+        inf = GJ.inf().data();
+        sup = GJ.sup().data();
+    }
+    // the center is added to both ends
+    const Vec center = c.data();
+    for (std::size_t i = 0; i < center.size(); ++i) {
+        inf[i] += center[i] + 0.0;
+        sup[i] += center[i] + 0.0;
+    }
+    return {Tensor::like(c, inf, {n}), Tensor::like(c, sup, {n})};
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::interval_tight are wrong.
@@ -131,35 +178,14 @@ Interval ConZonotope::Cut::interval_tight(int passes) const {
     // check inputs
     InputChecks checks;
 
-    const int64_t n = c.shape()[0], h = G.shape()[0];
+    // 1. the constraints as rows
     const Rows rows = aux_rows(*this);
-    // the passes from the unit box; a pass that changes nothing is the last
-    Vec lo(std::size_t(h), -1.0), hi(std::size_t(h), 1.0);
-    for (int k = 0; k < passes; ++k) {
-        const Vec before_lo = lo, before_hi = hi;
-        aux_pass(rows, lo, hi);
-        if (aux_same(lo, before_lo) && aux_same(hi, before_hi)) break;
-    }
-    // a factor without a value: the constraints have no point
-    for (std::size_t j = 0; j < lo.size(); ++j)
-        if (lo[j] > hi[j]) return Interval::empty(n);
-    // the box of G J, then the center and the error box (zero): [c, c] + [G J]
-    Vec inf(std::size_t(n), 0.0), sup(std::size_t(n), 0.0);
-    if (h > 0) {
-        const Interval GJ = Interval(Tensor::like(c, lo, {h}), Tensor::like(c, hi, {h}))
-                                .zonotope()
-                                .linear_map(G.matrix_transpose())
-                                .interval();
-        inf = GJ.inf().data();
-        sup = GJ.sup().data();
-    }
-    // the center is added to both ends
-    const Vec center = c.data();
-    for (std::size_t i = 0; i < center.size(); ++i) {
-        inf[i] += center[i] + 0.0;
-        sup[i] += center[i] + 0.0;
-    }
-    return {Tensor::like(c, inf, {n}), Tensor::like(c, sup, {n})};
+    // 2. the factor ranges contracted pass by pass
+    const FactorBox box = aux_contract(rows, passes);
+    // 3. a factor without a value: the constraints have no point
+    if (aux_has_empty_range(box)) return Interval::empty(c.shape()[0]);
+    // 4. the box of the image
+    return aux_image_box(c, G, box);
 }
 
 Interval ConZonotope::interval_tight(int passes) const {
@@ -167,7 +193,7 @@ Interval ConZonotope::interval_tight(int passes) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(c_, passes);
 
-    // the set as a cut without rows of its own
+    // 1. the set as a cut without rows of its own
     return Cut{
         c_, G_, A(), b(), zeros_block(c_.expand_dims(-1), 0, G_.size(-2)), c_.zeros_like({0})}
         .interval_tight(passes);

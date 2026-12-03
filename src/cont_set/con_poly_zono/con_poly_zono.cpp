@@ -25,7 +25,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Tobias Ladner
@@ -102,6 +102,7 @@ ConPolyZono::ConPolyZono(const Zonotope &Z)
     : ConPolyZono(priv_set(Z.center(), Z.generators(), Z.center().zeros_like({0, Z.dim()}),
                            priv_identity_exponents(Z.nr_generators()),
                            PolyLevelSet::none(Z.center(), Z.nr_generators()))) {
+    // 1. a single set, not a batch
     aux_single(Z.center(), "Zonotope");
 }
 
@@ -115,6 +116,7 @@ ConPolyZono::ConPolyZono(const ConZonotope &cz)
                            PolyLevelSet(cz.A(), priv_plus_zero(cz.b()),
                                         priv_identity_exponents(cz.generators().shape()[0]),
                                         cz.generators().shape()[0]))) {
+    // 1. a single set, not a batch
     aux_single(cz.c(), "ConZonotope");
 }
 

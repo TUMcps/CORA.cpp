@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Niklas Kochdumper
@@ -52,14 +52,14 @@ void aux_check_inputs(const std::string &method) {
     if (!(method == "outer" || method == "inner" || method == "exact"))
         CORA_FAIL(Error::wrong_value,
                   "zonotope: the method must be exact, outer or inner, got '" + method + "'");
-}
-
-/// Raises if the inputs of Polytope::zonotope are wrong.
-void aux_check_late(const Polytope &self, const std::string &method) {
-    if (!(!priv_polytope_is_empty(self)))
-        CORA_FAIL(Error::special_error, std::string("The empty set is no zonotope."));
     if (!(method == "outer"))
         CORA_FAIL(Error::not_supported, "zonotope: the method '" + method + "' is not supported");
+}
+
+/// Fails for the empty set: it is no zonotope.
+void aux_require_points(const Polytope &self) {
+    if (priv_polytope_is_empty(self))
+        CORA_FAIL(Error::special_error, std::string("The empty set is no zonotope."));
 }
 
 } // namespace
@@ -72,20 +72,26 @@ Zonotope Polytope::zonotope(const std::string &method) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(method);
 
+    // 1. the backend of the points
     const Tensor &like = is_h_rep() ? A_ : V_;
-    // the source must be a single, bounded set that is not empty
+    // 2. the source must be a single, bounded set
     priv_require_enclosable(*this, "zonotope", "a zonotope");
-
-    if (checks.on()) aux_check_late(*this, method);
-
+    // 3. that is not empty
+    aux_require_points(*this);
+    // 4. the vertices as columns
     const Tensor V =
         priv_points_tensor(like, dim(), priv_polytope_vertices(*this)).matrix_transpose();
-    // the axes of the covariance ellipsoid, and the box of the vertices in them
+    // 5. the axes of the covariance ellipsoid, and the box of the vertices in them
     const Ellipsoid E = Ellipsoid::enclose_points(V.matrix_transpose());
+    // 6. the axes
     const Tensor R = aux_sqrtm(E.Q()), q = E.q().expand_dims(-1);
+    // 7. the vertices in them
     const Tensor Y = R.pinv().matmul(V - q);
+    // 8. their box
     const Tensor lower = Y.min(-1, true), upper = Y.max(-1, true);
+    // 9. center and radius
     const Tensor center = (upper + lower) * 0.5, radius = (upper - lower) * 0.5;
+    // 10. the zonotope
     return Zonotope((q + R.matmul(center)).squeeze(-1),
                     (R.multiply(radius.matrix_transpose())).matrix_transpose());
 }

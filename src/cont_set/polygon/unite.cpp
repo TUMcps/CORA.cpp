@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -35,8 +35,11 @@ Polygon Polygon::unite(const Polygon &S) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the pieces of both
     std::vector<Polytope> pieces = pieces_;
+    // 2. the pieces of the other
     pieces.insert(pieces.end(), S.pieces_.begin(), S.pieces_.end());
+    // 3. the polygon
     return priv_polygon(std::move(pieces), like_);
 }
 

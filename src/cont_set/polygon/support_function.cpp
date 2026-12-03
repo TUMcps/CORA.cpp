@@ -17,7 +17,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -35,8 +35,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Polygon::support_function_impl(const Tensor &d) const {
+    // 1. the direction
     const std::vector<double> a = d.data();
+    // 2. the best value
     double best = -std::numeric_limits<double>::infinity();
+    // 3. over the pieces
     if (!pieces_.empty()) {
         const std::vector<Piece> hosts = priv_hosts(*this);
         const Point dir = {a[0], a[1]};
@@ -45,6 +48,7 @@ Tensor Polygon::support_function_impl(const Tensor &d) const {
         for (std::size_t i = hosts.size(); i-- > 0;)
             best = priv_maximum(priv_bound_dot(hosts[i], dir), best);
     }
+    // 4. the value
     return Tensor::like(d, {best}, {});
 }
 

@@ -27,7 +27,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper
@@ -85,13 +85,15 @@ Mask Interval::is_intersecting(const Interval &I2, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, inf_, I2);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, inf_.dtype());
 
-    // the lower bound of the box that starts first lies below the upper bound of the other
+    // 2. the lower bound of the box that starts first lies below the upper bound of the other
     const Tensor first = aux_below(inf_, I2.inf(), tol);
+    // 3. whether they meet
     const Tensor meet =
         Tensor::where(first, aux_below(I2.inf(), sup_, tol), aux_below(inf_, I2.sup(), tol));
-    // an empty member meets nothing
+    // 4. an empty member meets nothing
     return Mask(
         priv_all_entries(meet, *this).minimum(priv_present(*this)).minimum(priv_present(I2)));
 }
@@ -101,8 +103,10 @@ Mask Interval::is_intersecting(const Tensor &p, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, inf_, elem_rank_, p);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, inf_.dtype());
 
+    // 2. a point meets if contained
     return contains(p, tol);
 }
 

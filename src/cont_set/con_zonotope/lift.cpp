@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -38,13 +38,15 @@ ConZonotope ConZonotope::lift(int64_t N, const std::vector<int64_t> &dims) const
     // check inputs
     InputChecks checks;
 
+    // 1. where the dimensions go
     const detail::LiftPlan plan = detail::lift_plan(dim(), N, dims);
-    // lift_plan fails checks on or off; only the rows of the center and the generators move
+    // 2. lift_plan fails checks on or off; only the rows of the center and the generators move
     return {c_.expand_dims(-1).take(plan.source, -2).squeeze(-1),
             (G_.matrix_transpose().take(plan.source, -2)).matrix_transpose(), F_};
 }
 
 Set ConZonotope::lift_impl(int64_t N, const std::vector<int64_t> &proj) const {
+    // 1. lift
     return lift(N, proj);
 }
 

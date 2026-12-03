@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
@@ -54,14 +54,16 @@ PolyLevelSet PolyLevelSet::reindex_vars(const std::vector<int64_t> &f) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(f, p_);
 
-    // factor k of the new system reads the old factor f[k]
+    // 1. factor k of the new system reads the old factor f[k]
     Exponents R;
+    // 2. each monomial
     for (const std::vector<int> &col : R_) {
         std::vector<int> e;
         e.reserve(f.size());
         for (const int64_t k : f) e.push_back(col[std::size_t(k)]);
         R.push_back(std::move(e));
     }
+    // 3. the system
     return {A_, b_, std::move(R), int64_t(f.size())};
 }
 

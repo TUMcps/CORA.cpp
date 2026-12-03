@@ -17,7 +17,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -36,6 +36,7 @@ ConPolyZono ConPolyZono::linear_map(const Tensor &M) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the map acts on the polynomial part, the constraints stay
     return {poly_.linear_map(M), cons_};
 }
 

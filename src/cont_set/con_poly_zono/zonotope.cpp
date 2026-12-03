@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of ConPolyZono, split from con_poly_zono.cpp
@@ -34,6 +34,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Zonotope ConPolyZono::zonotope() const {
+    // 1. the zonotope of both blocks of generators
     return {c(), Tensor::concat({generators(), independent_generators()}, 0)};
 }
 

@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Mark Wetzlinger
@@ -42,10 +42,6 @@ void aux_check_inputs(const std::string &method) {
         CORA_FAIL(Error::wrong_value,
                   "ellipsoid: the method must be outer, outer:min-vol or inner, got '" + method +
                       "'");
-}
-
-/// Raises if the inputs of Polytope::ellipsoid are wrong.
-void aux_check_late(const std::string &method) {
     if (!(method == "outer"))
         CORA_FAIL(Error::not_supported,
                   "ellipsoid: '" + method +
@@ -62,13 +58,13 @@ Ellipsoid Polytope::ellipsoid(const std::string &method) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(method);
 
+    // 1. the backend of the points
     const Tensor &like = is_h_rep() ? A_ : V_;
-    // a single, bounded set; the empty set has the empty ellipsoid
+    // 2. a single, bounded set
     priv_require_enclosable(*this, "ellipsoid", "an ellipsoid");
+    // 3. the empty set has the empty ellipsoid
     if (representsa("emptySet", machine_eps(like.dtype()))) return Ellipsoid::empty(dim());
-
-    if (checks.on()) aux_check_late(method);
-
+    // 4. the ellipsoid around the vertices
     return Ellipsoid::enclose_points(
         priv_points_tensor(like, dim(), priv_polytope_vertices(*this)));
 }

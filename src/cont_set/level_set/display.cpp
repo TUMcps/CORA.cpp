@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -33,9 +33,12 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::string LevelSet::display_impl() const {
+    // 1. the header
     std::string text = "levelSet\n- dimension: " + std::to_string(dim()) + "\n- constraints:";
+    // 2. one per comparison
     for (const CompOp op : ops_)
         text += op == CompOp::le ? " f <= 0" : op == CompOp::lt ? " f < 0" : " f == 0";
+    // 3. the text
     return text + "\n";
 }
 

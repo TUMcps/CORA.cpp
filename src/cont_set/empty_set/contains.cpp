@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -70,6 +70,7 @@ bool EmptySet::contains(const ContSet &S, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(S, n_, tol_arg);
 
+    // 1. only the empty set
     return priv_is_empty_set(S);
 }
 
@@ -78,7 +79,7 @@ bool EmptySet::contains(const Tensor &p, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(p, n_, tol_arg);
 
-    // only no point at all, (..., 0, n), is in the empty set
+    // 1. only no point at all, (..., 0, n), is in the empty set
     return p.numel() == 0;
 }
 

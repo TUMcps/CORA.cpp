@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -60,6 +60,7 @@ EmptySet EmptySet::plus(const ContSet &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(S, n_);
 
+    // 1. empty
     return *this;
 }
 
@@ -68,6 +69,7 @@ EmptySet EmptySet::plus(const Tensor &v) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(v, n_);
 
+    // 1. empty
     return *this;
 }
 

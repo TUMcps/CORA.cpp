@@ -30,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Matthias Althoff
@@ -115,12 +115,9 @@ void aux_check_inputs(const std::string &method, const Interval &I) {
         CORA_FAIL(Error::not_supported,
                   std::string("Ellipsoid: the method 'inner' needs an SDP solver"));
     if (!(!I.is_empty())) CORA_FAIL(Error::empty_set, std::string("Ellipsoid: the box is empty"));
-}
-
-/// Raises if the inputs of Ellipsoid::Ellipsoid are wrong.
-void aux_check_late(const Tensor &widened) {
     // a flat edge leaves fewer than n generators: the box needs the minimum volume ellipsoid
-    if (!(widened.min().item() > 0.0 || widened.max().item() == 0.0))
+    const Tensor rad = I.half_width();
+    if (!(rad.min().item() > 0.0 || rad.max().item() == 0.0))
         CORA_FAIL(
             Error::not_supported,
             std::string(
@@ -137,8 +134,9 @@ void aux_check_inputs(const std::string &method, const Zonotope &Z) {
                   std::string("Ellipsoid: a zonotope converts one at a time, not as a batch"));
 }
 
-/// Raises if the inputs of Ellipsoid::Ellipsoid are wrong.
-void aux_check_late(const Tensor &G, int64_t n) {
+/// Fails unless the zonotope has n independent generators, the one that converts without an SDP;
+/// an algorithm that cannot go on fails, checks or not.
+void aux_require_independent(const Tensor &G, int64_t n) {
     if (!(G.size(-2) == n && G.matrix_rank() == n))
         CORA_FAIL(
             Error::not_supported,
@@ -159,6 +157,7 @@ Ellipsoid::Ellipsoid(Tensor q, Tensor Q, Tol tol)
     InputChecks checks;
     if (checks.on()) aux_check_constructor(q_, Q_, tol);
 
+    // 1. tolerance
     tol_ = resolve_tol(tol, Q_.dtype());
 }
 
@@ -173,16 +172,18 @@ Ellipsoid::Ellipsoid(const Interval &I, const std::string &method)
     InputChecks checks;
     if (checks.on()) aux_check_inputs(method, I);
 
-    // radii below the minimum are widened to it, unless they are 0
+    // 1. radii below the minimum are widened to it, unless they are 0
     const Tensor rad = I.half_width();
+    // 2. the radii that count
     const Tensor positive = rad.greater(rad.zeros_like());
+    // 3. widened
     const Tensor widened = Tensor::where(
         rad.less(rad.full_like(rad.shape(), numerics::kBoxRadiusMin)),
         Tensor::where(positive, rad.full_like(rad.shape(), numerics::kBoxRadiusMin), rad), rad);
 
-    if (checks.on()) aux_check_late(widened);
-
+    // 4. dimension
     const double n = static_cast<double>(I.dim());
+    // 5. the ellipsoid
     *this = Ellipsoid(I.center(), widened.expand_dims(-1).square().diag() * n);
 }
 
@@ -192,19 +193,20 @@ Ellipsoid::Ellipsoid(const Zonotope &Z, const std::string &method)
     InputChecks checks;
     if (checks.on()) aux_check_inputs(method, Z);
 
-    // the generators are the rows of G (m, n): G' G is CORA's G G' of the columns
+    // 1. the generators are the rows of G (m, n): G' G is CORA's G G' of the columns
     const Tensor &c = Z.center(), &G = Z.generators();
+    // 2. dimension
     const int64_t n = Z.dim();
-    // a point: no generator, or generators of length 0
+    // 3. a point: no generator, or generators of length 0
     if (G.size(-2) == 0 || G.abs().max().item() == 0.0) {
         *this = Ellipsoid(c, c.zeros_like({n, n}));
         return;
     }
-
-    if (checks.on()) aux_check_late(G, n);
-
-    // the ellipsoid through the corners is n times larger than the inscribed one
+    // 4. only independent generators convert without an SDP
+    aux_require_independent(G, n);
+    // 5. the ellipsoid through the corners is n times larger than the inscribed one
     const double factor = method.rfind("outer", 0) == 0 ? static_cast<double>(n) : 1.0;
+    // 6. the ellipsoid
     *this = Ellipsoid(c, G.matrix_transpose().matmul(G) * factor);
 }
 

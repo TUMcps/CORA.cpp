@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -64,8 +64,8 @@ std::string aux_problem(const ConZonotope &cz, const ConZonotope &cz2) {
     return "";
 }
 
-/// Raises if the second set is refused: another dimension, or no image of the first set.
-void aux_check_inputs(const ConZonotope &cz, const ConZonotope &cz2) {
+/// Fails if the second set is refused: another dimension, or no image of the first set.
+void aux_require_enclosable(const ConZonotope &cz, const ConZonotope &cz2) {
     if (cz2.dim() != cz.dim())
         CORA_FAIL(Error::dimension_mismatch, "enclose: the sets differ in dimension, " +
                                                  std::to_string(cz.dim()) + " and " +
@@ -78,6 +78,7 @@ void aux_check_inputs(const ConZonotope &cz, const ConZonotope &cz2) {
 /// The enclosure: the zonotope part is that of Zonotope::enclose, the constraints those of the
 /// set with fewer generators (they agree on the common factors), padded with zeros.
 ConZonotope aux_enclosure(const ConZonotope &cz, const ConZonotope &cz2) {
+    aux_require_enclosable(cz, cz2);
     const Zonotope Z =
         Zonotope(cz.c(), cz.generators()).enclose(Zonotope(cz2.c(), cz2.generators()));
     const ConZonotope &shorter = cz2.nr_generators() <= cz.nr_generators() ? cz2 : cz;
@@ -117,8 +118,8 @@ void aux_check_inputs(const ConZonotope &self, const Tensor &M, const Tensor &t)
 ConZonotope ConZonotope::enclose(const ConZonotope &cz2) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(*this, cz2);
 
+    // 1. the enclosure
     return aux_enclosure(*this, cz2);
 }
 
@@ -130,11 +131,10 @@ ConZonotope ConZonotope::enclose(const Tensor &M, const ConZonotope &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, M, S);
 
-    // the second set is M this + S
+    // 1. the second set is M this + S
     const ConZonotope image = priv_minkowski_sum(priv_affine_image(*this, M, std::nullopt), S);
 
-    if (checks.on()) aux_check_inputs(*this, image);
-
+    // 2. the enclosure
     return aux_enclosure(*this, image);
 }
 
@@ -143,10 +143,10 @@ ConZonotope ConZonotope::enclose(const Tensor &M, const Tensor &t) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, M, t);
 
+    // 1. the image
     const ConZonotope image = priv_affine_image(*this, M, t);
 
-    if (checks.on()) aux_check_inputs(*this, image);
-
+    // 2. the enclosure
     return aux_enclosure(*this, image);
 }
 

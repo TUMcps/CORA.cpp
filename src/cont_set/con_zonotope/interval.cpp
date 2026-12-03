@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -29,12 +29,12 @@
 namespace cora {
 
 
-// ===========================================  MAIN  =========================================== //
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
-Interval ConZonotope::interval_impl() const {
-    if (A().shape()[A().ndim() - 2] == 0) return Zonotope(c_, G_).interval();
-    // CORA drops the zero generators first; the ranges do not change
-    const HostConZonotope H = priv_host_con_zonotope(priv_compact(*this));
+namespace {
+
+/// The range of every coordinate by a linear program per end; empty if the set has no point.
+Interval aux_box(const Tensor &c, const HostConZonotope &H) {
     std::vector<double> inf(std::size_t(H.n)), sup(std::size_t(H.n));
     for (int64_t i = 0; i < H.n; ++i) {
         std::vector<double> direction(std::size_t(H.n), 0.0);
@@ -44,7 +44,21 @@ Interval ConZonotope::interval_impl() const {
         inf[i] = range->first;
         sup[i] = range->second;
     }
-    return {Tensor::like(c_, inf, {H.n}), Tensor::like(c_, sup, {H.n})};
+    return {Tensor::like(c, inf, {H.n}), Tensor::like(c, sup, {H.n})};
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+Interval ConZonotope::interval_impl() const {
+    // 1. no constraint: the box of the zonotope
+    if (A().shape()[A().ndim() - 2] == 0) return Zonotope(c_, G_).interval();
+    // 2. CORA drops the zero generators first; the ranges do not change
+    const HostConZonotope H = priv_host_con_zonotope(priv_compact(*this));
+    // 3. the range of every coordinate
+    return aux_box(c_, H);
 }
 
 } // namespace cora

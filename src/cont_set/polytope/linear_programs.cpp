@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   17-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's conZonotope calls CORAlinprog with its factor box inline
@@ -87,6 +87,83 @@ LinProgResult aux_solve(LinProg lp, const std::vector<double> &f) {
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// The program over the rows of a single polytope in halfspace form and the box [lb, ub].
+LinProg aux_program(const Polytope &P, std::vector<double> lb, std::vector<double> ub) {
+    LinProg lp;
+    lp.n = int(P.dim());
+    lp.Aineq = aux_host_rows(P.A());
+    lp.bineq = aux_host_rows(P.b());
+    lp.Aeq = aux_host_rows(P.Ae());
+    lp.beq = aux_host_rows(P.be());
+    lp.lb = std::move(lb);
+    lp.ub = std::move(ub);
+    return lp;
+}
+
+/// The unit costs of both ends of every coordinate: e_j, then -e_j.
+std::vector<std::vector<double>> aux_unit_costs(std::size_t n) {
+    std::vector<std::vector<double>> costs;
+    costs.reserve(2 * n);
+    for (std::size_t j = 0; j < n; ++j) {
+        std::vector<double> f(n, 0.0);
+        f[j] = 1.0;
+        costs.push_back(f);
+        f[j] = -1.0;
+        costs.push_back(f);
+    }
+    return costs;
+}
+
+/// The bounds of every coordinate from the solutions of the unit costs.
+std::pair<std::vector<double>, std::vector<double>>
+aux_ends(const std::vector<LinProgResult> &solved, std::size_t n) {
+    std::vector<double> lo(n), hi(n);
+    for (std::size_t j = 0; j < n; ++j) {
+        lo[j] = solved[2 * j].fval;
+        hi[j] = -solved[2 * j + 1].fval;
+    }
+    return {lo, hi};
+}
+
+/// The halfspaces of the program: its rows, then the finite lower and upper sides of the box, and
+/// its equalities.
+HostH aux_halfspaces(const LinProg &lp) {
+    const std::size_t n = std::size_t(lp.n);
+    HostH H;
+    H.n = lp.n;
+    for (std::size_t i = 0; i < lp.bineq.size(); ++i)
+        H.A.emplace_back(lp.Aineq.begin() + std::ptrdiff_t(i * n),
+                         lp.Aineq.begin() + std::ptrdiff_t((i + 1) * n));
+    H.b = lp.bineq;
+    // the finite sides of the box as rows
+    for (const double sign : {-1.0, 1.0}) {
+        const std::vector<double> &side = sign < 0 ? lp.lb : lp.ub;
+        for (std::size_t j = 0; j < n; ++j) {
+            if (std::isinf(side[j])) continue;
+            Row row(n, 0.0);
+            row[j] = sign;
+            H.A.push_back(row);
+            H.b.push_back(sign * side[j]);
+        }
+    }
+    // the equalities
+    for (std::size_t i = 0; i < lp.beq.size(); ++i)
+        H.Ae.emplace_back(lp.Aeq.begin() + std::ptrdiff_t(i * n),
+                          lp.Aeq.begin() + std::ptrdiff_t((i + 1) * n));
+    H.be = lp.beq;
+    return H;
+}
+
+/// Fails unless the programs run on one polytope in halfspace form.
+void aux_require_single_h(const Polytope &P) {
+    if (!P.is_h_rep() || P.A().ndim() != 2)
+        CORA_FAIL(Error::not_supported,
+                  "LinearPrograms: a single polytope in halfspace form, not a batch");
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LinearPrograms::LinearPrograms are wrong.
@@ -113,22 +190,12 @@ Polytope::LinearPrograms::LinearPrograms(const Polytope &P, std::vector<double> 
     // check inputs
     InputChecks checks;
 
-    // the programs run on one set, checked even inside another operation
-    if (!P.is_h_rep() || P.A().ndim() != 2)
-        CORA_FAIL(Error::not_supported,
-                  "LinearPrograms: a single polytope in halfspace form, not a batch");
-    const int64_t n = P.dim();
+    if (checks.on()) aux_check_inputs(lb, ub, P.dim());
 
-    if (checks.on()) aux_check_inputs(lb, ub, n);
-
-    // the rows of the polytope, the box as bounds
-    lp_.n = int(n);
-    lp_.Aineq = aux_host_rows(P.A());
-    lp_.bineq = aux_host_rows(P.b());
-    lp_.Aeq = aux_host_rows(P.Ae());
-    lp_.beq = aux_host_rows(P.be());
-    lp_.lb = std::move(lb);
-    lp_.ub = std::move(ub);
+    // 1. the programs run on one set, checked even inside another operation
+    aux_require_single_h(P);
+    // 2. the rows of the polytope, the box as bounds
+    lp_ = aux_program(P, std::move(lb), std::move(ub));
 }
 
 Polytope::LinearPrograms Polytope::linear_programs(std::vector<double> lb,
@@ -137,6 +204,7 @@ Polytope::LinearPrograms Polytope::linear_programs(std::vector<double> lb,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, lb, ub);
 
+    // 1. the programs
     return {*this, std::move(lb), std::move(ub)};
 }
 
@@ -147,8 +215,9 @@ bool Polytope::LinearPrograms::is_empty() const {
     // check inputs
     InputChecks checks;
 
-    // the box alone has a point
+    // 1. the box alone has a point
     if (lp_.bineq.empty() && lp_.beq.empty()) return false;
+    // 2. a program for the point
     return aux_solve(lp_, std::vector<double>(std::size_t(lp_.n), 0.0)).status !=
            LinProgResult::Status::optimal;
 }
@@ -161,13 +230,19 @@ Polytope::LinearPrograms::range(const std::vector<double> &f) const {
     // check inputs
     InputChecks checks;
 
-    // both ends from the programs of f and -f
+    // 1. both ends from the programs of f and -f
     std::vector<double> neg = f;
+    // 2. the negated cost
     for (double &x : neg) x = -x;
+    // 3. both programs
     const std::vector<LinProgResult> both = aux_solve(lp_, {f, neg});
+    // 4. the two ends
     const LinProgResult &lower = both[0], &upper = both[1];
+    // 5. no lower end
     if (lower.status != LinProgResult::Status::optimal) return std::nullopt;
+    // 6. no upper end
     if (upper.status != LinProgResult::Status::optimal) return std::nullopt;
+    // 7. the range
     return std::pair{lower.fval, -upper.fval};
 }
 
@@ -176,11 +251,15 @@ Polytope::LinearPrograms::maximum(const std::vector<double> &f) const {
     // check inputs
     InputChecks checks;
 
-    // the maximum of f is the negated minimum of -f
+    // 1. the maximum of f is the negated minimum of -f
     std::vector<double> neg = f;
+    // 2. the negated cost
     for (double &x : neg) x = -x;
+    // 3. the program
     LinProgResult best = aux_solve(lp_, neg);
+    // 4. no maximum
     if (best.status != LinProgResult::Status::optimal) return std::nullopt;
+    // 5. the maximum
     return Maximum{-best.fval, std::move(best.x)};
 }
 
@@ -188,24 +267,12 @@ std::pair<std::vector<double>, std::vector<double>> Polytope::LinearPrograms::bo
     // check inputs
     InputChecks checks;
 
-    const std::size_t n = std::size_t(lp_.n);
-    // the unit costs of both ends of every coordinate, solved together
-    std::vector<std::vector<double>> costs;
-    costs.reserve(2 * n);
-    for (std::size_t j = 0; j < n; ++j) {
-        std::vector<double> f(n, 0.0);
-        f[j] = 1.0;
-        costs.push_back(f);
-        f[j] = -1.0;
-        costs.push_back(f);
-    }
+    // 1. the unit costs of both ends of every coordinate
+    const std::vector<std::vector<double>> costs = aux_unit_costs(std::size_t(lp_.n));
+    // 2. solved together
     const std::vector<LinProgResult> solved = aux_solve(lp_, costs);
-    std::vector<double> lo(n), hi(n);
-    for (std::size_t j = 0; j < n; ++j) {
-        lo[j] = solved[2 * j].fval;
-        hi[j] = -solved[2 * j + 1].fval;
-    }
-    return {lo, hi};
+    // 3. the bounds of every coordinate
+    return aux_ends(solved, std::size_t(lp_.n));
 }
 
 
@@ -215,28 +282,9 @@ std::optional<std::vector<double>> Polytope::LinearPrograms::chebyshev_center() 
     // check inputs
     InputChecks checks;
 
-    const std::size_t n = std::size_t(lp_.n);
-    HostH H;
-    H.n = lp_.n;
-    // the halfspaces, then the finite lower and upper sides of the box
-    for (std::size_t i = 0; i < lp_.bineq.size(); ++i)
-        H.A.emplace_back(lp_.Aineq.begin() + std::ptrdiff_t(i * n),
-                         lp_.Aineq.begin() + std::ptrdiff_t((i + 1) * n));
-    H.b = lp_.bineq;
-    for (const double sign : {-1.0, 1.0}) {
-        const std::vector<double> &side = sign < 0 ? lp_.lb : lp_.ub;
-        for (std::size_t j = 0; j < n; ++j) {
-            if (std::isinf(side[j])) continue;
-            Row row(n, 0.0);
-            row[j] = sign;
-            H.A.push_back(row);
-            H.b.push_back(sign * side[j]);
-        }
-    }
-    for (std::size_t i = 0; i < lp_.beq.size(); ++i)
-        H.Ae.emplace_back(lp_.Aeq.begin() + std::ptrdiff_t(i * n),
-                          lp_.Aeq.begin() + std::ptrdiff_t((i + 1) * n));
-    H.be = lp_.beq;
+    // 1. the halfspaces of the program
+    const HostH H = aux_halfspaces(lp_);
+    // 2. the center of the largest ball
     return priv_chebyshev_center(H);
 }
 

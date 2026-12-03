@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
@@ -66,12 +66,17 @@ Taylm Taylm::plus(const Taylm &S) const {
     // check inputs
     InputChecks checks;
 
+    // 1. both models range over the same variables
     aux_same_vars(*this, S, "plus");
+    // 2. the sum starts as this model
     Taylm out = *this;
-    // the coefficients add monomial by monomial, the remainders as intervals
+    // 3. the coefficients add monomial by monomial, the remainders as intervals
     for (const auto &[m, c] : S.terms_) out.terms_[m] += c;
+    // 4. the lower end of the remainder
     out.rem_lo_ += S.rem_lo_;
+    // 5. the upper end
     out.rem_hi_ += S.rem_hi_;
+    // 6. the sum
     return out;
 }
 
@@ -82,8 +87,11 @@ Taylm Taylm::plus(double s) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the sum starts as this model
     Taylm out = *this;
+    // 2. a number joins the constant term
     out.terms_[Monomial(std::size_t(vars_), 0)] += s;
+    // 3. the sum
     return out;
 }
 
@@ -91,7 +99,9 @@ Taylm Taylm::minus(const Taylm &S) const {
     // check inputs
     InputChecks checks;
 
+    // 1. both models range over the same variables
     aux_same_vars(*this, S, "minus");
+    // 2. the difference is the sum with the negation
     return plus(S.uminus());
 }
 
@@ -99,6 +109,7 @@ Taylm Taylm::minus(double s) const {
     // check inputs
     InputChecks checks;
 
+    // 1. a number joins as its negative
     return plus(-s);
 }
 
@@ -106,11 +117,15 @@ Taylm Taylm::uminus() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the negation starts as this model
     Taylm out = *this;
+    // 2. every coefficient changes sign
     for (auto &term : out.terms_) term.second = -term.second;
-    // -[lo, hi] = [-hi, -lo]
+    // 3. the remainder swaps its ends and changes sign
     out.rem_lo_ = -rem_hi_;
+    // 4. the upper end
     out.rem_hi_ = -rem_lo_;
+    // 5. the negation
     return out;
 }
 

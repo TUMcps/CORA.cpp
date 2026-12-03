@@ -28,7 +28,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       30-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's kmeans, which CORA calls, is not part of CORA.
@@ -124,19 +124,17 @@ KMeans aux_replicate(const Tensor &points, int64_t k, int iterations, Rng &rng) 
     return c;
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-KMeans kmeans(const Tensor &points, int64_t k, const KMeansOptions &options) {
+// Raises if the points are no matrix (N, d), k is not in 1..N, or the distance is unknown.
+void aux_check_kmeans(const Tensor &points, int64_t k, const KMeansOptions &options) {
     const int64_t N = points.ndim() == 2 ? points.shape()[0] : 0;
     if (points.ndim() != 2 || k < 1 || k > N)
         CORA_FAIL(Error::wrong_value, "kmeans: needs points (N, d) and 1 <= k <= N");
     if (options.distance != "sqeuclidean" && options.distance != "cosine")
         CORA_FAIL(Error::wrong_value, "kmeans: distance must be 'sqeuclidean' or 'cosine'");
-    const Tensor X = options.distance == "cosine" ? aux_normalized(points) : points;
-    Rng rng(options.seed);
+}
+
+// The clustering of least cost among the replicates; the first one wins a tie.
+KMeans aux_best_replicate(const Tensor &X, int64_t k, const KMeansOptions &options, Rng &rng) {
     KMeans best;
     best.cost = std::numeric_limits<double>::infinity();
     for (int r = 0; r < std::max(1, options.replicates); ++r) {
@@ -144,6 +142,22 @@ KMeans kmeans(const Tensor &points, int64_t k, const KMeansOptions &options) {
         if (c.cost < best.cost) best = std::move(c);
     }
     return best;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+KMeans kmeans(const Tensor &points, int64_t k, const KMeansOptions &options) {
+    // 1. the points and the options are valid
+    aux_check_kmeans(points, k, options);
+    // 2. cosine distance clusters the normalized points
+    const Tensor X = options.distance == "cosine" ? aux_normalized(points) : points;
+    // 3. the starting points of the replicates
+    Rng rng(options.seed);
+    // 4. the replicate of least cost
+    return aux_best_replicate(X, k, options, rng);
 }
 
 } // namespace cora

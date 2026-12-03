@@ -30,7 +30,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -287,15 +287,16 @@ std::optional<PolyZonotope> LevelSet::intersect(const PolyZonotope &S) const {
 
     // 2. the box of the set, contracted to the level set
     const std::optional<Interval> box = tighten_domain(S.interval());
+    // 3. nothing without a box
     if (!box) return std::nullopt;
 
-    // 3. f expanded to second order about the center of the box, with the Lagrange remainder
+    // 4. f expanded to second order about the center of the box, with the Lagrange remainder
     const Expansion X = aux_expansion(*this, *box);
 
-    // 4. a flat constraint cannot be solved, and a coarse expansion gains nothing: the box stays
+    // 5. a flat constraint cannot be solved, and a coarse expansion gains nothing: the box stays
     if (X.flat || X.coarse) return PolyZonotope(*box);
 
-    // 5. the set that solves f = 0 for the state with the largest partial derivative
+    // 6. the set that solves f = 0 for the state with the largest partial derivative
     return aux_solved_set(X, *box);
 }
 

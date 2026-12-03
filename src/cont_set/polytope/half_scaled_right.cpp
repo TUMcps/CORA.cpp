@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORALean's HPolytope.halfScaledRight, the rows of conZonotope's convHull_
@@ -54,8 +54,9 @@ Polytope Polytope::half_scaled_right(int64_t k) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(k);
 
+    // 1. the scaled halfspaces
     const Constraints H = priv_half_scaled(constraints(), k, false);
-    // the set at w = 1 is a cone, which holds 0: no empty flag
+    // 2. the set at w = 1 is a cone, which holds 0: no empty flag
     return Polytope(Parts{H.A, H.b, H.Ae, H.be, Tensor(), EmptyMask()});
 }
 

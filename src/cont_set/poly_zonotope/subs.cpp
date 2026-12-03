@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -189,22 +189,23 @@ PolyZonotope PolyZonotope::subs(const PolyZonotope &inner,
                                 const std::optional<std::vector<int64_t>> &ids) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(ids ? *ids : id_, inner.dim(), id_, inner);
 
-    // 1. the factors that are substituted, and nothing to do without dependent generators
+    // 1. the factors that are substituted
     const std::vector<int64_t> idu = ids ? *ids : id_;
-    if (checks.on()) aux_check_inputs(idu, inner.dim(), id_, inner);
+    // 2. nothing to do without dependent generators
     if (num_dependent() == 0) return *this;
 
-    // 2. the factors that stay and those of inner that are new, then the union of both
+    // 3. the factors that stay and those of inner that are new, then the union of both
     const Factors f = aux_factors(id_, idu, inner);
 
-    // 3. the polynomial of each substituted factor: constant term, then the terms of inner
+    // 4. the polynomial of each substituted factor: constant term, then the terms of inner
     const std::vector<std::vector<Poly>> powers = aux_powers(E_, id_, idu, inner);
 
-    // 4. each generator: the product of the powers, scaled by the generator, and its exponents
+    // 5. each generator: the product of the powers, scaled by the generator, and its exponents
     Terms terms = aux_terms(*this, id_, idu, f, inner, powers);
 
-    // 5. equal exponents merge, the constants join the center
+    // 6. equal exponents merge, the constants join the center
     return aux_merge_and_fold(*this, terms, f.id);
 }
 

@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -51,6 +51,7 @@ namespace cora {
 
 // 1: the sum of |x|; inf: the largest |x|; 2 and fro: the square root of the sum of squares.
 Tensor derived::vector_norm(const Tensor &x, Tensor::Norm ord, int axis, bool keepdims) {
+    // 1. the norm by its order
     switch (ord) {
     case Tensor::Norm::one:
         return x.abs().sum(axis, keepdims);
@@ -60,6 +61,7 @@ Tensor derived::vector_norm(const Tensor &x, Tensor::Norm ord, int axis, bool ke
     case Tensor::Norm::fro:
         return x.square().sum(axis, keepdims).sqrt();
     }
+    // 2. other orders are unknown
     CORA_FAIL(Error::wrong_value, "CoraTensor::vector_norm: unknown norm");
 }
 

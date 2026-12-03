@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   04-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -53,6 +53,7 @@ Fullspace Fullspace::generate_random(Rng &rng, std::optional<int64_t> dimension)
     InputChecks checks;
     if (checks.on()) aux_check_inputs(dimension);
 
+    // 1. dimension given or drawn
     return Fullspace(dimension ? *dimension : priv_random_dimension(rng));
 }
 

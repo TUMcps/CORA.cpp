@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       22-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -47,6 +47,7 @@ CORA_FROM_NUMBERS PolyZonotope PolyZonotope::origin(int64_t n) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(n);
 
+    // 1. the origin as zonotope
     return PolyZonotope(Zonotope::origin(n));
 }
 

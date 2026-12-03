@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   23-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -61,6 +61,36 @@ Tensor aux_output(const Tensor &Zext, const std::vector<Tensor> &Ti,
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// The generators of every output, one row each; the default of ind is every k.
+Tensor aux_outputs(const Tensor &Zext, const std::vector<std::vector<Tensor>> &T,
+                   const std::vector<std::vector<int64_t>> &ind) {
+    std::vector<int64_t> all;
+    all.reserve(std::size_t(Zext.shape()[1]));
+    for (int64_t k = 0; k < Zext.shape()[1]; ++k) all.push_back(k);
+    std::vector<Tensor> outputs;
+    outputs.reserve(T.size());
+    for (std::size_t i = 0; i < T.size(); ++i)
+        outputs.push_back(aux_output(Zext, T[i], ind.empty() ? all : ind[i]));
+    return Tensor::concat(outputs, -2).matrix_transpose();
+}
+
+/// The exponents of the triples of columns, the first column the slowest.
+Exponents aux_triple_exponents(const Exponents &Ee) {
+    Exponents E;
+    E.reserve(Ee.size() * Ee.size() * Ee.size());
+    for (const std::vector<int> &a : Ee)
+        for (const std::vector<int> &b : Ee)
+            for (const std::vector<int> &c : Ee) {
+                std::vector<int> e = a;
+                for (std::size_t r = 0; r < e.size(); ++r) e[r] += b[r] + c[r];
+                E.push_back(std::move(e));
+            }
+    return E;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::cubic_map are wrong.
@@ -83,10 +113,7 @@ void aux_check_inputs(const std::vector<std::vector<Tensor>> &T, int64_t n,
     if (!(ind.empty() || ind.size() == T.size()))
         CORA_FAIL(Error::dimension_mismatch,
                   std::string("cubic_map: ind needs one list per output"));
-}
-
-/// Raises if the inputs of PolyZonotope::cubic_map are wrong.
-void aux_check_late(const std::vector<std::vector<int64_t>> &ind, int64_t n) {
+    // a k outside the matrices is refused
     for (const std::vector<int64_t> &list : ind)
         for (const int64_t k : list)
             if (!(k >= 0 && k < n))
@@ -102,46 +129,21 @@ PolyZonotope PolyZonotope::cubic_map(const std::vector<std::vector<Tensor>> &T,
                                      const std::vector<std::vector<int64_t>> &ind) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(T, dim(), ind);
 
-    const int64_t n = dim();
-
-    if (checks.on()) aux_check_inputs(T, n, ind);
-
-    // ind: the default is every k, a k outside the matrices is refused
-    std::vector<int64_t> all;
-    all.reserve(std::size_t(n));
-    for (int64_t k = 0; k < n; ++k) all.push_back(k);
-
-    if (checks.on()) aux_check_late(ind, n);
-
-
-    // The exact image -----------------------------------------------------------------------------
-
-    // the exact image of the dependent set, one output after the other
+    // 1. the exact image of the dependent set
     const PolyZonotope D = priv_absorb_rounding(*this);
+    // 2. the center and the generators as rows
     const Tensor Zext = Tensor::concat({D.center().expand_dims(0), D.generators()}, -2);
+    // 3. the exponents with the center's zero column
     const Exponents Ee = priv_extended_exponents(D.exponents(), D.ids().size());
-    const auto N = int64_t(Ee.size());
-    std::vector<Tensor> outputs;
-    outputs.reserve(T.size());
-    for (std::size_t i = 0; i < T.size(); ++i)
-        outputs.push_back(aux_output(Zext, T[i], ind.empty() ? all : ind[i]));
-
-
-    // The triples ---------------------------------------------------------------------------------
-
-    // the exponents of the triples, the first column the slowest
-    Exponents E;
-    E.reserve(std::size_t(N * N * N));
-    for (const std::vector<int> &a : Ee)
-        for (const std::vector<int> &b : Ee)
-            for (const std::vector<int> &c : Ee) {
-                std::vector<int> e = a;
-                for (std::size_t r = 0; r < e.size(); ++r) e[r] += b[r] + c[r];
-                E.push_back(std::move(e));
-            }
+    // 4. the generators of each output
+    const Tensor G = aux_outputs(Zext, T, ind);
+    // 5. the exponents of the triples
+    Exponents E = aux_triple_exponents(Ee);
+    // 6. the set
     return {Zext.zeros_like({int64_t(T.size())}),
-            Tensor::concat(outputs, -2).matrix_transpose(),
+            G,
             Zext.zeros_like({0, int64_t(T.size())}),
             std::move(E),
             D.ids(),

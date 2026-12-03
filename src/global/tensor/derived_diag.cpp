@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -48,7 +48,9 @@ namespace cora {
 
 // The column's entries where row and column agree, zeros elsewhere.
 Tensor derived::diag(const Tensor &v) {
+    // 1. the size of the diagonal
     const int64_t n = v.size(-2);
+    // 2. the vector on the diagonal, zeros elsewhere
     return Tensor::where(v.eye_like(n), v, v.zeros_like({1}));
 }
 

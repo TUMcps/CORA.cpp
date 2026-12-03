@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -69,20 +69,25 @@ Tensor Interval::norm(Tensor::Norm type, const std::string &method) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(method, elem_rank_, inf_, type);
 
+    // 1. empty
     if (is_empty()) return inf_.full_like(batch_shape(), -std::numeric_limits<double>::infinity());
+    // 2. other norms
     if (type != Tensor::Norm::two) {
         // the matrix norm of the bounds as matrices (a box is a column)
         const Tensor largest = center().abs() + half_width();
         const Tensor M = elem_rank_ == 1 ? largest.expand_dims(-1) : largest;
         return M.matrix_norm(type).squeeze(-1).squeeze(-1);
     }
-    // a column is a vector: its 2-norm
+    // 3. a column is a vector: its 2-norm
     const Tensor largest = inf_.abs().maximum(sup_.abs());
+    // 4. a vector
     if (elem_rank_ == 1) return largest.vector_norm(Tensor::Norm::two, -1);
+    // 5. a matrix
     return largest.vector_norm(Tensor::Norm::two, -2).squeeze(-1);
 }
 
 Tensor Interval::norm_impl(Tensor::Norm type, const std::string &method) const {
+    // 1. the norm
     return norm(type, method);
 }
 

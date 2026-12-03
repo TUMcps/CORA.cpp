@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       29-September-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a MATLAB figure's axes, as a value.
@@ -51,6 +51,56 @@ void aux_override(const std::optional<std::array<double, 2>> &lim, double &lo, d
     }
 }
 
+// The polygons with an area are united; points and segments have none and stay as they are.
+std::vector<Outline> aux_unite(std::vector<Outline> polygons) {
+    std::vector<Outline> degenerate; // points and segments have no area to unite
+    std::vector<Outline> areas;
+    for (Outline &p : polygons) (p.size() < 3 ? degenerate : areas).push_back(std::move(p));
+    polygons = union_polygons(areas);
+    polygons.insert(polygons.end(), degenerate.begin(), degenerate.end());
+    return polygons;
+}
+
+// The extent of the polygons and faces of the layers; -1..1 if nothing is drawn yet.
+Figure::Limits aux_data_limits(const std::vector<Figure::Layer> &layers) {
+    Figure::Limits l{1e300, -1e300, 1e300, -1e300, 1e300, -1e300};
+    auto extend = [&](double x, double y, double z) {
+        l.x0 = std::min(l.x0, x);
+        l.x1 = std::max(l.x1, x);
+        l.y0 = std::min(l.y0, y);
+        l.y1 = std::max(l.y1, y);
+        l.z0 = std::min(l.z0, z);
+        l.z1 = std::max(l.z1, z);
+    };
+    for (const Figure::Layer &layer : layers) {
+        for (const Outline &poly : layer.polygons)
+            for (const Point &p : poly) extend(p[0], p[1], 0);
+        for (const std::vector<Point3> &face : layer.faces)
+            for (const Point3 &p : face) extend(p[0], p[1], p[2]);
+    }
+    if (l.x0 > l.x1) l = {-1, 1, -1, 1, -1, 1};
+    return l;
+}
+
+/// The x and y range widened around its center so that one unit is as long on both axes of a
+/// drawing of pw x ph pixels.
+Figure::Limits aux_equal_scale(const Figure::Limits &l, double pw, double ph) {
+    const double per_pixel_x = (l.x1 - l.x0) / pw, per_pixel_y = (l.y1 - l.y0) / ph;
+    const double s = std::max(per_pixel_x, per_pixel_y);
+    const double cx = (l.x0 + l.x1) / 2, cy = (l.y0 + l.y1) / 2;
+    return {cx - s * pw / 2, cx + s * pw / 2, cy - s * ph / 2, cy + s * ph / 2, l.z0, l.z1};
+}
+
+/// The part of the edge p -> q on the shaded side (value >= 0 at p and q): the corner p if it is
+/// shaded, and the crossing with the border if the edge changes sides.
+void aux_clip_edge(Outline &out, const Point &p, const Point &q, double vp, double vq) {
+    if (vp >= 0) out.push_back(p);
+    if ((vp >= 0) != (vq >= 0)) {
+        const double t = vp / (vp - vq);
+        out.push_back({p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])});
+    }
+}
+
 } // namespace
 
 
@@ -61,36 +111,44 @@ void aux_override(const std::optional<std::array<double, 2>> &lim, double &lo, d
 Figure::Layer &Figure::add_polygons(std::vector<Outline> polygons, Color edge,
                                     std::optional<Color> face, double line_width,
                                     const std::string &label, bool unify) {
-    // A union has no inner edges, and its outline is the outline of the whole.
-    if (unify && polygons.size() > 1) {
-        std::vector<Outline> degenerate; // points and segments have no area to unite
-        std::vector<Outline> areas;
-        for (Outline &p : polygons) (p.size() < 3 ? degenerate : areas).push_back(std::move(p));
-        polygons = union_polygons(areas);
-        polygons.insert(polygons.end(), degenerate.begin(), degenerate.end());
-    }
+    // 1. a union has no inner edges, and its outline is the outline of the whole
+    if (unify && polygons.size() > 1) polygons = aux_unite(std::move(polygons));
+    // 2. the layer
     Layer l{Kind::polygons, std::move(polygons), {}, edge, face.value_or(edge)};
+    // 3. filled if a face color is given
     l.filled = face.has_value();
+    // 4. united when drawn, too
     l.unify = unify;
+    // 5. the line width
     l.line_width = line_width;
+    // 6. the legend entry
     l.label = label;
+    // 7. the layer is the last one
     layers_.push_back(std::move(l));
+    // 8. result
     return layers_.back();
 }
 
 Figure::Layer &Figure::add_surface(std::vector<std::vector<Point3>> faces, Color edge,
                                    std::optional<Color> face, double line_width,
                                    const std::string &label) {
+    // 1. a surface needs a 3-D figure
     if (dimension != 3 && !layers_.empty())
         CORA_FAIL(Error::wrong_value, "Figure: a surface needs a three-dimensional figure, but "
                                       "this one has two-dimensional layers");
-    // The figure is three-dimensional from now on; a later 2-D plot is refused.
+    // 2. the figure is three-dimensional from now on; a later 2-D plot is refused
     dimension = 3;
+    // 3. the layer
     Layer l{Kind::surface, {}, std::move(faces), edge, face.value_or(edge)};
+    // 4. filled if a face color is given
     l.filled = face.has_value();
+    // 5. the line width
     l.line_width = line_width;
+    // 6. the legend entry
     l.label = label;
+    // 7. the layer is the last one
     layers_.push_back(std::move(l));
+    // 8. result
     return layers_.back();
 }
 
@@ -100,63 +158,93 @@ Figure::Layer &Figure::add_surface(std::vector<std::vector<Point3>> faces, Color
 // A polyline is a layer with one polygon that is not closed.
 Figure::Layer &Figure::add_polyline(std::vector<Point> points, Color color, double line_width,
                                     const std::string &label) {
+    // 1. the layer
     Layer l{Kind::polyline, {Outline(points.begin(), points.end())}, {}, color, color};
+    // 2. the line width
     l.line_width = line_width;
+    // 3. the legend entry
     l.label = label;
+    // 4. lines lie on top
     l.zorder = 4;
+    // 5. the layer is the last one
     layers_.push_back(std::move(l));
+    // 6. result
     return layers_.back();
 }
 
 // Points are a layer with one polygon whose vertices are the dots.
 Figure::Layer &Figure::add_points(std::vector<Point> points, Color color, double radius,
                                   const std::string &label) {
+    // 1. the layer
     Layer l{Kind::points, {Outline(points.begin(), points.end())}, {}, color, color};
+    // 2. the size of the dots
     l.radius = radius;
+    // 3. the legend entry
     l.label = label;
+    // 4. points lie on top
     l.zorder = 4;
+    // 5. the layer is the last one
     layers_.push_back(std::move(l));
+    // 6. result
     return layers_.back();
 }
 
-// A region keeps its halfspace; it is cut to the limits when the figure is written.
+// A region is a halfspace of the plane, shaded on the side sign * (a.x - b) >= 0.
 Figure::Layer &Figure::add_region(Point a, double b, double sign, Color edge, Color face,
                                   const std::string &label) {
+    // 1. the layer
     Layer l{Kind::region, {}, {}, edge, face};
+    // 2. the halfspace
     l.a = a;
+    // 3. its offset
     l.b = b;
+    // 4. its shaded side
     l.sign = sign;
+    // 5. the legend entry
     l.label = label;
+    // 6. regions lie at the bottom
     l.zorder = 0;
+    // 7. the layer is the last one
     layers_.push_back(std::move(l));
+    // 8. result
     return layers_.back();
 }
 
 // The palette of CORA repeats after its seventh color.
-Color Figure::next_color() { return cora_color("CORA:next", 1, ++colors_given_); }
+Color Figure::next_color() {
+    // 1. the next color of the palette
+    return cora_color("CORA:next", 1, ++colors_given_);
+}
 
-std::vector<Figure::Layer> Figure::take_layers() { return std::exchange(layers_, {}); }
+std::vector<Figure::Layer> Figure::take_layers() {
+    // 1. the layers, leaving the figure without
+    return std::exchange(layers_, {});
+}
 
 // The part of the polygon where sign * (a.x - b) >= 0, cut edge by edge.
 Outline Figure::clip_region(const Outline &poly, Point a, double b, double sign) {
+    // 1. how far a point lies on the shaded side
     auto value = [&](const Point &p) { return sign * (a[0] * p[0] + a[1] * p[1] - b); };
+    // 2. the part
     Outline out;
+    // 3. keep the corners on the shaded side, and the crossings of the edges with its border
     for (std::size_t i = 0; i < poly.size(); ++i) {
         const Point &p = poly[i], &q = poly[(i + 1) % poly.size()];
-        const double vp = value(p), vq = value(q);
-        if (vp >= 0) out.push_back(p);
-        if ((vp >= 0) != (vq >= 0)) {
-            const double t = vp / (vp - vq);
-            out.push_back({p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])});
-        }
+        aux_clip_edge(out, p, q, value(p), value(q));
     }
+    // 4. result
     return out;
 }
 
-void Figure::clear() { *this = Figure(); }
+void Figure::clear() {
+    // 1. a new figure
+    *this = Figure();
+}
 
 Figure &figure() {
+    // 1. the one current figure
     static Figure current;
+    // 2. result
     return current;
 }
 
@@ -165,43 +253,36 @@ Figure &figure() {
 
 // The data limits with a margin; with equal axes, widened so that one unit is as long on both.
 Figure::Limits Figure::limits(double pw, double ph) const {
-    Limits l{1e300, -1e300, 1e300, -1e300, 1e300, -1e300};
-    auto extend = [&](double x, double y, double z) {
-        l.x0 = std::min(l.x0, x);
-        l.x1 = std::max(l.x1, x);
-        l.y0 = std::min(l.y0, y);
-        l.y1 = std::max(l.y1, y);
-        l.z0 = std::min(l.z0, z);
-        l.z1 = std::max(l.z1, z);
-    };
-    for (const Layer &layer : layers_) {
-        for (const Outline &poly : layer.polygons)
-            for (const Point &p : poly) extend(p[0], p[1], 0);
-        for (const std::vector<Point3> &face : layer.faces)
-            for (const Point3 &p : face) extend(p[0], p[1], p[2]);
-    }
-    if (l.x0 > l.x1) l = {-1, 1, -1, 1, -1, 1}; // nothing drawn yet
+    // 1. the limits of the data, or of an empty picture
+    Limits l = aux_data_limits(layers_);
+    // 2. the margin of x
     aux_pad(l.x0, l.x1);
+    // 3. the margin of y
     aux_pad(l.y0, l.y1);
+    // 4. the margin of z
     aux_pad(l.z0, l.z1);
-    if (equal_axes && dimension == 2 && pw > 0 && ph > 0) {
-        const double per_pixel_x = (l.x1 - l.x0) / pw, per_pixel_y = (l.y1 - l.y0) / ph;
-        const double s = std::max(per_pixel_x, per_pixel_y);
-        const double cx = (l.x0 + l.x1) / 2, cy = (l.y0 + l.y1) / 2;
-        l = {cx - s * pw / 2, cx + s * pw / 2, cy - s * ph / 2, cy + s * ph / 2, l.z0, l.z1};
-    }
+    // 5. equal axes: one unit as long on both
+    if (equal_axes && dimension == 2 && pw > 0 && ph > 0) l = aux_equal_scale(l, pw, ph);
+    // 6. the limit of x that the user gave
     aux_override(xlim, l.x0, l.x1);
+    // 7. the limit of y that the user gave
     aux_override(ylim, l.y0, l.y1);
+    // 8. the limit of z that the user gave
     aux_override(zlim, l.z0, l.z1);
+    // 9. result
     return l;
 }
 
 // The orthographic view of MATLAB's view(azimuth, elevation); azimuth is counter-clockwise from -y.
 Point Figure::view(const Point3 &p, double *depth) const {
+    // 1. pi
     const double pi = std::acos(-1.0);
+    // 2. the angles of the view
     const double a = (azimuth - 90) * pi / 180, e = elevation * pi / 180;
+    // 3. the distance along the line of sight
     if (depth)
         *depth = (p[0] * std::cos(a) + p[1] * std::sin(a)) * std::cos(e) + p[2] * std::sin(e);
+    // 4. the point on the screen
     return {-p[0] * std::sin(a) + p[1] * std::cos(a),
             -(p[0] * std::cos(a) + p[1] * std::sin(a)) * std::sin(e) + p[2] * std::cos(e)};
 }
@@ -210,22 +291,27 @@ Point Figure::view(const Point3 &p, double *depth) const {
 // The Grid ----------------------------------------------------------------------------------------
 
 FigureGrid::FigureGrid(int rows, int cols) : rows_(rows), cols_(cols) {
+    // 1. a grid needs a cell
     if (rows < 1 || cols < 1)
         CORA_FAIL(Error::wrong_value, "FigureGrid: needs at least one row and one column, got " +
                                           std::to_string(rows) + " x " + std::to_string(cols));
+    // 2. the cells
     cells_.resize(static_cast<std::size_t>(rows) * static_cast<std::size_t>(cols));
 }
 
 const Figure &FigureGrid::at(int row, int col) const {
+    // 1. the cell must exist
     if (row < 0 || row >= rows_ || col < 0 || col >= cols_)
         CORA_FAIL(Error::wrong_value, "FigureGrid: the cell (" + std::to_string(row) + ", " +
                                           std::to_string(col) + ") does not exist in " +
                                           std::to_string(rows_) + " x " + std::to_string(cols_));
+    // 2. the cell, row by row
     return cells_[static_cast<std::size_t>(row) * static_cast<std::size_t>(cols_) +
                   static_cast<std::size_t>(col)];
 }
 
 Figure &FigureGrid::at(int row, int col) {
+    // 1. the cell, as the constant one
     return const_cast<Figure &>(static_cast<const FigureGrid &>(*this).at(row, col));
 }
 

@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
-// Last update:   24-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Expr, split from expr.cpp
@@ -38,10 +38,15 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::vector<Tensor> variable_columns(const Tensor &X) {
+    // 1. the variables as rows
     const Tensor rows = X.matrix_transpose();
+    // 2. the columns
     std::vector<Tensor> out;
+    // 3. room for them
     out.reserve(std::size_t(X.shape()[0]));
+    // 4. each variable is a column
     for (int64_t i = 0; i < X.shape()[0]; ++i) out.push_back(rows.slice(-1, i, i + 1));
+    // 5. result
     return out;
 }
 

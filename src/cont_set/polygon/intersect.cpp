@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -38,7 +38,9 @@ Polygon Polygon::intersect(const Polygon &S) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the parts
     std::vector<Piece> parts;
+    // 2. every pair of pieces
     for (const Piece &p : priv_hosts(*this))
         for (const Piece &q : priv_hosts(S)) {
             Piece part = priv_hull(p);
@@ -52,6 +54,7 @@ Polygon Polygon::intersect(const Polygon &S) const {
             }
             if (part.size() >= 3) parts.push_back(std::move(part));
         }
+    // 3. the polygon
     return priv_polygon_of(parts, like_);
 }
 

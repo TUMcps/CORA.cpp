@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -46,12 +46,20 @@ void aux_check_inputs(const Interval &self, const Interval &I2) {
                                                  std::to_string(I2.dim()));
 }
 
-/// Raises if the inputs of Interval::intersect are wrong.
-void aux_check_late(const Tensor &meet) {
+/// The bounds of the meet of two nonempty boxes, or nothing if they are apart (by more than eps);
+/// a batch whose members partly meet fails, checks or not, as the algorithm cannot go on.
+std::optional<std::pair<Tensor, Tensor>> aux_meet_bounds(const Interval &I1, const Interval &I2) {
+    const Tensor lb = I1.inf().maximum(I2.inf()), ub = I1.sup().minimum(I2.sup());
+    const double kEps = machine_eps(I1.inf().dtype());
+    // 1 where a member's boxes meet, 0 where they are apart by more than eps
+    const Tensor close = (lb - ub).less_equal(lb.full_like(lb.shape(), kEps));
+    const Tensor meet = I1.elem_rank() == 1 ? close.all(-1) : close.all(-1).all(-1);
+    if (meet.max().item() == 0) return std::nullopt;
     if (!(meet.min().item() != 0))
         CORA_FAIL(
             Error::not_supported,
             std::string("intersect: the members of a batch must all meet or all be disjoint"));
+    return std::make_pair(lb, ub);
 }
 
 } // namespace
@@ -64,17 +72,15 @@ Interval Interval::intersect(const Interval &I2) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I2);
 
+    // 1. an empty operand
     if (is_empty() || I2.is_empty()) return priv_empty(is_empty() ? *this : I2);
-    const Tensor lb = inf_.maximum(I2.inf()), ub = sup_.minimum(I2.sup());
-    const double kEps = machine_eps(inf_.dtype());
-    // 1 where a member's boxes meet, 0 where they are apart by more than eps
-    const Tensor close = (lb - ub).less_equal(lb.full_like(lb.shape(), kEps));
-    const Tensor meet = elem_rank_ == 1 ? close.all(-1) : close.all(-1).all(-1);
-    if (meet.max().item() == 0) return priv_empty(*this);
-
-    if (checks.on()) aux_check_late(meet);
-
-    return {lb.minimum(ub), lb.maximum(ub), elem_rank_, empty_.either(I2.empty_)};
+    // 2. the bounds of the meet, if the boxes meet
+    const auto bounds = aux_meet_bounds(*this, I2);
+    // 3. apart
+    if (!bounds) return priv_empty(*this);
+    // 4. the intersection
+    return {bounds->first.minimum(bounds->second), bounds->first.maximum(bounds->second),
+            elem_rank_, empty_.either(I2.empty_)};
 }
 
 } // namespace cora

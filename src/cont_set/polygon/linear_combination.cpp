@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -36,9 +36,12 @@ Polygon Polygon::linear_combination(const Polygon &S) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the pieces
     std::vector<Polytope> pieces;
+    // 2. combined with every piece
     for (const Polytope &P : pieces_)
         for (const Polytope &Q : S.pieces_) pieces.emplace_back(Tensor::concat({P.V(), Q.V()}, 0));
+    // 3. the polygon
     return priv_polygon(std::move(pieces), like_);
 }
 

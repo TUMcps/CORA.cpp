@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -54,8 +54,10 @@ Set ContSet::enlarge(const Tensor &factor) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, factor);
 
+    // 1. the class checks the rest
     checks.hand_over();
 
+    // 2. the class operation
     return enlarge_impl(factor);
 }
 
@@ -63,16 +65,20 @@ Set ContSet::enlarge(double factor) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the class checks the rest
     checks.hand_over();
 
+    // 2. the class operation
     return enlarge_impl(center_impl().full_like({1}, factor));
 }
 
 Set ContSet::enlarge_impl(const Tensor &factor) const {
+    // 1. the center
     const Tensor c = center_impl();
-    // S = S - c; S = S .* factor; S = S + c
+    // 2. S = S - c; S = S .* factor; S = S + c
     const Tensor scale = c.ones_like().multiply(factor).expand_dims(-1).diag();
 
+    // 3. the scaled set
     return minus(c)->linear_map_impl(scale)->translate_impl(c);
 }
 

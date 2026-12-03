@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Taylm, split from taylm.cpp
@@ -46,7 +46,7 @@ void aux_check_inputs(int max_order, const char *operation) {
 // ===========================================  MAIN  =========================================== //
 
 void priv_check_order(int max_order, const char *operation) {
-    // check inputs
+    // 1. the order is checked when the checks are on
     Validation checks;
     if (checks.on()) aux_check_inputs(max_order, operation);
 }

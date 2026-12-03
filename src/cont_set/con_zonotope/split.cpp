@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -72,6 +72,7 @@ std::pair<ConZonotope, ConZonotope> ConZonotope::split(int64_t N) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, N);
 
+    // 1. split along the dimension
     return aux_split_dim(*this, interval(), N);
 }
 
@@ -80,10 +81,15 @@ std::vector<std::pair<ConZonotope, ConZonotope>> ConZonotope::split() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this);
 
+    // 1. the box
     const Interval I = interval();
+    // 2. the pieces
     std::vector<std::pair<ConZonotope, ConZonotope>> pieces;
+    // 3. room for every dimension
     pieces.reserve(std::size_t(dim()));
+    // 4. one split per dimension
     for (int64_t d = 0; d < dim(); ++d) pieces.push_back(aux_split_dim(*this, I, d));
+    // 5. all pieces
     return pieces;
 }
 

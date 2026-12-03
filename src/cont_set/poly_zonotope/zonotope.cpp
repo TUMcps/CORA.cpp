@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -30,42 +30,72 @@
 namespace cora {
 
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The kinds of dependent generators: an odd one stays, an even one is halved, a constant one
+/// joins the center whole.
+struct Kinds {
+    std::vector<int64_t> keep, even;
+    std::vector<char> constant;
+};
+
+/// The kind of each generator, by its exponent column.
+Kinds aux_kinds(const Exponents &E) {
+    Kinds out;
+    out.constant.assign(E.size(), 0);
+    for (std::size_t j = 0; j < E.size(); ++j) {
+        const std::vector<int> &col = E[j];
+        if (std::all_of(col.begin(), col.end(), [](int e) { return e == 0; }))
+            out.constant[j] = 1;
+        else
+            (priv_is_even(col) ? out.even : out.keep).push_back(int64_t(j));
+    }
+    return out;
+}
+
+/// The center with the shift 0.5 * sum(Gquad), added from the last generator to the first.
+Tensor aux_shifted_center(const Tensor &c, const Tensor &G, const Exponents &E,
+                          const std::vector<char> &constant) {
+    const int64_t n = c.shape()[0], h = int64_t(E.size());
+    const std::vector<double> g = G.data(), cv = c.data();
+    std::vector<double> shifted(static_cast<std::size_t>(n), 0.0);
+    for (int64_t i = 0; i < n; ++i) {
+        double shift = 0.0;
+        for (int64_t j = h; j-- > 0;) {
+            const double x = g[std::size_t(j * n + i)];
+            shift = (constant[std::size_t(j)]          ? x
+                     : priv_is_even(E[std::size_t(j)]) ? 0.5 * x
+                                                       : 0.0) +
+                    shift;
+        }
+        shifted[std::size_t(i)] = cv[std::size_t(i)] + shift;
+    }
+    return Tensor::like(c, shifted, {n});
+}
+
+} // namespace
+
+
 // ===========================================  MAIN  =========================================== //
 
 Zonotope PolyZonotope::zonotope() const {
     // check inputs
     InputChecks checks;
 
-    const int64_t n = dim(), h = num_dependent();
-    // an odd generator stays, an even one is halved, a constant one joins the center whole
-    std::vector<int64_t> keep, even;
-    std::vector<char> constant(std::size_t(h), 0);
-    for (int64_t j = 0; j < h; ++j) {
-        const std::vector<int> &col = E_[std::size_t(j)];
-        if (std::all_of(col.begin(), col.end(), [](int e) { return e == 0; }))
-            constant[std::size_t(j)] = 1;
-        else
-            (priv_is_even(col) ? even : keep).push_back(j);
-    }
-    if (even.empty() && keep.size() == std::size_t(h))
+    // 1. odd generators stay, even ones are halved, constant ones join the center
+    const Kinds kinds = aux_kinds(E_);
+    // 2. nothing to halve or shift: the generators as they are
+    if (kinds.even.empty() && kinds.keep.size() == std::size_t(num_dependent()))
         return Zonotope(c_, Tensor::concat({G_, GI_}, -2));
-    // the center takes the shift 0.5 * sum(Gquad), added from the last generator to the first
-    const std::vector<double> g = G_.data(), cv = c_.data();
-    std::vector<double> shifted(static_cast<std::size_t>(n), 0.0);
-    for (int64_t i = 0; i < n; ++i) {
-        double shift = 0.0;
-        for (int64_t j = h; j-- > 0;) {
-            const double x = g[std::size_t(j * n + i)];
-            shift = (constant[std::size_t(j)]           ? x
-                     : priv_is_even(E_[std::size_t(j)]) ? 0.5 * x
-                                                        : 0.0) +
-                    shift;
-        }
-        shifted[std::size_t(i)] = cv[std::size_t(i)] + shift;
-    }
-    const Tensor G_even = even.empty() ? G_.zeros_like({0, n}) : priv_rows(G_, even) * 0.5;
-    return Zonotope(Tensor::like(c_, shifted, {n}),
-                    Tensor::concat({priv_rows(G_, keep), G_even, GI_}, -2));
+    // 3. the center takes the shift
+    const Tensor center = aux_shifted_center(c_, G_, E_, kinds.constant);
+    // 4. the halved even generators
+    const Tensor G_even =
+        kinds.even.empty() ? G_.zeros_like({0, dim()}) : priv_rows(G_, kinds.even) * 0.5;
+    // 5. the zonotope
+    return Zonotope(center, Tensor::concat({priv_rows(G_, kinds.keep), G_even, GI_}, -2));
 }
 
 } // namespace cora

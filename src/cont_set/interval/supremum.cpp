@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -33,6 +33,7 @@ Tensor Interval::supremum() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the upper bounds
     return sup_;
 }
 

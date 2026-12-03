@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner, Mark Wetzlinger
@@ -52,9 +52,12 @@ Interval Interval::lift(int64_t N, const std::vector<int64_t> &dims) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, N, dims);
 
+    // 1. empty
     if (is_empty())
         CORA_FAIL(Error::not_supported, "lift: the operation is not supported for empty intervals");
+    // 2. infinity
     const double kInf = std::numeric_limits<double>::infinity();
+    // 3. the free dimensions
     return priv_embed(*this, N, dims, -kInf, kInf);
 }
 

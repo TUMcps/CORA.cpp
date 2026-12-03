@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -52,9 +52,13 @@ CORA_FROM_NUMBERS ZonoBundle ZonoBundle::empty(int64_t n) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(n);
 
+    // 1. the first axis
     std::vector<double> axis(std::size_t(n), 0.0);
+    // 2. its first entry is 1
     axis[0] = 1.0;
+    // 3. no generators
     const Tensor no_generators = Tensor::zeros({n, 0});
+    // 4. two points that differ: their intersection is empty
     return ZonoBundle(
         {Zonotope(Tensor::zeros({n, 1}).squeeze(-1), no_generators.matrix_transpose()),
          Zonotope(Tensor::from_data(axis, {n, 1}).squeeze(-1), no_generators.matrix_transpose())});

@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Niklas Kochdumper, Mark Wetzlinger
@@ -70,6 +70,7 @@ void aux_check_inputs(const Tensor &inf_, const Tensor &sup_, int elem_rank_) {
 Interval::Interval(Tensor inf, Tensor sup) : Interval(std::move(inf), std::move(sup), 1, {}) {}
 
 Interval Interval::matrix(Tensor inf, Tensor sup) {
+    // 1. the matrix
     return {std::move(inf), std::move(sup), 2, {}};
 }
 

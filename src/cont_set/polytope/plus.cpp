@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -35,6 +35,8 @@
 
 #include "cont_set/polytope/private/priv.h"
 #include "global/format.h"
+
+#include <tuple>
 
 namespace cora {
 
@@ -80,6 +82,23 @@ Polytope aux_single_sum(const Polytope &P, const Polytope &S) {
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// Whether both polytopes are single (not a batch).
+bool aux_is_single(const Polytope &P, const Polytope &S) {
+    return (P.is_h_rep() ? P.A() : P.V()).ndim() == 2 && (S.is_h_rep() ? S.A() : S.V()).ndim() == 2;
+}
+
+/// The halfspaces (A, b, Ae, be) of P shifted by v: A v on CORA's columns, the order of CORALean's
+/// product.
+std::tuple<Tensor, Tensor, Tensor, Tensor> aux_shifted_halfspaces(const Polytope &P,
+                                                                  const Tensor &v) {
+    const Tensor column = v.expand_dims(-1);
+    return {P.A(), P.b() + P.A().matmul(column).squeeze(-1), P.Ae(),
+            P.be() + P.Ae().matmul(column).squeeze(-1)};
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Polytope::plus are wrong.
@@ -88,12 +107,8 @@ void aux_check_inputs(const Polytope &self, const Polytope &S) {
         CORA_FAIL(Error::dimension_mismatch, "plus: the sets differ in dimension, " +
                                                  std::to_string(self.dim()) + " and " +
                                                  std::to_string(S.dim()));
-}
-
-/// Raises if the inputs of Polytope::plus are wrong.
-void aux_check_late(const Polytope &self, const Polytope &S) {
     // a batch: all sums of the vertices
-    if (!(self.is_v_rep() && S.is_v_rep()))
+    if (!(aux_is_single(self, S) || (self.is_v_rep() && S.is_v_rep())))
         CORA_FAIL(
             Error::not_supported,
             std::string("plus: the sum of halfspaces supports a single polytope, not a batch"));
@@ -120,12 +135,9 @@ Polytope Polytope::plus(const Polytope &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
-    const Tensor &like = is_h_rep() ? A_ : V_;
-    if (like.ndim() == 2 && (S.is_h_rep() ? S.A() : S.V()).ndim() == 2)
-        return aux_single_sum(*this, S);
-
-    if (checks.on()) aux_check_late(*this, S);
-
+    // 1. single polytopes: the sum of the rows or the vertices
+    if (aux_is_single(*this, S)) return aux_single_sum(*this, S);
+    // 2. a batch: all sums of the vertices
     return Polytope(aux_vertex_sums(V_, S.V()));
 }
 
@@ -140,17 +152,16 @@ Polytope Polytope::plus(const Tensor &v) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, v);
 
+    // 1. the parts of the shifted set
     Parts parts;
+    // 2. emptiness stays
     parts.empty = empty_;
-    // A v on CORA's columns, the order of CORALean's product
-    const Tensor column = v.expand_dims(-1);
-    if (is_h_rep()) {
-        parts.A = A_;
-        parts.Ae = Ae_;
-        parts.b = b_ + A_.matmul(column).squeeze(-1);
-        parts.be = be_ + Ae_.matmul(column).squeeze(-1);
-    }
+    // 3. the halfspaces shifted
+    if (is_h_rep())
+        std::tie(parts.A, parts.b, parts.Ae, parts.be) = aux_shifted_halfspaces(*this, v);
+    // 4. the vertices shifted
     if (is_v_rep()) parts.V = V_ + v.expand_dims(-2);
+    // 5. the shifted polytope
     return Polytope(std::move(parts));
 }
 

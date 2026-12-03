@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's ellipsoid.radius is the semi-axes (semi_axes); the other sets' radius is
@@ -37,11 +37,15 @@ Tensor Ellipsoid::ball_radius() const {
     // check inputs
     InputChecks checks;
 
+    // 1. batch shape
     const Shape batch(std::vector<int64_t>(q_.shape().begin(), q_.shape().end() - 1));
+    // 2. empty: zero
     if (priv_is_empty(*this)) return q_.zeros_like(batch);
-    // the eigenvalues ascend, (..., n, 1): the last is the largest
+    // 3. the eigenvalues ascend, (..., n, 1): the last is the largest
     const Tensor values = Q_.eigh().first;
+    // 4. the eigenvalue axis
     const int axis = static_cast<int>(values.ndim()) - 2;
+    // 5. the largest semi-axis
     return values.slice(axis, dim() - 1, dim()).maximum(0.0).sqrt().reshape(batch);
 }
 

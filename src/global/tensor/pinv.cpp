@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -48,12 +48,16 @@ namespace cora {
 
 // V diag(1/s) U^T over the singular values above max(n, m) eps max(s).
 Tensor Tensor::pinv() const {
+    // 1. the singular value decomposition
     const auto [U, S, V] = svd();
+    // 2. the singular values below this bound count as zero
     const Tensor bound =
         S.detach().max(-2, true) * (machine_eps(dtype()) * double(std::max(size(-2), size(-1))));
+    // 3. the singular values that stay
     const Tensor keep = S.detach().greater(bound);
-    // the reciprocal of a kept value only, so that no infinity meets a gradient
+    // 4. the reciprocal of a kept value only, so that no infinity meets a gradient
     const Tensor inv_s = where(keep, 1.0 / where(keep, S, S.ones_like({1})), S.zeros_like({1}));
+    // 5. V S^-1 U'
     return V.multiply(inv_s.matrix_transpose()).matmul(U.matrix_transpose());
 }
 

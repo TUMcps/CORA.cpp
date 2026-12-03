@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -36,11 +36,17 @@ Polytope Polytope::box() const {
     // check inputs
     InputChecks checks;
 
+    // 1. dimension
     const int64_t n = dim();
+    // 2. R^n: R^n
     if (priv_is_fullspace(*this)) return inf(n);
+    // 3. the box of the set
     const Interval I = interval_impl();
+    // 4. empty
     if (I.is_empty()) return empty(n);
+    // 5. the unit rows
     const Tensor eye = identity_block(I.inf().expand_dims(-1), n);
+    // 6. the bounds as halfspaces
     return Polytope(Tensor::concat({eye, -eye}, -2), Tensor::concat({I.sup(), -I.inf()}, -1));
 }
 

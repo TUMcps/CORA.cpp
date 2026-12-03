@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -50,6 +50,34 @@ void aux_check_inputs(int64_t N, const std::string &type) {
                                               "'; use \"standard\", \"uniform\" or \"extreme\"");
 }
 
+
+// Sampling ----------------------------------------------------------------------------------------
+
+/// Fails for a set without points: empty (the rank decides the dimension of the ball), or a batch.
+void aux_require_single(const Ellipsoid &E) {
+    if (priv_is_empty(E)) CORA_FAIL(Error::empty_set, "rand_point: the ellipsoid is empty");
+    if (E.Q().ndim() != 2)
+        CORA_FAIL(Error::not_supported, "rand_point: it supports a single ellipsoid, not a batch");
+}
+
+/// N points (N, n) of the ellipsoid with the center q (n, 1) and the range factor G (n, rank):
+/// Gaussian directions of unit length, scaled to uniform radii in the volume (not for "extreme").
+Tensor aux_ball_points(const Tensor &q, const Tensor &G, int64_t N, Rng &rng,
+                       const std::string &type) {
+    const int64_t rank = G.shape().back();
+    std::vector<double> x(static_cast<std::size_t>(rank * N));
+    rng.normal(x.data(), x.size(), 1.0);
+    Tensor u = Tensor::like(q, x, {rank, N});
+    u = u.divide(u.square().sum(0, true).sqrt());
+    if (type != "extreme") {
+        // radii r^(1/rank) for r uniform: uniform in the volume of the ball
+        std::vector<double> radius(static_cast<std::size_t>(N));
+        rng.uniform(radius.data(), radius.size(), 0.0, 1.0);
+        u = u.multiply(Tensor::like(q, radius, {1, N}).pow(1.0 / static_cast<double>(rank)));
+    }
+    return q.add(G.matmul(u)).matrix_transpose();
+}
+
 } // namespace
 
 
@@ -60,36 +88,28 @@ Tensor Ellipsoid::rand_point(int64_t N, Rng &rng, const std::string &type) const
     InputChecks checks;
     if (checks.on()) aux_check_inputs(N, type);
 
+    // 1. the points
     return rand_point_impl(N, rng, type);
 }
 
 Tensor Ellipsoid::rand_point_impl(int64_t N, Rng &rng) const {
+    // 1. standard points
     return rand_point_impl(N, rng, "standard");
 }
 
 Tensor Ellipsoid::rand_point_impl(int64_t N, Rng &rng, const std::string &type) const {
-    // the empty set has no points, and the rank of one ellipsoid decides the dimension of the ball
-    if (priv_is_empty(*this)) CORA_FAIL(Error::empty_set, "rand_point: the ellipsoid is empty");
-    if (Q_.ndim() != 2)
-        CORA_FAIL(Error::not_supported, "rand_point: it supports a single ellipsoid, not a batch");
-    // CORA's columns (n, N), as rows (N, n)
+    // 1. only a single, nonempty ellipsoid has points
+    aux_require_single(*this);
+    // 2. CORA's columns (n, N), as rows (N, n)
     const Tensor q = q_.expand_dims(-1);
+    // 3. a point
     if (priv_is_point(*this)) return q.tile({1, N}).matrix_transpose();
+    // 4. the range factor
     const Tensor G = priv_range_factor(*this);
-    const int64_t rank = G.shape().back();
-    if (rank == 0) return q.tile({1, N}).matrix_transpose();
-    // directions: Gaussian columns of unit length
-    std::vector<double> x(static_cast<std::size_t>(rank * N));
-    rng.normal(x.data(), x.size(), 1.0);
-    Tensor u = Tensor::like(q_, x, {rank, N});
-    u = u.divide(u.square().sum(0, true).sqrt());
-    if (type != "extreme") {
-        // radii r^(1/rank) for r uniform: uniform in the volume of the ball
-        std::vector<double> radius(static_cast<std::size_t>(N));
-        rng.uniform(radius.data(), radius.size(), 0.0, 1.0);
-        u = u.multiply(Tensor::like(q_, radius, {1, N}).pow(1.0 / static_cast<double>(rank)));
-    }
-    return q.add(G.matmul(u)).matrix_transpose();
+    // 5. no extent
+    if (G.shape().back() == 0) return q.tile({1, N}).matrix_transpose();
+    // 6. the points
+    return aux_ball_points(q, G, N, rng, type);
 }
 
 } // namespace cora

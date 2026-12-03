@@ -19,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -56,15 +56,23 @@ std::pair<ConPolyZono, ConPolyZono> ConPolyZono::split(int64_t d,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, d);
 
+    // 1. the box to cut
     const Interval box = I ? *I : interval();
-    // the middle of side d, as the new upper and lower end
+    // 2. the ends of the box
     const std::vector<double> lo = box.inf().data(), hi = box.sup().data();
+    // 3. its middle along the split coordinate
     const double mid = (lo[std::size_t(d)] + hi[std::size_t(d)]) * 0.5;
+    // 4. the ends of the two halves
     std::vector<double> lo2 = lo, hi1 = hi;
+    // 5. the lower half ends at the middle
     hi1[std::size_t(d)] = mid;
+    // 6. the upper half starts at the middle
     lo2[std::size_t(d)] = mid;
+    // 7. the lower half
     const Interval I1(box.inf(), Tensor::like(box.sup(), hi1, {dim()}));
+    // 8. the upper half
     const Interval I2(Tensor::like(box.inf(), lo2, {dim()}), box.sup());
+    // 9. the set cut by each half
     return {intersect(ConPolyZono(I1)), intersect(ConPolyZono(I2))};
 }
 

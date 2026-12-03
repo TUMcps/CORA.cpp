@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -73,6 +73,7 @@ ZonoBundle ZonoBundle::unite(const ZonoBundle &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
+    // 1. the union of the intersections, as constrained zonotopes
     return con_zonotope().unite(S.con_zonotope()).zono_bundle();
 }
 
@@ -81,7 +82,7 @@ ZonoBundle ZonoBundle::unite(const Zonotope &Z) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, Z);
 
-    // a zonotope is its constrained zonotope without constraints
+    // 1. a zonotope is its constrained zonotope without constraints
     return con_zonotope().unite(Z).zono_bundle();
 }
 
@@ -90,7 +91,7 @@ ZonoBundle ZonoBundle::unite(const Interval &I) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I);
 
-    // the box is a zonotope as well
+    // 1. the box is a zonotope as well
     return con_zonotope().unite(I).zono_bundle();
 }
 

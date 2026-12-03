@@ -19,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -50,7 +50,11 @@ ConPolyZono aux_take(const ConPolyZono &S, const std::vector<int64_t> &idx) {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConPolyZono::lift are wrong.
-void aux_check_inputs(bool perm) {
+void aux_check_inputs(const ConPolyZono &self, int64_t N, const std::vector<int64_t> &dims) {
+    std::vector<int64_t> sorted = dims;
+    std::sort(sorted.begin(), sorted.end());
+    bool perm = N == self.dim() && int64_t(dims.size()) == N;
+    for (int64_t i = 0; perm && i < N; ++i) perm = sorted[std::size_t(i)] == i;
     if (!(perm))
         CORA_FAIL(Error::not_supported,
                   std::string("lift: only a permutation of the coordinates (N = n), as CORALean's "
@@ -65,25 +69,23 @@ void aux_check_inputs(bool perm) {
 ConPolyZono ConPolyZono::lift(int64_t N, const std::vector<int64_t> &dims) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, N, dims);
 
-    std::vector<int64_t> sorted = dims;
-    std::sort(sorted.begin(), sorted.end());
-    bool perm = N == dim() && int64_t(dims.size()) == N;
-    for (int64_t i = 0; perm && i < N; ++i) perm = sorted[std::size_t(i)] == i;
-
-    if (checks.on()) aux_check_inputs(perm);
-
-    // the inverse permutation: position dims[i] reads state i
+    // 1. the inverse permutation: position dims[i] reads state i
     std::vector<int64_t> inv(dims.size());
+    // 2. each position reads its state
     for (std::size_t i = 0; i < dims.size(); ++i) inv[std::size_t(dims[i])] = int64_t(i);
+    // 3. the permuted set
     return aux_take(*this, inv);
 }
 
 Set ConPolyZono::lift_impl(int64_t N, const std::vector<int64_t> &proj) const {
+    // 1. the lift by its permutation
     return lift(N, proj);
 }
 
 Set ConPolyZono::project_impl(const std::vector<int64_t> &dims) const {
+    // 1. the chosen coordinates
     return aux_take(*this, dims);
 }
 

@@ -28,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
@@ -66,15 +66,19 @@ ConZonotope ConZonotope::reduce(int order, const std::string &method) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(order, method);
 
+    // 1. the compact set
     const ConZonotope cz = priv_compact(*this);
+    // 2. dimension and number of constraints
     const int64_t n = cz.dim(), p = cz.A().shape()[cz.A().ndim() - 2];
+    // 3. small enough: as it is
     if (cz.nr_generators() <= order * n + p) return cz;
 
-    // the zonotope [G; A] with the center [c; -b] is reduced; its rows are read back
+    // 4. the zonotope [G; A] with the center [c; -b] is reduced; its rows are read back
     const Tensor lifted = Tensor::concat({cz.generators().matrix_transpose(), cz.A()}, -2);
-    // the Girard reduction takes one generator per row
+    // 5. the Girard reduction takes one generator per row
     const Tensor reduced =
         priv_girard_generators(lifted.matrix_transpose(), (order - 1) * n).matrix_transpose();
+    // 6. the reduced set
     return {cz.c(), reduced.slice(-2, 0, n).matrix_transpose(),
             Polytope::equalities(reduced.slice(-2, n, n + p), cz.b())};
 }

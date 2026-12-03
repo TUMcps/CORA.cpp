@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -38,12 +38,17 @@ Tensor Interval::volume() const {
     // check inputs
     InputChecks checks;
 
-    // an interval matrix is the box of its entries, stacked column by column
+    // 1. an interval matrix is the box of its entries, stacked column by column
     const Interval box = elem_rank_ == 2 ? priv_vec(*this) : *this;
+    // 2. the widths
     const Tensor width = box.sup_ - box.inf_;
+    // 3. their product
     const Tensor product = width.prod(-1);
+    // 4. empty or no coordinates
     if (is_empty() || width.size(-1) == 0) return product.zeros_like();
+    // 5. a flat box
     const Tensor degenerate = width.equal(width.zeros_like()).any(-1);
+    // 6. the volume
     return Tensor::where(degenerate, product.zeros_like(), product);
 }
 

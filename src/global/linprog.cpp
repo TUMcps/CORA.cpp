@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       30-September-2026
-// Last update:   03-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -350,17 +350,26 @@ LinProgResult aux_optimize(const LinProg &lp, const Prepared &P, const std::vect
 
 // Linear programs ---------------------------------------------------------------------------------
 
-LinProgResult linprog(const LinProg &lp) { return linprog_costs(lp, {lp.f}).front(); }
+LinProgResult linprog(const LinProg &lp) {
+    // 1. the program with its own cost
+    return linprog_costs(lp, {lp.f}).front();
+}
 
 std::vector<LinProgResult> linprog_costs(const LinProg &lp,
                                          const std::vector<std::vector<double>> &costs) {
+    // 1. the program has a variable
     if (lp.n <= 0)
         CORA_FAIL(Error::wrong_value, "linprog: the program needs at least one variable");
+    // 2. the constraints prepared once for all costs
     const Prepared P = aux_prepare(lp);
+    // 3. one result per cost
     std::vector<LinProgResult> out;
+    // 4. its size
     out.reserve(costs.size());
+    // 5. each cost is solved on the prepared constraints
     for (const std::vector<double> &f : costs)
         out.push_back(P.feasible ? aux_optimize(lp, P, f) : LinProgResult{});
+    // 6. result
     return out;
 }
 

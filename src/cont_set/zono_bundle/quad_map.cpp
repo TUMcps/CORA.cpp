@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -49,9 +49,13 @@ ZonoBundle ZonoBundle::quad_map(const std::vector<Tensor> &Q) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, Q);
 
+    // 1. the mapped members
     std::vector<Zonotope> mapped;
+    // 2. room for one result per member
     mapped.reserve(Z_.size());
+    // 3. each member mapped
     for (const Zonotope &Z : Z_) mapped.push_back(Z.quad_map(Q));
+    // 4. the bundle
     return ZonoBundle(std::move(mapped));
 }
 

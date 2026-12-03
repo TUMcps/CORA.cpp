@@ -7,7 +7,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   06-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: MATLAB's error and warning identifiers are raised through this hook.
@@ -64,18 +64,25 @@ void raise(Error::Id id, const std::string &message) { throw Error(id, message);
 } // namespace detail
 
 WarningHandler set_warning_handler(WarningHandler handler) {
+    // 1. handlers are set one at a time
     std::lock_guard<std::mutex> lock(aux_warning_mutex());
+    // 2. the handler so far
     WarningHandler previous = std::move(aux_warning_handler());
+    // 3. the new handler
     aux_warning_handler() = std::move(handler);
+    // 4. result
     return previous;
 }
 
 void warn(const std::string &identifier, const std::string &message) {
+    // 1. the handler
     WarningHandler handler;
+    // 2. a copy of it, taken under the lock, so that it can be replaced meanwhile
     {
         std::lock_guard<std::mutex> lock(aux_warning_mutex());
         handler = aux_warning_handler();
     }
+    // 3. the handler reports, if there is one
     if (handler) handler(identifier, message);
 }
 

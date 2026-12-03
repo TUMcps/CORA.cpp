@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       02-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the message of a mistyped option; CORA's validateOptions has the checks only.
@@ -53,14 +53,18 @@ std::size_t aux_distance(const std::string &a, const std::string &b) {
 // ===========================================  MAIN  =========================================== //
 
 std::string did_you_mean(const std::string &name, const std::vector<std::string> &candidates) {
+    // 1. the closest name so far
     std::string best;
+    // 2. its distance
     std::size_t best_distance = 0;
+    // 3. the candidate of least distance
     for (const std::string &c : candidates) {
         const std::size_t d = aux_distance(name, c);
         if (best.empty() || d < best_distance) best = c, best_distance = d;
     }
-    // close: at most a third of the longer name differs
+    // 4. close: at most a third of the longer name differs
     if (best.empty() || 3 * best_distance > std::max(name.size(), best.size())) return "";
+    // 5. the hint
     return " (did you mean '" + best + "'?)";
 }
 

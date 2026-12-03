@@ -28,7 +28,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -84,6 +84,7 @@ ZonoBundle ZonoBundle::plus(const Zonotope &Z) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, Z.dim(), Z.center().expand_dims(-1));
 
+    // 1. the sum with each member of the zonotope
     return aux_plus_each(Z_, Z);
 }
 
@@ -92,8 +93,9 @@ ZonoBundle ZonoBundle::plus(const Interval &I) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I.dim(), I.inf().expand_dims(-1));
 
-    // the empty box has no points to add
+    // 1. the empty box has no points to add
     if (I.is_empty()) return empty(dim());
+    // 2. the sum of each member and the box
     return aux_plus_each(Z_, I.zonotope());
 }
 
@@ -102,11 +104,14 @@ ZonoBundle ZonoBundle::plus(const ZonoBundle &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
+    // 1. the sums
     std::vector<Zonotope> sums;
+    // 2. room for one result per member
     sums.reserve(Z_.size() * S.zonotopes().size());
-    // the pair (i, j) has the index i k2 + j, as the product of the two index sets
+    // 3. each pair of members, as the product of the two index sets
     for (const Zonotope &member : Z_)
         for (const Zonotope &other : S.zonotopes()) sums.push_back(member.plus(other));
+    // 4. the bundle of the sums
     return ZonoBundle(std::move(sums));
 }
 
@@ -115,9 +120,13 @@ ZonoBundle ZonoBundle::plus(const Tensor &v) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, v);
 
+    // 1. the moved members
     std::vector<Zonotope> moved;
+    // 2. room for one result per member
     moved.reserve(Z_.size());
+    // 3. each member moved
     for (const Zonotope &Z : Z_) moved.push_back(Z + v);
+    // 4. the bundle
     return ZonoBundle(std::move(moved));
 }
 

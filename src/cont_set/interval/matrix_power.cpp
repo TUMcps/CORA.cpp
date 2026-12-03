@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Dmitry Grebenyuk
@@ -59,12 +59,16 @@ Interval Interval::matrix_power(int64_t exponent) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, inf_, exponent);
 
+    // 1. the zeroth power
     if (exponent == 0) {
         const Tensor identity = inf_.eye_like(dim(2)) + inf_matrix().zeros_like();
         return from_matrix(identity, identity);
     }
+    // 2. the base
     Interval P = *this;
+    // 3. repeated products
     for (int64_t i = 1; i < exponent; ++i) P = priv_matmul(*this, P);
+    // 4. the power
     return P;
 }
 

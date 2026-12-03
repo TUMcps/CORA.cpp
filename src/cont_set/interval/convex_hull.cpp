@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -51,8 +51,11 @@ Interval Interval::convex_hull(const Interval &I2) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I2);
 
+    // 1. empty: the other
     if (is_empty()) return I2;
+    // 2. the other is empty
     if (I2.is_empty()) return *this;
+    // 3. the hull
     return {inf_.minimum(I2.inf()), sup_.maximum(I2.sup()), elem_rank_, empty_.both(I2.empty_)};
 }
 

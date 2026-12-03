@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -30,8 +30,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set Interval::project_impl(const std::vector<int64_t> &dims) const {
-    // the coordinates of a box, the rows of an interval matrix
+    // 1. the coordinates of a box, the rows of an interval matrix
     const int axis = -elem_rank_;
+    // 2. the coordinates
     return with(inf_.take(dims, axis), sup_.take(dims, axis));
 }
 

@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -29,6 +29,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set ConZonotope::project_impl(const std::vector<int64_t> &dims) const {
+    // 1. the projection
     return ConZonotope(c_.expand_dims(-1).take(dims, -2).squeeze(-1),
                        (G_.matrix_transpose().take(dims, -2)).matrix_transpose(), F_);
 }

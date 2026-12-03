@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -35,16 +35,13 @@ namespace {
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of EmptySet::linear_map are wrong.
-void aux_check_inputs(const Tensor &M) {
+void aux_check_inputs(const Tensor &M, int64_t n) {
     if (!(M.ndim() >= 2))
         CORA_FAIL(Error::dimension_mismatch,
                   "linear_map: the matrix must have two dimensions, got the shape " +
                       shape_text(M.shape()));
-}
-
-/// Raises if the inputs of EmptySet::linear_map are wrong.
-void aux_check_late(const Tensor &M, int64_t n) {
-    if (!(M.size(-1) == n))
+    // a number leaves the set as it is; a matrix needs the dimension of the set
+    if (!(M.shape() == std::vector<int64_t>({1, 1}) || M.size(-1) == n))
         CORA_FAIL(Error::dimension_mismatch,
                   "linear_map: the matrix needs " + std::to_string(n) +
                       " columns (the dimension of the set), got the shape " +
@@ -59,12 +56,12 @@ void aux_check_late(const Tensor &M, int64_t n) {
 EmptySet EmptySet::linear_map(const Tensor &M) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(M);
+    if (checks.on()) aux_check_inputs(M, n_);
 
+    // 1. a number leaves it
     if (M.shape() == std::vector<int64_t>({1, 1})) return *this; // a number, as CORA's isscalar
 
-    if (checks.on()) aux_check_late(M, n_);
-
+    // 2. the empty set of the new dimension
     return EmptySet(M.size(-2));
 }
 
@@ -74,6 +71,7 @@ EmptySet EmptySet::linear_map(double) const {
     // check inputs
     InputChecks checks;
 
+    // 1. unchanged
     return *this;
 }
 

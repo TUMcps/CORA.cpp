@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -77,16 +77,22 @@ ConPolyZono ConPolyZono::convex_hull(const ConPolyZono &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
+    // 1. both sets over a common set of factors, linearly combined
     const ConPolyZono X = dependent().linear_combination(S.dependent());
+    // 2. dimension and numbers of factors
     const int64_t a = dim() + 1, p = int64_t(X.ids().size()), n = dim();
-    // a c, summed from the last copy (CORALean's nsmulDown)
+    // 3. the center: as many copies as there are, summed from the last
     Tensor c = X.c().zeros_like();
+    // 4. sum the copies
     for (int64_t j = 0; j < a; ++j) c = X.c() + c;
+    // 5. the rows of the centers, one per copy
     std::vector<Tensor> rows(std::size_t(a), X.c().expand_dims(0));
+    // 6. the generators, twice per copy
     for (int64_t j = 0; j < 2 * a; ++j) rows.push_back(X.generators());
-    // the copies' rows, then the weights' row sum_j w_j = 1 - a
+    // 7. the constraint on the weights of the copies
     const PolyLevelSet row(c.ones_like({1, a}), c.full_like({1}, double(1 - a)),
                            priv_identity_exponents(a), a);
+    // 8. the hull: the copies with their constraints and the weights
     return priv_set(c, Tensor::concat(rows, 0), c.zeros_like({0, n}),
                     aux_exponents(X.exponents(), p, a), X.cons_.copies(a).cart_prod(row));
 }

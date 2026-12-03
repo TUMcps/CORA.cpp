@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -29,6 +29,26 @@
 
 namespace cora {
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+
+/// The constraints with the comparison eq (or all others) and their comparisons.
+std::pair<std::vector<Expr>, std::vector<CompOp>>
+aux_constraints(const std::vector<Expr> &constraints, const std::vector<CompOp> &ops,
+                bool equalities) {
+    std::vector<Expr> part;
+    std::vector<CompOp> part_ops;
+    for (std::size_t i = 0; i < constraints.size(); ++i)
+        if ((ops[i] == CompOp::eq) == equalities) {
+            part.push_back(constraints[i]);
+            part_ops.push_back(ops[i]);
+        }
+    return {part, part_ops};
+}
+
+} // namespace
+
 
 // ===========================================  MAIN  =========================================== //
 
@@ -36,16 +56,17 @@ std::pair<std::optional<LevelSet>, std::optional<LevelSet>> LevelSet::split_equa
     // check inputs
     InputChecks checks;
 
-    std::vector<Expr> eq_part, ineq_part;
-    std::vector<CompOp> eq_ops, ineq_ops;
-    // each constraint goes to the part of its comparison
-    for (std::size_t i = 0; i < eq_.size(); ++i) {
-        (ops_[i] == CompOp::eq ? eq_part : ineq_part).push_back(eq_[i]);
-        (ops_[i] == CompOp::eq ? eq_ops : ineq_ops).push_back(ops_[i]);
-    }
+    // 1. the equalities and their comparisons
+    const auto [eq_part, eq_ops] = aux_constraints(eq_, ops_, true);
+    // 2. the inequalities and their comparisons
+    const auto [ineq_part, ineq_ops] = aux_constraints(eq_, ops_, false);
+    // 3. the parts
     std::pair<std::optional<LevelSet>, std::optional<LevelSet>> out;
+    // 4. the equalities
     if (!eq_part.empty()) out.first.emplace(eq_part, dim(), eq_ops);
+    // 5. the inequalities
     if (!ineq_part.empty()) out.second.emplace(ineq_part, dim(), ineq_ops);
+    // 6. both parts
     return out;
 }
 

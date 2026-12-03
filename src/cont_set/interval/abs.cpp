@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Mark Wetzlinger
@@ -33,6 +33,7 @@ Interval Interval::abs() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the absolute values
     return with(inf_.maximum(-sup_).maximum(0.0), (-inf_).maximum(sup_));
 }
 

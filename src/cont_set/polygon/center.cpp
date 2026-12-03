@@ -17,7 +17,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -55,10 +55,13 @@ Point aux_mean(const std::vector<Piece> &pieces) {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Polygon::center_impl() const {
+    // 1. the pieces
     const std::vector<Piece> hosts = priv_hosts(*this);
+    // 2. the area
     double area = 0;
+    // 3. the moment
     Point moment = {0, 0};
-    // the centroid of a loop: the sums of (x_i + x_{i+1}) (x_i y_{i+1} - x_{i+1} y_i) over 6 A
+    // 4. the centroid of a loop: the sums of (x_i + x_{i+1}) (x_i y_{i+1} - x_{i+1} y_i) over 6 A
     for (const Piece &part : priv_disjoint(hosts))
         for (std::size_t i = 0; i < part.size(); ++i) {
             const Point a = part[i], b = part[(i + 1) % part.size()];
@@ -66,7 +69,9 @@ Tensor Polygon::center_impl() const {
             area += w / 2;
             moment = {moment[0] + (a[0] + b[0]) * w / 6, moment[1] + (a[1] + b[1]) * w / 6};
         }
+    // 5. the centroid
     const Point c = area > 0 ? Point{moment[0] / area, moment[1] / area} : aux_mean(hosts);
+    // 6. the center
     return Tensor::like(like_, {c[0], c[1]}, {2});
 }
 

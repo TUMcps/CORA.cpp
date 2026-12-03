@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -66,10 +66,10 @@ std::vector<int64_t> aux_ids(int64_t p) {
     return id;
 }
 
-/// The rows of GI that are not zero: a zero independent generator adds nothing.
-Tensor aux_nonzero_rows(const Tensor &GI) {
-    const int64_t q = GI.shape()[0], n = GI.shape()[1];
-    const std::vector<double> g = GI.data();
+/// The indices of the rows of G that are not zero: a zero generator adds nothing.
+std::vector<int64_t> aux_nonzero_indices(const Tensor &G) {
+    const int64_t q = G.shape()[0], n = G.shape()[1];
+    const std::vector<double> g = G.data();
     std::vector<int64_t> keep;
     for (int64_t j = 0; j < q; ++j)
         for (int64_t i = 0; i < n; ++i)
@@ -77,7 +77,20 @@ Tensor aux_nonzero_rows(const Tensor &GI) {
                 keep.push_back(j);
                 break;
             }
-    return int64_t(keep.size()) == q ? GI : priv_rows(GI, keep);
+    return keep;
+}
+
+/// The rows of GI that are not zero: a zero independent generator adds nothing.
+Tensor aux_nonzero_rows(const Tensor &GI) {
+    const std::vector<int64_t> keep = aux_nonzero_indices(GI);
+    return int64_t(keep.size()) == GI.shape()[0] ? GI : priv_rows(GI, keep);
+}
+
+/// The exponent columns j of E.
+Exponents aux_columns(const Exponents &E, const std::vector<int64_t> &columns) {
+    Exponents out;
+    for (const int64_t j : columns) out.push_back(E[std::size_t(j)]);
+    return out;
 }
 
 
@@ -131,10 +144,13 @@ PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Exponents E, std::vect
     InputChecks checks;
     if (checks.on()) aux_check_inputs(c_, G, GI_, E, id_);
 
-    // equal exponents add, zero generators go
+    // 1. equal exponents add, zero generators go
     MergedColumns merged = priv_merge_columns(G, E);
+    // 2. the generators
     G_ = std::move(merged.G);
+    // 3. the exponents
     E_ = std::move(merged.E);
+    // 4. no zero independent generator
     GI_ = aux_nonzero_rows(GI_);
 }
 
@@ -142,22 +158,14 @@ PolyZonotope::PolyZonotope(Tensor c, Tensor G, const Tensor &GI, Exponents E,
                            std::vector<int64_t> id, detail::Normalized)
     : ContSet(kClassId), c_(std::move(c)), G_(std::move(G)), GI_(aux_nonzero_rows(GI)),
       E_(std::move(E)), id_(std::move(id)) {
-    // zero dependent generators go with their exponents
-    const int64_t h = G_.shape()[0], n = G_.shape()[1];
-    if (h == 0) return;
-    const std::vector<double> g = G_.data();
-    std::vector<int64_t> keep;
-    for (int64_t j = 0; j < h; ++j)
-        for (int64_t i = 0; i < n; ++i)
-            if (g[std::size_t(j * n + i)] != 0.0) {
-                keep.push_back(j);
-                break;
-            }
-    if (int64_t(keep.size()) == h) return;
-    Exponents kept;
-    for (const int64_t j : keep) kept.push_back(E_[std::size_t(j)]);
+    // 1. the dependent generators that are not zero
+    const std::vector<int64_t> keep = aux_nonzero_indices(G_);
+    // 2. none is zero: nothing to drop
+    if (int64_t(keep.size()) == G_.shape()[0]) return;
+    // 3. their exponents
+    E_ = aux_columns(E_, keep);
+    // 4. the generators
     G_ = priv_rows(G_, keep);
-    E_ = std::move(kept);
 }
 
 PolyZonotope::PolyZonotope(Tensor c, Tensor G, Tensor GI, Exponents E, std::vector<int64_t> id,

@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -68,6 +68,7 @@ ZonoBundle ZonoBundle::reduce(int order, const std::string &method) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(order, method);
 
+    // 1. every member reduced
     return aux_reduced(Z_, order);
 }
 

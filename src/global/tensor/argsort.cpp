@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   23-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -50,7 +50,9 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Tensor::argsort(int axis, bool descending) const {
+    // 1. the axis, counted from the back if negative
     const int a = detail::axis_of(axis, ndim(), "argsort");
+    // 2. the backend sorts the indices
     return Tensor(detail::without_gradient(TensorOp::argsort, *this).impl().argsort(a, descending));
 }
 

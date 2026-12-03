@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   23-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -49,11 +49,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 int detail::axis_of(int axis, int64_t rank, const char *op) {
+    // 1. a negative axis counts from the back
     const int64_t a = axis < 0 ? axis + rank : axis;
+    // 2. the axis must exist
     if (a < 0 || a >= rank)
         CORA_FAIL(Error::wrong_value, std::string("CoraTensor::") + op + ": no axis " +
                                           std::to_string(axis) + " in a tensor of " +
                                           std::to_string(rank) + " axes");
+    // 3. result
     return static_cast<int>(a);
 }
 

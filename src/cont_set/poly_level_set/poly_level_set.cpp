@@ -19,7 +19,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORALean's PolyLevelSet and its operations (Float/Operations of PolyLevelSet)
@@ -70,6 +70,7 @@ PolyLevelSet::PolyLevelSet(Tensor A, Tensor b, Exponents R, int64_t p)
 }
 
 PolyLevelSet PolyLevelSet::none(const Tensor &like, int64_t p) {
+    // 1. no row
     return {like.zeros_like({0, 0}), like.zeros_like({0}), {}, p};
 }
 

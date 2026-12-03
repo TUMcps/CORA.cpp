@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   03-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the polygons of a plot; MATLAB's plotting and polyshape do this in CORA.
@@ -235,6 +235,47 @@ Faces aux_faces(const std::vector<Point3> &p, const std::vector<Triangle> &tris,
     return faces;
 }
 
+
+// Thinning ----------------------------------------------------------------------------------------
+
+// The points in units of the resolution.
+std::vector<Point> aux_scaled(const Outline &polygon, const Point &resolution) {
+    std::vector<Point> pts;
+    for (const Point &p : polygon)
+        pts.push_back({p[0] / std::max(resolution[0], numerics::kTiny),
+                       p[1] / std::max(resolution[1], numerics::kTiny)});
+    return pts;
+}
+
+/// Which points stay: an open chain is simplified, a loop is split at two far apart points into two
+/// chains. Empty if the loop is smaller than the tolerance.
+std::vector<bool> aux_kept(const std::vector<Point> &pts, bool closed) {
+    const std::size_t n = pts.size();
+    std::vector<bool> keep(n, false);
+    std::vector<std::size_t> idx(n);
+    for (std::size_t i = 0; i < n; ++i) idx[i] = i;
+    if (!closed) {
+        aux_simplify(pts, idx, keep);
+        return keep;
+    }
+    const auto far = aux_farthest(n, [&](std::size_t i) { return norm(sub(pts[i], pts[0])); });
+    if (far.second <= 1.0) return {};
+    const std::vector<std::size_t> first(idx.begin(), idx.begin() + far.first + 1);
+    std::vector<std::size_t> second(idx.begin() + far.first, idx.end());
+    second.push_back(0);
+    aux_simplify(pts, first, keep);
+    aux_simplify(pts, second, keep);
+    return keep;
+}
+
+// The points of the polygon that are kept.
+Outline aux_select(const Outline &polygon, const std::vector<bool> &keep) {
+    Outline out;
+    for (std::size_t i = 0; i < polygon.size(); ++i)
+        if (keep[i]) out.push_back(polygon[i]);
+    return out;
+}
+
 } // namespace
 
 
@@ -243,55 +284,40 @@ Faces aux_faces(const std::vector<Point3> &p, const std::vector<Triangle> &tris,
 // Thinning ----------------------------------------------------------------------------------------
 
 Outline thin_polygon(const Outline &polygon, Point resolution, bool closed) {
+    // 1. the number of points
     const std::size_t n = polygon.size();
+    // 2. too few points to thin
     if (n < (closed ? 4u : 3u)) return polygon;
-    std::vector<Point> pts; // in units of the resolution, so that the limit is 1
-    for (const Point &p : polygon)
-        pts.push_back({p[0] / std::max(resolution[0], numerics::kTiny),
-                       p[1] / std::max(resolution[1], numerics::kTiny)});
-    std::vector<bool> keep(n, false);
-    std::vector<std::size_t> idx(n);
-    for (std::size_t i = 0; i < n; ++i) idx[i] = i;
-    if (closed) {
-        // Two far apart points split the loop into two chains.
-        const auto far = aux_farthest(n, [&](std::size_t i) { return norm(sub(pts[i], pts[0])); });
-        if (far.second <= 1.0) return polygon;
-        const std::vector<std::size_t> first(idx.begin(), idx.begin() + far.first + 1);
-        std::vector<std::size_t> second(idx.begin() + far.first, idx.end());
-        second.push_back(0);
-        aux_simplify(pts, first, keep);
-        aux_simplify(pts, second, keep);
-    } else {
-        aux_simplify(pts, idx, keep);
-    }
-    Outline out;
-    for (std::size_t i = 0; i < n; ++i)
-        if (keep[i]) out.push_back(polygon[i]);
+    // 3. the points in units of the resolution, so that the limit is 1
+    const std::vector<Point> pts = aux_scaled(polygon, resolution);
+    // 4. the points that stay
+    const std::vector<bool> keep = aux_kept(pts, closed);
+    // 5. a loop that is small in all directions stays as it is
+    if (keep.empty()) return polygon;
+    // 6. the kept points
+    const Outline out = aux_select(polygon, keep);
+    // 7. a loop of fewer than three points stays as it is
     return closed && out.size() < 3 ? polygon : out;
 }
 
-
-// Hull --------------------------------------------------------------------------------------------
-
 std::vector<std::vector<Point3>> hull_faces(const std::vector<Point3> &p) {
-    // 1. no points, no faces; the tolerance is a share of the extent
+    // 1. no points, no faces
     if (p.empty()) return {};
+    // 2. the tolerance is a share of the extent
     const double eps = aux_hull_tolerance(p);
-
-    // 2. a tetrahedron of the points; a point, a segment or a planar set is its own hull
+    // 3. the corners of a start tetrahedron
     Simplex simplex;
+    // 4. a point, a segment or a planar set is its own hull
     if (const std::optional<Faces> flat = aux_simplex(p, eps, simplex)) return *flat;
-
-    // 3. the triangles of the hull, merged into one face per plane
+    // 5. the triangles of the hull, merged into one face per plane
     return aux_faces(p, aux_grow(p, simplex, eps), eps);
 }
 
-
-// Legend ------------------------------------------------------------------------------------------
-
 std::vector<std::array<double, 4>> unit_boxes(const std::vector<std::vector<Outline>> &layers,
                                               double x0, double x1, double y0, double y1) {
+    // 1. the boxes
     std::vector<std::array<double, 4>> boxes;
+    // 2. the bounding box of each polygon, in units of the axes
     for (const std::vector<Outline> &polygons : layers)
         for (const Outline &p : polygons) {
             if (p.empty()) continue;
@@ -302,15 +328,19 @@ std::vector<std::array<double, 4>> unit_boxes(const std::vector<std::vector<Outl
             }
             boxes.push_back(b);
         }
+    // 3. result
     return boxes;
 }
 
 int legend_corner(const std::vector<std::array<double, 4>> &boxes, double w, double h) {
+    // 1. the corners where the legend fits
     const std::array<std::array<double, 2>, 4> corners = {
         {{1 - w, 1 - h}, {0, 1 - h}, {0, 0}, {1 - w, 0}}};
+    // 2. the least area covered so far
     double best = 1e300;
+    // 3. the corner that covers it
     int pick = 0;
-    // the area of the boxes under the legend at each corner; the first least one wins
+    // 4. the area of the boxes under the legend at each corner; the first least one wins
     for (int k = 0; k < 4; ++k) {
         const auto &c = corners[static_cast<std::size_t>(k)];
         double covered = 0;
@@ -322,6 +352,7 @@ int legend_corner(const std::vector<std::array<double, 4>> &boxes, double w, dou
             pick = k;
         }
     }
+    // 5. result
     return pick;
 }
 

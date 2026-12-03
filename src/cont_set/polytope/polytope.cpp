@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
@@ -38,6 +38,8 @@
 #include "global/format.h"
 
 #include <cmath>
+
+#include <tuple>
 
 namespace cora {
 
@@ -122,7 +124,38 @@ bool aux_infeasible_offset(const Tensor &b, const Tensor &be) {
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// The halfspaces without the rows of offset +Inf, which every point satisfies; a batch with such
+/// a row is not supported.
+std::pair<Tensor, Tensor> aux_without_infinite_rows(const Tensor &A, const Tensor &b) {
+    if (aux_rows(b) == 0) return {A, b};
+    const std::vector<int64_t> keep = aux_finite_rows(b);
+    if (int64_t(keep.size()) == b.numel()) return {A, b};
+    if (A.ndim() > 2)
+        CORA_FAIL(Error::not_supported,
+                  "Polytope: a batch with an infinite offset is not supported");
+    return {keep.empty() ? zeros_block(A, 0, A.shape().back()) : A.take(keep, -2),
+            keep.empty() ? b.zeros_like({0}) : b.take(keep, -1)};
+}
+
+/// The extremes of the one-dimensional vertices: a single point if they agree.
+Tensor aux_extremes_1d(const Tensor &V) {
+    const Tensor lo = V.min(-2, true), hi = V.max(-2, true);
+    const bool single = V.ndim() == 2 && within_tol(lo.item(), hi.item(), machine_eps());
+    return single ? lo : Tensor::concat({lo, hi}, -2);
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
+
+/// The inequality block of equalities only: the equalities themselves if there are no rows, else
+/// an empty block.
+std::pair<Tensor, Tensor> aux_inequality_block(const Tensor &Ae, const Tensor &be) {
+    const bool none = aux_rows(Ae) == 0;
+    return {none ? Ae : zeros_block(Ae, 0, Ae.shape().back()),
+            none ? be : zeros_block(Ae, 0, 1).squeeze(-1)};
+}
 
 /// Raises if the inputs of Polytope::equalities are wrong.
 void aux_check_inputs(const Tensor &Ae, const Tensor &be) {
@@ -131,10 +164,7 @@ void aux_check_inputs(const Tensor &Ae, const Tensor &be) {
         CORA_FAIL(Error::wrong_input_in_constructor,
                   std::string("Polytope: the equalities must be a matrix (..., k, n) and "
                               "a vector (..., k)"));
-}
-
-/// Raises if the inputs of Polytope::equalities are wrong.
-void aux_check_late(const Tensor &A, const Tensor &b, const Tensor &Ae, const Tensor &be) {
+    const auto [A, b] = aux_inequality_block(Ae, be);
     aux_check_h(A, b, Ae, be);
     if (!(!aux_has_inf(be)))
         CORA_FAIL(Error::wrong_input_in_constructor,
@@ -153,13 +183,10 @@ Polytope::Polytope(Tensor V) : ContSet(kClassId), V_(std::move(V)) {
     InputChecks checks;
     if (checks.on()) aux_check_v(V_);
 
-    // no vertex: the empty set
+    // 1. no vertex: the empty set
     if (aux_rows(V_) == 0) empty_ = EmptyMask::all_members();
-    if (V_.size(-1) != 1 || aux_rows(V_) == 0) return;
-    // in 1D only the extremes matter; a single point if they agree
-    const Tensor lo = V_.min(-2, true), hi = V_.max(-2, true);
-    const bool single = V_.ndim() == 2 && within_tol(lo.item(), hi.item(), machine_eps());
-    V_ = single ? lo : Tensor::concat({lo, hi}, -2);
+    // 2. in 1D only the extremes matter
+    if (V_.size(-1) == 1 && aux_rows(V_) > 0) V_ = aux_extremes_1d(V_);
 }
 
 Polytope::Polytope(Tensor A, Tensor b, Tensor Ae, Tensor be)
@@ -169,19 +196,9 @@ Polytope::Polytope(Tensor A, Tensor b, Tensor Ae, Tensor be)
     InputChecks checks;
     if (checks.on()) aux_check_h(A_, b_, Ae_, be_);
 
-    const bool batch = A_.ndim() > 2;
-    // an offset +Inf is satisfied by every point: the row goes
-    if (aux_rows(b_) > 0) {
-        const std::vector<int64_t> keep = aux_finite_rows(b_);
-        if (int64_t(keep.size()) != b_.numel()) {
-            if (batch)
-                CORA_FAIL(Error::not_supported,
-                          "Polytope: a batch with an infinite offset is not supported");
-            A_ = keep.empty() ? zeros_block(A_, 0, A_.shape().back()) : A_.take(keep, -2);
-            b_ = keep.empty() ? b_.zeros_like({0}) : b_.take(keep, -1);
-        }
-    }
-    // an infeasible offset: the set is empty, and so has no vertices
+    // 1. an offset +Inf is satisfied by every point: the row goes
+    std::tie(A_, b_) = aux_without_infinite_rows(A_, b_);
+    // 2. an infeasible offset: the set is empty, and so has no vertices
     if (aux_infeasible_offset(b_, be_)) {
         V_ = zeros_block(A_, 0, A_.shape().back());
         empty_ = EmptyMask::all_members();
@@ -199,12 +216,9 @@ Polytope Polytope::equalities(Tensor Ae, Tensor be) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(Ae, be);
 
-    const bool none = aux_rows(Ae) == 0;
-    Tensor A = none ? Ae : zeros_block(Ae, 0, Ae.shape().back());
-    Tensor b = none ? be : zeros_block(Ae, 0, 1).squeeze(-1);
-
-    if (checks.on()) aux_check_late(A, b, Ae, be);
-
+    // 1. the inequality block: none
+    auto [A, b] = aux_inequality_block(Ae, be);
+    // 2. the set
     return Polytope(Parts{std::move(A), std::move(b), std::move(Ae), std::move(be), Tensor()});
 }
 

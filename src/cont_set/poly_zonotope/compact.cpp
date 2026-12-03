@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -59,10 +59,15 @@ PolyZonotope PolyZonotope::compact(const std::optional<std::string> &method, Tol
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol, c_, method);
 
+    // 1. constants into the center
     PolyZonotope folded = priv_fold_constants(*this);
+    // 2. exponents
     Exponents E = folded.exponents();
+    // 3. identifiers
     std::vector<int64_t> id = folded.ids();
+    // 4. drop the unused identifiers
     priv_drop_unused_ids(E, id);
+    // 5. the compact set
     return {folded.center(), folded.generators(), folded.independent_generators(), std::move(E),
             std::move(id)};
 }

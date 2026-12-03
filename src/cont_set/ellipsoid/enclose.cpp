@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -71,6 +71,7 @@ Ellipsoid Ellipsoid::enclose(const Ellipsoid &E2) const {
     InputChecks checks;
     if (checks.on()) priv_check_pair(*this, E2, "enclose");
 
+    // 1. no solver
     aux_no_sdp_solver();
 }
 
@@ -79,11 +80,14 @@ Ellipsoid Ellipsoid::enclose(const Tensor &M, const Ellipsoid &Eplus) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, M, Eplus);
 
+    // 1. no solver
     aux_no_sdp_solver();
 }
 
 Set Ellipsoid::enclose_impl(const ContSet &S2) const {
+    // 1. only ellipsoids
     if (S2.class_id() != ClassId::ellipsoid) priv_noops("enclose", *this, &S2);
+    // 2. no solver
     aux_no_sdp_solver();
 }
 

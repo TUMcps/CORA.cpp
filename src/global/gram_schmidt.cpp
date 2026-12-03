@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   17-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -44,14 +44,9 @@ double aux_dot(const Row &a, const Row &b) {
     return sum;
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-std::vector<Row> gram_schmidt(const Row &a) {
+// The columns a, then the axes but the one a points to the most.
+std::vector<Row> aux_columns(const Row &a) {
     const std::size_t n = a.size();
-    // the columns a, then the axes but the one a points to the most
     std::size_t skip = 0;
     for (std::size_t i = 1; i < n; ++i)
         if (std::abs(a[i]) > std::abs(a[skip])) skip = i;
@@ -62,7 +57,12 @@ std::vector<Row> gram_schmidt(const Row &a) {
         e[i] = 1.0;
         B.push_back(e);
     }
-    // classical Gram-Schmidt on the columns, as CORA's gramSchmidt
+    return B;
+}
+
+// Classical Gram-Schmidt on the columns: each is made orthogonal to the earlier ones, then unit.
+std::vector<Row> aux_orthonormalize(const std::vector<Row> &B) {
+    const std::size_t n = B.size();
     std::vector<Row> Q;
     for (std::size_t j = 0; j < n; ++j) {
         Row v = B[j];
@@ -75,6 +75,18 @@ std::vector<Row> gram_schmidt(const Row &a) {
         Q.push_back(v);
     }
     return Q;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+std::vector<Row> gram_schmidt(const Row &a) {
+    // 1. the columns a, then the axes but the one a points to the most
+    const std::vector<Row> B = aux_columns(a);
+    // 2. classical Gram-Schmidt on the columns, as CORA's gramSchmidt
+    return aux_orthonormalize(B);
 }
 
 } // namespace cora

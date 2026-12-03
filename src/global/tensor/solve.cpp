@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   23-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -48,7 +48,9 @@ namespace cora {
 
 // The batches of A and B broadcast.
 Tensor Tensor::solve(const Tensor &B) const {
+    // 1. both operands are on one backend
     detail::check_pair(*this, B, "solve");
+    // 2. the backend solves
     return Tensor(impl_->solve(*B.impl_));
 }
 

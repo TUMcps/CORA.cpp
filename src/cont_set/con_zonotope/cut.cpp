@@ -22,7 +22,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
-// Last update:   20-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORALean's float definition replaces CORA's slack factors
@@ -63,6 +63,23 @@ std::pair<Vec, Vec> aux_rows(const Polytope::Constraints &H) {
     return {a, r};
 }
 
+/// Each row a x <= r onto the factors: C = a'G, and d = r - a'c widened by the carrying error and
+/// the error box (both zero).
+std::pair<Vec, Vec> aux_onto_factors(const std::pair<Vec, Vec> &rows, const Tensor &center,
+                                     const Tensor &generators) {
+    const int64_t n = center.shape()[0], h = generators.size(-2);
+    const auto &[a, r] = rows;
+    const Vec c = center.expand_dims(-1).data(), G = generators.matrix_transpose().data();
+    Vec C, d;
+    for (std::size_t i = 0; i < r.size(); ++i) {
+        const double *row = a.data() + std::ptrdiff_t(i) * n;
+        for (int64_t j = 0; j < h; ++j) C.push_back(aux_dot(row, G, n, h, j));
+        const double slack = r[i] - aux_dot(row, c, n, 1, 0);
+        d.push_back((slack + 0.0) + 0.0);
+    }
+    return {C, d};
+}
+
 
 // Checks ------------------------------------------------------------------------------------------
 
@@ -89,19 +106,13 @@ ConZonotope::Cut ConZonotope::cut(const Polytope &P) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, P, c_);
 
-    const int64_t n = dim(), h = G_.size(-2);
-    const auto [a, r] = aux_rows(P.constraints());
-    const Vec c = c_.expand_dims(-1).data(), G = G_.matrix_transpose().data();
-    // each row onto the factors: a'G, and b - a'c widened by the carrying error and the error box
-    Vec C, d;
-    for (std::size_t i = 0; i < r.size(); ++i) {
-        const double *row = a.data() + std::ptrdiff_t(i) * n;
-        for (int64_t j = 0; j < h; ++j) C.push_back(aux_dot(row, G, n, h, j));
-        const double slack = r[i] - aux_dot(row, c, n, 1, 0);
-        d.push_back((slack + 0.0) + 0.0);
-    }
-    // the set with its rows (none: the empty blocks)
-    const int64_t q = int64_t(r.size());
+    // 1. the constraints as rows
+    const std::pair<Vec, Vec> rows = aux_rows(P.constraints());
+    // 2. each row onto the factors
+    const auto [C, d] = aux_onto_factors(rows, c_, G_);
+    // 3. the number of rows
+    const int64_t q = int64_t(rows.second.size()), h = G_.size(-2);
+    // 4. the set with its rows (none: the empty blocks)
     return {c_,
             G_,
             A(),
@@ -116,8 +127,9 @@ ConZonotope::Cut ConZonotope::Cut::linear_map(const Tensor &M) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(M, c);
 
-    // the center and the generator rows map, the rows on the factors stay
+    // 1. the center and the generator rows map, the rows on the factors stay
     const auto [c2, G2] = Tensor::zonotope_linear_map(M, c, G);
+    // 2. the mapped cut
     return {c2, G2, A, b, C, d};
 }
 

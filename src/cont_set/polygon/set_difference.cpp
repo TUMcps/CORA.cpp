@@ -17,7 +17,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -38,10 +38,13 @@ Polygon Polygon::set_difference(const Polygon &S) const {
     // check inputs
     InputChecks checks;
 
+    // 1. the pieces to remove
     std::vector<Piece> subtrahends;
+    // 2. their hulls
     for (const Piece &q : priv_hosts(S)) subtrahends.push_back(priv_hull(q));
+    // 3. the parts
     std::vector<Piece> parts;
-    // the disjoint parts of this polygon, each cut by every piece of S
+    // 4. the disjoint parts of this polygon, each cut by every piece of S
     for (const Piece &p : priv_disjoint(priv_hosts(*this))) {
         std::vector<Piece> mine = {p};
         // cut by every piece of S
@@ -53,6 +56,7 @@ Polygon Polygon::set_difference(const Polygon &S) const {
         }
         parts.insert(parts.end(), mine.begin(), mine.end());
     }
+    // 5. the polygon
     return priv_polygon_of(parts, like_);
 }
 

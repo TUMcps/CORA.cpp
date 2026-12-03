@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: the tensor form of withinTol, which MATLAB gets by vectorization
@@ -35,10 +35,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor within_tol(const Tensor &a, const Tensor &b, Tol tol) {
+    // 1. the absolute difference
     const Tensor difference = (a - b).abs();
+    // 2. the tolerance as a tensor
     const Tensor bound = difference.full_like(difference.shape(), resolve_tol(tol, a.dtype()));
+    // 3. the difference relative to the smaller value
     const Tensor relative = difference.divide(a.abs().minimum(b.abs()));
-    // equal values include the equal infinities, where the difference is NaN
+    // 4. within the bound absolutely or relatively, or equal (also the equal infinities)
     return difference.less_equal(bound).maximum(relative.less_equal(bound)).maximum(a.equal(b));
 }
 

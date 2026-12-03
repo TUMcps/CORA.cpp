@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -50,11 +50,14 @@ Interval Interval::project_high_dim(int64_t N, const std::vector<int64_t> &proj)
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, N, proj);
 
+    // 1. lifted
     return project_high_dim_impl(N, proj).as<Interval>();
 }
 
 Set Interval::project_high_dim_impl(int64_t N, const std::vector<int64_t> &proj) const {
+    // 1. empty
     if (is_empty()) return Interval::empty(N);
+    // 2. the embedded box
     return priv_embed(*this, N, proj, 0.0, 0.0);
 }
 

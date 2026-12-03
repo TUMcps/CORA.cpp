@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -31,9 +31,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::string Ellipsoid::display_impl() const {
+    // 1. title
     std::string text = "ellipsoid\n";
+    // 2. dimension
     text += "- dimension: " + std::to_string(dim()) + "\n";
+    // 3. center
     text += "- center:\n" + format_matrix(q_.expand_dims(-1), "    ");
+    // 4. shape matrix
     return text + "- shape matrix Q:\n" + format_matrix(Q_, "    ");
 }
 

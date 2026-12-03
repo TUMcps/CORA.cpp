@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
@@ -36,6 +36,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 PolyLevelSet PolyLevelSet::cart_prod(const PolyLevelSet &P) const {
+    // 1. the block system
     return {priv_diag(A_, P.A_), Tensor::concat({b_, P.b_}, 0),
             priv_block_exponents(R_, p_, P.R_, P.p_), p_ + P.p_};
 }

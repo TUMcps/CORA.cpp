@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -34,7 +34,9 @@ Tensor Interval::ball_radius() const {
     // check inputs
     InputChecks checks;
 
+    // 1. squares of the half-widths
     const Tensor squares = half_width().square().sum(-1);
+    // 2. the root of their sum
     return (elem_rank_ == 2 ? squares.sum(-1) : squares).sqrt();
 }
 

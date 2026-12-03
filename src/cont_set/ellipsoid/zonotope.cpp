@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann
@@ -76,13 +76,19 @@ Zonotope Ellipsoid::zonotope(const std::string &method,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, method, number_of_generators, Q_);
 
+    // 1. the range factor
     const Tensor G = priv_range_factor(*this);
+    // 2. rank and dimension
     const int64_t rank = G.shape().back(), n = dim();
+    // 3. no extent
     if (rank == 0) return Zonotope(q_, G.matrix_transpose());
-    // a full-rank ellipsoid uses the symmetric root U sqrt(D) U'; a degenerate one the range factor
+    // 4. the generators: the range factor
     Tensor generators = G;
+    // 5. the symmetric root if full rank
     if (rank == n) generators = G.matmul(Q_.svd()[0].matrix_transpose());
+    // 6. a box inside
     if (method == "inner:box") generators = generators / std::sqrt(static_cast<double>(rank));
+    // 7. the zonotope
     return Zonotope(q_, generators.matrix_transpose());
 }
 

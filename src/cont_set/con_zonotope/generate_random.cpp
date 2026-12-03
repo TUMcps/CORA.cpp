@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -42,6 +42,29 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The number of constraints: given, else one of 0 .. m - n (CORA's randi).
+int64_t aux_nr_constraints(Rng &rng, const std::optional<int64_t> &given, int64_t n, int64_t m) {
+    if (given) return *given;
+    if (m <= n) return 0;
+    double draw = 0.0;
+    rng.uniform(&draw, 1, 0.0, double(m - n + 1));
+    return int64_t(draw);
+}
+
+/// The zonotope with p random constraints that a random point of the box satisfies.
+ConZonotope aux_constrain(Rng &rng, const Zonotope &Z, int64_t p) {
+    const int64_t m = Z.nr_generators();
+    std::vector<double> x0(static_cast<std::size_t>(m)), A(static_cast<std::size_t>(p * m));
+    rng.uniform(x0.data(), x0.size(), -1.0, 1.0);
+    rng.uniform(A.data(), A.size(), -5.0, 5.0);
+    const Tensor Ae = Tensor::like(Z.center().expand_dims(-1), A, {p, m});
+    return {Z.center(), Z.generators(), Ae,
+            Ae.matmul(Tensor::like(Z.center().expand_dims(-1), x0, {m, 1})).squeeze(-1)};
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::generate_random are wrong.
@@ -74,27 +97,19 @@ CORA_FROM_NUMBERS ConZonotope ConZonotope::generate_random(Rng &rng,
     InputChecks checks;
     if (checks.on()) aux_check_inputs(dimension, nr_generators, nr_constraints);
 
+    // 1. dimension: given, from the center, or drawn
     const int64_t n =
         dimension ? *dimension : (center ? center->size(-1) : priv_random_dimension(rng));
+    // 2. number of generators
     const int64_t m = nr_generators ? *nr_generators : 2 * n;
-    // the number of constraints: given, else one of 0 .. m - n (CORA's randi)
-    int64_t p = 0;
-    if (nr_constraints) {
-        p = *nr_constraints;
-    } else if (m > n) {
-        double draw = 0.0;
-        rng.uniform(&draw, 1, 0.0, double(m - n + 1));
-        p = int64_t(draw);
-    }
+    // 3. number of constraints
+    const int64_t p = aux_nr_constraints(rng, nr_constraints, n, m);
+    // 4. the zonotope without constraints
     const Zonotope Z = Zonotope::generate_random(rng, n, center, m);
+    // 5. no constraint: the zonotope as it is
     if (p == 0) return ConZonotope(Z);
-    // a point of the box satisfies the constraints
-    std::vector<double> x0(static_cast<std::size_t>(m)), A(static_cast<std::size_t>(p * m));
-    rng.uniform(x0.data(), x0.size(), -1.0, 1.0);
-    rng.uniform(A.data(), A.size(), -5.0, 5.0);
-    const Tensor Ae = Tensor::like(Z.center().expand_dims(-1), A, {p, m});
-    return {Z.center(), Z.generators(), Ae,
-            Ae.matmul(Tensor::like(Z.center().expand_dims(-1), x0, {m, 1})).squeeze(-1)};
+    // 6. constraints that a random point of the box satisfies
+    return aux_constrain(rng, Z, p);
 }
 
 } // namespace cora

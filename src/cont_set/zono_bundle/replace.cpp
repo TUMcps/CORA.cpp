@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -51,8 +51,11 @@ ZonoBundle ZonoBundle::replace(int64_t index, const Zonotope &Z) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, index, Z);
 
+    // 1. the members
     std::vector<Zonotope> members = Z_;
+    // 2. the member at the index is replaced
     members[std::size_t(index)] = Z;
+    // 3. the bundle
     return ZonoBundle(std::move(members));
 }
 

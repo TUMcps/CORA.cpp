@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -49,13 +49,18 @@ ZonoBundle ZonoBundle::lift(int64_t N, const std::vector<int64_t> &dims) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, N, dims);
 
+    // 1. the lifted members
     std::vector<Zonotope> lifted;
+    // 2. room for one result per member
     lifted.reserve(Z_.size());
+    // 3. each member lifted
     for (const Zonotope &Z : Z_) lifted.push_back(Z.lift(N, dims));
+    // 4. the bundle
     return ZonoBundle(std::move(lifted));
 }
 
 Set ZonoBundle::lift_impl(int64_t N, const std::vector<int64_t> &proj) const {
+    // 1. the lift by its permutation
     return lift(N, proj);
 }
 

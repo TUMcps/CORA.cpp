@@ -314,22 +314,25 @@ Exponents priv_extended_exponents(const Exponents &E, std::size_t rows) {
     return out;
 }
 
-PolyZonotope priv_absorb_rounding(const PolyZonotope &set) {
-    const int64_t n = set.dim(), q = set.independent_generators().shape()[0], k = q + n;
-    const std::size_t p = set.ids().size();
+Exponents priv_padded_exponents(const Exponents &E, std::size_t p, int64_t k) {
     // the old columns padded with the new factors, then one unit column per new factor
-    Exponents E;
-    for (const std::vector<int> &col : set.exponents()) {
+    Exponents out;
+    for (const std::vector<int> &col : E) {
         std::vector<int> e = col;
         e.resize(p + std::size_t(k), 0);
-        E.push_back(std::move(e));
+        out.push_back(std::move(e));
     }
-    // the unit columns of the new factors
     for (int64_t j = 0; j < k; ++j) {
         std::vector<int> e(p + std::size_t(k), 0);
         e[p + std::size_t(j)] = 1;
-        E.push_back(std::move(e));
+        out.push_back(std::move(e));
     }
+    return out;
+}
+
+PolyZonotope priv_absorb_rounding(const PolyZonotope &set) {
+    const int64_t n = set.dim(), q = set.independent_generators().shape()[0], k = q + n;
+    Exponents E = priv_padded_exponents(set.exponents(), set.ids().size(), k);
     // the generators, the independent ones, then the zero columns of the error box
     const Tensor G = Tensor::concat(
         {set.generators(), set.independent_generators(), set.center().zeros_like({n, n})}, -2);

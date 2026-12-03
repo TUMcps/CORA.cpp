@@ -14,7 +14,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
-// Last update:   24-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Expr, split from expr.cpp
@@ -36,75 +36,119 @@
 namespace cora {
 
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Names -------------------------------------------------------------------------------------------
+
+// The oracle's name of an operation with two arguments; none for the others.
+const char *aux_binary_name(ExprOp op) {
+    switch (op) {
+    case ExprOp::add:
+        return "add";
+    case ExprOp::sub:
+        return "sub";
+    case ExprOp::mul:
+        return "mul";
+    case ExprOp::div:
+        return "div";
+    default:
+        return nullptr;
+    }
+}
+
+// The oracle's name of an operation with one argument; none for the others.
+const char *aux_unary_name(ExprOp op) {
+    switch (op) {
+    case ExprOp::neg:
+        return "neg";
+    // the elementary functions
+    case ExprOp::sin:
+        return "sin";
+    case ExprOp::cos:
+        return "cos";
+    case ExprOp::tan:
+        return "tan";
+    case ExprOp::exp:
+        return "exp";
+    case ExprOp::log:
+        return "log";
+    // the inverse trigonometric functions
+    case ExprOp::asin:
+        return "asin";
+    case ExprOp::acos:
+        return "acos";
+    case ExprOp::atan:
+        return "atan";
+    // the hyperbolic functions and their inverses
+    case ExprOp::sinh:
+        return "sinh";
+    case ExprOp::cosh:
+        return "cosh";
+    case ExprOp::tanh:
+        return "tanh";
+    case ExprOp::asinh:
+        return "asinh";
+    case ExprOp::acosh:
+        return "acosh";
+    case ExprOp::atanh:
+        return "atanh";
+    default:
+        return nullptr;
+    }
+}
+
+
+// Nodes -------------------------------------------------------------------------------------------
+
+// A constant or a variable: states first, then the inputs.
+std::string aux_leaf_json(ExprOp op, double value, int index, int states,
+                          const std::function<std::string(double)> &number) {
+    if (op == ExprOp::constant) return "{\"const\":\"" + number(value) + "\"}";
+    return index < states ? "{\"x\":" + std::to_string(index) + "}"
+                          : "{\"u\":" + std::to_string(index - states) + "}";
+}
+
+// A power takes its integer exponent, a real power only as the square root.
+std::string aux_power_json(ExprOp op, const Expr &a, double value, int index, int states,
+                           const std::function<std::string(double)> &number) {
+    if (op == ExprOp::pow)
+        return "{\"op\":\"pow\",\"args\":[" + a.to_json(states, number) +
+               "],\"exponent\":" + std::to_string(index) + "}";
+    if (value != 0.5)
+        CORA_FAIL(Error::not_supported,
+                  "Expr::to_json: the oracle has no real power other than sqrt");
+    return "{\"op\":\"sqrt\",\"args\":[" + a.to_json(states, number) + "]}";
+}
+
+// An operation on one or two arguments, by the oracle's name of it.
+std::string aux_call_json(ExprOp op, const Expr &a, const Expr &b, int states,
+                          const std::function<std::string(double)> &number) {
+    if (const char *name = aux_binary_name(op))
+        return std::string("{\"op\":\"") + name + "\",\"args\":[" + a.to_json(states, number) +
+               "," + b.to_json(states, number) + "]}";
+    if (const char *name = aux_unary_name(op))
+        return std::string("{\"op\":\"") + name + "\",\"args\":[" + a.to_json(states, number) +
+               "]}";
+    return {};
+}
+
+} // namespace
+
+
 // ===========================================  MAIN  =========================================== //
 
 std::string Expr::to_json(int states, const std::function<std::string(double)> &number) const {
+    // 1. the node
     const Node &n = *node_;
-    const auto one = [&](const char *op, const Expr &a) {
-        return std::string("{\"op\":\"") + op + "\",\"args\":[" + a.to_json(states, number) + "]}";
-    };
-    const auto two = [&](const char *op) {
-        return std::string("{\"op\":\"") + op + "\",\"args\":[" + n.a.to_json(states, number) +
-               "," + n.b.to_json(states, number) + "]}";
-    };
-    // a leaf is a constant or a variable, a node an operation on its arguments
-    switch (n.op) {
-    case ExprOp::constant:
-        return "{\"const\":\"" + number(n.value) + "\"}";
-    case ExprOp::var:
-        return n.index < states ? "{\"x\":" + std::to_string(n.index) + "}"
-                                : "{\"u\":" + std::to_string(n.index - states) + "}";
-    case ExprOp::add:
-        return two("add");
-    case ExprOp::sub:
-        return two("sub");
-    case ExprOp::mul:
-        return two("mul");
-    case ExprOp::div:
-        return two("div");
-    case ExprOp::neg:
-        return one("neg", n.a);
-    // a power takes its integer exponent, a real power only as the square root
-    case ExprOp::pow:
-        return "{\"op\":\"pow\",\"args\":[" + n.a.to_json(states, number) +
-               "],\"exponent\":" + std::to_string(n.index) + "}";
-    case ExprOp::rpow:
-        if (n.value == 0.5) return one("sqrt", n.a);
-        CORA_FAIL(Error::not_supported,
-                  "Expr::to_json: the oracle has no real power other than sqrt");
-    // the elementary functions have one argument
-    case ExprOp::sin:
-        return one("sin", n.a);
-    case ExprOp::cos:
-        return one("cos", n.a);
-    case ExprOp::tan:
-        return one("tan", n.a);
-    case ExprOp::exp:
-        return one("exp", n.a);
-    case ExprOp::log:
-        return one("log", n.a);
-    // the inverse trigonometric functions
-    case ExprOp::asin:
-        return one("asin", n.a);
-    case ExprOp::acos:
-        return one("acos", n.a);
-    case ExprOp::atan:
-        return one("atan", n.a);
-    // the hyperbolic functions and their inverses
-    case ExprOp::sinh:
-        return one("sinh", n.a);
-    case ExprOp::cosh:
-        return one("cosh", n.a);
-    case ExprOp::tanh:
-        return one("tanh", n.a);
-    case ExprOp::asinh:
-        return one("asinh", n.a);
-    case ExprOp::acosh:
-        return one("acosh", n.a);
-    case ExprOp::atanh:
-        return one("atanh", n.a);
-    }
-    return {};
+    // 2. a leaf is a constant or a variable
+    if (n.op == ExprOp::constant || n.op == ExprOp::var)
+        return aux_leaf_json(n.op, n.value, n.index, states, number);
+    // 3. a power takes an integer exponent
+    if (n.op == ExprOp::pow || n.op == ExprOp::rpow)
+        return aux_power_json(n.op, n.a, n.value, n.index, states, number);
+    // 4. any other node is an operation on its arguments
+    return aux_call_json(n.op, n.a, n.b, states, number);
 }
 
 } // namespace cora

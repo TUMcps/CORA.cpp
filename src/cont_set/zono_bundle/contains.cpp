@@ -37,7 +37,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Adrian Kulmburg
@@ -142,10 +142,14 @@ bool ZonoBundle::contains(const Tensor &p, const std::string &method, Tol tol_ar
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, Z_, p, method);
 
+    // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
+    // 2. every member holds the points
     if (method == "exact:zonotope") return aux_all_members(*this, p, tol);
+    // 3. the polytope of the bundle decides
     if (method == "exact:polytope") return polytope().contains(p, "exact", tol);
+    // 4. else the intersection of the members decides
     return con_zonotope().contains(p, "exact", tol);
 }
 
@@ -157,9 +161,12 @@ bool ZonoBundle::contains(const Zonotope &S, const std::string &method, Tol tol_
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, Z_, S, method);
 
+    // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
+    // 2. the polytope of the bundle decides
     if (method == "exact:polytope") return polytope().contains(S, "exact", tol);
+    // 3. every member contains the zonotope
     return aux_all_members(*this, S, tol);
 }
 
@@ -168,11 +175,14 @@ bool ZonoBundle::contains(const Interval &I, const std::string &method, Tol tol_
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, Z_, I, method);
 
+    // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
-    // the empty box is in every set
+    // 2. the empty box is in every set
     if (I.is_empty()) return true;
+    // 3. the polytope of the bundle decides
     if (method == "exact:polytope") return polytope().contains(I, "exact", tol);
+    // 4. every member contains the box
     return aux_all_members(*this, I, tol);
 }
 
@@ -181,12 +191,17 @@ bool ZonoBundle::contains(const ZonoBundle &S, const std::string &method, Tol to
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, Z_, S, method);
 
+    // 1. the tolerance
     const double tol = resolve_tol(tol_arg, Z_.front().center().dtype());
 
+    // 2. the polytope of the bundle decides
     if (method == "exact:polytope") return polytope().contains(S, "exact", tol);
+    // 3. the other bundle as one constrained zonotope
     const ConZonotope inner = S.con_zonotope();
+    // 4. every member must contain it
     for (const Zonotope &Z : Z_)
         if (!priv_con_zonotope_in_zonotope(inner, Z, tol)) return false;
+    // 5. contained
     return true;
 }
 

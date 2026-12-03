@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -70,6 +70,7 @@ Interval Interval::quad_map(const std::vector<Tensor> &Q) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, Q);
 
+    // 1. via the zonotope
     return zonotope().quad_map(Q).interval();
 }
 
@@ -78,6 +79,7 @@ Interval Interval::quad_map(const Interval &I2, const std::vector<Tensor> &Q) co
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I2, Q);
 
+    // 1. via the zonotopes
     return zonotope().quad_map(I2.zonotope(), Q).interval();
 }
 

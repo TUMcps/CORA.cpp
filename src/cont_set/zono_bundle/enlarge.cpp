@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -31,9 +31,13 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Set ZonoBundle::enlarge_impl(const Tensor &factor) const {
+    // 1. the enlarged members
     std::vector<Zonotope> enlarged;
+    // 2. room for one result per member
     enlarged.reserve(Z_.size());
+    // 3. each member enlarged
     for (const Zonotope &Z : Z_) enlarged.push_back(Z.enlarge(factor).as<Zonotope>());
+    // 4. the bundle
     return ZonoBundle(std::move(enlarged));
 }
 

@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   03-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: pgfplots output has no CORA counterpart.
@@ -457,6 +457,14 @@ void aux_save(const std::string &path, const std::string &who, const std::string
     for (const auto &[file, content] : tables) write_text_file(file, content, who);
 }
 
+// The cells as pointers.
+std::vector<const Figure *> aux_pointers(const std::vector<Figure> &cells) {
+    std::vector<const Figure *> figures;
+    figures.reserve(cells.size());
+    for (const Figure &f : cells) figures.push_back(&f);
+    return figures;
+}
+
 } // namespace
 
 
@@ -464,32 +472,38 @@ void aux_save(const std::string &path, const std::string &who, const std::string
 
 // One figure is a picture of one axes.
 std::string Figure::tikz(const TikzOptions &options) const {
+    // 1. the picture
     return aux_tikz({this}, 1, 1, false, false, options, "", nullptr);
 }
 
 // With the tables of its coordinates if the options ask for them.
 void Figure::save_tikz(const std::string &path, const TikzOptions &options) const {
+    // 1. the tables of the coordinates
     std::vector<std::pair<std::string, std::string>> tables;
+    // 2. the picture, which refers to the tables
     const std::string text = aux_tikz({this}, 1, 1, false, false, options, aux_stem(path), &tables);
+    // 3. the files
     aux_save(path, "Figure::save_tikz", text, tables);
 }
 
 // A grid of several figures is one groupplot.
 std::string FigureGrid::tikz(const TikzOptions &options) const {
-    std::vector<const Figure *> figures;
-    figures.reserve(cells_.size());
-    for (const Figure &f : cells_) figures.push_back(&f);
+    // 1. the cells
+    const std::vector<const Figure *> figures = aux_pointers(cells_);
+    // 2. the picture
     return aux_tikz(figures, rows_, cols_, share_x, share_y, options, "", nullptr);
 }
 
 // The same with the tables.
 void FigureGrid::save_tikz(const std::string &path, const TikzOptions &options) const {
-    std::vector<const Figure *> figures;
-    figures.reserve(cells_.size());
-    for (const Figure &f : cells_) figures.push_back(&f);
+    // 1. the cells
+    const std::vector<const Figure *> figures = aux_pointers(cells_);
+    // 2. the tables of the coordinates
     std::vector<std::pair<std::string, std::string>> tables;
+    // 3. the picture, which refers to the tables
     const std::string text =
         aux_tikz(figures, rows_, cols_, share_x, share_y, options, aux_stem(path), &tables);
+    // 4. the files
     aux_save(path, "FigureGrid::save_tikz", text, tables);
 }
 

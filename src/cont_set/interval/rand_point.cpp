@@ -14,7 +14,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -49,9 +49,9 @@ Tensor aux_fractions(const Tensor &like, int64_t N, Rng &rng) {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Interval::rand_point_impl(int64_t N, Rng &rng) const {
-    // inf + diag(sup - inf) * u scales row i of the fractions u by the width of side i.
+    // 1. inf + diag(sup - inf) * u scales row i of the fractions u by the width of side i.
     const Tensor lo = inf_matrix();
-    // CORA's columns (..., n, N), as rows
+    // 2. CORA's columns (..., n, N), as rows
     return (lo + (sup_matrix() - lo).diag().matmul(aux_fractions(lo, N, rng))).matrix_transpose();
 }
 

@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   24-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA applies the function handle of the dynamics to the taylm objects directly
@@ -167,7 +167,9 @@ Taylm Taylm::evaluate(const Expr &f, const std::vector<Taylm> &x) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(x);
 
+    // 1. the models of the subtrees seen so far
     Memo memo;
+    // 2. the model of the expression
     return aux_eval(f, x, memo);
 }
 

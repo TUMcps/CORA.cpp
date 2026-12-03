@@ -14,7 +14,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -34,8 +34,10 @@ Interval Interval::acos() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the domain
     priv_check_domain("acos", *this, -1, 1);
 
+    // 2. decreasing: the ends swap
     return with(sup_.acos(), inf_.acos());
 }
 

@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -50,6 +50,7 @@ CORA_FROM_NUMBERS Polytope Polytope::origin(int64_t n) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(n);
 
+    // 1. the equalities x = 0
     return Polytope(Parts{Tensor::zeros({0, n}), Tensor::zeros({0}), Tensor::eye(n),
                           Tensor::zeros({n}), Tensor::zeros({1, n})});
 }

@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Dmitry Grebenyuk, Adrian Kulmburg
@@ -54,6 +54,7 @@ Interval Interval::cos() const {
     // check inputs
     InputChecks checks;
 
+    // 1. from the extremes of the cosine
     return with(aux_max_cos(inf_ - kPi, sup_ - kPi).negative(), aux_max_cos(inf_, sup_));
 }
 

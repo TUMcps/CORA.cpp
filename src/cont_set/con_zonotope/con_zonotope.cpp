@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Mark Wetzlinger, Tobias Ladner, Niklas Kochdumper
@@ -102,9 +102,11 @@ ConZonotope ConZonotope::from_matrix(const Tensor &Z, const std::optional<Tensor
     InputChecks checks;
     if (checks.on()) aux_check_inputs(Z, A, b);
 
+    // 1. center and generators
     const Tensor c = Z.slice(-1, 0, 1).squeeze(-1), G = Z.slice(-1, 1, Z.shape().back());
-    // the stored parts keep the batch shape of the center
+    // 2. the stored parts keep the batch shape of the center
     if (A) return {c, G.matrix_transpose(), *A, *b};
+    // 3. the set
     return {c, G.matrix_transpose()};
 }
 

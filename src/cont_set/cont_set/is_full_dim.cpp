@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -48,8 +48,10 @@ bool ContSet::is_full_dim(Tol tol) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol, center_impl());
 
+    // 1. the class checks the rest
     checks.hand_over();
 
+    // 2. the class operation
     return is_full_dim_impl(tol);
 }
 

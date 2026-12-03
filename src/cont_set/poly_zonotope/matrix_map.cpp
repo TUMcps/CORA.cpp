@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   23-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -49,6 +49,24 @@ Tensor aux_products(const Tensor &A, const Tensor &B, int64_t n, int64_t k, int6
     // a matrix column by column is its transpose row by row: C' = B' A'
     const Tensor At = A.reshape({a, 1, k, n}), Bt = B.reshape({1, b, m, k});
     return priv_matmul_nested(Bt, At).reshape({a * b, n * m});
+}
+
+/// The exponents of the pairs of generators: both exponent matrices (with the center's zero column)
+/// over the union of the identifiers, the columns of the first the slower index.
+Exponents aux_pair_exponents(const Exponents &Ea, const Exponents &Eb, const MergedIds &ids) {
+    const Exponents E1 = priv_extended_exponents(
+        priv_extend_exponents(Ea, ids.position1, ids.id.size()), ids.id.size());
+    const Exponents E2 = priv_extended_exponents(
+        priv_extend_exponents(Eb, ids.position2, ids.id.size()), ids.id.size());
+    Exponents E;
+    E.reserve(E1.size() * E2.size());
+    for (const std::vector<int> &x : E1)
+        for (const std::vector<int> &y : E2) {
+            std::vector<int> e = x;
+            for (std::size_t r = 0; r < e.size(); ++r) e[r] += y[r];
+            E.push_back(std::move(e));
+        }
+    return E;
 }
 
 
@@ -78,27 +96,20 @@ PolyZonotope PolyZonotope::matrix_map(const PolyZonotope &S, int64_t n, int64_t 
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, n, k, m, S);
 
-    // both exponent matrices over the union of the identifiers
+    // 1. the union of the identifiers
     const MergedIds ids = priv_merge_ids(id_, S.id_);
-    const Exponents E1 = priv_extended_exponents(
-        priv_extend_exponents(E_, ids.position1, ids.id.size()), ids.id.size());
-    const Exponents E2 = priv_extended_exponents(
-        priv_extend_exponents(S.E_, ids.position2, ids.id.size()), ids.id.size());
-    Exponents E;
-    E.reserve(E1.size() * E2.size());
-    for (const std::vector<int> &x : E1)
-        for (const std::vector<int> &y : E2) {
-            std::vector<int> e = x;
-            for (std::size_t r = 0; r < e.size(); ++r) e[r] += y[r];
-            E.push_back(std::move(e));
-        }
-    // the pairs of generators, then the three blocks of independent pairs
+    // 2. the exponents of the pairs of generators
+    Exponents E = aux_pair_exponents(E_, S.E_, ids);
+    // 3. the center and generators of the first set as rows
     const Tensor ext1 = Tensor::concat({c_.expand_dims(0), G_}, -2);
+    // 4. the same for the second set
     const Tensor ext2 = Tensor::concat({S.c_.expand_dims(0), S.G_}, -2);
+    // 5. the three blocks of independent pairs
     const Tensor GI =
         Tensor::concat({aux_products(GI_, ext2, n, k, m), aux_products(GI_, S.GI_, n, k, m),
                         aux_products(ext1, S.GI_, n, k, m)},
                        -2);
+    // 6. the set
     return {c_.zeros_like({n * m}), aux_products(ext1, ext2, n, k, m), GI, std::move(E), ids.id,
             detail::Verbatim{}};
 }

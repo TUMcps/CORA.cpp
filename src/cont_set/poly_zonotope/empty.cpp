@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -51,6 +51,7 @@ CORA_FROM_NUMBERS PolyZonotope PolyZonotope::empty(int64_t n) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(n);
 
+    // 1. not supported
     return detail::refuse_conversion<PolyZonotope>(
         "PolyZonotope::empty: a polynomial zonotope has no empty member (CORA's zeros(n, 0) "
         "center); use EmptySet");

@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -57,11 +57,13 @@ Polytope ConZonotope::polytope() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(c_);
 
-    // the facets of the lifted zonotope, cut at 0 in the constraint coordinates
+    // 1. the facets of the lifted zonotope, cut at 0 in the constraint coordinates
     const Zonotope lifted = Zonotope(
         (Tensor::concat({c_.expand_dims(-1), priv_b_column(*this) * -1.0}, -2)).squeeze(-1),
         (Tensor::concat({G_.matrix_transpose(), A()}, -2)).matrix_transpose());
+    // 2. the facets
     const auto [C, d] = priv_zonotope_halfspaces(lifted);
+    // 3. cut at 0
     return {C.slice(-1, 0, dim()), d.squeeze(-1)};
 }
 

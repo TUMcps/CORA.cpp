@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -37,6 +37,7 @@ namespace cora {
 std::vector<Outline> ZonoBundle::vertices_impl() const { return con_zonotope().vertices(); }
 
 std::vector<std::vector<Point3>> ZonoBundle::vertices_3d_impl() const {
+    // 1. the vertices of the intersection of the members
     return con_zonotope().vertices_3d();
 }
 

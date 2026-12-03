@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -48,12 +48,27 @@ std::vector<int64_t> aux_batch(const Tensor &t) {
     return {shape.begin(), shape.end() - 2};
 }
 
-/// Raises if the product is refused: the sets must have one batch shape.
-void aux_check_inputs(const ConZonotope &cz1, const ConZonotope &cz2) {
-    if (aux_batch(cz1.c().expand_dims(-1)) == aux_batch(cz2.c().expand_dims(-1))) return;
+/// Raises if the product is refused: the centers must have one batch shape.
+void aux_check_batch(const Tensor &c1, const Tensor &c2) {
+    if (aux_batch(c1.expand_dims(-1)) == aux_batch(c2.expand_dims(-1))) return;
     CORA_FAIL(Error::dimension_mismatch,
-              "cart_prod: the sets must have the same batch shape, got " +
-                  shape_text(cz1.c().shape()) + " and " + shape_text(cz2.c().shape()));
+              "cart_prod: the sets must have the same batch shape, got " + shape_text(c1.shape()) +
+                  " and " + shape_text(c2.shape()));
+}
+
+/// Raises if the product with a constrained zonotope is refused.
+void aux_check_inputs(const ConZonotope &cz1, const ConZonotope &cz2) {
+    aux_check_batch(cz1.c(), cz2.c());
+}
+
+/// Raises if the product with a zonotope is refused.
+void aux_check_inputs(const ConZonotope &cz, const Zonotope &Z) {
+    aux_check_batch(cz.c(), Z.center());
+}
+
+/// Raises if the product with an interval is refused.
+void aux_check_inputs(const ConZonotope &cz, const Interval &I) {
+    aux_check_batch(cz.c(), I.center());
 }
 
 /// The point p (n) as a set without generators.
@@ -66,6 +81,18 @@ void aux_check_point(const Tensor &p) {
     if (p.ndim() >= 1) return;
     CORA_FAIL(Error::dimension_mismatch,
               "cart_prod: the point must be a vector (n), got the shape " + shape_text(p.shape()));
+}
+
+/// Raises if the product with a point is refused.
+void aux_check_inputs(const ConZonotope &cz, const Tensor &p) {
+    aux_check_point(p);
+    aux_check_batch(cz.c(), p);
+}
+
+/// Raises if the product of a point with a constrained zonotope is refused.
+void aux_check_inputs(const Tensor &p, const ConZonotope &cz) {
+    aux_check_point(p);
+    aux_check_batch(p, cz.c());
 }
 
 
@@ -90,54 +117,51 @@ ConZonotope ConZonotope::cart_prod(const ConZonotope &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
+    // 1. the product
     return aux_product(*this, S);
 }
 
 ConZonotope ConZonotope::cart_prod(const Zonotope &Z) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, Z);
 
+    // 1. a zonotope is a set without constraints
     const ConZonotope S(Z);
-
-    if (checks.on()) aux_check_inputs(*this, S);
-
+    // 2. the product
     return aux_product(*this, S);
 }
 
 ConZonotope ConZonotope::cart_prod(const Interval &I) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, I);
 
+    // 1. a box is a set without constraints
     const ConZonotope S(I);
-
-    if (checks.on()) aux_check_inputs(*this, S);
-
+    // 2. the product
     return aux_product(*this, S);
 }
 
-// the point is refused before the product is formed
 ConZonotope ConZonotope::cart_prod(const Tensor &p) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_point(p);
+    if (checks.on()) aux_check_inputs(*this, p);
 
-    // a point has no generators
+    // 1. a point has no generators
     const ConZonotope S = aux_point(p);
-
-    if (checks.on()) aux_check_inputs(*this, S);
-
+    // 2. the product
     return aux_product(*this, S);
 }
 
 ConZonotope ConZonotope::cart_prod(const Tensor &p, const ConZonotope &cz) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_point(p);
+    if (checks.on()) aux_check_inputs(p, cz);
 
+    // 1. a point has no generators
     const ConZonotope S = aux_point(p);
-
-    if (checks.on()) aux_check_inputs(S, cz);
-
+    // 2. the product
     return aux_product(S, cz);
 }
 

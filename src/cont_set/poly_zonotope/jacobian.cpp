@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -38,6 +38,41 @@ namespace cora {
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The derivative of S by the factor in row k: the multiples E[k, i] of generator i, added from the
+/// last copy to the first, with the exponent of the factor lowered.
+PolyZonotope aux_derivative(const PolyZonotope &S, int64_t k) {
+    const Exponents &E_in = S.exponents();
+    std::vector<Tensor> rows;
+    rows.reserve(E_in.size());
+    Exponents E = E_in;
+    for (std::size_t i = 0; i < E_in.size(); ++i) {
+        Tensor sum = S.center().zeros_like();
+        const Tensor g = S.generators().slice(-2, int64_t(i), int64_t(i) + 1).squeeze(-2);
+        for (int m = 0; m < E_in[i][std::size_t(k)]; ++m) sum = g + sum;
+        rows.push_back(sum.expand_dims(-2));
+        E[i][std::size_t(k)] = std::max(E_in[i][std::size_t(k)] - 1, 0);
+    }
+    const Tensor G = rows.empty() ? S.generators() : Tensor::concat(rows, -2);
+    return {S.center().zeros_like(),
+            G,
+            S.independent_generators().zeros_like({0, S.dim()}),
+            std::move(E),
+            S.ids(),
+            detail::Verbatim{}};
+}
+
+/// The derivatives by the factors with the identifiers chosen.
+std::vector<PolyZonotope> aux_derivatives(const PolyZonotope &S,
+                                          const std::vector<int64_t> &chosen) {
+    std::vector<PolyZonotope> out;
+    out.reserve(chosen.size());
+    for (const int64_t id : chosen) out.push_back(aux_derivative(S, priv_find_id(S.ids(), id)));
+    return out;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if an identifier to differentiate by is not in the set.
@@ -60,30 +95,10 @@ PolyZonotope::jacobian(const std::optional<std::vector<int64_t>> &ids) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(id_, ids);
 
-    // the identifiers to differentiate by
+    // 1. the identifiers to differentiate by
     const std::vector<int64_t> chosen = ids ? *ids : id_;
-
-    std::vector<PolyZonotope> out;
-    out.reserve(chosen.size());
-    for (const int64_t id : chosen) {
-        const int64_t k = priv_find_id(id_, id);
-        // the multiples: E[k, i] copies of generator i, added from the last copy to the first
-        std::vector<Tensor> rows;
-        rows.reserve(E_.size());
-        Exponents E = E_;
-        for (std::size_t i = 0; i < E_.size(); ++i) {
-            Tensor sum = c_.zeros_like();
-            const Tensor g = G_.slice(-2, int64_t(i), int64_t(i) + 1).squeeze(-2);
-            for (int m = 0; m < E_[i][std::size_t(k)]; ++m) sum = g + sum;
-            rows.push_back(sum.expand_dims(-2));
-            E[i][std::size_t(k)] = std::max(E_[i][std::size_t(k)] - 1, 0);
-        }
-        const Tensor G = rows.empty() ? G_ : Tensor::concat(rows, -2);
-        out.emplace_back(c_.zeros_like(), G, GI_.zeros_like({0, dim()}), std::move(E), id_,
-                         detail::Verbatim{});
-    }
-
-    return out;
+    // 2. one derivative per identifier
+    return aux_derivatives(*this, chosen);
 }
 
 } // namespace cora

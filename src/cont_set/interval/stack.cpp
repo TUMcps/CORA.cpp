@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: batching, MATLAB CORA has no batch of sets
@@ -52,14 +52,17 @@ Interval Interval::stack(const std::vector<Interval> &Is) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(Is);
 
-    // the bounds and the masks of the members, stacked along a new first axis
+    // 1. the bounds and the masks of the members, stacked along a new first axis
     std::vector<Tensor> infs, sups;
+    // 2. the masks
     std::vector<EmptyMask> masks;
+    // 3. one per member
     for (const Interval &I : Is) {
         infs.push_back(I.inf());
         sups.push_back(I.sup());
         masks.push_back(I.empty_mask());
     }
+    // 4. the stacked box
     return {Tensor::stack(infs), Tensor::stack(sups), Is[0].elem_rank_,
             EmptyMask::stack(masks, Is[0].batch_shape())};
 }

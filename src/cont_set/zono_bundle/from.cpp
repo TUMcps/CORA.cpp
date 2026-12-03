@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -50,6 +50,7 @@ ZonoBundle ZonoBundle::from(const Zonotope &Z) {
     // check inputs
     InputChecks checks;
 
+    // 1. a zonotope is a bundle of one member
     return ZonoBundle({Z});
 }
 
@@ -58,6 +59,7 @@ ZonoBundle ZonoBundle::from(const Interval &I) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(I);
 
+    // 1. the box as a zonotope in a bundle of one
     return ZonoBundle({I.zonotope()});
 }
 

@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -80,11 +80,14 @@ PolyZonotope PolyZonotope::stack(const std::vector<PolyZonotope> &sets) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(sets);
 
+    // 1. the stacked set
     std::optional<PolyZonotope> result;
+    // 2. pair by pair
     for (std::size_t i = 0; i < sets.size(); i += 2) {
         const PolyZonotope pair = i + 1 < sets.size() ? aux_stack2(sets[i], sets[i + 1]) : sets[i];
         result = result ? aux_stack2(*result, pair) : pair;
     }
+    // 3. the result
     return *result;
 }
 

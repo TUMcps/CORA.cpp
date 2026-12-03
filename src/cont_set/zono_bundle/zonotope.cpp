@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -36,9 +36,11 @@ Zonotope ZonoBundle::zonotope() const {
     InputChecks checks;
     if (checks.on()) priv_check_batch(Z_.front().center().expand_dims(-1), "zonotope");
 
-    // the index of the least volume is a host decision; the member itself is returned unchanged
+    // 1. the member of the least volume: its index is a host decision, the member is unchanged
     std::size_t best = 0;
+    // 2. the least volume so far
     double least = 0.0;
+    // 3. the volume of each member
     for (std::size_t i = 0; i < Z_.size(); ++i) {
         const double volume = Z_[i].generators().matrix_transpose().abs_sum().prod(-2, true).item();
         if (i == 0 || volume < least) {
@@ -46,6 +48,7 @@ Zonotope ZonoBundle::zonotope() const {
             least = volume;
         }
     }
+    // 4. the member of the least volume
     return Z_[best];
 }
 

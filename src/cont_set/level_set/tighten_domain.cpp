@@ -31,7 +31,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   24-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger, Zhuoling Li
@@ -295,6 +295,41 @@ class Contractor {
 };
 
 
+// The steps ---------------------------------------------------------------------------------------
+
+/// The box of I as host intervals.
+std::vector<Iv> aux_host_box(const Interval &I) {
+    const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
+    std::vector<Iv> box;
+    box.reserve(lo.size());
+    for (std::size_t i = 0; i < lo.size(); ++i) box.push_back({lo[i], hi[i]});
+    return box;
+}
+
+/// The box after each constraint cut the box the previous ones left, or nothing if one shows that
+/// no point satisfies it.
+std::optional<std::vector<Iv>> aux_contract(const std::vector<Expr> &constraints,
+                                            std::vector<Iv> box) {
+    for (const Expr &f : constraints) {
+        Contractor c(f, box);
+        if (!c.run()) return std::nullopt;
+        box = c.box();
+    }
+    return box;
+}
+
+/// The box of host intervals as an interval, on the backend of `like`.
+Interval aux_interval_of(const std::vector<Iv> &box, const Tensor &like) {
+    std::vector<double> lo, hi;
+    for (const Iv &b : box) {
+        lo.push_back(b.lo);
+        hi.push_back(b.hi);
+    }
+    const int64_t n = static_cast<int64_t>(box.size());
+    return Interval(Tensor::like(like, lo, {n}), Tensor::like(like, hi, {n}));
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of LevelSet::tighten_domain are wrong.
@@ -329,23 +364,14 @@ std::optional<Interval> LevelSet::tighten_domain(const Interval &I, const std::s
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, type, ops_, I);
 
-    // the box as host intervals
-    const std::vector<double> lo = I.inf().data(), hi = I.sup().data();
-    std::vector<Iv> box;
-    box.reserve(lo.size());
-    for (std::size_t i = 0; i < lo.size(); ++i) box.push_back({lo[i], hi[i]});
-    // each constraint cuts the box the previous ones left
-    for (const Expr &f : eq_) {
-        Contractor c(f, box);
-        if (!c.run()) return std::nullopt;
-        box = c.box();
-    }
-    std::vector<double> new_lo, new_hi;
-    for (const Iv &b : box) {
-        new_lo.push_back(b.lo);
-        new_hi.push_back(b.hi);
-    }
-    return Interval(Tensor::like(I.inf(), new_lo, {dim()}), Tensor::like(I.inf(), new_hi, {dim()}));
+    // 1. the box as host intervals
+    const std::vector<Iv> box = aux_host_box(I);
+    // 2. each constraint cuts the box the previous ones left
+    const std::optional<std::vector<Iv>> cut = aux_contract(eq_, box);
+    // 3. no point satisfies a constraint
+    if (!cut) return std::nullopt;
+    // 4. the tighter box
+    return aux_interval_of(*cut, I.inf());
 }
 
 } // namespace cora

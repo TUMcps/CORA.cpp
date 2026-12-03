@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       04-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff, Viktor Kotsev
@@ -54,6 +54,7 @@ Polytope Polytope::enclose(const Polytope &P2) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, P2);
 
+    // 1. the convex hull
     return convex_hull(P2);
 }
 
@@ -61,12 +62,15 @@ Polytope Polytope::enclose(const Tensor &, const Polytope &) const {
     // check inputs
     InputChecks checks;
 
+    // 1. not supported
     CORA_FAIL(Error::not_supported, "enclose: the form enclose(M, Pplus) needs the image M P and "
                                     "the sum with Pplus of polytopes, which are not ported yet");
 }
 
 Set Polytope::enclose_impl(const ContSet &S2) const {
+    // 1. a polytope
     if (S2.class_id() == ClassId::polytope) return enclose(static_cast<const Polytope &>(S2));
+    // 2. no other set
     priv_noops("enclose", *this, &S2);
 }
 

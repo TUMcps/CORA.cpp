@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   23-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -49,11 +49,14 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Tensor::reduce(Reduce op, int axis, bool keepdims) const {
+    // 1. the axis, counted from the back if negative
     const int a = detail::axis_of(axis, ndim(), "reduce");
+    // 2. the index of the extreme has no gradient
     if (op == Reduce::argmax || op == Reduce::argmin) {
         const TensorOp which = op == Reduce::argmax ? TensorOp::argmax : TensorOp::argmin;
         return Tensor(detail::without_gradient(which, *this).impl().reduce(op, a, keepdims));
     }
+    // 3. the backend reduces
     return Tensor(impl_->reduce(op, a, keepdims));
 }
 

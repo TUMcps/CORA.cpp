@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -48,7 +48,9 @@ namespace cora {
 
 // Shifted by the (detached) maximum, which cancels in the quotient.
 Tensor Tensor::softmax(int axis) const {
+    // 1. the exponentials, shifted by the maximum for stability
     const Tensor e = (*this - detach().max(axis, true)).exp();
+    // 2. the exponentials relative to their sum
     return e.divide(e.sum(axis, true));
 }
 

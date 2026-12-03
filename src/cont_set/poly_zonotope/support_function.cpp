@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -33,6 +33,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor PolyZonotope::support_function_impl(const Tensor &d) const {
+    // 1. via the zonotope
     return zonotope().support_function(d);
 }
 

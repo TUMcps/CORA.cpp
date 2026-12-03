@@ -25,7 +25,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   25-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Dmitry Grebenyuk, Niklas Kochdumper
@@ -144,23 +144,64 @@ bool aux_iterate(const std::vector<double> &M, int64_t p, int64_t m, std::vector
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// The set on which the rescaling runs: the generators as columns (possibly permuted), the
+/// constraints, and the ranges of the factors.
+struct Rescaling {
+    Tensor G;
+    Polytope F;
+    std::vector<double> lo, hi;
+};
+
+/// The host form of the set; fails if it is empty.
+HostConZonotope aux_nonempty_host(const ConZonotope &self) {
+    HostConZonotope H = priv_host_con_zonotope(self);
+    if (priv_is_empty(H)) CORA_FAIL(Error::empty_set, std::string("rescale: the set is empty"));
+    return H;
+}
+
+/// The exact ranges of the factors, by a linear program per bound.
+Rescaling aux_exact_ranges(const ConZonotope &self, const HostConZonotope &H) {
+    Rescaling s{self.generators().matrix_transpose(), self.factor_polytope(), {}, {}};
+    std::tie(s.lo, s.hi) = priv_factor_ranges(H);
+    return s;
+}
+
+/// The ranges by elimination of the constraints and iteration of interval arithmetic, on the
+/// permuted factors.
+Rescaling aux_iterated_ranges(const ConZonotope &self, const HostConZonotope &H) {
+    const Eliminated e = aux_eliminate(H, machine_eps(self.c().dtype()));
+    const int64_t p = H.p, m = H.m, w = m + 1;
+    std::vector<double> a(std::size_t(p * m)), rhs(static_cast<std::size_t>(p));
+    for (int64_t i = 0; i < p; ++i) {
+        for (int64_t j = 0; j < m; ++j) a[i * m + j] = e.M[i * w + j];
+        rhs[i] = e.M[i * w + m];
+    }
+    // the eliminated rows on the permuted factors
+    Rescaling s{
+        self.generators().matrix_transpose().take(e.order, -1),
+        Polytope::equalities(Tensor::like(self.A(), a, {p, m}), Tensor::like(self.b(), rhs, {p})),
+        {},
+        {}};
+    if (!aux_iterate(e.M, p, m, s.lo, s.hi))
+        CORA_FAIL(Error::empty_set, "rescale: the set is empty");
+    return s;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::rescale are wrong.
-void aux_check_inputs(const std::string &method, const Tensor &c) {
+void aux_check_inputs(const std::string &method, const ConZonotope &self) {
     if (!(method == "exact" || method == "iter"))
         CORA_FAIL(Error::wrong_value,
                   "rescale: the method must be 'exact' or 'iter', got '" + method + "'");
-    if (!(c.ndim() == 1))
+    if (!(self.c().ndim() == 1))
         CORA_FAIL(
             Error::not_supported,
             std::string("rescale: a linear program per factor; it supports a single set, not a "
                         "batch"));
-}
-
-/// Raises if the inputs of ConZonotope::rescale are wrong.
-void aux_check_late(const ConZonotope &self, const HostConZonotope &H) {
-    if (!(!priv_is_empty(H))) CORA_FAIL(Error::empty_set, std::string("rescale: the set is empty"));
     if (!(self.A().numel() != 0))
         CORA_FAIL(Error::special_error, std::string("rescale: no constraints left!"));
 }
@@ -173,44 +214,24 @@ void aux_check_late(const ConZonotope &self, const HostConZonotope &H) {
 ConZonotope ConZonotope::rescale(const std::string &method) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(method, c_);
+    if (checks.on()) aux_check_inputs(method, *this);
 
-    const HostConZonotope H = priv_host_con_zonotope(*this);
-
-    if (checks.on()) aux_check_late(*this, H);
-
-
-    // Rescaling -----------------------------------------------------------------------------------
-
-    // the ranges of the factors, of a set whose generators and constraints may be permuted
-    Tensor G = G_.matrix_transpose();
-    Polytope F = F_;
-    std::vector<double> lo, hi;
-    if (method == "exact") {
-        std::tie(lo, hi) = priv_factor_ranges(H);
-    } else {
-        const Eliminated e = aux_eliminate(H, machine_eps(c_.dtype()));
-        const int64_t p = H.p, m = H.m, w = m + 1;
-        std::vector<double> a(std::size_t(p * m)), rhs(static_cast<std::size_t>(p));
-        for (int64_t i = 0; i < p; ++i) {
-            for (int64_t j = 0; j < m; ++j) a[i * m + j] = e.M[i * w + j];
-            rhs[i] = e.M[i * w + m];
-        }
-        G = G_.matrix_transpose().take(e.order, -1);
-        // the eliminated rows on the permuted factors
-        F = Polytope::equalities(Tensor::like(A(), a, {p, m}), Tensor::like(b(), rhs, {p}));
-        if (!aux_iterate(e.M, p, m, lo, hi))
-            CORA_FAIL(Error::empty_set, "rescale: the set is empty");
-    }
-    // the ranges as a box; its radius reaches both ends, as in Interval::zonotope and CORALean
-    const int64_t factors = static_cast<int64_t>(lo.size());
-    const Interval ranges(Tensor::like(c_, lo, {factors}), Tensor::like(c_, hi, {factors}));
+    // 1. the host form of the set
+    const HostConZonotope H = aux_nonempty_host(*this);
+    // 2. the ranges of the factors of a set whose generators and constraints may be permuted
+    const Rescaling s =
+        method == "exact" ? aux_exact_ranges(*this, H) : aux_iterated_ranges(*this, H);
+    // 3. the ranges as a box
+    const Interval ranges(Tensor::like(c_, s.lo, {int64_t(s.lo.size())}),
+                          Tensor::like(c_, s.hi, {int64_t(s.lo.size())}));
+    // 4. its middle
     const Tensor middle = ranges.center();
+    // 5. its radius reaches both ends, as in Interval::zonotope and CORALean
     const Tensor radius = (ranges.sup() - middle).maximum(middle - ranges.inf());
-    const Tensor m_col = middle.expand_dims(-1), r_row = radius.expand_dims(0);
-    // the factors x = middle + diag(radius) y in the generators and in the rows
-    return {(c_.expand_dims(-1) + G.matmul(m_col)).squeeze(-1),
-            G.multiply(r_row).matrix_transpose(), F.rescale_cols(middle, radius)};
+    // 6. the factors x = middle + diag(radius) y in the generators and in the rows
+    return {(c_.expand_dims(-1) + s.G.matmul(middle.expand_dims(-1))).squeeze(-1),
+            s.G.multiply(radius.expand_dims(0)).matrix_transpose(),
+            s.F.rescale_cols(middle, radius)};
 }
 
 } // namespace cora

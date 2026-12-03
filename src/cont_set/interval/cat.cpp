@@ -14,7 +14,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -62,6 +62,7 @@ Interval Interval::cat(int dim, const std::vector<Interval> &Is) {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(dim, Is);
 
+    // 1. the joined box
     return priv_join(Is, dim);
 }
 

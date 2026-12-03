@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -130,12 +130,16 @@ PolyZonotope PolyZonotope::reduce(int order) const {
 
     // 1. too many generators: the shortest ones are enclosed by a zonotope
     const int64_t m = num_dependent() + GI_.shape()[0];
+    // 2. the box of the shortest generators if too many
     const PolyZonotope out = m > dim() * order ? aux_box_shortest(*this, order) : *this;
 
-    // 2. the factors that no generator uses go
+    // 3. the factors that no generator uses go
     Exponents E = out.exponents();
+    // 4. identifiers
     std::vector<int64_t> id = out.ids();
+    // 5. drop the unused identifiers
     priv_drop_unused_ids(E, id);
+    // 6. the reduced set
     return {out.center(), out.generators(), out.independent_generators(), std::move(E),
             std::move(id)};
 }

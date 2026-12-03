@@ -14,7 +14,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       19-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA stores an empty set in its data (zeros(n, 0), an infeasible constraint).
@@ -76,6 +76,12 @@ Shape aux_joint(const Shape &a, const Shape &b) {
     return out;
 }
 
+/// The flags as 0 and 1.
+std::vector<uint8_t> aux_normalize(std::vector<uint8_t> flags) {
+    for (uint8_t &f : flags) f = f != 0;
+    return flags;
+}
+
 } // namespace
 
 
@@ -87,20 +93,23 @@ EmptyMask::EmptyMask(const Shape &batch, std::vector<uint8_t> flags) {
     // check inputs
     InputChecks checks;
 
+    // 1. a flag per member
     if (static_cast<int64_t>(flags.size()) != batch.numel())
         CORA_FAIL(Error::dimension_mismatch, "EmptyMask: " + std::to_string(flags.size()) +
                                                  " flags for the batch " + shape_text(batch));
+    // 2. the members that are empty
     const auto set = std::count_if(flags.begin(), flags.end(), [](uint8_t f) { return f != 0; });
-    if (set == 0) return; // no member is empty
-    if (set == static_cast<int64_t>(flags.size())) {
-        state_ = State::all;
+    // 3. none or all are empty: a uniform mask, which keeps no flags
+    if (set == 0 || set == static_cast<int64_t>(flags.size())) {
+        state_ = set == 0 ? State::none : State::all;
         return;
     }
-    // some members are empty: keep the flags, normalized to 0 and 1
+    // 4. some members are empty: keep the flags
     state_ = State::mixed;
+    // 5. the batch shape
     shape_ = batch;
-    for (uint8_t &f : flags) f = f != 0;
-    flags_ = std::move(flags);
+    // 6. the flags as 0 and 1
+    flags_ = aux_normalize(std::move(flags));
 }
 
 
@@ -110,7 +119,9 @@ std::vector<uint8_t> EmptyMask::flags(const Shape &batch) const {
     // check inputs
     InputChecks checks;
 
+    // 1. a uniform mask
     if (state_ != State::mixed) return std::vector<uint8_t>(batch.numel(), state_ == State::all);
+    // 2. the flags broadcast to the batch
     return aux_broadcast(shape_, flags_, batch);
 }
 
@@ -121,13 +132,19 @@ EmptyMask EmptyMask::either(const EmptyMask &other) const {
     // check inputs
     InputChecks checks;
 
-    // a uniform mask decides alone; else the flags of the joint batch, or-ed
+    // 1. a uniform mask decides alone; else the flags of the joint batch, or-ed
     if (state_ == State::all || other.state_ == State::none) return *this;
+    // 2. a uniform mask decides
     if (other.state_ == State::all || state_ == State::none) return other;
+    // 3. the joint batch
     const Shape batch = aux_joint(shape_, other.shape_);
+    // 4. flags of this mask
     std::vector<uint8_t> a = flags(batch);
+    // 5. flags of the other
     const std::vector<uint8_t> b = other.flags(batch);
+    // 6. or-ed
     for (std::size_t k = 0; k < a.size(); ++k) a[k] = a[k] | b[k];
+    // 7. the mask
     return {batch, std::move(a)};
 }
 
@@ -135,13 +152,19 @@ EmptyMask EmptyMask::both(const EmptyMask &other) const {
     // check inputs
     InputChecks checks;
 
-    // a uniform mask decides alone; else the flags of the joint batch, and-ed
+    // 1. a uniform mask decides alone; else the flags of the joint batch, and-ed
     if (state_ == State::none || other.state_ == State::all) return *this;
+    // 2. a uniform mask decides
     if (other.state_ == State::none || state_ == State::all) return other;
+    // 3. the joint batch
     const Shape batch = aux_joint(shape_, other.shape_);
+    // 4. flags of this mask
     std::vector<uint8_t> a = flags(batch);
+    // 5. flags of the other
     const std::vector<uint8_t> b = other.flags(batch);
+    // 6. and-ed
     for (std::size_t k = 0; k < a.size(); ++k) a[k] = a[k] & b[k];
+    // 7. the mask
     return {batch, std::move(a)};
 }
 
@@ -149,16 +172,22 @@ EmptyMask EmptyMask::stack(const std::vector<EmptyMask> &masks, const Shape &bat
     // check inputs
     InputChecks checks;
 
+    // 1. the stacked batch shape
     Shape stacked;
+    // 2. the number of masks
     stacked.push_back(static_cast<int64_t>(masks.size()));
+    // 3. the batch
     for (const int64_t d : batch) stacked.push_back(d);
-    // the members' flags one after the other, each broadcast to the batch
+    // 4. the members' flags one after the other, each broadcast to the batch
     std::vector<uint8_t> flags;
+    // 5. room for the flags
     flags.reserve(stacked.numel());
+    // 6. one mask after the other
     for (const EmptyMask &m : masks) {
         const std::vector<uint8_t> f = m.flags(batch);
         flags.insert(flags.end(), f.begin(), f.end());
     }
+    // 7. the mask
     return {stacked, std::move(flags)};
 }
 

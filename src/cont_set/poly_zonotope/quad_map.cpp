@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -73,6 +73,40 @@ Exponents aux_exponents(const Exponents &Eext) {
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// The center and the independent generators of the image.
+struct Independent {
+    Tensor c, GI;
+};
+
+/// The image of a set without a dependent part: the quadratic map of the zonotope (c, GI).
+PolyZonotope aux_zonotope_map(const PolyZonotope &S, const std::vector<Tensor> &Q) {
+    const Zonotope Zr = Zonotope(S.center(), S.independent_generators()).quad_map(Q);
+    return {Zr.center(),
+            S.generators().zeros_like({0, int64_t(Q.size())}),
+            Zr.generators(),
+            {},
+            S.ids()};
+}
+
+/// The independent part of the image: the map of the independent zonotope R and its products with
+/// the dependent part; zero if there is no independent generator.
+Independent aux_independent_part(const PolyZonotope &S, const std::vector<Tensor> &Q) {
+    const auto m = int64_t(Q.size());
+    if (S.independent_generators().shape()[0] == 0)
+        return {S.center().zeros_like({m}), S.generators().zeros_like({0, m})};
+    const Zonotope R = Zonotope(S.center().zeros_like(), S.independent_generators());
+    const Zonotope Dnoc =
+        PolyZonotope(S.center(), S.generators(), S.generators().zeros_like({0, S.dim()}),
+                     S.exponents(), S.ids())
+            .zonotope();
+    const Zonotope A = R.quad_map(Q), B = Dnoc.quad_map(R, Q), C = R.quad_map(Dnoc, Q);
+    return {A.center() + B.center() + C.center(),
+            Tensor::concat({A.generators(), B.generators(), C.generators()}, -2)};
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of PolyZonotope::quad_map are wrong.
@@ -96,26 +130,18 @@ PolyZonotope PolyZonotope::quad_map(const std::vector<Tensor> &Q) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, Q);
 
-    const auto m = int64_t(Q.size());
-    const bool independent = GI_.shape()[0] > 0;
-    // no dependent part: the quadratic map of the zonotope (c, GI)
-    if (num_dependent() == 0) {
-        const Zonotope Zr = Zonotope(c_, GI_).quad_map(Q);
-        return {Zr.center(), G_.zeros_like({0, m}), Zr.generators(), {}, id_};
-    }
-    // the dependent part: all products of the rows of [c; G]
-    Exponents Eext = E_;
-    Eext.insert(Eext.begin(), std::vector<int>(id_.size(), 0));
+    // 1. no dependent part: the quadratic map of the zonotope
+    if (num_dependent() == 0) return aux_zonotope_map(*this, Q);
+    // 2. the dependent part: all products of the rows of [c; G]
     const Tensor Gquad = aux_products(Tensor::concat({c_.expand_dims(0), G_}, -2), Q);
-    Tensor c = c_.zeros_like({m}), GI = G_.zeros_like({0, m});
-    if (independent) {
-        const Zonotope R = Zonotope(c_.zeros_like(), GI_);
-        const Zonotope Dnoc = PolyZonotope(c_, G_, G_.zeros_like({0, dim()}), E_, id_).zonotope();
-        const Zonotope A = R.quad_map(Q), B = Dnoc.quad_map(R, Q), C = R.quad_map(Dnoc, Q);
-        c = A.center() + B.center() + C.center();
-        GI = Tensor::concat({A.generators(), B.generators(), C.generators()}, -2);
-    }
-    return priv_fold_constants({c, Gquad, GI, aux_exponents(Eext), id_});
+    // 3. the exponents of the products, the center with exponent 0
+    Exponents Eext = E_;
+    // 4. the center column first
+    Eext.insert(Eext.begin(), std::vector<int>(id_.size(), 0));
+    // 5. the independent part
+    const Independent R = aux_independent_part(*this, Q);
+    // 6. the set
+    return priv_fold_constants({R.c, Gquad, R.GI, aux_exponents(Eext), id_});
 }
 
 } // namespace cora

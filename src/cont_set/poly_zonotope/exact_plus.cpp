@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -53,11 +53,15 @@ PolyZonotope PolyZonotope::exact_plus(const PolyZonotope &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
-    // both exponent matrices over the union of the identifiers
+    // 1. both exponent matrices over the union of the identifiers
     const MergedIds ids = priv_merge_ids(id_, S.id_);
+    // 2. exponents of this set
     Exponents E = priv_extend_exponents(E_, ids.position1, ids.id.size());
+    // 3. exponents of the other set
     const Exponents E2 = priv_extend_exponents(S.E_, ids.position2, ids.id.size());
+    // 4. both side by side
     E.insert(E.end(), E2.begin(), E2.end());
+    // 5. the sum
     return {c_ + S.c_, Tensor::concat({G_, S.G_}, -2), Tensor::concat({GI_, S.GI_}, -2),
             std::move(E), ids.id};
 }

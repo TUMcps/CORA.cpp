@@ -24,7 +24,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Niklas Kochdumper
@@ -36,12 +36,34 @@
 #include "cont_set/con_zonotope/private/priv.h"
 #include "cont_set/cont_set/private/priv_set_type.h"
 #include "cora/global/tensor/tolerance.h"
+#include <optional>
 
 namespace cora {
 
 // ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
 namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The types that no set represents (halfspace, probZonotope, fullspace); nothing for the others.
+std::optional<bool> aux_never(const std::string &type) {
+    if (type == "halfspace" || type == "probZonotope" || type == "fullspace") return false;
+    return std::nullopt;
+}
+
+/// Whether the set represents a type decided by its box or its constraints.
+bool aux_by_shape(const ConZonotope &self, const std::string &type, double tol) {
+    if (type == "hyperplane") return self.dim() == 1 && self.interval().representsa("point", tol);
+    // a set without constraints is the zonotope of its generators
+    if (type == "zonotope") return self.A().numel() == 0;
+    if (type == "interval")
+        return self.A().numel() == 0 &&
+               Zonotope(self.c(), self.generators()).representsa(type, tol);
+    // conZonotope, polytope, polyZonotope, zonoBundle, convexSet and conPolyZono
+    return true;
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of ConZonotope::representsa are wrong.
@@ -70,17 +92,18 @@ bool ConZonotope::representsa(const std::string &type, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(type, tol_arg, c_);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
-
-    if (type == "halfspace" || type == "probZonotope" || type == "fullspace") return false;
+    // 2. the types that no set represents
+    const std::optional<bool> never = aux_never(type);
+    // 3. the answer, if there is one
+    if (never) return *never;
+    // 4. empty: no point
     if (type == "emptySet") return priv_is_empty(priv_host_con_zonotope(*this));
+    // 5. a point: the box is one
     if (type == "origin" || type == "point") return interval().representsa(type, tol);
-    if (type == "hyperplane") return dim() == 1 && interval().representsa("point", tol);
-    // a set without constraints is the zonotope of its generators
-    if (type == "zonotope") return A().numel() == 0;
-    if (type == "interval") return A().numel() == 0 && Zonotope(c_, G_).representsa(type, tol);
-    // conZonotope, polytope, polyZonotope, zonoBundle, convexSet and conPolyZono
-    return true;
+    // 6. the other types
+    return aux_by_shape(*this, type, tol);
 }
 
 } // namespace cora

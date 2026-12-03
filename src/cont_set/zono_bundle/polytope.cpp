@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -46,8 +46,11 @@ Polytope ZonoBundle::polytope() const {
     InputChecks checks;
     if (checks.on()) priv_check_batch(Z_.front().center().expand_dims(-1), "polytope");
 
+    // 1. the polytope of the first member
     Polytope P = aux_member(Z_.front());
+    // 2. intersect it with the polytope of each further member
     for (std::size_t i = 1; i < Z_.size(); ++i) P = P.intersect(aux_member(Z_[i]));
+    // 3. the polytope
     return P;
 }
 

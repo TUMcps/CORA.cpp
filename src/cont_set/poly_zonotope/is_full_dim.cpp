@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -166,14 +166,17 @@ bool PolyZonotope::is_full_dim(Tol tol_arg) const {
 
     // 1. a set without generators is full-dimensional only in dimension 0
     const std::size_t n = std::size_t(dim()), q = std::size_t(GI_.shape()[0]);
+    // 2. degenerate sizes
     if (q == 0 || n == 0) return n == 0;
 
-    // 2. the candidate right inverse H of G = GI' and the radius of the box around it
+    // 3. the candidate right inverse H of G = GI' and the radius of the box around it
     const std::vector<double> gi = GI_.data();
+    // 4. right inverse
     const Matrix H = aux_right_inverse(gi, n, q);
+    // 5. radius
     const Radius R = aux_radius(H, n);
 
-    // 3. the certificate of CORALean's ballCert
+    // 6. the certificate of CORALean's ballCert
     return aux_ball_cert(gi, n, q, H, R);
 }
 

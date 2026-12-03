@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       01-October-2026
-// Last update:   23-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -51,10 +51,12 @@ namespace cora {
 
 // sort and topk are stable: equal entries keep their order.
 Tensor Tensor::sort(int axis, bool descending) const {
+    // 1. the backend sorts along the axis
     return Tensor(impl_->sort(detail::axis_of(axis, ndim(), "sort"), descending));
 }
 
 Tensor::Ptr Tensor::Impl::sort(int axis, bool descending) const {
+    // 1. the entries in the order of their sorting indices
     return derived::sort(Tensor(self()), axis, descending).ptr();
 }
 

@@ -13,7 +13,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of PolyLevelSet, split from poly_level_set.cpp
@@ -53,9 +53,11 @@ PolyLevelSet PolyLevelSet::copies(int64_t a) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(a);
 
-    // copy j: its rows, its monomials and its block of factors
+    // 1. copy j: its rows, its monomials and its block of factors
     PolyLevelSet out = none(b_, 0);
+    // 2. each copy
     for (int64_t j = 0; j < a; ++j) out = out.cart_prod(*this);
+    // 3. the copies
     return out;
 }
 

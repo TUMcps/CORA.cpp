@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger, Tobias Ladner
@@ -65,16 +65,20 @@ Set ContSet::compact(const std::optional<std::string> &method, Tol tol) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(compact_methods_impl(), tol, method);
 
+    // 1. the class checks the rest
     checks.hand_over();
 
+    // 2. the class operation
     return compact_impl(method, tol);
 }
 
 std::optional<std::vector<std::string>> ContSet::compact_methods_impl() const {
+    // 1. no methods
     return std::nullopt;
 }
 
 Set ContSet::compact_impl(const std::optional<std::string> &, Tol) const {
+    // 1. not implemented
     priv_noops("compact", *this);
 }
 

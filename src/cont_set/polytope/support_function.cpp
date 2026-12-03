@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -70,9 +70,11 @@ Tensor aux_program(const Polytope &P, const Tensor &d) {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Polytope::support_function_impl(const Tensor &d) const {
-    // R^n answers without a program, the vertices by their dot products
+    // 1. R^n answers without a program, the vertices by their dot products
     if (priv_is_fullspace(*this) && !is_v_rep()) return aux_fullspace(d);
+    // 2. vertices
     if (is_v_rep()) return aux_vertices(V_, d);
+    // 3. the program
     return aux_program(*this, d).reshape(Shape{});
 }
 

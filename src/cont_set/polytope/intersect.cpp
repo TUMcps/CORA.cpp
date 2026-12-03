@@ -21,7 +21,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -90,17 +90,18 @@ Polytope Polytope::intersect(const Polytope &S) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, S);
 
+    // 1. the intersection
     return aux_intersect(*this, S);
 }
 
 Polytope Polytope::intersect(const Interval &I) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(*this, priv_polytope_of_interval(I));
 
+    // 1. a box is the polytope of its bounds
     const Polytope S = priv_polytope_of_interval(I);
-
-    if (checks.on()) aux_check_inputs(*this, S);
-
+    // 2. the intersection
     return aux_intersect(*this, S);
 }
 
@@ -109,10 +110,12 @@ Polytope Polytope::intersect(const Tensor &p, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, p);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, aux_data(*this).dtype());
 
-    // the intersection with a point is the point if it is in the set, else nothing
+    // 2. the intersection with a point is the point if it is in the set, else nothing
     if (contains(p, "exact", tol)) return Polytope(p.expand_dims(0));
+    // 3. nothing
     return empty(dim());
 }
 

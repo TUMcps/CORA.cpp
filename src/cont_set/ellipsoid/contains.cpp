@@ -45,7 +45,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Victor Gassmann, Niklas Kochdumper, Adrian Kulmburg, Mark Wetzlinger
@@ -115,6 +115,31 @@ bool aux_contains_zonotope(const Ellipsoid &E, const Tensor &c, const Tensor &G,
                      [&](int64_t a, int64_t b) { return norms[a] > norms[b]; });
     const double total = std::accumulate(norms.begin(), norms.end(), 0.0);
     return aux_inside(E, all, norms, order, 0, all.zeros_like({E.dim(), 1}), total, tol);
+}
+
+/// One flag per point of p (..., n), 1 if the ellipsoid E contains it up to tol; an empty
+/// ellipsoid contains none, and no points violate nothing.
+Tensor aux_point_flags(const Ellipsoid &E, const Tensor &p, double tol) {
+    Shape batch = p.shape();
+    batch.pop_back();
+    const int64_t n = E.dim(), N = n == 0 ? 0 : p.numel() / n;
+    std::vector<double> flags(std::size_t(std::max<int64_t>(N, 0)), 0.0);
+    if (N > 0 && !priv_is_empty(E)) {
+        // a point ellipsoid holds the points within tol of it, entry by entry
+        if (priv_is_point(E)) {
+            const std::vector<double> x = p.data(), c = E.q().data();
+            for (int64_t k = 0; k < N; ++k) {
+                double far = 0.0;
+                for (int64_t i = 0; i < n; ++i) far = std::max(far, std::abs(x[k * n + i] - c[i]));
+                flags[k] = far <= tol ? 1.0 : 0.0;
+            }
+        } else {
+            // else the ellipsoid norm of each point at most 1 + tol
+            const std::vector<double> norms = aux_norms(E, p.reshape({N, n}).matrix_transpose());
+            for (int64_t k = 0; k < N; ++k) flags[k] = norms[k] <= 1.0 + tol ? 1.0 : 0.0;
+        }
+    }
+    return Tensor::like(E.Q(), flags, batch);
 }
 
 
@@ -197,30 +222,13 @@ Mask Ellipsoid::contains(const Tensor &p, const std::string &method, Tol tol_arg
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, Q_, p, method);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, Q_.dtype());
 
-    // one flag per point; an empty ellipsoid contains none, and no points violate nothing
-    Shape batch = p.shape();
-    batch.pop_back();
-    const int64_t n = dim(), N = n == 0 ? 0 : p.numel() / n;
-    std::vector<double> flags(std::size_t(std::max<int64_t>(N, 0)), 0.0);
-    if (N > 0 && !priv_is_empty(*this)) {
-        // a point ellipsoid holds the points within tol of it, entry by entry
-        if (priv_is_point(*this)) {
-            const std::vector<double> x = p.data(), c = q_.data();
-            for (int64_t k = 0; k < N; ++k) {
-                double far = 0.0;
-                for (int64_t i = 0; i < n; ++i) far = std::max(far, std::abs(x[k * n + i] - c[i]));
-                flags[k] = far <= tol ? 1.0 : 0.0;
-            }
-        } else {
-            // else the ellipsoid norm of each point at most 1 + tol
-            const std::vector<double> norms =
-                aux_norms(*this, p.reshape({N, n}).matrix_transpose());
-            for (int64_t k = 0; k < N; ++k) flags[k] = norms[k] <= 1.0 + tol ? 1.0 : 0.0;
-        }
-    }
-    return Mask(Tensor::like(Q_, flags, batch));
+    // 2. one flag per point
+    const Tensor flags = aux_point_flags(*this, p, tol);
+    // 3. the mask
+    return Mask(flags);
 }
 
 bool Ellipsoid::contains(const Zonotope &S, const std::string &method, Tol tol_arg) const {
@@ -228,13 +236,18 @@ bool Ellipsoid::contains(const Zonotope &S, const std::string &method, Tol tol_a
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, Q_, S, method);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, Q_.dtype());
 
-    // a zonotope that is a point is decided as a point
+    // 2. a zonotope that is a point is decided as a point
     const Tensor &c = S.center().expand_dims(-1);
+    // 3. a point
     const bool s_point = S.representsa("point");
+    // 4. degenerate cases
     if (const auto done = aux_degenerate(*this, false, s_point ? &c : nullptr, tol)) return *done;
+    // 5. a point zonotope
     if (s_point) return aux_contains_points(*this, c, tol);
+    // 6. the zonotope
     return aux_contains_zonotope(*this, c, S.generators().matrix_transpose(), tol);
 }
 
@@ -243,9 +256,11 @@ bool Ellipsoid::contains(const Interval &S, const std::string &method, Tol tol_a
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, Q_, S, method);
 
-    // an empty box is contained anywhere, an unbounded one nowhere (E is bounded)
+    // 1. an empty box is contained anywhere, an unbounded one nowhere (E is bounded)
     if (S.is_empty()) return true;
+    // 2. unbounded: not contained
     if (!S.is_bounded().all()) return false;
+    // 3. via the zonotope
     return contains(S.zonotope(), method, tol_arg);
 }
 
@@ -254,15 +269,21 @@ bool Ellipsoid::contains(const Ellipsoid &S, const std::string &method, Tol tol_
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, tol_arg, Q_, S, method);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, Q_.dtype());
 
+    // 2. a point
     const bool s_point = priv_is_point(S);
+    // 3. its center
     const Tensor c = aux_center(S);
+    // 4. degenerate cases
     if (const auto done = aux_degenerate(*this, priv_is_empty(S), s_point ? &c : nullptr, tol))
         return *done;
+    // 5. empty: contained
     if (priv_is_empty(S)) return true;
+    // 6. a point
     if (s_point) return aux_contains_points(*this, c, tol);
-    // an ellipsoid in an ellipsoid needs an SDP
+    // 7. an ellipsoid in an ellipsoid needs an SDP
     CORA_FAIL(
         Error::not_supported,
         "contains: an ellipsoid in an ellipsoid is decided by an SDP, which is not available");

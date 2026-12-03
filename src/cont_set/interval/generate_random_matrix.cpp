@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       03-November-2026
-// Last update:   17-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Mark Wetzlinger
@@ -55,11 +55,32 @@ int64_t aux_random_size(Rng &rng) {
     return std::min<int64_t>(10, int64_t(u) + 1);
 }
 
+/// The size if the inputs give it: given, else that of the center or the radii.
+std::optional<std::array<int64_t, 2>>
+aux_given_size(const std::optional<std::array<int64_t, 2>> &dimension,
+               const std::optional<Tensor> &center, const std::optional<Tensor> &max_radius) {
+    if (dimension) return dimension;
+    if (center) return std::array<int64_t, 2>{center->size(-2), center->size(-1)};
+    if (max_radius) return std::array<int64_t, 2>{max_radius->size(-2), max_radius->size(-1)};
+    return std::nullopt;
+}
+
+/// The size: given, else that of the center or the radii, else random.
+std::array<int64_t, 2> aux_size(Rng &rng, const std::optional<std::array<int64_t, 2>> &dimension,
+                                const std::optional<Tensor> &center,
+                                const std::optional<Tensor> &max_radius) {
+    const auto n = aux_given_size(dimension, center, max_radius);
+    if (n) return *n;
+    const int64_t rows = aux_random_size(rng);
+    return {rows, aux_random_size(rng)};
+}
+
 
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Interval::generate_random_matrix are wrong.
 void aux_check_inputs(const std::optional<std::array<int64_t, 2>> &dimension,
+                      const std::optional<Tensor> &center,
                       const std::optional<Tensor> &max_radius) {
     if (!(!dimension || (dimension->at(0) >= 1 && dimension->at(1) >= 1)))
         CORA_FAIL(Error::wrong_value,
@@ -67,16 +88,18 @@ void aux_check_inputs(const std::optional<std::array<int64_t, 2>> &dimension,
     if (!(!max_radius || max_radius->min().item() >= 0))
         CORA_FAIL(Error::wrong_value,
                   std::string("generate_random_matrix: max_radius must be nonnegative"));
-}
-
-/// Raises if the inputs of Interval::generate_random_matrix are wrong.
-void aux_check_late(const Tensor &c, const Tensor &r) {
-    if (!(c.ndim() == 2 && c.shape() == r.shape()))
+    // the given center and radius are matrices of one shape (a single radius is repeated)
+    const std::optional<std::array<int64_t, 2>> n = aux_given_size(dimension, center, max_radius);
+    if (!n) return;
+    const Shape drawn{(*n)[0], (*n)[1]};
+    const Shape c_shape = center ? center->shape() : drawn;
+    const Shape r_shape = max_radius && max_radius->numel() != 1 ? max_radius->shape() : drawn;
+    if (!(c_shape.size() == 2 && c_shape == r_shape))
         CORA_FAIL(
             Error::wrong_input_in_constructor,
             "generate_random_matrix: the center and the radius must be matrices of one shape, "
             "got " +
-                shape_text(c.shape()) + " and " + shape_text(r.shape()));
+                shape_text(c_shape) + " and " + shape_text(r_shape));
 }
 
 } // namespace
@@ -89,24 +112,17 @@ CORA_FROM_NUMBERS Interval Interval::generate_random_matrix(
     const std::optional<Tensor> &max_radius) {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_inputs(dimension, max_radius);
+    if (checks.on()) aux_check_inputs(dimension, center, max_radius);
 
-    // the size: given, else that of the center or the radii, else random
-    std::array<int64_t, 2> n{0, 0};
-    if (dimension)
-        n = *dimension;
-    else if (center)
-        n = {center->size(-2), center->size(-1)};
-    else if (max_radius)
-        n = {max_radius->size(-2), max_radius->size(-1)};
-    else
-        n = {aux_random_size(rng), aux_random_size(rng)};
+    // 1. the size: given, else that of the center or the radii, else random
+    const std::array<int64_t, 2> n = aux_size(rng, dimension, center, max_radius);
+    // 2. the center: given or randomly drawn
     const Tensor c = center ? *center : aux_random(rng, n[0], n[1], 10.0, true);
+    // 3. the radius: given or randomly drawn
     Tensor r = max_radius ? *max_radius : aux_random(rng, n[0], n[1], 10.0, false);
+    // 4. one radius for all
     if (max_radius && r.numel() == 1) r = r.reshape({1, 1}).tile({n[0], n[1]});
-
-    if (checks.on()) aux_check_late(c, r);
-
+    // 5. the matrix
     return from_center_delta(c, r);
 }
 

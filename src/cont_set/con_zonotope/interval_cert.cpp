@@ -26,7 +26,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       10-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORALean's float definition checks the dual solutions of CORA's programs
@@ -212,6 +212,49 @@ std::optional<ConZonotope::CertWeights> aux_dual(const Host &H, const LinProgRes
 }
 
 
+// Steps -------------------------------------------------------------------------------------------
+
+/// The solutions of the programs for both ends of every coordinate (the costs differ only); none
+/// without factors.
+std::vector<LinProgResult> aux_solve_ends(const ConZonotope::Cut &K, const Host &H) {
+    if (H.h == 0) return {};
+    std::vector<Vec> costs;
+    for (int64_t i = 0; i < H.n; ++i) {
+        costs.push_back(aux_cost(H, i, 1.0));
+        costs.push_back(aux_cost(H, i, -1.0));
+    }
+    return linprog_costs(aux_program(K, H), costs);
+}
+
+/// The multipliers of each end, in the order of the costs; none if a program has no solution.
+std::optional<ConZonotope::Certificate> aux_multipliers(const Host &H,
+                                                        const std::vector<LinProgResult> &solved) {
+    ConZonotope::Certificate w;
+    for (int64_t i = 0; i < H.n; ++i) {
+        const std::size_t k = std::size_t(2 * i);
+        auto up = aux_dual(H, H.h > 0 ? solved[k] : LinProgResult{});
+        auto lo = aux_dual(H, H.h > 0 ? solved[k + 1] : LinProgResult{});
+        if (!up || !lo) return std::nullopt;
+        w.up.push_back(std::move(*up));
+        w.lo.push_back(std::move(*lo));
+    }
+    return w;
+}
+
+/// The intersection of two nonempty boxes: the larger lower end and the smaller upper end, the cert
+/// box first as in CORALean; empty if they miss each other.
+Interval aux_intersection(const Interval &cert, const Interval &tight, const Tensor &c) {
+    Vec inf = cert.inf().data(), sup = cert.sup().data();
+    const Vec tinf = tight.inf().data(), tsup = tight.sup().data();
+    for (std::size_t i = 0; i < inf.size(); ++i) {
+        inf[i] = priv_float_max(inf[i], tinf[i]);
+        sup[i] = priv_float_min(sup[i], tsup[i]);
+        if (inf[i] > sup[i]) return Interval::empty(c.shape()[0]);
+    }
+    return {Tensor::like(c, inf, {c.shape()[0]}), Tensor::like(c, sup, {c.shape()[0]})};
+}
+
+
 // Checks ------------------------------------------------------------------------------------------
 
 /// Raises if the inputs of Cut::certificate are wrong.
@@ -221,26 +264,23 @@ void aux_check_inputs(const Tensor &c) {
 }
 
 /// Raises if the inputs of Cut::interval_cert are wrong.
-void aux_check_interval_cert(const Tensor &c) {
-    if (!(c.ndim() == 1))
+void aux_check_inputs(const ConZonotope::Cut &K, const ConZonotope::Certificate &w) {
+    if (!(K.c.ndim() == 1))
         CORA_FAIL(Error::not_supported, std::string("interval_cert: a single set, not a batch"));
-}
-
-/// Raises if the inputs of Cut::interval_cert are wrong.
-void aux_check_late(const ConZonotope::Certificate &w, const Host &H) {
     // a multiplier per end of each coordinate, of the sizes of the rows
-    if (!(int64_t(w.up.size()) == H.n && int64_t(w.lo.size()) == H.n))
+    const int64_t n = K.c.shape()[0], m = K.C.shape()[0], p = K.A.shape()[0];
+    if (!(int64_t(w.up.size()) == n && int64_t(w.lo.size()) == n))
         CORA_FAIL(Error::dimension_mismatch,
-                  "interval_cert: " + std::to_string(H.n) + " coordinates need " +
-                      std::to_string(H.n) + " multipliers per end, got " +
-                      std::to_string(w.up.size()) + " and " + std::to_string(w.lo.size()));
+                  "interval_cert: " + std::to_string(n) + " coordinates need " + std::to_string(n) +
+                      " multipliers per end, got " + std::to_string(w.up.size()) + " and " +
+                      std::to_string(w.lo.size()));
     for (const auto *ends : {&w.up, &w.lo})
         for (const ConZonotope::CertWeights &e : *ends)
-            if (!(int64_t(e.y.size()) == H.m && int64_t(e.zu.size()) == H.p &&
-                  int64_t(e.zl.size()) == H.p))
+            if (!(int64_t(e.y.size()) == m && int64_t(e.zu.size()) == p &&
+                  int64_t(e.zl.size()) == p))
                 CORA_FAIL(Error::dimension_mismatch,
-                          "interval_cert: the multipliers need " + std::to_string(H.m) +
-                              " values for the rows and " + std::to_string(H.p) +
+                          "interval_cert: the multipliers need " + std::to_string(m) +
+                              " values for the rows and " + std::to_string(p) +
                               " for each half of the equalities");
 }
 
@@ -256,40 +296,22 @@ std::optional<ConZonotope::Certificate> ConZonotope::Cut::certificate() const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(c);
 
+    // 1. the cut on the host
     const Host H = aux_host_cut(*this);
-    // both ends of every coordinate, from a program each; the programs differ in their cost only
-    std::vector<LinProgResult> solved;
-    if (H.h > 0) {
-        std::vector<Vec> costs;
-        for (int64_t i = 0; i < H.n; ++i) {
-            costs.push_back(aux_cost(H, i, 1.0));
-            costs.push_back(aux_cost(H, i, -1.0));
-        }
-        solved = linprog_costs(aux_program(*this, H), costs);
-    }
-    // the multipliers of each end, in the order of the costs
-    Certificate w;
-    for (int64_t i = 0; i < H.n; ++i) {
-        const std::size_t k = std::size_t(2 * i);
-        auto up = aux_dual(H, H.h > 0 ? solved[k] : LinProgResult{});
-        auto lo = aux_dual(H, H.h > 0 ? solved[k + 1] : LinProgResult{});
-        if (!up || !lo) return std::nullopt;
-        w.up.push_back(std::move(*up));
-        w.lo.push_back(std::move(*lo));
-    }
-    return w;
+    // 2. a program per end of each coordinate
+    const std::vector<LinProgResult> solved = aux_solve_ends(*this, H);
+    // 3. the multipliers of each end
+    return aux_multipliers(H, solved);
 }
 
 Interval ConZonotope::Cut::interval_cert(const Certificate &w) const {
     // check inputs
     InputChecks checks;
-    if (checks.on()) aux_check_interval_cert(c);
+    if (checks.on()) aux_check_inputs(*this, w);
 
+    // 1. the cut on the host
     const Host H = aux_host_cut(*this);
-
-    if (checks.on()) aux_check_late(w, H);
-
-    // the bounds at the multipliers
+    // 2. the bounds at the multipliers
     return aux_box(H, w, c);
 }
 
@@ -297,7 +319,9 @@ Interval ConZonotope::Cut::interval_cert() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the multipliers
     const std::optional<Certificate> w = certificate();
+    // 2. the box at them, empty without
     return w ? interval_cert(*w) : Interval::empty(c.shape()[0]);
 }
 
@@ -305,21 +329,16 @@ Interval ConZonotope::Cut::interval_cert_tight(int passes) const {
     // check inputs
     InputChecks checks;
 
-    // the two boxes, empty if either is
+    // 1. the two boxes
     const Interval cert = interval_cert(), tight = interval_tight(passes);
+    // 2. empty if either is
     if (cert.is_empty() || tight.is_empty()) return Interval::empty(c.shape()[0]);
-    // the larger lower end and the smaller upper end, the cert box first as in CORALean
-    Vec inf = cert.inf().data(), sup = cert.sup().data();
-    const Vec tinf = tight.inf().data(), tsup = tight.sup().data();
-    for (std::size_t i = 0; i < inf.size(); ++i) {
-        inf[i] = priv_float_max(inf[i], tinf[i]);
-        sup[i] = priv_float_min(sup[i], tsup[i]);
-        if (inf[i] > sup[i]) return Interval::empty(c.shape()[0]);
-    }
-    return {Tensor::like(c, inf, {c.shape()[0]}), Tensor::like(c, sup, {c.shape()[0]})};
+    // 3. their intersection
+    return aux_intersection(cert, tight, c);
 }
 
 Interval ConZonotope::interval_cert(const Certificate &w) const {
+    // 1. via the cut
     return aux_cut(*this).interval_cert(w);
 }
 

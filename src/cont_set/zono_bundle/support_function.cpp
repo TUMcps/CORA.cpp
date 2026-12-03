@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -33,6 +33,7 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor ZonoBundle::support_function_impl(const Tensor &d) const {
+    // 1. the support function of the intersection of the members
     return con_zonotope().support_function(d);
 }
 

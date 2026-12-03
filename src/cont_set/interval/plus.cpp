@@ -14,7 +14,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -53,6 +53,7 @@ Interval Interval::plus(const Interval &I2) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, I2);
 
+    // 1. the sum
     return {inf_ + I2.inf(), sup_ + I2.sup(), std::max(elem_rank_, I2.elem_rank_),
             empty_.either(I2.empty_)};
 }

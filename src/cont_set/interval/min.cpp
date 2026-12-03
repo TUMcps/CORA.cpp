@@ -18,7 +18,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Tobias Ladner
@@ -40,7 +40,9 @@ Interval Interval::min(const ContSet &Y) const {
     InputChecks checks;
     if (checks.on()) priv_check_extremum(*this, Y, "min");
 
+    // 1. the box
     const Interval box = Y.interval();
+    // 2. the minima
     return with(inf_.minimum(box.inf()), sup_.minimum(box.sup()));
 }
 
@@ -49,6 +51,7 @@ Interval Interval::min(const Tensor &Y) const {
     InputChecks checks;
     if (checks.on()) priv_check_extremum(*this, Y, "min");
 
+    // 1. the minima
     return with(inf_.minimum(Y), sup_.minimum(Y));
 }
 
@@ -56,7 +59,7 @@ Tensor Interval::min() const {
     // check inputs
     InputChecks checks;
 
-    // the smallest value of the box in each entry is its infimum
+    // 1. the smallest value of the box in each entry is its infimum
     return inf_;
 }
 

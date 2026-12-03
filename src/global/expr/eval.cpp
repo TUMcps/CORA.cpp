@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
-// Last update:   24-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Expr, split from expr.cpp
@@ -39,9 +39,13 @@ namespace cora {
 
 // The value at a point, from one-element tensors.
 CORA_FROM_NUMBERS double Expr::eval(const std::vector<double> &x) const {
+    // 1. the point as one-entry tensors
     std::vector<Tensor> tensors;
+    // 2. room for them
     tensors.reserve(x.size());
+    // 3. each value
     for (const double v : x) tensors.push_back(Tensor::from_data({v}, {1, 1}));
+    // 4. evaluate and read the one entry
     return eval_tensor(tensors).data()[0];
 }
 

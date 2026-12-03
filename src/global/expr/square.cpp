@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
-// Last update:   24-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Expr, split from expr.cpp
@@ -38,9 +38,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Range square(const Range &a) {
+    // 1. the squares of both ends
     const Tensor p = a.lo.multiply(a.lo), q = a.hi.multiply(a.hi);
-    // The smallest square is 0 if the range contains 0, else at the nearer end.
+    // 2. the distance of the range to 0, the root of the least square
     const Tensor dist = a.lo.maximum(0.0) + (a.hi * -1.0).maximum(0.0);
+    // 3. the least and the greatest square
     return {dist.multiply(dist), p.maximum(q)};
 }
 

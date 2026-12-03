@@ -18,7 +18,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Daniel Althoff, Dmitry Grebenyuk, Matthias Althoff, Mark Wetzlinger
@@ -40,11 +40,15 @@ Interval Interval::tan() const {
     // check inputs
     InputChecks checks;
 
+    // 1. infinity
     constexpr double kInf = std::numeric_limits<double>::infinity();
+    // 2. tan at the ends
     const Tensor lo = inf_.tan(), hi = sup_.tan();
+    // 3. no pole inside
     const Tensor no_pole = (sup_ - inf_)
                                .less(inf_.full_like(inf_.shape(), std::numbers::pi))
                                .multiply(lo.less_equal(hi));
+    // 4. the bounds
     return with(Tensor::where(no_pole, lo, inf_.full_like(inf_.shape(), -kInf)),
                 Tensor::where(no_pole, hi, inf_.full_like(inf_.shape(), kInf)));
 }

@@ -91,36 +91,18 @@ Color aux_named(const std::string &name, const std::string &identifier, int num_
                                       "list in cora/global/plot/color.h");
 }
 
-} // namespace
-
-
-// ===========================================  MAIN  =========================================== //
-
-// Construction ------------------------------------------------------------------------------------
-
-Color::Color(const char *identifier) : Color(cora_color(identifier)) {}
-Color::Color(const std::string &identifier) : Color(cora_color(identifier)) {}
-
-
-// Output ------------------------------------------------------------------------------------------
-
-// Each component as two hex digits.
-std::string Color::hex() const {
-    char out[8];
-    auto byte = [](double v) { return static_cast<int>(std::lround(v * 255)); };
-    std::snprintf(out, sizeof out, "#%02x%02x%02x", byte(r), byte(g), byte(b));
-    return out;
-}
-
-// The identifier is "CORA:<name>[:variant]"; the variant mixes the named color with white or black.
-Color cora_color(const std::string &identifier, int num_colors, int cidx, double alpha) {
+// The parts of "CORA:<name>" or "CORA:<name>:<variant>".
+std::vector<std::string> aux_color_parts(const std::string &identifier) {
     const std::vector<std::string> parts = aux_split(identifier);
     if (parts.size() < 2 || parts[0] != "CORA")
         CORA_FAIL(Error::wrong_value,
                   "cora_color: not a CORA color: '" + identifier +
                       "' is not a CORA color; use \"CORA:<name>\", e.g. \"CORA:blue\"");
-    Color c = aux_named(parts[1], identifier, num_colors, cidx);
-    const std::string variant = parts.size() > 2 ? parts[2] : "none";
+    return parts;
+}
+
+// The color, or its mix with white (light) or black (dark).
+Color aux_variant(Color c, const std::string &variant, double alpha) {
     auto mix = [&](double base) {
         c = Color(base * (1 - alpha) + c.r * alpha, base * (1 - alpha) + c.g * alpha,
                   base * (1 - alpha) + c.b * alpha);
@@ -132,8 +114,49 @@ Color cora_color(const std::string &identifier, int num_colors, int cidx, double
     else if (variant != "none")
         CORA_FAIL(Error::wrong_value, "cora_color: unknown color variant '" + variant +
                                           "'; use \":light\" or \":dark\"");
-    // the base color, or its mix with white (light) or black (dark)
     return c;
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+// Construction ------------------------------------------------------------------------------------
+
+Color::Color(const char *identifier) : Color(cora_color(identifier)) {
+    // the color is the CORA color of the identifier
+}
+
+Color::Color(const std::string &identifier) : Color(cora_color(identifier)) {
+    // the color is the CORA color of the identifier
+}
+
+
+// Output ------------------------------------------------------------------------------------------
+
+// Each component as two hex digits.
+std::string Color::hex() const {
+    // 1. the text
+    char out[8];
+    // 2. a component as a byte
+    auto byte = [](double v) { return static_cast<int>(std::lround(v * 255)); };
+    // 3. the three bytes in hex
+    std::snprintf(out, sizeof out, "#%02x%02x%02x", byte(r), byte(g), byte(b));
+    // 4. result
+    return out;
+}
+
+// The identifier is "CORA:<name>[:variant]"; the variant mixes the named color with white or black.
+Color cora_color(const std::string &identifier, int num_colors, int cidx, double alpha) {
+    // 1. the parts of "CORA:<name>:<variant>"
+    const std::vector<std::string> parts = aux_color_parts(identifier);
+    // 2. the base color of the name
+    const Color c = aux_named(parts[1], identifier, num_colors, cidx);
+    // 3. the variant, if any
+    const std::string variant = parts.size() > 2 ? parts[2] : "none";
+    // 4. the base color, or its mix with white (light) or black (dark)
+    return aux_variant(c, variant, alpha);
 }
 
 } // namespace cora

@@ -15,7 +15,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Tensor, split from tensor.cpp
@@ -49,8 +49,11 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 Tensor Tensor::all(int axis, bool keepdims) const {
+    // 1. the operation has no gradient
     const Tensor x = detail::without_gradient(TensorOp::all, *this);
+    // 2. the number of entries along the axis
     const double len = static_cast<double>(size(axis));
+    // 3. all entries are nonzero if the count of nonzero ones is that number
     return x.count_nonzero(axis, keepdims).scalar_op(Binary::equal, len);
 }
 

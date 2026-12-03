@@ -17,7 +17,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -31,30 +31,47 @@
 namespace cora {
 
 
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
+
+namespace {
+// Steps -------------------------------------------------------------------------------------------
+
+/// The text of the vertices, or that they are not computed.
+std::string aux_vertices_text(const Polytope &P) {
+    if (!P.is_v_rep()) return "- vertices: (not computed)\n";
+    return "- vertices (" + std::to_string(P.V().size(-2)) + "):\n" +
+           format_matrix(P.V().matrix_transpose(), "    ");
+}
+
+/// The text of the constraints, or that they are not computed.
+std::string aux_constraints_text(const Polytope &P) {
+    if (!P.is_h_rep()) return "- constraints: (not computed)\n";
+    const std::string rows = std::to_string(P.A().shape()[P.A().ndim() - 2]);
+    const std::string rows_eq = std::to_string(P.Ae().shape()[P.Ae().ndim() - 2]);
+    std::string text =
+        "- inequality constraints A x <= b (" + rows + " rows):\n" + format_matrix(P.A(), "    ");
+    text += format_matrix(P.b().expand_dims(-1), "    ");
+    text += "- equality constraints Ae x = be (" + rows_eq + " rows):\n" +
+            format_matrix(P.Ae(), "    ");
+    text += format_matrix(P.be().expand_dims(-1), "    ");
+    return text;
+}
+
+} // namespace
+
+
 // ===========================================  MAIN  =========================================== //
 
 std::string Polytope::display_impl() const {
+    // 1. title
     std::string text = "polytope\n";
+    // 2. dimension
     text += "- dimension: " + std::to_string(dim()) + "\n";
-    if (is_v_rep()) {
-        text += "- vertices (" + std::to_string(V_.size(-2)) + "):\n" +
-                format_matrix(V_.matrix_transpose(), "    ");
-    } else {
-        text += "- vertices: (not computed)\n";
-    }
-    if (is_h_rep()) {
-        const std::string rows = std::to_string(A_.shape()[A_.ndim() - 2]);
-        const std::string rows_eq = std::to_string(Ae_.shape()[Ae_.ndim() - 2]);
-        text +=
-            "- inequality constraints A x <= b (" + rows + " rows):\n" + format_matrix(A_, "    ");
-        text += format_matrix(b_.expand_dims(-1), "    ");
-        text += "- equality constraints Ae x = be (" + rows_eq + " rows):\n" +
-                format_matrix(Ae_, "    ");
-        text += format_matrix(be_.expand_dims(-1), "    ");
-    } else {
-        // without constraints, the text says so
-        text += "- constraints: (not computed)\n";
-    }
+    // 3. vertices
+    text += aux_vertices_text(*this);
+    // 4. constraints
+    text += aux_constraints_text(*this);
+    // 5. the text
     return text;
 }
 

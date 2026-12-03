@@ -15,7 +15,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       11-November-2026
-// Last update:   18-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -32,19 +32,27 @@ namespace cora {
 // ===========================================  MAIN  =========================================== //
 
 std::string PolyZonotope::display_impl() const {
+    // 1. header
     std::string text = "polyZonotope\n- dimension: " + std::to_string(dim()) + "\n";
-    // the parts in CORA's columns, as CORA prints them
+    // 2. the parts in CORA's columns, as CORA prints them
     text += "- c:\n" + format_matrix(c_.expand_dims(-1), "    ");
+    // 3. dependent generators
     text += "- G:\n" + format_matrix(G_.matrix_transpose(), "    ");
+    // 4. independent generators
     text += "- GI:\n" + format_matrix(GI_.matrix_transpose(), "    ");
+    // 5. exponents title
     text += "- E (one row per generator):\n";
+    // 6. one row per generator
     for (const std::vector<int> &col : E_) {
         text += "    ";
         for (const int e : col) text += std::to_string(e) + " ";
         text += "\n";
     }
+    // 7. identifiers title
     text += "- id:";
+    // 8. identifiers
     for (const int64_t v : id_) text += " " + std::to_string(v);
+    // 9. the text
     return text + "\n";
 }
 

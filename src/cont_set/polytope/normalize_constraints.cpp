@@ -19,7 +19,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       06-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev, Mark Wetzlinger
@@ -85,9 +85,13 @@ Polytope Polytope::normalize_constraints(const std::string &type) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, type);
 
+    // 1. the parts
     Parts parts;
+    // 2. emptiness
     parts.empty = empty_;
+    // 3. vertices
     parts.V = V_;
+    // 4. the offsets
     if (type == "b" || type == "be") {
         std::tie(parts.A, parts.b) = aux_by_offset(A_, b_, false);
         std::tie(parts.Ae, parts.be) = aux_by_offset(Ae_, be_, true);
@@ -95,6 +99,7 @@ Polytope Polytope::normalize_constraints(const std::string &type) const {
         std::tie(parts.A, parts.b) = aux_by_length(A_, b_);
         std::tie(parts.Ae, parts.be) = aux_by_length(Ae_, be_);
     }
+    // 5. the polytope
     return Polytope(std::move(parts));
 }
 

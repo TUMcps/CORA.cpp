@@ -20,7 +20,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Viktor Kotsev
@@ -40,9 +40,11 @@ Polytope::Constraints Polytope::constraints() const {
     // check inputs
     InputChecks checks;
 
+    // 1. the halfspace form
     if (is_h_rep()) return {A_, b_, Ae_, be_};
+    // 2. dimension
     const int64_t n = dim();
-    // no vertex: the empty set, which is the row 0 <= -1
+    // 3. no vertex: the empty set, which is the row 0 <= -1
     if (priv_has_no_vertices(*this)) {
         if (n == 0)
             return {zeros_block(V_, 0, 0), V_.zeros_like({0}), zeros_block(V_, 0, 0),
@@ -50,6 +52,7 @@ Polytope::Constraints Polytope::constraints() const {
         return {zeros_block(V_, 1, n), V_.zeros_like({1}) - 1.0, zeros_block(V_, 0, n),
                 V_.zeros_like({0})};
     }
+    // 4. the halfspaces of the vertices
     return priv_tensors_h(V_, priv_constraints_of_points(V_, priv_host_points(V_), n));
 }
 

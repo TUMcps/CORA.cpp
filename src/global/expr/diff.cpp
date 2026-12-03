@@ -13,7 +13,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       29-September-2026
-// Last update:   24-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: a member of Expr, split from expr.cpp
@@ -35,64 +35,94 @@
 namespace cora {
 
 
-// ===========================================  MAIN  =========================================== //
+// ----------------------------------------  AUXILIARY  ----------------------------------------- //
 
-Expr Expr::diff(int i) const {
-    const Node &n = *node_;
-    if (n.op == ExprOp::constant) return Expr(0.0);
-    if (n.op == ExprOp::var) return Expr(n.index == i ? 1.0 : 0.0);
-    const Expr one(1.0);
-    const Expr da = n.a.diff(i); // the chain rule needs the inner derivative for every operation
-    switch (n.op) {
+namespace {
+
+// The derivative of an operation of two arguments, given the derivative da of the first.
+Expr aux_diff_binary(ExprOp op, const Expr &a, const Expr &b, int i, const Expr &da) {
+    switch (op) {
     case ExprOp::add:
-        return da + n.b.diff(i);
+        return da + b.diff(i);
     case ExprOp::sub:
-        return da - n.b.diff(i);
+        return da - b.diff(i);
     case ExprOp::mul:
-        return da * n.b + n.a * n.b.diff(i);
+        return da * b + a * b.diff(i);
     case ExprOp::div:
-        return (da * n.b - n.a * n.b.diff(i)) / (n.b * n.b);
-    // the unary operations
-    case ExprOp::neg:
-        return -da;
-    case ExprOp::pow:
-        return Expr(double(n.index)) * pow(n.a, n.index - 1) * da;
-    case ExprOp::rpow:
-        return Expr(n.value) * pow(n.a, n.value - 1) * da;
-    case ExprOp::sin:
-        return cos(n.a) * da;
-    case ExprOp::cos:
-        return -(sin(n.a) * da);
-    case ExprOp::tan:
-        return (1 + pow(tan(n.a), 2)) * da; // CORA's symbolic derivative, tan^2 + 1
-    case ExprOp::exp:
-        return exp(n.a) * da;
-    case ExprOp::log:
-        return (one / n.a) * da;
-    // the inverse trigonometric functions
-    case ExprOp::asin:
-        return (one / sqrt(one - pow(n.a, 2))) * da;
-    case ExprOp::acos:
-        return (-(one / sqrt(one - pow(n.a, 2)))) * da;
-    case ExprOp::atan:
-        return (one / (pow(n.a, 2) + one)) * da;
-    // the hyperbolic functions and their inverses
-    case ExprOp::sinh:
-        return (cosh(n.a))*da;
-    case ExprOp::cosh:
-        return (sinh(n.a))*da;
-    case ExprOp::tanh:
-        return (one - pow(tanh(n.a), 2)) * da;
-    case ExprOp::asinh:
-        return (one / sqrt(pow(n.a, 2) + one)) * da;
-    case ExprOp::acosh:
-        return (one / (sqrt(n.a - one) * sqrt(n.a + one))) * da;
-    case ExprOp::atanh:
-        return (-(one / (pow(n.a, 2) - one))) * da;
+        return (da * b - a * b.diff(i)) / (b * b);
     default:
         break;
     }
     CORA_FAIL(Error::report_to_dev, "cora: an expression node of an unknown operation");
+}
+
+/// The derivative of an operation of one argument by the chain rule, given the derivative da of
+/// the argument.
+Expr aux_diff_unary(ExprOp op, const Expr &a, int index, double value, const Expr &da) {
+    const Expr one(1.0);
+    switch (op) {
+    // the unary operations
+    case ExprOp::neg:
+        return -da;
+    case ExprOp::pow:
+        return Expr(double(index)) * pow(a, index - 1) * da;
+    case ExprOp::rpow:
+        return Expr(value) * pow(a, value - 1) * da;
+    case ExprOp::sin:
+        return cos(a) * da;
+    case ExprOp::cos:
+        return -(sin(a) * da);
+    case ExprOp::tan:
+        return (1 + pow(tan(a), 2)) * da; // CORA's symbolic derivative, tan^2 + 1
+    case ExprOp::exp:
+        return exp(a) * da;
+    case ExprOp::log:
+        return (one / a) * da;
+    // the inverse trigonometric functions
+    case ExprOp::asin:
+        return (one / sqrt(one - pow(a, 2))) * da;
+    case ExprOp::acos:
+        return (-(one / sqrt(one - pow(a, 2)))) * da;
+    case ExprOp::atan:
+        return (one / (pow(a, 2) + one)) * da;
+    // the hyperbolic functions and their inverses
+    case ExprOp::sinh:
+        return (cosh(a))*da;
+    case ExprOp::cosh:
+        return (sinh(a))*da;
+    case ExprOp::tanh:
+        return (one - pow(tanh(a), 2)) * da;
+    case ExprOp::asinh:
+        return (one / sqrt(pow(a, 2) + one)) * da;
+    case ExprOp::acosh:
+        return (one / (sqrt(a - one) * sqrt(a + one))) * da;
+    case ExprOp::atanh:
+        return (-(one / (pow(a, 2) - one))) * da;
+    default:
+        break;
+    }
+    CORA_FAIL(Error::report_to_dev, "cora: an expression node of an unknown operation");
+}
+
+} // namespace
+
+
+// ===========================================  MAIN  =========================================== //
+
+Expr Expr::diff(int i) const {
+    // 1. the node
+    const Node &n = *node_;
+    // 2. a constant does not change
+    if (n.op == ExprOp::constant) return Expr(0.0);
+    // 3. a variable changes by one if it is the one
+    if (n.op == ExprOp::var) return Expr(n.index == i ? 1.0 : 0.0);
+    // 4. the chain rule needs the inner derivative for every operation
+    const Expr da = n.a.diff(i);
+    // 5. sum, difference, product and quotient rule
+    if (n.op == ExprOp::add || n.op == ExprOp::sub || n.op == ExprOp::mul || n.op == ExprOp::div)
+        return aux_diff_binary(n.op, n.a, n.b, i, da);
+    // 6. the chain rule of the elementary functions
+    return aux_diff_unary(n.op, n.a, n.index, n.value, da);
 }
 
 } // namespace cora

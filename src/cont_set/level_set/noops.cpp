@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       11-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: CORA's contSet raises noops for each of them; the class implements nothing
@@ -34,6 +34,7 @@ namespace cora {
 Tensor LevelSet::center_impl() const { priv_noops("center", *this); }
 
 Tensor LevelSet::support_function_impl(const Tensor &) const {
+    // 1. not implemented
     priv_noops("support_function", *this);
 }
 
@@ -46,6 +47,7 @@ Set LevelSet::project_impl(const std::vector<int64_t> &) const { priv_noops("pro
 std::vector<Outline> LevelSet::vertices_impl() const { priv_noops("vertices", *this); }
 
 std::vector<std::vector<Point3>> LevelSet::vertices_3d_impl() const {
+    // 1. not implemented
     priv_noops("vertices_3d", *this);
 }
 

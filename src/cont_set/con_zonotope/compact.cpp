@@ -23,7 +23,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -57,13 +57,13 @@ void aux_check_inputs(const Tol &tol_arg, const Tensor &c, const std::string &me
 ConZonotope ConZonotope::compact(const std::optional<std::string> &method_arg, Tol tol_arg) const {
     // check inputs
     InputChecks checks;
+    if (checks.on()) aux_check_inputs(tol_arg, c_, method_arg.value_or("zeros"));
 
+    // 1. the method
     const std::string method = method_arg.value_or("zeros");
-
-    if (checks.on()) aux_check_inputs(tol_arg, c_, method);
-
-    // 'all' is 'zeros' in CORA
+    // 2. aligned: the set as it is
     if (method == "aligned") return *this;
+    // 3. 'all' is 'zeros' in CORA
     return priv_compact(*this);
 }
 

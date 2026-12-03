@@ -36,7 +36,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       04-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Matthias Althoff
@@ -199,6 +199,7 @@ Ellipsoid::StripResult Ellipsoid::intersect_strip(const Tensor &C, double phi, c
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, C, y, sigma_sq_prev, phi);
 
+    // 1. the update of Gollamudi
     return aux_gollamudi(*this, C, phi, y, sigma_sq_prev);
 }
 
@@ -208,6 +209,7 @@ Ellipsoid::StripResult Ellipsoid::intersect_strip(const Tensor &C, const StripMe
     InputChecks checks;
     if (checks.on()) aux_check_inputs(*this, C, y, sigma_sq_prev, sys);
 
+    // 1. the update of Liu
     return aux_liu(*this, C, sys, y, sigma_sq_prev);
 }
 

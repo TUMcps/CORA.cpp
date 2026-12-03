@@ -20,7 +20,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       25-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Tobias Ladner
@@ -75,10 +75,13 @@ bool Polygon::is_intersecting(const Polygon &S, Tol tol) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol);
 
+    // 1. the pieces of both
     const std::vector<Piece> A = priv_hosts(*this), B = priv_hosts(S);
+    // 2. a pair that meets
     for (const Piece &p : A)
         for (const Piece &q : B)
             if (!aux_separated(p, q)) return true;
+    // 3. none
     return false;
 }
 

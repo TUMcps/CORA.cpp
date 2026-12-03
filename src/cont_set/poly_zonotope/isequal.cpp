@@ -27,7 +27,7 @@
 
 // Authors:       Claude Sonnet 5.5
 // Written:       23-November-2026
-// Last update:   ---
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper
@@ -146,8 +146,10 @@ bool PolyZonotope::isequal(const PolyZonotope &S, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol_arg, c_);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
 
+    // 2. compare
     return aux_isequal(*this, S, tol);
 }
 
@@ -156,8 +158,10 @@ bool PolyZonotope::isequal(const Zonotope &Z, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol_arg, c_);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
 
+    // 2. compare as polynomial zonotope
     return aux_isequal(*this, PolyZonotope(Z), tol);
 }
 
@@ -166,8 +170,10 @@ bool PolyZonotope::isequal(const Interval &I, Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol_arg, c_);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, c_.dtype());
 
+    // 2. compare as polynomial zonotope
     return !I.is_empty() && aux_isequal(*this, PolyZonotope(I), tol);
 }
 

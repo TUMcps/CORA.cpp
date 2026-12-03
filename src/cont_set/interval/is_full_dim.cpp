@@ -16,7 +16,7 @@
 
 // Authors:       Claude Opus 5.5
 // Written:       03-November-2026
-// Last update:   19-November-2026
+// Last update:   02-December-2026
 // Reviewed:      ---
 
 // CORA authors: Niklas Kochdumper, Mark Wetzlinger
@@ -50,11 +50,14 @@ Mask Interval::is_full_dim(Tol tol_arg) const {
     InputChecks checks;
     if (checks.on()) aux_check_inputs(tol_arg, inf_);
 
+    // 1. tolerance
     const double tol = resolve_tol(tol_arg, inf_.dtype());
 
+    // 2. half-widths
     const Tensor r = half_width();
-    // no radius within tol of zero, and not empty
+    // 3. no radius within tol of zero, and not empty
     const Tensor wide = r.ones_like() - within_tol(r, r.zeros_like(), tol);
+    // 4. the mask
     return Mask(priv_all_entries(wide, *this).minimum(priv_present(*this)));
 }
 
