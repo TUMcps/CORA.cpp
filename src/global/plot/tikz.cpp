@@ -16,7 +16,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   02-December-2026
+// Last update:   03-December-2026
 // Reviewed:      ---
 
 // CORA.cpp only: pgfplots output has no CORA counterpart.
@@ -175,6 +175,14 @@ Path aux_path(const Outline &p, bool closed, const Axes &a, const TikzOptions &o
     return path;
 }
 
+// The points of a scatter layer as they are: thinning is for paths, it would drop marks.
+Path aux_marks(const Outline &p) {
+    Path path;
+    path.reserve(p.size());
+    for (const Point &v : p) path.push_back({v[0], v[1], 0});
+    return path;
+}
+
 // The numbers of a point with `sep` between them: a space in a table, a comma in coordinates.
 std::string aux_coordinate(const std::array<double, 3> &p, bool three, const Axes &a,
                            const char *sep) {
@@ -189,6 +197,8 @@ void aux_addplot(std::ostringstream &out, Writer &w, const std::string &options,
     const std::string cmd = three ? "\\addplot3" : "\\addplot";
     const std::string names = three ? "x y z" : "x y";
     const std::string jump = paths.size() > 1 ? ", unbounded coords=jump" : "";
+    // pgfplots matches legend entries to plots by position: a plot without an entry is left out
+    const std::string opts = options + (w.legend && label.empty() ? ", forget plot" : "");
     auto rows = [&](const std::string &separator) { // all coordinates, a jump between paths
         std::string text;
         for (std::size_t k = 0; k < paths.size(); ++k) {
@@ -201,11 +211,11 @@ void aux_addplot(std::ostringstream &out, Writer &w, const std::string &options,
     if (w.options.external_data) {
         const std::string file = w.table_prefix + "_" + std::to_string(++w.plots) + ".dat";
         if (w.tables) w.tables->emplace_back(file, names + "\n" + rows("\n"));
-        out << "  " << cmd << "[" << options << jump << "] table[x=x, y=y" << (three ? ", z=z" : "")
+        out << "  " << cmd << "[" << opts << jump << "] table[x=x, y=y" << (three ? ", z=z" : "")
             << "] {" << file << "};\n";
     } else if (paths.size() == 1) {
         // One path: inline coordinates, four to a line.
-        out << "  " << cmd << "[" << options << "] coordinates {";
+        out << "  " << cmd << "[" << opts << "] coordinates {";
         for (std::size_t i = 0; i < paths[0].size(); ++i) {
             if (i % 4 == 0) out << "\n    ";
             out << (i % 4 ? " " : "") << "(" << aux_coordinate(paths[0][i], three, a, ",") << ")";
@@ -213,13 +223,16 @@ void aux_addplot(std::ostringstream &out, Writer &w, const std::string &options,
         out << "\n  };\n";
     } else {
         // Several paths: an inline table, with a jump between them.
-        out << "  " << cmd << "[" << options << jump << "] table[row sep=crcr] {\n    " << names
+        out << "  " << cmd << "[" << opts << jump << "] table[row sep=crcr] {\n    " << names
             << "\\\\\n";
         std::string text = rows("\\\\\n    ");
         out << "    " << text.substr(0, text.size() - 4) << "  };\n";
     }
     if (w.legend && !label.empty()) out << "  \\addlegendentry{" << label << "}\n";
 }
+
+
+// Kinds of layer ----------------------------------------------------------------------------------
 
 // A polygon layer: its loops (and its segments) as one path, its points as marks.
 void aux_polygon_layer(std::ostringstream &out, Writer &w, const Figure::Layer &l, const Axes &a,
@@ -263,8 +276,7 @@ void aux_surface_layer(std::ostringstream &out, Writer &w, const Figure &fig,
         Path path;
         for (const Point3 &p : *face) path.push_back(p);
         if (face->size() >= 3) path.push_back(path.front());
-        aux_addplot(out, w, options + (first ? "" : ", forget plot"), {path}, true, a,
-                    first ? l.label : "");
+        aux_addplot(out, w, options, {path}, true, a, first ? l.label : "");
         first = false;
     }
 }
@@ -315,7 +327,7 @@ void aux_layers(std::ostringstream &out, Writer &w, const Figure &fig, const Axe
             aux_addplot(out, w,
                         "only marks, mark=*, mark size=" + aux_fixed(0.5 * l.radius, 2) +
                             "pt, color=" + w.color(l.edge),
-                        {aux_path(l.polygons[0], false, a, w.options)}, false, a, l.label);
+                        {aux_marks(l.polygons[0])}, false, a, l.label);
             break;
         default:
             CORA_FAIL(Error::report_to_dev,
@@ -359,6 +371,8 @@ std::string aux_axis_options(const Figure &fig, const Axes &a, bool x_label, boo
         o.emplace_back("axis equal image");
     }
     if (const std::string pos = aux_legend_pos(fig, a); !pos.empty()) o.push_back(pos);
+    // labels left-aligned, as matplotlib and the SVG export do (pgfplots centres them)
+    if (fig.legend_on) o.emplace_back("legend cell align=left");
     std::string text;
     for (const std::string &s : o) text += "  " + s + ",\n";
     return text;

@@ -4,7 +4,7 @@
 
 // Authors:       Claude Sonnet 5.5, Claude Opus 5.5
 // Written:       02-November-2026
-// Last update:   ---
+// Last update:   03-December-2026
 // Reviewed:      ---
 
 // ----------------------------------------  BEGIN CODE  ---------------------------------------- //
@@ -218,6 +218,35 @@ void tables_beside_the_file() {
     check(!fig.tikz().empty(), "with the checks off");
 }
 
+void legend_entries_match_their_plots() {
+    // two unlabeled lines (the later trajectories of one plot call), then a labeled one
+    Figure fig;
+    fig.add_polyline({{0, 0}, {1, 1}}, Color(0, 0, 0), 1, "measurements");
+    fig.add_polyline({{0, 1}, {1, 0}}, Color(0, 0, 0), 1, "");
+    fig.add_polyline({{0, 2}, {1, 2}}, Color(0, 0, 0), 1, "");
+    fig.add_points({{0.5, 0.5}}, Color(1, 0, 0), 2, "initial set");
+    fig.legend();
+    const std::string text = fig.tikz();
+    check(count(text, "forget plot") == 2, "each unlabeled plot is left out of the legend");
+    check(count(text, "\\addlegendentry") == 2, "one entry per labeled plot");
+    check(has(text, "legend cell align=left"), "legend labels left-aligned");
+    // without a legend nothing is forgotten
+    Figure quiet;
+    quiet.add_polyline({{0, 1}, {1, 0}}, Color(0, 0, 0), 1, "");
+    check(!has(quiet.tikz(), "forget plot") && !has(quiet.tikz(), "legend cell align"),
+          "no legend, no forget plot and no alignment");
+}
+
+void points_are_not_thinned() {
+    // collinear marks are data, not a path: all of them stay
+    Figure fig;
+    std::vector<Point> dots;
+    dots.reserve(20);
+    for (int i = 0; i < 20; ++i) dots.push_back({i * 0.05, 0});
+    fig.add_points(dots, Color(0, 0, 0), 2, "");
+    check(count(fig.tikz(), "(") == 20, "twenty collinear points are twenty marks");
+}
+
 } // namespace
 
 
@@ -231,6 +260,8 @@ int main() {
     size_and_labels_and_sharing();
     a_three_dimensional_figure();
     tables_beside_the_file();
+    legend_entries_match_their_plots();
+    points_are_not_thinned();
     return test::finish("plot tikz");
 }
 
